@@ -1,0 +1,170 @@
+// Webizen Open-World — Playable Explorer Character (Male/Female SKL1),
+// Active Focus Switch (Character <-> Car), Community Grounds Establishment,
+// and Bush Time-of-Day Ecology Rules.
+//
+// Evaluated natively inside Rust/WASM via `PoetSnapshot` (`native/world-host`).
+// Copyright (c) 2026 Timothy Charles Holborn
+// License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+
+module <https://webizen.au/world/explorer_character>;
+
+pure fn clamp_height(v: f64) -> f64 {
+    if v < 0.92 { return 0.92; }
+    if v > 1.08 { return 1.08; }
+    return v;
+}
+
+pure fn normalize_sex(raw: String) -> String {
+    if raw == "female" || raw == "Female" {
+        return "female";
+    }
+    return "male";
+}
+
+pure fn character_defaults() -> Record {
+    return {
+        sex: "male",
+        name: "Alex",
+        role: "Community Builder",
+        height_scale: 1.0,
+        field_kit: "Field Notebook & Survey Kit",
+        initial_focus: "character"
+    };
+}
+
+pure fn fallback_str(val: String, def: String) -> String {
+    if val == "" { return def; }
+    return val;
+}
+
+pure fn sex_label_for(sex: String) -> String {
+    if sex == "female" { return "Female"; }
+    return "Male";
+}
+
+pure fn rig_asset_for(sex: String) -> String {
+    if sex == "female" { return "player-explorer-female"; }
+    return "player-explorer-male";
+}
+
+pure fn root_joint_for(sex: String) -> String {
+    if sex == "female" { return "explorer_female_root"; }
+    return "explorer_male_root";
+}
+
+pure fn normalize_profile(sex: String, name: String, role: String, height_scale: f64, field_kit: String) -> Record {
+    let clean_sex = normalize_sex(sex);
+    let clean_name = fallback_str(name, "Alex");
+    let clean_role = fallback_str(role, "Community Builder");
+    let clean_kit = fallback_str(field_kit, "Field Notebook & Survey Kit");
+    let scale = clamp_height(height_scale);
+    return {
+        sex: clean_sex,
+        sex_label: sex_label_for(clean_sex),
+        name: clean_name,
+        role: clean_role,
+        height_scale: scale,
+        field_kit: clean_kit,
+        rig_asset: rig_asset_for(clean_sex),
+        root_joint: root_joint_for(clean_sex)
+    };
+}
+
+pure fn character_options() -> Record {
+    return {
+        roles: [
+            "Community Builder",
+            "Field Ecologist",
+            "Commons Steward",
+            "Overland Traveller"
+        ],
+        kits: [
+            "Field Notebook & Survey Kit",
+            "Solar & Workshop Tool Roll",
+            "Binoculars & Acoustic Recorder",
+            "Seedbank & Garden Trowel"
+        ]
+    };
+}
+
+pure fn community_grounds_milestones() -> List {
+    return [
+        {
+            id: "survey-bays",
+            title: "1. Survey Site & Open Powered Camp Bays",
+            station: "Community Grounds Turnout",
+            detail: "Mark level serviced bays with solar power and water bollards for $15/night early-intervention stays.",
+            x: 330.0,
+            z: 55.1
+        },
+        {
+            id: "power-solar",
+            title: "2. Commission Off-Grid Solar Microgrid",
+            station: "Solar Battery Station",
+            detail: "Bring the shared LiFePO4 battery bank and PV array online for workshop tools and bays.",
+            x: 314.0,
+            z: 60.0
+        },
+        {
+            id: "power-workshop",
+            title: "3. Power the Commons Rig Workshop",
+            station: "Spotted Gum Workshop",
+            detail: "Open shared mechanical bays so travellers and locals can repair vehicles, trailers, and solar rigs.",
+            x: 320.0,
+            z: 42.0
+        },
+        {
+            id: "connect-comms",
+            title: "4. Reconnect Community Mesh Comms Mast",
+            station: "Mesh Comms Mast",
+            detail: "Restore local-first mesh networking and cooperative dispatch without surveillance platforms.",
+            x: 346.0,
+            z: 33.0
+        },
+        {
+            id: "water-garden",
+            title: "5. Connect Rainwater Tank & Plant Community Garden",
+            station: "Rainwater Tank & Raised Beds",
+            detail: "Plumb roof catchment to the corrugated tank and establish herbs, vegetables, and native pollinators.",
+            x: 325.0,
+            z: 62.0
+        },
+        {
+            id: "open-gathering",
+            title: "6. Open the Commons Pavilion & Gathering Circle",
+            station: "Community Grounds Hall",
+            detail: "Post the cooperative charter on the verandah noticeboard and host the opening community gathering.",
+            x: 335.0,
+            z: 55.0
+        }
+    ];
+}
+
+pure fn bush_time_presets() -> List {
+    return [
+        {
+            id: "dawn",
+            label: "Dawn",
+            hour: "06:00",
+            wildlife: "Early morning: kangaroos, wallabies, wombats & platypus active alongside the dawn bird chorus."
+        },
+        {
+            id: "midday",
+            label: "Midday",
+            hour: "13:00",
+            wildlife: "Bright bush midday: magpies, ravens, fairywrens & periodic cockatoos active; macropods & wombats mostly resting in shade."
+        },
+        {
+            id: "golden-hour",
+            label: "Golden Hr",
+            hour: "17:30",
+            wildlife: "Late afternoon golden sun: kangaroo family mobs, wallabies, wombats & platypus emerging to graze between calm rests."
+        },
+        {
+            id: "dusk",
+            label: "Dusk",
+            hour: "19:15",
+            wildlife: "Evening crepuscular peak: kangaroos, wallabies, riverbank wombats & platypus active as birds settle to roost."
+        }
+    ];
+}

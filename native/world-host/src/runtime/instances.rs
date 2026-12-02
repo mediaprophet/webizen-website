@@ -536,6 +536,159 @@ fn bind_parts(
     Ok(receipt)
 }
 
+/// Per-asset cull radius (metres) for high-frequency runtime updates.
+/// Returns `None` for world-spanning terrain/road/river or core hero rigs/buildings.
+#[cfg(target_arch = "wasm32")]
+fn runtime_cull_radius_m(part_id: &str) -> Option<f64> {
+    if part_id.contains("themeda-triandra") || part_id.contains("lomandra-longifolia") {
+        Some(140.0)
+    } else if part_id.contains("acacia-pycnantha") {
+        Some(260.0)
+    } else if part_id.contains("eucalyptus-") {
+        Some(440.0)
+    } else if part_id.contains("malurus-cyaneus")
+        || part_id.contains("gymnorhina-tibicen")
+        || part_id.contains("corvus-coronoides")
+        || part_id.contains("ornithorhynchus-anatinus")
+    {
+        Some(150.0)
+    } else if part_id.contains("macropus-")
+        || part_id.contains("wallabia-")
+        || part_id.contains("vombatus-")
+        || part_id.contains("cacatua-")
+        || part_id.contains("dacelo-")
+    {
+        Some(280.0)
+    } else {
+        None
+    }
+}
+
+/// Fast zero-JSON resident instance re-bind with camera-distance culling and complete
+/// omission of hidden placements (`scale < 0.01`). Used on every runtime animation/movement
+/// tick so far flora and tucked-away wildlife consume zero GPU vertex/fragment work.
+#[cfg(target_arch = "wasm32")]
+pub(super) fn bind_resident_culled_fast(
+    portal: &mut QualiaPortal,
+    scene: &Scene,
+    upload: &Value,
+    overlay: Option<&super::macros::Live>,
+    cam_xz: [f64; 2],
+) -> Result<(), JsValue> {
+    let Some(parts) = upload["parts"].as_array() else {
+        return Ok(());
+    };
+    let mut transforms = Vec::with_capacity(512 * 16);
+    let mut ids = Vec::with_capacity(512 * 2);
+    let mut groups = Vec::with_capacity(parts.len() * 4 + 4);
+    let mut semantic_ids = BTreeSet::new();
+    let mut first_record = 0u32;
+    let mut covered_indices = 0u32;
+
+    for part in parts {
+        let Some(part_id) = part["id"].as_str() else {
+            continue;
+        };
+        let asset = scene.assets.iter().find(|a| a.id == part_id);
+        let first_index = part["first_index"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or(0);
+        let index_count = part["index_count"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or(0);
+        if index_count == 0 {
+            continue;
+        }
+        covered_indices = covered_indices.max(first_index.saturating_add(index_count));
+        let cull_r2 = runtime_cull_radius_m(part_id).map(|r| r * r);
+        let has_placements = asset.map(|a| !a.placements.is_empty()).unwrap_or(false);
+        let extra = overlay
+            .map(|live| live.overlay(part_id, has_placements))
+            .unwrap_or([0.; 3]);
+        let extra_scale = overlay
+            .map(|live| live.overlay_scale(part_id))
+            .unwrap_or([1.; 3]);
+
+        let start_rec = first_record;
+        if let Some(a) = asset.filter(|a| !a.placements.is_empty()) {
+            for placement in &a.placements {
+                // Skip hidden / stowed / burrowed / inactive placements completely (zero GPU cost!)
+                if placement.scale[0].abs() < 0.01
+                    || placement.scale[1].abs() < 0.01
+                    || placement.scale[2].abs() < 0.01
+                {
+                    continue;
+                }
+                if let Some(r2) = cull_r2 {
+                    let dx = (placement.translation[0] + extra[0]) - cam_xz[0];
+                    let dz = (placement.translation[2] + extra[2]) - cam_xz[1];
+                    if dx * dx + dz * dz > r2 {
+                        continue;
+                    }
+                }
+                push_instance(
+                    &mut transforms,
+                    &mut ids,
+                    &mut semantic_ids,
+                    placement,
+                    extra,
+                    extra_scale,
+                )?;
+                first_record += 1;
+            }
+        } else {
+            let identity = Placement {
+                id: part_id.to_string(),
+                translation: [0.; 3],
+                rotation: [0., 0., 0., 1.],
+                scale: [1.; 3],
+            };
+            push_instance(
+                &mut transforms,
+                &mut ids,
+                &mut semantic_ids,
+                &identity,
+                extra,
+                extra_scale,
+            )?;
+            first_record += 1;
+        }
+        let emitted = first_record - start_rec;
+        if emitted > 0 {
+            groups.extend([first_index, index_count, start_rec, emitted]);
+        }
+    }
+
+    if let Some(remainder) = suffix_indices(portal, covered_indices)? {
+        let identity = Placement {
+            id: "urn:webizen:placement:gpu-suffix".into(),
+            translation: [0.; 3],
+            rotation: [0., 0., 0., 1.],
+            scale: [1.; 3],
+        };
+        groups.extend([covered_indices, remainder, first_record, 1]);
+        push_instance(
+            &mut transforms,
+            &mut ids,
+            &mut semantic_ids,
+            &identity,
+            [0.; 3],
+            [1.; 3],
+        )?;
+    }
+
+    let count = ids.len() / 2;
+    if count == 0 {
+        return Ok(());
+    }
+    let mut packed = vec![0u8; count * portal.mesh_instance_record_stride() as usize];
+    portal.pack_mesh_instance_records(&transforms, &ids, &mut packed)?;
+    let _ = portal.set_mesh_instance_groups(portal.mesh_instance_record_version(), &groups, &packed)?;
+    Ok(())
+}
+
 #[cfg(target_arch = "wasm32")]
 fn suffix_indices(portal: &QualiaPortal, covered: u32) -> Result<Option<u32>, JsValue> {
     let admitted = portal.scene_render_receipt()?;

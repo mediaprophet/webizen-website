@@ -1020,3 +1020,236 @@ body:has(#webizen-hud-radar-root) #native-panel-toggle {
     bottom: auto !important;
   }
 }
+
+/* ==========================================================================
+   VibeScript-backed Explorer Character, Active Focus Switch, Community Grounds
+   & Bush Time Bar (mounted natively by Rust/WASM `explorer_ui.rs`)
+   ========================================================================== */
+#webizen-explorer-bar {
+  position: fixed;
+  top: 152px;
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 28;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  align-items: center;
+  max-width: min(560px, calc(100vw - 180px));
+  pointer-events: auto;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+#webizen-explorer-bar button {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(14, 21, 18, 0.86);
+  color: #f4f7f2;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+  transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
+}
+#webizen-explorer-bar button:hover {
+  background: rgba(24, 38, 31, 0.94);
+  border-color: rgba(164, 219, 173, 0.55);
+}
+#webizen-explorer-bar .wex-focus-switch {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(10, 16, 13, 0.92);
+  border: 1px solid rgba(164, 219, 173, 0.42);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.34);
+}
+#webizen-explorer-bar .wex-focus-switch button {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: rgba(244, 247, 242, 0.78);
+}
+#webizen-explorer-bar .wex-focus-switch button[aria-pressed="true"] {
+  background: #4fa96e;
+  color: #08140d;
+  font-weight: 700;
+}
+#webizen-explorer-drawer {
+  position: fixed;
+  top: 196px;
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 32;
+  width: min(400px, calc(100vw - 28px));
+  max-height: calc(100vh - 220px);
+  overflow-y: auto;
+  background: rgba(13, 20, 17, 0.94);
+  color: #f3f7f2;
+  border: 1px solid rgba(164, 219, 173, 0.32);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(12px);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+#webizen-explorer-drawer[hidden] {
+  display: none;
+}
+.wex-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.wex-head h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+.wex-close {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #f3f7f2;
+  border-radius: 8px;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.wex-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.wex-tabs button {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d7e2da;
+  border-radius: 8px;
+  padding: 7px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wex-tabs button[aria-selected="true"] {
+  background: rgba(76, 152, 102, 0.38);
+  border-color: rgba(149, 224, 171, 0.72);
+  color: #ffffff;
+}
+.wex-field {
+  margin-bottom: 11px;
+}
+.wex-field label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a9bdb0;
+  margin-bottom: 5px;
+}
+.wex-field input[type="text"],
+.wex-field select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(8, 13, 11, 0.9);
+  color: #f4f7f2;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.wex-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.wex-seg button,
+.wex-actions button,
+.wex-time-grid button {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #eef5ef;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wex-seg button[aria-pressed="true"],
+.wex-time-grid button[aria-pressed="true"] {
+  background: rgba(74, 154, 102, 0.42);
+  border-color: rgba(154, 232, 179, 0.8);
+  color: #fff;
+}
+.wex-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+}
+.wex-time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.wex-cg-card {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.wex-cg-card.done {
+  border-color: rgba(120, 214, 146, 0.52);
+  background: rgba(45, 108, 66, 0.22);
+}
+.wex-cg-card h4 {
+  margin: 0 0 4px 0;
+  font-size: 13px;
+}
+.wex-cg-card p {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #c2d2c6;
+  line-height: 1.4;
+}
+.wex-cg-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wex-cg-row button {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(18, 30, 24, 0.9);
+  color: #eef5ef;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wex-note {
+  font-size: 11.5px;
+  color: #b4c8ba;
+  line-height: 1.45;
+  margin: 8px 0 0 0;
+}
+@media (max-width: 650px) {
+  #webizen-explorer-bar {
+    top: 184px;
+    right: max(10px, env(safe-area-inset-right));
+    max-width: calc(100vw - 150px);
+  }
+  #webizen-explorer-drawer {
+    top: 230px;
+    max-height: calc(100vh - 250px);
+  }
+}

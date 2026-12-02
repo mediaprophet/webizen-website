@@ -440,6 +440,7 @@ pub(super) fn install_drive_region(state: &Shared, region: Rc<super::drive_regio
     let rig = PLAY_BRIDGE.with(|bridge| {
         let mut bridge = bridge.borrow_mut();
         bridge.vehicle = region.spawn();
+        bridge.vehicle.active = false; // Start focused on the human character on foot, not inside the car
         let rig = bridge.vehicle.clone();
         bridge.vehicle_camera.snap_to_rig(&rig);
         bridge.drive_region = Some(region);
@@ -448,8 +449,31 @@ pub(super) fn install_drive_region(state: &Shared, region: Rc<super::drive_regio
     });
     {
         let mut w = state.borrow_mut();
-        sync_vehicle_scene_placements(&mut w, &rig);
-        apply_vehicle_camera(&mut w, &rig);
+        // Position the playable Male/Female Explorer right beside the driver-side door of the parked Passat
+        // in 3rd-person WalkExplore mode so the human character is the primary interactive focus on boot!
+        let right_x = rig.yaw.cos();
+        let right_z = -rig.yaw.sin();
+        let start_x = rig.x + right_x * 2.15;
+        let start_z = rig.z + right_z * 2.15;
+        let start_y = drive_region_terrain_at(start_x, start_z)
+            .map(|(h, ..)| h)
+            .unwrap_or(rig.y);
+        let _ = apply_vehicle_scene_placements(&mut w, &rig);
+        super::locomotion::place_walker_at(
+            &mut w,
+            start_x,
+            start_y,
+            start_z,
+            rig.yaw as f32,
+            true,
+        );
+        let _ = apply_player_explorer_placement(&mut w, &rig, 0.0);
+        let _ = apply_wildlife_scene_placements(&mut w, &rig, 0.0);
+        flush_resident_instances(&mut w);
+        text(
+            "native-world-status",
+            "On foot as Explorer. WASD walk, Shift run, E interact, Q wave, V 1st/3rd person — press F or click Car to drive.",
+        );
     }
     publish_vehicle_state(&rig);
 }
@@ -1245,7 +1269,14 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
 }
 
 fn flush_resident_instances(w: &mut World) {
-    let _ = super::instances::bind_resident(&mut w.portal, &w.scene, &w.upload, w.macros.as_ref());
+    let cam_xz = [w.camera.target[0] as f64, w.camera.target[2] as f64];
+    let _ = super::instances::bind_resident_culled_fast(
+        &mut w.portal,
+        &w.scene,
+        &w.upload,
+        w.macros.as_ref(),
+        cam_xz,
+    );
 }
 
 fn sync_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) {
@@ -1399,6 +1430,8 @@ fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
     } else {
         publish_vehicle_state(&rig_snapshot);
     }
+    #[cfg(target_arch = "wasm32")]
+    super::explorer_ui::sync_focus_state(now_active);
 }
 
 fn match_drive_pedal_key(code: &str, key: &str) -> Option<&'static str> {
@@ -2358,21 +2391,28 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             (br.vehicle.clone(), br.vehicle.active)
         });
 
-        publish_vehicle_state(&vehicle_snapshot);
-
         let mode = current_mode();
         let rhizo = rhizosphere_xray_active();
-        let (should_publish, should_animate_wildlife) = PLAY_BRIDGE.with(|b| {
+        let (_, _, walk_speed, _) = super::locomotion::walker_pose();
+        let actively_walking = mode == MovementMode::WalkExplore && walk_speed > 0.05;
+        let (should_publish, should_animate_wildlife, should_publish_vehicle) = PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
             let pub_now = mode != br.last_mode
                 || rhizo != br.last_rhizosphere_active
                 || vehicle_active != br.last_vehicle_active
-                || (stamp - br.last_publish_ms) >= 250.0;
-            let anim_now = (stamp - br.last_wildlife_sync_ms) >= 50.0;
-            (pub_now, anim_now)
+                || (stamp - br.last_publish_ms) >= 350.0;
+            // Throttle idle wildlife/instance re-pack to 150 ms (~6.6 Hz); run smooth 33 ms when moving
+            let anim_interval = if vehicle_active || actively_walking { 33.0 } else { 150.0 };
+            let anim_now = (stamp - br.last_wildlife_sync_ms) >= anim_interval;
+            let veh_pub = vehicle_active || pub_now;
+            (pub_now, anim_now, veh_pub)
         });
 
-        if vehicle_active || mode == MovementMode::WalkExplore || should_publish || should_animate_wildlife {
+        if should_publish_vehicle {
+            publish_vehicle_state(&vehicle_snapshot);
+        }
+
+        if vehicle_active || actively_walking || should_publish || should_animate_wildlife {
             if let Ok(mut w) = s.try_borrow_mut() {
                 let mut instances_dirty = false;
                 if vehicle_active {
@@ -2391,7 +2431,7 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                         apply_wildlife_scene_placements(&mut w, &vehicle_snapshot, anim_s);
                     instances_dirty |=
                         apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
-                } else if mode == MovementMode::WalkExplore {
+                } else if actively_walking {
                     let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
                     instances_dirty |=
                         apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
@@ -2436,6 +2476,8 @@ pub(super) fn install(state: &Shared) -> Result<(), JsValue> {
     install_escape(state)?;
     install_vehicle_controls(state)?;
     start_ewm_state_loop(state)?;
+    #[cfg(target_arch = "wasm32")]
+    super::explorer_ui::spawn_mount(state.clone());
     Ok(())
 }
 

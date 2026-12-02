@@ -1503,6 +1503,8 @@ pub(super) fn apply_time_of_day(w: &mut World, preset: super::instruments::speci
     }
 
     text("native-world-status", spec.description_en_au);
+    #[cfg(target_arch = "wasm32")]
+    super::explorer_ui::sync_time_preset(preset.as_str());
     emit_custom_event(
         "webizen:time-of-day",
         &json!({

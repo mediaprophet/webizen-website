@@ -380,8 +380,8 @@
     },
     {
       "id": "cotter-eucalyptus-melliodora",
-      "url": "/production/cotter-drive/assets/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-      "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
+      "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
+      "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
       "colour": [
         1,
         1,
@@ -5333,8 +5333,8 @@
     },
     {
       "id": "cotter-eucalyptus-dalrympleana",
-      "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
-      "sha256": "1c4c96775c8d5d679ff032e4afa8430e58e30467730c45729b330401475b7541",
+      "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
+      "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
       "colour": [
         1,
         1,
@@ -6087,8 +6087,8 @@
     },
     {
       "id": "cotter-acacia-pycnantha",
-      "url": "/production/cotter-drive/assets/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
-      "sha256": "7b72ea15ecd704690b76ee8987d80fbcbe59f93152a42bea7069e93fc41c34fa",
+      "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
+      "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
       "colour": [
         1,
         1,
@@ -9140,8 +9140,8 @@
     },
     {
       "id": "cotter-themeda-triandra",
-      "url": "/production/cotter-drive/assets/themeda-triandra-lod1-82511abcfd03.10d",
-      "sha256": "82511abcfd0397771e0eea01cd38010a3a31184bbff8e37b2dbb003bb4fd5a03",
+      "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
+      "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
       "colour": [
         1,
         1,
@@ -12345,8 +12345,8 @@
     },
     {
       "id": "cotter-lomandra-longifolia",
-      "url": "/production/cotter-drive/assets/lomandra-longifolia-lod1-7f9be79f4636.10d",
-      "sha256": "7f9be79f46367479c2cf23c9e2dafc800e153b4f55b9df66dfe97345da085a21",
+      "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
+      "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
       "colour": [
         1,
         1,
@@ -18238,5 +18238,5 @@
       "role": 0
     }
   ],
-  "expanded_triangle_count": 11225244
+  "expanded_triangle_count": 2769768
 }

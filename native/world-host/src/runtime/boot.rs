@@ -4,6 +4,9 @@ use std::sync::atomic::AtomicBool;
 
 const WOODLAND_SCENE_VOLUME: &str = "/production/lush-woodland/scene.q42";
 const WOODLAND_LOGIC_VOLUME: &str = "/data/ewm/camp.q42";
+const SPACE_CAMP_TAXI_PARK: &str = "/data/ewm/space-camp/taxi-park.q42";
+const SPACE_CAMP_TAXI_PARK_FRAGMENT: &str = "https://webizen.au/catalog/space-camp-taxi-park";
+const SCENE_PLACEMENT_KIND: &str = "https://webizen.au/scene/placement";
 
 /// LW-06: one-line fetch of `/data/ewm/places/<id>.q42` when it is not the woodland scene.
 pub(super) fn place_scene_volume_if_differs(place_id: &str) -> Option<String> {
@@ -27,6 +30,79 @@ pub(super) fn place_scene_volume_if_differs(place_id: &str) -> Option<String> {
 pub(super) fn place_logic_volume_if_differs(url: Option<&str>) -> Option<String> {
     let url = url.filter(|u| !u.is_empty() && *u != WOODLAND_LOGIC_VOLUME)?;
     Some(url.to_string())
+}
+
+/// SPACE-06 sidecar: Enhancement members from taxi-park.q42 as extra static scene assets.
+/// Project the woodland scene graph first so taxi index 0 cannot reorder first-paint organs.
+fn append_space_camp_enhancement_assets(host: &PoetSnapshot, scene: &mut Scene) {
+    let Ok(index) = super::knowledge::QuinIndex::from_host(host) else {
+        return;
+    };
+    let kind_pred = format!("{}kind", super::knowledge::REL);
+    for uri in index.rel(SPACE_CAMP_TAXI_PARK_FRAGMENT, "hasEnhancementAsset") {
+        let kind = index
+            .many(&uri, &kind_pred)
+            .into_iter()
+            .next()
+            .unwrap_or_default();
+        if kind != super::knowledge::SCENE_ASSET {
+            continue;
+        }
+        let Ok(id) = index.text(&uri, "id") else {
+            continue;
+        };
+        if scene.assets.iter().any(|a| a.id == id) {
+            continue;
+        }
+        let Ok(url) = index.text(&uri, "url") else {
+            continue;
+        };
+        let Ok(sha256) = index.text(&uri, "sha256") else {
+            continue;
+        };
+        let colour = index
+            .f32x4(&uri, ["colourR", "colourG", "colourB", "colourA"])
+            .unwrap_or([1.0, 1.0, 1.0, 1.0]);
+        let mut placements = Vec::new();
+        for p_uri in index.rel(&uri, "hasPlacement") {
+            let p_kind = index
+                .many(&p_uri, &kind_pred)
+                .into_iter()
+                .next()
+                .unwrap_or_default();
+            if p_kind != SCENE_PLACEMENT_KIND {
+                continue;
+            }
+            let Ok(pid) = index.text(&p_uri, "id") else {
+                continue;
+            };
+            let Ok(translation) = index.f64x3(&p_uri, "translation") else {
+                continue;
+            };
+            let Ok(rotation) = index.f64x4(
+                &p_uri,
+                ["rotationX", "rotationY", "rotationZ", "rotationW"],
+            ) else {
+                continue;
+            };
+            let Ok(scale) = index.f64x3(&p_uri, "scale") else {
+                continue;
+            };
+            placements.push(super::instances::Placement {
+                id: pid,
+                translation,
+                rotation,
+                scale,
+            });
+        }
+        scene.assets.push(Asset {
+            id,
+            url,
+            colour,
+            sha256,
+            placements,
+        });
+    }
 }
 
 pub(super) fn scene_asset_object(asset: &Asset, raw: &[u8]) -> Result<JsValue, JsValue> {
@@ -177,7 +253,9 @@ pub async fn boot() -> Result<(), JsValue> {
         portal.set_environment_probe_data(&packed, &rgb)?;
     }
     portal.set_shadows_enabled(true);
-    portal.set_screen_space_ao_enabled(true);
+    // Keep full-screen multi-pass SSAO on Tier A Desktop WebGPU only; skip extra full-res
+    // SSAO passes on mobile/laptop WebGPU & WebGL2 to preserve interactive 60 FPS headroom.
+    portal.set_screen_space_ao_enabled(!graphics_init.is_mobile && backend == "webgpu");
     let mut scene_url = if (backend == "webgl2"
         || graphics_init.requested_backend == "webgl2"
         || graphics_init.is_mobile)
@@ -224,13 +302,22 @@ pub async fn boot() -> Result<(), JsValue> {
         let q42_bytes = bytes(&scene_url, 16 * 1024 * 1024).await?;
         let scene_hash = hash(&q42_bytes);
         super::knowledge::admit(&mut host, &q42_bytes, "scene", "scene.q42").map_err(err)?;
-        let catalog = super::catalog::Catalog::from_host(&mut host).map_err(err)?;
         let projected = super::scene_q42::from_host(&host).map_err(err)?;
+        if let Ok(taxi_park_bytes) = bytes(SPACE_CAMP_TAXI_PARK, 1024 * 1024).await {
+            let _ = super::knowledge::admit(
+                &mut host,
+                &taxi_park_bytes,
+                "taxi-park",
+                "taxi-park.q42",
+            );
+        }
+        let catalog = super::catalog::Catalog::from_host(&mut host).map_err(err)?;
         let water_raw = bytes(&projected.water_url, 1024 * 1024).await?;
         if hash(&water_raw) != projected.water_sha256 {
             return Err(err("Water geometry digest mismatch"));
         }
         let mut scene = projected.scene;
+        append_space_camp_enhancement_assets(&host, &mut scene);
         scene.water = Some(super::scene_q42::water_from_bytes(&water_raw).map_err(err)?);
         scene_graph_receipt = json!({
             "format":"q42",

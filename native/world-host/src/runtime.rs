@@ -7,6 +7,8 @@ pub mod civics_sim;
 mod consent;
 mod drive_region;
 pub mod dynamic_world;
+#[cfg(target_arch = "wasm32")]
+mod explorer_ui;
 mod frame_telemetry;
 mod gis_ingest;
 mod gis_join;
