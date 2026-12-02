@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webizen.au/schemas/open-world/world-pack.v1.schema.json",
+  "title": "Webizen Composable Semantic World Pack",
+  "description": "Declarative .q42/.n3/.vibe scenario & mode pack applied onto the shared open world without Rust recompilation. Supports Civics.au Welfare, QualiaDB Ecosystem Showcase, Ecopunk Biosphere, and custom modes; aligned with poiesis/game-demo community-scenario-module.v1 and civics.au community-opportunity.ttl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "category",
+    "summary",
+    "non_violent",
+    "entry_spawn",
+    "artifacts",
+    "stations",
+    "scenarios",
+    "provenance"
+  ],
+  "properties": {
+    "schema": { "const": "webizen.world-pack/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "type": "string", "minLength": 1 },
+    "category": {
+      "enum": ["civics-welfare", "qualiadb-showcase", "ecopunk-biosphere", "free-roam", "custom"]
+    },
+    "summary": { "type": "string", "minLength": 1 },
+    "non_violent": { "const": true },
+    "not_real_world_advice_notice": { "type": "string" },
+    "entry_spawn": { "type": "string", "minLength": 1 },
+    "recommended_rigs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "roles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/role_ref" }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ontology_q42"],
+      "properties": {
+        "ontology_n3": { "$ref": "#/$defs/artifact_ref" },
+        "ontology_q42": { "$ref": "#/$defs/artifact_ref" },
+        "logic_vibe": { "$ref": "#/$defs/artifact_ref" },
+        "shacl_shapes_n3": { "$ref": "#/$defs/artifact_ref" }
+      }
+    },
+    "stations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/station" }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scenario" }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["licence", "sources"],
+      "properties": {
+        "licence": { "type": "string", "minLength": 1 },
+        "sources": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "vec2": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "sha256"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^/(?:data|production|site)/[a-zA-Z0-9._/-]+$" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 25165824 }
+      }
+    },
+    "role_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "perspective", "starting_summary"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,48}$" },
+        "label": { "type": "string", "minLength": 1 },
+        "perspective": { "enum": ["person-rebuilding", "council-officer", "community-steward", "researcher", "visitor"] },
+        "starting_summary": { "type": "string", "minLength": 1 },
+        "default_rig_id": { "type": "string" },
+        "initial_ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "person_weekly_income_aud": { "type": "number" },
+            "person_cash_aud": { "type": "number" },
+            "community_treasury_aud": { "type": "number" },
+            "council_capex_budget_aud": { "type": "number" },
+            "council_annual_opex_aud": { "type": "number" },
+            "housing_waitlist_households": { "type": "integer", "minimum": 0 },
+            "available_ground_bays": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "kind", "position_enu_m", "radius_m"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": [
+            "community-ground-bay",
+            "council-chambers",
+            "workshop-repair",
+            "qualiadb-sparql",
+            "qualiadb-shacl",
+            "qualiadb-digital-twin",
+            "qualiadb-10d-inspector",
+            "ecopunk-survey",
+            "campsite",
+            "landmark"
+          ]
+        },
+        "position_enu_m": { "$ref": "#/$defs/vec2" },
+        "radius_m": { "type": "number", "minimum": 3, "maximum": 120 },
+        "requires_camp_deploy": { "type": "boolean", "default": false },
+        "requires_parked": { "type": "boolean", "default": false },
+        "max_rig_length_m": { "type": "number", "minimum": 3, "maximum": 25 },
+        "nightly_fee_aud": { "type": "number", "minimum": 0 },
+        "scenario_id": { "type": "string" }
+      }
+    },
+    "consequence_dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "certainty", "summary"],
+      "properties": {
+        "scope": { "enum": ["person", "community", "project", "ecology", "delayed"] },
+        "certainty": { "enum": ["known", "likely", "disputed", "uncertain"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "delta_aud": { "type": "number" },
+        "delta_weekly_aud": { "type": "number" },
+        "delta_bays": { "type": "integer" },
+        "delta_waitlist": { "type": "integer" },
+        "rule_iri": { "type": "string" }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "action_iri", "logic_gates", "effects"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "action_iri": { "type": "string", "minLength": 1 },
+        "logic_gates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["shacl", "deontic", "n3", "linear-budget", "epistemic", "paraconsistent"] }
+        },
+        "requires_role": { "type": "array", "items": { "type": "string" } },
+        "min_cash_aud": { "type": "number" },
+        "effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/consequence_dimension" }
+        },
+        "next_node_id": { "type": ["string", "null"] }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt", "choices"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "prompt": { "type": "string", "minLength": 1 },
+        "completion_text": { "type": "string" },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/choice" } }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "mode", "trigger", "start_node_id", "nodes"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "mode": {
+          "enum": ["civics-decision", "housing-pathway", "camp-relocation", "field-survey", "eco-drive", "qualiadb-demo", "workshop-repair"]
+        },
+        "applicable_roles": { "type": "array", "items": { "type": "string" } },
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["immediate", "station-proximity", "park-and-deploy", "hitch-state", "scanner-target", "route-complete"] },
+            "station_id": { "type": "string" },
+            "radius_m": { "type": "number", "minimum": 2, "maximum": 200 }
+          }
+        },
+        "start_node_id": { "type": "string", "minLength": 1 },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "webizen.vehicle-descriptor/v1",
+  "id": "4wd-caravan",
+  "title": "4WD Touring Wagon + Tandem Off-Grid Caravan",
+  "rig_class": "4wd-caravan",
+  "description": "Heavy gross-combination-mass 4WD and 21ft self-contained tandem caravan with extended braking distance, full rear-mirror occlusion, and sustained climb thermal management.",
+  "tow_vehicle": {
+    "length_m": 5.05,
+    "width_m": 1.98,
+    "height_m": 1.95,
+    "wheelbase_m": 2.85,
+    "wheel_radius_m": 0.4,
+    "kerb_mass_kg": 2560,
+    "gvm_kg": 3350,
+    "gcm_kg": 6850,
+    "max_braked_tow_kg": 3500,
+    "max_towball_kg": 350,
+    "top_speed_kmh": 115,
+    "accel_mps2": 2.1,
+    "brake_mps2": 6.4,
+    "max_steer_deg": 31.0,
+    "drivetrain": "4wd",
+    "hitch_offset_z_m": -2.55
+  },
+  "trailer": {
+    "id": "outback-tandem-21ft",
+    "title": "21ft Tandem Off-Grid Touring Caravan",
+    "kind": "caravan-tandem",
+    "length_m": 6.85,
+    "width_m": 2.42,
+    "height_m": 2.98,
+    "axle_offset_m": 4.45,
+    "atm_kg": 2850,
+    "towball_kg": 265,
+    "max_articulation_deg": 66.0,
+    "occludes_rear_mirror": true,
+    "hitchable_default": true
+  },
+  "camera": {
+    "chase_distance_m": 9.8,
+    "chase_height_m": 3.3,
+    "wide_tow_distance_m": 17.5,
+    "wide_tow_height_m": 5.6,
+    "fov_min_deg": 55.0,
+    "fov_max_deg": 68.0,
+    "auto_recenter_s": 2.4
+  },
+  "thermal": {
+    "normal_coolant_c": 90.0,
+    "warn_coolant_c": 105.0,
+    "normal_oil_c": 96.0,
+    "warn_oil_c": 128.0,
+    "grade_load_factor": 1.75
+  },
+  "living_fitout": {
+    "berths": 4,
+    "supports_camp_deploy": true,
+    "deploy_features": [
+      "awning",
+      "stabiliser-legs",
+      "portable-solar",
+      "starlink-dish",
+      "annex"
+    ],
+    "solar_watts": 880,
+    "battery_kwh": 7.68,
+    "water_litres": 240,
+    "self_contained": true
+  },
+  "economics_aud": {
+    "purchase_estimate_aud": 68000,
+    "fitout_estimate_aud": 46000,
+    "weekly_fuel_maint_aud": 310,
+    "fuel_l_per_100km_solo": 11.4,
+    "fuel_l_per_100km_towing": 18.2
+  }
+}

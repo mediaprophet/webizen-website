@@ -1,0 +1,287 @@
+# ===========================================================================
+# Webizen / QualiaDB Computational Spatial Grid Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Defines:
+#   1. Canonical 30 cm (0.30 m) atomic 3D computational lattice (ix, iy, iz)
+#      in Cotter/Webizen Local ENU (+X = East, +Y = Up, +Z = South / -Z = North),
+#   2. 2x near-field instanced pyramid (L0 0.30 m -> L0.5 0.60 m -> L1 1.20 m)
+#      with continuous vertex morphing (0.85..1.0 R_max) + Unified GPU Toroidal
+#      Clipmap beyond 96 m out to 10 km horizon,
+#   3. Dual-surface hydrological & coastal bathymetric column addressing
+#      (rivers, lakes, bays, coastlines: simultaneous water plane + benthic bed),
+#   4. 64-bit Hilbert spatial indexing & 3D subsurface excavation columns.
+# ===========================================================================
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix grid:    <https://ns.webcivics.net/world-grid/> .
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header & Provenance
+# ---------------------------------------------------------------------------
+
+grid:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB 30 cm Computational Spatial Grid Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Defines the deterministic 0.30 m atomic spatial lattice (+X East, +Y Up, +Z South), 2x near-field instanced LoD rings (0.30 / 0.60 / 1.20 m), toroidal GPU clipmap beyond 96 m, dual-surface bathymetric/tidal column addressing for rivers, lakes, bays, and coastlines, Hilbert curve indexing, and 3D subsurface excavation columns." ;
+    grid:schemaVersion "1.1.0" ;
+    grid:atomicCellSizeM "0.30"^^xsd:decimal ;
+    grid:verticalSliceSizeM "0.30"^^xsd:decimal ;
+    grid:horizontalCrs "EPSG:7844" ;
+    grid:projectedLocalFrame "Local-ENU-Metres-XEast-YUp-ZSouth" ;
+    grid:verticalDatum "EPSG:5711" ;
+    grid:positiveXAxis "East" ;
+    grid:positiveYAxis "Up" ;
+    grid:positiveZAxis "South" ;
+    qudt:unit unit:M .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+grid:SpatialReferenceAnchor a rdfs:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:label "Geodetic Spatial Reference Anchor" ;
+    rdfs:comment "Pins a Local ENU computational lattice origin (+X East, +Y Up, +Z South) to GDA2020/WGS84 latitude, longitude, and AHD vertical datum." .
+
+grid:ScaleLevel a rdfs:Class ;
+    rdfs:label "Hierarchical Grid Scale Level" ;
+    rdfs:comment "One tier of the 2x nested computational tile pyramid (L0 0.30 m, L0.5 0.60 m, L1 1.20 m instanced; L2+ toroidal GPU clipmap)." .
+
+grid:ExecutionPrimitive a rdfs:Class ;
+    rdfs:label "GPU Rendering Execution Primitive" ;
+    rdfs:comment "Distinguishes hardware-instanced neutral .10d near-field tiles from far-field GPU toroidal geometry clipmap rings." .
+
+grid:GridCell a rdfs:Class ;
+    rdfs:subClassOf geo:SpatialObject ;
+    rdfs:label "Computational Grid Cell" ;
+    rdfs:comment "A deterministic spatial address (ix, iz) at a declared ScaleLevel, optionally extended vertically along iy for subsurface strata, excavation, burrows, nests, and underwater bathymetry." .
+
+grid:SubsurfaceVoxelCell a rdfs:Class ;
+    rdfs:subClassOf grid:GridCell ;
+    rdfs:label "30 cm Subsurface Volumetric Cell" ;
+    rdfs:comment "A 0.30 m x 0.30 m x 0.30 m 3D cell (ix, iy, iz) promoted on-demand into a sparse Hilbert-indexed 3D column for digging, tunnels, burrows, ant galleries, and undercut riverbanks." .
+
+grid:DualSurfaceHydroColumn a rdfs:Class ;
+    rdfs:subClassOf grid:GridCell ;
+    rdfs:label "Dual-Surface Hydrological / Coastal Bathymetric Column" ;
+    rdfs:comment "A 30 cm column carrying simultaneous water-surface elevation (river, lake, bay, or tidal ocean) and submerged benthic bed elevation (iy_bed <= iy_surface), enabling shallow water transparency, dynamic tides, and river wading." .
+
+grid:ActiveWindowRing a rdfs:Class ;
+    rdfs:label "Sliding Active-Window Streaming Ring" ;
+    rdfs:comment "Concentric distance band around the active observer/vehicle that updates on 2 * cell_size boundaries and applies continuous vertex morphing." .
+
+grid:SeamStitchingContract a rdfs:Class ;
+    rdfs:label "Multi-Scale LOD Seam Stitching Contract" ;
+    rdfs:comment "Declares how finer L(k) cells morph and lock boundary vertices onto adjacent coarser L(k+1) edges to eliminate T-junction cracks and wet specular faceting." .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+grid:anchorLatDeg a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:anchorLonDeg a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:elevationDatumM a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:metresPerDegLon a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:metresPerDegLat a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+
+grid:levelIndex a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:integer .
+grid:cellSizeM a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:decimal .
+grid:atomicSpanPerEdge a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:integer .
+grid:aggregatesLevel a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range grid:ScaleLevel .
+grid:subdividesInto a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range grid:ScaleLevel .
+grid:supportsExcavation a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:boolean .
+grid:usesExecutionPrimitive a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range grid:ExecutionPrimitive .
+
+grid:ix a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:integer ; rdfs:comment "East-West cell index: ix = floor(x_east_m / cellSizeM)." .
+grid:iy a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:integer ; rdfs:comment "Vertical 0.30 m slice index (0 = undisturbed grade, < 0 = subsurface/benthic, > 0 = mound/earthwork)." .
+grid:iz a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:integer ; rdfs:comment "South-North cell index in Cotter ENU (+Z = South, -Z = North): iz = floor(z_south_m / cellSizeM)." .
+grid:hilbertIndex64 a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:nonNegativeInteger .
+grid:atScaleLevel a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range grid:ScaleLevel .
+grid:anchoredTo a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range grid:SpatialReferenceAnchor .
+
+grid:waterSurfaceElevationAhdM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:bedElevationAhdM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:waterColumnDepthM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:tidalDatumLatM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal ; rdfs:comment "Lowest Astronomical Tide (LAT) offset relative to AHD for coastal and estuarine bay columns." .
+grid:tidalRangeM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:flowVelocityMs a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:waveHeightSignificantM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+
+grid:hasInnerRadiusM a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:hasOuterRadiusM a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:hasEvictRadiusM a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:originSnapMultiple a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:integer .
+grid:morphStartFraction a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:ringScaleLevel a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range grid:ScaleLevel .
+grid:maxResidentInstances a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:integer .
+grid:usesStitchingContract a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range grid:SeamStitchingContract .
+
+# ---------------------------------------------------------------------------
+# 4. Execution Primitives & 2x Nested Scale Pyramid (Two-Tier GPU Split)
+# ---------------------------------------------------------------------------
+
+grid:PrimitiveInstanced10d a grid:ExecutionPrimitive ;
+    rdfs:label "Hardware-Instanced Neutral .10d Base Tiles" ;
+    rdfs:comment "Near-field 0-96 m execution: full 3D micro-bevels, kerbs, ruts, riverbanks, beach swash, burrows, and active trenches." .
+
+grid:PrimitiveToroidalClipmap a grid:ExecutionPrimitive ;
+    rdfs:label "Unified GPU Toroidal Geometry Clipmap" ;
+    rdfs:comment "Far-field 96 m to 10 km execution: toroidal height + M64 + .emf textures rendering Cotter-to-Brindabella ridges, wide lakes, bays, and open coastline horizons in ~5 static draws with zero CPU re-binning." .
+
+grid:Level0Atomic a grid:ScaleLevel ;
+    rdfs:label "L0 Atomic Micro-Tile (0.30 m)" ;
+    grid:levelIndex 0 ;
+    grid:cellSizeM "0.30"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 1 ;
+    grid:supportsExcavation true ;
+    grid:usesExecutionPrimitive grid:PrimitiveInstanced10d ;
+    rdfs:comment "Canonical 30 cm x 30 cm ground, water-edge, and 30 cm cubed subsurface voxel cell. Governs tyre contact, kerbstones, riverbanks, swash lines, shovel digging, ant nests, wombat burrows, and social-graph edits." .
+
+grid:Level05NearBridge a grid:ScaleLevel ;
+    rdfs:label "L0.5 Driver Look-Ahead Bridge Tile (0.60 m)" ;
+    grid:levelIndex 1 ;
+    grid:cellSizeM "0.60"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 2 ;
+    grid:aggregatesLevel grid:Level0Atomic ;
+    grid:subdividesInto grid:Level0Atomic ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveInstanced10d ;
+    rdfs:comment "2x step (4:1 area ratio) bridging the 24-48 m driver focal zone so kerbs, river crests, beach berms, and ruts transition without popping." .
+
+grid:Level1Meso a grid:ScaleLevel ;
+    rdfs:label "L1 Meso-Tile (1.20 m)" ;
+    grid:levelIndex 2 ;
+    grid:cellSizeM "1.20"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 4 ;
+    grid:aggregatesLevel grid:Level05NearBridge ;
+    grid:subdividesInto grid:Level05NearBridge ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveInstanced10d ;
+    rdfs:comment "2x step covering 48-96 m with sparse pinned L0 civil, shoreline, and cliff cells preserving crisp verges and ledges out to mid-field." .
+
+grid:Level2ClipmapInner a grid:ScaleLevel ;
+    rdfs:label "L2 Toroidal Clipmap Inner Band (2.40 m -> 9.60 m)" ;
+    grid:levelIndex 3 ;
+    grid:cellSizeM "2.40"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 8 ;
+    grid:aggregatesLevel grid:Level1Meso ;
+    grid:subdividesInto grid:Level1Meso ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveToroidalClipmap ;
+    rdfs:comment "Beyond 96 m a 30 cm bevel subtends less than 0.18 deg; toroidal GPU clipmap rings render hills, river meanders, lakes, bays, and coastal headlands seamlessly." .
+
+grid:Level3ClipmapHorizon a grid:ScaleLevel ;
+    rdfs:label "L3 Toroidal Clipmap Horizon Band (19.20 m -> 38.40 m)" ;
+    grid:levelIndex 4 ;
+    grid:cellSizeM "19.20"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 64 ;
+    grid:aggregatesLevel grid:Level2ClipmapInner ;
+    grid:subdividesInto grid:Level2ClipmapInner ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveToroidalClipmap ;
+    rdfs:comment "Covers 1.2 km to 10 km regional catchments, Brindabella skyline, wide estuaries, and open ocean horizons." .
+
+# ---------------------------------------------------------------------------
+# 5. Active-Window Rings & Morph-Stitched Seam Contracts
+# ---------------------------------------------------------------------------
+
+grid:MorphChordStitching a grid:SeamStitchingContract ;
+    rdfs:label "Continuous Vertex Morph (0.85..1.0 R_max) + Linear Edge-Chord Lock" ;
+    rdfs:comment "Perimeter vertices slide smoothly onto the coarser L(k+1) edge chord across alpha = clamp((r - 0.85*R_max)/(0.15*R_max), 0, 1) with ring origins snapping on 2 * cell_size boundaries, eliminating T-junction cracks and wet specular faceting." .
+
+grid:Ring0NearField a grid:ActiveWindowRing ;
+    rdfs:label "Ring 0 — Immediate 0.30 m Interaction Bubble (0-24 m)" ;
+    grid:ringScaleLevel grid:Level0Atomic ;
+    grid:hasInnerRadiusM "0.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "24.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "28.8"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 20480 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+grid:Ring05LookAhead a grid:ActiveWindowRing ;
+    rdfs:label "Ring 0.5 — 0.60 m Driver Focal Bridge (24-48 m)" ;
+    grid:ringScaleLevel grid:Level05NearBridge ;
+    grid:hasInnerRadiusM "24.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "48.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "56.0"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 16384 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+grid:Ring1MesoField a grid:ActiveWindowRing ;
+    rdfs:label "Ring 1 — 1.20 m Mid-Field Collar (48-96 m)" ;
+    grid:ringScaleLevel grid:Level1Meso ;
+    grid:hasInnerRadiusM "48.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "96.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "112.0"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 16384 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+grid:Ring2ClipmapFar a grid:ActiveWindowRing ;
+    rdfs:label "Ring 2+ — GPU Toroidal Clipmap Horizon (96 m - 10 km)" ;
+    grid:ringScaleLevel grid:Level2ClipmapInner ;
+    grid:hasInnerRadiusM "96.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "10000.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "12000.0"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 5 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+# ---------------------------------------------------------------------------
+# 6. Cotter Valley & Coastal Reference Anchors
+# ---------------------------------------------------------------------------
+
+grid:CotterValleyAnchor a grid:SpatialReferenceAnchor ;
+    rdfs:label "Cotter Bend & Murrumbidgee Confluence GDA2020/AHD Origin" ;
+    grid:anchorLatDeg "-35.323796"^^xsd:double ;
+    grid:anchorLonDeg "148.940376"^^xsd:double ;
+    grid:elevationDatumM "462.6"^^xsd:double ;
+    grid:metresPerDegLon "90856.71"^^xsd:double ;
+    grid:metresPerDegLat "110945.98"^^xsd:double ;
+    rdfs:comment "Authoritative Cotter Bend anchor (+X East, +Y Up, +Z South) grounded to Geoscience Australia Terrarium DEM and ACTmapi GDA2020." .
+
+grid:JervisBayCoastalAnchor a grid:SpatialReferenceAnchor ;
+    rdfs:label "NSW South Coast / Jervis Bay Tidal Reference Anchor (Template)" ;
+    grid:anchorLatDeg "-35.060000"^^xsd:double ;
+    grid:anchorLonDeg "150.700000"^^xsd:double ;
+    grid:elevationDatumM "0.0"^^xsd:double ;
+    grid:metresPerDegLon "91125.00"^^xsd:double ;
+    grid:metresPerDegLat "110942.00"^^xsd:double ;
+    rdfs:comment "Reference coastal/bay anchor verifying that the same 0.30 m computational grid supports open ocean coastlines, sandy beaches, rocky headlands, and sheltered estuarine bays at 0.0 m AHD." .
+
+# ---------------------------------------------------------------------------
+# 7. N3Logic Subdivision & Dual-Surface Hydrology Invariants
+# ---------------------------------------------------------------------------
+
+{
+    ?cell a grid:SubsurfaceVoxelCell .
+} => {
+    ?cell grid:atScaleLevel grid:Level0Atomic .
+} .
+
+{
+    ?col a grid:DualSurfaceHydroColumn ;
+         grid:waterColumnDepthM ?d .
+    ?d log:greaterThan "0.0"^^xsd:decimal .
+} => {
+    ?col grid:hasSubmergedBenthicBed true .
+} .

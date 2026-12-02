@@ -26,3 +26,7 @@ __pycache__/
 /production/lush-woodland/recipes/*.obj
 /production/loader/artifacts/
 /target-production-core-wasm/
+/native/world-host/target/
+/production/cotter-drive/skl1-rigged/
+/production/cotter-drive/gis-build/
+/publication/generated/world.q42

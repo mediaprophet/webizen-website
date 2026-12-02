@@ -1,0 +1,359 @@
+# Webizen Semantic World Pack — Civics.au Welfare & Maslow's Challenge
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+# Notice: Fictional scenario — not real-world financial, legal, medical, or service-eligibility advice.
+
+@prefix c:     <https://civics.au/ns/evaluation#> .
+@prefix cw:    <https://webizen.au/packs/civics-welfare#> .
+@prefix wt:    <https://webizen.au/world-tiles/> .
+@prefix spawn: <https://webizen.au/world-tiles/spawn/> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix log:   <http://www.w3.org/2000/10/swap/log#> .
+
+# ---------------------------------------------------------------------------
+# 1. Pack & Provenance Metadata
+# ---------------------------------------------------------------------------
+
+cw:Pack a c:MethodPack, prov:Entity ;
+  dct:title "Civics.au Welfare & Maslow's Challenge — Community Grounds" ;
+  dct:description "Composable semantic pack modelling separated Person, Community, and Project ledgers, $15/night Community Ground bays, early-intervention housing pathways, council capex/opex decisions, and fair-terms cooperative work." ;
+  dct:license "CC-BY-NC-ND-4.0" ;
+  dct:source <https://civics.au/ontology/community-opportunity.ttl> ;
+  dct:source <https://civics.au/community-grounds.html> ;
+  dct:source <https://github.com/WebCivics/poiesis/tree/main/game-demo> ;
+  cw:nonViolent true ;
+  cw:prohibitsHumanWorthScoring true ;
+  cw:requiresNonJudgmentalLifeChapter true ;
+  cw:fictionalNotice "Fictional scenario — not real-world financial, legal, medical, or service-eligibility advice." .
+
+# ---------------------------------------------------------------------------
+# 2. Separated Scopes & Three Playable Perspectives
+# ---------------------------------------------------------------------------
+
+cw:PersonScope a rdfs:Class ;
+  rdfs:label "Person scope" ;
+  rdfs:comment "Individual weekly cashflow, shelter status, chosen commitments, and private LifeChapter preferences; never merged into community or council worth scores." .
+
+cw:CommunityScope a rdfs:Class ;
+  rdfs:label "Community scope" ;
+  rdfs:comment "Shared treasury, serviced bays, cooperative agreements, and preserved subgroup dissents." .
+
+cw:ProjectScope a rdfs:Class ;
+  rdfs:label "Project and civic scope" ;
+  rdfs:comment "Council capital expenditure, annual operating expenditure, waitlist series, and site safety plans." .
+
+cw:RolePersonRebuilding a c:ServicePathway, prov:Entity ;
+  rdfs:label "Person Rebuilding — Walkabout Participant" ;
+  cw:perspectiveId "person-rebuilding" ;
+  cw:operatesInScope cw:PersonScope ;
+  cw:defaultRig cw:RigPassatJayco ;
+  cw:weeklyIncomeBaselineAUD "600.00"^^xsd:decimal ;
+  cw:startingCashAUD "1200.00"^^xsd:decimal ;
+  cw:lifeChapterPrivacyDefault "prefer-not-to-disclose" ;
+  rdfs:comment "Supports study, care, recovery, and transition with dignified autonomy and W3C Solid-compatible personal data pod custody." .
+
+cw:RoleCouncilOfficer a c:EvaluationCase, prov:Entity ;
+  rdfs:label "Council / Government Officer — Civic Decision-Maker" ;
+  cw:perspectiveId "council-officer" ;
+  cw:operatesInScope cw:ProjectScope ;
+  cw:defaultRig cw:RigPassatSolo ;
+  cw:councilCapexBudgetAUD "1850000.00"^^xsd:decimal ;
+  cw:councilAnnualOpexAUD "240000.00"^^xsd:decimal ;
+  cw:waitlistHouseholds "320"^^xsd:integer ;
+  cw:initialGroundBays "0"^^xsd:integer ;
+  rdfs:comment "Evaluates early-intervention capital proposals against recurring crisis-accommodation case costs and multi-use civic value." .
+
+cw:RoleCommunitySteward a c:CommunityProfile, prov:Entity ;
+  rdfs:label "Community Steward — Cooperative Builder" ;
+  cw:perspectiveId "community-steward" ;
+  cw:operatesInScope cw:CommunityScope ;
+  cw:defaultRig cw:RigCampervanHiace ;
+  cw:communityTreasuryAUD "45000.00"^^xsd:decimal ;
+  cw:availableGroundBays "12"^^xsd:integer ;
+  rdfs:comment "Stewards microgrid works, committee mandates, fair-terms placements, and UDHR Article 27 contributor attribution." .
+
+# ---------------------------------------------------------------------------
+# 3. World Stations & Community Ground Bays ($15/night Concession Floor)
+# ---------------------------------------------------------------------------
+
+cw:CommunityGroundsProfile a c:CommunityProfile ;
+  rdfs:label "Cotter & Woodland Community Grounds Network" ;
+  c:hasSocialHousingSystemProfile cw:RegionalHousingProfile ;
+  c:hasMicrogridProgramme cw:GroundsMicrogrid ;
+  c:hasDigitalEconomyProfile cw:GroundsEdgeHub .
+
+cw:RegionalHousingProfile a c:SocialHousingSystemProfile ;
+  rdfs:label "Regional Transitional & Waitlist Series" ;
+  rdfs:comment "Keeps dwellings, households, waitlists, allocations, and crisis expenditure as separate series." .
+
+cw:GroundsMicrogrid a c:CommunityMicrogridProgramme ;
+  rdfs:label "Community Grounds Rooftop Solar & Islandable Battery Microgrid" ;
+  c:hasMeteringBillingArrangement cw:GroundsMetering ;
+  c:hasCriticalLoadPlan cw:GroundsCriticalLoad ;
+  c:hasResilienceHubPlan cw:GroundsResilienceHub .
+
+cw:GroundsMetering a c:MeteringBillingArrangement ;
+  rdfs:label "Separated measurement and concession tariff arrangement" .
+
+cw:GroundsCriticalLoad a c:CriticalLoadPlan ;
+  rdfs:label "Ablutions, drinking water, medical refrigeration, and community data hub critical load bus" .
+
+cw:GroundsResilienceHub a c:ResilienceHubPlan ;
+  rdfs:label "Tested community resilience hub for emergency disruptions" ;
+  c:hasDisasterRecoverySupportPlan cw:GroundsDisasterPlan .
+
+cw:GroundsDisasterPlan a c:DisasterRecoverySupportPlan ;
+  rdfs:label "Coordinated emergency agency and community power/water support plan" .
+
+cw:GroundsEdgeHub a c:LocalDigitalEconomyProfile ;
+  rdfs:label "Local connectivity and W3C Solid-compatible data pod edge hub" ;
+  c:hasCredentialPolicy cw:ConcessionCardPolicy .
+
+cw:ConcessionCardPolicy a c:LocalCredentialPolicy ;
+  rdfs:label "Privacy-preserving digital concession credential policy" ;
+  rdfs:comment "Verifies $15/night concession bay eligibility without surveillance, profiling, or unnecessary disclosure." .
+
+cw:StationCommunityGrounds a c:EarlyInterventionPathway ;
+  rdfs:label "Community Grounds Activity Centre" ;
+  cw:spawnRef spawn:community-grounds ;
+  cw:enuEastM "330.0"^^xsd:decimal ;
+  cw:enuNorthSouthM "55.1"^^xsd:decimal ;
+  cw:nightlyConcessionFeeAUD "15.00"^^xsd:decimal ;
+  cw:weeklyConcessionFeeAUD "105.00"^^xsd:decimal ;
+  cw:defaultStayCapDays "90"^^xsd:integer ;
+  cw:maxRigLengthM "16.0"^^xsd:decimal ;
+  cw:requiresCampDeploy true ;
+  c:hasSiteSafetyPlan cw:GroundsSafetyPlan .
+
+cw:GroundsSafetyPlan a c:SiteSafetyPlan ;
+  rdfs:label "Community Grounds restorative safety and emergency escalation plan" ;
+  rdfs:comment "Supports prevention, agreements, and immediate emergency escalation without suppressing help-seeking." .
+
+cw:StationCotterBend a c:EarlyInterventionPathway ;
+  rdfs:label "Cotter Bend & Campground Bay" ;
+  cw:spawnRef spawn:cotter-bend-campground ;
+  cw:enuEastM "-185.9644"^^xsd:decimal ;
+  cw:enuNorthSouthM "-77.4098"^^xsd:decimal ;
+  cw:nightlyConcessionFeeAUD "15.00"^^xsd:decimal ;
+  cw:maxRigLengthM "14.0"^^xsd:decimal ;
+  cw:requiresCampDeploy true .
+
+cw:StationCotterFieldStudio a c:CommunityLedRDandDActivity ;
+  rdfs:label "Cotter Road Field Studio Gateway" ;
+  cw:spawnRef spawn:cotter-field-studio ;
+  cw:enuEastM "1524.2293358013915"^^xsd:decimal ;
+  cw:enuNorthSouthM "461.8290072209246"^^xsd:decimal ;
+  cw:maxRigLengthM "16.0"^^xsd:decimal ;
+  c:hasInnovationBenefitAgreement cw:FieldStudioBenefitAgreement .
+
+cw:FieldStudioBenefitAgreement a c:InnovationBenefitAgreement ;
+  rdfs:label "UDHR Art. 27 contributor attribution & local benefit agreement" .
+
+cw:StationStromloGateway a c:EvaluationCase ;
+  rdfs:label "Stromlo Forest Park Ridge & Civic Chambers Briefing" ;
+  cw:spawnRef spawn:stromlo-gateway ;
+  cw:enuEastM "1920.0"^^xsd:decimal ;
+  cw:enuNorthSouthM "380.0"^^xsd:decimal .
+
+cw:StationWoodlandCamp a prov:Location ;
+  rdfs:label "Woodland Field Studio Camp" ;
+  cw:spawnRef spawn:woodland-camp ;
+  cw:enuEastM "0.0"^^xsd:decimal ;
+  cw:enuNorthSouthM "0.0"^^xsd:decimal ;
+  cw:maxRigLengthM "14.0"^^xsd:decimal ;
+  cw:requiresCampDeploy true .
+
+# ---------------------------------------------------------------------------
+# 4. Vehicle & Living Rig Descriptors (GVM / Towball / Cost Tradeoffs)
+# ---------------------------------------------------------------------------
+
+cw:RigPassatSolo a prov:Entity ;
+  rdfs:label "Passat B7 Wagon + Tent / Swag (Solo)" ;
+  cw:rigId "passat-b7-solo" ;
+  cw:rigLengthM "4.77"^^xsd:decimal ;
+  cw:brakedTowRatingKg "1600"^^xsd:integer ;
+  cw:towballRatingKg "150"^^xsd:integer ;
+  cw:trailerAtmKg "0"^^xsd:integer ;
+  cw:weeklyRunningAUD "95.00"^^xsd:decimal .
+
+cw:RigPassatJayco a prov:Entity ;
+  rdfs:label "Passat B7 Wagon + Jayco Camper Trailer" ;
+  cw:rigId "passat-b7-jayco" ;
+  cw:rigLengthM "9.90"^^xsd:decimal ;
+  cw:brakedTowRatingKg "1600"^^xsd:integer ;
+  cw:towballRatingKg "150"^^xsd:integer ;
+  cw:trailerAtmKg "950"^^xsd:integer ;
+  cw:estimatedTowballKg "95"^^xsd:integer ;
+  cw:weeklyRunningAUD "125.00"^^xsd:decimal .
+
+cw:RigCampervanHiace a prov:Entity ;
+  rdfs:label "HiAce High-Roof Campervan" ;
+  cw:rigId "campervan-hiace" ;
+  cw:rigLengthM "5.38"^^xsd:decimal ;
+  cw:payloadMarginKg "900"^^xsd:integer ;
+  cw:trailerAtmKg "0"^^xsd:integer ;
+  cw:weeklyRunningAUD "135.00"^^xsd:decimal .
+
+cw:Rig4wdCaravan a prov:Entity ;
+  rdfs:label "4WD Dual-Cab + Single-Axle Caravan" ;
+  cw:rigId "4wd-caravan" ;
+  cw:rigLengthM "12.40"^^xsd:decimal ;
+  cw:brakedTowRatingKg "3500"^^xsd:integer ;
+  cw:towballRatingKg "350"^^xsd:integer ;
+  cw:trailerAtmKg "2200"^^xsd:integer ;
+  cw:estimatedTowballKg "220"^^xsd:integer ;
+  cw:weeklyRunningAUD "185.00"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 5. Early-Intervention Council Options & Case-Cost Counterevidence
+# ---------------------------------------------------------------------------
+
+cw:ProposalFullHub a c:Option ;
+  rdfs:label "Approve & Fund Full Community Grounds Hub (24 Bays)" ;
+  cw:capexAUD "1450000.00"^^xsd:decimal ;
+  cw:netAnnualOpexAUD "95000.00"^^xsd:decimal ;
+  cw:servicedBaysAdded "24"^^xsd:integer ;
+  cw:projectedWaitlistDelta "-38"^^xsd:integer ;
+  c:hasConstraint cw:SafetyPlanRequiredConstraint .
+
+cw:ProposalPilot10 a c:Option ;
+  rdfs:label "Stage a 10-Bay Early-Intervention Pilot" ;
+  cw:capexAUD "480000.00"^^xsd:decimal ;
+  cw:netAnnualOpexAUD "42000.00"^^xsd:decimal ;
+  cw:servicedBaysAdded "10"^^xsd:integer ;
+  cw:projectedWaitlistDelta "-14"^^xsd:integer ;
+  c:hasConstraint cw:SixMonthReviewMilestone .
+
+cw:ProposalConditional a c:Option ;
+  rdfs:label "Approve with Fair-Terms & Safety Conditions (18 Bays)" ;
+  cw:capexAUD "1180000.00"^^xsd:decimal ;
+  cw:netAnnualOpexAUD "76000.00"^^xsd:decimal ;
+  cw:servicedBaysAdded "18"^^xsd:integer ;
+  cw:projectedWaitlistDelta "-28"^^xsd:integer ;
+  c:hasConstraint cw:FairTermsAssessmentRequired .
+
+cw:ProposalRefuseDefer a c:Option ;
+  rdfs:label "Refuse or Defer Community Grounds Proposal" ;
+  cw:capexAUD "0.00"^^xsd:decimal ;
+  cw:crisisAnnualOpexShiftAUD "165000.00"^^xsd:decimal ;
+  cw:servicedBaysAdded "0"^^xsd:integer ;
+  cw:projectedWaitlistDelta "18"^^xsd:integer ;
+  c:hasCounterevidence cw:CrisisMotelCaseCostRecord .
+
+cw:CrisisMotelCaseCostRecord a c:CaseCostRecord ;
+  rdfs:label "Emergency motel and crisis-response cost shift" ;
+  c:numericValue "165000.00"^^xsd:decimal ;
+  c:currency "AUD" ;
+  c:limitation "Fictional modelling estimate; crisis expenditure varies with regional vacancy and specialist support demand." .
+
+# ---------------------------------------------------------------------------
+# 6. Fair-Terms Contribution & Paraconsistent Attribution Safeguards
+# ---------------------------------------------------------------------------
+
+cw:SolarWorkshopPlacement a c:ContributionPlacement ;
+  rdfs:label "Voluntary Solar & Data-Hub Mutual Learning Placement" ;
+  c:contributorPathway cw:RolePersonRebuilding ;
+  c:requiresSafeguard cw:VoluntaryExitSafeguard ;
+  c:requiresSafeguard cw:NoLocalWorkDisplacementSafeguard .
+
+cw:WorkshopFairContract a c:HostAgreement ;
+  rdfs:label "Shared Microgrid Repair Contract with UDHR Art. 27 Attribution" ;
+  c:hasFairTermsAssessment cw:MicrogridFairTerms ;
+  c:hasLocalWorkerImpactAssessment cw:MicrogridWorkerImpact .
+
+cw:MicrogridFairTerms a c:FairTermsAssessment ;
+  rdfs:label "Fair payment, consent, and shared attribution check" .
+
+cw:MicrogridWorkerImpact a c:LocalWorkerImpactAssessment ;
+  rdfs:label "Verification that cooperative work pays fair rates and protects local trades" .
+
+cw:VoluntaryExitSafeguard a c:Constraint ;
+  rdfs:label "Voluntary participation with unrestricted right of exit" .
+
+cw:NoLocalWorkDisplacementSafeguard a c:Constraint ;
+  rdfs:label "Must not displace paid local trades without transparent local agreement" .
+
+cw:SafetyPlanRequiredConstraint a c:Constraint ;
+  rdfs:label "Requires active c:SiteSafetyPlan without help-seeking suppression" .
+
+cw:SixMonthReviewMilestone a c:Constraint ;
+  rdfs:label "Requires transparent 6-month community and housing outcome review" .
+
+cw:FairTermsAssessmentRequired a c:Constraint ;
+  rdfs:label "Requires c:FairTermsAssessment and c:LocalWorkerImpactAssessment prior to commissioning" .
+
+# ---------------------------------------------------------------------------
+# 7. SHACL Shapes (Structural Validation Gates)
+# ---------------------------------------------------------------------------
+
+cw:BayStaySafetyShape a sh:NodeShape ;
+  sh:targetClass c:EarlyInterventionPathway ;
+  sh:property [
+    sh:path cw:maxRigLengthM ;
+    sh:minCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive 4.0 ;
+    sh:maxInclusive 25.0
+  ] ;
+  sh:property [
+    sh:path cw:nightlyConcessionFeeAUD ;
+    sh:maxInclusive 15.00
+  ] .
+
+cw:ContributionSafeguardShape a sh:NodeShape ;
+  sh:targetClass c:ContributionPlacement ;
+  sh:property [
+    sh:path c:requiresSafeguard ;
+    sh:minCount 2
+  ] .
+
+cw:FairContractShape a sh:NodeShape ;
+  sh:targetClass c:HostAgreement ;
+  sh:property [
+    sh:path c:hasFairTermsAssessment ;
+    sh:minCount 1
+  ] ;
+  sh:property [
+    sh:path c:hasLocalWorkerImpactAssessment ;
+    sh:minCount 1
+  ] .
+
+# ---------------------------------------------------------------------------
+# 8. Deontic & N3 Logic Rules
+# ---------------------------------------------------------------------------
+
+cw:RuleBayFitAndDeploy a cw:N3Rule ;
+  rdfs:label "Bay deployment permits parked rigs within bay length limit" ;
+  cw:ruleCondition "rigLengthM <= maxRigLengthM AND parked == true" ;
+  cw:ruleConsequence "Deontic:Permitted cw:DeployCommunityBay" .
+
+cw:RuleNoHumanWorthScore a cw:DeonticRule ;
+  rdfs:label "Prohibit collapsing natural persons into morality or worth scores" ;
+  cw:ruleCondition "entity rdf:type cw:PersonScope" ;
+  cw:ruleConsequence "Deontic:Forbidden cw:AssignMoralityOrWorthScore" .
+
+cw:RuleNonDisplacement a cw:DeonticRule ;
+  rdfs:label "Contribution placement must preserve voluntary exit and paid local work" ;
+  cw:ruleCondition "placement a c:ContributionPlacement" ;
+  cw:ruleConsequence "Deontic:Obligatory cw:VoluntaryExitSafeguard, cw:NoLocalWorkDisplacementSafeguard" .
+
+cw:RuleParaconsistentAttribution a cw:ParaconsistentRule ;
+  rdfs:label "Solo-credit claim preserves prior contributor testimony as contested dissent" ;
+  cw:ruleCondition "action == cw:ClaimSoloCredit" ;
+  cw:ruleConsequence "Emit cw:ContestedAttribution AND open cw:RestitutionPathway" .
+
+{ ?p a c:ContributionPlacement . }
+=>
+{ ?p c:requiresSafeguard cw:VoluntaryExitSafeguard ;
+     c:requiresSafeguard cw:NoLocalWorkDisplacementSafeguard . } .
+
+{ ?opt a c:Option ;
+       cw:servicedBaysAdded 0 ;
+       cw:projectedWaitlistDelta ?w . }
+=>
+{ ?opt c:hasCounterevidence cw:CrisisMotelCaseCostRecord . } .

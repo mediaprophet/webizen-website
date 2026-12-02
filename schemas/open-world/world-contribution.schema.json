@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webizen.au/schemas/open-world/world-contribution.v1.schema.json",
+  "title": "Webizen Social-Graph World Contribution Fragment",
+  "description": "A signed, consented, bounded spatial & semantic contribution authored by a participant, community ground, or council so elements of multiple worlds compose cleanly into the unified viewport without central surveillance or griefing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "contributor",
+    "scope",
+    "stewardship",
+    "anchor_enu_m",
+    "non_violent",
+    "budget_claim",
+    "artifacts",
+    "provenance"
+  ],
+  "properties": {
+    "schema": { "const": "webizen.world-contribution/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{2,95}$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "summary": { "type": "string", "maxLength": 600 },
+    "non_violent": { "const": true },
+    "contributor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifier", "display_name", "role"],
+      "properties": {
+        "identifier": { "type": "string", "minLength": 4 },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "role": { "enum": ["participant", "community-steward", "council-officer", "researcher", "commons-maintainer"] },
+        "pod_uri": { "type": "string", "format": "uri" },
+        "signature_alg": { "enum": ["ed25519", "qecp-ed25519-mldsa87", "unsigned-local-draft"] },
+        "signature_hex": { "type": "string" }
+      }
+    },
+    "scope": {
+      "enum": ["local-private", "peer-shared", "community-ground", "public-commons"]
+    },
+    "stewardship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "proposal_status"],
+      "properties": {
+        "kind": { "enum": ["personal-camp", "shared-ground-proposal", "host-agreed-installation", "field-observation", "cooperative-project"] },
+        "proposal_status": { "enum": ["draft", "proposed", "agreed", "contested-paraconsistent", "withdrawn"] },
+        "host_agreement_iri": { "type": "string" },
+        "supersedes_id": { "type": ["string", "null"] },
+        "competes_with_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "anchor_enu_m": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "anchor_wgs84": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": { "type": "number" }
+    },
+    "yaw_rad": { "type": "number", "default": 0 },
+    "footprint_radius_m": { "type": "number", "minimum": 1, "maximum": 250, "default": 12 },
+    "budget_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_triangles", "total_bytes"],
+      "properties": {
+        "total_triangles": { "type": "integer", "minimum": 0, "maximum": 50000 },
+        "total_bytes": { "type": "integer", "minimum": 1, "maximum": 8388608 }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["graph_q42"],
+      "properties": {
+        "graph_n3": { "$ref": "#/$defs/artifact_ref" },
+        "graph_q42": { "$ref": "#/$defs/artifact_ref" },
+        "logic_vibe": { "$ref": "#/$defs/artifact_ref" },
+        "bundle_hmc": { "$ref": "#/$defs/artifact_ref" },
+        "meshes_10d": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/mesh_placement" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["licence", "created_at"],
+      "properties": {
+        "licence": { "type": "string", "minLength": 1 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "attribution": { "type": "string" },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "sha256", "bytes"],
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 8388608 }
+      }
+    },
+    "mesh_placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "sha256", "bytes", "triangles"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$" },
+        "url": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 4194304 },
+        "triangles": { "type": "integer", "minimum": 1, "maximum": 25000 },
+        "offset_enu_m": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        },
+        "yaw_rad": { "type": "number", "default": 0 },
+        "scale": { "type": "number", "minimum": 0.1, "maximum": 10.0, "default": 1.0 }
+      }
+    }
+  }
+}

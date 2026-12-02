@@ -18,12 +18,17 @@ use super::ocs_frames::{
 };
 use crate::runtime::vehicle::{
     corridor_height_at, corridor_zone_at, default_corridor_obstacles, CircleObstacle,
-    DriveCameraMode, VehicleInput, VehicleRig, CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_YAW_RAD,
-    CAMPSITE_SPAWN_Z,
+    DriveCameraMode, VehicleDescriptor, VehicleInput, VehicleRig, CAMPSITE_SPAWN_X,
+    CAMPSITE_SPAWN_YAW_RAD, CAMPSITE_SPAWN_Z,
 };
+use crate::runtime::dynamic_world::{
+    fetch_and_mount_pack, publish_dynamic_world_receipt, DynamicWorldHost, WorldContribution,
+};
+use crate::runtime::vehicle_camera::GtaChaseCamera;
+use crate::runtime::wildlife_yield::WildlifeFleet;
 use qualia_core_db::mini_parser::hash_token;
 use qualia_core_db::render::camera::{orbit_view_projection_with_near, CAMERA_NEAR_PLANE};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 const CATCHMENT_ORIGIN_LAT_DEG: f64 = -35.29;
 const CATCHMENT_ORIGIN_LON_DEG: f64 = 149.07;
@@ -97,11 +102,19 @@ struct LivePlayBridge {
     last_inspected_slug: Option<String>,
     last_inspected_placement: Option<String>,
     vehicle: VehicleRig,
+    vehicle_camera: GtaChaseCamera,
+    wildlife: WildlifeFleet,
+    dynamic_world: Rc<RefCell<DynamicWorldHost>>,
+    active_tile_id: Option<String>,
+    drive_region: Option<Rc<super::drive_region::DriveRegion>>,
     vehicle_keys: VehicleKeyState,
     vehicle_pedal: VehicleInput,
     vehicle_obstacles: Vec<CircleObstacle>,
     last_vehicle_stamp_ms: f64,
     last_vehicle_active: bool,
+    wildlife_homes: BTreeMap<String, Vec<([f64; 3], [f64; 4], [f64; 3])>>,
+    last_wildlife_sync_ms: f64,
+    wildlife_clock_s: f64,
 }
 
 impl LivePlayBridge {
@@ -113,6 +126,9 @@ impl LivePlayBridge {
             CATCHMENT_ORIGIN_LON_DEG,
             CATCHMENT_ORIGIN_ALT_M,
         );
+        let vehicle = VehicleRig::spawn_campsite();
+        let mut vehicle_camera = GtaChaseCamera::from_camera_spec(vehicle.descriptor.camera.clone());
+        vehicle_camera.snap_to_rig(&vehicle);
         Self {
             ocs_tree,
             floating_origin: FloatingOrigin::new(origin_ecef, ScaleRegime::LocalEnu),
@@ -126,12 +142,20 @@ impl LivePlayBridge {
             last_publish_ms: 0.0,
             last_inspected_slug: None,
             last_inspected_placement: None,
-            vehicle: VehicleRig::spawn_campsite(),
+            vehicle,
+            vehicle_camera,
+            wildlife: WildlifeFleet::cotter_woodland_default(),
+            dynamic_world: Rc::new(RefCell::new(DynamicWorldHost::new())),
+            active_tile_id: Some("tile_0_0".into()),
+            drive_region: None,
             vehicle_keys: VehicleKeyState::default(),
             vehicle_pedal: VehicleInput::default(),
             vehicle_obstacles: default_corridor_obstacles(),
             last_vehicle_stamp_ms: 0.0,
             last_vehicle_active: false,
+            wildlife_homes: BTreeMap::new(),
+            last_wildlife_sync_ms: 0.0,
+            wildlife_clock_s: 0.0,
         }
     }
 }
@@ -358,27 +382,11 @@ fn combined_vehicle_input(keys: VehicleKeyState, pedal: VehicleInput) -> Vehicle
 }
 
 fn publish_vehicle_state(rig: &VehicleRig) {
-    let t = rig.telemetry();
-    let payload = json!({
-        "active": t.active,
-        "speed_kmh": t.speed_kmh,
-        "gear": t.gear,
-        "pitch_deg": t.pitch_deg,
-        "roll_deg": t.roll_deg,
-        "steer_deg": t.steer_deg,
-        "surface": t.surface,
-        "traction": t.traction,
-        "hitch_attached": t.hitch_attached,
-        "trailer_yaw_deg": t.trailer_yaw_deg,
-        "headlights": t.headlights,
-        "brake_lights": t.brake_lights,
-        "reverse_lights": t.reverse_lights,
-        "camera_mode": t.camera_mode,
-        "x": t.x,
-        "y": t.y,
-        "z": t.z,
-        "corridor_zone": t.corridor_zone
+    let (active_tile, floating_origin_enu) = PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        (br.active_tile_id.clone(), br.floating_origin.anchor_enu)
     });
+    let payload = rig.telemetry_snapshot(active_tile.as_deref(), floating_origin_enu);
     if let Some(win) = web_sys::window() {
         if let Ok(parsed) = js_sys::JSON::parse(&payload.to_string()) {
             let _ = js_sys::Reflect::set(&win, &"__webizenVehicleState".into(), &parsed);
@@ -386,8 +394,594 @@ fn publish_vehicle_state(rig: &VehicleRig) {
     }
 }
 
+pub(super) fn install_drive_region(state: &Shared, region: Rc<super::drive_region::DriveRegion>) {
+    let rig = PLAY_BRIDGE.with(|bridge| {
+        let mut bridge = bridge.borrow_mut();
+        bridge.vehicle = region.spawn();
+        let rig = bridge.vehicle.clone();
+        bridge.vehicle_camera.snap_to_rig(&rig);
+        bridge.drive_region = Some(region);
+        bridge.vehicle_obstacles.clear();
+        rig
+    });
+    {
+        let mut w = state.borrow_mut();
+        sync_vehicle_scene_placements(&mut w, &rig);
+        apply_vehicle_camera(&mut w, &rig);
+    }
+    publish_vehicle_state(&rig);
+}
+
+fn quat_rotate(q: [f64; 4], v: [f64; 3]) -> [f64; 3] {
+    let tx = 2.0 * (q[1] * v[2] - q[2] * v[1]);
+    let ty = 2.0 * (q[2] * v[0] - q[0] * v[2]);
+    let tz = 2.0 * (q[0] * v[1] - q[1] * v[0]);
+    [
+        v[0] + q[3] * tx + (q[1] * tz - q[2] * ty),
+        v[1] + q[3] * ty + (q[2] * tx - q[0] * tz),
+        v[2] + q[3] * tz + (q[0] * ty - q[1] * tx),
+    ]
+}
+
+fn baked_mesh_placement_3d(
+    baked_origin: [f64; 3],
+    baked_yaw_rad: f64,
+    target_pos: [f64; 3],
+    target_yaw_rad: f64,
+    pitch_rad: f64,
+    roll_rad: f64,
+    scale: [f64; 3],
+) -> ([f64; 3], [f64; 4], [f64; 3]) {
+    // 1. Straighten baked mesh (-baked_yaw) -> local +Z forward, +X left
+    // 2. Apply terrain pitch & roll in local vehicle frame
+    // 3. Rotate to world heading (target_yaw + PI aligns +Z to forward_xz = (-sin, -cos))
+    let q_unbake = [0.0, (-baked_yaw_rad * 0.5).sin(), 0.0, (-baked_yaw_rad * 0.5).cos()];
+    let q_tilt = quat_yaw_pitch_roll(target_yaw_rad + std::f64::consts::PI, pitch_rad, roll_rad);
+    let q_raw = quat_mul(q_tilt, q_unbake);
+    let n = (q_raw[0] * q_raw[0] + q_raw[1] * q_raw[1] + q_raw[2] * q_raw[2] + q_raw[3] * q_raw[3]).sqrt();
+    let q = if n > 1e-12 {
+        [q_raw[0] / n, q_raw[1] / n, q_raw[2] / n, q_raw[3] / n]
+    } else {
+        [0.0, 0.0, 0.0, 1.0]
+    };
+    let scaled_origin = [
+        baked_origin[0] * scale[0],
+        baked_origin[1] * scale[1],
+        baked_origin[2] * scale[2],
+    ];
+    let rot_origin = quat_rotate(q, scaled_origin);
+    let translation = [
+        target_pos[0] - rot_origin[0],
+        target_pos[1] - rot_origin[1],
+        target_pos[2] - rot_origin[2],
+    ];
+    (translation, q, scale)
+}
+
+fn sample_footprint_plane(
+    cx: f64,
+    cz: f64,
+    yaw_rad: f64,
+    half_wheelbase: f64,
+    half_track: f64,
+    fallback_y: f64,
+    region: Option<&super::drive_region::DriveRegion>,
+) -> (f64, f64, f64) {
+    let Some(r) = region else {
+        return (fallback_y, 0.0, 0.0);
+    };
+    let fx = -yaw_rad.sin();
+    let fz = -yaw_rad.cos();
+    let lx = -yaw_rad.cos();
+    let lz = yaw_rad.sin();
+    let h_c = r.height(cx, cz);
+    let h_fl = r.height(cx + fx * half_wheelbase + lx * half_track, cz + fz * half_wheelbase + lz * half_track);
+    let h_fr = r.height(cx + fx * half_wheelbase - lx * half_track, cz + fz * half_wheelbase - lz * half_track);
+    let h_rl = r.height(cx - fx * half_wheelbase + lx * half_track, cz - fz * half_wheelbase + lz * half_track);
+    let h_rr = r.height(cx - fx * half_wheelbase - lx * half_track, cz - fz * half_wheelbase - lz * half_track);
+    let h_front = 0.5 * (h_fl + h_fr);
+    let h_rear = 0.5 * (h_rl + h_rr);
+    let h_left = 0.5 * (h_fl + h_rl);
+    let h_right = 0.5 * (h_fr + h_rr);
+    let avg_y = 0.25 * (h_fl + h_fr + h_rl + h_rr);
+    let pitch = (h_rear - h_front).atan2(2.0 * half_wheelbase).clamp(-0.35, 0.35);
+    let roll = (h_left - h_right).atan2(2.0 * half_track).clamp(-0.28, 0.28);
+    (avg_y.max(h_c), pitch, roll)
+}
+
+fn quat_mul(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
+    [
+        a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+        a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+        a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+        a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+    ]
+}
+
+fn quat_yaw_pitch_roll(yaw: f64, pitch: f64, roll: f64) -> [f64; 4] {
+    let qy = [0.0, (yaw * 0.5).sin(), 0.0, (yaw * 0.5).cos()];
+    let qp = [(pitch * 0.5).sin(), 0.0, 0.0, (pitch * 0.5).cos()];
+    let qr = [0.0, 0.0, (roll * 0.5).sin(), (roll * 0.5).cos()];
+    let q = quat_mul(quat_mul(qy, qp), qr);
+    let n = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt();
+    if n > 1e-12 {
+        [q[0] / n, q[1] / n, q[2] / n, q[3] / n]
+    } else {
+        [0.0, 0.0, 0.0, 1.0]
+    }
+}
+
+fn avoid_vehicle_xz(x: f64, z: f64, rig: &VehicleRig, min_clear_m: f64) -> (f64, f64) {
+    let mut ox = x;
+    let mut oz = z;
+    for &(vx, vz) in &[(rig.x, rig.z), (rig.trailer.x, rig.trailer.z)] {
+        let dx = ox - vx;
+        let dz = oz - vz;
+        let dist_sq = dx * dx + dz * dz;
+        if dist_sq < min_clear_m * min_clear_m {
+            let dist = dist_sq.sqrt().max(0.01);
+            let push = min_clear_m - dist;
+            ox += (dx / dist) * push;
+            oz += (dz / dist) * push;
+        }
+    }
+    (ox, oz)
+}
+
+fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
+    let has_vehicle_assets = w.scene.assets.iter().any(|a| {
+        a.id.starts_with("car-passat-b7--") || a.id.starts_with("vintage-windup-camper--")
+    });
+    if !has_vehicle_assets || w.upload.is_null() {
+        return false;
+    }
+
+    const CAR_BAKED_ORIGIN: [f64; 3] = [-25.5, 4.490922, 29.3];
+    const CAR_BAKED_YAW: f64 = -0.12;
+    const CAMPER_BAKED_ORIGIN: [f64; 3] = [-21.0, 4.490922, 28.0];
+    const CAMPER_BAKED_YAW: f64 = 0.0;
+
+    let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+    let car_fallback_y = rig.wheels.contact_y.iter().sum::<f64>() * 0.25;
+    let (car_plane_y, car_pitch, car_roll) = sample_footprint_plane(
+        rig.x,
+        rig.z,
+        rig.yaw,
+        1.36,
+        0.78,
+        car_fallback_y,
+        region.as_deref(),
+    );
+    let car_ground_y = car_plane_y + 0.06;
+
+    let camper_fallback_y = rig.trailer.y - super::vehicle::JAYCO_WHEEL_RADIUS_M;
+    let (camper_plane_y, camper_pitch, camper_roll) = sample_footprint_plane(
+        rig.trailer.x,
+        rig.trailer.z,
+        rig.trailer.yaw,
+        1.55,
+        0.88,
+        camper_fallback_y,
+        region.as_deref(),
+    );
+    let camper_ground_y = camper_plane_y + 0.06;
+    let hide_car_for_cockpit = rig.camera_mode == DriveCameraMode::CockpitDriver;
+    let hide_trailer = !rig.trailer_present;
+
+    let mut changed = false;
+    for asset in &mut w.scene.assets {
+        if asset.id.starts_with("car-passat-b7--") {
+            let (t, q, sc) = if hide_car_for_cockpit {
+                ([rig.x, car_ground_y - 500.0, rig.z], [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
+            } else {
+                baked_mesh_placement_3d(
+                    CAR_BAKED_ORIGIN,
+                    CAR_BAKED_YAW,
+                    [rig.x, car_ground_y, rig.z],
+                    rig.yaw,
+                    car_pitch,
+                    car_roll,
+                    [1.0, 1.0, 1.0],
+                )
+            };
+            if asset.placements.is_empty() {
+                asset.placements.push(super::instances::Placement {
+                    id: format!("live-{}", asset.id),
+                    translation: t,
+                    rotation: q,
+                    scale: sc,
+                });
+            } else {
+                asset.placements[0].translation = t;
+                asset.placements[0].rotation = q;
+                asset.placements[0].scale = sc;
+            }
+            changed = true;
+        } else if asset.id.starts_with("vintage-windup-camper--") {
+            let is_camp_deployed_only = matches!(
+                asset.id.as_str(),
+                "vintage-windup-camper--canvas"
+                    | "vintage-windup-camper--screen"
+                    | "vintage-windup-camper--canvas-seam"
+                    | "vintage-windup-camper--screen-wire"
+                    | "vintage-windup-camper--canvas-roof"
+                    | "vintage-windup-camper--chrome"
+                    | "vintage-windup-camper--steel"
+                    | "vintage-windup-camper--step"
+            );
+            let is_roof = asset.id == "vintage-windup-camper--roof";
+            let (t, q, sc) = if hide_trailer || (is_camp_deployed_only && !rig.camp_deployed) {
+                (
+                    [rig.trailer.x, camper_ground_y - 500.0, rig.trailer.z],
+                    [0.0, 0.0, 0.0, 1.0],
+                    [0.01, 0.01, 0.01],
+                )
+            } else {
+                let y_offset = if is_roof && !rig.camp_deployed { -1.24 } else { 0.0 };
+                baked_mesh_placement_3d(
+                    CAMPER_BAKED_ORIGIN,
+                    CAMPER_BAKED_YAW,
+                    [rig.trailer.x, camper_ground_y + y_offset, rig.trailer.z],
+                    rig.trailer.yaw,
+                    camper_pitch,
+                    camper_roll,
+                    [1.0, 1.0, 1.0],
+                )
+            };
+            if asset.placements.is_empty() {
+                asset.placements.push(super::instances::Placement {
+                    id: format!("live-{}", asset.id),
+                    translation: t,
+                    rotation: q,
+                    scale: sc,
+                });
+            } else {
+                asset.placements[0].translation = t;
+                asset.placements[0].rotation = q;
+                asset.placements[0].scale = sc;
+            }
+            changed = true;
+        }
+    }
+    changed
+}
+
+fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
+    if w.upload.is_null() {
+        return false;
+    }
+    let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+    let sample_ground = |x: f64, z: f64, fallback_y: f64| -> f64 {
+        if let Some(ref r) = region {
+            r.height(x, z)
+        } else {
+            fallback_y
+        }
+    };
+
+    // Capture initial home translations, rest rotations & scales once for each SKL1 wildlife species
+    const WILDLIFE_IDS: [&str; 11] = [
+        "cotter-macropus-giganteus",
+        "cotter-macropus-giganteus-bounder",
+        "cotter-wallabia-bicolor",
+        "cotter-vombatus-ursinus",
+        "cotter-cacatua-galerita",
+        "cotter-dacelo-novaeguineae",
+        "cotter-gymnorhina-tibicen",
+        "cotter-corvus-coronoides",
+        "cotter-malurus-cyaneus-male",
+        "cotter-malurus-cyaneus-female",
+        "cotter-ornithorhynchus-anatinus",
+    ];
+    PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        for &wid in &WILDLIFE_IDS {
+            if !br.wildlife_homes.contains_key(wid) {
+                if let Some(asset) = w.scene.assets.iter().find(|a| a.id == wid) {
+                    if !asset.placements.is_empty() {
+                        let homes: Vec<([f64; 3], [f64; 4], [f64; 3])> = asset
+                            .placements
+                            .iter()
+                            .map(|p| (p.translation, p.rotation, p.scale))
+                            .collect();
+                        br.wildlife_homes.insert(wid.to_string(), homes);
+                    }
+                }
+            }
+        }
+    });
+
+    let homes_map = PLAY_BRIDGE.with(|b| b.borrow().wildlife_homes.clone());
+    if homes_map.is_empty() {
+        return false;
+    }
+
+    // Helper: smooth step progress strictly during the airborne flight window of an SKL1 hop clip
+    let saltatorial_step = |t_s: f64, clip_dur: f64| -> f64 {
+        let cycles = t_s / clip_dur;
+        let idx = cycles.floor();
+        let frac = cycles - idx;
+        // Feet stay 100% locked during stance/crouch (0.00..0.34); advance smoothly during flight (0.34..0.92)
+        let u = ((frac - 0.34) / 0.58).clamp(0.0, 1.0);
+        let smooth = u * u * (3.0 - 2.0 * u);
+        idx + smooth
+    };
+
+    let mut changed = false;
+    for asset in &mut w.scene.assets {
+        match asset.id.as_str() {
+            // 1. Grazing & Alert Family Mobs: SKL1 plays calm grazing + alert head-scan with feet 100% planted
+            "cotter-macropus-giganteus" => {
+                if let Some(homes) = homes_map.get("cotter-macropus-giganteus") {
+                    for (p, &(home, rest_q, sc)) in asset.placements.iter_mut().zip(homes.iter()) {
+                        let (x, z) = avoid_vehicle_xz(home[0], home[2], rig, 5.5);
+                        let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
+                        let gy = sample_ground(x, z, home[1]);
+                        p.translation = [x, gy, z];
+                        p.rotation = if moved {
+                            quat_yaw_pitch_roll((x - home[0]).atan2(z - home[2]), 0.0, 0.0)
+                        } else {
+                            rest_q
+                        };
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 2. Bounding Kangaroo Family Pairs: SKL1 0.84 s saltatorial bound (pelvis_dy baked in SKL1!)
+            "cotter-macropus-giganteus-bounder" => {
+                if let Some(homes) = homes_map.get("cotter-macropus-giganteus-bounder") {
+                    let step_count = saltatorial_step(anim_s, 0.84);
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        // Pair members (0&1, 2&3, 4&5) bound together in cohesive family formation
+                        let pair_id = i / 2;
+                        let pair_offset = (pair_id as f64) * 1.9;
+                        let member_lag = if i % 2 == 0 { 0.0 } else { -0.18 };
+                        let rx = 7.5 + ((pair_id % 2) as f64) * 1.8;
+                        let rz = 4.6 + ((pair_id % 3) as f64) * 1.1;
+                        // ~2.1 m forward travel per hop along the meadow ellipse
+                        let theta = step_count * 0.28 + pair_offset + member_lag;
+                        let raw_x = home[0] + rx * theta.cos();
+                        let raw_z = home[2] + rz * theta.sin();
+                        let (x, z) = avoid_vehicle_xz(raw_x, raw_z, rig, 5.8);
+                        let dx = -rx * theta.sin();
+                        let dz = rz * theta.cos();
+                        let yaw = dx.atan2(dz);
+                        let gy = sample_ground(x, z, home[1]);
+                        p.translation = [x, gy, z];
+                        p.rotation = quat_yaw_pitch_roll(yaw, 0.0, 0.0);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 3. Swamp Wallabies: SKL1 0.68 s agile macropod hop along woodland edges
+            "cotter-wallabia-bicolor" => {
+                if let Some(homes) = homes_map.get("cotter-wallabia-bicolor") {
+                    let step_count = saltatorial_step(anim_s, 0.68);
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let off = (i as f64) * 2.11;
+                        let r = 3.8 + ((i % 2) as f64) * 0.9;
+                        let theta = step_count * 0.34 + off;
+                        let (x, z) = avoid_vehicle_xz(
+                            home[0] + r * theta.cos(),
+                            home[2] + r * 0.8 * theta.sin(),
+                            rig,
+                            5.2,
+                        );
+                        let dx = -r * theta.sin();
+                        let dz = r * 0.8 * theta.cos();
+                        let gy = sample_ground(x, z, home[1]);
+                        p.translation = [x, gy, z];
+                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 4. Bare-nosed Wombats: slow, relaxed amble inside long grass & riverbank burrow patches (SKL1 4-leg stride)
+            "cotter-vombatus-ursinus" => {
+                if let Some(homes) = homes_map.get("cotter-vombatus-ursinus") {
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let off = (i as f64) * 1.63;
+                        let theta = anim_s * 0.16 + off;
+                        let r = 1.75 + ((i % 2) as f64) * 0.45;
+                        let (x, z) = avoid_vehicle_xz(
+                            home[0] + r * theta.cos(),
+                            home[2] + r * 0.72 * theta.sin(),
+                            rig,
+                            5.0,
+                        );
+                        let dx = -r * theta.sin();
+                        let dz = r * 0.72 * theta.cos();
+                        let gy = sample_ground(x, z, home[1]);
+                        p.translation = [x, gy, z];
+                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 5. Sulphur-crested Cockatoo Flock: cohesive wheeling flock over eucalypt canopy (SKL1 wingbeat + glide)
+            "cotter-cacatua-galerita" => {
+                if let Some(homes) = homes_map.get("cotter-cacatua-galerita") {
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let flock_dir = if i < 5 { 1.0 } else { -1.0 };
+                        let omega = 0.36 * flock_dir;
+                        let formation_lag = ((i % 5) as f64) * 0.14;
+                        let theta = anim_s * omega - formation_lag * flock_dir;
+                        let rx = 13.5 + ((i % 3) as f64) * 1.4;
+                        let rz = 10.5 + (((i + 1) % 3) as f64) * 1.2;
+                        let x = home[0] + rx * theta.cos();
+                        let z = home[2] + rz * theta.sin();
+                        let dx = -rx * theta.sin() * omega;
+                        let dz = rz * theta.cos() * omega;
+                        let yaw = dx.atan2(dz);
+                        let gy = sample_ground(x, z, home[1] - 8.0);
+                        let alt = 7.0 + ((i % 5) as f64) * 0.65 + 0.75 * (anim_s * 0.65 + (i as f64) * 0.8).sin();
+                        let pitch = 0.08 * (anim_s * 0.65 + (i as f64) * 0.8).cos();
+                        let bank_roll = -0.22 * flock_dir;
+                        p.translation = [x, gy + alt, z];
+                        p.rotation = quat_yaw_pitch_roll(yaw, pitch, bank_roll);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 6. Laughing Kookaburras: soaring & banking arcs with SKL1 wingbeat + glide
+            "cotter-dacelo-novaeguineae" => {
+                if let Some(homes) = homes_map.get("cotter-dacelo-novaeguineae") {
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let off = (i as f64) * 2.09;
+                        let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
+                        let omega = 0.40 * dir;
+                        let theta = anim_s * omega + off;
+                        let rx = 10.5 + ((i % 3) as f64) * 2.4;
+                        let rz = 8.0 + (((i + 1) % 3) as f64) * 2.0;
+                        let x = home[0] + rx * theta.cos();
+                        let z = home[2] + rz * theta.sin();
+                        let dx = -rx * theta.sin() * omega;
+                        let dz = rz * theta.cos() * omega;
+                        let yaw = dx.atan2(dz);
+                        let gy = sample_ground(x, z, home[1] - 6.0);
+                        let alt = 5.6 + ((i % 3) as f64) * 1.0 + 0.70 * (anim_s * 0.70 + off).sin();
+                        let pitch = 0.22 + 0.06 * (anim_s * 0.70 + off).cos();
+                        let bank_roll = -0.24 * dir;
+                        p.translation = [x, gy + alt, z];
+                        p.rotation = quat_yaw_pitch_roll(yaw, pitch, bank_roll);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 7. Australian Magpie Families & Australian Ravens: stride during 0.00..0.42 of 2.60 s SKL1 clip,
+            //    plant feet dead-still during head-tilt listening, ground peck & carolling lift (0.42..1.00)!
+            "cotter-gymnorhina-tibicen" | "cotter-corvus-coronoides" => {
+                let id_key = asset.id.as_str();
+                if let Some(homes) = homes_map.get(id_key) {
+                    let cycles = anim_s / 2.60;
+                    let c_idx = cycles.floor();
+                    let frac = cycles - c_idx;
+                    let stride_u = (frac / 0.42).clamp(0.0, 1.0);
+                    let stride_smooth = stride_u * stride_u * (3.0 - 2.0 * stride_u);
+                    let prog = c_idx + stride_smooth;
+                    let is_magpie = id_key == "cotter-gymnorhina-tibicen";
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let off = (i as f64) * 1.37;
+                        let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
+                        let rx = if is_magpie { 2.6 } else { 2.2 } + ((i % 3) as f64) * 0.45;
+                        let rz = if is_magpie { 2.0 } else { 1.7 } + (((i + 1) % 3) as f64) * 0.35;
+                        let theta = prog * 0.24 * dir + off;
+                        let (x, z) = avoid_vehicle_xz(
+                            home[0] + rx * theta.cos(),
+                            home[2] + rz * theta.sin(),
+                            rig,
+                            4.8,
+                        );
+                        let dx = -rx * theta.sin() * dir;
+                        let dz = rz * theta.cos() * dir;
+                        let gy = sample_ground(x, z, home[1]);
+                        p.translation = [x, gy, z];
+                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 8. Superb Fairywren Bush Families (blue males + brown females): brisk double-hop orbits
+            //    tightly around their host Acacia wattle bushes, synchronized to 1.40 s SKL1 bush-hop peaks!
+            "cotter-malurus-cyaneus-male" | "cotter-malurus-cyaneus-female" => {
+                let id_key = asset.id.as_str();
+                if let Some(homes) = homes_map.get(id_key) {
+                    let cycles = anim_s / 1.40;
+                    let c_idx = cycles.floor();
+                    let frac = cycles - c_idx;
+                    // Advance smoothly only during hop 1 (0.16..0.44) and hop 2 (0.52..0.78)
+                    let hop1 = ((frac - 0.16) / 0.28).clamp(0.0, 1.0);
+                    let hop2 = ((frac - 0.52) / 0.26).clamp(0.0, 1.0);
+                    let prog = c_idx + 0.5 * (hop1 * hop1 * (3.0 - 2.0 * hop1)) + 0.5 * (hop2 * hop2 * (3.0 - 2.0 * hop2));
+                    let is_male = id_key == "cotter-malurus-cyaneus-male";
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let off = (i as f64) * 1.91 + if is_male { 0.0 } else { 0.65 };
+                        let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
+                        // Tight perky foraging loop around the bush edge (r = 0.85..1.35 m from perimeter anchor)
+                        let r = 0.90 + ((i % 3) as f64) * 0.22;
+                        let theta = prog * 0.42 * dir + off;
+                        let (x, z) = avoid_vehicle_xz(
+                            home[0] + r * theta.cos(),
+                            home[2] + r * 0.85 * theta.sin(),
+                            rig,
+                            4.2,
+                        );
+                        let dx = -r * theta.sin() * dir;
+                        let dz = r * 0.85 * theta.cos() * dir;
+                        let gy = sample_ground(x, z, home[1]);
+                        p.translation = [x, gy, z];
+                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            // 9. Platypus: calm river swimming loops along Cotter River banks (SKL1 forelimb paddle + tail)
+            "cotter-ornithorhynchus-anatinus" => {
+                if let Some(homes) = homes_map.get("cotter-ornithorhynchus-anatinus") {
+                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let off = (i as f64) * 1.83;
+                        let theta = anim_s * 0.24 + off;
+                        let rx = 3.6;
+                        let rz = 2.0;
+                        let x = home[0] + rx * theta.cos();
+                        let z = home[2] + rz * theta.sin();
+                        let dx = -rx * theta.sin();
+                        let dz = rz * theta.cos();
+                        let yaw = dx.atan2(dz);
+                        let bob = 0.025 * (anim_s * 1.2 + off).sin();
+                        let pitch = 0.05 * (anim_s * 1.2 + off).cos();
+                        p.translation = [x, home[1] + bob, z];
+                        p.rotation = quat_yaw_pitch_roll(yaw, pitch, 0.0);
+                        p.scale = sc;
+                    }
+                    changed = true;
+                }
+            }
+            _ => {}
+        }
+    }
+    changed
+}
+
+fn flush_resident_instances(w: &mut World) {
+    let _ = super::instances::bind_resident(&mut w.portal, &w.scene, &w.upload, w.macros.as_ref());
+}
+
+fn sync_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) {
+    if apply_vehicle_scene_placements(w, rig) {
+        flush_resident_instances(w);
+    }
+}
+
+pub(super) fn drive_position() -> [f64; 2] {
+    PLAY_BRIDGE.with(|bridge| {
+        let bridge = bridge.borrow();
+        [bridge.vehicle.x, bridge.vehicle.z]
+    })
+}
+
 fn apply_vehicle_camera(w: &mut World, rig: &VehicleRig) {
-    let pose = rig.compute_drive_camera();
+    let pose = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let throttle = combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal).throttle;
+        if let Some(region) = br.drive_region.clone() {
+            br.vehicle_camera
+                .step_for_rig(rig, throttle, 1.0 / 60.0, |x, z| region.height(x, z))
+                .pose
+        } else {
+            br.vehicle_camera
+                .step_for_rig(rig, throttle, 1.0 / 60.0, corridor_height_at)
+                .pose
+        }
+    });
     w.camera.yaw = pose.yaw;
     w.camera.pitch = pose.pitch;
     w.camera.zoom = pose.zoom;
@@ -459,7 +1053,12 @@ fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
                 }
             }
         }
-        (br.vehicle.active, br.vehicle.clone())
+        let active_now = br.vehicle.active;
+        let rig_snap = br.vehicle.clone();
+        if active_now {
+            br.vehicle_camera.snap_to_rig(&rig_snap);
+        }
+        (active_now, rig_snap)
     });
 
     if let Ok(mut w) = state.try_borrow_mut() {
@@ -544,10 +1143,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             set_vehicle_active(&s, None);
             return;
         }
-        if code == "KeyT"
-            || matches!(key.as_str(), "t" | "T")
-            || (is_vehicle_active() && (code == "KeyH" || matches!(key.as_str(), "h" | "H")))
-        {
+        if code == "KeyH" || matches!(key.as_str(), "h" | "H") {
             k.prevent_default();
             let (attached, rig) = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
@@ -557,16 +1153,74 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             text(
                 "native-world-status",
                 if attached {
-                    "Jayco camper hitched to VW Passat B7."
+                    "Camper/trailer hitched."
                 } else {
-                    "Jayco camper unhitched."
+                    "Camper/trailer unhitched."
                 },
             );
             publish_vehicle_state(&rig);
             return;
         }
+        if code == "KeyK" || matches!(key.as_str(), "k" | "K") {
+            k.prevent_default();
+            let (res, rig) = PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                let res = br.vehicle.toggle_camp_deploy();
+                (res, br.vehicle.clone())
+            });
+            match res {
+                Ok(deployed) => {
+                    text(
+                        "native-world-status",
+                        if deployed {
+                            "Camp deployed (awning, stabilisers & solar active). Press K to pack before driving."
+                        } else {
+                            "Camp packed up — ready to drive."
+                        },
+                    );
+                    super::ui::emit_custom_event(
+                        "webizen:camp-deploy-toggle",
+                        &json!({ "deployed": deployed, "bay_id": null, "blocked_reason": null }),
+                    );
+                }
+                Err(reason) => {
+                    text("native-world-status", reason);
+                    super::ui::emit_custom_event(
+                        "webizen:camp-deploy-toggle",
+                        &json!({ "deployed": rig.camp_deployed, "bay_id": null, "blocked_reason": reason }),
+                    );
+                }
+            }
+            publish_vehicle_state(&rig);
+            return;
+        }
 
         if !is_vehicle_active() {
+            return;
+        }
+
+        if code == "KeyR" || matches!(key.as_str(), "r" | "R") {
+            k.prevent_default();
+            let rig = PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                let ground_y = if let Some(region) = br.drive_region.as_ref() {
+                    region.height(br.vehicle.x, br.vehicle.z)
+                } else {
+                    corridor_height_at(br.vehicle.x, br.vehicle.z)
+                };
+                br.vehicle.recover_upright(ground_y);
+                let rig = br.vehicle.clone();
+                br.vehicle_camera.snap_to_rig(&rig);
+                rig
+            });
+            text("native-world-status", "Vehicle gently uprighted.");
+            publish_vehicle_state(&rig);
+            return;
+        }
+        if code == "KeyG" || matches!(key.as_str(), "g" | "G") {
+            k.prevent_default();
+            PLAY_BRIDGE.with(|b| b.borrow_mut().vehicle.set_horn(true));
+            super::ui::emit_custom_event("webizen:vehicle-horn", &json!({ "active": true }));
             return;
         }
 
@@ -593,10 +1247,13 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             let (mode, rig) = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
                 let mode = br.vehicle.cycle_camera_mode();
-                (mode, br.vehicle.clone())
+                let rig = br.vehicle.clone();
+                br.vehicle_camera.snap_to_rig(&rig);
+                (mode, rig)
             });
             text("native-world-status", &format!("Drive camera: {}.", mode.as_str()));
             if let Ok(mut w) = s.try_borrow_mut() {
+                sync_vehicle_scene_placements(&mut w, &rig);
                 apply_vehicle_camera(&mut w, &rig);
             }
             publish_vehicle_state(&rig);
@@ -620,6 +1277,11 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         let Ok(k) = e.dyn_into::<KeyboardEvent>() else {
             return;
         };
+        if k.code() == "KeyG" || matches!(k.key().as_str(), "g" | "G") {
+            PLAY_BRIDGE.with(|b| b.borrow_mut().vehicle.set_horn(false));
+            super::ui::emit_custom_event("webizen:vehicle-horn", &json!({ "active": false }));
+            return;
+        }
         if let Some(action) = match_drive_pedal_key(&k.code(), &k.key()) {
             set_drive_pedal_flag(action, false);
         }
@@ -713,7 +1375,8 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
 
     // CustomEvent: webizen:headlights-toggle
     event(win.unchecked_ref(), "webizen:headlights-toggle", move |e| {
-        let desired = event_detail(&e).and_then(|d| detail_bool(&d, "on"));
+        let desired = event_detail(&e)
+            .and_then(|d| detail_bool(&d, "on").or_else(|| detail_bool(&d, "active")));
         let (on, rig) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
             let on = match desired {
@@ -728,9 +1391,9 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         text(
             "native-world-status",
             if on {
-                "Passat headlights ON."
+                "Headlights ON."
             } else {
-                "Passat headlights OFF."
+                "Headlights OFF."
             },
         );
         publish_vehicle_state(&rig);
@@ -741,12 +1404,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     event(win.unchecked_ref(), "webizen:drive-camera-toggle", move |e| {
         let explicit = event_detail(&e)
             .and_then(|d| detail_str(&d, "mode"))
-            .and_then(|m| match m.trim().to_ascii_lowercase().as_str() {
-                "chase" | "chasefollow" => Some(DriveCameraMode::ChaseFollow),
-                "bonnet" | "hood" | "bonnethood" => Some(DriveCameraMode::BonnetHood),
-                "cockpit" | "driver" | "cockpitdriver" => Some(DriveCameraMode::CockpitDriver),
-                _ => None,
-            });
+            .and_then(|m| DriveCameraMode::parse_lossy(&m));
         let (mode, rig) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
             let mode = match explicit {
@@ -759,10 +1417,9 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             (mode, br.vehicle.clone())
         });
         text("native-world-status", &format!("Drive camera: {}.", mode.as_str()));
-        if rig.active {
-            if let Ok(mut w) = s.try_borrow_mut() {
-                apply_vehicle_camera(&mut w, &rig);
-            }
+        if let Ok(mut w) = s.try_borrow_mut() {
+            sync_vehicle_scene_placements(&mut w, &rig);
+            apply_vehicle_camera(&mut w, &rig);
         }
         publish_vehicle_state(&rig);
     })?;
@@ -802,7 +1459,9 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         let rig = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
             br.vehicle.teleport_to(x, z, yaw, corridor_height_at);
-            br.vehicle.clone()
+            let rig = br.vehicle.clone();
+            br.vehicle_camera.snap_to_rig(&rig);
+            rig
         });
         if let Ok(mut w) = s.try_borrow_mut() {
             if rig.active {
@@ -840,6 +1499,328 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         });
     })?;
 
+    // CustomEvent: webizen:camp-deploy-toggle
+    event(win.unchecked_ref(), "webizen:camp-deploy-toggle", move |e| {
+        let desired = event_detail(&e).and_then(|d| detail_bool(&d, "deployed"));
+        let blocked_already = event_detail(&e).and_then(|d| detail_str(&d, "blocked_reason")).is_some();
+        if blocked_already {
+            return;
+        }
+        let (res, rig) = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let res = match desired {
+                Some(v) => br.vehicle.set_camp_deployed(v),
+                None => br.vehicle.toggle_camp_deploy(),
+            };
+            (res, br.vehicle.clone())
+        });
+        match res {
+            Ok(deployed) => text(
+                "native-world-status",
+                if deployed {
+                    "Camp deployed. Press K to pack before driving."
+                } else {
+                    "Camp packed — ready to drive."
+                },
+            ),
+            Err(reason) => text("native-world-status", reason),
+        }
+        publish_vehicle_state(&rig);
+    })?;
+
+    // CustomEvent: webizen:vehicle-recover
+    event(win.unchecked_ref(), "webizen:vehicle-recover", move |_| {
+        let rig = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let ground_y = if let Some(region) = br.drive_region.as_ref() {
+                region.height(br.vehicle.x, br.vehicle.z)
+            } else {
+                corridor_height_at(br.vehicle.x, br.vehicle.z)
+            };
+            br.vehicle.recover_upright(ground_y);
+            let rig = br.vehicle.clone();
+            br.vehicle_camera.snap_to_rig(&rig);
+            rig
+        });
+        publish_vehicle_state(&rig);
+    })?;
+
+    // CustomEvent: webizen:rig-select (async fetch /data/ewm/vehicles/<id>.json)
+    event(win.unchecked_ref(), "webizen:rig-select", move |e| {
+        let Some(rig_id) = event_detail(&e).and_then(|d| detail_str(&d, "rig_id")) else {
+            return;
+        };
+        let safe_id: String = rig_id
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+            .collect();
+        if safe_id.is_empty() {
+            return;
+        }
+        spawn_local(async move {
+            let url = format!("/data/ewm/vehicles/{safe_id}.json");
+            if let Ok(raw_val) = json_file(&url, 128 * 1024).await {
+                if let Ok(desc) = VehicleDescriptor::parse_json(&raw_val.to_string()) {
+                    let rig = PLAY_BRIDGE.with(|b| {
+                        let mut br = b.borrow_mut();
+                        br.vehicle.apply_descriptor(&desc);
+                        let rig = br.vehicle.clone();
+                        br.vehicle_camera = GtaChaseCamera::from_camera_spec(desc.camera.clone());
+                        br.vehicle_camera.snap_to_rig(&rig);
+                        rig
+                    });
+                    text("native-world-status", &format!("Selected rig: {}.", desc.title));
+                    publish_vehicle_state(&rig);
+                }
+            }
+        });
+    })?;
+
+    // Dynamic WASM World-Pack (.q42 + .vibe) auto-boot + zero-JSON 30 cm World Grid runtime (v1.1)
+    let dw_boot = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    {
+        let s_boot = state.clone();
+        let dw_init = dw_boot.clone();
+        spawn_local(async move {
+            match fetch_and_mount_pack("/data/ewm/packs/civics-welfare/pack.json", &s_boot, &dw_init).await {
+                Ok(receipt) => publish_dynamic_world_receipt(&receipt),
+                Err(e) => web_sys::console::warn_2(&"dynamic_world boot pack load failed:".into(), &e),
+            }
+            if let Err(e) = super::world_grid::boot_world_grid_runtime(&s_boot).await {
+                web_sys::console::warn_2(&"world_grid v1.1 boot failed:".into(), &e);
+            }
+        });
+    }
+
+    let s_pack = state.clone();
+    let dw_pack = dw_boot.clone();
+    event(win.unchecked_ref(), "webizen:pack-select", move |e| {
+        let Some(pack_id) = event_detail(&e).and_then(|d| detail_str(&d, "pack_id")) else {
+            return;
+        };
+        let safe_id: String = pack_id
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+            .collect();
+        if safe_id.is_empty() || safe_id == "free-roam" {
+            let receipt = dw_pack.borrow().receipt_json();
+            publish_dynamic_world_receipt(&receipt);
+            return;
+        }
+        let s_inner = s_pack.clone();
+        let dw_inner = dw_pack.clone();
+        spawn_local(async move {
+            let url = format!("/data/ewm/packs/{safe_id}/pack.json");
+            if let Ok(receipt) = fetch_and_mount_pack(&url, &s_inner, &dw_inner).await {
+                publish_dynamic_world_receipt(&receipt);
+            }
+        });
+    })?;
+
+    let dw_role = dw_boot.clone();
+    event(win.unchecked_ref(), "webizen:role-select", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let pack_id = detail_str(&detail, "pack_id").unwrap_or_else(|| "civics-welfare".into());
+        let Some(role_id) = detail_str(&detail, "role_id") else {
+            return;
+        };
+        let ts = js_sys::Date::new_0().to_iso_string().as_string().unwrap_or_default();
+        let mut dw = dw_role.borrow_mut();
+        if dw.select_role(&pack_id, &role_id, &ts).is_ok() {
+            let receipt = dw.receipt_json();
+            let journal_summary = dw.journal.export_summary_event_json();
+            drop(dw);
+            publish_dynamic_world_receipt(&receipt);
+            super::ui::emit_custom_event("webizen:journal-update", &journal_summary);
+        }
+    })?;
+
+    let dw_dec = dw_boot.clone();
+    event(win.unchecked_ref(), "webizen:decision-propose", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let pack_id = detail_str(&detail, "pack_id").unwrap_or_else(|| "civics-welfare".into());
+        let (Some(scenario_id), Some(node_id), Some(choice_id)) = (
+            detail_str(&detail, "scenario_id"),
+            detail_str(&detail, "node_id"),
+            detail_str(&detail, "choice_id"),
+        ) else {
+            return;
+        };
+        let ts = js_sys::Date::new_0().to_iso_string().as_string().unwrap_or_default();
+        let mut dw = dw_dec.borrow_mut();
+        if let Ok(decision_receipt) =
+            dw.propose_decision(&pack_id, &scenario_id, &node_id, &choice_id, &ts)
+        {
+            let _ = super::journal::wasm_storage::save_to_local_storage(&dw.journal);
+            let dw_receipt = dw.receipt_json();
+            let journal_summary = dw.journal.export_summary_event_json();
+            drop(dw);
+            publish_dynamic_world_receipt(&dw_receipt);
+            super::ui::emit_custom_event("webizen:decision-receipt", &decision_receipt.to_event_json());
+            super::ui::emit_custom_event("webizen:journal-update", &journal_summary);
+        }
+    })?;
+
+    let s_vibe = state.clone();
+    let dw_vibe = dw_boot.clone();
+    event(win.unchecked_ref(), "webizen:vibe-eval", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let pack_id = detail_str(&detail, "pack_id").unwrap_or_else(|| "civics-welfare".into());
+        let Some(fn_name) = detail_str(&detail, "fn_name") else {
+            return;
+        };
+        let args_val: Vec<Value> = js_sys::Reflect::get(&detail, &"args".into())
+            .ok()
+            .and_then(|v| js_sys::JSON::stringify(&v).ok())
+            .and_then(|s| s.as_string())
+            .and_then(|s| serde_json::from_str::<Vec<Value>>(&s).ok())
+            .unwrap_or_default();
+        let src = dw_vibe.borrow().vibe_sources.get(&pack_id).cloned();
+        if let Some(source) = src {
+            if let Ok(mut w) = s_vibe.try_borrow_mut() {
+                let outcome = match crate::policy::evaluate(&mut w.host, &source, &fn_name, &args_val) {
+                    Ok(result) => json!({ "pack_id": pack_id, "fn_name": fn_name, "ok": true, "result": result }),
+                    Err(error) => json!({ "pack_id": pack_id, "fn_name": fn_name, "ok": false, "error": error }),
+                };
+                super::ui::emit_custom_event("webizen:vibe-result", &outcome);
+            }
+        }
+    })?;
+
+    let s_social = state.clone();
+    let dw_social = dw_boot.clone();
+    event(win.unchecked_ref(), "webizen:contribution-mount", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let consented = detail_bool(&detail, "consented").unwrap_or(false);
+        let raw_json = js_sys::Reflect::get(&detail, &"contribution".into())
+            .ok()
+            .and_then(|v| js_sys::JSON::stringify(&v).ok())
+            .and_then(|s| s.as_string());
+        let Some(raw) = raw_json else {
+            return;
+        };
+        if let Ok(contrib) = WorldContribution::from_json(&raw) {
+            let mut dw = dw_social.borrow_mut();
+            if consented {
+                dw.social.grant_consent(&contrib.contributor.identifier);
+            }
+            let anchor = contrib.anchor_enu_m.clone();
+            let meshes = contrib.artifacts.meshes_10d.clone();
+            let bundle_hmc = contrib.artifacts.bundle_hmc.clone();
+            let contrib_id = contrib.id.clone();
+            let yaw = contrib.yaw_rad;
+            if let Ok(mount_receipt) = dw.social.mount(contrib) {
+                let dw_receipt = dw.receipt_json();
+                drop(dw);
+                publish_dynamic_world_receipt(&dw_receipt);
+                super::ui::emit_custom_event("webizen:contribution-mounted", &mount_receipt);
+
+                // Stream any attached `.10d` or `.hmc` 3D geometry live into QualiaPortal!
+                if !meshes.is_empty() || bundle_hmc.is_some() {
+                    let s_m = s_social.clone();
+                    let dw_m = dw_social.clone();
+                    spawn_local(async move {
+                        let ax = anchor.first().copied().unwrap_or(0.0);
+                        let az = anchor.get(1).copied().unwrap_or(0.0);
+                        let ground_y = PLAY_BRIDGE.with(|b| {
+                            b.borrow()
+                                .drive_region
+                                .as_ref()
+                                .map(|r| r.height(ax, az))
+                                .unwrap_or_else(|| corridor_height_at(ax, az))
+                        });
+                        for m in meshes {
+                            let off = m.offset_enu_m.unwrap_or([0.0, 0.0, 0.0]);
+                            let half = (yaw + m.yaw_rad) * 0.5;
+                            let asset = super::Asset {
+                                id: format!("social-{}-{}", contrib_id, m.id),
+                                url: m.url,
+                                colour: [1.0, 1.0, 1.0, 1.0],
+                                sha256: m.sha256,
+                                placements: vec![super::instances::Placement {
+                                    id: format!("social-pl-{}-{}", contrib_id, m.id),
+                                    translation: [ax + off[0], ground_y + off[1], az + off[2]],
+                                    rotation: [0.0, half.sin(), 0.0, half.cos()],
+                                    scale: [m.scale, m.scale, m.scale],
+                                }],
+                            };
+                            let _ = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                                &contrib_id,
+                                asset,
+                                m.triangles,
+                                &s_m,
+                                &dw_m,
+                            )
+                            .await;
+                        }
+                        if let Some(hmc) = bundle_hmc {
+                            let half = yaw * 0.5;
+                            let asset = super::Asset {
+                                id: format!("social-hmc-{}", contrib_id),
+                                url: hmc.url,
+                                colour: [1.0, 1.0, 1.0, 1.0],
+                                sha256: hmc.sha256,
+                                placements: vec![super::instances::Placement {
+                                    id: format!("social-pl-hmc-{}", contrib_id),
+                                    translation: [ax, ground_y, az],
+                                    rotation: [0.0, half.sin(), 0.0, half.cos()],
+                                    scale: [1.0, 1.0, 1.0],
+                                }],
+                            };
+                            let _ = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                                &contrib_id,
+                                asset,
+                                0,
+                                &s_m,
+                                &dw_m,
+                            )
+                            .await;
+                        }
+                    });
+                }
+            }
+        }
+    })?;
+
+    let s_asset = state.clone();
+    let dw_asset = dw_boot.clone();
+    event(win.unchecked_ref(), "webizen:asset-mount", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let owner_id = detail_str(&detail, "owner_id").unwrap_or_else(|| "dynamic-world".into());
+        let raw_json = js_sys::Reflect::get(&detail, &"asset".into())
+            .ok()
+            .and_then(|v| js_sys::JSON::stringify(&v).ok())
+            .and_then(|s| s.as_string());
+        let Some(raw) = raw_json else {
+            return;
+        };
+        if let Ok(asset) = serde_json::from_str::<super::Asset>(&raw) {
+            let s_m = s_asset.clone();
+            let dw_m = dw_asset.clone();
+            spawn_local(async move {
+                if let Ok(rec) = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                    &owner_id, asset, 0, &s_m, &dw_m,
+                )
+                .await
+                {
+                    if let Ok(val) = serde_json::to_value(&rec) {
+                        super::ui::emit_custom_event("webizen:asset-mounted", &val);
+                    }
+                }
+            });
+        }
+    })?;
+
     Ok(())
 }
 
@@ -857,20 +1838,42 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                 0.0
             };
             br.last_vehicle_stamp_ms = stamp;
+            br.wildlife_clock_s += dt_s;
             if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
                 let input = if br.vehicle.active {
                     combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
                 } else {
                     VehicleInput::default()
                 };
-                let obstacles = br.vehicle_obstacles.clone();
-                br.vehicle.step_with_terrain(
-                    input,
-                    dt_s,
-                    corridor_height_at,
-                    None,
-                    &obstacles,
-                );
+                if let Some(region) = br.drive_region.clone() {
+                    let (x, z) = (br.vehicle.x, br.vehicle.z);
+                    let surface = region.surface(x, z);
+                    let mut input = input;
+                    if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
+                        // Arrest rollback before engaging forward drive on the measured slope.
+                        input.throttle = 0.;
+                        input.handbrake = true;
+                    } else if br.vehicle.speed_mps.abs() < 0.18 && input.throttle < 0.02 && input.brake < 0.02 {
+                        input.handbrake = true;
+                    }
+                    br.vehicle.step_with_terrain(input, dt_s, |x, z| region.height(x, z),
+                        Some(surface), &[]);
+                    if !region.contains(br.vehicle.x, br.vehicle.z) {
+                        let yaw = br.vehicle.yaw;
+                        br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
+                        br.vehicle.enter();
+                    }
+                } else {
+                    let obstacles = br.vehicle_obstacles.clone();
+                    br.vehicle.step_with_terrain(input, dt_s, corridor_height_at, None, &obstacles);
+                }
+                let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
+                br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
+                let pos_enu = [br.vehicle.x, br.vehicle.z];
+                let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
+                let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
+                let _ = br.floating_origin.maybe_rebase(pos_enu);
+                let _ = br.wildlife.step(dt_s, pos_enu, [vx, vz], 2.4);
             }
             (br.vehicle.clone(), br.vehicle.active)
         });
@@ -879,18 +1882,36 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
 
         let mode = current_mode();
         let rhizo = rhizosphere_xray_active();
-        let should_publish = PLAY_BRIDGE.with(|b| {
+        let (should_publish, should_animate_wildlife) = PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
-            mode != br.last_mode
+            let pub_now = mode != br.last_mode
                 || rhizo != br.last_rhizosphere_active
                 || vehicle_active != br.last_vehicle_active
-                || (stamp - br.last_publish_ms) >= 250.0
+                || (stamp - br.last_publish_ms) >= 250.0;
+            let anim_now = (stamp - br.last_wildlife_sync_ms) >= 50.0;
+            (pub_now, anim_now)
         });
 
-        if vehicle_active || should_publish {
+        if vehicle_active || should_publish || should_animate_wildlife {
             if let Ok(mut w) = s.try_borrow_mut() {
+                let mut instances_dirty = false;
                 if vehicle_active {
+                    instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
                     apply_vehicle_camera(&mut w, &vehicle_snapshot);
+                } else if should_publish {
+                    instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
+                }
+                if should_animate_wildlife {
+                    let anim_s = PLAY_BRIDGE.with(|b| {
+                        let mut br = b.borrow_mut();
+                        br.last_wildlife_sync_ms = stamp;
+                        br.wildlife_clock_s
+                    });
+                    instances_dirty |=
+                        apply_wildlife_scene_placements(&mut w, &vehicle_snapshot, anim_s);
+                }
+                if instances_dirty {
+                    flush_resident_instances(&mut w);
                 }
                 if should_publish {
                     PLAY_BRIDGE.with(|b| {

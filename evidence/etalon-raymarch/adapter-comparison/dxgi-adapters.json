@@ -1,0 +1,29 @@
+[
+  {
+    "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "vendor": "10de",
+    "device": "2d58",
+    "luid": "0,76817",
+    "dedicated_bytes": 8274313216,
+    "shared_bytes": 16985233408,
+    "software": false
+  },
+  {
+    "name": "Intel(R) UHD Graphics",
+    "vendor": "8086",
+    "device": "a788",
+    "luid": "0,75728",
+    "dedicated_bytes": 134217728,
+    "shared_bytes": 16985233408,
+    "software": false
+  },
+  {
+    "name": "Microsoft Basic Render Driver",
+    "vendor": "1414",
+    "device": "008c",
+    "luid": "0,76667",
+    "dedicated_bytes": 0,
+    "shared_bytes": 16985233408,
+    "software": true
+  }
+]

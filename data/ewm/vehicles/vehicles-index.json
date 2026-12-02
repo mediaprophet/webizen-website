@@ -1,0 +1,36 @@
+{
+  "schema": "webizen.vehicle-index/v1",
+  "default_rig_id": "passat-b7-jayco",
+  "vehicles": [
+    {
+      "id": "passat-b7-solo",
+      "title": "VW Passat B7 Wagon (Solo)",
+      "rig_class": "solo-car",
+      "url": "/data/ewm/vehicles/passat-b7-solo.json"
+    },
+    {
+      "id": "passat-b7-jayco",
+      "title": "VW Passat B7 + 1980s Jayco Swan Camper-Trailer",
+      "rig_class": "car-camper-trailer",
+      "url": "/data/ewm/vehicles/passat-b7-jayco.json"
+    },
+    {
+      "id": "campervan-hiace",
+      "title": "Self-Contained HiAce LWB Campervan",
+      "rig_class": "campervan",
+      "url": "/data/ewm/vehicles/campervan-hiace.json"
+    },
+    {
+      "id": "4wd-caravan",
+      "title": "4WD Touring Wagon + Tandem Off-Grid Caravan",
+      "rig_class": "4wd-caravan",
+      "url": "/data/ewm/vehicles/4wd-caravan.json"
+    },
+    {
+      "id": "4wd-rooftop-tent",
+      "title": "4WD Dual-Cab + Roof-Top Tent",
+      "rig_class": "4wd-rooftop-tent",
+      "url": "/data/ewm/vehicles/4wd-rooftop-tent.json"
+    }
+  ]
+}

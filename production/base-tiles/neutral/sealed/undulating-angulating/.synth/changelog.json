@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/undulating-angulating.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186183,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "a242f8252c163776e3c964c3c8595a1e636993424f4b02e405540fa83844f7ac",
+      "outputs_merkle_root": "e4563791af4063aad966e850b142d3d51f135c1aee31fd87dd0298136d7726dc",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "undulating-angulating-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "3f2ac7e16d06b3904709ce39e921b96eb563b8b8af11f6313d3890740ddb8d1b",
+          "bytes": 3776
+        },
+        {
+          "key": "undulating-angulating-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "cc0ac7fc46d1691d0026f392d090b0dadb5b22b9b9cb1abfcd62c32f14335f95",
+          "bytes": 1096
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "406de4e0ba14748c969a36d3b4a752110ae08fbd252418e66e15377ce36693e6",
+          "bytes": 707
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "2342412d13c106799cd300471a1bc916d280a55cc5cf03a064dba7ab64f47e77",
+      "revision_commitment_sha256": "caab9b47bc3f2f92ccddd622dfc04066c0e263b8ddde8de898e756153b644af6",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/undulating-angulating.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

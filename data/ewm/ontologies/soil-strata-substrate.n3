@@ -1,0 +1,661 @@
+# ===========================================================================
+# Webizen / QualiaDB Soil, Regolith, Bedrock, Benthic & Coastal Substrate Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Aligned 1:1 with:
+#   - qualia_core_db::domains::geospatial::terrain::M64StrataCell (64B DOD column,
+#     including the 12 reserved bytes for water_table_depth_m, root_cohesion_kpa, pore_water_kpa)
+#   - qualia_sim::geomechanics::SoilMechanicsProfile (cohesion, friction, pore water,
+#     root tensile reinforcement, bulking factor, angle of repose, UCS)
+#   - Australian Soil Classification 3rd Edition (Isbell & NCST 2021 — ALL 15 Soil Orders
+#     including Arenosol for coastal dunes, beaches & aeolian sand sheets)
+#   - ANSIS / GloSIS (GL_Horizon vs GL_Layer), OGC MUDDI, SOSA/SSN, QUDT, OBO ENVO
+#   - Fluvial, lacustrine, estuarine bay & coastal marine substrates.
+# ===========================================================================
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix envo:    <http://purl.obolibrary.org/obo/ENVO_> .
+@prefix glosis:  <http://w3id.org/glosis/model/layerhorizon/> .
+@prefix muddi:   <http://www.opengis.net/ont/muddi#> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix grid:    <https://ns.webcivics.net/world-grid/> .
+@prefix soil:    <https://ns.webcivics.net/soil-strata/> .
+@prefix actmapi: <https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/> .
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header
+# ---------------------------------------------------------------------------
+
+soil:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB Soil, Regolith, Benthic & Coastal Substrate Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Models all 15 Australian Soil Classification (3rd Ed. 2021) orders including Arenosol, 8 stratigraphic horizons mapped to M64StrataCell, 1:1 qualia-sim::geomechanics parameters, buried utility constraints (OGC MUDDI), and river/lake/bay/coastal benthic substrates." ;
+    soil:schemaVersion "1.1.0" ;
+    soil:ascEdition "ASC-3rd-Edition-2021-15-Orders" .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes (Aligned with ANSIS/GloSIS, OBO ENVO & OGC MUDDI)
+# ---------------------------------------------------------------------------
+
+soil:SubstrateMaterial a rdfs:Class ;
+    rdfs:label "Physical Ground or Benthic Substrate Material" .
+
+soil:SoilOrderASC a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Australian Soil Classification (ASC 3rd Ed.) Soil Order" .
+
+soil:SoilHorizonClass a rdfs:Class ;
+    rdfs:subClassOf glosis:GL_Horizon ;
+    rdfs:label "Pedological Stratigraphic Horizon" .
+
+soil:SoilTextureClass a rdfs:Class ;
+    rdfs:label "USDA / Australian Particle-Size Texture Class" .
+
+soil:BedrockLithology a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Underlying Bedrock Lithology" .
+
+soil:AquaticBenthicSubstrate a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Riverbed, Lakebed, Estuarine Bay & Coastal Marine Substrate" .
+
+soil:ConstructedSubstrate a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Anthropogenic / Constructed Ground Surface" .
+
+soil:BuriedUtilityConduit a rdfs:Class ;
+    rdfs:subClassOf muddi:NetworkFeature ;
+    rdfs:label "Buried Civic Utility / Pipe / Cable Constraint (OGC MUDDI)" ;
+    rdfs:comment "Prevents unsafe 30 cm excavation across mapped water mains, fibre, or stormwater culverts." .
+
+soil:SoilLandscapeUnit a rdfs:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "GIS Soil Landscape Mapping Unit" .
+
+soil:StratigraphicColumn a rdfs:Class ;
+    rdfs:subClassOf glosis:GL_Layer ;
+    rdfs:label "Vertical Stratigraphic Column (M64StrataCell 64-Byte Binding)" .
+
+soil:CellSubstrateState a rdfs:Class ;
+    rdfs:subClassOf sosa:Observation ;
+    rdfs:label "Dynamic 30 cm Cell Substrate State" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties (1:1 Aligned with qualia-sim::geomechanics::SoilMechanicsProfile)
+# ---------------------------------------------------------------------------
+
+soil:m64FieldBinding a rdf:Property ; rdfs:domain soil:SoilHorizonClass ; rdfs:range xsd:string .
+soil:hasTexture a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range soil:SoilTextureClass .
+soil:bulkDensityKgM3 a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:cohesionKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:frictionAngleDeg a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:poreWaterPressureKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal ; rdfs:comment "Maps directly to SoilMechanicsProfile::pore_water_pressure_kpa (negative = capillary suction; positive = phreatic seepage)." .
+soil:rootTensileReinforcementKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal ; rdfs:comment "Maps directly to SoilMechanicsProfile::root_tensile_reinforcement_kpa supporting vegetated cut-banks and overhangs." .
+soil:soilToolAdhesionKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:bulkingFactor a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal ; rdfs:comment "Volumetric swell ratio upon excavation (e.g. 1.15 sand, 1.25 loam, 1.35 clay)." .
+soil:angleOfReposeDeg a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:unconfinedCompressiveStrengthKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:infiltrationRateMmHr a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:rollingResistanceCoeff a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:tyreGripDry a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:tyreGripWet a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:excavationDifficulty01 a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:phTypical a rdf:Property ; rdfs:domain soil:SoilOrderASC ; rdfs:range xsd:decimal .
+soil:organicCarbonPct a rdf:Property ; rdfs:domain soil:SoilOrderASC ; rdfs:range xsd:decimal .
+soil:supportsBurrowing a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:boolean .
+
+soil:moistureFraction01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:waterTableDepthM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal ; rdfs:comment "Packed into M64StrataCell._reserved[0..4]; governs phreatic seepage and burrow flooding." .
+soil:piezometricHeadAhdM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:compactionIndex01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:rutDepthM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:litterCover01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:fireCharState01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:excavatedDepthM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:exposedHorizon a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range soil:SoilHorizonClass .
+soil:dominantSubstrate a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range soil:SubstrateMaterial .
+soil:underlyingBedrock a rdf:Property ; rdfs:domain soil:SoilLandscapeUnit ; rdfs:range soil:BedrockLithology .
+soil:columnAtCell a rdf:Property ; rdfs:domain soil:StratigraphicColumn ; rdfs:range grid:GridCell .
+
+# ---------------------------------------------------------------------------
+# 4. Vertical Stratigraphic Horizons (8 Horizons -> Direct M64StrataCell Mapping)
+# ---------------------------------------------------------------------------
+
+soil:HorizonO_OrganicLitter a soil:SoilHorizonClass ;
+    rdfs:label "O Horizon — Organic Leaf Litter, Bark & Duff" ;
+    soil:m64FieldBinding "regolith_m" .
+
+soil:HorizonP_PeatOrganic a soil:SoilHorizonClass ;
+    rdfs:label "P Horizon — Saturated Peat & Montane/Estuarine Organic Fibric Layer" ;
+    soil:m64FieldBinding "regolith_m" .
+
+soil:HorizonA1_Topsoil a soil:SoilHorizonClass ;
+    rdfs:label "A1 Horizon — Dark Mineral Topsoil & Rhizosphere" ;
+    soil:m64FieldBinding "silt_m" .
+
+soil:HorizonA2_Eluvial a soil:SoilHorizonClass ;
+    rdfs:label "A2 Horizon — Bleached Sandy / Gravelly Eluvial Layer" ;
+    soil:m64FieldBinding "sand_m" .
+
+soil:HorizonB_SubsoilClay a soil:SoilHorizonClass ;
+    rdfs:label "B Horizon — Structured Clay / Iron-Oxide Subsoil" ;
+    soil:m64FieldBinding "regolith_m" .
+
+soil:HorizonC_Saprolite a soil:SoilHorizonClass ;
+    rdfs:label "C Horizon — Weathered Fractured Saprolite" ;
+    soil:m64FieldBinding "saprolite_m" .
+
+soil:HorizonD_ContrastingSubstrate a soil:SoilHorizonClass ;
+    rdfs:label "D Horizon — Buried Alluvial Gravel, Shell Grit or Contrasting Substrate" ;
+    soil:m64FieldBinding "sand_m" .
+
+soil:HorizonR_Bedrock a soil:SoilHorizonClass ;
+    rdfs:label "R Horizon — Unweathered Parent Bedrock" ;
+    soil:m64FieldBinding "bedrock_m" .
+
+# ---------------------------------------------------------------------------
+# 5. Particle-Size Texture Classes
+# ---------------------------------------------------------------------------
+
+soil:TextureCoarseSand    a soil:SoilTextureClass ; rdfs:label "Coarse Alluvial & Coastal Quartz Sand" .
+soil:TextureSandyLoam     a soil:SoilTextureClass ; rdfs:label "Sandy Loam" .
+soil:TextureLoam          a soil:SoilTextureClass ; rdfs:label "Loam" .
+soil:TextureClayLoam      a soil:SoilTextureClass ; rdfs:label "Clay Loam" .
+soil:TextureHeavyClay     a soil:SoilTextureClass ; rdfs:label "Heavy Clay" .
+soil:TextureEstuarineMud  a soil:SoilTextureClass ; rdfs:label "Saturated Estuarine Silt-Clay Mud" .
+soil:TextureRiverShingle  a soil:SoilTextureClass ; rdfs:label "River Shingle, Pebbles & Cobbles" .
+soil:TextureGravellyScree a soil:SoilTextureClass ; rdfs:label "Angular Colluvial Gravel & Scree" .
+soil:TextureSolidRock     a soil:SoilTextureClass ; rdfs:label "Intact Bedrock" .
+
+# ---------------------------------------------------------------------------
+# 6. All 15 Australian Soil Classification (ASC 3rd Ed. 2021) Soil Orders
+# ---------------------------------------------------------------------------
+
+soil:OrderKandosol a soil:SoilOrderASC ;
+    rdfs:label "Kandosol (Massive Red/Yellow Tablelands Earth)" ;
+    skos:closeMatch envo:00001998 ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1420.0"^^xsd:decimal ;
+    soil:cohesionKpa "14.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "31.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-14.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "6.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.25"^^xsd:decimal ;
+    soil:angleOfReposeDeg "34.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "95.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "32.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.042"^^xsd:decimal ;
+    soil:tyreGripDry "0.74"^^xsd:decimal ;
+    soil:tyreGripWet "0.52"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.35"^^xsd:decimal ;
+    soil:phTypical "5.8"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderChromosol a soil:SoilOrderASC ;
+    rdfs:label "Chromosol (Red/Brown Texture-Contrast Woodland Soil)" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "1380.0"^^xsd:decimal ;
+    soil:cohesionKpa "18.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "29.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-16.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "8.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.28"^^xsd:decimal ;
+    soil:angleOfReposeDeg "33.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "115.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "22.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.045"^^xsd:decimal ;
+    soil:tyreGripDry "0.72"^^xsd:decimal ;
+    soil:tyreGripWet "0.46"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.42"^^xsd:decimal ;
+    soil:phTypical "6.2"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderRudosol a soil:SoilOrderASC ;
+    rdfs:label "Rudosol (Shallow Skeletal Ridge & Steep-Slope Soil)" ;
+    soil:hasTexture soil:TextureGravellyScree ;
+    soil:bulkDensityKgM3 "1580.0"^^xsd:decimal ;
+    soil:cohesionKpa "8.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "36.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-8.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "4.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.30"^^xsd:decimal ;
+    soil:angleOfReposeDeg "37.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "140.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "58.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.055"^^xsd:decimal ;
+    soil:tyreGripDry "0.70"^^xsd:decimal ;
+    soil:tyreGripWet "0.58"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.68"^^xsd:decimal ;
+    soil:phTypical "5.4"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderTenosol a soil:SoilOrderASC ;
+    rdfs:label "Tenosol (Sandy Alluvial River Terrace & Shingle Soil)" ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1520.0"^^xsd:decimal ;
+    soil:cohesionKpa "4.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "33.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-5.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "7.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.15"^^xsd:decimal ;
+    soil:angleOfReposeDeg "32.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "45.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "95.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.075"^^xsd:decimal ;
+    soil:tyreGripDry "0.62"^^xsd:decimal ;
+    soil:tyreGripWet "0.55"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.18"^^xsd:decimal ;
+    soil:phTypical "6.4"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderArenosol a soil:SoilOrderASC ;
+    rdfs:label "Arenosol (Deep Coastal Dune, Beach Barrier & Aeolian Sand — ASC 3rd Ed. 2021)" ;
+    skos:closeMatch envo:01000017 ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1560.0"^^xsd:decimal ;
+    soil:cohesionKpa "1.5"^^xsd:decimal ;
+    soil:frictionAngleDeg "32.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-3.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "3.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.12"^^xsd:decimal ;
+    soil:angleOfReposeDeg "31.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "18.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "180.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.135"^^xsd:decimal ;
+    soil:tyreGripDry "0.48"^^xsd:decimal ;
+    soil:tyreGripWet "0.62"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.08"^^xsd:decimal ;
+    soil:phTypical "6.8"^^xsd:decimal ;
+    soil:supportsBurrowing false ;
+    rdfs:comment "15th ASC soil order (Isbell & NCST 2021): deep > 1 m unconsolidated sandy profiles across Australian coastal dunes, beach barriers, and arid dunefields; damp swash sand gains capillary traction over dry loose dune sand." .
+
+soil:OrderSodosol a soil:SoilOrderASC ;
+    rdfs:label "Sodosol (Dispersive Sodic Subsoil Clay)" ;
+    soil:hasTexture soil:TextureClayLoam ;
+    soil:bulkDensityKgM3 "1460.0"^^xsd:decimal ;
+    soil:cohesionKpa "24.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "24.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-18.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "4.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.34"^^xsd:decimal ;
+    soil:angleOfReposeDeg "28.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "130.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "6.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.062"^^xsd:decimal ;
+    soil:tyreGripDry "0.68"^^xsd:decimal ;
+    soil:tyreGripWet "0.28"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.58"^^xsd:decimal ;
+    soil:phTypical "7.1"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderDermosol a soil:SoilOrderASC ;
+    rdfs:label "Dermosol (Well-Structured Fertile Loam)" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "1300.0"^^xsd:decimal ;
+    soil:cohesionKpa "16.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "28.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-15.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "9.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.26"^^xsd:decimal ;
+    soil:angleOfReposeDeg "32.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "100.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "38.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.046"^^xsd:decimal ;
+    soil:tyreGripDry "0.73"^^xsd:decimal ;
+    soil:tyreGripWet "0.44"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.30"^^xsd:decimal ;
+    soil:phTypical "6.3"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderFerrosol a soil:SoilOrderASC ;
+    rdfs:label "Ferrosol (High-Iron Red Basaltic Volcanic Soil)" ;
+    soil:hasTexture soil:TextureClayLoam ;
+    soil:bulkDensityKgM3 "1250.0"^^xsd:decimal ;
+    soil:cohesionKpa "19.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "30.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-14.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "8.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.28"^^xsd:decimal ;
+    soil:angleOfReposeDeg "34.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "110.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "52.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.044"^^xsd:decimal ;
+    soil:tyreGripDry "0.74"^^xsd:decimal ;
+    soil:tyreGripWet "0.48"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.32"^^xsd:decimal ;
+    soil:phTypical "5.9"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderHydrosol a soil:SoilOrderASC ;
+    rdfs:label "Hydrosol (Seasonally Saturated Riparian, Lake-Edge & Estuarine Soil)" ;
+    soil:hasTexture soil:TextureEstuarineMud ;
+    soil:bulkDensityKgM3 "1220.0"^^xsd:decimal ;
+    soil:cohesionKpa "12.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "20.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "2.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "6.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.18"^^xsd:decimal ;
+    soil:angleOfReposeDeg "22.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "35.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "8.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.110"^^xsd:decimal ;
+    soil:tyreGripDry "0.58"^^xsd:decimal ;
+    soil:tyreGripWet "0.24"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.25"^^xsd:decimal ;
+    soil:phTypical "6.0"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderVertosol a soil:SoilOrderASC ;
+    rdfs:label "Vertosol (Cracking Shrink-Swell Heavy Clay)" ;
+    soil:hasTexture soil:TextureHeavyClay ;
+    soil:bulkDensityKgM3 "1340.0"^^xsd:decimal ;
+    soil:cohesionKpa "32.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "19.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-22.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "5.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.38"^^xsd:decimal ;
+    soil:angleOfReposeDeg "26.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "165.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "3.5"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.085"^^xsd:decimal ;
+    soil:tyreGripDry "0.70"^^xsd:decimal ;
+    soil:tyreGripWet "0.20"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.65"^^xsd:decimal ;
+    soil:phTypical "7.8"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderKurosol a soil:SoilOrderASC ;
+    rdfs:label "Kurosol (Strongly Acidic Texture-Contrast Soil)" ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1410.0"^^xsd:decimal ;
+    soil:cohesionKpa "15.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "28.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-14.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "6.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.26"^^xsd:decimal ;
+    soil:angleOfReposeDeg "31.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "95.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "18.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.048"^^xsd:decimal ;
+    soil:tyreGripDry "0.71"^^xsd:decimal ;
+    soil:tyreGripWet "0.42"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.45"^^xsd:decimal ;
+    soil:phTypical "4.7"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderPodosol a soil:SoilOrderASC ;
+    rdfs:label "Podosol (Leached Organic-Rich Coastal Heath Sand)" ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1450.0"^^xsd:decimal ;
+    soil:cohesionKpa "3.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "32.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-6.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "5.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.14"^^xsd:decimal ;
+    soil:angleOfReposeDeg "32.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "30.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "120.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.082"^^xsd:decimal ;
+    soil:tyreGripDry "0.58"^^xsd:decimal ;
+    soil:tyreGripWet "0.52"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.14"^^xsd:decimal ;
+    soil:phTypical "4.9"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderCalcarosol a soil:SoilOrderASC ;
+    rdfs:label "Calcarosol (Calcareous Dryland & Coastal Limestone Soil)" ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1440.0"^^xsd:decimal ;
+    soil:cohesionKpa "12.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "30.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-12.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "4.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.22"^^xsd:decimal ;
+    soil:angleOfReposeDeg "33.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "85.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "28.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.045"^^xsd:decimal ;
+    soil:tyreGripDry "0.73"^^xsd:decimal ;
+    soil:tyreGripWet "0.48"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.38"^^xsd:decimal ;
+    soil:phTypical "8.2"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderOrganosol a soil:SoilOrderASC ;
+    rdfs:label "Organosol (Montane Bog & High-Organic Peat)" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "650.0"^^xsd:decimal ;
+    soil:cohesionKpa "10.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "18.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "1.5"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "11.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.20"^^xsd:decimal ;
+    soil:angleOfReposeDeg "24.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "28.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "65.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.140"^^xsd:decimal ;
+    soil:tyreGripDry "0.48"^^xsd:decimal ;
+    soil:tyreGripWet "0.22"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.15"^^xsd:decimal ;
+    soil:phTypical "4.8"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderAnthroposol a soil:SoilOrderASC ;
+    rdfs:label "Anthroposol (Human-Modified Fill, Garden & Camp-Ground Soil)" ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1550.0"^^xsd:decimal ;
+    soil:cohesionKpa "14.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "32.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-10.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "3.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.24"^^xsd:decimal ;
+    soil:angleOfReposeDeg "34.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "90.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "35.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.036"^^xsd:decimal ;
+    soil:tyreGripDry "0.78"^^xsd:decimal ;
+    soil:tyreGripWet "0.60"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.35"^^xsd:decimal ;
+    soil:phTypical "6.6"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+# ---------------------------------------------------------------------------
+# 7. Riverbed, Lakebed, Estuarine Bay & Coastal Marine Benthic Substrates
+# ---------------------------------------------------------------------------
+
+soil:SubstrateRiverBedCobble a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Armoured Fluvial Riverbed Cobbles & Quartz Shingle" ;
+    soil:hasTexture soil:TextureRiverShingle ;
+    soil:bulkDensityKgM3 "1880.0"^^xsd:decimal ;
+    soil:cohesionKpa "1.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "38.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.090"^^xsd:decimal ;
+    soil:tyreGripDry "0.66"^^xsd:decimal ;
+    soil:tyreGripWet "0.42"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.48"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateLacustrineSiltBed a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Submerged Lake & Reservoir Fine Benthic Silt" ;
+    soil:hasTexture soil:TextureEstuarineMud ;
+    soil:bulkDensityKgM3 "1320.0"^^xsd:decimal ;
+    soil:cohesionKpa "6.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "16.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.160"^^xsd:decimal ;
+    soil:tyreGripDry "0.52"^^xsd:decimal ;
+    soil:tyreGripWet "0.18"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.12"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateCoastalQuartzSand a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Coastal Beach Swash & Sheltered Bay Quartz Sand" ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1620.0"^^xsd:decimal ;
+    soil:cohesionKpa "2.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "33.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-4.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "210.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.115"^^xsd:decimal ;
+    soil:tyreGripDry "0.46"^^xsd:decimal ;
+    soil:tyreGripWet "0.64"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.08"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateEstuarineMangroveMud a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Intertidal Estuarine Bay & Mangrove Saline Mudflat" ;
+    soil:hasTexture soil:TextureEstuarineMud ;
+    soil:bulkDensityKgM3 "1280.0"^^xsd:decimal ;
+    soil:cohesionKpa "9.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "15.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "3.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "2.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.195"^^xsd:decimal ;
+    soil:tyreGripDry "0.45"^^xsd:decimal ;
+    soil:tyreGripWet "0.14"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.15"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:SubstrateIntertidalRockPlatform a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Wave-Cut Coastal Sandstone / Basalt Intertidal Rock Platform" ;
+    soil:hasTexture soil:TextureSolidRock ;
+    soil:bulkDensityKgM3 "2480.0"^^xsd:decimal ;
+    soil:cohesionKpa "680.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "45.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.032"^^xsd:decimal ;
+    soil:tyreGripDry "0.78"^^xsd:decimal ;
+    soil:tyreGripWet "0.26"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.96"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+# ---------------------------------------------------------------------------
+# 8. Bedrock Lithologies & Constructed Civic Substrates
+# ---------------------------------------------------------------------------
+
+soil:BedrockSilurianVolcanic a soil:BedrockLithology ;
+    rdfs:label "ACT Silurian Dacite & Ignimbrite Volcanics (Cotter / Stromlo)" ;
+    soil:hasTexture soil:TextureSolidRock ;
+    soil:bulkDensityKgM3 "2640.0"^^xsd:decimal ;
+    soil:cohesionKpa "950.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "48.0"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.98"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.025"^^xsd:decimal ;
+    soil:tyreGripDry "0.82"^^xsd:decimal ;
+    soil:tyreGripWet "0.62"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:BedrockCanberraGranite a soil:BedrockLithology ;
+    rdfs:label "Murrumbidgee Batholith Granite / Granodiorite" ;
+    soil:hasTexture soil:TextureSolidRock ;
+    soil:bulkDensityKgM3 "2680.0"^^xsd:decimal ;
+    soil:cohesionKpa "1200.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "50.0"^^xsd:decimal ;
+    soil:excavationDifficulty01 "1.00"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.022"^^xsd:decimal ;
+    soil:tyreGripDry "0.84"^^xsd:decimal ;
+    soil:tyreGripWet "0.64"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateBitumenAsphalt a soil:ConstructedSubstrate ;
+    rdfs:label "Sealed Rural Bitumen Asphalt" ;
+    soil:bulkDensityKgM3 "2350.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.014"^^xsd:decimal ;
+    soil:tyreGripDry "0.96"^^xsd:decimal ;
+    soil:tyreGripWet "0.78"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.92"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "0.5"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateCrushedGranite a soil:ConstructedSubstrate ;
+    rdfs:label "Compacted Decomposed Granite Roadbase / Camp Pad" ;
+    soil:hasTexture soil:TextureGravellyScree ;
+    soil:bulkDensityKgM3 "1920.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.028"^^xsd:decimal ;
+    soil:tyreGripDry "0.82"^^xsd:decimal ;
+    soil:tyreGripWet "0.68"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.55"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "42.0"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateConcrete a soil:ConstructedSubstrate ;
+    rdfs:label "Structural Concrete Pavement / Kerb" ;
+    soil:bulkDensityKgM3 "2400.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.013"^^xsd:decimal ;
+    soil:tyreGripDry "0.95"^^xsd:decimal ;
+    soil:tyreGripWet "0.76"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.96"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "0.2"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateHardwoodTimber a soil:ConstructedSubstrate ;
+    rdfs:label "Hardwood Sleeper / Wharf / Bridge Decking Timber" ;
+    soil:bulkDensityKgM3 "920.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.018"^^xsd:decimal ;
+    soil:tyreGripDry "0.80"^^xsd:decimal ;
+    soil:tyreGripWet "0.52"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.75"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateGardenMulch a soil:ConstructedSubstrate ;
+    rdfs:label "Community Grounds Mulched Compost Garden Bed" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "880.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.095"^^xsd:decimal ;
+    soil:tyreGripDry "0.55"^^xsd:decimal ;
+    soil:tyreGripWet "0.35"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.10"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "110.0"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+# ---------------------------------------------------------------------------
+# 9. Cotter Valley Soil Landscape Units (ACTmapi ACTGOV_Soil_Landscapes)
+# ---------------------------------------------------------------------------
+
+soil:LandscapeCotterCampbell a soil:SoilLandscapeUnit ;
+    rdfs:label "ACTmapi Campbell (caw) — Steep Silurian Volcanic Hills & Cotter Gorge" ;
+    dct:source actmapi:ACTGOV_Soil_Landscapes ;
+    soil:dominantSubstrate soil:OrderRudosol ;
+    soil:underlyingBedrock soil:BedrockSilurianVolcanic .
+
+soil:LandscapeCotterAlluvial a soil:SoilLandscapeUnit ;
+    rdfs:label "Cotter & Murrumbidgee Alluvial Sand/Shingle Terraces" ;
+    dct:source actmapi:ACTGOV_Soil_Landscapes ;
+    soil:dominantSubstrate soil:OrderTenosol ;
+    soil:underlyingBedrock soil:BedrockCanberraGranite .
+
+soil:LandscapeStromloBoxGum a soil:SoilLandscapeUnit ;
+    rdfs:label "Stromlo & Cotter Road Foothills Red-Brown Kandosol / Chromosol" ;
+    dct:source actmapi:ACTGOV_Soil_Landscapes ;
+    soil:dominantSubstrate soil:OrderKandosol ;
+    soil:underlyingBedrock soil:BedrockSilurianVolcanic .
+
+# ---------------------------------------------------------------------------
+# 10. N3Logic Excavation & Phreatic Seepage Rules
+# ---------------------------------------------------------------------------
+
+{
+    ?state a soil:CellSubstrateState ;
+           soil:excavatedDepthM ?d .
+    ?d log:notLessThan "0.30"^^xsd:decimal .
+} => {
+    ?state soil:exposedHorizon soil:HorizonB_SubsoilClay ;
+           soil:litterCover01 "0.0"^^xsd:decimal .
+} .
+
+{
+    ?state a soil:CellSubstrateState ;
+           soil:excavatedDepthM ?d .
+    ?d log:notLessThan "0.90"^^xsd:decimal .
+} => {
+    ?state soil:exposedHorizon soil:HorizonC_Saprolite .
+} .

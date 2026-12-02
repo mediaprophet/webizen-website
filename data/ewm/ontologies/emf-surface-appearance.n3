@@ -1,0 +1,427 @@
+# ===========================================================================
+# Webizen / QualiaDB .emf Spectral Surface & Hydro-Coastal Optical Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Formalizes how NEUTRAL ("grey")
+# 30 cm .10d base-tiles receive their live visual surface appearance from
+# the .emf electromagnetic / spectral media layer draped over them, reusing
+# QualiaDB's canonical portal_emf_binding predicates:
+#   urn:qualia:anatomy:atlas:appearance:*
+#
+# v1.1 Expansion:
+#   - Explicitly distinguishes compact GPU uniform SoilSpectralProfileGpu
+#     (64 B, WebGPU + WebGL2 uniform compatible) from Q42EMF64 EmfCellRecord64
+#     (scientific Stokes/Poynting/6-band spectral cell in emf_spectrum.rs),
+#   - 16 deterministic gpuProfileId (0..15) profiles covering Tablelands soils,
+#     woodland/grassland cover, Silurian rock, roads/pads, AND Rivers, Lakes,
+#     Estuarine Bays, Coastal Ocean, Beach Sand, Mudflats & Rock Platforms,
+#   - Beer-Lambert water depth attenuation (kdAttenuationPerM), turbidity NTU,
+#     salinity PSU, Lekner-Dorf 1610 nm SWIR wetness coupling, and
+#     ModulatorTidalSwashZone + ModulatorParaconsistentLens.
+# ===========================================================================
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix app:     <urn:qualia:anatomy:atlas:appearance:> .
+@prefix tile:    <https://ns.webcivics.net/base-tile/> .
+@prefix soil:    <https://ns.webcivics.net/soil-strata/> .
+@prefix emf:     <https://ns.webcivics.net/emf-surface/> .
+@prefix emfres:  <https://webizen.au/production/emf/> .
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header
+# ---------------------------------------------------------------------------
+
+emf:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB .emf Spectral Surface & Hydro-Coastal Appearance Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Binds neutral-grey 30 cm .10d base-tile geometry to .emf spectral reflectance profiles (land, river, lake, bay, coastline) and spatial optical companions driven by soil mineralogy, water depth/turbidity, tidal swash, wear, fire, and paraconsistent lenses." ;
+    emf:schemaVersion "1.1.0" ;
+    emf:profileCount 16 ;
+    emf:webgl2UniformCompatible true .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+emf:SpectralSurfaceProfile a rdfs:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Reusable .emf Spectral Surface Material Profile (SoilSpectralProfileGpu)" .
+
+emf:SpatialEmfFieldLayer a rdfs:Class ;
+    rdfs:subClassOf app:IllustrativeFieldCompanion, prov:Entity ;
+    rdfs:label "Spatial .emf Optical Field Layer (Q42EMF64 Companion)" .
+
+emf:SpectralModulator a rdfs:Class ;
+    rdfs:label "Dynamic Physical & Epistemic Spectral Modulator" .
+
+emf:TileSurfaceBinding a rdfs:Class ;
+    rdfs:label "Resolved 30 cm Tile-to-EMF Optical Binding" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+emf:gpuProfileId a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:integer ; rdfs:comment "Deterministic index (0..63) into the WebGPU/WebGL2 SoilSpectralProfileGpu uniform array." .
+emf:appliesToSubstrate a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range soil:SubstrateMaterial .
+emf:appliesToHorizon a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range soil:SoilHorizonClass .
+emf:emfProfileUri a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:anyURI .
+emf:reflectanceBlue490nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceGreen560nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceRed665nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceNir842nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceSwir1610nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:roughnessDry01 a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:roughnessWet01 a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:wetDarkeningFactor a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:dielectricIor a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:microGrainScaleM a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:kdAttenuationPerM a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal ; rdfs:comment "Diffuse downwelling Beer-Lambert attenuation coefficient K_d (m^-1) governing underwater benthic visibility in rivers, lakes, bays, and coastal shelves." .
+emf:turbidityNtu a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:salinityPsu a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+
+emf:bindsTilePlacement a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range tile:TilePlacement .
+emf:bindsSpectralProfile a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range emf:SpectralSurfaceProfile .
+emf:bindsSpatialEmf a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range emf:SpatialEmfFieldLayer .
+emf:hasSubstrateState a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range soil:CellSubstrateState .
+emf:modulatedBy a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range emf:SpectralModulator .
+
+# ---------------------------------------------------------------------------
+# 4. Canonical .emf Spectral Surface Profiles (16 Profiles: Land, Rivers, Lakes, Bays, Coast)
+# ---------------------------------------------------------------------------
+
+emf:ProfileRedBrownKandosol a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 0 ;
+    rdfs:label "Red-Brown Tablelands Kandosol Earth (.emf)" ;
+    emf:appliesToSubstrate soil:OrderKandosol ;
+    emf:appliesToHorizon soil:HorizonB_SubsoilClay ;
+    emf:emfProfileUri emfres:soil-kandosol-redbrown_emf ;
+    emf:reflectanceRed665nm "0.285"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.185"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.110"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.340"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.390"^^xsd:decimal ;
+    emf:roughnessDry01 "0.93"^^xsd:decimal ;
+    emf:roughnessWet01 "0.56"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.52"^^xsd:decimal ;
+    emf:dielectricIor "1.54"^^xsd:decimal ;
+    emf:microGrainScaleM "0.008"^^xsd:decimal .
+
+emf:ProfileBoxGumWoodlandDuff a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 1 ;
+    rdfs:label "Yellow Box – Blakely's Red Gum Olive Litter & Loam (.emf)" ;
+    emf:appliesToSubstrate soil:OrderChromosol ;
+    emf:appliesToHorizon soil:HorizonO_OrganicLitter ;
+    emf:emfProfileUri emfres:cover-boxgum-duff_emf ;
+    emf:reflectanceRed665nm "0.180"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.195"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.100"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.390"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.260"^^xsd:decimal ;
+    emf:roughnessDry01 "0.94"^^xsd:decimal ;
+    emf:roughnessWet01 "0.68"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.60"^^xsd:decimal ;
+    emf:dielectricIor "1.48"^^xsd:decimal ;
+    emf:microGrainScaleM "0.045"^^xsd:decimal .
+
+emf:ProfileKangarooGrassland a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 2 ;
+    rdfs:label "Dry Golden Canberra Kangaroo Grass Meadow (.emf)" ;
+    emf:appliesToSubstrate soil:OrderChromosol ;
+    emf:appliesToHorizon soil:HorizonO_OrganicLitter ;
+    emf:emfProfileUri emfres:cover-kangaroo-grass_emf ;
+    emf:reflectanceRed665nm "0.275"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.230"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.105"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.420"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.310"^^xsd:decimal ;
+    emf:roughnessDry01 "0.91"^^xsd:decimal ;
+    emf:roughnessWet01 "0.70"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.68"^^xsd:decimal ;
+    emf:dielectricIor "1.45"^^xsd:decimal ;
+    emf:microGrainScaleM "0.060"^^xsd:decimal .
+
+emf:ProfileSilurianVolcanicCliff a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 3 ;
+    rdfs:label "Weathered Cotter Silurian Volcanic & Granite Rock (.emf)" ;
+    emf:appliesToSubstrate soil:BedrockSilurianVolcanic ;
+    emf:appliesToHorizon soil:HorizonR_Bedrock ;
+    emf:emfProfileUri emfres:rock-silurian-granite_emf ;
+    emf:reflectanceRed665nm "0.305"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.285"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.255"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.320"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.350"^^xsd:decimal ;
+    emf:roughnessDry01 "0.95"^^xsd:decimal ;
+    emf:roughnessWet01 "0.52"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.78"^^xsd:decimal ;
+    emf:dielectricIor "1.56"^^xsd:decimal ;
+    emf:microGrainScaleM "0.120"^^xsd:decimal .
+
+emf:ProfileCotterRiverShingle a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 4 ;
+    rdfs:label "Cotter Alluvial Sand & Quartz River Shingle (.emf)" ;
+    emf:appliesToSubstrate soil:OrderTenosol ;
+    emf:appliesToHorizon soil:HorizonA2_Eluvial ;
+    emf:emfProfileUri emfres:alluvial-cotter-shingle_emf ;
+    emf:reflectanceRed665nm "0.335"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.290"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.205"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.370"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.410"^^xsd:decimal ;
+    emf:roughnessDry01 "0.88"^^xsd:decimal ;
+    emf:roughnessWet01 "0.34"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.54"^^xsd:decimal ;
+    emf:dielectricIor "1.54"^^xsd:decimal ;
+    emf:microGrainScaleM "0.035"^^xsd:decimal .
+
+emf:ProfileGullyHydrosolMud a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 5 ;
+    rdfs:label "Damp Riparian Gully & Lake-Edge Hydrosol Silt (.emf)" ;
+    emf:appliesToSubstrate soil:OrderHydrosol ;
+    emf:appliesToHorizon soil:HorizonA1_Topsoil ;
+    emf:emfProfileUri emfres:soil-hydrosol-silt_emf ;
+    emf:reflectanceRed665nm "0.130"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.155"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.095"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.210"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.140"^^xsd:decimal ;
+    emf:roughnessDry01 "0.86"^^xsd:decimal ;
+    emf:roughnessWet01 "0.24"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.48"^^xsd:decimal ;
+    emf:dielectricIor "1.42"^^xsd:decimal ;
+    emf:microGrainScaleM "0.005"^^xsd:decimal .
+
+emf:ProfileCotterRiverWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 6 ;
+    rdfs:label "Clear Tablelands Flowing River Water (.emf)" ;
+    emf:emfProfileUri emfres:water-cotter-river_emf ;
+    emf:reflectanceRed665nm "0.045"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.175"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.210"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.015"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.005"^^xsd:decimal ;
+    emf:roughnessDry01 "0.12"^^xsd:decimal ;
+    emf:roughnessWet01 "0.08"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.333"^^xsd:decimal ;
+    emf:microGrainScaleM "0.015"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.65"^^xsd:decimal ;
+    emf:turbidityNtu "3.5"^^xsd:decimal ;
+    emf:salinityPsu "0.1"^^xsd:decimal .
+
+emf:ProfileRuralBitumen a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 7 ;
+    rdfs:label "Weathered Australian Rural Bitumen Asphalt (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateBitumenAsphalt ;
+    emf:emfProfileUri emfres:civil-rural-bitumen_emf ;
+    emf:reflectanceRed665nm "0.085"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.088"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.085"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.105"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.120"^^xsd:decimal ;
+    emf:roughnessDry01 "0.84"^^xsd:decimal ;
+    emf:roughnessWet01 "0.28"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.62"^^xsd:decimal ;
+    emf:dielectricIor "1.52"^^xsd:decimal ;
+    emf:microGrainScaleM "0.012"^^xsd:decimal .
+
+emf:ProfileCrushedGranitePad a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 8 ;
+    rdfs:label "Compacted Crushed-Granite Camp Bay & Verge (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateCrushedGranite ;
+    emf:emfProfileUri emfres:civil-crushed-granite_emf ;
+    emf:reflectanceRed665nm "0.295"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.245"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.180"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.330"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.360"^^xsd:decimal ;
+    emf:roughnessDry01 "0.89"^^xsd:decimal ;
+    emf:roughnessWet01 "0.54"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.60"^^xsd:decimal ;
+    emf:dielectricIor "1.54"^^xsd:decimal ;
+    emf:microGrainScaleM "0.020"^^xsd:decimal .
+
+emf:ProfileConcreteKerb a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 9 ;
+    rdfs:label "Structural Concrete Pavement & Kerb (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateConcrete ;
+    emf:emfProfileUri emfres:civil-concrete_emf ;
+    emf:reflectanceRed665nm "0.550"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.535"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.495"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.540"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.510"^^xsd:decimal ;
+    emf:roughnessDry01 "0.82"^^xsd:decimal ;
+    emf:roughnessWet01 "0.42"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.68"^^xsd:decimal ;
+    emf:dielectricIor "1.50"^^xsd:decimal ;
+    emf:microGrainScaleM "0.004"^^xsd:decimal .
+
+# --- Lakes, Bays & Coastline .emf Spectral Profiles (10..15) ---
+
+emf:ProfileLakeReservoirWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 10 ;
+    rdfs:label "Deep Lacustrine Lake & Reservoir Water (Cotter Dam / LBG .emf)" ;
+    emf:emfProfileUri emfres:water-lake-reservoir_emf ;
+    emf:reflectanceRed665nm "0.032"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.140"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.190"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.010"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.004"^^xsd:decimal ;
+    emf:roughnessDry01 "0.08"^^xsd:decimal ;
+    emf:roughnessWet01 "0.06"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.333"^^xsd:decimal ;
+    emf:microGrainScaleM "0.025"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.45"^^xsd:decimal ;
+    emf:turbidityNtu "2.2"^^xsd:decimal ;
+    emf:salinityPsu "0.1"^^xsd:decimal .
+
+emf:ProfileEstuarineBayWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 11 ;
+    rdfs:label "Sheltered Estuarine Bay Brackish-Marine Water (.emf)" ;
+    emf:emfProfileUri emfres:water-estuarine-bay_emf ;
+    emf:reflectanceRed665nm "0.048"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.185"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.195"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.012"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.004"^^xsd:decimal ;
+    emf:roughnessDry01 "0.11"^^xsd:decimal ;
+    emf:roughnessWet01 "0.09"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.339"^^xsd:decimal ;
+    emf:microGrainScaleM "0.030"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.55"^^xsd:decimal ;
+    emf:turbidityNtu "6.0"^^xsd:decimal ;
+    emf:salinityPsu "28.0"^^xsd:decimal .
+
+emf:ProfileCoastalOceanWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 12 ;
+    rdfs:label "Open Coastal Pelagic & Shoaling Surf Ocean Water (.emf)" ;
+    emf:emfProfileUri emfres:water-coastal-ocean_emf ;
+    emf:reflectanceRed665nm "0.024"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.135"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.245"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.008"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.003"^^xsd:decimal ;
+    emf:roughnessDry01 "0.16"^^xsd:decimal ;
+    emf:roughnessWet01 "0.14"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.340"^^xsd:decimal ;
+    emf:microGrainScaleM "0.040"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.18"^^xsd:decimal ;
+    emf:turbidityNtu "1.2"^^xsd:decimal ;
+    emf:salinityPsu "35.5"^^xsd:decimal .
+
+emf:ProfileCoastalBeachSand a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 13 ;
+    rdfs:label "Australian Coastal Quartz Beach & Arenosol Dune Sand (.emf)" ;
+    emf:appliesToSubstrate soil:OrderArenosol ;
+    emf:appliesToHorizon soil:HorizonA2_Eluvial ;
+    emf:emfProfileUri emfres:coast-quartz-sand_emf ;
+    emf:reflectanceRed665nm "0.620"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.565"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.455"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.660"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.690"^^xsd:decimal ;
+    emf:roughnessDry01 "0.86"^^xsd:decimal ;
+    emf:roughnessWet01 "0.22"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.52"^^xsd:decimal ;
+    emf:dielectricIor "1.544"^^xsd:decimal ;
+    emf:microGrainScaleM "0.002"^^xsd:decimal .
+
+emf:ProfileEstuarineMudflat a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 14 ;
+    rdfs:label "Intertidal Bay & Mangrove Saline Mudflat (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateEstuarineMangroveMud ;
+    emf:emfProfileUri emfres:bay-estuarine-mudflat_emf ;
+    emf:reflectanceRed665nm "0.115"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.125"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.095"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.145"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.105"^^xsd:decimal ;
+    emf:roughnessDry01 "0.74"^^xsd:decimal ;
+    emf:roughnessWet01 "0.14"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.46"^^xsd:decimal ;
+    emf:dielectricIor "1.40"^^xsd:decimal ;
+    emf:microGrainScaleM "0.003"^^xsd:decimal .
+
+emf:ProfileCoastalRockPlatform a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 15 ;
+    rdfs:label "Wave-Cut Sandstone / Basalt Coastal Rock Platform (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateIntertidalRockPlatform ;
+    emf:emfProfileUri emfres:coast-rock-platform_emf ;
+    emf:reflectanceRed665nm "0.340"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.305"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.240"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.355"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.370"^^xsd:decimal ;
+    emf:roughnessDry01 "0.90"^^xsd:decimal ;
+    emf:roughnessWet01 "0.26"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.64"^^xsd:decimal ;
+    emf:dielectricIor "1.55"^^xsd:decimal ;
+    emf:microGrainScaleM "0.080"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 5. Dynamic Physical & Epistemic Modulators + N3Logic Coupling Rules
+# ---------------------------------------------------------------------------
+
+emf:ModulatorMoistureFilm a emf:SpectralModulator ;
+    rdfs:label "Lekner-Dorf 1610 nm SWIR Water-Film Darkening & Specular Gloss" .
+
+emf:ModulatorExcavationSubsoil a emf:SpectralModulator ;
+    rdfs:label "Subsoil Horizon Spectral Reveal on Digging" .
+
+emf:ModulatorTyreCompactionWear a emf:SpectralModulator ;
+    rdfs:label "Wheel-Track Litter Clearing & Mineral Exposure" .
+
+emf:ModulatorBiogenicMoundApron a emf:SpectralModulator ;
+    rdfs:label "Ant-Nest / Burrow Excavated Gravel Apron Clearing" .
+
+emf:ModulatorFireEcologyChar a emf:SpectralModulator ;
+    rdfs:label "Post-Fire Ash Darkening & Epicormic Recovery Curve" .
+
+emf:ModulatorTidalSwashZone a emf:SpectralModulator ;
+    rdfs:label "Dynamic Tidal & Swash Capillary Darkening + Foam Meniscus" .
+
+emf:ModulatorWaterDepthAttenuation a emf:SpectralModulator ;
+    rdfs:label "Beer-Lambert Depth-Driven Benthic Visibility & Pelagic Shift" .
+
+emf:ModulatorParaconsistentLens a emf:SpectralModulator ;
+    rdfs:label "Holographic Paraconsistent Ghost Branch for Competing Social Proposals" .
+
+{
+    ?binding a emf:TileSurfaceBinding ;
+             emf:hasSubstrateState ?st .
+    ?st soil:moistureFraction01 ?m .
+    ?m log:notLessThan "0.35"^^xsd:decimal .
+} => {
+    ?binding emf:modulatedBy emf:ModulatorMoistureFilm .
+} .
+
+{
+    ?binding a emf:TileSurfaceBinding ;
+             emf:hasSubstrateState ?st .
+    ?st soil:exposedHorizon soil:HorizonB_SubsoilClay .
+} => {
+    ?binding emf:modulatedBy emf:ModulatorExcavationSubsoil ;
+             emf:bindsSpectralProfile emf:ProfileRedBrownKandosol .
+} .
+
+{
+    ?binding a emf:TileSurfaceBinding ;
+             emf:hasSubstrateState ?st .
+    ?st soil:fireCharState01 ?f .
+    ?f log:notLessThan "0.10"^^xsd:decimal .
+} => {
+    ?binding emf:modulatedBy emf:ModulatorFireEcologyChar .
+} .

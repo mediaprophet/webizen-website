@@ -107,11 +107,17 @@ PLACES = (
             "canberra-reference-terrain",
             "habitat-terrain",
             "footbridge",
+            "poiesis-community-",
+            "riparian-gum-",
+            "understorey-shrub-",
         ),
         "base": (
             "canberra-reference-terrain",
             "habitat-terrain",
             "footbridge",
+            "poiesis-community-",
+            "riparian-gum-",
+            "understorey-shrub-",
         ),
     },
 )

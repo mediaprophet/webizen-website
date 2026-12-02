@@ -197,5 +197,31 @@
     "lod1_three_quarter": "production/terrain-v2/previews/catchment-600m-lod1/three-quarter-view-assumed.png",
     "water_three_quarter": "production/terrain-v2/previews/catchment-600m-water/three-quarter-view-assumed.png",
     "sculpt_relief": "production/terrain-v2/previews/catchment-sculpt-relief.png"
+  },
+  "runtime_3d": {
+    "lod0": {
+      "path": "production/holographic-v2/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d",
+      "sha256": "36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570",
+      "bytes": 7384320,
+      "vertices": 58081,
+      "triangles": 115200,
+      "source_sha256": "7b36d3fb49b746eb780781d464986e4e64e551cddb889697331d0d2cb30b9b2f"
+    },
+    "lod1": {
+      "path": "production/holographic-v2/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d",
+      "sha256": "c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99",
+      "bytes": 1860928,
+      "vertices": 14641,
+      "triangles": 28800,
+      "source_sha256": "5cfe9b46cd0bfc18ff2ae256d0b1f78d211da179a6b993d7e77d24d4ec6a362f"
+    },
+    "water": {
+      "path": "production/holographic-v2/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d",
+      "sha256": "aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783",
+      "bytes": 361856,
+      "vertices": 2905,
+      "triangles": 4640,
+      "source_sha256": "77ecb761d87db501cfb311d0b73b8778add76835df6d840c6ffc4837bd8d0f7d"
+    }
   }
 }

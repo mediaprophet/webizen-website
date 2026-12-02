@@ -1,0 +1,413 @@
+{
+  "schema": "webizen.open-world-work-packages/v1",
+  "version": "2026-12-02.2",
+  "repository": "C:\\github\\webizen-website",
+  "governing_plan": "C:\\github\\webizen-website\\plans\\open-world\\OPEN-WORLD-DRIVING-PLAN.md",
+  "file_ownership": "C:\\github\\webizen-website\\plans\\open-world\\file-ownership.json",
+  "reference_repositories": [
+    "C:\\github\\poiesis\\game-demo",
+    "C:\\github\\civics.au",
+    "C:\\github\\qualiaDB",
+    "C:\\github\\eco-intent",
+    "C:\\github\\poiesis",
+    "C:\\github\\synth"
+  ],
+  "status": "planned",
+  "goal": "One unified, continuously growable, non-violent open world on webizen.au (GTA-style peaceful driving, chunked multi-tile terrain/roads, rotating GPS radar & M map, opt-in WMS/Geo-RDF) hosting composable semantic World Packs (.q42/.n3/.vibe) — led by a flagship gamified civics.au Welfare pack (multi-role Person Rebuilding / Council-Gov Officer / Community Steward with real budgets, choices, and explainable SHACL/Deontic consequences), alongside a QualiaDB Ecosystem Live Showcase pack and an Ecopunk Ecosphere pack, all extensible with zero Rust rebuild.",
+  "graphics_backends": ["webgpu", "webgl2", "html-reading-fallback"],
+  "subagent_roles": [
+    {
+      "role": "coordinator",
+      "model_tier": "inherit",
+      "recommended_model": "Strong (Pro / Neon)",
+      "responsibility": "Schema freeze, shared Rust/HTML wiring (boot.rs, runtime.rs, play.rs, ui.rs, Cargo.toml, site/index.html), serial WASM compilation via tooling/native-host/build.ps1, _site assembly, and wave dispatch."
+    },
+    {
+      "role": "rust-world-streaming",
+      "model_tier": "inherit",
+      "recommended_model": "Strong (Pro / Neon)",
+      "responsibility": "Fast WebGPU->WebGL2 boot fallback, chunked TileRegionRegistry, floating-origin OCS rebasing, and incremental terrain/road/scenery streaming."
+    },
+    {
+      "role": "rust-driving-sim",
+      "model_tier": "inherit",
+      "recommended_model": "Strong (Pro / Neon)",
+      "responsibility": "GTA-style chase camera & peaceful vehicle handling, multi-vehicle descriptors, generic world-pack/v1 runtime, LifeChapter role & Person/Community/Project budget/decision engine with SHACL/Deontic receipts, and local OPFS replay/journal."
+    },
+    {
+      "role": "ux-radar-hud",
+      "model_tier": "flash",
+      "recommended_model": "Fast (Flash)",
+      "responsibility": "Corner rotating GPS minimap radar, fullscreen M interactive map with Dijkstra road routing & waypoint drop, driving HUD cluster, Pack Switcher badge, and mobile touch controls."
+    },
+    {
+      "role": "geospatial-wms-rdf",
+      "model_tier": "flash",
+      "recommended_model": "Fast (Flash)",
+      "responsibility": "Multi-tile terrain/road packager (1 km chunks), consent-gated WMS/WMTS/XYZ raster layer client, and Geo-RDF/GeoSPARQL POI overlay projection."
+    },
+    {
+      "role": "content-assets-activities",
+      "model_tier": "flash",
+      "recommended_model": "Fast (Flash)",
+      "responsibility": "Flagship Civics.au Welfare scenario pack & Decision/Budget UI, QualiaDB Ecosystem Live Showcase pack, Ecopunk Ecosphere pack & Scanner/Journal UI, dynamic time-of-day & spatial .qac audio, and the zero-rebuild Grow-the-World CLI."
+    },
+    {
+      "role": "qa-open-world-gate",
+      "model_tier": "inherit",
+      "recommended_model": "Strong (Pro / Neon)",
+      "responsibility": "Independent 4-profile browser QA (Desktop WebGPU, Desktop WebGL2, Mobile Touch WebGL2, No-GPU reading fallback), full Driving + Civics Welfare + QualiaDB Showcase + Ecopunk + Zero-Rebuild verification, and screenshot gate report."
+    }
+  ],
+  "waves": [
+    { "wave": 0, "name": "Contracts & Schemas", "packages": ["OW-00"], "parallel": false },
+    { "wave": 1, "name": "Seamless Open-World Foundation & Fast Boot", "packages": ["OW-01", "OW-02", "OW-03"], "parallel": true },
+    { "wave": 2, "name": "GTA-Style Peaceful Driving, Radar & Geospatial Layers", "packages": ["OW-04", "OW-05", "OW-06"], "parallel": true },
+    { "wave": 3, "name": "Composable Semantic Packs (Civics Welfare, QualiaDB Showcase, Ecopunk) & Living World", "packages": ["OW-07", "OW-08A", "OW-08B", "OW-09"], "parallel": true },
+    { "wave": 4, "name": "Zero-Rebuild Growth Pipeline & Mobile UX", "packages": ["OW-10", "OW-11"], "parallel": true },
+    { "wave": 5, "name": "Unified Entry, Integration Build & Dual-Backend QA Gate", "packages": ["OW-12", "OW-13", "OW-14"], "parallel": false }
+  ],
+  "packets": [
+    {
+      "id": "OW-00",
+      "wave": 0,
+      "title": "Open-World, Multi-Pack, Role/Budget & Bridge Event Contract Freeze",
+      "role": "coordinator",
+      "depends_on": [],
+      "owned_paths": [
+        "schemas/open-world/**",
+        "tooling/validate_open_world_schemas.py"
+      ],
+      "deliverables": [
+        "schemas/open-world/world-tile-index.schema.json",
+        "schemas/open-world/geospatial-layer.schema.json",
+        "schemas/open-world/world-pack.schema.json (composable civics-welfare / qualiadb-showcase / ecopunk-biosphere / free-roam packs aligned with poiesis/game-demo community-scenario-module.v1)",
+        "schemas/open-world/life-chapter-role.schema.json (non-judgmental LifeChapter & Person/Community/Project budget scopes)",
+        "schemas/open-world/vehicle-descriptor.schema.json",
+        "schemas/open-world/bridge-events.md",
+        "tooling/validate_open_world_schemas.py"
+      ],
+      "acceptance": [
+        "All 5 schemas validate cleanly as JSON Schema Draft 2020-12.",
+        "Bridge CustomEvent payloads cover driving, radar/map, WMS/Geo-RDF, Pack switching, Role selection, Civics decision proposals & SHACL/Deontic receipts so Rust and JS workers develop cleanly in parallel."
+      ]
+    },
+    {
+      "id": "OW-01",
+      "wave": 1,
+      "title": "Fast WebGPU Boot Timeout & Automatic WebGL2 Fallback",
+      "role": "rust-world-streaming",
+      "depends_on": ["OW-00"],
+      "owned_paths": [
+        "native/world-host/src/runtime/graphics.rs",
+        "site/world/boot-telemetry.js"
+      ],
+      "deliverables": [
+        "Bounded 3500ms WebGPU adapter/device probe timeout with immediate automatic WebGL2 fallback",
+        "window.__webizenBootPhases timing telemetry",
+        "Pure Rust unit tests for fallback policy and timeout clamping"
+      ],
+      "acceptance": [
+        "Default / boots to first rendered frame in < 4s on WebGPU and < 6s on WebGL2 fallback.",
+        "Zero indefinite stalls when WebGPU adapter is unavailable or blocked."
+      ]
+    },
+    {
+      "id": "OW-02",
+      "wave": 1,
+      "title": "Unified Chunked TileRegionRegistry & Floating-Origin Streamer",
+      "role": "rust-world-streaming",
+      "depends_on": ["OW-00"],
+      "owned_paths": [
+        "native/world-host/src/runtime/tile_region.rs",
+        "native/world-host/src/runtime/stream/tiles.rs",
+        "native/world-host/src/runtime/ocs_frames.rs"
+      ],
+      "deliverables": [
+        "Multi-tile heightfield, road-surface, and scenery streamer backed by world-tiles.q42",
+        "Camera-relative f64->f32 floating-origin rebasing across kilometer-scale drives",
+        "Hysteresis-guarded tile load/evict scheduler honoring Tier A/B/C budgets"
+      ],
+      "acceptance": [
+        "12+ pure Rust unit tests pass covering seam continuity, road surface lookup, floating-origin rebasing, and LRU eviction.",
+        "Removes legacy 512x512 grid and 24-road single-region ceilings."
+      ]
+    },
+    {
+      "id": "OW-03",
+      "wave": 1,
+      "title": "Multi-Tile Terrain & Road Packager (Woodland + Cotter Unified)",
+      "role": "geospatial-wms-rdf",
+      "depends_on": ["OW-00"],
+      "owned_paths": [
+        "tooling/build_world_tiles.py",
+        "production/world-tiles/**",
+        "data/ewm/world-tiles.json",
+        "data/ewm/world-tiles.ttl",
+        "data/ewm/world-tiles.q42"
+      ],
+      "deliverables": [
+        "Deterministic 1 km x 1 km tile slicer merging woodland camp + Cotter Road + Cotter Bend + Stromlo gateway",
+        "Conformed road ribbon .10d meshes + SHA-256 pinned heightfield chunks (< 4 MiB each)",
+        "Unified data/ewm/world-tiles.q42 spatial index"
+      ],
+      "acceptance": [
+        "Adjacent tile seam elevation difference < 0.05m.",
+        "All generated tile binaries < 25 MiB Cloudflare limit and validated against world-tile-index.schema.json."
+      ]
+    },
+    {
+      "id": "OW-04",
+      "wave": 2,
+      "title": "GTA-Style Peaceful Driving, Multi-Rig Towing (Cars, Campers, Trailers, Caravans) & Camp Deploy",
+      "role": "rust-driving-sim",
+      "depends_on": ["OW-02"],
+      "owned_paths": [
+        "native/world-host/src/runtime/vehicle.rs",
+        "native/world-host/src/runtime/vehicle_camera.rs",
+        "data/ewm/vehicles/**"
+      ],
+      "deliverables": [
+        "Critically-damped GTA chase camera (ChaseFollow / WideTowChase / BonnetHood / CockpitDriver via C) with speed-reactive FOV (54-68 deg), turn look-ahead, and 2.2s orbit auto-recenter",
+        "Declarative vehicle-descriptor/v1 catalog covering solo car (Passat B7), car + camper-trailer (Jayco Swan), campervan, 4WD + caravan, and 4WD + roof-top-tent with GVM/GCM/towball limits, berth/solar/water specs, and weekly running costs",
+        "Towing physics polish: hitch/unhitch (H), trailer-reversing articulation/jackknife guard, tow-mass braking & hill-climb oil/coolant thermal load (aligned with poiesis/game-demo drive-simulation.vibe), rear-mirror occlusion state",
+        "Deploy / Pack Camp mode (K) locking drive while awning/pop-top/stabilisers/solar are deployed and linking vehicle utility state to Civics bays; gentle non-violent collision deflection, auto-right (R), horn (G), lights (L)"
+      ],
+      "acceptance": [
+        "Unit tests verify spring camera convergence, solo vs towed braking/thermal scaling, jackknife articulation clamping, camp-deploy drive lock, and all 5 rig descriptors.",
+        "C cycles ChaseFollow / WideTowChase / BonnetHood / CockpitDriver smoothly for both solo cars and hitched caravans/camper-trailers."
+      ]
+    },
+    {
+      "id": "OW-05",
+      "wave": 2,
+      "title": "Corner Rotating GPS Radar, Fullscreen M Map & Adaptive Driving/Towing HUD",
+      "role": "ux-radar-hud",
+      "depends_on": ["OW-00", "OW-03"],
+      "owned_paths": [
+        "site/world/radar.js",
+        "site/world/world-map.js",
+        "site/world/hud-driving.css"
+      ],
+      "deliverables": [
+        "Always-on bottom-left rotating GPS minimap radar with live road splines, vehicle + articulated trailer icon, GPS route highlight, and active-pack POI/camp-bay dots",
+        "Fullscreen interactive M map with click-to-set GPS waypoint, Dijkstra road routing, rig bay/clearance indicators, and fast-travel to discovered camps/sites",
+        "Adaptive driving/towing HUD: speedometer, gear (P/R/N/D1..D6), surface grip badge, hitch/articulation & jackknife arc, climb coolant/oil temp badge, deployed camp solar/water indicator, Pack Switcher badge (P), and contextual keybind strip"
+      ],
+      "acceptance": [
+        "Radar rotates smoothly with heading in drive mode and locks north-up on foot.",
+        "HUD cleanly adapts between solo driving, towed caravan/trailer driving, and deployed camp mode with zero layout overlap at 1440x900 and 390x844."
+      ]
+    },
+    {
+      "id": "OW-06",
+      "wave": 2,
+      "title": "Consent-Gated Live WMS / WMTS & Geo-RDF / GeoSPARQL Layer Engine",
+      "role": "geospatial-wms-rdf",
+      "depends_on": ["OW-00", "OW-03"],
+      "owned_paths": [
+        "site/world/geo-layers.js",
+        "data/ewm/geospatial-layers.json",
+        "native/world-host/src/runtime/consent.rs"
+      ],
+      "deliverables": [
+        "Explicit visitor opt-in layer drawer for WMS/WMTS/XYZ raster tiles (ACTmapi, Geoscience Australia, OSM, WorldCover)",
+        "OPFS/Cache API tile caching + 2D map & 3D terrain overlay projection with visible attribution/licence",
+        "Local .q42 + opt-in remote Geo-RDF / GeoSPARQL WKT pin loader"
+      ],
+      "acceptance": [
+        "Zero external geospatial HTTP requests occur on default page boot before visitor opt-in.",
+        "Enabling a WMS layer or Geo-RDF overlay displays attributed tiles/pins on map and 3D world."
+      ]
+    },
+    {
+      "id": "OW-07",
+      "wave": 3,
+      "title": "Generic World-Pack (world-pack/v1), Multi-Role Budget/Decision & QualiaDB Logic Engine",
+      "role": "rust-driving-sim",
+      "depends_on": ["OW-04"],
+      "owned_paths": [
+        "native/world-host/src/runtime/activity.rs",
+        "native/world-host/src/runtime/civics_sim.rs",
+        "native/world-host/src/runtime/journal.rs"
+      ],
+      "deliverables": [
+        "Generic world-pack/v1 (.q42/.n3/.vibe) loader & runtime supporting dynamic pack switching (Civics Welfare, QualiaDB Showcase, Ecopunk, Free Roam) with zero hardcoded story strings in Rust",
+        "LifeChapter & multi-scope Person / Community / Project ledger engine (weekly personal cashflow, committee treasury & earmarks, council capex/opex & housing-pathway impacts)",
+        "SHACL/Deontic/N3 action validator emitting explainable Why receipts and appending to a local OPFS/IndexedDB deterministic replay log & Field Journal"
+      ],
+      "acceptance": [
+        "Unit tests verify multi-pack switching, Person/Community/Project ledger isolation, SHACL/Deontic validation receipts, and OPFS event-replay round-trip.",
+        "Zero hardcoded scenario IDs, mission strings, or morality/worth scores in Rust."
+      ]
+    },
+    {
+      "id": "OW-08A",
+      "wave": 3,
+      "title": "Flagship Civics.au Welfare Pack (Multi-Role Stories, Budgets & Choices) + Decision UI",
+      "role": "content-assets-activities",
+      "depends_on": ["OW-00", "OW-05"],
+      "owned_paths": [
+        "data/ewm/packs/civics-welfare/**",
+        "site/world/civics-decision-ui.js"
+      ],
+      "deliverables": [
+        "Flagship Civics.au Welfare pack grounded in C:\\github\\civics.au (community-opportunity.ttl, walkabout/setup/model-data) and C:\\github\\poiesis\\game-demo (05-narrative-onboarding, 23-playable-characters, 24-character-behaviour-and-logic-mechanics)",
+        "Role 1 (Person Rebuilding / Recently Unhoused): non-judgmental LifeChapter setup ($600/wk concession baseline, selectable solo car+tent / campervan / car+camper-trailer / 4WD+caravan with civics.au/setup.html GVM/towball/berth/fit-out checks, $15/night community ground bay deploy vs ad-hoc, solar/water/repair fit-out, voluntary fair-terms contributions)",
+        "Role 2 (Council / Gov Officer): approve & fund full Community Ground, stage a smaller pilot, set microgrid/safety conditions, or refuse/defer — with explicit Canberra Project capex/opex, case-cost records, and social-housing waitlist implications",
+        "Role 3 (Community Steward): shared treasury earmarks, repair contracts, quorum/dissent & maintenance rotas",
+        "site/world/civics-decision-ui.js: Role/LifeChapter selector, Person/Community/Project Budget & Implications panel, and Why Logic Receipt viewer"
+      ],
+      "acceptance": [
+        "All N3/Q42/JSON pack files validate against world-pack.schema.json and life-chapter-role.schema.json.",
+        "Both Person Rebuilding and Council/Gov Officer approve-and-refuse branches produce distinct, verifiable budget/consequence receipts and persist locally in OPFS."
+      ]
+    },
+    {
+      "id": "OW-08B",
+      "wave": 3,
+      "title": "QualiaDB Ecosystem Live Showcase Pack, Ecopunk Biosphere Pack & Pack/Scanner/Journal UI",
+      "role": "content-assets-activities",
+      "depends_on": ["OW-00", "OW-05"],
+      "owned_paths": [
+        "data/ewm/packs/qualiadb-showcase/**",
+        "data/ewm/packs/ecopunk-biosphere/**",
+        "site/world/journal-ui.js"
+      ],
+      "deliverables": [
+        "QualiaDB Ecosystem Showcase pack: in-world interactive stations for live SPARQL/GeoSPARQL queries, N3/SHACL/Deontic rule receipts, solar/battery digital-twin probes, VibeScript cells, and .10d asset inspection",
+        "Ecopunk / Ecosphere pack: Cotter Camp relocation (hitch Jayco -> drive to Cotter Bend -> deploy camp), Catchment Field Survey (B Scanner/Binoculars for intenteco species ontology/anatomy cards), and Scenic Eco-Drive",
+        "site/world/journal-ui.js: Pack Switcher (P), Scanner/Binoculars (B), QualiaDB Workbench (Q), and OPFS Field Journal (J) overlays"
+      ],
+      "acceptance": [
+        "Both packs validate against world-pack.schema.json and compile cleanly to .q42.",
+        "Switching packs via P updates in-world stations, POIs, and HUD overlays cleanly without page reload."
+      ]
+    },
+    {
+      "id": "OW-09",
+      "wave": 3,
+      "title": "Dynamic Time-of-Day, Opt-In Spatial .qac Audio & Peaceful Wildlife Yield",
+      "role": "content-assets-activities",
+      "depends_on": ["OW-00", "OW-04"],
+      "owned_paths": [
+        "site/world/audio-engine.js",
+        "site/world/time-of-day.vibe",
+        "native/world-host/src/runtime/wildlife_yield.rs"
+      ],
+      "deliverables": [
+        "Time-of-day atmosphere presets (Dawn/Day/Golden Hour/Dusk/Night via T) with automatic headlight & camp lantern activation",
+        "Opt-in WebAudio spatial soundscape (RPM/surface tyre audio + intenteco .qac birdsong)",
+        "Peaceful ambient wildlife splines with guaranteed non-harmful yield/avoidance"
+      ],
+      "acceptance": [
+        "Audio remains muted until user gesture/toggle; zero WebAudio autoplay errors.",
+        "Wildlife always yields safely outside vehicle collision envelope."
+      ]
+    },
+    {
+      "id": "OW-10",
+      "wave": 4,
+      "title": "Zero-Rebuild Grow-the-World Content & Pack CLI + Authoring Guide",
+      "role": "content-assets-activities",
+      "depends_on": ["OW-03", "OW-06", "OW-08A", "OW-08B"],
+      "owned_paths": [
+        "tooling/add_world_content.py",
+        "docs/GROW-THE-WORLD.md"
+      ],
+      "deliverables": [
+        "CLI with add-asset, add-region, add-layer, add-vehicle, and add-pack subcommands",
+        "Automatic SHA-256 pinning, Cloudflare 25 MiB guard, anti-monolith enforcement, and .q42 catalog/packs-index rebuild",
+        "Concise operator guide at docs/GROW-THE-WORLD.md"
+      ],
+      "acceptance": [
+        "Dry-run test adds a new landmark + custom scenario pack and loads it in the live world without recompiling Rust."
+      ]
+    },
+    {
+      "id": "OW-11",
+      "wave": 4,
+      "title": "Mobile Touch Driving, On-Foot Virtual Controls & Accessibility",
+      "role": "ux-radar-hud",
+      "depends_on": ["OW-05", "OW-08A", "OW-08B"],
+      "owned_paths": [
+        "site/world/touch-controls.js",
+        "site/world/touch-controls.css"
+      ],
+      "deliverables": [
+        "Responsive touch steering/walk pad + throttle/brake pedals + F/H/C/M/P/J quick buttons",
+        "Auto-hide on desktop mouse/keyboard; reduced-motion & ARIA live turn/decision guidance"
+      ],
+      "acceptance": [
+        "390x844 touch viewport can walk, enter car, drive, open M map, and review a Civics decision card with zero overlapping controls."
+      ]
+    },
+    {
+      "id": "OW-12",
+      "wave": 5,
+      "title": "Unified Homepage Entry, /cotter/ Alias & Build Packaging Sync",
+      "role": "coordinator",
+      "depends_on": ["OW-05", "OW-06", "OW-08A", "OW-08B", "OW-09", "OW-11"],
+      "owned_paths": [
+        "site/index.html",
+        "site/cotter/index.html",
+        "tooling/build_pages.py",
+        "tooling/copy_aaa_review.py"
+      ],
+      "deliverables": [
+        "Unified site/index.html wired to chunked world-tiles.q42, Pack Switcher (P), Civics Decision Board, QualiaDB/Ecopunk overlays, radar, M map, geo-layers, audio, and touch controls",
+        "Backward-compatible /cotter/ spawn entry",
+        "build_pages.py verification ensuring all tiles and packs bundle cleanly under 25 MiB"
+      ],
+      "acceptance": [
+        "python tooling/copy_aaa_review.py --check and python tooling/build_pages.py exit 0 with 0 skipped world assets."
+      ]
+    },
+    {
+      "id": "OW-13",
+      "wave": 5,
+      "title": "Coordinator Rust Integration & Release WASM Build",
+      "role": "coordinator",
+      "depends_on": ["OW-01", "OW-02", "OW-04", "OW-07", "OW-09", "OW-12"],
+      "owned_paths": [
+        "native/world-host/src/runtime.rs",
+        "native/world-host/src/runtime/boot.rs",
+        "native/world-host/src/runtime/play.rs",
+        "native/world-host/src/runtime/ui.rs",
+        "native/world-host/Cargo.toml",
+        "site/pkg/native-world/**"
+      ],
+      "deliverables": [
+        "Integrated runtime.rs / boot.rs / play.rs / ui.rs module wiring",
+        "Fresh release WASM build via tooling/native-host/build.ps1 + updated runtime-identity.json",
+        "Rebuilt _site bundle"
+      ],
+      "acceptance": [
+        "webizen_world_bg.wasm compiles with 0 errors and stays <= 24.5 MiB.",
+        "All existing tests/ewm/run.py and pure Rust unit tests pass."
+      ]
+    },
+    {
+      "id": "OW-14",
+      "wave": 5,
+      "title": "4-Profile Dual-Backend Open-World & Multi-Pack Playthrough QA Gate",
+      "role": "qa-open-world-gate",
+      "depends_on": ["OW-10", "OW-13"],
+      "owned_paths": [
+        "tests/open-world/**",
+        "evidence/open-world/**",
+        "plans/open-world/gate-reports/**"
+      ],
+      "deliverables": [
+        "tests/open-world/verify_open_world.mjs (Desktop WebGPU, Desktop WebGL2, Mobile Touch WebGL2, No-GPU reading fallback)",
+        "Visual screenshots across woodland camp, Cotter Road chase-cam driving, M map with WMS/Geo-RDF, Civics.au Welfare Role/Budget Decision Board, QualiaDB Showcase station, and Ecopunk Scanner",
+        "plans/open-world/gate-reports/open-world-gate.md (PASS/REJECT verdict)"
+      ],
+      "acceptance": [
+        "0 console errors, 0 HTTP 4xx/5xx, boot < 4s WebGPU / < 6s WebGL2.",
+        "End-to-end solo drive + hitched camper-trailer/caravan drive (WideTowChase, articulation guard, hill thermal telemetry) across tile seam -> unhitch & Deploy Camp (K) at bay -> Civics.au Welfare Person & Council choices with Why receipts -> OPFS persistence -> Pack switch to QualiaDB Showcase & Ecopunk passes.",
+        "Zero-rebuild growth pack smoke test passes."
+      ]
+    }
+  ]
+}

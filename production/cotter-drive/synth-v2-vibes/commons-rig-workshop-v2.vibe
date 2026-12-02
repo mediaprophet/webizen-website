@@ -1,0 +1,345 @@
+requires [capability("capability.invoke")];
+// Cotter Field Studio — Commons Rig Workshop Pavilion (v2 Architectural Synth CAD)
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+let m_slab_base = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.2000, 0.0000, -2.2000], [3.2000, 0.0000, -2.2000], [3.2000, 0.0000, 2.2000], [-3.2000, 0.0000, 2.2000]], [[-3.2000, 0.1400, -2.2000], [3.2000, 0.1400, -2.2000], [3.2000, 0.1400, 2.2000], [-3.2000, 0.1400, 2.2000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slab_apron = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.3500, 0.0000, -2.3500], [3.3500, 0.0000, -2.3500], [3.3500, 0.0000, 2.3500], [-3.3500, 0.0000, 2.3500]], [[-3.3500, 0.0600, -2.3500], [3.3500, 0.0600, -2.3500], [3.3500, 0.0600, 2.3500], [-3.3500, 0.0600, 2.3500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_n_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.0600, 0.1400, -2.0200], [-2.8400, 0.1400, -2.0200], [-2.8400, 0.1400, -1.8000], [-3.0600, 0.1400, -1.8000]], [[-3.0600, 0.2800, -2.0200], [-2.8400, 0.2800, -2.0200], [-2.8400, 0.2800, -1.8000], [-3.0600, 0.2800, -1.8000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_n_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.0400, 0.2600, -2.0000], [-2.8600, 0.2600, -2.0000], [-2.8600, 0.2600, -1.8200], [-3.0400, 0.2600, -1.8200]], [[-3.0400, 3.3200, -2.0000], [-2.8600, 3.3200, -2.0000], [-2.8600, 3.3200, -1.8200], [-3.0400, 3.3200, -1.8200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_s_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.0600, 0.1400, 1.8000], [-2.8400, 0.1400, 1.8000], [-2.8400, 0.1400, 2.0200], [-3.0600, 0.1400, 2.0200]], [[-3.0600, 0.2800, 1.8000], [-2.8400, 0.2800, 1.8000], [-2.8400, 0.2800, 2.0200], [-3.0600, 0.2800, 2.0200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_s_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.0400, 0.2600, 1.8200], [-2.8600, 0.2600, 1.8200], [-2.8600, 0.2600, 2.0000], [-3.0400, 0.2600, 2.0000]], [[-3.0400, 2.6800, 1.8200], [-2.8600, 2.6800, 1.8200], [-2.8600, 2.6800, 2.0000], [-3.0400, 2.6800, 2.0000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_rafter_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.0200, 3.3600, -2.5500], [-2.8800, 3.3600, -2.5500], [-2.8800, 2.5600, 2.5500], [-3.0200, 2.5600, 2.5500]], [[-3.0200, 3.5200, -2.5500], [-2.8800, 3.5200, -2.5500], [-2.8800, 2.7200, 2.5500], [-3.0200, 2.7200, 2.5500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_n_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.0900, 0.1400, -2.0200], [-0.8700, 0.1400, -2.0200], [-0.8700, 0.1400, -1.8000], [-1.0900, 0.1400, -1.8000]], [[-1.0900, 0.2800, -2.0200], [-0.8700, 0.2800, -2.0200], [-0.8700, 0.2800, -1.8000], [-1.0900, 0.2800, -1.8000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_n_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.0700, 0.2600, -2.0000], [-0.8900, 0.2600, -2.0000], [-0.8900, 0.2600, -1.8200], [-1.0700, 0.2600, -1.8200]], [[-1.0700, 3.3200, -2.0000], [-0.8900, 3.3200, -2.0000], [-0.8900, 3.3200, -1.8200], [-1.0700, 3.3200, -1.8200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_s_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.0900, 0.1400, 1.8000], [-0.8700, 0.1400, 1.8000], [-0.8700, 0.1400, 2.0200], [-1.0900, 0.1400, 2.0200]], [[-1.0900, 0.2800, 1.8000], [-0.8700, 0.2800, 1.8000], [-0.8700, 0.2800, 2.0200], [-1.0900, 0.2800, 2.0200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_s_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.0700, 0.2600, 1.8200], [-0.8900, 0.2600, 1.8200], [-0.8900, 0.2600, 2.0000], [-1.0700, 0.2600, 2.0000]], [[-1.0700, 2.6800, 1.8200], [-0.8900, 2.6800, 1.8200], [-0.8900, 2.6800, 2.0000], [-1.0700, 2.6800, 2.0000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_rafter_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.0500, 3.3600, -2.5500], [-0.9100, 3.3600, -2.5500], [-0.9100, 2.5600, 2.5500], [-1.0500, 2.5600, 2.5500]], [[-1.0500, 3.5200, -2.5500], [-0.9100, 3.5200, -2.5500], [-0.9100, 2.7200, 2.5500], [-1.0500, 2.7200, 2.5500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_n_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.8700, 0.1400, -2.0200], [1.0900, 0.1400, -2.0200], [1.0900, 0.1400, -1.8000], [0.8700, 0.1400, -1.8000]], [[0.8700, 0.2800, -2.0200], [1.0900, 0.2800, -2.0200], [1.0900, 0.2800, -1.8000], [0.8700, 0.2800, -1.8000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_n_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.8900, 0.2600, -2.0000], [1.0700, 0.2600, -2.0000], [1.0700, 0.2600, -1.8200], [0.8900, 0.2600, -1.8200]], [[0.8900, 3.3200, -2.0000], [1.0700, 3.3200, -2.0000], [1.0700, 3.3200, -1.8200], [0.8900, 3.3200, -1.8200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_s_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.8700, 0.1400, 1.8000], [1.0900, 0.1400, 1.8000], [1.0900, 0.1400, 2.0200], [0.8700, 0.1400, 2.0200]], [[0.8700, 0.2800, 1.8000], [1.0900, 0.2800, 1.8000], [1.0900, 0.2800, 2.0200], [0.8700, 0.2800, 2.0200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_s_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.8900, 0.2600, 1.8200], [1.0700, 0.2600, 1.8200], [1.0700, 0.2600, 2.0000], [0.8900, 0.2600, 2.0000]], [[0.8900, 2.6800, 1.8200], [1.0700, 2.6800, 1.8200], [1.0700, 2.6800, 2.0000], [0.8900, 2.6800, 2.0000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_rafter_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.9100, 3.3600, -2.5500], [1.0500, 3.3600, -2.5500], [1.0500, 2.5600, 2.5500], [0.9100, 2.5600, 2.5500]], [[0.9100, 3.5200, -2.5500], [1.0500, 3.5200, -2.5500], [1.0500, 2.7200, 2.5500], [0.9100, 2.7200, 2.5500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_n_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8400, 0.1400, -2.0200], [3.0600, 0.1400, -2.0200], [3.0600, 0.1400, -1.8000], [2.8400, 0.1400, -1.8000]], [[2.8400, 0.2800, -2.0200], [3.0600, 0.2800, -2.0200], [3.0600, 0.2800, -1.8000], [2.8400, 0.2800, -1.8000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_n_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8600, 0.2600, -2.0000], [3.0400, 0.2600, -2.0000], [3.0400, 0.2600, -1.8200], [2.8600, 0.2600, -1.8200]], [[2.8600, 3.3200, -2.0000], [3.0400, 3.3200, -2.0000], [3.0400, 3.3200, -1.8200], [2.8600, 3.3200, -1.8200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_stirrup_s_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8400, 0.1400, 1.8000], [3.0600, 0.1400, 1.8000], [3.0600, 0.1400, 2.0200], [2.8400, 0.1400, 2.0200]], [[2.8400, 0.2800, 1.8000], [3.0600, 0.2800, 1.8000], [3.0600, 0.2800, 2.0200], [2.8400, 0.2800, 2.0200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_post_s_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8600, 0.2600, 1.8200], [3.0400, 0.2600, 1.8200], [3.0400, 0.2600, 2.0000], [2.8600, 0.2600, 2.0000]], [[2.8600, 2.6800, 1.8200], [3.0400, 2.6800, 1.8200], [3.0400, 2.6800, 2.0000], [2.8600, 2.6800, 2.0000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_rafter_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8800, 3.3600, -2.5500], [3.0200, 3.3600, -2.5500], [3.0200, 2.5600, 2.5500], [2.8800, 2.5600, 2.5500]], [[2.8800, 3.5200, -2.5500], [3.0200, 3.5200, -2.5500], [3.0200, 2.7200, 2.5500], [2.8800, 2.7200, 2.5500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_beam_north = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.3000, 3.1600, -2.0200], [3.3000, 3.1600, -2.0200], [3.3000, 3.1600, -1.8000], [-3.3000, 3.1600, -1.8000]], [[-3.3000, 3.3400, -2.0200], [3.3000, 3.3400, -2.0200], [3.3000, 3.3400, -1.8000], [-3.3000, 3.3400, -1.8000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_beam_south = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.3000, 2.5200, 1.8000], [3.3000, 2.5200, 1.8000], [3.3000, 2.5200, 2.0200], [-3.3000, 2.5200, 2.0200]], [[-3.3000, 2.7000, 1.8000], [3.3000, 2.7000, 1.8000], [3.3000, 2.7000, 2.0200], [-3.3000, 2.7000, 2.0200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_wall_rear = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.9200, 0.1400, -1.9600], [2.9200, 0.1400, -1.9600], [2.9200, 0.1400, -1.8600], [-2.9200, 0.1400, -1.8600]], [[-2.9200, 3.1800, -1.9600], [2.9200, 3.1800, -1.9600], [2.9200, 3.1800, -1.8600], [-2.9200, 3.1800, -1.8600]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_wall_west = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.9600, 0.1400, -1.8600], [-2.8600, 0.1400, -1.8600], [-2.8600, 0.1400, 1.8200], [-2.9600, 0.1400, 1.8200]], [[-2.9600, 2.6600, -1.8600], [-2.8600, 2.6600, -1.8600], [-2.8600, 2.6600, 1.8200], [-2.9600, 2.6600, 1.8200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 0.3500, -1.7800], [2.9500, 0.3500, -1.7800], [2.9500, 0.3500, 1.7800], [2.8700, 0.3500, 1.7800]], [[2.8700, 0.4600, -1.7800], [2.9500, 0.4600, -1.7800], [2.9500, 0.4600, 1.7800], [2.8700, 0.4600, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 0.5900, -1.7800], [2.9500, 0.5900, -1.7800], [2.9500, 0.5900, 1.7800], [2.8700, 0.5900, 1.7800]], [[2.8700, 0.7000, -1.7800], [2.9500, 0.7000, -1.7800], [2.9500, 0.7000, 1.7800], [2.8700, 0.7000, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 0.8300, -1.7800], [2.9500, 0.8300, -1.7800], [2.9500, 0.8300, 1.7800], [2.8700, 0.8300, 1.7800]], [[2.8700, 0.9400, -1.7800], [2.9500, 0.9400, -1.7800], [2.9500, 0.9400, 1.7800], [2.8700, 0.9400, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 1.0700, -1.7800], [2.9500, 1.0700, -1.7800], [2.9500, 1.0700, 1.7800], [2.8700, 1.0700, 1.7800]], [[2.8700, 1.1800, -1.7800], [2.9500, 1.1800, -1.7800], [2.9500, 1.1800, 1.7800], [2.8700, 1.1800, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_4 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 1.3100, -1.7800], [2.9500, 1.3100, -1.7800], [2.9500, 1.3100, 1.7800], [2.8700, 1.3100, 1.7800]], [[2.8700, 1.4200, -1.7800], [2.9500, 1.4200, -1.7800], [2.9500, 1.4200, 1.7800], [2.8700, 1.4200, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_5 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 1.5500, -1.7800], [2.9500, 1.5500, -1.7800], [2.9500, 1.5500, 1.7800], [2.8700, 1.5500, 1.7800]], [[2.8700, 1.6600, -1.7800], [2.9500, 1.6600, -1.7800], [2.9500, 1.6600, 1.7800], [2.8700, 1.6600, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_6 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 1.7900, -1.7800], [2.9500, 1.7900, -1.7800], [2.9500, 1.7900, 1.7800], [2.8700, 1.7900, 1.7800]], [[2.8700, 1.9000, -1.7800], [2.9500, 1.9000, -1.7800], [2.9500, 1.9000, 1.7800], [2.8700, 1.9000, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_7 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 2.0300, -1.7800], [2.9500, 2.0300, -1.7800], [2.9500, 2.0300, 1.7800], [2.8700, 2.0300, 1.7800]], [[2.8700, 2.1400, -1.7800], [2.9500, 2.1400, -1.7800], [2.9500, 2.1400, 1.7800], [2.8700, 2.1400, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_slat_e_8 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.8700, 2.2700, -1.7800], [2.9500, 2.2700, -1.7800], [2.9500, 2.2700, 1.7800], [2.8700, 2.2700, 1.7800]], [[2.8700, 2.3800, -1.7800], [2.9500, 2.3800, -1.7800], [2.9500, 2.3800, 1.7800], [2.8700, 2.3800, 1.7800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_deck = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.6500, 3.5400, -2.6500], [3.6500, 3.5400, -2.6500], [3.6500, 2.7200, 2.6500], [-3.6500, 2.7200, 2.6500]], [[-3.6500, 3.6200, -2.6500], [3.6500, 3.6200, -2.6500], [3.6500, 2.8000, 2.6500], [-3.6500, 2.8000, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.3300, 3.6100, -2.6500], [-3.2700, 3.6100, -2.6500], [-3.2700, 2.7900, 2.6500], [-3.3300, 2.7900, 2.6500]], [[-3.3300, 3.6400, -2.6500], [-3.2700, 3.6400, -2.6500], [-3.2700, 2.8200, 2.6500], [-3.3300, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.2300, 3.6100, -2.6500], [-2.1700, 3.6100, -2.6500], [-2.1700, 2.7900, 2.6500], [-2.2300, 2.7900, 2.6500]], [[-2.2300, 3.6400, -2.6500], [-2.1700, 3.6400, -2.6500], [-2.1700, 2.8200, 2.6500], [-2.2300, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.1300, 3.6100, -2.6500], [-1.0700, 3.6100, -2.6500], [-1.0700, 2.7900, 2.6500], [-1.1300, 2.7900, 2.6500]], [[-1.1300, 3.6400, -2.6500], [-1.0700, 3.6400, -2.6500], [-1.0700, 2.8200, 2.6500], [-1.1300, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-0.0300, 3.6100, -2.6500], [0.0300, 3.6100, -2.6500], [0.0300, 2.7900, 2.6500], [-0.0300, 2.7900, 2.6500]], [[-0.0300, 3.6400, -2.6500], [0.0300, 3.6400, -2.6500], [0.0300, 2.8200, 2.6500], [-0.0300, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_4 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[1.0700, 3.6100, -2.6500], [1.1300, 3.6100, -2.6500], [1.1300, 2.7900, 2.6500], [1.0700, 2.7900, 2.6500]], [[1.0700, 3.6400, -2.6500], [1.1300, 3.6400, -2.6500], [1.1300, 2.8200, 2.6500], [1.0700, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_5 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[2.1700, 3.6100, -2.6500], [2.2300, 3.6100, -2.6500], [2.2300, 2.7900, 2.6500], [2.1700, 2.7900, 2.6500]], [[2.1700, 3.6400, -2.6500], [2.2300, 3.6400, -2.6500], [2.2300, 2.8200, 2.6500], [2.1700, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_roof_rib_6 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[3.2700, 3.6100, -2.6500], [3.3300, 3.6100, -2.6500], [3.3300, 2.7900, 2.6500], [3.2700, 2.7900, 2.6500]], [[3.2700, 3.6400, -2.6500], [3.3300, 3.6400, -2.6500], [3.3300, 2.8200, 2.6500], [3.2700, 2.8200, 2.6500]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_frame_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.7500, 3.6200, -1.7000], [-1.4900, 3.6200, -1.7000], [-1.4900, 3.1600, 0.9000], [-2.7500, 3.1600, 0.9000]], [[-2.7500, 3.6600, -1.7000], [-1.4900, 3.6600, -1.7000], [-1.4900, 3.2000, 0.9000], [-2.7500, 3.2000, 0.9000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_glass_0 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.7100, 3.6600, -1.6600], [-1.5300, 3.6600, -1.6600], [-1.5300, 3.2000, 0.8600], [-2.7100, 3.2000, 0.8600]], [[-2.7100, 3.6800, -1.6600], [-1.5300, 3.6800, -1.6600], [-1.5300, 3.2200, 0.8600], [-2.7100, 3.2200, 0.8600]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_frame_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.3300, 3.6200, -1.7000], [-0.0700, 3.6200, -1.7000], [-0.0700, 3.1600, 0.9000], [-1.3300, 3.1600, 0.9000]], [[-1.3300, 3.6600, -1.7000], [-0.0700, 3.6600, -1.7000], [-0.0700, 3.2000, 0.9000], [-1.3300, 3.2000, 0.9000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_glass_1 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-1.2900, 3.6600, -1.6600], [-0.1100, 3.6600, -1.6600], [-0.1100, 3.2000, 0.8600], [-1.2900, 3.2000, 0.8600]], [[-1.2900, 3.6800, -1.6600], [-0.1100, 3.6800, -1.6600], [-0.1100, 3.2200, 0.8600], [-1.2900, 3.2200, 0.8600]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_frame_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.0900, 3.6200, -1.7000], [1.3500, 3.6200, -1.7000], [1.3500, 3.1600, 0.9000], [0.0900, 3.1600, 0.9000]], [[0.0900, 3.6600, -1.7000], [1.3500, 3.6600, -1.7000], [1.3500, 3.2000, 0.9000], [0.0900, 3.2000, 0.9000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_glass_2 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.1300, 3.6600, -1.6600], [1.3100, 3.6600, -1.6600], [1.3100, 3.2000, 0.8600], [0.1300, 3.2000, 0.8600]], [[0.1300, 3.6800, -1.6600], [1.3100, 3.6800, -1.6600], [1.3100, 3.2200, 0.8600], [0.1300, 3.2200, 0.8600]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_frame_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[1.5100, 3.6200, -1.7000], [2.7700, 3.6200, -1.7000], [2.7700, 3.1600, 0.9000], [1.5100, 3.1600, 0.9000]], [[1.5100, 3.6600, -1.7000], [2.7700, 3.6600, -1.7000], [2.7700, 3.2000, 0.9000], [1.5100, 3.2000, 0.9000]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_pv_glass_3 = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[1.5500, 3.6600, -1.6600], [2.7300, 3.6600, -1.6600], [2.7300, 3.2000, 0.8600], [1.5500, 3.2000, 0.8600]], [[1.5500, 3.6800, -1.6600], [2.7300, 3.6800, -1.6600], [2.7300, 3.2200, 0.8600], [1.5500, 3.2200, 0.8600]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_workbench_top = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.3500, 0.9200, -1.7200], [0.8500, 0.9200, -1.7200], [0.8500, 0.9200, -0.9200], [-2.3500, 0.9200, -0.9200]], [[-2.3500, 1.0000, -1.7200], [0.8500, 1.0000, -1.7200], [0.8500, 1.0000, -0.9200], [-2.3500, 1.0000, -0.9200]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_workbench_leg_l = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-2.2800, 0.1400, -1.6600], [-2.1800, 0.1400, -1.6600], [-2.1800, 0.1400, -0.9800], [-2.2800, 0.1400, -0.9800]], [[-2.2800, 0.9200, -1.6600], [-2.1800, 0.9200, -1.6600], [-2.1800, 0.9200, -0.9800], [-2.2800, 0.9200, -0.9800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_workbench_leg_r = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[0.7000, 0.1400, -1.6600], [0.8000, 0.1400, -1.6600], [0.8000, 0.1400, -0.9800], [0.7000, 0.1400, -0.9800]], [[0.7000, 0.9200, -1.6600], [0.8000, 0.9200, -1.6600], [0.8000, 0.9200, -0.9800], [0.7000, 0.9200, -0.9800]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_battery_cabinet = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[1.3000, 0.1400, -1.7600], [2.5500, 0.1400, -1.7600], [2.5500, 0.1400, -1.2400], [1.3000, 0.1400, -1.2400]], [[1.3000, 1.6800, -1.7600], [2.5500, 1.6800, -1.7600], [2.5500, 1.6800, -1.2400], [1.3000, 1.6800, -1.2400]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let m_rain_tank = capability.invoke("hypermedia.manifold.loft", {
+    sections: [[[-3.1300, 0.0400, -1.1000], [-3.1734, 0.0400, -0.8537], [-3.2984, 0.0400, -0.6372], [-3.4900, 0.0400, -0.4765], [-3.7250, 0.0400, -0.3909], [-3.9750, 0.0400, -0.3909], [-4.2100, 0.0400, -0.4765], [-4.4016, 0.0400, -0.6372], [-4.5266, 0.0400, -0.8537], [-4.5700, 0.0400, -1.1000], [-4.5266, 0.0400, -1.3463], [-4.4016, 0.0400, -1.5628], [-4.2100, 0.0400, -1.7235], [-3.9750, 0.0400, -1.8091], [-3.7250, 0.0400, -1.8091], [-3.4900, 0.0400, -1.7235], [-3.2984, 0.0400, -1.5628], [-3.1734, 0.0400, -1.3463]], [[-3.1300, 2.0500, -1.1000], [-3.1734, 2.0500, -0.8537], [-3.2984, 2.0500, -0.6372], [-3.4900, 2.0500, -0.4765], [-3.7250, 2.0500, -0.3909], [-3.9750, 2.0500, -0.3909], [-4.2100, 2.0500, -0.4765], [-4.4016, 2.0500, -0.6372], [-4.5266, 2.0500, -0.8537], [-4.5700, 2.0500, -1.1000], [-4.5266, 2.0500, -1.3463], [-4.4016, 2.0500, -1.5628], [-4.2100, 2.0500, -1.7235], [-3.9750, 2.0500, -1.8091], [-3.7250, 2.0500, -1.8091], [-3.4900, 2.0500, -1.7235], [-3.2984, 2.0500, -1.5628], [-3.1734, 2.0500, -1.3463]]],
+    interpolation: "linear", samples: 1, caps: true
+});
+
+let assembly = capability.invoke("hypermedia.manifold.sweep_assembly_profile", {
+    title: "Cotter Field Studio — Spotted Gum & Colorbond Commons Workshop (v2)",
+    parts: [
+        { key: "slab_base", mesh: m_slab_base, semantic_id: "poiesis:workshop#slab_base", color: [0.560, 0.540, 0.500, 1.000], roughness: 0.88, metallic: 0.00, shading: "flat" },
+        { key: "slab_apron", mesh: m_slab_apron, semantic_id: "poiesis:workshop#slab_apron", color: [0.480, 0.460, 0.420, 1.000], roughness: 0.90, metallic: 0.00, shading: "flat" },
+        { key: "stirrup_n_0", mesh: m_stirrup_n_0, semantic_id: "poiesis:workshop#stirrup_n_0", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_n_0", mesh: m_post_n_0, semantic_id: "poiesis:workshop#post_n_0", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_s_0", mesh: m_stirrup_s_0, semantic_id: "poiesis:workshop#stirrup_s_0", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_s_0", mesh: m_post_s_0, semantic_id: "poiesis:workshop#post_s_0", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "rafter_0", mesh: m_rafter_0, semantic_id: "poiesis:workshop#rafter_0", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_n_1", mesh: m_stirrup_n_1, semantic_id: "poiesis:workshop#stirrup_n_1", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_n_1", mesh: m_post_n_1, semantic_id: "poiesis:workshop#post_n_1", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_s_1", mesh: m_stirrup_s_1, semantic_id: "poiesis:workshop#stirrup_s_1", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_s_1", mesh: m_post_s_1, semantic_id: "poiesis:workshop#post_s_1", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "rafter_1", mesh: m_rafter_1, semantic_id: "poiesis:workshop#rafter_1", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_n_2", mesh: m_stirrup_n_2, semantic_id: "poiesis:workshop#stirrup_n_2", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_n_2", mesh: m_post_n_2, semantic_id: "poiesis:workshop#post_n_2", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_s_2", mesh: m_stirrup_s_2, semantic_id: "poiesis:workshop#stirrup_s_2", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_s_2", mesh: m_post_s_2, semantic_id: "poiesis:workshop#post_s_2", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "rafter_2", mesh: m_rafter_2, semantic_id: "poiesis:workshop#rafter_2", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_n_3", mesh: m_stirrup_n_3, semantic_id: "poiesis:workshop#stirrup_n_3", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_n_3", mesh: m_post_n_3, semantic_id: "poiesis:workshop#post_n_3", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "stirrup_s_3", mesh: m_stirrup_s_3, semantic_id: "poiesis:workshop#stirrup_s_3", color: [0.580, 0.600, 0.620, 1.000], roughness: 0.42, metallic: 0.75, shading: "flat" },
+        { key: "post_s_3", mesh: m_post_s_3, semantic_id: "poiesis:workshop#post_s_3", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.78, metallic: 0.02, shading: "flat" },
+        { key: "rafter_3", mesh: m_rafter_3, semantic_id: "poiesis:workshop#rafter_3", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "beam_north", mesh: m_beam_north, semantic_id: "poiesis:workshop#beam_north", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "beam_south", mesh: m_beam_south, semantic_id: "poiesis:workshop#beam_south", color: [0.420, 0.270, 0.160, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "wall_rear", mesh: m_wall_rear, semantic_id: "poiesis:workshop#wall_rear", color: [0.270, 0.300, 0.280, 1.000], roughness: 0.62, metallic: 0.32, shading: "flat" },
+        { key: "wall_west", mesh: m_wall_west, semantic_id: "poiesis:workshop#wall_west", color: [0.270, 0.300, 0.280, 1.000], roughness: 0.62, metallic: 0.32, shading: "flat" },
+        { key: "slat_e_0", mesh: m_slat_e_0, semantic_id: "poiesis:workshop#slat_e_0", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_1", mesh: m_slat_e_1, semantic_id: "poiesis:workshop#slat_e_1", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_2", mesh: m_slat_e_2, semantic_id: "poiesis:workshop#slat_e_2", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_3", mesh: m_slat_e_3, semantic_id: "poiesis:workshop#slat_e_3", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_4", mesh: m_slat_e_4, semantic_id: "poiesis:workshop#slat_e_4", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_5", mesh: m_slat_e_5, semantic_id: "poiesis:workshop#slat_e_5", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_6", mesh: m_slat_e_6, semantic_id: "poiesis:workshop#slat_e_6", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_7", mesh: m_slat_e_7, semantic_id: "poiesis:workshop#slat_e_7", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "slat_e_8", mesh: m_slat_e_8, semantic_id: "poiesis:workshop#slat_e_8", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.76, metallic: 0.02, shading: "flat" },
+        { key: "roof_deck", mesh: m_roof_deck, semantic_id: "poiesis:workshop#roof_deck", color: [0.210, 0.230, 0.240, 1.000], roughness: 0.52, metallic: 0.45, shading: "flat" },
+        { key: "roof_rib_0", mesh: m_roof_rib_0, semantic_id: "poiesis:workshop#roof_rib_0", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "roof_rib_1", mesh: m_roof_rib_1, semantic_id: "poiesis:workshop#roof_rib_1", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "roof_rib_2", mesh: m_roof_rib_2, semantic_id: "poiesis:workshop#roof_rib_2", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "roof_rib_3", mesh: m_roof_rib_3, semantic_id: "poiesis:workshop#roof_rib_3", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "roof_rib_4", mesh: m_roof_rib_4, semantic_id: "poiesis:workshop#roof_rib_4", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "roof_rib_5", mesh: m_roof_rib_5, semantic_id: "poiesis:workshop#roof_rib_5", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "roof_rib_6", mesh: m_roof_rib_6, semantic_id: "poiesis:workshop#roof_rib_6", color: [0.180, 0.200, 0.210, 1.000], roughness: 0.48, metallic: 0.52, shading: "flat" },
+        { key: "pv_frame_0", mesh: m_pv_frame_0, semantic_id: "poiesis:workshop#pv_frame_0", color: [0.720, 0.740, 0.760, 1.000], roughness: 0.35, metallic: 0.80, shading: "flat" },
+        { key: "pv_glass_0", mesh: m_pv_glass_0, semantic_id: "poiesis:workshop#pv_glass_0", color: [0.070, 0.130, 0.240, 1.000], roughness: 0.14, metallic: 0.25, shading: "flat" },
+        { key: "pv_frame_1", mesh: m_pv_frame_1, semantic_id: "poiesis:workshop#pv_frame_1", color: [0.720, 0.740, 0.760, 1.000], roughness: 0.35, metallic: 0.80, shading: "flat" },
+        { key: "pv_glass_1", mesh: m_pv_glass_1, semantic_id: "poiesis:workshop#pv_glass_1", color: [0.070, 0.130, 0.240, 1.000], roughness: 0.14, metallic: 0.25, shading: "flat" },
+        { key: "pv_frame_2", mesh: m_pv_frame_2, semantic_id: "poiesis:workshop#pv_frame_2", color: [0.720, 0.740, 0.760, 1.000], roughness: 0.35, metallic: 0.80, shading: "flat" },
+        { key: "pv_glass_2", mesh: m_pv_glass_2, semantic_id: "poiesis:workshop#pv_glass_2", color: [0.070, 0.130, 0.240, 1.000], roughness: 0.14, metallic: 0.25, shading: "flat" },
+        { key: "pv_frame_3", mesh: m_pv_frame_3, semantic_id: "poiesis:workshop#pv_frame_3", color: [0.720, 0.740, 0.760, 1.000], roughness: 0.35, metallic: 0.80, shading: "flat" },
+        { key: "pv_glass_3", mesh: m_pv_glass_3, semantic_id: "poiesis:workshop#pv_glass_3", color: [0.070, 0.130, 0.240, 1.000], roughness: 0.14, metallic: 0.25, shading: "flat" },
+        { key: "workbench_top", mesh: m_workbench_top, semantic_id: "poiesis:workshop#workbench_top", color: [0.540, 0.360, 0.210, 1.000], roughness: 0.68, metallic: 0.02, shading: "flat" },
+        { key: "workbench_leg_l", mesh: m_workbench_leg_l, semantic_id: "poiesis:workshop#workbench_leg_l", color: [0.160, 0.170, 0.180, 1.000], roughness: 0.55, metallic: 0.65, shading: "flat" },
+        { key: "workbench_leg_r", mesh: m_workbench_leg_r, semantic_id: "poiesis:workshop#workbench_leg_r", color: [0.160, 0.170, 0.180, 1.000], roughness: 0.55, metallic: 0.65, shading: "flat" },
+        { key: "battery_cabinet", mesh: m_battery_cabinet, semantic_id: "poiesis:workshop#battery_cabinet", color: [0.220, 0.250, 0.240, 1.000], roughness: 0.48, metallic: 0.45, shading: "flat" },
+        { key: "rain_tank", mesh: m_rain_tank, semantic_id: "poiesis:workshop#rain_tank", color: [0.240, 0.310, 0.260, 1.000], roughness: 0.54, metallic: 0.38, shading: "flat" }
+    ]
+});
+let mut asset = {files: [{key: "commons-rig-workshop-v2.10d", resource: assembly.container_10d}, {key: "turnaround.png", resource: assembly.turntable_png}]};

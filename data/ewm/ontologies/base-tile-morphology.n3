@@ -1,0 +1,757 @@
+# ===========================================================================
+# Webizen / QualiaDB Neutral Base-Tile Morphology & Edge-Blending Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Defines 38 reusable NEUTRAL ("grey")
+# 30 cm (.10d) geometric base-tile archetypes — strictly decoupled from soil,
+# water, vegetation, or rock appearance (draped via the .emf spectral layer).
+#
+# v1.1 Expansion:
+#   - Full River, Lake, Bay & Coastline morphology library (10 new archetypes:
+#     river cut-bank undercut, river point-bar shoal, river thalweg bed,
+#     lake littoral shelf, lake embankment, bay estuarine mudflat, coastal beach
+#     swash slope, coastal headland sea cliff, coastal rock platform shelf,
+#     coastal surf/chop water wave),
+#   - Explicit 4-bit GPU BlendContract codes (0..6) for antisymmetric WGSL
+#     seam-locked blending (WebGPU & WebGL2 compatible),
+#   - N3Logic neighbor-driven transition promotion rules for rivers, lakes,
+#     bays, coastlines, roads, cliffs, and excavations.
+# ===========================================================================
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix grid:    <https://ns.webcivics.net/world-grid/> .
+@prefix tile:    <https://ns.webcivics.net/base-tile/> .
+@prefix tile10d: <https://webizen.au/production/base-tiles/neutral/> .
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header & Architectural Invariant
+# ---------------------------------------------------------------------------
+
+tile:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB Neutral Base-Tile Morphology & Blending Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Defines 38 neutral-grey 0.30 m .10d base-tile geometry archetypes loaded once onto the GPU and hardware-instanced across hills, cliffs, rivers, lakes, bays, coastlines, roads, excavations, and biogenic apertures." ;
+    tile:schemaVersion "1.1.0" ;
+    tile:archetypeCount 38 ;
+    tile:neutralGreyGeometryInvariant true ;
+    tile:loadOnceInstanceMany true .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+tile:BaseTileArchetype a rdfs:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Neutral Grey Base-Tile Archetype (.10d)" .
+
+tile:MorphologyFamily a rdfs:Class ;
+    rdfs:label "Geomorphic, Hydrological, Coastal or Structural Morphology Family" .
+
+tile:EdgeSocketClass a rdfs:Class ;
+    rdfs:label "Tile Perimeter Edge Socket Class" .
+
+tile:BlendingContract a rdfs:Class ;
+    rdfs:label "Antisymmetric Neighbor Tile Blending Contract" .
+
+tile:TilePlacement a rdfs:Class ;
+    rdfs:label "Grid-Anchored Base-Tile Instance" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+tile:archetypeGpuId a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:integer .
+tile:morphologyFamily a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range tile:MorphologyFamily .
+tile:neutralAlbedoOnly a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:geometry10dUri a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:anyURI .
+tile:geometrySha256 a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:string .
+tile:minSlopeDeg a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:decimal .
+tile:maxSlopeDeg a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:decimal .
+tile:curvatureSign a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:string .
+tile:canRotate90 a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:canTiltToGisNormal a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:isWaterSurfaceLayer a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:isSubmergedBenthicLayer a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+
+tile:hasEdgeSocket a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range tile:EdgeSocketClass .
+tile:socketNorth a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketEast  a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketSouth a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketWest  a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketTop   a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketBottom a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+
+tile:usesBlendingContract a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range tile:BlendingContract .
+tile:compatibleWithSocket a rdf:Property ; rdfs:domain tile:EdgeSocketClass ; rdfs:range tile:EdgeSocketClass .
+tile:requiresTransitionTile a rdf:Property ; rdfs:domain tile:EdgeSocketClass ; rdfs:range tile:BaseTileArchetype .
+
+tile:blendContractCode a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:integer ; rdfs:comment "4-bit WGSL blend code packed into the 64-bit per-instance neighbor descriptor (0..6)." .
+tile:cornerHeightPinning a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:boolean .
+tile:tangentNormalSmoothing a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:boolean .
+tile:emfTransitionSharpness01 a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:decimal .
+tile:antisymmetricSeamLock a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:boolean .
+
+tile:placedAtCell a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range grid:GridCell .
+tile:usesArchetype a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range tile:BaseTileArchetype .
+tile:yawQuarterTurns a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range xsd:integer .
+tile:adjacentTo a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range tile:TilePlacement .
+tile:promotesToTransition a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range tile:BaseTileArchetype .
+
+# ---------------------------------------------------------------------------
+# 4. Morphology Families (7 Families)
+# ---------------------------------------------------------------------------
+
+tile:FamilyPlanarUndulating     a tile:MorphologyFamily ; rdfs:label "Planar, Sloped & Undulating Landforms" .
+tile:FamilyCliffEscarpment      a tile:MorphologyFamily ; rdfs:label "Cliffs, Ledges, Outcrops & Scree" .
+tile:FamilyHydrological         a tile:MorphologyFamily ; rdfs:label "Rivers, Lakes, Water-Crests, Banks & Benthic Channels" .
+tile:FamilyCoastalMarine        a tile:MorphologyFamily ; rdfs:label "Bays, Estuaries, Beaches, Sea Cliffs & Intertidal Platforms" .
+tile:FamilyCivilGroundwork      a tile:MorphologyFamily ; rdfs:label "Roads, Pavements, Kerbs, Drains & Camp Pads" .
+tile:FamilyExcavationSubsurface a tile:MorphologyFamily ; rdfs:label "Digging Cuts, Trenches, Spoil & Subsurface Voids" .
+tile:FamilyBiogenicAperture     a tile:MorphologyFamily ; rdfs:label "Mounds, Burrow Mouths & Nest Apertures" .
+
+# ---------------------------------------------------------------------------
+# 5. Edge Socket Classes & Antisymmetric Blending Contracts
+# ---------------------------------------------------------------------------
+
+tile:SocketNaturalContinuous a tile:EdgeSocketClass ;
+    rdfs:label "Continuous Natural Terrain Edge" ;
+    tile:compatibleWithSocket tile:SocketNaturalContinuous, tile:SocketRockLedge, tile:SocketWaterCrestLip, tile:SocketIntertidalSwash, tile:SocketExcavationRim .
+
+tile:SocketRockLedge a tile:EdgeSocketClass ;
+    rdfs:label "Fractured Rock / Cliff Ledge Edge" ;
+    tile:compatibleWithSocket tile:SocketRockLedge, tile:SocketNaturalContinuous, tile:SocketIntertidalSwash, tile:SocketWaterCrestLip .
+
+tile:SocketWaterSurface a tile:EdgeSocketClass ;
+    rdfs:label "Open Water Plane Edge (River, Lake, Bay, Ocean)" ;
+    tile:compatibleWithSocket tile:SocketWaterSurface, tile:SocketWaterCrestLip, tile:SocketIntertidalSwash .
+
+tile:SocketWaterCrestLip a tile:EdgeSocketClass ;
+    rdfs:label "Shoreline / Riverbank / Lake-Edge Water-Crest Socket" ;
+    tile:compatibleWithSocket tile:SocketWaterSurface, tile:SocketNaturalContinuous, tile:SocketRockLedge, tile:SocketSubmergedBed .
+
+tile:SocketIntertidalSwash a tile:EdgeSocketClass ;
+    rdfs:label "Tidal Swash, Beach Berm, Bay Mudflat & Rock-Platform Edge" ;
+    tile:compatibleWithSocket tile:SocketIntertidalSwash, tile:SocketWaterSurface, tile:SocketNaturalContinuous, tile:SocketRockLedge, tile:SocketSubmergedBed .
+
+tile:SocketSubmergedBed a tile:EdgeSocketClass ;
+    rdfs:label "Underwater River, Lake, Bay or Seabed Benthic Socket" ;
+    tile:compatibleWithSocket tile:SocketSubmergedBed, tile:SocketWaterCrestLip, tile:SocketIntertidalSwash .
+
+tile:SocketCrispCivilEdge a tile:EdgeSocketClass ;
+    rdfs:label "Crisp Civil Pavement / Kerb / Carriageway Edge" ;
+    tile:compatibleWithSocket tile:SocketCrispCivilEdge, tile:SocketNaturalContinuous .
+
+tile:SocketExcavationRim a tile:EdgeSocketClass ;
+    rdfs:label "Vertical Excavation Cut Rim / Wall Socket" ;
+    tile:compatibleWithSocket tile:SocketNaturalContinuous, tile:SocketExcavationVoid .
+
+tile:SocketExcavationVoid a tile:EdgeSocketClass ;
+    rdfs:label "Open Subsurface Trench / Tunnel Void Socket" ;
+    tile:compatibleWithSocket tile:SocketExcavationVoid, tile:SocketExcavationRim .
+
+tile:BlendOrganicC1 a tile:BlendingContract ;
+    rdfs:label "C0 Corner-Pinned + C1 Smooth Organic Interlock" ;
+    tile:blendContractCode 0 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing true ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.15"^^xsd:decimal .
+
+tile:BlendRockFacetedC0 a tile:BlendingContract ;
+    rdfs:label "C0 Corner-Pinned + Faceted Rock Crest Blend" ;
+    tile:blendContractCode 1 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.55"^^xsd:decimal .
+
+tile:BlendWaterCrestMeniscus a tile:BlendingContract ;
+    rdfs:label "C0 Water-Crest Bank Bevel + Capillary Wet Meniscus" ;
+    tile:blendContractCode 2 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing true ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.35"^^xsd:decimal .
+
+tile:BlendCrispCivil a tile:BlendingContract ;
+    rdfs:label "C0 Corner-Pinned + Crisp Architectural Edge (< 3 mm)" ;
+    tile:blendContractCode 3 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.90"^^xsd:decimal .
+
+tile:BlendExcavationCut a tile:BlendingContract ;
+    rdfs:label "C0 Rim-Pinned + Vertical Horizon Step Blend" ;
+    tile:blendContractCode 4 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.85"^^xsd:decimal .
+
+tile:BlendTidalSwashC1 a tile:BlendingContract ;
+    rdfs:label "C1 Foreshore Swash, Bay Mudflat & Littoral Wet-Line Feather" ;
+    tile:blendContractCode 5 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing true ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.22"^^xsd:decimal .
+
+tile:BlendCoastalCliffC0 a tile:BlendingContract ;
+    rdfs:label "C0 Wave-Cut Sea Cliff Notch & Intertidal Rock Platform Seam" ;
+    tile:blendContractCode 6 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.65"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 6. Canonical Neutral Grey 30 cm Base-Tile Archetype Library (38 Forms)
+# ---------------------------------------------------------------------------
+
+# --- A. Planar, Sloped & Undulating Landforms (0..6) ---
+
+tile:FlatLevel a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 0 ;
+    rdfs:label "Flat Level Ground (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:flat-level_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "5.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:SlopeGentle a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 1 ;
+    rdfs:label "Gentle Hill Slope (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:slope-gentle_10d ;
+    tile:minSlopeDeg "4.0"^^xsd:decimal ; tile:maxSlopeDeg "15.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:SlopeModerate a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 2 ;
+    rdfs:label "Moderate Hillside Slope (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:slope-moderate_10d ;
+    tile:minSlopeDeg "14.0"^^xsd:decimal ; tile:maxSlopeDeg "25.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:UndulatingAngulating a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 3 ;
+    rdfs:label "Angulating / Undulating Hummock Surface (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:undulating-angulating_10d ;
+    tile:minSlopeDeg "3.0"^^xsd:decimal ; tile:maxSlopeDeg "24.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:HillRidgeCrest a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 4 ;
+    rdfs:label "Convex Hilltop / Spur Ridge Crest (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:hill-ridge-crest_10d ;
+    tile:minSlopeDeg "5.0"^^xsd:decimal ; tile:maxSlopeDeg "28.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:ValleySwaleConcave a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 5 ;
+    rdfs:label "Concave Gully / Drainage Swale (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:valley-swale_10d ;
+    tile:minSlopeDeg "1.0"^^xsd:decimal ; tile:maxSlopeDeg "22.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:TerraceBenchStep a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 6 ;
+    rdfs:label "Alluvial Terrace / Contour Bench Step (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:terrace-bench_10d ;
+    tile:minSlopeDeg "8.0"^^xsd:decimal ; tile:maxSlopeDeg "24.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+# --- B. Cliffs, Escarpments & Rock Forms (7..11) ---
+
+tile:CliffFaceLedge a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 7 ;
+    rdfs:label "Steep Layered Cliff Ledge (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-face-ledge_10d ;
+    tile:minSlopeDeg "25.0"^^xsd:decimal ; tile:maxSlopeDeg "85.0"^^xsd:decimal ;
+    tile:curvatureSign "vertical" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:CliffCornerOuter a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 8 ;
+    rdfs:label "Convex Cliff Spur / Escarpment Corner (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-corner-outer_10d ;
+    tile:minSlopeDeg "25.0"^^xsd:decimal ; tile:maxSlopeDeg "85.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:CliffCornerInner a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 9 ;
+    rdfs:label "Concave Cliff Re-entrant / Gorge Alcove (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-corner-inner_10d ;
+    tile:minSlopeDeg "25.0"^^xsd:decimal ; tile:maxSlopeDeg "85.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:CliffTalusScree a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 10 ;
+    rdfs:label "Fractured Talus & Scree Transition Apron (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-talus-scree_10d ;
+    tile:minSlopeDeg "16.0"^^xsd:decimal ; tile:maxSlopeDeg "34.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:RockOutcropTor a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 11 ;
+    rdfs:label "Exposed Bedrock Outcrop / Tor Facet (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:rock-outcrop-tor_10d ;
+    tile:minSlopeDeg "4.0"^^xsd:decimal ; tile:maxSlopeDeg "45.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+# --- C. Hydrological: Rivers & Lakes (12..21) ---
+
+tile:WaterSurfaceCalm a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 12 ;
+    rdfs:label "Open Calm Water Surface — Lake, Pool & Sheltered Bay (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isWaterSurfaceLayer true ;
+    tile:geometry10dUri tile10d:water-surface-calm_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "2.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketWaterSurface ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:WaterSurfaceRiffle a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 13 ;
+    rdfs:label "Flowing River Riffle / Rapids Water Surface (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isWaterSurfaceLayer true ;
+    tile:geometry10dUri tile10d:water-surface-riffle_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "12.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:WaterCrestBankStraight a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 14 ;
+    rdfs:label "Water-Crest Riverbank / Lake-Edge Straight Lip (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:water-crest-bank_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "28.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:socketEast  tile:SocketWaterCrestLip ;
+    tile:socketWest  tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:WaterCrestBankCorner a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 15 ;
+    rdfs:label "Water-Crest River Bend / Confluence Corner (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:water-crest-corner_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "28.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:IncisedCreekChannel a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 16 ;
+    rdfs:label "Incised Creek / Gully Bed Channel (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:incised-creek_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "18.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:RiverCutBankUndercut a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 17 ;
+    rdfs:label "Outer-Bend Fluvial Cut-Bank & Root Overhang (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:river-cut-bank_10d ;
+    tile:minSlopeDeg "35.0"^^xsd:decimal ; tile:maxSlopeDeg "88.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:socketBottom tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:RiverPointBarShoal a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 18 ;
+    rdfs:label "Inner-Bend River Gravel & Sand Point-Bar Shoal (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:river-point-bar_10d ;
+    tile:minSlopeDeg "1.0"^^xsd:decimal ; tile:maxSlopeDeg "12.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:RiverThalwegBed a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 19 ;
+    rdfs:label "Submerged River Thalweg Cobble Channel Bed (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:river-thalweg-bed_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "10.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:LakeShoreLittoralShelf a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 20 ;
+    rdfs:label "Lacustrine Littoral Shelf & Shallow Reed Bench (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:lake-littoral-shelf_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "9.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+tile:LakeShoreEmbankment a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 21 ;
+    rdfs:label "Lake / Reservoir Stepped Riprap & Retaining Foreshore (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:lake-embankment_10d ;
+    tile:minSlopeDeg "12.0"^^xsd:decimal ; tile:maxSlopeDeg "45.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+# --- D. Bays, Estuaries & Coastlines (22..26) ---
+
+tile:BayEstuarineMudflat a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 22 ;
+    rdfs:label "Sheltered Bay Intertidal Mudflat & Drainage Rill (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:bay-mudflat_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "3.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+tile:CoastalBeachSwashSlope a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 23 ;
+    rdfs:label "Coastal Foreshore Beach Berm & Tidal Swash Slope (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:coastal-beach-swash_10d ;
+    tile:minSlopeDeg "1.5"^^xsd:decimal ; tile:maxSlopeDeg "14.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:socketEast  tile:SocketIntertidalSwash ;
+    tile:socketWest  tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+tile:CoastalHeadlandSeaCliff a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 24 ;
+    rdfs:label "Coastal Headland Wave-Cut Sea Cliff & Basal Notch (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:coastal-sea-cliff_10d ;
+    tile:minSlopeDeg "42.0"^^xsd:decimal ; tile:maxSlopeDeg "89.0"^^xsd:decimal ;
+    tile:curvatureSign "vertical" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketRockLedge ;
+    tile:socketSouth tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendCoastalCliffC0 .
+
+tile:CoastalRockPlatformShelf a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 25 ;
+    rdfs:label "Intertidal Wave-Cut Rock Platform & Rockpool Bench (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:coastal-rock-platform_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "10.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendCoastalCliffC0 .
+
+tile:CoastalWaterSurfWave a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 26 ;
+    rdfs:label "Coastal Shoaling Swell, Surf & Bay Chop Water Surface (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:isWaterSurfaceLayer true ;
+    tile:geometry10dUri tile10d:coastal-water-surf_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "24.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketWaterSurface ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+# --- E. Civil Groundworks, Roads, Pavements & Camp Pads (27..32) ---
+
+tile:PavementSlabFlat a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 27 ;
+    rdfs:label "Level Paved / Hardstand Slab (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:pavement-slab_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "8.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketCrispCivilEdge ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+tile:CrownedCarriageway a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 28 ;
+    rdfs:label "Crowned Road Carriageway Segment (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:crowned-carriageway_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "18.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketCrispCivilEdge ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+tile:BevelledKerbStraight a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 29 ;
+    rdfs:label "Bevelled Kerb / Gutter Straight Edge (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:bevelled-kerb_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "12.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketCrispCivilEdge ;
+    tile:socketSouth tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+tile:RoadShoulderTaper a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 30 ;
+    rdfs:label "Tapered Road Verge / Shoulder Lip (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:road-shoulder-taper_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "20.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:StormwaterTableDrain a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 31 ;
+    rdfs:label "Roadside Stormwater Table-Drain Swale (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:table-drain_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "20.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:CampPadBorderEdge a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 32 ;
+    rdfs:label "Camp Bay / Garden Sleeper Retaining Border (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:sleeper-border_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "10.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketCrispCivilEdge ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+# --- F. Excavation, Digging, Subsurface & Biogenic Aperture Forms (33..37) ---
+
+tile:ExcavationRimLip a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 33 ;
+    rdfs:label "Excavated Pit / Trench Upper Rim Lip (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:excavation-rim_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "30.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketExcavationVoid ;
+    tile:socketBottom tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendExcavationCut .
+
+tile:ExcavationCutWall a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 34 ;
+    rdfs:label "Subsurface Exposed Strata Cut Wall (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:excavation-wall_10d ;
+    tile:minSlopeDeg "60.0"^^xsd:decimal ; tile:maxSlopeDeg "90.0"^^xsd:decimal ;
+    tile:curvatureSign "vertical" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendExcavationCut .
+
+tile:ExcavationTrenchFloor a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 35 ;
+    rdfs:label "Excavated Trench / Pit Floor (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:excavation-floor_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "15.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendExcavationCut .
+
+tile:SpoilMoundHeaped a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 36 ;
+    rdfs:label "Heaped Excavated Spoil / Loose Earth Mound (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:spoil-mound_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "35.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:BiogenicMoundAperture a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 37 ;
+    rdfs:label "Biogenic Mound & Burrow / Ant-Nest Entrance Aperture (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyBiogenicAperture ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:biogenic-aperture_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "25.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:socketBottom tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+# ---------------------------------------------------------------------------
+# 7. N3Logic Neighbor-Driven Transition Promotion Rules (Land, Rivers, Lakes, Bays, Coastlines)
+# ---------------------------------------------------------------------------
+
+{
+    ?p1 tile:usesArchetype tile:WaterSurfaceCalm ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype ?arch2 .
+    ?arch2 tile:hasEdgeSocket tile:SocketNaturalContinuous .
+} => {
+    ?p1 tile:promotesToTransition tile:WaterCrestBankStraight .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:CoastalWaterSurfWave ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype tile:FlatLevel .
+} => {
+    ?p1 tile:promotesToTransition tile:CoastalBeachSwashSlope .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:CoastalWaterSurfWave ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype tile:CliffFaceLedge .
+} => {
+    ?p1 tile:promotesToTransition tile:CoastalRockPlatformShelf .
+    ?p2 tile:promotesToTransition tile:CoastalHeadlandSeaCliff .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:PavementSlabFlat ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype ?arch2 .
+    ?arch2 tile:hasEdgeSocket tile:SocketNaturalContinuous .
+} => {
+    ?p1 tile:promotesToTransition tile:BevelledKerbStraight .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:SlopeModerate ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype tile:CliffFaceLedge .
+} => {
+    ?p1 tile:promotesToTransition tile:CliffTalusScree .
+} .

@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/excavation-floor.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186280,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "f3396fccb7350ee595761d6068922fb5b4f73b7e9089e744c4f2ec47e1ffe86a",
+      "outputs_merkle_root": "87e8033013032ffda4aeec2446220efb0d1832280aabcbeb1097012b82262ff2",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "excavation-floor-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "5a936a9bbf82a29f9d510eca236468e9d8ee59238765ab6361bd740975cb261d",
+          "bytes": 3776
+        },
+        {
+          "key": "excavation-floor-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "47fe5a9134f82184df9065b703b77521693d6eb1f64db7d44319163e1852c567",
+          "bytes": 1080
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "4b9f53e5fa5902606139a57faa1182cde32b211e65099911dad055831fd4f585",
+          "bytes": 692
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "e8ceadc1c41dd44d241f19087c06b14d1f5699d812b838e97ffeeda568064ffc",
+      "revision_commitment_sha256": "ea7222bdd532076aafd3d0ce160bc6b75c85b69007811eb69588162a921f4fb6",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/excavation-floor.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

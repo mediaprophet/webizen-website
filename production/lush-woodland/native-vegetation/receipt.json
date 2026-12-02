@@ -1,0 +1,127 @@
+{
+  "schema": "webizen.native-vegetation-receipt/v1",
+  "synth_release": "0.0.41.19",
+  "place": "commons",
+  "epistemic_class": "authored-artwork",
+  "species_scoped_claims": false,
+  "models": {
+    "riparian-gum": {
+      "growth_report": "/production/lush-woodland/native-vegetation/riparian-gum-branches.json",
+      "branch_nodes": 66,
+      "terminal_shoots_per_plant": 72,
+      "native_terminal_modules": 24,
+      "petiole_attachment_max_error_m": 4.983081465081802e-07,
+      "leaf_length_m": 0.2100000074133277,
+      "leaf_instances_per_plant": 360,
+      "native_leaf_transforms": 120,
+      "plants": 1,
+      "assembly_fields": [
+        "HOLO",
+        "CBLD",
+        "AREF",
+        "IOVR",
+        "INST"
+      ],
+      "recipe": "/production/lush-woodland/native-vegetation/riparian-gum.vibe",
+      "resources": {
+        "stem": {
+          "url": "/production/lush-woodland/native-vegetation/riparian-gum-stem-a0c3bf66a064.10d",
+          "sha256": "a0c3bf66a064d83f22d8d0f488a281d91a7e5673c24961a7d3f84541a8062287",
+          "bytes": 40448
+        },
+        "leaf": {
+          "url": "/production/lush-woodland/native-vegetation/riparian-gum-leaf-ec14b769c327.10d",
+          "sha256": "ec14b769c327451766d43f956346f12cea992747ae5e35e5baa2e81e61507469",
+          "bytes": 8896
+        },
+        "twig": {
+          "url": "/production/lush-woodland/native-vegetation/riparian-gum-twig-eec0c435e312.10d",
+          "sha256": "eec0c435e31243723e39fcdf347f272271052c945a459db0469bd5698caf9c0b",
+          "bytes": 9216
+        },
+        "crown": {
+          "url": "/production/lush-woodland/native-vegetation/riparian-gum-crown-b2b5caa6f551.10d",
+          "sha256": "b2b5caa6f5514f7f5d411b78b5dd731899ad451d6ccef9b5e358b8a200acbd38",
+          "bytes": 97504
+        }
+      },
+      "hmc": {
+        "url": "/production/lush-woodland/native-vegetation/riparian-gum.hmc",
+        "sha256": "a2bebdcee0749258785645cf450d6ac70469b597a72ac338bf0c00e1483273f6",
+        "exact_replay": true
+      },
+      "measured_divergence_max_error_deg": 5.123877940604871e-06,
+      "alternate_model_divergence_deg": 137.507764,
+      "qa_scene_leaves": 360,
+      "qa_scene_shoots": 72
+    },
+    "understorey-shrub": {
+      "growth_report": "/production/lush-woodland/native-vegetation/understorey-shrub-branches.json",
+      "branch_nodes": 69,
+      "terminal_shoots_per_plant": 48,
+      "native_terminal_modules": 24,
+      "petiole_attachment_max_error_m": 2.830954746005887e-07,
+      "leaf_length_m": 0.12313999887555838,
+      "leaf_instances_per_plant": 240,
+      "native_leaf_transforms": 120,
+      "plants": 2,
+      "assembly_fields": [
+        "HOLO",
+        "CBLD",
+        "AREF",
+        "IOVR",
+        "INST"
+      ],
+      "recipe": "/production/lush-woodland/native-vegetation/understorey-shrub.vibe",
+      "resources": {
+        "stem": {
+          "url": "/production/lush-woodland/native-vegetation/understorey-shrub-stem-23e8cda7b465.10d",
+          "sha256": "23e8cda7b4650c67e4c63851d486877302eeddcaf07b76103a261c93154e9eb8",
+          "bytes": 43136
+        },
+        "leaf": {
+          "url": "/production/lush-woodland/native-vegetation/understorey-shrub-leaf-742e4e985f39.10d",
+          "sha256": "742e4e985f39e7e4af354389fc8cb3694007f11f5e4ce8acac701d570bb097ab",
+          "bytes": 9152
+        },
+        "twig": {
+          "url": "/production/lush-woodland/native-vegetation/understorey-shrub-twig-9402b9f545be.10d",
+          "sha256": "9402b9f545be4ddb4a4d1e9750fc3521a3a2560ea3bcebbdcd210db536ed8d0c",
+          "bytes": 9216
+        },
+        "crown": {
+          "url": "/production/lush-woodland/native-vegetation/understorey-shrub-crown-1b24c81eef70.10d",
+          "sha256": "1b24c81eef70c63a3414918dca84ec65fd9589ff254bf83aa5304d3de673339b",
+          "bytes": 99680
+        }
+      },
+      "hmc": {
+        "url": "/production/lush-woodland/native-vegetation/understorey-shrub.hmc",
+        "sha256": "7215310f67f4f79d1e4267d170b7469a569dbe0b1c4330c87b97823b78a59783",
+        "exact_replay": true
+      },
+      "measured_divergence_max_error_deg": 4.581731332109484e-06,
+      "alternate_model_divergence_deg": 137.507764,
+      "qa_scene_leaves": 480,
+      "qa_scene_shoots": 96
+    }
+  },
+  "reference": {
+    "plates": [
+      {
+        "url": "/evidence/vegetation-reference/river-red-gum-reference.png",
+        "sha256": "06172c176b13bc1b8182862f8facb54f492952e05b3d68cfa23679f70efb825a"
+      },
+      {
+        "url": "/evidence/vegetation-reference/adult-leaf-anatomy.png",
+        "sha256": "f3d45504c8ce4df44256f41338850711b371e9cb27871b21c9bdf47e2133899f"
+      },
+      {
+        "url": "/evidence/vegetation-reference/branch-and-shoot-anatomy.png",
+        "sha256": "ac648f60e70b800a6c244d64fb33b3e72cf2125d0df03c75ace0dbf0859de99b"
+      }
+    ],
+    "metadata": "/evidence/vegetation-reference/plates.json",
+    "taxon_reference": "https://apps.lucidcentral.org/euclid/text/entities/eucalyptus_camaldulensis_subsp._camaldulensis.htm"
+  }
+}

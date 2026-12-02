@@ -1,0 +1,2907 @@
+{
+  "settings": {
+    "backend": "webgpu",
+    "assets": [
+      "camper-step",
+      "camper-canvas-seams",
+      "camper-ochre-trim",
+      "camper-red-lenses",
+      "camper-amber-lenses",
+      "field-studio-laptop-base"
+    ],
+    "width": 1280,
+    "height": 720,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36"
+  },
+  "cases": [
+    {
+      "id": "camper-step",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 99.95999997854233,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 10,
+        "triangle_count": 16,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 12.090000000003783,
+        "p95": 17.520000000000437
+      },
+      "submit": {
+        "n": 24,
+        "p50": 4.314999997615814,
+        "p95": 10.465000033378601
+      },
+      "gpu": {
+        "total": {
+          "n": 4,
+          "p50": 0.8512,
+          "p95": 0.869824
+        },
+        "forward": {
+          "n": 4,
+          "p50": 0.231616,
+          "p95": 0.241952
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 12,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 28,
+        "mesh_workload": {
+          "authored_expanded_triangles": 16,
+          "captured_at_observed_frame": 35,
+          "current_submitted_triangles": 16,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 35,
+        "oldest_sample_frame": 2,
+        "p50_ms": {
+          "ao": 0.004,
+          "forward_scene": 0.23552,
+          "picking": 0.000096,
+          "postprocess": 0.6232,
+          "shadow": 0.00016,
+          "total": 0.865024
+        },
+        "p95_ms": {
+          "ao": 0.006016,
+          "forward_scene": 0.408064,
+          "picking": 0.000288,
+          "postprocess": 0.770912,
+          "shadow": 0.000448,
+          "total": 1.044288
+        },
+        "pass_ms": {
+          "ao": 0.005792,
+          "forward_scene": 0.23104,
+          "picking": 0.000064,
+          "postprocess": 0.613856,
+          "shadow": 0.000448,
+          "total": 0.8512
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 7,
+        "sample_count": 12,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 19,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-step",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 11.535000026226044,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 12.660000000003492,
+        "p95": 20.6050000000032
+      },
+      "submit": {
+        "n": 24,
+        "p50": 5.240000009536743,
+        "p95": 11.200000047683716
+      },
+      "gpu": {
+        "total": {
+          "n": 8,
+          "p50": 0.935968,
+          "p95": 3.521088
+        },
+        "forward": {
+          "n": 8,
+          "p50": 0.246976,
+          "p95": 0.461984
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 28,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 65,
+        "mesh_workload": {
+          "authored_expanded_triangles": 12,
+          "captured_at_observed_frame": 69,
+          "current_submitted_triangles": 12,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 69,
+        "oldest_sample_frame": 33,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.246336,
+          "picking": 0.000096,
+          "postprocess": 0.631776,
+          "shadow": 0.00016,
+          "total": 0.889056
+        },
+        "p95_ms": {
+          "ao": 0.03072,
+          "forward_scene": 1.410624,
+          "picking": 0.000096,
+          "postprocess": 3.477536,
+          "shadow": 0.00048,
+          "total": 4.894496
+        },
+        "pass_ms": {
+          "ao": 0.03072,
+          "forward_scene": 0.461984,
+          "picking": 0.000096,
+          "postprocess": 0.631232,
+          "shadow": 0.000352,
+          "total": 1.124384
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 4,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 38,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 39.19999998807907,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 11.75,
+        "p95": 24.69000000000233
+      },
+      "submit": {
+        "n": 24,
+        "p50": 4.929999947547913,
+        "p95": 15.740000009536743
+      },
+      "gpu": {
+        "total": {
+          "n": 6,
+          "p50": 0.828224,
+          "p95": 6.004224
+        },
+        "forward": {
+          "n": 6,
+          "p50": 0.126304,
+          "p95": 0.243552
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 41,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 98,
+        "mesh_workload": {
+          "authored_expanded_triangles": 144,
+          "captured_at_observed_frame": 103,
+          "current_submitted_triangles": 144,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 103,
+        "oldest_sample_frame": 62,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.153792,
+          "picking": 0.000096,
+          "postprocess": 0.652448,
+          "shadow": 0.00016,
+          "total": 0.882624
+        },
+        "p95_ms": {
+          "ao": 0.03072,
+          "forward_scene": 0.461984,
+          "picking": 0.000128,
+          "postprocess": 5.879968,
+          "shadow": 0.00048,
+          "total": 6.004224
+        },
+        "pass_ms": {
+          "ao": 0.002624,
+          "forward_scene": 0.143936,
+          "picking": 0.000096,
+          "postprocess": 0.63552,
+          "shadow": 0.00016,
+          "total": 0.782336
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 60,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 8.189999997615814,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 12.180000000000291,
+        "p95": 25.025000000001455
+      },
+      "submit": {
+        "n": 24,
+        "p50": 5.010000050067902,
+        "p95": 12.959999978542328
+      },
+      "gpu": {
+        "total": {
+          "n": 8,
+          "p50": 0.773792,
+          "p95": 2.85888
+        },
+        "forward": {
+          "n": 8,
+          "p50": 0.112448,
+          "p95": 0.22656
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 56,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 133,
+        "mesh_workload": {
+          "authored_expanded_triangles": 108,
+          "captured_at_observed_frame": 137,
+          "current_submitted_triangles": 108,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 137,
+        "oldest_sample_frame": 98,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.126976,
+          "picking": 0.000096,
+          "postprocess": 0.640704,
+          "shadow": 0.00016,
+          "total": 0.787744
+        },
+        "p95_ms": {
+          "ao": 0.014464,
+          "forward_scene": 0.22656,
+          "picking": 0.000128,
+          "postprocess": 2.9352,
+          "shadow": 0.00048,
+          "total": 3.042528
+        },
+        "pass_ms": {
+          "ao": 0.005792,
+          "forward_scene": 0.105536,
+          "picking": 0.000064,
+          "postprocess": 0.627744,
+          "shadow": 0.000448,
+          "total": 0.739584
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 4,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 78,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-ochre-trim",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 25.740000009536743,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 50,
+        "triangle_count": 80,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 12.349999999998545,
+        "p95": 28.790000000000873
+      },
+      "submit": {
+        "n": 24,
+        "p50": 4.754999995231628,
+        "p95": 11.4549999833107
+      },
+      "gpu": {
+        "total": {
+          "n": 6,
+          "p50": 0.736576,
+          "p95": 1.03536
+        },
+        "forward": {
+          "n": 6,
+          "p50": 0.1096,
+          "p95": 0.234048
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 70,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 166,
+        "mesh_workload": {
+          "authored_expanded_triangles": 80,
+          "captured_at_observed_frame": 171,
+          "current_submitted_triangles": 80,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 171,
+        "oldest_sample_frame": 132,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.111168,
+          "picking": 0.000096,
+          "postprocess": 0.635264,
+          "shadow": 0.00016,
+          "total": 0.75504
+        },
+        "p95_ms": {
+          "ao": 0.005824,
+          "forward_scene": 0.234048,
+          "picking": 0.000128,
+          "postprocess": 2.9352,
+          "shadow": 0.00048,
+          "total": 3.042528
+        },
+        "pass_ms": {
+          "ao": 0.005824,
+          "forward_scene": 0.101888,
+          "picking": 0.000096,
+          "postprocess": 0.631456,
+          "shadow": 0.000352,
+          "total": 0.739616
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 98,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-ochre-trim",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 6.534999966621399,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 40,
+        "triangle_count": 60,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 5,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 12.340000000003783,
+        "p95": 12.775000000001455
+      },
+      "submit": {
+        "n": 24,
+        "p50": 4.259999990463257,
+        "p95": 6.769999980926514
+      },
+      "gpu": {
+        "total": {
+          "n": 6,
+          "p50": 0.742912,
+          "p95": 0.813664
+        },
+        "forward": {
+          "n": 6,
+          "p50": 0.107776,
+          "p95": 0.168704
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 85,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 202,
+        "mesh_workload": {
+          "authored_expanded_triangles": 60,
+          "captured_at_observed_frame": 205,
+          "current_submitted_triangles": 60,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 205,
+        "oldest_sample_frame": 166,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.107776,
+          "picking": 0.000096,
+          "postprocess": 0.631744,
+          "shadow": 0.00016,
+          "total": 0.739616
+        },
+        "p95_ms": {
+          "ao": 0.013952,
+          "forward_scene": 1.107712,
+          "picking": 0.000288,
+          "postprocess": 2.95264,
+          "shadow": 0.00048,
+          "total": 3.047104
+        },
+        "pass_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.107776,
+          "picking": 0.000096,
+          "postprocess": 0.660096,
+          "shadow": 0.00016,
+          "total": 0.77216
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 3,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 118,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-red-lenses",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 24.985000014305115,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 20,
+        "triangle_count": 32,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 48,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 11.839999999996508,
+        "p95": 17.389999999999418
+      },
+      "submit": {
+        "n": 24,
+        "p50": 3.2299999594688416,
+        "p95": 7.650000035762787
+      },
+      "gpu": {
+        "total": {
+          "n": 8,
+          "p50": 0.735872,
+          "p95": 0.933664
+        },
+        "forward": {
+          "n": 8,
+          "p50": 0.091072,
+          "p95": 0.307488
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 101,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 236,
+        "mesh_workload": {
+          "authored_expanded_triangles": 32,
+          "captured_at_observed_frame": 239,
+          "current_submitted_triangles": 32,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 239,
+        "oldest_sample_frame": 203,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.09824,
+          "picking": 0.000096,
+          "postprocess": 0.633568,
+          "shadow": 0.00016,
+          "total": 0.735968
+        },
+        "p95_ms": {
+          "ao": 0.006144,
+          "forward_scene": 0.307488,
+          "picking": 0.000288,
+          "postprocess": 0.778432,
+          "shadow": 0.000448,
+          "total": 0.933664
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.172352,
+          "picking": 0.000288,
+          "postprocess": 0.615072,
+          "shadow": 0.00016,
+          "total": 0.791968
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 3,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 136,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-red-lenses",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 5.775000035762787,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 16,
+        "triangle_count": 24,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 2,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.855000000003201,
+        "p95": 25.415000000000873
+      },
+      "submit": {
+        "n": 24,
+        "p50": 3.4950000047683716,
+        "p95": 10.939999997615814
+      },
+      "gpu": {
+        "total": {
+          "n": 7,
+          "p50": 0.73488,
+          "p95": 0.770048
+        },
+        "forward": {
+          "n": 7,
+          "p50": 0.102464,
+          "p95": 0.125024
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 116,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 269,
+        "mesh_workload": {
+          "authored_expanded_triangles": 24,
+          "captured_at_observed_frame": 273,
+          "current_submitted_triangles": 24,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 273,
+        "oldest_sample_frame": 236,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.100416,
+          "picking": 0.000096,
+          "postprocess": 0.634304,
+          "shadow": 0.00016,
+          "total": 0.746816
+        },
+        "p95_ms": {
+          "ao": 0.008256,
+          "forward_scene": 0.172352,
+          "picking": 0.000288,
+          "postprocess": 3.012512,
+          "shadow": 0.000448,
+          "total": 3.174976
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.082528,
+          "picking": 0.000096,
+          "postprocess": 0.615008,
+          "shadow": 0.00016,
+          "total": 0.701888
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 4,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 156,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-amber-lenses",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 22.915000021457672,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 20,
+        "triangle_count": 32,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 48,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.54500000000553,
+        "p95": 24.959999999999127
+      },
+      "submit": {
+        "n": 24,
+        "p50": 2.149999976158142,
+        "p95": 8.335000038146973
+      },
+      "gpu": {
+        "total": {
+          "n": 7,
+          "p50": 0.740864,
+          "p95": 0.807296
+        },
+        "forward": {
+          "n": 7,
+          "p50": 0.09568,
+          "p95": 0.145248
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 130,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 303,
+        "mesh_workload": {
+          "authored_expanded_triangles": 32,
+          "captured_at_observed_frame": 307,
+          "current_submitted_triangles": 32,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 307,
+        "oldest_sample_frame": 265,
+        "p50_ms": {
+          "ao": 0.004128,
+          "forward_scene": 0.101888,
+          "picking": 0.000096,
+          "postprocess": 0.629728,
+          "shadow": 0.00016,
+          "total": 0.740864
+        },
+        "p95_ms": {
+          "ao": 0.008096,
+          "forward_scene": 0.24768,
+          "picking": 0.000096,
+          "postprocess": 3.069632,
+          "shadow": 0.000448,
+          "total": 3.207744
+        },
+        "pass_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.085664,
+          "picking": 0.000096,
+          "postprocess": 0.619296,
+          "shadow": 0.000128,
+          "total": 0.709216
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 4,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 174,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-amber-lenses",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 7.179999947547913,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 16,
+        "triangle_count": 24,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 2,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 9.535000000003492,
+        "p95": 16.895000000004075
+      },
+      "submit": {
+        "n": 24,
+        "p50": 2.6800000071525574,
+        "p95": 6.580000042915344
+      },
+      "gpu": {
+        "total": {
+          "n": 6,
+          "p50": 0.715424,
+          "p95": 0.779616
+        },
+        "forward": {
+          "n": 6,
+          "p50": 0.082208,
+          "p95": 0.113856
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 144,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 336,
+        "mesh_workload": {
+          "authored_expanded_triangles": 24,
+          "captured_at_observed_frame": 341,
+          "current_submitted_triangles": 24,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 341,
+        "oldest_sample_frame": 302,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.0864,
+          "picking": 0.000096,
+          "postprocess": 0.628768,
+          "shadow": 0.00016,
+          "total": 0.715424
+        },
+        "p95_ms": {
+          "ao": 0.008096,
+          "forward_scene": 0.139968,
+          "picking": 0.000128,
+          "postprocess": 0.664608,
+          "shadow": 0.000448,
+          "total": 0.800896
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.081184,
+          "picking": 0.000064,
+          "postprocess": 0.625792,
+          "shadow": 0.00016,
+          "total": 0.711296
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 193,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 40.035000026226044,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.669999999998254,
+        "p95": 16.869999999995343
+      },
+      "submit": {
+        "n": 24,
+        "p50": 2.5149999856948853,
+        "p95": 6.180000007152557
+      },
+      "gpu": {
+        "total": {
+          "n": 6,
+          "p50": 0.883488,
+          "p95": 0.942016
+        },
+        "forward": {
+          "n": 6,
+          "p50": 0.260704,
+          "p95": 0.3112
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 159,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 370,
+        "mesh_workload": {
+          "authored_expanded_triangles": 540,
+          "captured_at_observed_frame": 375,
+          "current_submitted_triangles": 540,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 375,
+        "oldest_sample_frame": 336,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.261088,
+          "picking": 0.000096,
+          "postprocess": 0.616896,
+          "shadow": 0.00016,
+          "total": 0.883488
+        },
+        "p95_ms": {
+          "ao": 0.006144,
+          "forward_scene": 0.3112,
+          "picking": 0.000128,
+          "postprocess": 0.672352,
+          "shadow": 0.000448,
+          "total": 0.942016
+        },
+        "pass_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.260704,
+          "picking": 0.000064,
+          "postprocess": 0.616896,
+          "shadow": 0.00016,
+          "total": 0.881856
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 213,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 10.200000047683716,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.645000000004075,
+        "p95": 22.31999999999971
+      },
+      "submit": {
+        "n": 24,
+        "p50": 2.115000009536743,
+        "p95": 5.1700000166893005
+      },
+      "gpu": {
+        "total": {
+          "n": 8,
+          "p50": 0.86896,
+          "p95": 2.116512
+        },
+        "forward": {
+          "n": 8,
+          "p50": 0.208416,
+          "p95": 0.361536
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 175,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 405,
+        "mesh_workload": {
+          "authored_expanded_triangles": 12,
+          "captured_at_observed_frame": 409,
+          "current_submitted_triangles": 12,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 409,
+        "oldest_sample_frame": 373,
+        "p50_ms": {
+          "ao": 0.004128,
+          "forward_scene": 0.221696,
+          "picking": 0.000096,
+          "postprocess": 0.64032,
+          "shadow": 0.00016,
+          "total": 0.87568
+        },
+        "p95_ms": {
+          "ao": 0.00832,
+          "forward_scene": 1.209952,
+          "picking": 0.000288,
+          "postprocess": 2.028896,
+          "shadow": 0.00048,
+          "total": 3.247392
+        },
+        "pass_ms": {
+          "ao": 0.00416,
+          "forward_scene": 0.207872,
+          "picking": 0.000256,
+          "postprocess": 0.666656,
+          "shadow": 0.000128,
+          "total": 0.879072
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 4,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 231,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 28.235000014305115,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.410000000003492,
+        "p95": 17.189999999995052
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.9800000190734863,
+        "p95": 7.074999988079071
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 0.843776,
+          "p95": 0.949664
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.209888,
+          "p95": 0.279968
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 219,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 499,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 504,
+          "current_submitted_triangles": 28224,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 504,
+        "oldest_sample_frame": 477,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.233568,
+          "picking": 0.000096,
+          "postprocess": 0.630112,
+          "shadow": 0.00016,
+          "total": 0.874496
+        },
+        "p95_ms": {
+          "ao": 0.006112,
+          "forward_scene": 0.293248,
+          "picking": 0.000128,
+          "postprocess": 2.608384,
+          "shadow": 0.00048,
+          "total": 2.8448
+        },
+        "pass_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.232032,
+          "picking": 0.000096,
+          "postprocess": 0.620096,
+          "shadow": 0.00016,
+          "total": 0.856448
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 281,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 6.049999952316284,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.915000000000873,
+        "p95": 21.035000000003492
+      },
+      "submit": {
+        "n": 65,
+        "p50": 3.1600000262260437,
+        "p95": 10.219999969005585
+      },
+      "gpu": {
+        "total": {
+          "n": 19,
+          "p50": 0.864064,
+          "p95": 1.44208
+        },
+        "forward": {
+          "n": 19,
+          "p50": 0.226912,
+          "p95": 0.322944
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 261,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 595,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 599,
+          "current_submitted_triangles": 21168,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 599,
+        "oldest_sample_frame": 570,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.244416,
+          "picking": 0.000096,
+          "postprocess": 0.636096,
+          "shadow": 0.00016,
+          "total": 0.893632
+        },
+        "p95_ms": {
+          "ao": 0.016064,
+          "forward_scene": 0.62912,
+          "picking": 0.000128,
+          "postprocess": 4.950176,
+          "shadow": 0.00048,
+          "total": 5.204768
+        },
+        "pass_ms": {
+          "ao": 0.005728,
+          "forward_scene": 0.204928,
+          "picking": 0.000096,
+          "postprocess": 0.620832,
+          "shadow": 0.000448,
+          "total": 0.832032
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 4,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 335,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 52.46000003814697,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.710000000006403,
+        "p95": 16.819999999992433
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.175000011920929,
+        "p95": 7.025000035762787
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 1.343424,
+          "p95": 1.498464
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.72048,
+          "p95": 0.765632
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 305,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 689,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 694,
+          "current_submitted_triangles": 105840,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 694,
+        "oldest_sample_frame": 667,
+        "p50_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.717088,
+          "picking": 0.000096,
+          "postprocess": 0.614752,
+          "shadow": 0.00016,
+          "total": 1.340384
+        },
+        "p95_ms": {
+          "ao": 0.006208,
+          "forward_scene": 0.860384,
+          "picking": 0.000128,
+          "postprocess": 1.986144,
+          "shadow": 0.00048,
+          "total": 2.715904
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.724992,
+          "picking": 0.000096,
+          "postprocess": 0.611136,
+          "shadow": 0.000128,
+          "total": 1.340448
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 385,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 10.855000019073486,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.385000000009313,
+        "p95": 24.779999999998836
+      },
+      "submit": {
+        "n": 65,
+        "p50": 3.115000009536743,
+        "p95": 9.189999997615814
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 0.940192,
+          "p95": 2.98784
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.283104,
+          "p95": 0.445536
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 349,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 784,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 789,
+          "current_submitted_triangles": 2352,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 789,
+        "oldest_sample_frame": 762,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.25952,
+          "picking": 0.000096,
+          "postprocess": 0.61776,
+          "shadow": 0.00016,
+          "total": 0.888608
+        },
+        "p95_ms": {
+          "ao": 0.00624,
+          "forward_scene": 0.326528,
+          "picking": 0.000288,
+          "postprocess": 2.893184,
+          "shadow": 0.000448,
+          "total": 3.171136
+        },
+        "pass_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.254144,
+          "picking": 0.000096,
+          "postprocess": 0.594048,
+          "shadow": 0.00016,
+          "total": 0.85248
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 436,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 5.694999992847443,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.32499999999709,
+        "p95": 16.99000000000524
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.6949999928474426,
+        "p95": 11.009999990463257
+      },
+      "gpu": {
+        "total": {
+          "n": 16,
+          "p50": 0.809568,
+          "p95": 1.008224
+        },
+        "forward": {
+          "n": 16,
+          "p50": 0.187648,
+          "p95": 0.311328
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 389,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 879,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 884,
+          "current_submitted_triangles": 21168,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 884,
+        "oldest_sample_frame": 851,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.191328,
+          "picking": 0.000096,
+          "postprocess": 0.609856,
+          "shadow": 0.00016,
+          "total": 0.807008
+        },
+        "p95_ms": {
+          "ao": 0.008288,
+          "forward_scene": 0.285792,
+          "picking": 0.000128,
+          "postprocess": 0.634368,
+          "shadow": 0.000448,
+          "total": 0.892992
+        },
+        "pass_ms": {
+          "ao": 0.005632,
+          "forward_scene": 0.187328,
+          "picking": 0.000096,
+          "postprocess": 0.613696,
+          "shadow": 0.000256,
+          "total": 0.807008
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 491,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 31.310000002384186,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.42500000000291,
+        "p95": 16.75
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.2700000405311584,
+        "p95": 4.444999992847443
+      },
+      "gpu": {
+        "total": {
+          "n": 20,
+          "p50": 0.818432,
+          "p95": 1.07376
+        },
+        "forward": {
+          "n": 20,
+          "p50": 0.196928,
+          "p95": 0.441216
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 431,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 974,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 979,
+          "current_submitted_triangles": 28224,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 979,
+        "oldest_sample_frame": 952,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.197056,
+          "picking": 0.000096,
+          "postprocess": 0.619264,
+          "shadow": 0.00016,
+          "total": 0.82512
+        },
+        "p95_ms": {
+          "ao": 0.006144,
+          "forward_scene": 0.346976,
+          "picking": 0.000288,
+          "postprocess": 0.782112,
+          "shadow": 0.000448,
+          "total": 0.989504
+        },
+        "pass_ms": {
+          "ao": 0.004128,
+          "forward_scene": 0.184192,
+          "picking": 0.000128,
+          "postprocess": 0.623392,
+          "shadow": 0.000128,
+          "total": 0.811968
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 544,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 10.245000004768372,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.625,
+        "p95": 16.869999999995343
+      },
+      "submit": {
+        "n": 65,
+        "p50": 3.119999945163727,
+        "p95": 8.26500004529953
+      },
+      "gpu": {
+        "total": {
+          "n": 19,
+          "p50": 0.965632,
+          "p95": 4.65472
+        },
+        "forward": {
+          "n": 19,
+          "p50": 0.296768,
+          "p95": 0.372128
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 472,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1066,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 1074,
+          "current_submitted_triangles": 2352,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1074,
+        "oldest_sample_frame": 1043,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.268064,
+          "picking": 0.000096,
+          "postprocess": 0.627936,
+          "shadow": 0.00016,
+          "total": 0.944224
+        },
+        "p95_ms": {
+          "ao": 0.006144,
+          "forward_scene": 0.3784,
+          "picking": 0.000128,
+          "postprocess": 4.393728,
+          "shadow": 0.000448,
+          "total": 4.65472
+        },
+        "pass_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.300224,
+          "picking": 0.000064,
+          "postprocess": 0.636096,
+          "shadow": 0,
+          "total": 0.940448
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 8,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 598,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 64.61500000953674,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.870000000009895,
+        "p95": 16.46500000001106
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.0299999713897705,
+        "p95": 5.379999995231628
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 1.343424,
+          "p95": 1.4488
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.721024,
+          "p95": 0.75088
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 516,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1164,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 1169,
+          "current_submitted_triangles": 105840,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1169,
+        "oldest_sample_frame": 1142,
+        "p50_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.721536,
+          "picking": 0.000096,
+          "postprocess": 0.613536,
+          "shadow": 0.00016,
+          "total": 1.344288
+        },
+        "p95_ms": {
+          "ao": 0.004128,
+          "forward_scene": 2.165184,
+          "picking": 0.00032,
+          "postprocess": 2.050592,
+          "shadow": 0.000192,
+          "total": 4.220096
+        },
+        "pass_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.718528,
+          "picking": 0.000096,
+          "postprocess": 0.65616,
+          "shadow": 0.00016,
+          "total": 1.378976
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 649,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 36.7049999833107,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.804999999993015,
+        "p95": 16.94999999999709
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.115000009536743,
+        "p95": 5.884999990463257
+      },
+      "gpu": {
+        "total": {
+          "n": 20,
+          "p50": 0.803936,
+          "p95": 2.200704
+        },
+        "forward": {
+          "n": 20,
+          "p50": 0.188704,
+          "p95": 0.386496
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 558,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1259,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 1264,
+          "current_submitted_triangles": 28224,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1264,
+        "oldest_sample_frame": 1237,
+        "p50_ms": {
+          "ao": 0.004,
+          "forward_scene": 0.186688,
+          "picking": 0.000096,
+          "postprocess": 0.607584,
+          "shadow": 0.00016,
+          "total": 0.802848
+        },
+        "p95_ms": {
+          "ao": 0.006272,
+          "forward_scene": 0.292768,
+          "picking": 0.000256,
+          "postprocess": 0.6536,
+          "shadow": 0.000448,
+          "total": 0.907264
+        },
+        "pass_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.189984,
+          "picking": 0.000096,
+          "postprocess": 0.6536,
+          "shadow": 0.00016,
+          "total": 0.847904
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 702,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 5.844999969005585,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.299999999988358,
+        "p95": 21.389999999999418
+      },
+      "submit": {
+        "n": 65,
+        "p50": 3.4149999618530273,
+        "p95": 20.235000014305115
+      },
+      "gpu": {
+        "total": {
+          "n": 20,
+          "p50": 0.827552,
+          "p95": 0.957216
+        },
+        "forward": {
+          "n": 20,
+          "p50": 0.193664,
+          "p95": 0.261568
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 600,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1354,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 1359,
+          "current_submitted_triangles": 21168,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1359,
+        "oldest_sample_frame": 1331,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.193056,
+          "picking": 0.000096,
+          "postprocess": 0.626624,
+          "shadow": 0.00016,
+          "total": 0.832544
+        },
+        "p95_ms": {
+          "ao": 0.008352,
+          "forward_scene": 0.270976,
+          "picking": 0.000128,
+          "postprocess": 2.260064,
+          "shadow": 0.000448,
+          "total": 2.449216
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.270976,
+          "picking": 0.000096,
+          "postprocess": 1.92864,
+          "shadow": 0.00016,
+          "total": 2.203968
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 755,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 38.519999980926514,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.345000000001164,
+        "p95": 20.46500000001106
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.185000002384186,
+        "p95": 6.625
+      },
+      "gpu": {
+        "total": {
+          "n": 20,
+          "p50": 1.355616,
+          "p95": 2.754528
+        },
+        "forward": {
+          "n": 20,
+          "p50": 0.728704,
+          "p95": 1.902272
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 642,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1449,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 1454,
+          "current_submitted_triangles": 105840,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1454,
+        "oldest_sample_frame": 1426,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.722048,
+          "picking": 0.000096,
+          "postprocess": 0.610432,
+          "shadow": 0.00016,
+          "total": 1.34368
+        },
+        "p95_ms": {
+          "ao": 0.007392,
+          "forward_scene": 3.082368,
+          "picking": 0.000448,
+          "postprocess": 2.033536,
+          "shadow": 0.000448,
+          "total": 3.715264
+        },
+        "pass_ms": {
+          "ao": 0.003744,
+          "forward_scene": 0.716768,
+          "picking": 0.00032,
+          "postprocess": 2.033536,
+          "shadow": 0.00016,
+          "total": 2.754528
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 808,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 7.909999966621399,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.325000000011642,
+        "p95": 20.544999999998254
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.0199999809265137,
+        "p95": 5.879999995231628
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 0.873248,
+          "p95": 0.967872
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.2544,
+          "p95": 0.32848
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 686,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1544,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 1549,
+          "current_submitted_triangles": 2352,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1549,
+        "oldest_sample_frame": 1522,
+        "p50_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.2544,
+          "picking": 0.000096,
+          "postprocess": 0.613504,
+          "shadow": 0.00016,
+          "total": 0.871808
+        },
+        "p95_ms": {
+          "ao": 0.006048,
+          "forward_scene": 1.63552,
+          "picking": 0.00032,
+          "postprocess": 0.622144,
+          "shadow": 0.000448,
+          "total": 2.257792
+        },
+        "pass_ms": {
+          "ao": 0.00384,
+          "forward_scene": 0.250496,
+          "picking": 0.000064,
+          "postprocess": 0.617728,
+          "shadow": 0.00016,
+          "total": 0.872288
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 859,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 9.650000035762787,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 9.110000000000582,
+        "p95": 17.429999999993015
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.2399999499320984,
+        "p95": 7.344999969005585
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 0.822496,
+          "p95": 2.084992
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.191232,
+          "p95": 0.259392
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 730,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1639,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 1644,
+          "current_submitted_triangles": 21168,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1644,
+        "oldest_sample_frame": 1617,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.193568,
+          "picking": 0.000096,
+          "postprocess": 0.609376,
+          "shadow": 0.00016,
+          "total": 0.8112
+        },
+        "p95_ms": {
+          "ao": 0.005792,
+          "forward_scene": 0.206816,
+          "picking": 0.000128,
+          "postprocess": 1.847168,
+          "shadow": 0.00048,
+          "total": 2.049536
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.200448,
+          "picking": 0.000096,
+          "postprocess": 0.617696,
+          "shadow": 0.00016,
+          "total": 0.822496
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 910,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 24.849999964237213,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.940000000002328,
+        "p95": 17.90000000000873
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.365000009536743,
+        "p95": 4.324999988079071
+      },
+      "gpu": {
+        "total": {
+          "n": 22,
+          "p50": 0.833056,
+          "p95": 1.060608
+        },
+        "forward": {
+          "n": 22,
+          "p50": 0.203712,
+          "p95": 0.252896
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 774,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1734,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 1739,
+          "current_submitted_triangles": 28224,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1739,
+        "oldest_sample_frame": 1712,
+        "p50_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.210656,
+          "picking": 0.000096,
+          "postprocess": 0.624448,
+          "shadow": 0.000128,
+          "total": 0.844864
+        },
+        "p95_ms": {
+          "ao": 0.006656,
+          "forward_scene": 0.324992,
+          "picking": 0.000128,
+          "postprocess": 1.814816,
+          "shadow": 0.000448,
+          "total": 2.041984
+        },
+        "pass_ms": {
+          "ao": 0.002624,
+          "forward_scene": 0.246688,
+          "picking": 0.000096,
+          "postprocess": 0.623648,
+          "shadow": 0.00016,
+          "total": 0.873216
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 961,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 15.280000030994415,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.290000000008149,
+        "p95": 16.755000000004657
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.115000009536743,
+        "p95": 4.8299999833106995
+      },
+      "gpu": {
+        "total": {
+          "n": 20,
+          "p50": 0.871424,
+          "p95": 0.92896
+        },
+        "forward": {
+          "n": 20,
+          "p50": 0.25568,
+          "p95": 0.287136
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 816,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1829,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 1834,
+          "current_submitted_triangles": 2352,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1834,
+        "oldest_sample_frame": 1807,
+        "p50_ms": {
+          "ao": 0.004032,
+          "forward_scene": 0.25296,
+          "picking": 0.000096,
+          "postprocess": 0.614176,
+          "shadow": 0.00016,
+          "total": 0.868288
+        },
+        "p95_ms": {
+          "ao": 0.005792,
+          "forward_scene": 1.494208,
+          "picking": 0.000288,
+          "postprocess": 2.0336,
+          "shadow": 0.000448,
+          "total": 2.287648
+        },
+        "pass_ms": {
+          "ao": 0.004128,
+          "forward_scene": 0.258912,
+          "picking": 0.000096,
+          "postprocess": 0.61968,
+          "shadow": 0.000128,
+          "total": 0.882944
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 1014,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 36.95999997854233,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.615000000005239,
+        "p95": 16.57499999999709
+      },
+      "submit": {
+        "n": 65,
+        "p50": 2.10999995470047,
+        "p95": 9.125
+      },
+      "gpu": {
+        "total": {
+          "n": 20,
+          "p50": 1.347136,
+          "p95": 4.039072
+        },
+        "forward": {
+          "n": 20,
+          "p50": 0.722816,
+          "p95": 3.333248
+        }
+      },
+      "diagnostics": {
+        "available": true,
+        "completed_frames": 858,
+        "enabled": true,
+        "gpu_duration_measured": true,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 1924,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 1929,
+          "current_submitted_triangles": 105840,
+          "current_visible_instances": 196,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 1929,
+        "oldest_sample_frame": 1901,
+        "p50_ms": {
+          "ao": 0.004064,
+          "forward_scene": 0.720256,
+          "picking": 0.000096,
+          "postprocess": 0.611552,
+          "shadow": 0.00016,
+          "total": 1.337216
+        },
+        "p95_ms": {
+          "ao": 0.015968,
+          "forward_scene": 0.89328,
+          "picking": 0.000288,
+          "postprocess": 0.68032,
+          "shadow": 0.000448,
+          "total": 1.509536
+        },
+        "pass_ms": {
+          "ao": 0.004096,
+          "forward_scene": 0.71568,
+          "picking": 0.000096,
+          "postprocess": 0.612608,
+          "shadow": 0.00016,
+          "total": 1.33264
+        },
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 5,
+        "sample_count": 16,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "BrowserWebGpu",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+          "name": "nvidia blackwell",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 0
+        },
+        "skipped_frames": 1067,
+        "unavailable_reason": null,
+        "window_capacity": 16
+      }
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Could not load /publication/world.q42: 404"
+  ]
+}

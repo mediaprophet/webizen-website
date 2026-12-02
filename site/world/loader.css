@@ -2,7 +2,7 @@
    Overlay and mark size to the window (100dvh / remaining grid cell). */
 html.cl-loading,html.cl-loading body{height:100%;height:100dvh;max-height:100%;overflow:hidden}
 html.cl-loading #native-world-ui,html.cl-loading #native-panel-toggle,html.cl-loading #native-play-toggle,html.cl-loading #native-play-toolbox,html.cl-loading #native-world-status{opacity:0;pointer-events:none}
-#creation-loader{position:fixed;inset:0;z-index:50;width:100%;height:100%;height:100dvh;max-width:100%;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:3vh 5vw 3.6rem;padding:3dvh 5dvw 3.6rem;box-sizing:border-box;color:#f5ecd6;font-family:Georgia,'Times New Roman',serif;overflow:hidden;transition:opacity 1.3s ease,filter 1.3s ease}
+#creation-loader{position:fixed;inset:0;z-index:50;width:100%;height:100%;height:100dvh;max-width:100%;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:3vh 5vw 3.6rem;padding:3dvh 5dvw 3.6rem;box-sizing:border-box;color:#f5ecd6;font-family:Georgia,'Times New Roman',serif;overflow:hidden;transition:opacity .32s ease,filter .32s ease}
 #creation-loader.cl-out{opacity:0;filter:blur(6px);pointer-events:none}
 .cl-sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 80% at 50% 115%,#d98a4a 0%,#7a4a3a 18%,#2c2b3c 46%,#0e1724 75%,#070b12 100%);animation:cl-dawn 40s ease-out forwards}
 @keyframes cl-dawn{to{filter:hue-rotate(-12deg) brightness(1.18)}}
@@ -47,3 +47,8 @@ html.cl-loading #native-world-ui,html.cl-loading #native-panel-toggle,html.cl-lo
 @keyframes cl-pop{from{opacity:0;transform:var(--t,none) scale(.2)}}
 @media(max-width:650px){#creation-loader{padding:2.5vh 4vw 4.2rem;padding:2.5dvh 4dvw 4.2rem}.cl-line{font-size:14px}.cl-caption{min-height:6.5em}.cl-skip{bottom:1rem;right:50%;transform:translateX(50%)}}
 @media(prefers-reduced-motion:reduce){#creation-loader *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.cl-sky{animation:none}.cl-dust{display:none}}
+
+.cl-actions{position:absolute;bottom:1rem;right:4vw;display:flex;align-items:center;gap:16px;font:12px/1.4 Arial,sans-serif}
+.cl-actions a{text-underline-offset:3px;color:#f5ecd6;padding:10px 0}
+.cl-actions .cl-skip{position:static;transform:none}
+@media(max-width:650px){.cl-actions{right:auto;justify-content:center;width:100%}}

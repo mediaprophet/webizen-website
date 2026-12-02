@@ -1,0 +1,143 @@
+// Civics.au Welfare & Maslow's Challenge — Bounded Budget & Gate Projection Module
+// Copyright (c) 2026 Timothy Charles Holborn
+// License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+// Fictional scenario — not real-world financial, legal, medical, or service-eligibility advice.
+
+module civics_welfare;
+
+pure fn max_zero(v: f64) -> f64 {
+    if v < 0.0 { return 0.0; }
+    return v;
+}
+
+pure fn rig_spec(rig_id: String) -> Record {
+    if rig_id == "passat-b7-solo" {
+        return {
+            rig_id: "passat-b7-solo",
+            length_m: 4.77,
+            trailer_present: false,
+            towball_kg: 0.0,
+            max_towball_kg: 150.0,
+            atm_kg: 0.0,
+            max_tow_kg: 1600.0,
+            weekly_running_aud: 95.0,
+            upfront_fitout_aud: 0.0
+        };
+    }
+    if rig_id == "passat-b7-jayco" {
+        return {
+            rig_id: "passat-b7-jayco",
+            length_m: 9.90,
+            trailer_present: true,
+            towball_kg: 95.0,
+            max_towball_kg: 150.0,
+            atm_kg: 950.0,
+            max_tow_kg: 1600.0,
+            weekly_running_aud: 125.0,
+            upfront_fitout_aud: 250.0
+        };
+    }
+    if rig_id == "campervan-hiace" {
+        return {
+            rig_id: "campervan-hiace",
+            length_m: 5.38,
+            trailer_present: false,
+            towball_kg: 0.0,
+            max_towball_kg: 0.0,
+            atm_kg: 0.0,
+            max_tow_kg: 0.0,
+            weekly_running_aud: 135.0,
+            upfront_fitout_aud: 320.0
+        };
+    }
+    return {
+        rig_id: "4wd-caravan",
+        length_m: 12.40,
+        trailer_present: true,
+        towball_kg: 220.0,
+        max_towball_kg: 350.0,
+        atm_kg: 2200.0,
+        max_tow_kg: 3500.0,
+        weekly_running_aud: 185.0,
+        upfront_fitout_aud: 420.0
+    };
+}
+
+pure fn can_deploy_bay(rig_length_m: f64, max_bay_length_m: f64, speed_kmh: f64) -> Record {
+    let parked = speed_kmh <= 1.0 && speed_kmh >= -1.0;
+    let fits_bay = rig_length_m <= max_bay_length_m;
+    return {
+        permitted: parked && fits_bay,
+        parked: parked,
+        fits_bay: fits_bay,
+        margin_m: max_bay_length_m - rig_length_m
+    };
+}
+
+pure fn initial_ledgers(role_id: String) -> Record {
+    if role_id == "council-officer" {
+        return {
+            person_cash_aud: 6400.0,
+            person_weekly_income_aud: 1850.0,
+            person_weekly_expenses_aud: 980.0,
+            community_treasury_aud: 45000.0,
+            community_available_bays: 0.0,
+            community_occupied_bays: 0.0,
+            council_capex_remaining_aud: 1850000.0,
+            council_annual_opex_aud: 240000.0,
+            waitlist_households: 320.0
+        };
+    }
+    if role_id == "community-steward" {
+        return {
+            person_cash_aud: 2800.0,
+            person_weekly_income_aud: 920.0,
+            person_weekly_expenses_aud: 540.0,
+            community_treasury_aud: 45000.0,
+            community_available_bays: 12.0,
+            community_occupied_bays: 5.0,
+            council_capex_remaining_aud: 1850000.0,
+            council_annual_opex_aud: 240000.0,
+            waitlist_households: 320.0
+        };
+    }
+    return {
+        person_cash_aud: 1200.0,
+        person_weekly_income_aud: 600.0,
+        person_weekly_expenses_aud: 320.0,
+        community_treasury_aud: 45000.0,
+        community_available_bays: 12.0,
+        community_occupied_bays: 5.0,
+        council_capex_remaining_aud: 1850000.0,
+        council_annual_opex_aud: 240000.0,
+        waitlist_households: 320.0
+    };
+}
+
+pure fn project_choice_budget(
+    ledgers: Record,
+    delta_person_cash: f64,
+    delta_person_weekly_income: f64,
+    delta_person_weekly_expense: f64,
+    delta_community_treasury: f64,
+    delta_bays: f64,
+    delta_council_capex: f64,
+    delta_council_annual_opex: f64,
+    delta_waitlist: f64
+) -> Record {
+    let next_person_cash = ledgers.person_cash_aud + delta_person_cash;
+    let next_community_treasury = ledgers.community_treasury_aud + delta_community_treasury;
+    let next_capex = ledgers.council_capex_remaining_aud + delta_council_capex;
+    return {
+        person_cash_aud: next_person_cash,
+        person_weekly_income_aud: ledgers.person_weekly_income_aud + delta_person_weekly_income,
+        person_weekly_expenses_aud: max_zero(ledgers.person_weekly_expenses_aud + delta_person_weekly_expense),
+        community_treasury_aud: next_community_treasury,
+        community_available_bays: max_zero(ledgers.community_available_bays + delta_bays),
+        community_occupied_bays: ledgers.community_occupied_bays,
+        council_capex_remaining_aud: next_capex,
+        council_annual_opex_aud: max_zero(ledgers.council_annual_opex_aud + delta_council_annual_opex),
+        waitlist_households: max_zero(ledgers.waitlist_households + delta_waitlist),
+        linear_budget_ok: next_person_cash >= 0.0 && next_community_treasury >= 0.0 && next_capex >= 0.0
+    };
+}

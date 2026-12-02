@@ -1,0 +1,301 @@
+# ===========================================================================
+# Webizen / QualiaDB Environment Placement, Hydrology, Coastal & Social-Graph Framework (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Organizes the structured open-world
+# environment across:
+#   1. Measured GIS Evidence Layers (DEM, ACTmapi, Bathymetry & Coastal Contours),
+#   2. Load-Once Neutral 30 cm Base-Tile Instancing (38 archetypes),
+#   3. First-Class Hydrological & Coastal Water-Body Systems (Rivers, Lakes,
+#      Bays & Coastlines with dual-surface water-plane + benthic bed coupling),
+#   4. Living Ecological Entities & Subterranean Biogenic Structures (Meat Ant
+#      Nests, Wombat Burrows, Intertidal Mangroves/Seagrass),
+#   5. Consented Paraconsistent Named-Graph Delta Lattice for Social-Graph
+#      Tile Contributions (ODRL 2.2, UDHR Art. 27, Perimeter^2 <= 64*Area).
+# ===========================================================================
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix odrl:    <http://www.w3.org/ns/odrl/2/> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix grid:    <https://ns.webcivics.net/world-grid/> .
+@prefix tile:    <https://ns.webcivics.net/base-tile/> .
+@prefix soil:    <https://ns.webcivics.net/soil-strata/> .
+@prefix emf:     <https://ns.webcivics.net/emf-surface/> .
+@prefix env:     <https://ns.webcivics.net/environment-framework/> .
+@prefix ontres:  <https://webizen.au/data/ewm/ontologies/> .
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header
+# ---------------------------------------------------------------------------
+
+env:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB Ontological Environment Placement Framework (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Unifies measured GIS evidence, 38 load-once neutral 30 cm base-tile archetypes, M64 soil/benthic strata, .emf spectral surface layers, rivers/lakes/bays/coastlines, living biogenic entities, and consented paraconsistent social-graph world contributions." ;
+    env:schemaVersion "1.1.0" ;
+    env:requiresZeroJsonRuntime true ;
+    env:canonicalLogicFormat "N3-Q42-VibeScript" .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+env:EnvironmentFramework a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Ontological Environment Placement Framework" .
+env:GisEvidenceLayer a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Measured GIS Evidence Layer" .
+env:WaterBodySystem a rdfs:Class ; rdfs:subClassOf geo:Feature, prov:Entity ; rdfs:label "Hydrological or Coastal Water-Body System" .
+env:WaterBodyRiver a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Fluvial River / Creek System" .
+env:WaterBodyLake a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Lacustrine Lake / Reservoir System" .
+env:WaterBodyBay a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Sheltered Estuarine Bay / Inlet System" .
+env:WaterBodyCoastline a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Open Ocean Coastline & Foreshore System" .
+env:BiogenicGroundEntity a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Living Biogenic Ground & Subsurface Entity" .
+env:SubterraneanGalleryGraph a rdfs:Class ; rdfs:label "Subsurface Chamber & Tunnel Network" .
+env:ExcavationEvent a rdfs:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Physical Ground Digging / Excavation Activity" .
+env:SocialTileContribution a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Consented Social-Graph Named-Graph Delta Contribution" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+env:epistemicClass a rdf:Property ; rdfs:domain env:GisEvidenceLayer ; rdfs:range xsd:string .
+env:sourceCustodian a rdf:Property ; rdfs:domain env:GisEvidenceLayer ; rdfs:range xsd:string .
+env:sourceLicence a rdf:Property ; rdfs:domain env:GisEvidenceLayer ; rdfs:range xsd:string .
+
+env:usesGridAnchor a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range grid:SpatialReferenceAnchor .
+env:usesTileLibraryQ42 a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range xsd:anyURI .
+env:usesResolverVibe a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range xsd:anyURI .
+env:hasGisEvidence a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range env:GisEvidenceLayer .
+env:hasWaterBodySystem a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range env:WaterBodySystem .
+
+env:waterRegimeKind a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:string ; rdfs:comment "One of: river, lake, bay, coastline." .
+env:surfaceEmfProfile a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range emf:SpectralSurfaceProfile .
+env:benthicSubstrate a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range soil:SubstrateMaterial .
+env:shorelineArchetype a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range tile:BaseTileArchetype .
+env:waterSurfaceArchetype a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range tile:BaseTileArchetype .
+env:meanWaterElevationAhdM a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+env:tidalRangeM a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+env:meanFlowVelocityMs a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+env:significantWaveHeightM a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+
+env:taxonDid a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:string .
+env:prefersSoilOrder a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range soil:SoilOrderASC .
+env:modulatesSurfaceArchetype a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range tile:BaseTileArchetype .
+env:modulatesSurfaceEmf a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range emf:SpectralModulator .
+env:surfaceClearingRadiusM a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:decimal .
+env:maxSubsurfaceDepthM a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:decimal .
+env:minWaterTableClearanceM a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:decimal .
+env:ownsSubterraneanGallery a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range env:SubterraneanGalleryGraph .
+
+env:requiresExplicitConsent a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:boolean .
+env:nonViolent a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:boolean .
+env:contributorIdentifier a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:string .
+env:attributionNotice a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:string .
+env:stewardshipStatus a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:string .
+env:competesParaconsistentlyWith a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range env:SocialTileContribution .
+env:maxAffectedCells30cm a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:patchAreaCells30cm a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:patchPerimeterCells30cm a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:haloCollarWidthCells a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:odrlPolicy a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range odrl:Policy .
+
+# ---------------------------------------------------------------------------
+# 4. Cotter Valley Living Environment Framework & Reference Water-Body Systems
+# ---------------------------------------------------------------------------
+
+env:CotterValleyFramework a env:EnvironmentFramework ;
+    rdfs:label "Cotter Valley — Murrumbidgee Confluence Unified Living Environment" ;
+    env:usesGridAnchor grid:CotterValleyAnchor ;
+    env:usesTileLibraryQ42 ontres:world_grid_suite_q42 ;
+    env:usesResolverVibe ontres:environment_resolver_vibe ;
+    env:hasGisEvidence
+        env:GisCotterTerrariumDem ,
+        env:GisActmapiVegetation2026 ,
+        env:GisActmapiSoilLandscapes ,
+        env:GisActmapiWaterPolygons ,
+        env:GisActmapiRoadCentrelines ,
+        env:GisActmapiMatureTrees2020 ;
+    env:hasWaterBodySystem
+        env:SystemCotterRiver ,
+        env:SystemMurrumbidgeeRiver ,
+        env:SystemCotterReservoirLake .
+
+env:GisCotterTerrariumDem a env:GisEvidenceLayer ;
+    rdfs:label "Geoscience Australia / Mapzen Terrarium z=14 DEM (Cotter Valley)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "Geoscience Australia / Mapzen Terrain Tiles" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiVegetation2026 a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Vegetation Map 2026 (Cotter Corridor)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data (EPSDD)" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiSoilLandscapes a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Soil Landscapes (Cotter & Murrumbidgee)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiWaterPolygons a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Water Body Polygons (Cotter Dam, Cotter & Murrumbidgee Rivers)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiRoadCentrelines a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Road Centrelines & Edges (Cotter Road Corridor)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data (TCCS)" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiMatureTrees2020 a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government LiDAR Mature Tree Crown Survey 2020" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data" ;
+    env:sourceLicence "CC BY 4.0" .
+
+# --- First-Class River, Lake, Bay & Coastline Water-Body Instances ---
+
+env:SystemCotterRiver a env:WaterBodyRiver ;
+    rdfs:label "Cotter River — Clear Cobble Riffle & Cut-Bank Fluvial System" ;
+    env:waterRegimeKind "river" ;
+    env:surfaceEmfProfile emf:ProfileCotterRiverWater ;
+    env:benthicSubstrate soil:SubstrateRiverBedCobble ;
+    env:waterSurfaceArchetype tile:WaterSurfaceRiffle ;
+    env:shorelineArchetype tile:RiverPointBarShoal ;
+    env:meanWaterElevationAhdM "457.5"^^xsd:decimal ;
+    env:tidalRangeM "0.0"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.85"^^xsd:decimal ;
+    env:significantWaveHeightM "0.06"^^xsd:decimal .
+
+env:SystemMurrumbidgeeRiver a env:WaterBodyRiver ;
+    rdfs:label "Murrumbidgee River — Alluvial Gorge & Deep Pool Fluvial System" ;
+    env:waterRegimeKind "river" ;
+    env:surfaceEmfProfile emf:ProfileCotterRiverWater ;
+    env:benthicSubstrate soil:SubstrateRiverBedCobble ;
+    env:waterSurfaceArchetype tile:WaterSurfaceCalm ;
+    env:shorelineArchetype tile:RiverCutBankUndercut ;
+    env:meanWaterElevationAhdM "455.2"^^xsd:decimal ;
+    env:tidalRangeM "0.0"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.55"^^xsd:decimal ;
+    env:significantWaveHeightM "0.08"^^xsd:decimal .
+
+env:SystemCotterReservoirLake a env:WaterBodyLake ;
+    rdfs:label "Cotter Dam Reservoir — Deep Tablelands Lacustrine Lake System" ;
+    env:waterRegimeKind "lake" ;
+    env:surfaceEmfProfile emf:ProfileLakeReservoirWater ;
+    env:benthicSubstrate soil:SubstrateLacustrineSiltBed ;
+    env:waterSurfaceArchetype tile:WaterSurfaceCalm ;
+    env:shorelineArchetype tile:LakeShoreLittoralShelf ;
+    env:meanWaterElevationAhdM "550.8"^^xsd:decimal ;
+    env:tidalRangeM "0.0"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.02"^^xsd:decimal ;
+    env:significantWaveHeightM "0.14"^^xsd:decimal .
+
+env:SystemShelteredEstuarineBay a env:WaterBodyBay ;
+    rdfs:label "Australian Sheltered Estuarine Bay Template (e.g. Jervis Bay / Batemans Bay)" ;
+    env:waterRegimeKind "bay" ;
+    env:surfaceEmfProfile emf:ProfileEstuarineBayWater ;
+    env:benthicSubstrate soil:SubstrateEstuarineMangroveMud ;
+    env:waterSurfaceArchetype tile:WaterSurfaceCalm ;
+    env:shorelineArchetype tile:BayEstuarineMudflat ;
+    env:meanWaterElevationAhdM "0.0"^^xsd:decimal ;
+    env:tidalRangeM "1.45"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.35"^^xsd:decimal ;
+    env:significantWaveHeightM "0.35"^^xsd:decimal .
+
+env:SystemOpenOceanCoastline a env:WaterBodyCoastline ;
+    rdfs:label "Australian Open Ocean Coastline Template (Sandy Swash & Wave-Cut Headlands)" ;
+    env:waterRegimeKind "coastline" ;
+    env:surfaceEmfProfile emf:ProfileCoastalOceanWater ;
+    env:benthicSubstrate soil:SubstrateCoastalQuartzSand ;
+    env:waterSurfaceArchetype tile:CoastalWaterSurfWave ;
+    env:shorelineArchetype tile:CoastalBeachSwashSlope ;
+    env:meanWaterElevationAhdM "0.0"^^xsd:decimal ;
+    env:tidalRangeM "1.65"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.45"^^xsd:decimal ;
+    env:significantWaveHeightM "1.40"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 5. Biogenic Ground & Subsurface Living Entities (Ant Nests & Wombat Burrows)
+# ---------------------------------------------------------------------------
+
+env:EntityMeatAntNest a env:BiogenicGroundEntity ;
+    rdfs:label "Australian Meat Ant Colony Mound & Subterranean Nest (Iridomyrmex purpureus)" ;
+    env:taxonDid "did:q42:taxon:iridomyrmex-purpureus" ;
+    env:prefersSoilOrder soil:OrderKandosol, soil:OrderChromosol ;
+    env:modulatesSurfaceArchetype tile:BiogenicMoundAperture ;
+    env:modulatesSurfaceEmf emf:ModulatorBiogenicMoundApron ;
+    env:surfaceClearingRadiusM "1.50"^^xsd:decimal ;
+    env:maxSubsurfaceDepthM "1.20"^^xsd:decimal ;
+    env:minWaterTableClearanceM "0.60"^^xsd:decimal ;
+    env:ownsSubterraneanGallery env:GalleryMeatAntPrototype .
+
+env:GalleryMeatAntPrototype a env:SubterraneanGalleryGraph ;
+    rdfs:label "Polydomous Multi-Entrance Ant Brood Gallery Network" .
+
+env:EntityWombatBurrow a env:BiogenicGroundEntity ;
+    rdfs:label "Common Wombat Burrow System (Vombatus ursinus)" ;
+    env:taxonDid "did:q42:taxon:vombatus-ursinus" ;
+    env:prefersSoilOrder soil:OrderTenosol, soil:OrderDermosol, soil:OrderChromosol ;
+    env:modulatesSurfaceArchetype tile:BiogenicMoundAperture ;
+    env:modulatesSurfaceEmf emf:ModulatorBiogenicMoundApron ;
+    env:surfaceClearingRadiusM "1.20"^^xsd:decimal ;
+    env:maxSubsurfaceDepthM "2.40"^^xsd:decimal ;
+    env:minWaterTableClearanceM "0.80"^^xsd:decimal ;
+    env:ownsSubterraneanGallery env:GalleryWombatPrototype .
+
+env:GalleryWombatPrototype a env:SubterraneanGalleryGraph ;
+    rdfs:label "Branching Subterranean Wombat Sleeping Chamber & Entrance Tunnel" .
+
+# ---------------------------------------------------------------------------
+# 6. Consented Paraconsistent Social-Graph Contribution Contract (ODRL + UDHR Art. 27)
+# ---------------------------------------------------------------------------
+
+env:PolicyPermissiveCommonsNonViolent a odrl:Policy ;
+    rdfs:label "Non-Violent Human-Agency Consented Tile Overlay Policy" .
+
+env:ContributionCotterCommunityGardenProposal a env:SocialTileContribution ;
+    rdfs:label "Community Riparian Native Pollinator Garden — 30 cm Tile Overlay Proposal" ;
+    env:requiresExplicitConsent true ;
+    env:nonViolent true ;
+    env:contributorIdentifier "did:web:webizen.au:participants:cotter-stewardship-demo" ;
+    env:attributionNotice "Contributed under CC BY-NC-ND 4.0 with explicit UDHR Art. 27 moral rights attribution." ;
+    env:stewardshipStatus "proposed" ;
+    env:maxAffectedCells30cm 144 ;
+    env:patchAreaCells30cm 64 ;
+    env:patchPerimeterCells30cm 32 ;
+    env:haloCollarWidthCells 1 ;
+    env:odrlPolicy env:PolicyPermissiveCommonsNonViolent ;
+    rdfs:comment "Compact 8x8 patch (Perimeter^2 = 1024 <= 64 * 64 = 4096) with 1-cell blending halo collar; contested siblings render simultaneously via ModulatorParaconsistentLens." .
+
+# ---------------------------------------------------------------------------
+# 7. N3Logic Default-Deny Paraconsistent & Biogenic Surface Rules
+# ---------------------------------------------------------------------------
+
+{
+    ?entity a env:BiogenicGroundEntity ;
+            env:modulatesSurfaceArchetype ?arch ;
+            env:modulatesSurfaceEmf ?mod .
+} => {
+    ?entity env:requiresAtomic30cmCell true ;
+            env:appliesArchetype ?arch ;
+            env:appliesEmfModulator ?mod .
+} .
+
+{
+    ?contrib a env:SocialTileContribution ;
+             env:competesParaconsistentlyWith ?other .
+} => {
+    ?contrib env:stewardshipStatus "contested-paraconsistent" ;
+             env:rendersWithModulator emf:ModulatorParaconsistentLens .
+} .

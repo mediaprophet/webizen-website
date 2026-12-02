@@ -143,11 +143,26 @@ impl WorldPos64 {
     }
 }
 
-/// Camera-relative floating origin eliminating `f32` GPU jitter across 10^11+ m scales.
+/// Default horizontal ENU rebasing threshold (metres).
+/// Keeping local `f32` coordinates within `<= 500 m` guarantees `< 0.05 mm` quantization error.
+pub const DEFAULT_ENU_REBASE_THRESHOLD_M: f64 = 500.0;
+
+const fn default_enu_rebase_threshold_m() -> f64 {
+    DEFAULT_ENU_REBASE_THRESHOLD_M
+}
+
+/// Camera-relative floating origin eliminating `f32` GPU jitter across 10^11+ m scales
+/// and multi-kilometre open-world ENU drives.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FloatingOrigin {
     pub camera_world: WorldPos64,
     pub regime: ScaleRegime,
+    /// Horizontal ENU world anchor `[east_m, z_m]` subtracted in `f64` before narrowing to `f32`.
+    #[serde(default)]
+    pub anchor_enu: [f64; 2],
+    /// Horizontal distance threshold in metres from `anchor_enu` before rebasing triggers.
+    #[serde(default = "default_enu_rebase_threshold_m")]
+    pub rebase_threshold_m: f64,
 }
 
 impl FloatingOrigin {
@@ -155,6 +170,19 @@ impl FloatingOrigin {
         Self {
             camera_world,
             regime,
+            anchor_enu: [0.0, 0.0],
+            rebase_threshold_m: DEFAULT_ENU_REBASE_THRESHOLD_M,
+        }
+    }
+
+    /// Construct a `LocalEnu` floating origin anchored at `anchor_enu` (`[x_m, z_m]`)
+    /// with an explicit horizontal rebasing threshold in metres.
+    pub const fn for_enu(anchor_enu: [f64; 2], rebase_threshold_m: f64) -> Self {
+        Self {
+            camera_world: WorldPos64::new(anchor_enu[0], 0.0, anchor_enu[1]),
+            regime: ScaleRegime::LocalEnu,
+            anchor_enu,
+            rebase_threshold_m,
         }
     }
 
@@ -162,6 +190,8 @@ impl FloatingOrigin {
         Self {
             camera_world,
             regime: select_regime_for_altitude_m(altitude_m),
+            anchor_enu: [0.0, 0.0],
+            rebase_threshold_m: DEFAULT_ENU_REBASE_THRESHOLD_M,
         }
     }
 
@@ -169,6 +199,50 @@ impl FloatingOrigin {
         self.camera_world = camera_world;
         self.regime = select_regime_with_hysteresis(self.regime, altitude_m);
         self.regime
+    }
+
+    /// Check whether `pos_enu` (`[x_m, z_m]`) has moved at least `rebase_threshold_m`
+    /// from `self.anchor_enu`. When rebasing triggers, updates `self.anchor_enu` to
+    /// `pos_enu` and returns `Some([delta_x, delta_z])` (the anchor shift in metres)
+    /// so callers can offset existing local transforms by `[-delta_x, -delta_z]`.
+    pub fn maybe_rebase(&mut self, pos_enu: [f64; 2]) -> Option<[f64; 2]> {
+        if !pos_enu[0].is_finite() || !pos_enu[1].is_finite() {
+            return None;
+        }
+        let threshold = if self.rebase_threshold_m.is_finite() && self.rebase_threshold_m > 0.0 {
+            self.rebase_threshold_m
+        } else {
+            DEFAULT_ENU_REBASE_THRESHOLD_M
+        };
+        let dx = pos_enu[0] - self.anchor_enu[0];
+        let dz = pos_enu[1] - self.anchor_enu[1];
+        if dx.hypot(dz) >= threshold {
+            self.anchor_enu = pos_enu;
+            Some([dx, dz])
+        } else {
+            None
+        }
+    }
+
+    /// Convert a double-precision ENU horizontal position `[x_m, z_m]` and elevation `y`
+    /// into floating-origin-relative `f32` render coordinates `[local_x, local_y, local_z]`.
+    /// Subtraction happens in `f64` before narrowing to `f32`.
+    pub fn world_to_local_f32(&self, pos_enu: [f64; 2], y: f64) -> [f32; 3] {
+        [
+            (pos_enu[0] - self.anchor_enu[0]) as f32,
+            y as f32,
+            (pos_enu[1] - self.anchor_enu[1]) as f32,
+        ]
+    }
+
+    /// Convert floating-origin-relative `f32` coordinates `[local_x, local_y, local_z]`
+    /// back into double-precision world coordinates `[world_x, world_y, world_z]`.
+    pub fn local_to_world_f64(&self, local: [f32; 3]) -> [f64; 3] {
+        [
+            self.anchor_enu[0] + local[0] as f64,
+            local[1] as f64,
+            self.anchor_enu[1] + local[2] as f64,
+        ]
     }
 }
 
@@ -669,7 +743,8 @@ mod tests {
         place.colocated[0].realm_class = "noosphere".into();
         place.colocated[0].usri = "urn:omni:v1:cyber:example".into();
         assert!(colocated_stack(&place).is_err());
-        let layer = infosphere_layer(&public_place()).expect("noosphere layer");
+        let valid_place = public_place();
+        let layer = infosphere_layer(&valid_place).expect("noosphere layer");
         assert_eq!(
             layer.anchor_iri,
             "https://webizen.au/world/canberra-public-reference"
@@ -764,5 +839,100 @@ mod tests {
         assert_eq!(chain[2].id, "did:q42:cosmos:earth");
         assert_eq!(chain[3].id, "did:q42:cosmos:sun");
         assert_eq!(chain[4].id, "did:q42:cosmos:milky-way");
+    }
+
+    #[test]
+    fn enu_floating_origin_sub_millimeter_precision_across_10km_drive() {
+        let mut origin = FloatingOrigin::for_enu([0.0, 0.0], 500.0);
+        let mut rebase_count = 0usize;
+        let mut total_delta = [0.0_f64; 2];
+
+        // Drive 10 km along a diagonal corridor (8 km east, 6 km north) in 25 m steps.
+        let steps = 400;
+        for i in 0..=steps {
+            let t = i as f64 / steps as f64;
+            let pos = [t * 8_000.0 + 0.123_456, t * 6_000.0 - 0.654_321];
+            let y = 540.0 + 180.0 * (t * std::f64::consts::PI).sin();
+
+            if let Some(delta) = origin.maybe_rebase(pos) {
+                rebase_count += 1;
+                total_delta[0] += delta[0];
+                total_delta[1] += delta[1];
+            }
+
+            let local = origin.world_to_local_f32(pos, y);
+            // Local horizontal coordinates stay strictly within the rebase radius.
+            let local_dist = (local[0] as f64).hypot(local[2] as f64);
+            assert!(
+                local_dist < origin.rebase_threshold_m + 1e-3,
+                "step {i}: local distance {local_dist} exceeded threshold"
+            );
+
+            // Round-trip error remains strictly sub-millimeter (< 1e-3 m, actually < 1e-4 m).
+            let back = origin.local_to_world_f64(local);
+            assert!(
+                (back[0] - pos[0]).abs() < 1e-4,
+                "step {i}: X round-trip error {}",
+                (back[0] - pos[0]).abs()
+            );
+            assert!(
+                (back[1] - y).abs() < 1e-4,
+                "step {i}: Y round-trip error {}",
+                (back[1] - y).abs()
+            );
+            assert!(
+                (back[2] - pos[1]).abs() < 1e-4,
+                "step {i}: Z round-trip error {}",
+                (back[2] - pos[1]).abs()
+            );
+
+            // Relative separation between two nearby objects (5 cm apart) stays < 0.1 mm.
+            let neighbor = [pos[0] + 0.05, pos[1] - 0.03];
+            let local_neighbor = origin.world_to_local_f32(neighbor, y + 0.02);
+            assert!(((local_neighbor[0] - local[0]) as f64 - 0.05).abs() < 1e-4);
+            assert!(((local_neighbor[1] - local[1]) as f64 - 0.02).abs() < 1e-4);
+            assert!(((local_neighbor[2] - local[2]) as f64 + 0.03).abs() < 1e-4);
+        }
+
+        // 10,000 m / 500 m = 20 rebases across the 10 km drive.
+        assert!(rebase_count >= 19, "expected ~20 rebases, got {rebase_count}");
+        assert!((origin.anchor_enu[0] - total_delta[0]).abs() < 1e-9);
+        assert!((origin.anchor_enu[1] - total_delta[1]).abs() < 1e-9);
+    }
+
+    #[test]
+    fn enu_floating_origin_threshold_and_non_finite_guard() {
+        let mut origin = FloatingOrigin::for_enu([100.0, -200.0], 250.0);
+        // Inside threshold: no rebase.
+        assert_eq!(origin.maybe_rebase([200.0, -100.0]), None);
+        assert_eq!(origin.anchor_enu, [100.0, -200.0]);
+
+        // Non-finite inputs are ignored without mutating anchor.
+        assert_eq!(origin.maybe_rebase([f64::NAN, 0.0]), None);
+        assert_eq!(origin.maybe_rebase([0.0, f64::INFINITY]), None);
+        assert_eq!(origin.anchor_enu, [100.0, -200.0]);
+
+        // Reaching >= 250 m triggers rebase and returns exact shift delta.
+        let delta = origin
+            .maybe_rebase([350.0, -200.0])
+            .expect("should rebase at exact threshold");
+        assert!((delta[0] - 250.0).abs() < 1e-12);
+        assert!(delta[1].abs() < 1e-12);
+        assert_eq!(origin.anchor_enu, [350.0, -200.0]);
+        assert_eq!(origin.world_to_local_f32([350.0, -200.0], 12.5), [0.0, 12.5, 0.0]);
+    }
+
+    #[test]
+    fn enu_floating_origin_roundtrip_large_negative_coordinates() {
+        let mut origin = FloatingOrigin::for_enu([0.0, 0.0], 500.0);
+        let pos = [-12_345.678_9, -9_876.543_2];
+        let y = 612.345;
+        let delta = origin.maybe_rebase(pos).expect("rebase to negative ENU");
+        assert_eq!(delta, pos);
+        let local = origin.world_to_local_f32([pos[0] + 123.456, pos[1] - 234.567], y);
+        let back = origin.local_to_world_f64(local);
+        assert!((back[0] - (pos[0] + 123.456)).abs() < 1e-4);
+        assert!((back[1] - y).abs() < 1e-4);
+        assert!((back[2] - (pos[1] - 234.567)).abs() < 1e-4);
     }
 }

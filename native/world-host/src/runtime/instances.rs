@@ -332,6 +332,60 @@ pub(super) fn bind_resident(
     bind_parts(portal, scene, upload, true, overlay)
 }
 
+/// Limit submitted instances using the actual uploaded index spans. The GPU
+/// ledger counts prototypes once, while every visible copy still costs triangles.
+#[cfg(target_arch = "wasm32")]
+pub(super) fn bind_budgeted_resident(
+    portal: &mut QualiaPortal,
+    scene: &Scene,
+    upload: &Value,
+    overlay: Option<&super::macros::Live>,
+    target: [f32; 3],
+    triangle_budget: u64,
+) -> Result<Value, JsValue> {
+    let parts = upload["parts"].as_array().ok_or(err("Missing native prototype index spans"))?;
+    let triangles: std::collections::BTreeMap<&str, u64> = parts.iter()
+        .filter_map(|part| Some((part["id"].as_str()?, part["index_count"].as_u64()? / 3)))
+        .collect();
+    let mut remaining = triangle_budget.saturating_sub(
+        upload["total_triangles"].as_u64().unwrap_or_else(|| triangles.values().sum()),
+    );
+    let mut view = scene.clone();
+    let mut candidates = Vec::new();
+    let mut omitted = 0usize;
+    for (idx, asset) in scene.assets.iter().enumerate() {
+        let Some(&cost) = triangles.get(asset.id.as_str()) else { continue };
+        if asset.placements.len() < 2 || cost == 0 {
+            continue;
+        }
+        let mut ordered: Vec<_> = asset.placements.iter().map(|place| {
+            let dx = place.translation[0] - f64::from(target[0]);
+            let dz = place.translation[2] - f64::from(target[2]);
+            (dx * dx + dz * dz, place)
+        }).collect();
+        ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // Retain one authored transform for each admitted mesh. An empty list
+        // renders an identity instance and can put local prototypes at the origin.
+        view.assets[idx].placements = vec![ordered[0].1.clone()];
+        for (distance, place) in ordered.into_iter().skip(1) {
+            candidates.push((distance, idx, cost, place));
+        }
+    }
+    candidates.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (_, idx, cost, place) in candidates {
+        if let Some(left) = remaining.checked_sub(cost) {
+            view.assets[idx].placements.push(place.clone());
+            remaining = left;
+        } else {
+            omitted += 1;
+        }
+    }
+    let mut receipt = bind_resident(portal, &view, upload, overlay)?;
+    receipt["draw_triangle_budget"] = json!(triangle_budget);
+    receipt["placements_deferred_by_draw_budget"] = json!(omitted);
+    Ok(receipt)
+}
+
 #[cfg(target_arch = "wasm32")]
 fn bind_parts(
     portal: &mut QualiaPortal,

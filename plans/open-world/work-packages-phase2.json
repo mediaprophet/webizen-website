@@ -1,0 +1,136 @@
+{
+  "schema": "webizen.open-world-work-packages/v1",
+  "version": "2026-12-02.phase2.1",
+  "repository": "C:\\github\\webizen-website",
+  "governing_plan": "C:\\github\\webizen-website\\plans\\open-world\\PHASE2-DYNAMIC-WASM-AND-SOCIAL-GRAPH.md",
+  "status": "in_progress",
+  "goal": "Upgrade webizen_world.wasm into a fully dynamic .hmc/.10d + .q42 (RDF/SHACL/Deontic) + .vibe (VibeScript PoetSnapshot) runtime and enable consented social-graph multi-world composition so multiple participants can contribute verified elements of their own worlds into the unified viewport.",
+  "waves": [
+    { "wave": 6, "name": "Dynamic .hmc/.10d, .q42 & .vibe WASM Host Core", "packages": ["OW-15", "OW-16", "OW-17"], "parallel": false },
+    { "wave": 7, "name": "Social-Graph Contributions, Stewardship & Seed Fragments", "packages": ["OW-18", "OW-19", "OW-20"], "parallel": true },
+    { "wave": 8, "name": "Opt-In Peer Presence & Phase 2 QA Gate", "packages": ["OW-21"], "parallel": false }
+  ],
+  "packets": [
+    {
+      "id": "OW-15",
+      "wave": 6,
+      "title": "Dynamic .hmc (QBDL) & .10d Runtime Asset Mounting in WASM",
+      "role": "rust-world-streaming",
+      "depends_on": [],
+      "owned_paths": [
+        "native/world-host/src/runtime/dynamic_world.rs"
+      ],
+      "deliverables": [
+        "DynamicAssetMount pipeline supporting runtime fetch, SHA-256 verification, admission::check, per-source triangle/byte quotas, and incremental QualiaPortal mounting for .10d and .hmc containers"
+      ],
+      "acceptance": [
+        "Pure Rust unit tests verify SHA-256 admission, per-contributor triangle/byte caps, and deduplicated dynamic asset mount/unmount."
+      ]
+    },
+    {
+      "id": "OW-16",
+      "wave": 6,
+      "title": "Native .q42 RDF/Logic Decoding & .vibe PoetSnapshot Pack Evaluator",
+      "role": "rust-driving-sim",
+      "depends_on": ["OW-15"],
+      "owned_paths": [
+        "native/world-host/src/runtime/dynamic_world.rs"
+      ],
+      "deliverables": [
+        "WasmSliceQ42Reader / QuinIndex live decoding of pack .q42 volumes inside WASM",
+        "PoetSnapshot VibeScript evaluation of pack .vibe modules for narratives, jobs, missions, tasks, budgets, and live updates"
+      ],
+      "acceptance": [
+        "Unit tests and live browser receipt confirm active pack .q42 quin counts and .vibe function evaluation inside WASM."
+      ]
+    },
+    {
+      "id": "OW-17",
+      "wave": 6,
+      "title": "WASM-Authoritative Pack, Decision, Journal & Social Contribution Bridge",
+      "role": "coordinator",
+      "depends_on": ["OW-16"],
+      "owned_paths": [
+        "native/world-host/src/runtime.rs",
+        "native/world-host/src/runtime/play.rs",
+        "site/world/cockpit-dashboard.css"
+      ],
+      "deliverables": [
+        "Live wiring of DynamicWorldHost into play.rs handling webizen:pack-select, webizen:role-select, webizen:decision-propose -> webizen:decision-receipt, webizen:contribution-mount, and webizen:contribution-unmount",
+        "window.__webizenDynamicWorld diagnostic receipt exposing loaded packs, Q42 quins, VibeScript eval status, and mounted contributions",
+        "Cockpit mode radar clearance polish"
+      ],
+      "acceptance": [
+        "Fresh release WASM compiles cleanly under 24.5 MiB and serves authoritative decision receipts and .q42/.vibe receipts in headless Chrome."
+      ]
+    },
+    {
+      "id": "OW-18",
+      "wave": 7,
+      "title": "Social-Graph Contribution Stewardship & Paraconsistent Proposal Gate",
+      "role": "rust-driving-sim",
+      "depends_on": ["OW-17"],
+      "owned_paths": [
+        "native/world-host/src/runtime/social_graph.rs"
+      ],
+      "deliverables": [
+        "Deontic host-agreement verification for shared bays vs private land, per-contributor resource caps, and paraconsistent competing-proposal retention (no LWW overwrite of disputed claims)"
+      ],
+      "acceptance": [
+        "10+ unit tests verify consent default-deny, quota refusal, stewardship permission checks, and paraconsistent dual-proposal preservation."
+      ]
+    },
+    {
+      "id": "OW-19",
+      "wave": 7,
+      "title": "Social-Graph Subscriptions, Provenance Inspector & Publish My Spot UI",
+      "role": "ux-radar-hud",
+      "depends_on": ["OW-17"],
+      "owned_paths": [
+        "site/world/social-graph-ui.js",
+        "site/world/social-graph-ui.css"
+      ],
+      "deliverables": [
+        "S-key Social Graph panel for subscribing/unsubscribing to peer DID / .q42 feeds, per-contributor visibility toggles, provenance/licence inspector, and local OPFS world-contribution/v1 export"
+      ],
+      "acceptance": [
+        "0 external requests before opt-in; mounting/unmounting a contribution updates the viewport cleanly and exports valid world-contribution/v1 JSON."
+      ]
+    },
+    {
+      "id": "OW-20",
+      "wave": 7,
+      "title": "Seed Community Contributions & Multi-Author Cooperative Fixtures",
+      "role": "content-assets-activities",
+      "depends_on": ["OW-17"],
+      "owned_paths": [
+        "data/ewm/contributions/**"
+      ],
+      "deliverables": [
+        "3 signed, schema-validated world-contribution/v1 fixtures (Ada's Solar Repair Bench, Cotter Catchment Water Sensor, and Competing Community Grounds Bay Proposal B) with .n3/.q42 graphs"
+      ],
+      "acceptance": [
+        "All 3 fixtures validate against world-contribution.schema.json and compile cleanly to Q42VOL v4."
+      ]
+    },
+    {
+      "id": "OW-21",
+      "wave": 8,
+      "title": "Opt-In Peer-Scoped Presence Adapter & Phase 2 QA Gate",
+      "role": "qa-open-world-gate",
+      "depends_on": ["OW-18", "OW-19", "OW-20"],
+      "owned_paths": [
+        "site/world/peer-presence.js",
+        "tests/open-world/verify_phase2_dynamic_social.mjs",
+        "plans/open-world/gate-reports/phase2-gate.md"
+      ],
+      "deliverables": [
+        "Opt-in peer-scoped vehicle/camper presence adapter (default-off, zero background beacons)",
+        "Automated Chrome QA suite verifying dynamic .hmc/.10d/.q42/.vibe WASM execution and multi-contributor social-graph layering"
+      ],
+      "acceptance": [
+        "All Phase 2 checks pass with 0 console errors and 0 unconsented external requests."
+      ]
+    }
+  ]
+}

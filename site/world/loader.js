@@ -17,15 +17,19 @@
     <div class="cl-caption" aria-live="off"><p class="cl-era"></p><h2 class="cl-title"></h2><p class="cl-line"></p></div>
     <div class="cl-thread" aria-hidden="true"><span></span></div>
     <p class="cl-state"></p>
-    <button type="button" class="cl-skip">Skip to the world</button>`;
+    <div class="cl-actions">
+      <a href="/publication/reading.html">Read the world</a>
+      <button type="button" class="cl-skip">Show the world</button>
+    </div>`;
   doc.body.appendChild(root);
   doc.documentElement.classList.add('cl-loading');
   const $ = s => root.querySelector(s);
   const dust = $('.cl-dust');
-  for (let i = 0; i < 70; i++) { const s = el('i', {}, dust); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 12}s;opacity:${.2 + Math.random() * .6};transform:scale(${.4 + Math.random()})`; }
+  for (let i = 0; i < (reduced ? 0 : 24); i++) { const s = el('i', {}, dust); s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${-Math.random() * 12}s;opacity:${.2 + Math.random() * .6};transform:scale(${.4 + Math.random()})`; }
 
-  let art = null, marks = [], shown = -1, target = 0, ready = false, failed = false, done = false, lastSwitch = 0;
-  const DWELL = reduced ? 900 : 2300, FAST = reduced ? 250 : 650;
+  let art = null, marks = [], shown = -1, target = 0, ready = false, failed = false, done = false;
+  let advanceTimer;
+  const observer = new MutationObserver(onStatus);
 
   function fit(svg, paths) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -62,7 +66,7 @@
   }
   function show(i) {
     if (i === shown) return; if (shown >= 0) constellate(shown);
-    shown = i; lastSwitch = performance.now(); const m = marks[i];
+    shown = i; const m = marks[i];
     const cap = $('.cl-caption'); cap.classList.remove('cl-in'); void cap.offsetWidth;
     $('.cl-era').textContent = m.era; $('.cl-title').textContent = m.title; $('.cl-line').textContent = m.line; cap.classList.add('cl-in');
     const svg = $('.cl-mark'); svg.classList.remove('cl-live'); draw(svg, m.id, ready ? .5 : 1);
@@ -75,41 +79,52 @@
     return null;
   }
   function onStatus() {
-    const text = status ? status.textContent : '';
-    if (doc.getElementById('native-fallback')) { failed = true; }
-    const p = progress(text); if (p !== null) target = Math.max(target, p);
-    if (p === 1) ready = true;
+    const message = status?.textContent ?? '';
+    if (doc.getElementById('native-fallback')) failed = true;
+    const next = progress(message);
+    if (next === 1) ready = true;
+    if (next !== null) target = Math.max(target, Math.min(next, 1));
     $('.cl-thread span').style.transform = `scaleX(${failed ? 1 : target})`;
-    $('.cl-state').textContent = failed ? 'The living world could not start on this device. The reading view is always available.' : (ready ? 'The world is ready.' : (text || 'Gathering the world…'));
+    $('.cl-state').textContent = failed ? 'The living world could not start. The reading view is available.' : (message || 'Opening the living world…');
     root.classList.toggle('cl-failed', failed);
+    if (ready) finish();
+    else if (failed) clearTimeout(advanceTimer);
+    else if (advanceTimer === undefined) advance();
   }
-  function finish() {
-    if (done) return; done = true; root.classList.add('cl-out'); doc.documentElement.classList.remove('cl-loading');
-    setTimeout(() => root.remove(), reduced ? 50 : 1400);
-  }
-  function tick(now) {
+  function finish(focusWorld = false) {
     if (done) return;
-    if (marks.length) {
-      const last = marks.length - 1;
-      const allowed = failed ? shown : (ready ? last : Math.min(last - 1, Math.floor(target * last)));
-      const dwell = ready ? FAST : DWELL;
-      if (shown < allowed && now - lastSwitch > dwell) show(shown + 1);
-      else if (shown < 0) show(0);
-      else if (ready && shown === last && now - lastSwitch > (reduced ? 900 : 3200)) finish();
-    } else if (ready) finish();
-    requestAnimationFrame(tick);
+    done = true;
+    clearTimeout(advanceTimer);
+    observer.disconnect();
+    const restoreFocus = focusWorld || root.contains(doc.activeElement);
+    root.classList.add('cl-out');
+    root.inert = true;
+    doc.documentElement.classList.remove('cl-loading');
+    if (restoreFocus) doc.getElementById('native-world')?.focus();
+    setTimeout(() => root.remove(), reduced ? 0 : 350);
   }
-  $('.cl-skip').addEventListener('click', finish);
-  root.addEventListener('keydown', e => { if (e.key === 'Escape') finish(); });
-  if (status) new MutationObserver(onStatus).observe(status, { childList: true, characterData: true, subtree: true });
-  new MutationObserver(onStatus).observe(doc.body, { childList: true });
+  function advance() {
+    advanceTimer = undefined;
+    if (done || failed || !marks.length) return;
+    const next = Math.min(marks.length - 2, Math.floor(target * (marks.length - 1)));
+    if (shown < next) {
+      show(shown + 1);
+      if (shown < next) advanceTimer = setTimeout(advance, reduced ? 900 : 1750);
+    }
+  }
+  $('.cl-skip').addEventListener('click', () => finish(true));
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') finish(true); });
+  if (status) observer.observe(status, { childList: true, characterData: true, subtree: true });
+  observer.observe(doc.body, { childList: true });
+  doc.addEventListener('webizen-world-startup-error', () => { failed = true; onStatus(); }, { once: true });
   onStatus();
 
-  fetch('/world/loader-art.json').then(r => r.json()).then(data => {
+  fetch('/world/loader-art.json').then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }).then(data => {
+    if (done || failed) return;
     art = data.art; marks = data.marks;
     const wm = $('.cl-wordmark'); wm.setAttribute('viewBox', art.wordmark.viewBox);
     for (const d of art.wordmark.d) { const p = el('svg:path', { d }, wm); let len = 600; try { len = p.getTotalLength(); } catch (e) {} p.style.setProperty('--len', len); }
     requestAnimationFrame(() => wm.classList.add('cl-live'));
-    requestAnimationFrame(tick);
-  }).catch(() => { requestAnimationFrame(tick); });
+    advance();
+  }).catch(() => {});
 })();

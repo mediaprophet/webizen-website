@@ -36,6 +36,51 @@
   ],
   [
     "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/riparian-gum-leaf"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/riparian-gum-stem"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/riparian-gum-twig"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/understorey-shrub-leaf"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/understorey-shrub-stem"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasAsset",
+    "https://webizen.au/scene/asset/understorey-shrub-twig"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
     "https://webizen.au/relation/hasBaseAsset",
     "https://webizen.au/scene/asset/canberra-reference-terrain"
   ],
@@ -63,6 +108,51 @@
     "https://webizen.au/catalog/place/commons",
     "https://webizen.au/relation/hasBaseAsset",
     "https://webizen.au/scene/asset/habitat-terrain"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/riparian-gum-leaf"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/riparian-gum-stem"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/riparian-gum-twig"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/understorey-shrub-leaf"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/understorey-shrub-stem"
+  ],
+  [
+    "https://webizen.au/catalog/place/commons",
+    "https://webizen.au/relation/hasBaseAsset",
+    "https://webizen.au/scene/asset/understorey-shrub-twig"
   ],
   [
     "https://webizen.au/catalog/place/commons",
@@ -162,7 +252,7 @@
   [
     "https://webizen.au/scene/asset/footbridge--bridge-heartwood",
     "https://webizen.au/relation/bytes",
-    "237400"
+    "242368"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--bridge-heartwood",
@@ -192,17 +282,17 @@
   [
     "https://webizen.au/scene/asset/footbridge--bridge-heartwood",
     "https://webizen.au/relation/sha256",
-    "c6599a1a80e933b53ce69c9f05d99317b6049fff0242b51590f2578bfdbb59a9"
+    "f133eb5320c619900f6fc67397e75601c246f003f3ab1ba47bc7fefa4062c074"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--bridge-heartwood",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/footbridge--bridge-heartwood.10d"
+    "/production/holographic-v2/f133eb5320c619900f6fc67397e75601c246f003f3ab1ba47bc7fefa4062c074.10d"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--bridge-timber",
     "https://webizen.au/relation/bytes",
-    "520472"
+    "556224"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--bridge-timber",
@@ -232,17 +322,17 @@
   [
     "https://webizen.au/scene/asset/footbridge--bridge-timber",
     "https://webizen.au/relation/sha256",
-    "53b7ceb4128c3e680eb51046fb92ffe4c11e6f5b06dbd9fc0e76fb6e1920b34e"
+    "e19086ff6bc5aa2615b4ac2d2fba2a3a00ae190c6df4e63a4a2fdc0eef93f4d7"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--bridge-timber",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/footbridge--bridge-timber.10d"
+    "/production/holographic-v2/e19086ff6bc5aa2615b4ac2d2fba2a3a00ae190c6df4e63a4a2fdc0eef93f4d7.10d"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--pale-limestone",
     "https://webizen.au/relation/bytes",
-    "53304"
+    "61568"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--pale-limestone",
@@ -272,17 +362,17 @@
   [
     "https://webizen.au/scene/asset/footbridge--pale-limestone",
     "https://webizen.au/relation/sha256",
-    "cef3713993dbe144b47ad7e3928c78080d709344d7ac13753551c299a47980ed"
+    "eb3515686b105a6a372971689594ff968fc3a5d5ecfefacc97242ae11fbaf721"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--pale-limestone",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/footbridge--pale-limestone.10d"
+    "/production/holographic-v2/eb3515686b105a6a372971689594ff968fc3a5d5ecfefacc97242ae11fbaf721.10d"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--patinated-bronze",
     "https://webizen.au/relation/bytes",
-    "799288"
+    "809024"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--patinated-bronze",
@@ -312,17 +402,17 @@
   [
     "https://webizen.au/scene/asset/footbridge--patinated-bronze",
     "https://webizen.au/relation/sha256",
-    "5eeca81394164d0021b26cbca19612d99450d7aebe7ce47d7d7737a5bc25bca2"
+    "d8d8b159c57b857bac64f4cd6bcd0e0e98f33629c4792ba67042d887367406b5"
   ],
   [
     "https://webizen.au/scene/asset/footbridge--patinated-bronze",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/footbridge--patinated-bronze.10d"
+    "/production/holographic-v2/d8d8b159c57b857bac64f4cd6bcd0e0e98f33629c4792ba67042d887367406b5.10d"
   ],
   [
     "https://webizen.au/scene/asset/habitat-terrain",
     "https://webizen.au/relation/bytes",
-    "8723576"
+    "8732480"
   ],
   [
     "https://webizen.au/scene/asset/habitat-terrain",
@@ -352,11 +442,371 @@
   [
     "https://webizen.au/scene/asset/habitat-terrain",
     "https://webizen.au/relation/sha256",
-    "0d71982db5c21d05a068e9188f7a823670cbadb500f0af5015fdbb008a032d21"
+    "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d"
   ],
   [
     "https://webizen.au/scene/asset/habitat-terrain",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/habitat-terrain-943e1673baf4.10d"
+    "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/bytes",
+    "61760"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/id",
+    "poiesis-community-civic-hall"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/index",
+    "6"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/sha256",
+    "747801cac5902363d676b23e7b7dfd29634cc3784d0210c886d9f3edba134032"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-civic-hall",
+    "https://webizen.au/relation/url",
+    "/production/holographic-v2/747801cac5902363d676b23e7b7dfd29634cc3784d0210c886d9f3edba134032.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/bytes",
+    "394304"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/id",
+    "poiesis-community-grounds-growing-station"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/index",
+    "7"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/sha256",
+    "cb71eea773db37d6666d346c0e5ab886e274d4a145ab1e6742bcef5a511d9203"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-grounds-growing-station",
+    "https://webizen.au/relation/url",
+    "/production/holographic-v2/cb71eea773db37d6666d346c0e5ab886e274d4a145ab1e6742bcef5a511d9203.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/bytes",
+    "38656"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/id",
+    "poiesis-community-mesh-comms-mast"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/index",
+    "8"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/sha256",
+    "9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103"
+  ],
+  [
+    "https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast",
+    "https://webizen.au/relation/url",
+    "/production/holographic-v2/9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/bytes",
+    "8896"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/id",
+    "riparian-gum-leaf"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/index",
+    "10"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/sha256",
+    "ec14b769c327451766d43f956346f12cea992747ae5e35e5baa2e81e61507469"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-leaf",
+    "https://webizen.au/relation/url",
+    "/production/lush-woodland/native-vegetation/riparian-gum-leaf-ec14b769c327.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/bytes",
+    "40448"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/id",
+    "riparian-gum-stem"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/index",
+    "9"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/sha256",
+    "a0c3bf66a064d83f22d8d0f488a281d91a7e5673c24961a7d3f84541a8062287"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-stem",
+    "https://webizen.au/relation/url",
+    "/production/lush-woodland/native-vegetation/riparian-gum-stem-a0c3bf66a064.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/bytes",
+    "9216"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/id",
+    "riparian-gum-twig"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/index",
+    "11"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/sha256",
+    "eec0c435e31243723e39fcdf347f272271052c945a459db0469bd5698caf9c0b"
+  ],
+  [
+    "https://webizen.au/scene/asset/riparian-gum-twig",
+    "https://webizen.au/relation/url",
+    "/production/lush-woodland/native-vegetation/riparian-gum-twig-eec0c435e312.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/bytes",
+    "9152"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/id",
+    "understorey-shrub-leaf"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/index",
+    "13"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/sha256",
+    "742e4e985f39e7e4af354389fc8cb3694007f11f5e4ce8acac701d570bb097ab"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-leaf",
+    "https://webizen.au/relation/url",
+    "/production/lush-woodland/native-vegetation/understorey-shrub-leaf-742e4e985f39.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/bytes",
+    "43136"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/id",
+    "understorey-shrub-stem"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/index",
+    "12"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/sha256",
+    "23e8cda7b4650c67e4c63851d486877302eeddcaf07b76103a261c93154e9eb8"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-stem",
+    "https://webizen.au/relation/url",
+    "/production/lush-woodland/native-vegetation/understorey-shrub-stem-23e8cda7b465.10d"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/bytes",
+    "9216"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/forPlace",
+    "https://webizen.au/catalog/place/commons"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/id",
+    "understorey-shrub-twig"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/index",
+    "14"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/kind",
+    "https://webizen.au/scene/asset"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/role",
+    "Base"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/sha256",
+    "9402b9f545be4ddb4a4d1e9750fc3521a3a2560ea3bcebbdcd210db536ed8d0c"
+  ],
+  [
+    "https://webizen.au/scene/asset/understorey-shrub-twig",
+    "https://webizen.au/relation/url",
+    "/production/lush-woodland/native-vegetation/understorey-shrub-twig-9402b9f545be.10d"
   ]
 ]

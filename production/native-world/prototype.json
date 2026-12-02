@@ -9,15 +9,15 @@
   "assets": [
     {
       "id": "solar-array-three--panel",
-      "url": "/production/native-world/assets/solar-array-three--panel.10d",
+      "url": "/production/holographic-v2/98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733.10d",
       "colour": [
         1,
         1,
         1,
         1
       ],
-      "sha256": "138d17c22dfac500f26d821f000e8797a9da406c8ab83248830b122f90c9e994",
-      "bytes": 57976,
+      "sha256": "98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733",
+      "bytes": 78464,
       "vertices": 60,
       "triangles": 96,
       "instances": 2,

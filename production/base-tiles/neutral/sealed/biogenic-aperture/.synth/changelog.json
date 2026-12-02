@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/biogenic-aperture.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186282,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "58f5253fbb9cb17db834fe91b232a46f8118c8105a9c226b2fc9c945d293d506",
+      "outputs_merkle_root": "f56eacd9e57d73d2969b7e224ef9f78eede8baf4db321f80e9e1ae7d913b34df",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "biogenic-aperture-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "dd157b730f5d7450534b0be792fde88038535e6f3f594dd6a6546088b080ebd0",
+          "bytes": 10176
+        },
+        {
+          "key": "biogenic-aperture-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "50f7af117893781f2670ff9de9112d7284a3a4ac26d1562be2076eb0fb726b85",
+          "bytes": 1083
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "395768d917c4758a5a36f051e92a46e86e31585ac7a3c6a9e7e28036ce24437d",
+          "bytes": 695
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "62653d5e12aff71c7078db94b0cde206b31fd750250a00d826672271e025d804",
+      "revision_commitment_sha256": "c51b40e58e1c46f8569eaa0929f93b503ab98f8beb0efca2f2366e3dacdc6584",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/biogenic-aperture.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

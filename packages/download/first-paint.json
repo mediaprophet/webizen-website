@@ -10,163 +10,163 @@
     },
     {
       "scene_id": "habitat-terrain",
-      "sha256": "0d71982db5c21d05a068e9188f7a823670cbadb500f0af5015fdbb008a032d21",
-      "bytes": 8723576,
-      "url": "/production/aaa-proof/assets/habitat-terrain-943e1673baf4.10d",
+      "sha256": "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d",
+      "bytes": 8732480,
+      "url": "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d",
       "hmc": "/packages/qbdl/base/habitat-terrain.hmc"
     },
     {
       "scene_id": "prototype-eucalyptus-lush-mid",
-      "sha256": "3dc877492545766c7a63c5fe499e8c96f62c667bf3b2cd75e0c1e179e5759077",
-      "bytes": 1036928,
-      "url": "/production/aaa-proof/assets/prototype-eucalyptus-lush-mid-0973a52d81b0.10d",
+      "sha256": "0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf",
+      "bytes": 1049472,
+      "url": "/production/holographic-v2/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d",
       "hmc": "/packages/qbdl/base/prototype-eucalyptus-lush-mid.hmc"
     },
     {
       "scene_id": "car-passat-b7--gold",
-      "sha256": "867940c9ca9ed32cf7161757d34807ba1d91f45714f95817702e38f84a8964d7",
-      "bytes": 880696,
-      "url": "/production/native-world/assets/car-passat-b7--gold.10d",
+      "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
+      "bytes": 891072,
+      "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
       "hmc": "/packages/qbdl/base/car-passat-b7--gold.hmc"
     },
     {
       "scene_id": "car-passat-b7--glass",
-      "sha256": "6e8db07d9364b72bcfa3db507e55d1e30198e23fd6d4ed24ea4b326616f68046",
-      "bytes": 435736,
-      "url": "/production/native-world/assets/car-passat-b7--glass.10d",
+      "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
+      "bytes": 451840,
+      "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
       "hmc": "/packages/qbdl/base/car-passat-b7--glass.hmc"
     },
     {
       "scene_id": "car-passat-b7--chrome",
-      "sha256": "499456a6fc89bfead47337c0ebca31d3cdb91f0d46bfca33997af9ff8e353a26",
-      "bytes": 1100272,
-      "url": "/production/native-world/assets/car-passat-b7--chrome.10d",
+      "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
+      "bytes": 1118656,
+      "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
       "hmc": "/packages/qbdl/base/car-passat-b7--chrome.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--chassis",
-      "sha256": "71be390db74238d9cb615fded09c335bac4bc99ca22908857b9c75dd5e596d00",
-      "bytes": 103568,
-      "url": "/production/native-world/assets/vintage-windup-camper--chassis.10d",
+      "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
+      "bytes": 117696,
+      "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--chassis.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--rubber",
-      "sha256": "3d60b312f59b4b3487a0a49d5aa37de549be2aca98750ad74cffa7ca28b82de4",
-      "bytes": 755320,
-      "url": "/production/native-world/assets/vintage-windup-camper--rubber.10d",
+      "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
+      "bytes": 760384,
+      "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--rubber.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--enamel",
-      "sha256": "0c67cb69d5345a7f1ae693f0fe8ad55bc73320e91623da636b45e735323e23cc",
-      "bytes": 271032,
-      "url": "/production/native-world/assets/vintage-windup-camper--enamel.10d",
+      "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
+      "bytes": 280512,
+      "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--enamel.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--chrome",
-      "sha256": "1a9fbf712f25674d7f4d6857775de38e1c4ad18a8e2023fdd165a7c2f455cfe6",
-      "bytes": 171064,
-      "url": "/production/native-world/assets/vintage-windup-camper--chrome.10d",
+      "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
+      "bytes": 178240,
+      "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--chrome.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--ochre",
-      "sha256": "44e49cdb762e2d0c23b664891e50eca449056e0ab841d2f00a5d1f9b34d4c454",
-      "bytes": 49328,
-      "url": "/production/native-world/assets/vintage-windup-camper--ochre.10d",
+      "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
+      "bytes": 52736,
+      "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--ochre.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--olive",
-      "sha256": "3943265e8585c0e4070ecbd1096db33921099ee7a00ec2a00dfa7cbcb22507f0",
-      "bytes": 134296,
-      "url": "/production/native-world/assets/vintage-windup-camper--olive.10d",
+      "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
+      "bytes": 139392,
+      "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--olive.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--roof",
-      "sha256": "ecabf9a2e51672a38ec79d428e744ec91e331694230d66b8ef30cb6f4a0ae88e",
-      "bytes": 99344,
-      "url": "/production/native-world/assets/vintage-windup-camper--roof.10d",
+      "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
+      "bytes": 110016,
+      "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--roof.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--canvas",
-      "sha256": "68ae6e8c8a6461491c9ed311cfa3cc032d3a92f2002e306c51aa4fe0573ea90d",
-      "bytes": 251896,
-      "url": "/production/native-world/assets/vintage-windup-camper--canvas.10d",
+      "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
+      "bytes": 268608,
+      "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--canvas.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--screen",
-      "sha256": "b00a0217b42e3955d3bf69b7664eb12a5a5b4ee0dd6680846f0c61cf8e146fde",
-      "bytes": 83744,
-      "url": "/production/native-world/assets/vintage-windup-camper--screen.10d",
+      "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
+      "bytes": 88640,
+      "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--screen.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--canvas-seam",
-      "sha256": "3a0644f3654b8225536762bb5ddd7c30b48b3a4224e3390a0d1133a75111d29e",
-      "bytes": 60912,
-      "url": "/production/native-world/assets/vintage-windup-camper--canvas-seam.10d",
+      "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
+      "bytes": 71360,
+      "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--canvas-seam.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--screen-wire",
-      "sha256": "539ff7e970aab8687ec45b909dbad51d1a45dfdea27e6b614b0100cd5157e9e2",
-      "bytes": 54496,
-      "url": "/production/native-world/assets/vintage-windup-camper--screen-wire.10d",
+      "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
+      "bytes": 57984,
+      "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--screen-wire.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--step",
-      "sha256": "dc1622aacf7009e5a9bc769f92651e4cf87878fa5ee40668019594882dd45968",
-      "bytes": 36784,
-      "url": "/production/native-world/assets/vintage-windup-camper--step.10d",
+      "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
+      "bytes": 39424,
+      "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--step.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--steel",
-      "sha256": "57e7e3e8c811fa7a9df45be29b92fb0b0f04cc8f62c2ad168df41170e1d94b93",
-      "bytes": 104624,
-      "url": "/production/native-world/assets/vintage-windup-camper--steel.10d",
+      "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
+      "bytes": 111040,
+      "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--steel.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--canvas-roof",
-      "sha256": "ef252d66b5e8f6fab9d28d6aa9fad54b924864cd7d25dc94ff6bad4164cfd505",
-      "bytes": 145688,
-      "url": "/production/native-world/assets/vintage-windup-camper--canvas-roof.10d",
+      "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
+      "bytes": 153984,
+      "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--canvas-roof.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--red-lens",
-      "sha256": "b8c2b1a7e3e7f612ecba90624691fbf09c4c5f1184e71fedb90478d0381e4496",
-      "bytes": 39672,
-      "url": "/production/native-world/assets/vintage-windup-camper--red-lens.10d",
+      "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
+      "bytes": 55168,
+      "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--red-lens.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--amber-lens",
-      "sha256": "c666569f6533ac37e9938d3569d0a79b2157a580e1b63f6ca74958867cefee98",
-      "bytes": 39672,
-      "url": "/production/native-world/assets/vintage-windup-camper--amber-lens.10d",
+      "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
+      "bytes": 55168,
+      "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--amber-lens.hmc"
     },
     {
       "scene_id": "solar-array-three--panel",
-      "sha256": "138d17c22dfac500f26d821f000e8797a9da406c8ab83248830b122f90c9e994",
-      "bytes": 57976,
-      "url": "/production/native-world/assets/solar-array-three--panel.10d",
+      "sha256": "98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733",
+      "bytes": 78464,
+      "url": "/production/holographic-v2/98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733.10d",
       "hmc": "/packages/qbdl/base/solar-array-three--panel.hmc"
     },
     {
       "scene_id": "starlink-mini--dish-front",
-      "sha256": "596be4ffd10787d159d8981ae89668c7990742c59cc8d0e2655cdfcb81a9e8b3",
-      "bytes": 61328,
-      "url": "/production/native-world/assets/starlink-mini--dish-front.10d",
+      "sha256": "3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a",
+      "bytes": 70208,
+      "url": "/production/holographic-v2/3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a.10d",
       "hmc": "/packages/qbdl/base/starlink-mini--dish-front.hmc"
     }
   ],

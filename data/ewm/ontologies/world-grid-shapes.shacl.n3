@@ -1,0 +1,175 @@
+# ===========================================================================
+# Webizen / QualiaDB SHACL Validation Shapes for the 30 cm World Grid Suite (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Fail-closed property-level SHACL shapes executed natively by QualiaDB's
+# shacl_compiler. Cross-property invariants (isoperimetric Perimeter^2 <= 64*Area,
+# burrow phreatic clearance, Hilbert paraconsistent branching) are enforced in
+# parallel by executable VibeScript gates inside environment-resolver.vibe.
+# ===========================================================================
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix grid: <https://ns.webcivics.net/world-grid/> .
+@prefix tile: <https://ns.webcivics.net/base-tile/> .
+@prefix soil: <https://ns.webcivics.net/soil-strata/> .
+@prefix emf:  <https://ns.webcivics.net/emf-surface/> .
+@prefix env:  <https://ns.webcivics.net/environment-framework/> .
+
+tile:BaseTileArchetypeShape a sh:NodeShape ;
+    sh:targetClass tile:BaseTileArchetype ;
+    sh:property [
+        sh:path tile:neutralAlbedoOnly ;
+        sh:hasValue true ;
+        sh:minCount 1 ;
+        sh:message "Every BaseTileArchetype must be neutral grey geometry (neutralAlbedoOnly = true); soil, water, and vegetation appearance belongs in the .emf layer." ;
+    ] ;
+    sh:property [
+        sh:path tile:archetypeGpuId ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 63 ;
+    ] ;
+    sh:property [
+        sh:path tile:geometry10dUri ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:anyURI ;
+    ] ;
+    sh:property [
+        sh:path tile:usesBlendingContract ;
+        sh:minCount 1 ;
+        sh:class tile:BlendingContract ;
+    ] ;
+    sh:property [
+        sh:path tile:morphologyFamily ;
+        sh:minCount 1 ;
+        sh:class tile:MorphologyFamily ;
+    ] .
+
+soil:SoilOrderShape a sh:NodeShape ;
+    sh:targetClass soil:SoilOrderASC ;
+    sh:property [
+        sh:path soil:bulkDensityKgM3 ;
+        sh:minCount 1 ;
+        sh:minExclusive "100.0"^^xsd:decimal ;
+        sh:maxInclusive "3200.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:cohesionKpa ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:bulkingFactor ;
+        sh:minCount 1 ;
+        sh:minInclusive "1.0"^^xsd:decimal ;
+        sh:maxInclusive "1.6"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:tyreGripDry ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.05"^^xsd:decimal ;
+        sh:maxInclusive "1.20"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:excavationDifficulty01 ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] .
+
+emf:SpectralProfileShape a sh:NodeShape ;
+    sh:targetClass emf:SpectralSurfaceProfile ;
+    sh:property [
+        sh:path emf:gpuProfileId ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 63 ;
+    ] ;
+    sh:property [
+        sh:path emf:emfProfileUri ;
+        sh:minCount 1 ;
+        sh:datatype xsd:anyURI ;
+    ] ;
+    sh:property [
+        sh:path emf:reflectanceRed665nm ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path emf:reflectanceGreen560nm ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path emf:reflectanceBlue490nm ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path emf:wetDarkeningFactor ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.20"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] .
+
+env:WaterBodySystemShape a sh:NodeShape ;
+    sh:targetClass env:WaterBodySystem ;
+    sh:property [
+        sh:path env:waterRegimeKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path env:surfaceEmfProfile ;
+        sh:minCount 1 ;
+        sh:class emf:SpectralSurfaceProfile ;
+    ] ;
+    sh:property [
+        sh:path env:benthicSubstrate ;
+        sh:minCount 1 ;
+        sh:class soil:SubstrateMaterial ;
+    ] .
+
+env:SocialTileContributionShape a sh:NodeShape ;
+    sh:targetClass env:SocialTileContribution ;
+    sh:property [
+        sh:path env:requiresExplicitConsent ;
+        sh:hasValue true ;
+        sh:minCount 1 ;
+        sh:message "Social-graph tile contributions must default-deny until explicit visitor consent is granted." ;
+    ] ;
+    sh:property [
+        sh:path env:nonViolent ;
+        sh:hasValue true ;
+        sh:minCount 1 ;
+        sh:message "All Webizen open-world contributions must be non-violent." ;
+    ] ;
+    sh:property [
+        sh:path env:contributorIdentifier ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path env:attributionNotice ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "UDHR Art. 27 creator attribution is mandatory." ;
+    ] ;
+    sh:property [
+        sh:path env:haloCollarWidthCells ;
+        sh:minCount 1 ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 4 ;
+    ] .

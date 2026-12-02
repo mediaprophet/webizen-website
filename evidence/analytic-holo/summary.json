@@ -1,0 +1,506 @@
+{
+  "world_wasm_sha256": "1b84f7fcb38b830e2cfc3587b96bb5828d5e180050df4c03175a520d937aa60e",
+  "manifest": {
+    "assets": [
+      {
+        "id": "camper-step",
+        "mesh": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
+        "holo": "./assets/camper-step-9f4849f6a5c4.10d",
+        "mesh_sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
+        "holo_sha256": "9f4849f6a5c4e04373d17a3374f4bd43b5763c4c9d1744ddb20c69c1f3295842",
+        "mesh_bytes": 39424,
+        "holo_bytes": 13616,
+        "mesh_triangles": 16,
+        "proxy_triangles": 12,
+        "max_box_surface_error_ratio": 0.0,
+        "max_proxy_face_coordinate_error_m": 0,
+        "bounds_m": [
+          [
+            -19.899999618530273,
+            4.733421802520752,
+            28.34000015258789
+          ],
+          [
+            -19.459999084472656,
+            4.768421649932861,
+            28.899999618530273
+          ]
+        ],
+        "scope": "Experimental same-colour geometry A/B. Original mesh materials are not carried by the portal HOLO proxy."
+      },
+      {
+        "id": "camper-canvas-seams",
+        "mesh": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
+        "holo": "./assets/camper-canvas-seams-46b494839fb2.10d",
+        "mesh_sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
+        "holo_sha256": "46b494839fb2ce57fb29935224472db96349bb957db93cd5e1564ce8eb20ff68",
+        "mesh_bytes": 71360,
+        "holo_bytes": 25840,
+        "mesh_triangles": 144,
+        "proxy_triangles": 108,
+        "max_box_surface_error_ratio": 1.4593039814434263e-17,
+        "max_proxy_face_coordinate_error_m": 0.0061206817626953125,
+        "bounds_m": [
+          [
+            -22.041000366210938,
+            5.810921669006348,
+            25.137001037597656
+          ],
+          [
+            -19.920000076293945,
+            6.030921459197998,
+            30.862998962402344
+          ]
+        ],
+        "scope": "Experimental same-colour geometry A/B. Original mesh materials are not carried by the portal HOLO proxy."
+      },
+      {
+        "id": "camper-ochre-trim",
+        "mesh": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
+        "holo": "./assets/camper-ochre-trim-315769077f9c.10d",
+        "mesh_sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
+        "holo_sha256": "315769077f9cdb9b49d1d9a1ba32dbc3cedbda48af462d16a6e5634c4b4960e8",
+        "mesh_bytes": 52736,
+        "holo_bytes": 17328,
+        "mesh_triangles": 80,
+        "proxy_triangles": 60,
+        "max_box_surface_error_ratio": 8.457349713447246e-17,
+        "max_proxy_face_coordinate_error_m": 0.007381439208984375,
+        "bounds_m": [
+          [
+            -22.05900001525879,
+            5.230921745300293,
+            26.347000122070312
+          ],
+          [
+            -19.923999786376953,
+            5.590921878814697,
+            29.652999877929688
+          ]
+        ],
+        "scope": "Experimental same-colour geometry A/B. Original mesh materials are not carried by the portal HOLO proxy."
+      },
+      {
+        "id": "camper-red-lenses",
+        "mesh": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
+        "holo": "./assets/camper-red-lenses-e85aebc85e14.10d",
+        "mesh_sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
+        "holo_sha256": "e85aebc85e144b0aa1132596f2876b16e51dd505af184ff48da20fc99d7ac33f",
+        "mesh_bytes": 55168,
+        "holo_bytes": 24176,
+        "mesh_triangles": 32,
+        "proxy_triangles": 24,
+        "max_box_surface_error_ratio": 2.703656419708685e-17,
+        "max_proxy_face_coordinate_error_m": 0.0031261444091796875,
+        "bounds_m": [
+          [
+            -21.790000915527344,
+            5.190921783447266,
+            26.31399917602539
+          ],
+          [
+            -20.209999084472656,
+            5.27092170715332,
+            26.336000442504883
+          ]
+        ],
+        "scope": "Experimental same-colour geometry A/B. Original mesh materials are not carried by the portal HOLO proxy."
+      },
+      {
+        "id": "camper-amber-lenses",
+        "mesh": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
+        "holo": "./assets/camper-amber-lenses-49ea19c453f0.10d",
+        "mesh_sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
+        "holo_sha256": "49ea19c453f009e33de9d96840a52666ecb892bf6c300fc54fff0903f3d9c18f",
+        "mesh_bytes": 55168,
+        "holo_bytes": 24176,
+        "mesh_triangles": 32,
+        "proxy_triangles": 24,
+        "max_box_surface_error_ratio": 6.3216994824516e-17,
+        "max_proxy_face_coordinate_error_m": 0.0037593841552734375,
+        "bounds_m": [
+          [
+            -21.8799991607666,
+            5.265921592712402,
+            29.644001007080078
+          ],
+          [
+            -20.1200008392334,
+            5.315921783447266,
+            29.666000366210938
+          ]
+        ],
+        "scope": "Experimental same-colour geometry A/B. Original mesh materials are not carried by the portal HOLO proxy."
+      },
+      {
+        "id": "field-studio-laptop-base",
+        "mesh": "/production/holographic-v2/8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141.10d",
+        "holo": "./assets/field-studio-laptop-base-4e88d4326359.10d",
+        "mesh_sha256": "8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141",
+        "holo_sha256": "4e88d432635936466b58fee8db6e772297b591272b773b7cd53cec1f8079a4ae",
+        "mesh_bytes": 126656,
+        "holo_bytes": 49008,
+        "mesh_triangles": 540,
+        "proxy_triangles": 12,
+        "max_box_surface_error_ratio": 0.011615876003025657,
+        "max_proxy_face_coordinate_error_m": 0,
+        "bounds_m": [
+          [
+            -0.1599999964237213,
+            0.7450000047683716,
+            -0.09000000357627869
+          ],
+          [
+            0.1599999964237213,
+            0.7599999904632568,
+            0.12999999523162842
+          ]
+        ],
+        "scope": "Experimental same-colour geometry A/B. Original mesh materials are not carried by the portal HOLO proxy."
+      }
+    ]
+  },
+  "settings": {
+    "runs_per_representation": 4,
+    "warmup_frames": 30,
+    "sampled_frames_per_run": 65,
+    "instanced_test_count": 196,
+    "single_asset_draws_per_profile": 12,
+    "mobile_hardware_test": false,
+    "topology": "Native QualiaPortal colour-matched raster"
+  },
+  "stress": [
+    {
+      "profile": "desktop",
+      "pixel_dimensions": [
+        1280,
+        720
+      ],
+      "id": "camper-canvas-seams",
+      "backend": "webgpu",
+      "adapter": {
+        "backend": "BrowserWebGpu",
+        "device_id": 0,
+        "device_type": "Other",
+        "driver": "",
+        "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+        "name": "nvidia blackwell",
+        "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+        "vendor_id": 0
+      },
+      "mesh": {
+        "interval": {
+          "p50": 12.17500000000291,
+          "p95": 17.06999999999607
+        },
+        "submit": {
+          "p50": 2.317500025033951,
+          "p95": 5.16499999165535
+        },
+        "gpu": {
+          "p50": 0.20032,
+          "p95": 0.333232
+        },
+        "seconds_per_load_median": 0.02977250000834465,
+        "triangles_per_instance": 144,
+        "gpu_submission_triangle_range": [
+          28224,
+          28224
+        ],
+        "four_trial_frame_p95_ms": [
+          17.189999999995052,
+          16.75,
+          16.94999999999709,
+          17.90000000000873
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          0.279968,
+          0.441216,
+          0.386496,
+          0.252896
+        ]
+      },
+      "holo": {
+        "interval": {
+          "p50": 12.107499999994616,
+          "p95": 19.232499999998254
+        },
+        "submit": {
+          "p50": 2.927500009536743,
+          "p95": 10.61499997973442
+        },
+        "gpu": {
+          "p50": 0.192448,
+          "p95": 0.28644800000000004
+        },
+        "seconds_per_load_median": 0.005947499960660935,
+        "triangles_per_instance": 108,
+        "gpu_submission_triangle_range": [
+          21168,
+          21168
+        ],
+        "four_trial_frame_p95_ms": [
+          21.035000000003492,
+          16.99000000000524,
+          21.389999999999418,
+          17.429999999993015
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          0.322944,
+          0.311328,
+          0.261568,
+          0.259392
+        ]
+      }
+    },
+    {
+      "profile": "desktop",
+      "pixel_dimensions": [
+        1280,
+        720
+      ],
+      "id": "field-studio-laptop-base",
+      "backend": "webgpu",
+      "adapter": {
+        "backend": "BrowserWebGpu",
+        "device_id": 0,
+        "device_type": "Other",
+        "driver": "",
+        "driver_info": "WebGPU vendor=nvidia; architecture=blackwell; device=",
+        "name": "nvidia blackwell",
+        "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+        "vendor_id": 0
+      },
+      "mesh": {
+        "interval": {
+          "p50": 11.790000000008149,
+          "p95": 16.69749999999476
+        },
+        "submit": {
+          "p50": 2.1424999833106995,
+          "p95": 6.825000017881393
+        },
+        "gpu": {
+          "p50": 0.72192,
+          "p95": 1.333952
+        },
+        "seconds_per_load_median": 0.04549000000953674,
+        "triangles_per_instance": 540,
+        "gpu_submission_triangle_range": [
+          105840,
+          105840
+        ],
+        "four_trial_frame_p95_ms": [
+          16.819999999992433,
+          16.46500000001106,
+          20.46500000001106,
+          16.57499999999709
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          0.765632,
+          0.75088,
+          1.902272,
+          3.333248
+        ]
+      },
+      "holo": {
+        "interval": {
+          "p50": 12.307500000009895,
+          "p95": 18.7074999999968
+        },
+        "submit": {
+          "p50": 2.615000009536743,
+          "p95": 7.072500020265579
+        },
+        "gpu": {
+          "p50": 0.269392,
+          "p95": 0.350304
+        },
+        "seconds_per_load_median": 0.010550000011920928,
+        "triangles_per_instance": 12,
+        "gpu_submission_triangle_range": [
+          2352,
+          2352
+        ],
+        "four_trial_frame_p95_ms": [
+          24.779999999998836,
+          16.869999999995343,
+          20.544999999998254,
+          16.755000000004657
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          0.445536,
+          0.372128,
+          0.32848,
+          0.287136
+        ]
+      }
+    },
+    {
+      "profile": "mobile-profile",
+      "pixel_dimensions": [
+        780,
+        1688
+      ],
+      "id": "camper-canvas-seams",
+      "backend": "webgl2",
+      "adapter": {
+        "backend": "Gl",
+        "device_id": 0,
+        "device_type": "Other",
+        "driver": "",
+        "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+        "vendor_id": 4318
+      },
+      "mesh": {
+        "interval": {
+          "p50": 8.297499999996944,
+          "p95": 18.55749999999898
+        },
+        "submit": {
+          "p50": 5.140000015497208,
+          "p95": 12.895000010728836
+        },
+        "gpu": {
+          "p50": null,
+          "p95": null
+        },
+        "seconds_per_load_median": 0.02551000002026558,
+        "triangles_per_instance": 144,
+        "gpu_submission_triangle_range": [
+          21456,
+          21456
+        ],
+        "four_trial_frame_p95_ms": [
+          16.889999999999418,
+          20.224999999998545,
+          21.034999999996217,
+          16.409999999996217
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "holo": {
+        "interval": {
+          "p50": 10.087500000001455,
+          "p95": 29.0724999999984
+        },
+        "submit": {
+          "p50": 5.560000002384186,
+          "p95": 13.144999980926514
+        },
+        "gpu": {
+          "p50": null,
+          "p95": null
+        },
+        "seconds_per_load_median": 0.00546000000834465,
+        "triangles_per_instance": 108,
+        "gpu_submission_triangle_range": [
+          16092,
+          16092
+        ],
+        "four_trial_frame_p95_ms": [
+          17.19499999999971,
+          28.875,
+          33.98500000000058,
+          29.2699999999968
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "profile": "mobile-profile",
+      "pixel_dimensions": [
+        780,
+        1688
+      ],
+      "id": "field-studio-laptop-base",
+      "backend": "webgl2",
+      "adapter": {
+        "backend": "Gl",
+        "device_id": 0,
+        "device_type": "Other",
+        "driver": "",
+        "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+        "vendor_id": 4318
+      },
+      "mesh": {
+        "interval": {
+          "p50": 8.327499999999418,
+          "p95": 14.885000000002037
+        },
+        "submit": {
+          "p50": 5.215000003576279,
+          "p95": 11.854999989271164
+        },
+        "gpu": {
+          "p50": null,
+          "p95": null
+        },
+        "seconds_per_load_median": 0.039037499994039535,
+        "triangles_per_instance": 540,
+        "gpu_submission_triangle_range": [
+          82620,
+          82620
+        ],
+        "four_trial_frame_p95_ms": [
+          16.645000000004075,
+          13.035000000003492,
+          25.035000000003492,
+          13.125
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "holo": {
+        "interval": {
+          "p50": 8.429999999996653,
+          "p95": 18.532499999993888
+        },
+        "submit": {
+          "p50": 5.7874999940395355,
+          "p95": 14.775000005960464
+        },
+        "gpu": {
+          "p50": null,
+          "p95": null
+        },
+        "seconds_per_load_median": 0.008787499964237213,
+        "triangles_per_instance": 12,
+        "gpu_submission_triangle_range": [
+          1836,
+          1836
+        ],
+        "four_trial_frame_p95_ms": [
+          20.029999999998836,
+          16.94499999999971,
+          29.14999999999418,
+          17.03499999998894
+        ],
+        "four_trial_gpu_forward_p95_ms": [
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  ]
+}

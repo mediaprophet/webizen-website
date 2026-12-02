@@ -1,0 +1,432 @@
+{
+  "schema": "webizen.world-pack/v1",
+  "id": "qualiadb-showcase",
+  "version": "1.0.0",
+  "title": "QualiaDB Ecosystem Showcase",
+  "category": "qualiadb-showcase",
+  "summary": "Four interactive in-world technical stations demonstrating live SPARQL/GeoSPARQL queries over .q42 volumes, SHACL & deontic agreement verification, off-grid solar/thermal digital twin physics, and Holographic .10d v2 (HOLO 0x0306) floating-origin tile inspection.",
+  "non_violent": true,
+  "not_real_world_advice_notice": "Fictional technical & civic-commons showcase scenario — not real-world financial, legal, medical, engineering certification, or service-eligibility advice.",
+  "entry_spawn": "woodland-camp",
+  "recommended_rigs": [
+    "passat-b7-jayco",
+    "campervan-hiace",
+    "4wd-caravan"
+  ],
+  "roles": [
+    {
+      "id": "systems-researcher",
+      "label": "Visiting Systems Researcher",
+      "perspective": "researcher",
+      "starting_summary": "Inspects live Q42 volumes, SHACL/deontic receipts, solar twin telemetry, and .10d v2 floating-origin tiles across the Cotter corridor.",
+      "default_rig_id": "campervan-hiace",
+      "initial_ledger": {
+        "person_weekly_income_aud": 0,
+        "person_cash_aud": 320,
+        "community_treasury_aud": 4200,
+        "council_capex_budget_aud": 0,
+        "council_annual_opex_aud": 0,
+        "housing_waitlist_households": 0,
+        "available_ground_bays": 4
+      }
+    },
+    {
+      "id": "commons-steward",
+      "label": "Commons Graph Steward",
+      "perspective": "community-steward",
+      "starting_summary": "Audits Permissive Commons agreements, separated Person/Community/Project ledgers, and human-dignity deontic guards.",
+      "default_rig_id": "passat-b7-jayco",
+      "initial_ledger": {
+        "person_weekly_income_aud": 0,
+        "person_cash_aud": 240,
+        "community_treasury_aud": 8500,
+        "council_capex_budget_aud": 0,
+        "council_annual_opex_aud": 0,
+        "housing_waitlist_households": 0,
+        "available_ground_bays": 6
+      }
+    },
+    {
+      "id": "open-explorer",
+      "label": "Open-World Explorer",
+      "perspective": "visitor",
+      "starting_summary": "Drives or walks between the four field stations with the QualiaDB Workbench (Q) and Private OPFS Field Journal (J).",
+      "default_rig_id": "passat-b7-jayco"
+    }
+  ],
+  "artifacts": {
+    "ontology_n3": {
+      "url": "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.n3",
+      "sha256": "da2ff8c45a1c27f4c7b40c2ce89478ccc13c3ae6779e97bb9023bfbf4b090010",
+      "bytes": 7324
+    },
+    "ontology_q42": {
+      "url": "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.q42",
+      "sha256": "6df476e3efeceae60ad00508ea8a476d8c931a625988559be19bf2ec262021e4",
+      "bytes": 10467
+    },
+    "logic_vibe": {
+      "url": "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.vibe",
+      "sha256": "60062fee38a727d5b23cb763b963c9154f675d8ce300e859824bbffc755c1c35",
+      "bytes": 3733
+    }
+  },
+  "stations": [
+    {
+      "id": "station-sparql-kiosk",
+      "title": "Woodland Field Studio — Live SPARQL & GeoSPARQL Kiosk",
+      "kind": "qualiadb-sparql",
+      "position_enu_m": [0.0, 0.0],
+      "radius_m": 18,
+      "requires_camp_deploy": false,
+      "requires_parked": false,
+      "scenario_id": "showcase-sparql-kiosk"
+    },
+    {
+      "id": "station-shacl-deontic",
+      "title": "Community Grounds — SHACL & Deontic Validation Sandbox",
+      "kind": "qualiadb-shacl",
+      "position_enu_m": [330.0, 55.1],
+      "radius_m": 22,
+      "requires_camp_deploy": false,
+      "requires_parked": false,
+      "scenario_id": "showcase-shacl-deontic"
+    },
+    {
+      "id": "station-solar-twin",
+      "title": "Cotter Field Studio — Off-Grid Solar & Thermal Digital Twin",
+      "kind": "qualiadb-digital-twin",
+      "position_enu_m": [1524.2293, 461.829],
+      "radius_m": 25,
+      "requires_camp_deploy": false,
+      "requires_parked": true,
+      "max_rig_length_m": 16,
+      "scenario_id": "showcase-solar-twin"
+    },
+    {
+      "id": "station-10d-holo",
+      "title": "Stromlo Gateway — Holographic .10d v2 & Floating-Origin Inspector",
+      "kind": "qualiadb-10d-inspector",
+      "position_enu_m": [1920.0, 380.0],
+      "radius_m": 28,
+      "requires_camp_deploy": false,
+      "requires_parked": false,
+      "scenario_id": "showcase-10d-holo"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "showcase-sparql-kiosk",
+      "title": "Station 1: Live SPARQL / GeoSPARQL Query Showcase",
+      "mode": "qualiadb-demo",
+      "applicable_roles": ["systems-researcher", "commons-steward", "open-explorer"],
+      "trigger": {
+        "kind": "station-proximity",
+        "station_id": "station-sparql-kiosk",
+        "radius_m": 18
+      },
+      "start_node_id": "sparql-step-1",
+      "nodes": [
+        {
+          "id": "sparql-step-1",
+          "prompt": "At Woodland Field Studio [0, 0], query the compiled world-tiles.q42 and species-catalog.q42 volumes using N3 and GeoSPARQL predicates without leaving local client memory.",
+          "choices": [
+            {
+              "id": "run-geosparql-tile-join",
+              "label": "Run GeoSPARQL tile bounding-box & riparian species join",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/run-geosparql-tile-join",
+              "logic_gates": ["n3", "epistemic"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Joined 8 regional 1 km tiles in world-tiles.q42 with 30 Darwin Core taxa in species-catalog.q42; receipt recorded locally.",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/n3-geosparql-tile-join"
+                },
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Zero personal location telemetry transmitted; query ran 100% locally in browser memory."
+                }
+              ],
+              "next_node_id": "sparql-complete"
+            },
+            {
+              "id": "inspect-q42-provenance",
+              "label": "Verify Q42VOL v4 block hashes and lexicon counts",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/verify-q42-blocks",
+              "logic_gates": ["epistemic"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Verified Q42VOL v4 block integrity across world-tiles.q42 and qualiadb-showcase.q42."
+                }
+              ],
+              "next_node_id": "sparql-complete"
+            }
+          ]
+        },
+        {
+          "id": "sparql-complete",
+          "prompt": "SPARQL & GeoSPARQL station verified. Open the QualiaDB Workbench (Q) to test custom filters or proceed east to Community Grounds [330, 55.1] for the SHACL & Deontic Sandbox.",
+          "completion_text": "Receipt emitted to Local Field Journal for station-sparql-kiosk.",
+          "choices": [
+            {
+              "id": "log-sparql-receipt",
+              "label": "Emit SPARQL station receipt to Field Journal",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/emit-sparql-receipt",
+              "logic_gates": ["n3"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Public geospatial & taxon catalog indices remain inspectable under Permissive Commons attribution."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-shacl-deontic",
+      "title": "Station 2: SHACL & Deontic Agreement Validation Sandbox",
+      "mode": "qualiadb-demo",
+      "applicable_roles": ["systems-researcher", "commons-steward", "open-explorer"],
+      "trigger": {
+        "kind": "station-proximity",
+        "station_id": "station-shacl-deontic",
+        "radius_m": 22
+      },
+      "start_node_id": "shacl-compare",
+      "nodes": [
+        {
+          "id": "shacl-compare",
+          "prompt": "At Community Grounds [330, 55.1], test two candidate community agreement graphs against CommunityAgreementShape and the Deontic Human-Dignity Guard.",
+          "choices": [
+            {
+              "id": "validate-valid-agreement",
+              "label": "Test VALID graph (natural-person consent + separated Person/Community/Project ledgers + CC-BY-NC-ND-4.0)",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/validate-valid-agreement",
+              "logic_gates": ["shacl", "deontic", "linear-budget"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Accepted: SHACL shape satisfied; Person, Community, and Project budgets remain distinct.",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/deontic-human-dignity-guard"
+                },
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Human dignity preserved: no trauma disclosure and no human-worth score present."
+                }
+              ],
+              "next_node_id": "shacl-complete"
+            },
+            {
+              "id": "validate-invalid-agreement",
+              "label": "Test INVALID graph (collapsed budgets + ewm:moralityScore 0.42 + missing consent)",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/validate-invalid-agreement",
+              "logic_gates": ["shacl", "deontic", "paraconsistent"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Refused by Deontic Guard: ewm:moralityScore is strictly forbidden and ledgers cannot be conflated.",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/deontic-human-dignity-guard"
+                },
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Paraconsistent trace isolated the invalid triples without crashing the local reasoning arena."
+                }
+              ],
+              "next_node_id": "shacl-complete"
+            }
+          ]
+        },
+        {
+          "id": "shacl-complete",
+          "prompt": "SHACL & Deontic validation comparison complete. You can also test custom agreement toggles inside the QualiaDB Workbench (Q) or continue to Cotter Field Studio [1524.2, 461.8].",
+          "completion_text": "Verifiable SHACL/deontic validation receipt recorded in Field Journal.",
+          "choices": [
+            {
+              "id": "complete-shacl-station",
+              "label": "Save SHACL comparison receipt to Field Journal",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/complete-shacl-station",
+              "logic_gates": ["shacl", "deontic"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Recorded deterministic validation receipt comparing accepted vs refused community graphs."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-solar-twin",
+      "title": "Station 3: Off-Grid Solar, Battery SoC & Thermal Digital Twin",
+      "mode": "qualiadb-demo",
+      "applicable_roles": ["systems-researcher", "commons-steward", "open-explorer"],
+      "trigger": {
+        "kind": "station-proximity",
+        "station_id": "station-solar-twin",
+        "radius_m": 25
+      },
+      "start_node_id": "solar-inspect",
+      "nodes": [
+        {
+          "id": "solar-inspect",
+          "prompt": "Parked at Cotter Field Studio [1524.2, 461.8], inspect the camper off-grid physical digital twin (480 W roof solar array, 2.4 kWh LiFePO4 battery, inverter thermal dissipation).",
+          "choices": [
+            {
+              "id": "simulate-midday-charge",
+              "label": "Simulate midday clear-sky charging (850 W/m2, 24 C ambient, 140 W workstation load)",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/simulate-midday-charge",
+              "logic_gates": ["linear-budget", "n3"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Array delivers ~370 W after cell-temp derate; net +230 W charges 2400 Wh battery (+9.6% SoC/hr) with inverter at ~31.4 C (no thermal derate).",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/solar-thermal-conservation"
+                },
+                {
+                  "scope": "ecology",
+                  "certainty": "likely",
+                  "summary": "Silent solar power avoids generator noise and fuel exhaust in the riparian valley."
+                }
+              ],
+              "next_node_id": "solar-complete"
+            },
+            {
+              "id": "simulate-hot-peak-load",
+              "label": "Simulate hot-afternoon high load (950 W/m2, 38 C ambient, 420 W induction load)",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/simulate-hot-peak-load",
+              "logic_gates": ["linear-budget", "epistemic"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Cell temperature reaches ~60.8 C reducing solar output; inverter approaches 40+ C and linear energy budget flags slight net discharge.",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/solar-thermal-conservation"
+                }
+              ],
+              "next_node_id": "solar-complete"
+            }
+          ]
+        },
+        {
+          "id": "solar-complete",
+          "prompt": "Solar digital twin evaluation complete. Adjust live irradiance/load sliders in the QualiaDB Workbench (Q) or drive east to Stromlo Gateway [1920, 380].",
+          "completion_text": "Digital twin energy & thermal receipt logged to Local Field Journal.",
+          "choices": [
+            {
+              "id": "log-solar-receipt",
+              "label": "Log Solar Digital Twin receipt to Field Journal",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/log-solar-receipt",
+              "logic_gates": ["linear-budget"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Off-grid camp autonomy estimate recorded locally for trip planning."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "showcase-10d-holo",
+      "title": "Station 4: Holographic .10d v2 (HOLO 0x0306) & Floating-Origin Inspector",
+      "mode": "qualiadb-demo",
+      "applicable_roles": ["systems-researcher", "commons-steward", "open-explorer"],
+      "trigger": {
+        "kind": "station-proximity",
+        "station_id": "station-10d-holo",
+        "radius_m": 28
+      },
+      "start_node_id": "holo-inspect",
+      "nodes": [
+        {
+          "id": "holo-inspect",
+          "prompt": "At Stromlo Gateway [1920, 380] inside tile_1_0 (origin [1000, 0]), inspect how Holographic .10d v2 (HOLO 0x0306) and 1 km floating-origin tiles prevent jitter across planetary coordinates.",
+          "choices": [
+            {
+              "id": "inspect-holo-v2-section",
+              "label": "Inspect HOLO (0x0306) phase-space wavefields & scale-space LODs",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/inspect-holo-v2",
+              "logic_gates": ["epistemic", "n3"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Verified HOLO 0x0306 continuous phase-space header, AREF/IOVR/INST two-tier constituency, and scale-space harmonic LODs k=0..K.",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/holo-v2-floating-origin"
+                }
+              ],
+              "next_node_id": "holo-complete"
+            },
+            {
+              "id": "inspect-floating-origin-tile",
+              "label": "Compute floating-origin local ENU offset in tile_1_0",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/inspect-floating-origin",
+              "logic_gates": ["epistemic"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Global ENU [1920, 380] maps cleanly to tile_1_0 origin [1000, 0] + local [920.0, 380.0] m, keeping f32 vertex precision sub-millimetre.",
+                  "rule_iri": "https://webizen.au/packs/qualiadb-showcase/rule/holo-v2-floating-origin"
+                }
+              ],
+              "next_node_id": "holo-complete"
+            }
+          ]
+        },
+        {
+          "id": "holo-complete",
+          "prompt": "All 4 QualiaDB Ecosystem Showcase capabilities inspected! Review your saved receipts and timings in the Local Private OPFS Field Journal (J).",
+          "completion_text": "QualiaDB Showcase inspection complete.",
+          "choices": [
+            {
+              "id": "finish-showcase",
+              "label": "Record final Showcase completion receipt",
+              "action_iri": "https://webizen.au/packs/qualiadb-showcase/action/finish-showcase",
+              "logic_gates": ["epistemic", "n3"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Demonstrated open, inspectable human-centric computing without server lock-in."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "licence": "CC BY-NC-ND 4.0",
+    "sources": [
+      "/data/ewm/world-tiles.json",
+      "/data/ewm/species-catalog.ttl",
+      "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.n3",
+      "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.vibe"
+    ],
+    "note": "Copyright (c) 2026 Timothy Charles Holborn. Authoring adheres to UDHR Art. 27(2) / ICESCR Art. 15(1)(c) and Permissive Commons human-rights vocabulary."
+  }
+}

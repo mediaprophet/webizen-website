@@ -322,6 +322,275 @@ export class QualiaPortal {
         return ret !== 0;
     }
     /**
+     * Bind an admitted branch to its Etalon aeroelastic wind oscillator.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     */
+    bind_hmc_aeroelastic_wind(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_aeroelastic_wind(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Bind a Q42/M64 serial hinge chain rooted at `actor_group_iri` on the
+     * resident skin's first frame, whose chain pose must agree with bind.
+     * Joint IRIs are JSON strings in Q42 slot order.
+     * The solver waits for a base-frame metre target before its first step.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     * @param {string} joint_iris_json
+     * @returns {number}
+     */
+    bind_hmc_dca_chain(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri, joint_iris_json) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ptr6 = passStringToWasm0(joint_iris_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len6 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_dca_chain(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] >>> 0;
+    }
+    /**
+     * Run one Q42 `MuscleRecruitment` track targeting the admitted FEMC cage.
+     * An optional verified N3 source derives the track's keyframes at setup.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     * @param {string | null} [rule_source]
+     */
+    bind_hmc_femc_macro(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri, rule_source) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        var ptr6 = isLikeNone(rule_source) ? 0 : passStringToWasm0(rule_source, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        var len6 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_femc_macro(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Bind a standalone quantized mesh's FEMC surface to an EONT-authorized
+     * Q42 cage and its verified M64 rest vertices.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     */
+    bind_hmc_femc_motion(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_femc_motion(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Bind fitted hydraulic nodes to resident skin joints or assembly leaves.
+     * The node and edge arguments are JSON string arrays in Q42 slot order.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     * @param {string} node_iris_json
+     * @param {string} edge_iris_json
+     * @returns {number}
+     */
+    bind_hmc_hydraulic_motion(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri, node_iris_json, edge_iris_json) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ptr6 = passStringToWasm0(node_iris_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len6 = WASM_VECTOR_LEN;
+        const ptr7 = passStringToWasm0(edge_iris_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len7 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_hydraulic_motion(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5, ptr6, len6, ptr7, len7);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] >>> 0;
+    }
+    /**
+     * Bind an admitted six-DOF hull to a single unit-scale IOVR leaf whose
+     * authored rest pose agrees with the Q42 world pose in metres.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     */
+    bind_hmc_marine_vehicle(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_marine_vehicle(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Start one Q42 and M64 torsional controller on the mounted actor.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} material_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     */
+    bind_hmc_semantic_feedback(hmc, asset_key, material_key, action_iri, context_iri, actor_group_iri) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(material_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_semantic_feedback(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Start an EONT-authorized public kinematic macro on the mounted actor.
+     * Returns the number of bound rotation, morph-weight and blend-axis tracks.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     * @returns {number}
+     */
+    bind_hmc_semantic_macro(hmc, asset_key, action_iri, context_iri, actor_group_iri) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_semantic_macro(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] >>> 0;
+    }
+    /**
+     * Execute one strict N3 keyframe rule already present in the mounted Q42
+     * semantic model's rule sources for `context_iri`.
+     * @param {Uint8Array} hmc
+     * @param {string} asset_key
+     * @param {string} action_iri
+     * @param {string} context_iri
+     * @param {string} actor_group_iri
+     * @param {string} rule_source
+     * @returns {number}
+     */
+    bind_hmc_semantic_rule_macro(hmc, asset_key, action_iri, context_iri, actor_group_iri, rule_source) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(action_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passStringToWasm0(context_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ptr4 = passStringToWasm0(actor_group_iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len4 = WASM_VECTOR_LEN;
+        const ptr5 = passStringToWasm0(rule_source, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len5 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_bind_hmc_semantic_rule_macro(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, ptr4, len4, ptr5, len5);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] >>> 0;
+    }
+    /**
      * Cold-path Scene / Anatomy lifecycle receipt. Success requires a retained upload
      * and at least one presented renderer frame.
      * @returns {any}
@@ -391,6 +660,22 @@ export class QualiaPortal {
     camera_zoom() {
         const ret = wasm.qualiaportal_camera_zoom(this.__wbg_ptr);
         return ret;
+    }
+    /**
+     * Clear the retained `.emf` companion field and restore the uncoloured appearance
+     * of any currently mounted anatomy surface or cutaway.
+     */
+    clear_emf() {
+        const ret = wasm.qualiaportal_clear_emf(this.__wbg_ptr);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    clear_hmc_semantic_motion() {
+        const ret = wasm.qualiaportal_clear_hmc_semantic_motion(this.__wbg_ptr);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
     }
     clear_qac() {
         wasm.qualiaportal_clear_qac(this.__wbg_ptr);
@@ -669,6 +954,90 @@ export class QualiaPortal {
         return ret !== 0;
     }
     /**
+     * Metre residuals from the last solved frame for the current pair,
+     * ordered as primary IK, primary tracking, secondary IK, secondary tracking.
+     * Returns an empty array until a paired frame is solved.
+     * @returns {Float64Array}
+     */
+    hmc_dca_pair_residuals() {
+        const ret = wasm.qualiaportal_hmc_dca_pair_residuals(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
+     * Packed `[angle radians, angular velocity rad/s]` pairs in joint slot order.
+     * @returns {Float64Array}
+     */
+    hmc_dca_state() {
+        const ret = wasm.qualiaportal_hmc_dca_state(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
+     * Last solved `[minimum determinant, maximum determinant, enthesis drift in m]`.
+     * Returns an empty array before the first solved frame.
+     * @returns {Float64Array}
+     */
+    hmc_femc_frame() {
+        const ret = wasm.qualiaportal_hmc_femc_frame(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
+     * Packed `[flow m³/s, wall shear Pa, conductance fraction]` triples in
+     * Q42 edge slot order. Returns an empty array until the first solved frame.
+     * @returns {Float64Array}
+     */
+    hmc_hydraulic_edges() {
+        const ret = wasm.qualiaportal_hmc_hydraulic_edges(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
+     * Pressure readings in Pa, in the supplied Q42 node slot order.
+     * @returns {Float64Array}
+     */
+    hmc_hydraulic_pressures() {
+        const ret = wasm.qualiaportal_hmc_hydraulic_pressures(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
+     * Last solved sample in order: time, wxyz rotor, xyz metres, xyz m/s,
+     * body-local xyz rad/s, submerged m³, buoyancy N, propulsive W.
+     * Returns an empty array until the first solved frame.
+     * @returns {Float64Array}
+     */
+    hmc_marine_state() {
+        const ret = wasm.qualiaportal_hmc_marine_state(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+    /**
      * Screen-space name chips for in-field labels. Ingest/JS receipt may allocate.
      * @param {number} canvas_w
      * @param {number} canvas_h
@@ -736,13 +1105,16 @@ export class QualiaPortal {
      * governance-refused — not citable as provenance until attested.
      *
      * Returns a JS object `{ vertex_count, triangle_count, provenance_mu, tier }`.
+     * Pass `true` for a registered authored exterior. Section planes always
+     * evaluate the signed-distance field from the same bytes.
      * @param {Uint8Array} bytes
+     * @param {boolean | null} [prefer_authored_exterior]
      * @returns {any}
      */
-    load_10d(bytes) {
+    load_10d(bytes, prefer_authored_exterior) {
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.qualiaportal_load_10d(this.__wbg_ptr, ptr0, len0);
+        const ret = wasm.qualiaportal_load_10d(this.__wbg_ptr, ptr0, len0, isLikeNone(prefer_authored_exterior) ? 0xFFFFFF : prefer_authored_exterior ? 1 : 0);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -894,9 +1266,8 @@ export class QualiaPortal {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * Load one verified `.10d` mesh from an HMC bundle and retain its digest-backed
-     * residency identity. Replaying the same asset returns the existing receipt without
-     * rebuilding the GPU mesh; a different digest replaces the resident mesh.
+     * Load a verified `.10d` asset or native leaf assembly from an HMC bundle.
+     * Replaying the resident digest returns its receipt without another upload.
      * @param {Uint8Array} hmc_bytes
      * @param {string} asset_key
      * @returns {any}
@@ -907,6 +1278,32 @@ export class QualiaPortal {
         const ptr1 = passStringToWasm0(asset_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len1 = WASM_VECTOR_LEN;
         const ret = wasm.qualiaportal_load_hmc_mesh(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * Slice a verified HMC assembly in its authored metre frame. An empty
+     * mask selects all SDFB leaves. Slots use terminal occurrence order and
+     * the response includes their authored paths through the assembly.
+     * @param {Uint8Array} hmc
+     * @param {string} assembly_key
+     * @param {Float64Array} plane_abcd
+     * @param {number} slab_thickness_m
+     * @param {Uint32Array} leaf_slots
+     * @returns {any}
+     */
+    load_hmc_section_cutaway(hmc, assembly_key, plane_abcd, slab_thickness_m, leaf_slots) {
+        const ptr0 = passArray8ToWasm0(hmc, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(assembly_key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passArrayF64ToWasm0(plane_abcd, wasm.__wbindgen_malloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passArray32ToWasm0(leaf_slots, wasm.__wbindgen_malloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_load_hmc_section_cutaway(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, slab_thickness_m, ptr3, len3);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -1275,17 +1672,30 @@ export class QualiaPortal {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * Draw EMF slice z=0, t=0 on a WebGPU
-     * canvas no larger than 1024². The existing phase/sigma shader is a
-     * diagnostic derivative, not a calibrated RGB conversion. The receipt
-     * reports submission only; browser canvas readback is a separate check.
-     * The amplitude gain is a finite diagnostic display multiplier in (0, 1e6].
-     * It updates a shader uniform, never the retained physical cells.
+     * Draw the current EMF slice on a portal GPU canvas no larger than 1024²,
+     * preserving the uploaded field's projection mode (`0` volumetric spectral +
+     * Stokes when optical carrier/sigma data is present, `1` electric-magnitude
+     * grayscale diagnostic when static). The receipt reports submission, the
+     * actual active backend, applied projection mode, and selected field/frame/time.
      * @param {number} amplitude_gain
      * @returns {any}
      */
     render_emf_preview(amplitude_gain) {
         const ret = wasm.qualiaportal_render_emf_preview(this.__wbg_ptr, amplitude_gain);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * Draw the current EMF slice with an explicit projection mode (`0` volumetric
+     * spectral + Stokes, `1` electric-magnitude grayscale diagnostic).
+     * @param {number} amplitude_gain
+     * @param {number} projection_mode
+     * @returns {any}
+     */
+    render_emf_preview_with_mode(amplitude_gain, projection_mode) {
+        const ret = wasm.qualiaportal_render_emf_preview_with_mode(this.__wbg_ptr, amplitude_gain, projection_mode);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -1383,6 +1793,48 @@ export class QualiaPortal {
         return ret >>> 0;
     }
     /**
+     * Resolve a canonical RDF IRI for the exact currently resident section tuple.
+     * Returns an empty string if the tuple is outside the resident section.
+     * @param {number} instance_slot
+     * @param {string} semantic_id_hex
+     * @param {number} surface_region
+     * @returns {string}
+     */
+    section_iri_for_pick(instance_slot, semantic_id_hex, surface_region) {
+        let deferred3_0;
+        let deferred3_1;
+        try {
+            const ptr0 = passStringToWasm0(semantic_id_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            const len0 = WASM_VECTOR_LEN;
+            const ret = wasm.qualiaportal_section_iri_for_pick(this.__wbg_ptr, instance_slot, ptr0, len0, surface_region);
+            var ptr2 = ret[0];
+            var len2 = ret[1];
+            if (ret[3]) {
+                ptr2 = 0; len2 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred3_0 = ptr2;
+            deferred3_1 = len2;
+            return getStringFromWasm0(ptr2, len2);
+        } finally {
+            wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+        }
+    }
+    /**
+     * Invert an admitted IRI to one or more stable section pick tuples.
+     * @param {string} iri
+     * @returns {any}
+     */
+    section_picks_for_iri(iri) {
+        const ptr0 = passStringToWasm0(iri, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_section_picks_for_iri(this.__wbg_ptr, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
      * Seeks scene animation to `time`.
      * @param {number} time
      */
@@ -1427,12 +1879,43 @@ export class QualiaPortal {
         return ret[0] >>> 0;
     }
     /**
+     * Queue the nearest visible pixel within a radius of 0 to 3 canvas pixels.
+     * Region codes are 0 for uncut surface, 1 for cut tissue, and 2 for lumen.
+     * Selection completes on a later tick and uses the existing pick accessors.
+     * @param {number} x
+     * @param {number} y
+     * @param {number} radius_px
+     * @param {number} surface_region
+     */
+    select_section_at(x, y, radius_px, surface_region) {
+        const ret = wasm.qualiaportal_select_section_at(this.__wbg_ptr, x, y, radius_px, surface_region);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Selected tensor-node index, or `-1` while none/pick pending.
      * @returns {number}
      */
     selected_node_index() {
         const ret = wasm.qualiaportal_selected_node_index(this.__wbg_ptr);
         return ret;
+    }
+    /**
+     * Canonical RDF IRI of the latest admitted section pick.
+     * @returns {string}
+     */
+    selected_section_pick_iri() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.qualiaportal_selected_section_pick_iri(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
     }
     /**
      * Selected mesh semantic identity as hexadecimal, or an empty string while absent/pending.
@@ -1449,6 +1932,18 @@ export class QualiaPortal {
         } finally {
             wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
         }
+    }
+    /**
+     * The latest mesh pick, including its source slot and two-bit surface region.
+     * The semantic ID remains hexadecimal so JavaScript never truncates a u64.
+     * @returns {any}
+     */
+    selected_semantic_pick() {
+        const ret = wasm.qualiaportal_selected_semantic_pick(this.__wbg_ptr);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
     }
     /**
      * Enable or mute U3 AcousticPlane (automatically off in Reserve mode).
@@ -1608,6 +2103,74 @@ export class QualiaPortal {
         return ret !== 0;
     }
     /**
+     * Select a single base-frame target in metres on the next playback frame.
+     * @param {number} x_m
+     * @param {number} y_m
+     * @param {number} z_m
+     */
+    set_hmc_dca_target(x_m, y_m, z_m) {
+        const ret = wasm.qualiaportal_set_hmc_dca_target(this.__wbg_ptr, x_m, y_m, z_m);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Select two base-frame target points in metres, with the three primary
+     * coordinates followed by the three secondary coordinates. The second
+     * point must match the Q42-authored marker separation.
+     * @param {Float64Array} targets_m
+     */
+    set_hmc_dca_target_pair(targets_m) {
+        const ptr0 = passArrayF64ToWasm0(targets_m, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_set_hmc_dca_target_pair(this.__wbg_ptr, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Set the persistent muscle activation fraction for the resident cage.
+     * @param {number} fraction
+     */
+    set_hmc_femc_activation(fraction) {
+        const ret = wasm.qualiaportal_set_hmc_femc_activation(this.__wbg_ptr, fraction);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Set persistent signed source flows in m³/s, one per admitted node.
+     * @param {Float64Array} sources
+     */
+    set_hmc_hydraulic_sources(sources) {
+        const ptr0 = passArrayF64ToWasm0(sources, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_set_hmc_hydraulic_sources(this.__wbg_ptr, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Set signed throttle and rudder fractions, each in `[-1,1]`.
+     * @param {number} throttle
+     * @param {number} rudder
+     */
+    set_hmc_marine_control(throttle, rudder) {
+        const ret = wasm.qualiaportal_set_hmc_marine_control(this.__wbg_ptr, throttle, rudder);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @param {number} radians
+     */
+    set_hmc_semantic_feedback_goal(radians) {
+        const ret = wasm.qualiaportal_set_hmc_semantic_feedback_goal(this.__wbg_ptr, radians);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Configure directional sun lighting (direction vector, sun intensity, and ambient intensity).
      * @param {number} sun_x
      * @param {number} sun_y
@@ -1691,6 +2254,27 @@ export class QualiaPortal {
      */
     set_screen_space_ao_sample_count(samples) {
         wasm.qualiaportal_set_screen_space_ao_sample_count(this.__wbg_ptr, samples);
+    }
+    /**
+     * Cut a sealed SDFB .10d in authored metres. The first three values form
+     * the normal; the fourth is the offset. A zero slab retains the negative
+     * half-space, and a positive slab retains its centered finite thickness.
+     * @param {Uint8Array} sdfb_10d
+     * @param {Float64Array} plane_abcd
+     * @param {number} slab_thickness_m
+     * @param {boolean | null} [authored_tissue]
+     * @returns {any}
+     */
+    set_section_plane(sdfb_10d, plane_abcd, slab_thickness_m, authored_tissue) {
+        const ptr0 = passArray8ToWasm0(sdfb_10d, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArrayF64ToWasm0(plane_abcd, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_set_section_plane(this.__wbg_ptr, ptr0, len0, ptr1, len1, slab_thickness_m, isLikeNone(authored_tissue) ? 0xFFFFFF : authored_tissue ? 1 : 0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
     }
     /**
      * Toggle the shadow pass on the GPU renderer when present.
@@ -6034,6 +6618,10 @@ function __wbg_get_imports() {
             const ret = arg0.call(arg1, arg2, arg3, arg4);
             return ret;
         }, arguments); },
+        __wbg_catch_92594c2d17f55f12: function(arg0, arg1) {
+            const ret = arg0.catch(arg1);
+            return ret;
+        },
         __wbg_checkFramebufferStatus_301a7db105ca966b: function(arg0, arg1) {
             const ret = arg0.checkFramebufferStatus(arg1 >>> 0);
             return ret;
@@ -6075,6 +6663,9 @@ function __wbg_get_imports() {
         },
         __wbg_clearStencil_e4383e4a543e7997: function(arg0, arg1) {
             arg0.clearStencil(arg1);
+        },
+        __wbg_clearTimeout_c7bc4c3c7a7774af: function(arg0, arg1) {
+            arg0.clearTimeout(arg1);
         },
         __wbg_clear_175cf3cb6d98d72b: function(arg0, arg1) {
             arg0.clear(arg1 >>> 0);
@@ -7415,7 +8006,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return wasm_bindgen__convert__closures_____invoke__h4d620e5c0561b6a1(a, state0.b, arg0, arg1);
+                        return wasm_bindgen_169716e839161e07___convert__closures_____invoke___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined_______true_(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -7465,7 +8056,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return wasm_bindgen__convert__closures_____invoke__h4d620e5c0561b6a1(a, state0.b, arg0, arg1);
+                        return wasm_bindgen_169716e839161e07___convert__closures_____invoke___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined_______true_(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -7514,6 +8105,10 @@ function __wbg_get_imports() {
         }, arguments); },
         __wbg_node_84ea875411254db1: function(arg0) {
             const ret = arg0.node;
+            return ret;
+        },
+        __wbg_now_aa4ccb83129e9e55: function() {
+            const ret = Date.now();
             return ret;
         },
         __wbg_now_d0b7f4bea9f38490: function(arg0) {
@@ -7732,6 +8327,9 @@ function __wbg_get_imports() {
         __wbg_setPointerCapture_a53e23b7bccef290: function() { return handleError(function (arg0, arg1) {
             arg0.setPointerCapture(arg1);
         }, arguments); },
+        __wbg_setScissorRect_75690c0bbe633984: function(arg0, arg1, arg2, arg3, arg4) {
+            arg0.setScissorRect(arg1 >>> 0, arg2 >>> 0, arg3 >>> 0, arg4 >>> 0);
+        },
         __wbg_setTimeout_db7bbc18a17e152a: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = arg0.setTimeout(arg1, arg2);
             return ret;
@@ -8100,6 +8698,9 @@ function __wbg_get_imports() {
         },
         __wbg_set_layout_gpu_auto_layout_mode_b88377a1ec9ba019: function(arg0, arg1) {
             arg0.layout = __wbindgen_enum_GpuAutoLayoutMode[arg1];
+        },
+        __wbg_set_length_899b1992ab831a1f: function(arg0, arg1) {
+            arg0.length = arg1 >>> 0;
         },
         __wbg_set_lineWidth_cc15473552c60c9c: function(arg0, arg1) {
             arg0.lineWidth = arg1;
@@ -8616,6 +9217,10 @@ function __wbg_get_imports() {
         __wbg_texSubImage3D_e0d113b7047a5130: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11) {
             arg0.texSubImage3D(arg1 >>> 0, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9 >>> 0, arg10 >>> 0, arg11);
         }, arguments); },
+        __wbg_then_4e48da6c0a644c56: function(arg0, arg1, arg2) {
+            const ret = arg0.then(arg1, arg2);
+            return ret;
+        },
         __wbg_then_c8a35d4ad59c6b8e: function(arg0, arg1) {
             const ret = arg0.then(arg1);
             return ret;
@@ -8817,6 +9422,9 @@ function __wbg_get_imports() {
         __wbg_warn_13abc63e0d4b3527: function(arg0) {
             console.warn(arg0);
         },
+        __wbg_warn_b083f6aa089f2e7c: function(arg0, arg1) {
+            console.warn(arg0, arg1);
+        },
         __wbg_width_3d0dce3d9892e35e: function(arg0) {
             const ret = arg0.width;
             return ret;
@@ -8836,101 +9444,106 @@ function __wbg_get_imports() {
             return ret;
         }, arguments); },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 4959, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__hf7f459f49ff6c97b);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 5164, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [F64], shim_idx: 468, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h170f2c80ef5e98a9);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 614, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 990, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h6684e16679d7ae17);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [F64], shim_idx: 616, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___f64______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 2720, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 1087, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___web_sys_87475d591447d77b___features__gen_ErrorEvent__ErrorEvent______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000005: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 2825, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h94c638b6cb5a43aa);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 3099, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000006: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 2720, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9_426);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 3111, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000007: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 2720, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9_427);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 3099, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true__458);
             return ret;
         },
         __wbindgen_generic_0000000000000008: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 1453, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h67be73560d0c4b04);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 3099, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true__459);
             return ret;
         },
         __wbindgen_generic_0000000000000009: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 466, ret: Externref, inner_ret: Some(Externref) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h060e7fc439e14654);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 1657, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke_______true_);
             return ret;
         },
-        __wbindgen_generic_000000000000000a: function(arg0) {
+        __wbindgen_generic_000000000000000a: function(arg0, arg1) {
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 618, ret: Externref, inner_ret: Some(Externref) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue__true_);
+            return ret;
+        },
+        __wbindgen_generic_000000000000000b: function(arg0) {
             // Cast intrinsic for `F64 -> Externref`.
             const ret = arg0;
             return ret;
         },
-        __wbindgen_generic_000000000000000b: function(arg0) {
+        __wbindgen_generic_000000000000000c: function(arg0) {
             // Cast intrinsic for `I64 -> Externref`.
             const ret = arg0;
             return ret;
         },
-        __wbindgen_generic_000000000000000c: function(arg0, arg1) {
+        __wbindgen_generic_000000000000000d: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(F32)) -> NamedExternref("Float32Array")`.
             const ret = getArrayF32FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_000000000000000d: function(arg0, arg1) {
+        __wbindgen_generic_000000000000000e: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(I16)) -> NamedExternref("Int16Array")`.
             const ret = getArrayI16FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_000000000000000e: function(arg0, arg1) {
+        __wbindgen_generic_000000000000000f: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(I32)) -> NamedExternref("Int32Array")`.
             const ret = getArrayI32FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_000000000000000f: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000010: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(I8)) -> NamedExternref("Int8Array")`.
             const ret = getArrayI8FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000010: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000011: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U16)) -> NamedExternref("Uint16Array")`.
             const ret = getArrayU16FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000011: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000012: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U32)) -> NamedExternref("Uint32Array")`.
             const ret = getArrayU32FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000012: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000013: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U8)) -> NamedExternref("Uint8Array")`.
             const ret = getArrayU8FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000013: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000014: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000014: function(arg0) {
+        __wbindgen_generic_0000000000000015: function(arg0) {
             // Cast intrinsic for `U64 -> Externref`.
             const ret = BigInt.asUintN(64, arg0);
             return ret;
@@ -8951,57 +9564,61 @@ function __wbg_get_imports() {
     };
 }
 
-function wasm_bindgen__convert__closures_____invoke__h67be73560d0c4b04(arg0, arg1) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h67be73560d0c4b04(arg0, arg1);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke_______true_(arg0, arg1) {
+    wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke_______true_(arg0, arg1);
 }
 
-function wasm_bindgen__convert__closures_____invoke__h060e7fc439e14654(arg0, arg1) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h060e7fc439e14654(arg0, arg1);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue__true_(arg0, arg1) {
+    const ret = wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue__true_(arg0, arg1);
     return ret;
 }
 
-function wasm_bindgen__convert__closures_____invoke__h6684e16679d7ae17(arg0, arg1, arg2) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h6684e16679d7ae17(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen__convert__closures_____invoke__h94c638b6cb5a43aa(arg0, arg1, arg2) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h94c638b6cb5a43aa(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___web_sys_87475d591447d77b___features__gen_ErrorEvent__ErrorEvent______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___web_sys_87475d591447d77b___features__gen_ErrorEvent__ErrorEvent______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen__convert__closures_____invoke__hf7f459f49ff6c97b(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__hf7f459f49ff6c97b(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2);
+}
+
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true_(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true_(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true_(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true_(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9_426(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9_426(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true__458(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true__458(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9_427(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen__convert__closures_____invoke__h33d0fc2e72de1da9_427(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true__459(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___wasm_bindgen_169716e839161e07___sys__JsNullable_etalon_5907650d5aacf89___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_169716e839161e07___JsError___true__459(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen__convert__closures_____invoke__h4d620e5c0561b6a1(arg0, arg1, arg2, arg3) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h4d620e5c0561b6a1(arg0, arg1, arg2, arg3);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined_______true_(arg0, arg1, arg2, arg3) {
+    wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined___js_sys_39ec4474943eca9c___Function_fn_wasm_bindgen_169716e839161e07___JsValue_____wasm_bindgen_169716e839161e07___sys__Undefined_______true_(arg0, arg1, arg2, arg3);
 }
 
-function wasm_bindgen__convert__closures_____invoke__h170f2c80ef5e98a9(arg0, arg1, arg2) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h170f2c80ef5e98a9(arg0, arg1, arg2);
+function wasm_bindgen_169716e839161e07___convert__closures_____invoke___f64______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_169716e839161e07___convert__closures_____invoke___f64______true_(arg0, arg1, arg2);
 }
 
 

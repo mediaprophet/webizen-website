@@ -52,20 +52,23 @@ HEADERS = """\
 
 /*.wasm
   Content-Type: application/wasm
-  Cache-Control: public, max-age=31536000, immutable
 
 /*.10d
   Content-Type: application/octet-stream
-  Cache-Control: public, max-age=31536000, immutable
 
 /*.q42
   Content-Type: application/octet-stream
-  Cache-Control: public, max-age=31536000, immutable
 
 /*.hmc
   Content-Type: application/octet-stream
-  Cache-Control: public, max-age=31536000, immutable
   Accept-Ranges: bytes
+
+/*.f32
+  Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+
+/*.vibe
+  Content-Type: text/plain; charset=utf-8
 
 /packages/*
   Accept-Ranges: bytes
@@ -74,22 +77,28 @@ HEADERS = """\
   Accept-Ranges: bytes
 """
 
+QUALIADB_DOCS_URL = "https://mediaprophet.github.io/qualiaDB/"
+
 SUBPATH_SHIM = """<script>(function(){
 var m=location.pathname.match(/^(\\/webizen-website)(?:\\/|$)/);
-if(!m)return;
-var base=m[1];
+var base=m?m[1]:"";
+var docsBase="https://mediaprophet.github.io/qualiaDB/";
 function mapPath(u){
   if(typeof u!=="string")return u;
+  if(u.indexOf("/source/")===0)return docsBase+u.slice(8);
+  if(!base)return u;
   if(u==="/")return base+"/";
   if(u.indexOf("/?")===0||u.indexOf("/#")===0)return base+u;
-  if(u.indexOf("/source/")===0)return "/qualiaDB/"+u.slice(8);
   if(u.charAt(0)==="/"&&u.charAt(1)!=="/"&&u.indexOf(base+"/")!==0&&u.indexOf("/qualiaDB/")!==0)return base+u;
   return u;
 }
 var origFetch=window.fetch.bind(window);
 window.fetch=function(input,init){
   if(typeof input==="string")input=mapPath(input);
-  else if(typeof URL==="function"&&input instanceof URL&&input.origin===location.origin)input=new URL(mapPath(input.pathname)+input.search+input.hash,location.origin);
+  else if(typeof URL==="function"&&input instanceof URL&&input.origin===location.origin){
+    var mapped=mapPath(input.pathname);
+    input=mapped.indexOf("http")===0?new URL(mapped+input.search+input.hash):new URL(mapped+input.search+input.hash,location.origin);
+  }
   return origFetch(input,init);
 };
 var origSetAttr=Element.prototype.setAttribute;
@@ -138,7 +147,7 @@ def ignore_filter(directory: str, contents: list[str]) -> set[str]:
 def rel_url(from_dir_posix: str, target_root_path: str) -> str:
     """Convert a root-relative URL like '/world/native.css' or '/?chapter=x#y' to a relative URL."""
     if target_root_path.startswith("/source/"):
-        return "/qualiaDB/" + target_root_path[len("/source/"):]
+        return QUALIADB_DOCS_URL + target_root_path[len("/source/"):]
     # Split query/hash
     match = re.match(r"^([^?#]*)(.*)$", target_root_path)
     path_part, suffix = match.group(1), match.group(2)
@@ -200,6 +209,11 @@ def rewrite_js_imports(js_path: Path) -> None:
         return f"{prefix}{quote}{rel_url(rel_dir, val)}{quote}"
 
     updated = re.sub(r'(\bfrom\s+)(["\'])(/[^"\']+)\2', replace_import, text)
+    updated = re.sub(
+        r'(\bfetch\s*\(\s*)(["\'])(/source/[^"\']+)\2',
+        lambda m: f"{m.group(1)}{m.group(2)}{QUALIADB_DOCS_URL}{m.group(3)[len('/source/'):]}{m.group(2)}",
+        updated,
+    )
     if updated != text:
         js_path.write_text(updated, encoding="utf-8")
 

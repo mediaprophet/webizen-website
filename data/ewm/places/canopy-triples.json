@@ -192,7 +192,7 @@
   [
     "https://webizen.au/scene/asset/canopy--bronze",
     "https://webizen.au/relation/bytes",
-    "1000184"
+    "1008128"
   ],
   [
     "https://webizen.au/scene/asset/canopy--bronze",
@@ -222,17 +222,17 @@
   [
     "https://webizen.au/scene/asset/canopy--bronze",
     "https://webizen.au/relation/sha256",
-    "97422e8b70694ac7b0f9c23097ac000117c90827325925db94a77da8e553586d"
+    "a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4"
   ],
   [
     "https://webizen.au/scene/asset/canopy--bronze",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/canopy--bronze.10d"
+    "/production/holographic-v2/a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4.10d"
   ],
   [
     "https://webizen.au/scene/asset/canopy--limestone",
     "https://webizen.au/relation/bytes",
-    "322192"
+    "331072"
   ],
   [
     "https://webizen.au/scene/asset/canopy--limestone",
@@ -262,17 +262,17 @@
   [
     "https://webizen.au/scene/asset/canopy--limestone",
     "https://webizen.au/relation/sha256",
-    "ad5d1ac24d71add9373540a41960e1c1126e44bbb3ceff3b83dcb3cd56319188"
+    "0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3"
   ],
   [
     "https://webizen.au/scene/asset/canopy--limestone",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/canopy--limestone.10d"
+    "/production/holographic-v2/0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3.10d"
   ],
   [
     "https://webizen.au/scene/asset/canopy--timber",
     "https://webizen.au/relation/bytes",
-    "2339256"
+    "2362752"
   ],
   [
     "https://webizen.au/scene/asset/canopy--timber",
@@ -302,17 +302,17 @@
   [
     "https://webizen.au/scene/asset/canopy--timber",
     "https://webizen.au/relation/sha256",
-    "d63a0fc859720de902e35592da7676e430d78542aa52c8e1f807c290687a40a2"
+    "05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38"
   ],
   [
     "https://webizen.au/scene/asset/canopy--timber",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/canopy--timber.10d"
+    "/production/holographic-v2/05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38.10d"
   ],
   [
     "https://webizen.au/scene/asset/habitat-terrain",
     "https://webizen.au/relation/bytes",
-    "8723576"
+    "8732480"
   ],
   [
     "https://webizen.au/scene/asset/habitat-terrain",
@@ -342,17 +342,17 @@
   [
     "https://webizen.au/scene/asset/habitat-terrain",
     "https://webizen.au/relation/sha256",
-    "0d71982db5c21d05a068e9188f7a823670cbadb500f0af5015fdbb008a032d21"
+    "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d"
   ],
   [
     "https://webizen.au/scene/asset/habitat-terrain",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/habitat-terrain-943e1673baf4.10d"
+    "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--bronze",
     "https://webizen.au/relation/bytes",
-    "189664"
+    "202560"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--bronze",
@@ -382,17 +382,17 @@
   [
     "https://webizen.au/scene/asset/memory-frond--bronze",
     "https://webizen.au/relation/sha256",
-    "7104f41967108a4538427a86a30c3bc13c1647356d94607ee3ed6e7d59150458"
+    "f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--bronze",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/memory-frond--bronze.10d"
+    "/production/holographic-v2/f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f.10d"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--leaf",
     "https://webizen.au/relation/bytes",
-    "1928312"
+    "1951232"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--leaf",
@@ -422,17 +422,17 @@
   [
     "https://webizen.au/scene/asset/memory-frond--leaf",
     "https://webizen.au/relation/sha256",
-    "9b8080cbf57eb26d8184fb967fd346031518ed3b4514d84771094fdebcdfec0a"
+    "25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--leaf",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/memory-frond--leaf.10d"
+    "/production/holographic-v2/25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e.10d"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--limestone",
     "https://webizen.au/relation/bytes",
-    "202640"
+    "211520"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--limestone",
@@ -462,17 +462,17 @@
   [
     "https://webizen.au/scene/asset/memory-frond--limestone",
     "https://webizen.au/relation/sha256",
-    "04d839d4c89ae698436266c588e52a1e2d1a77604ebeff2ac3430c6533ddd475"
+    "dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc"
   ],
   [
     "https://webizen.au/scene/asset/memory-frond--limestone",
     "https://webizen.au/relation/url",
-    "/production/native-world/assets/memory-frond--limestone.10d"
+    "/production/holographic-v2/dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc.10d"
   ],
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-mid",
     "https://webizen.au/relation/bytes",
-    "1036928"
+    "1049472"
   ],
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-mid",
@@ -502,17 +502,17 @@
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-mid",
     "https://webizen.au/relation/sha256",
-    "3dc877492545766c7a63c5fe499e8c96f62c667bf3b2cd75e0c1e179e5759077"
+    "0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf"
   ],
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-mid",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/prototype-eucalyptus-lush-mid-0973a52d81b0.10d"
+    "/production/holographic-v2/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d"
   ],
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-near",
     "https://webizen.au/relation/bytes",
-    "11470616"
+    "11487424"
   ],
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-near",
@@ -542,17 +542,17 @@
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-near",
     "https://webizen.au/relation/sha256",
-    "789f60c18729e665dd54593219c15f3fd39fc4ffd24ac0a06ee4fff4d12c6852"
+    "d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858"
   ],
   [
     "https://webizen.au/scene/asset/prototype-eucalyptus-lush-near",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/prototype-eucalyptus-lush-near-3df762d29532.10d"
+    "/production/holographic-v2/d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858.10d"
   ],
   [
     "https://webizen.au/scene/asset/prototype-leaf-litter",
     "https://webizen.au/relation/bytes",
-    "276704"
+    "287744"
   ],
   [
     "https://webizen.au/scene/asset/prototype-leaf-litter",
@@ -582,17 +582,17 @@
   [
     "https://webizen.au/scene/asset/prototype-leaf-litter",
     "https://webizen.au/relation/sha256",
-    "c85f85e4e7822742ec98bedf50da7bfdb1b059405d52c7ac0a0eaa93b3684314"
+    "c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67"
   ],
   [
     "https://webizen.au/scene/asset/prototype-leaf-litter",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/prototype-leaf-litter-36d61711a481.10d"
+    "/production/holographic-v2/c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67.10d"
   ],
   [
     "https://webizen.au/scene/asset/prototype-shrub-branches",
     "https://webizen.au/relation/bytes",
-    "465952"
+    "475456"
   ],
   [
     "https://webizen.au/scene/asset/prototype-shrub-branches",
@@ -622,17 +622,17 @@
   [
     "https://webizen.au/scene/asset/prototype-shrub-branches",
     "https://webizen.au/relation/sha256",
-    "ccb5daa02fbbda9e195ab026c7e6ee07a5f4b5fbad5fc57aad488ce79fb2ba4a"
+    "4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea"
   ],
   [
     "https://webizen.au/scene/asset/prototype-shrub-branches",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/prototype-shrub-branches-2b91df5f5d65.10d"
+    "/production/holographic-v2/4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea.10d"
   ],
   [
     "https://webizen.au/scene/asset/prototype-shrub-leaves",
     "https://webizen.au/relation/bytes",
-    "1694320"
+    "1713920"
   ],
   [
     "https://webizen.au/scene/asset/prototype-shrub-leaves",
@@ -662,11 +662,11 @@
   [
     "https://webizen.au/scene/asset/prototype-shrub-leaves",
     "https://webizen.au/relation/sha256",
-    "a84a4e0ffc694cbf99423d68d6704f9eac208a26e9d0da2de498611553117e60"
+    "fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746"
   ],
   [
     "https://webizen.au/scene/asset/prototype-shrub-leaves",
     "https://webizen.au/relation/url",
-    "/production/aaa-proof/assets/prototype-shrub-leaves-00d7290859af.10d"
+    "/production/holographic-v2/fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746.10d"
   ]
 ]

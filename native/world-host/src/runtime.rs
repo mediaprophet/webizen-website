@@ -1,25 +1,34 @@
+pub mod activity;
 mod admission;
 mod boot;
 mod catalog;
 pub mod character;
+pub mod civics_sim;
+mod consent;
+mod drive_region;
+pub mod dynamic_world;
 mod frame_telemetry;
-mod graphics;
 mod gis_ingest;
 mod gis_join;
+mod graphics;
 mod input;
 mod instances;
 mod instruments;
+pub mod journal;
 mod knowledge;
 mod locomotion;
 mod macros;
-mod play;
 mod ocs_frames;
+mod play;
 mod scene_q42;
 mod stream;
 mod textures;
+pub mod tile_region;
 mod ui;
 pub mod vehicle;
-mod consent;
+pub mod vehicle_camera;
+pub mod wildlife_yield;
+pub mod world_grid;
 use crate::{
     graph,
     policy::{self, Camera},
@@ -73,6 +82,7 @@ struct World {
     play_observer: Option<Camera>,
     play_purpose: String,
     play_focus_group: Option<String>,
+    resident_js_assets: Option<js_sys::Array>,
 }
 struct EwmLive {
     catalog: catalog::Catalog,
@@ -80,6 +90,7 @@ struct EwmLive {
     colours: Vec<(String, [f32; 4])>,
     textures: Vec<textures::Texture>,
     enhancement_pending: bool,
+    catchment_owns_window: bool,
     place_volume_pending: bool,
     busy: Rc<AtomicBool>,
     abort: Rc<RefCell<Option<Rc<AbortController>>>>,
@@ -289,6 +300,10 @@ fn take_ewm_tile_job(w: &mut World) -> Result<Option<EwmTileJob>, JsValue> {
     } else {
         ewm.selection.place_id.clone()
     };
+    // The live catchment assembles this window from the same catalog after first paint.
+    if ewm.catchment_owns_window && place_id == "field-studio" {
+        return Ok(None);
+    }
     let change = stream::selection::plan_place_change(
         &ewm.catalog,
         &place_id,
@@ -302,12 +317,13 @@ fn take_ewm_tile_job(w: &mut World) -> Result<Option<EwmTileJob>, JsValue> {
     if !pending && !tile_moved && change.omitted.is_empty() && change.missing.is_empty() {
         return Ok(None);
     }
-    if let Some(prev) = ewm.abort.borrow_mut().take() {
-        stream::selection::abort_in_flight(Some(prev.as_ref()));
-    }
     if ewm.busy.swap(true, Ordering::SeqCst) {
+        // Do not cancel the same in-flight window on each animation frame.
         ewm.enhancement_pending = true;
         return Ok(None);
+    }
+    if let Some(prev) = ewm.abort.borrow_mut().take() {
+        stream::selection::abort_in_flight(Some(prev.as_ref()));
     }
     ewm.enhancement_pending = false;
     let admit_place_volume = ewm.place_volume_pending;
@@ -502,6 +518,10 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         return Err(err("The graphics device was interrupted. Reload to restore the complete native scene, or continue with the reading view."));
     }
     w.frames += 1;
+    if w.frames == 1 {
+        let backend = w.receipt["graphics_backend"].as_str();
+        graphics::mark_first_frame(backend);
+    }
     if w.pending_pick {
         if w.play_mode {
             if play::consume_pick(&mut w)? {

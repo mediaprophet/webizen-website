@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/incised-creek.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186221,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "25ddda63caf442c0a57451b8844b7260ccb85c2d3c9502715c763a14d9d1a414",
+      "outputs_merkle_root": "3c22980b14677dabb412ebb3544ffe336a7968917ecd8843cc46702fc8329dc0",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "incised-creek-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "661ff630633b159b16b8a607712647d1e14aff968e765f2bf2b8e4e738da3297",
+          "bytes": 10176
+        },
+        {
+          "key": "incised-creek-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "fc32f4e34731e9d1ace0180ab2ea56c3bd2eb4daf17165f8c3b3b47f28b4efbf",
+          "bytes": 1070
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "fb120fdb637a2caed1b66ac5a3889794a9539c96ec9cea808e4ab575b084902c",
+          "bytes": 683
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "270d65f63901a208ea737cb9aeef10285a6bad12b6861c5f460844be87fd8ccd",
+      "revision_commitment_sha256": "2c10238988da7cbe772e0c20d2cb5ad0a627604bf4233737fd97dc422c3af622",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/incised-creek.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

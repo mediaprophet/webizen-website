@@ -1,0 +1,67 @@
+{
+  "binary": {
+    "path": "C:\\github\\synth\\target-prod\\debug\\synth.exe",
+    "sha256": "e1d2e3881c31bff67ae5579d215eda37130f560526d53cdf140da466809893b7",
+    "version": "0.1.0"
+  },
+  "catalog": {
+    "count": 150,
+    "sha256": "57e0bf32ca98f8be58c79531c9128e4a5f92e8d88d3aa2d6b182873337645132"
+  },
+  "execution_host": "synth.production",
+  "handle_lifetime": "one source evaluation; only encoded resources in this receipt are durable",
+  "hmc": {
+    "bytes": 271887,
+    "path": "\\\\?\\C:\\github\\webizen-website\\production\\native-world\\artifacts\\world-vintage-windup-camper--enamel-5da71b9a4ac0.hmc",
+    "sha256": "de386e70b93c22f92b27732722f0e9af3512accc8c6898f0b69a91c8b0cdefc6"
+  },
+  "inputs": [
+    {
+      "bytes": 41272,
+      "key": "world.glb",
+      "kind": "glb",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\native-world\\inputs\\vintage-windup-camper--enamel.glb",
+      "sha256": "1277be4a8a2e41fbd012606887efc3d48ac2666f67c84504f49168e9ebcb5cec"
+    }
+  ],
+  "limits": {
+    "accounting_scope": "per-revision logical component allowances; overlapping candidates and clones are not a process-peak or allocator bound",
+    "asset_work_units": 500000000,
+    "combined_logical_budget_bytes": 312475648,
+    "effective_asset_work_units": 499997836,
+    "effective_host_bytes": 268366208,
+    "evaluation_steps": 100000,
+    "evaluation_workspace_bytes": 44040192,
+    "package_bytes": 335544320,
+    "resource_bytes": 67108864,
+    "source_available_bytes": 2096829,
+    "source_bytes": 541,
+    "source_reservation_bytes": 69248,
+    "source_reservation_kind": "conservative logical estimate, not an allocator bound",
+    "source_work_units": 2164,
+    "standalone_wire_bytes": 4194304,
+    "total_resource_bytes": 268435456
+  },
+  "native_reviews": [],
+  "presentation_path": null,
+  "producer": {
+    "id": "files",
+    "version": "2"
+  },
+  "quality_profile": "production16",
+  "requested_reviews": [],
+  "resources": [
+    {
+      "bytes": 229368,
+      "key": "vintage-windup-camper--enamel.10d",
+      "kind": "10d",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\native-world\\artifacts\\world-vintage-windup-camper--enamel-5da71b9a4ac0\\vintage-windup-camper--enamel.10d",
+      "sha256": "d179dff43e080b2c30fc42c084fc4d1d8c4476896c4bab092923b18783f542b2"
+    }
+  ],
+  "review_status": "not_requested",
+  "schema": "synth.production-receipt/v1",
+  "source_sha256": "3f78487d64d8ca7f82f8956bce7461c9d5339776ab136b47da0b724189766a50",
+  "strict_replay_verified": true,
+  "visual_acceptance": "pending inspection"
+}

@@ -8,6 +8,9 @@ mod flag;
 #[allow(dead_code)]
 pub mod selection;
 
+#[allow(dead_code)]
+pub(super) mod tiles;
+
 use super::*;
 use super::catalog::{Catalog, CatalogEntry, SpeciesCatalogEntry, SpeciesLodAsset};
 use super::instances::{InstanceState64, Placement};
@@ -815,14 +818,14 @@ impl Default for CatchmentTerrainSpec {
     }
 }
 
-/// Select the tier-appropriate 600 m catchment terrain `.10d` (`lod0` for desktop
-/// TierA/TierB, `lod1` <= 32k triangles for mobile WebGL2 TierC).
+/// Keep the mobile and WebGL2 tiers on the compact terrain so the
+/// campsite and nearby ecology have room in the resident geometry budget.
 pub fn select_catchment_terrain_for_tier<'a>(
     tier_id: &str,
     spec: &'a CatchmentTerrainSpec,
 ) -> (&'static str, &'static str, &'a str, &'a str, u64, u64) {
     let norm = tier_id.trim().to_ascii_lowercase();
-    if matches!(norm.as_str(), "tier-c" | "tierc" | "tier_c" | "c") {
+    if !matches!(norm.as_str(), "tier-a" | "tiera" | "tier_a" | "a") {
         (
             CATCHMENT_TERRAIN_LOD1_ID,
             "lod1",
@@ -874,19 +877,17 @@ pub fn filter_base_ids_for_catchment(base_ids: &[String]) -> Vec<String> {
 /// Choose the concrete [`SpeciesLodAsset`] for a species given the hysteresis-selected
 /// [`selection::LodLevel`] and Rhizosphere X-Ray state.
 ///
-/// For flora (`kingdom == "flora"`), always prefer `aboveground_lod1` when available so
-/// subterranean root plates remain hidden below hillsides during normal view and pair
-/// cleanly with `{slug}-rhizosphere` when Rhizosphere X-Ray is enabled.
+/// Prefer the above-ground flora layer for detailed views and Rhizosphere
+/// X-Ray. Use the lower-cost LOD2 when a compact variant was requested.
 pub fn select_species_lod_asset(
     species: &SpeciesCatalogEntry,
     target_lod: selection::LodLevel,
     rhizosphere_active: bool,
 ) -> Option<&SpeciesLodAsset> {
-    if species.kingdom.eq_ignore_ascii_case("flora") {
+    if species.kingdom.eq_ignore_ascii_case("flora")
+        && (rhizosphere_active || target_lod != selection::LodLevel::Lod2)
+    {
         if let Some(aboveground) = species.aboveground_lod1.as_ref() {
-            if rhizosphere_active || target_lod != selection::LodLevel::Lod2 {
-                return Some(aboveground);
-            }
             return Some(aboveground);
         }
     }
@@ -905,7 +906,8 @@ pub fn select_species_lod_asset(
             .lod2
             .as_ref()
             .or(species.lod1.as_ref())
-            .or(species.lod0.as_ref()),
+            .or(species.lod0.as_ref())
+            .or(species.aboveground_lod1.as_ref()),
     }
 }
 
@@ -919,7 +921,7 @@ fn species_tint(kingdom: &str, rhizosphere: bool) -> [f32; 4] {
     }
 }
 
-async fn sleep_ms(ms: i32) {
+pub(super) async fn sleep_ms(ms: i32) {
     let promise = js_sys::Promise::new(&mut |resolve, _reject| {
         if let Some(win) = web_sys::window() {
             let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, ms);
@@ -1980,9 +1982,11 @@ pub(super) fn spawn_catchment_streaming_loop(
                     }
                     continue;
                 }
+                let required_exhibits = ewm.catalog.live_place_base(&place_id);
                 (
                     cam_target,
                     place_id,
+                    required_exhibits,
                     rhizo_active,
                     has_catchment,
                     ring_delta,
@@ -1996,6 +2000,7 @@ pub(super) fn spawn_catchment_streaming_loop(
             let (
                 cam_target,
                 place_id,
+                required_exhibits,
                 rhizo_active,
                 has_catchment,
                 ring_delta,
@@ -2076,7 +2081,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                 },
             );
 
-            // 2. Pinned exhibits & active place organs (filtering legacy `habitat-terrain`).
+            // Keep the active place's base exhibits resident. Additional props
+            // remain optional so the window has budget for nearby living scenery.
+            let mut optional_exhibits = Vec::new();
             let filtered_base = filter_base_ids_for_catchment(&selection_ids);
             for id in &filtered_base {
                 if let Some(entry) = catalog_entries.iter().find(|e| e.scene_id == *id) {
@@ -2085,13 +2092,18 @@ pub(super) fn spawn_catchment_streaming_loop(
                         .find(|(k, _)| k == id)
                         .map(|(_, c)| *c)
                         .unwrap_or([0.55, 0.6, 0.45, 1.0]);
-                    desired.push(selection::DesiredAsset {
+                    let exhibit = selection::DesiredAsset {
                         id: id.clone(),
                         lod_level: selection::LodLevel::Lod0,
                         bytes: entry.bytes,
                         triangles: entry.triangles,
-                        pinned: true,
-                    });
+                        pinned: required_exhibits.contains(id),
+                    };
+                    if exhibit.pinned {
+                        desired.push(exhibit);
+                    } else {
+                        optional_exhibits.push(exhibit);
+                    }
                     meta_map.insert(
                         id.clone(),
                         StreamAssetMeta {
@@ -2142,15 +2154,13 @@ pub(super) fn spawn_catchment_streaming_loop(
                 .collect();
             ranked_species.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.slug.cmp(&b.1.slug)));
 
-            let is_mobile_tier = matches!(
-                tier_id.trim().to_ascii_lowercase().as_str(),
-                "tier-c" | "tierc" | "tier_c" | "c"
-            );
+            let mobile_webgl = tier_id == "tier-c";
+            let compact_startup = !initial_uploaded && tier_id != "tier-a";
             for (dist_m, sp) in ranked_species {
                 let prev_lod = current_lods.get(&sp.slug).copied();
                 let mut target_lod =
                     selection::select_lod_for_distance(dist_m, prev_lod, &tier_id, rhizo_active);
-                if is_mobile_tier {
+                if mobile_webgl || compact_startup {
                     target_lod = selection::LodLevel::Lod2;
                 } else if !initial_uploaded && target_lod == selection::LodLevel::Lod0 {
                     target_lod = selection::LodLevel::Lod1;
@@ -2200,6 +2210,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 }
             }
 
+            desired.extend(optional_exhibits);
             let mut delta = selection::compute_incremental_delta(&ledger, &desired, stream_frame);
             // Actively evict any non-pinned resident assets that departed the active 3x3 tile
             // ring, were omitted by place/rhizosphere change, or were manually evicted via hook.
@@ -2433,13 +2444,16 @@ pub(super) fn spawn_catchment_streaming_loop(
                                     w.receipt["upload"] = upload_receipt.clone();
                                     let scene = w.scene.clone();
                                     let overlay = w.macros.clone();
-                                    match super::instances::bind_resident(
+                                    match super::instances::bind_budgeted_resident(
                                         &mut w.portal,
                                         &scene,
                                         &upload_receipt,
                                         overlay.as_ref(),
+                                        cam_target,
+                                        tier_budget.max_resident_triangles,
                                     ) {
                                         Ok(inst_receipt) => {
+                                            let placed_now = inst_receipt["ecology_placements"].as_u64().unwrap_or(0);
                                             w.receipt["instances"] = inst_receipt;
                                             let gpu_tris = upload_receipt["total_triangles"]
                                                 .as_u64()
@@ -2569,9 +2583,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                                             text(
                                                 "native-world-status",
                                                 &format!(
-                                                    "600 m catchment & {} living species active ({} instances). Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect.",
+                                                    "600 m catchment · {} species loaded · {} placements submitted. Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect.",
                                                     confirmed_species.len(),
-                                                    total_placements
+                                                    placed_now
                                                 ),
                                             );
                                         }

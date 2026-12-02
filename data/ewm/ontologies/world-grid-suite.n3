@@ -1,0 +1,2574 @@
+# Unified Webizen / QualiaDB 30 cm World Grid, Soil, Hydrology, Coastal & EMF Ontology Suite (v1.1)
+@prefix actmapi: <https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/> .
+@prefix app:     <urn:qualia:anatomy:atlas:appearance:> .
+@prefix dct:     <http://purl.org/dc/terms/> .
+@prefix emf:  <https://ns.webcivics.net/emf-surface/> .
+@prefix emfres:  <https://webizen.au/production/emf/> .
+@prefix env:  <https://ns.webcivics.net/environment-framework/> .
+@prefix envo:    <http://purl.obolibrary.org/obo/ENVO_> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix glosis:  <http://w3id.org/glosis/model/layerhorizon/> .
+@prefix grid: <https://ns.webcivics.net/world-grid/> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix muddi:   <http://www.opengis.net/ont/muddi#> .
+@prefix odrl:    <http://www.w3.org/ns/odrl/2/> .
+@prefix ontres:  <https://webizen.au/data/ewm/ontologies/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix soil: <https://ns.webcivics.net/soil-strata/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+@prefix tile10d: <https://webizen.au/production/base-tiles/neutral/> .
+@prefix tile: <https://ns.webcivics.net/base-tile/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ===== computational-grid.n3 =====
+# ===========================================================================
+# Webizen / QualiaDB Computational Spatial Grid Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Defines:
+#   1. Canonical 30 cm (0.30 m) atomic 3D computational lattice (ix, iy, iz)
+#      in Cotter/Webizen Local ENU (+X = East, +Y = Up, +Z = South / -Z = North),
+#   2. 2x near-field instanced pyramid (L0 0.30 m -> L0.5 0.60 m -> L1 1.20 m)
+#      with continuous vertex morphing (0.85..1.0 R_max) + Unified GPU Toroidal
+#      Clipmap beyond 96 m out to 10 km horizon,
+#   3. Dual-surface hydrological & coastal bathymetric column addressing
+#      (rivers, lakes, bays, coastlines: simultaneous water plane + benthic bed),
+#   4. 64-bit Hilbert spatial indexing & 3D subsurface excavation columns.
+# ===========================================================================
+
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header & Provenance
+# ---------------------------------------------------------------------------
+
+grid:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB 30 cm Computational Spatial Grid Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Defines the deterministic 0.30 m atomic spatial lattice (+X East, +Y Up, +Z South), 2x near-field instanced LoD rings (0.30 / 0.60 / 1.20 m), toroidal GPU clipmap beyond 96 m, dual-surface bathymetric/tidal column addressing for rivers, lakes, bays, and coastlines, Hilbert curve indexing, and 3D subsurface excavation columns." ;
+    grid:schemaVersion "1.1.0" ;
+    grid:atomicCellSizeM "0.30"^^xsd:decimal ;
+    grid:verticalSliceSizeM "0.30"^^xsd:decimal ;
+    grid:horizontalCrs "EPSG:7844" ;
+    grid:projectedLocalFrame "Local-ENU-Metres-XEast-YUp-ZSouth" ;
+    grid:verticalDatum "EPSG:5711" ;
+    grid:positiveXAxis "East" ;
+    grid:positiveYAxis "Up" ;
+    grid:positiveZAxis "South" ;
+    qudt:unit unit:M .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+grid:SpatialReferenceAnchor a rdfs:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:label "Geodetic Spatial Reference Anchor" ;
+    rdfs:comment "Pins a Local ENU computational lattice origin (+X East, +Y Up, +Z South) to GDA2020/WGS84 latitude, longitude, and AHD vertical datum." .
+
+grid:ScaleLevel a rdfs:Class ;
+    rdfs:label "Hierarchical Grid Scale Level" ;
+    rdfs:comment "One tier of the 2x nested computational tile pyramid (L0 0.30 m, L0.5 0.60 m, L1 1.20 m instanced; L2+ toroidal GPU clipmap)." .
+
+grid:ExecutionPrimitive a rdfs:Class ;
+    rdfs:label "GPU Rendering Execution Primitive" ;
+    rdfs:comment "Distinguishes hardware-instanced neutral .10d near-field tiles from far-field GPU toroidal geometry clipmap rings." .
+
+grid:GridCell a rdfs:Class ;
+    rdfs:subClassOf geo:SpatialObject ;
+    rdfs:label "Computational Grid Cell" ;
+    rdfs:comment "A deterministic spatial address (ix, iz) at a declared ScaleLevel, optionally extended vertically along iy for subsurface strata, excavation, burrows, nests, and underwater bathymetry." .
+
+grid:SubsurfaceVoxelCell a rdfs:Class ;
+    rdfs:subClassOf grid:GridCell ;
+    rdfs:label "30 cm Subsurface Volumetric Cell" ;
+    rdfs:comment "A 0.30 m x 0.30 m x 0.30 m 3D cell (ix, iy, iz) promoted on-demand into a sparse Hilbert-indexed 3D column for digging, tunnels, burrows, ant galleries, and undercut riverbanks." .
+
+grid:DualSurfaceHydroColumn a rdfs:Class ;
+    rdfs:subClassOf grid:GridCell ;
+    rdfs:label "Dual-Surface Hydrological / Coastal Bathymetric Column" ;
+    rdfs:comment "A 30 cm column carrying simultaneous water-surface elevation (river, lake, bay, or tidal ocean) and submerged benthic bed elevation (iy_bed <= iy_surface), enabling shallow water transparency, dynamic tides, and river wading." .
+
+grid:ActiveWindowRing a rdfs:Class ;
+    rdfs:label "Sliding Active-Window Streaming Ring" ;
+    rdfs:comment "Concentric distance band around the active observer/vehicle that updates on 2 * cell_size boundaries and applies continuous vertex morphing." .
+
+grid:SeamStitchingContract a rdfs:Class ;
+    rdfs:label "Multi-Scale LOD Seam Stitching Contract" ;
+    rdfs:comment "Declares how finer L(k) cells morph and lock boundary vertices onto adjacent coarser L(k+1) edges to eliminate T-junction cracks and wet specular faceting." .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+grid:anchorLatDeg a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:anchorLonDeg a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:elevationDatumM a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:metresPerDegLon a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+grid:metresPerDegLat a rdf:Property ; rdfs:domain grid:SpatialReferenceAnchor ; rdfs:range xsd:double .
+
+grid:levelIndex a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:integer .
+grid:cellSizeM a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:decimal .
+grid:atomicSpanPerEdge a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:integer .
+grid:aggregatesLevel a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range grid:ScaleLevel .
+grid:subdividesInto a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range grid:ScaleLevel .
+grid:supportsExcavation a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range xsd:boolean .
+grid:usesExecutionPrimitive a rdf:Property ; rdfs:domain grid:ScaleLevel ; rdfs:range grid:ExecutionPrimitive .
+
+grid:ix a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:integer ; rdfs:comment "East-West cell index: ix = floor(x_east_m / cellSizeM)." .
+grid:iy a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:integer ; rdfs:comment "Vertical 0.30 m slice index (0 = undisturbed grade, < 0 = subsurface/benthic, > 0 = mound/earthwork)." .
+grid:iz a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:integer ; rdfs:comment "South-North cell index in Cotter ENU (+Z = South, -Z = North): iz = floor(z_south_m / cellSizeM)." .
+grid:hilbertIndex64 a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range xsd:nonNegativeInteger .
+grid:atScaleLevel a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range grid:ScaleLevel .
+grid:anchoredTo a rdf:Property ; rdfs:domain grid:GridCell ; rdfs:range grid:SpatialReferenceAnchor .
+
+grid:waterSurfaceElevationAhdM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:bedElevationAhdM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:waterColumnDepthM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:tidalDatumLatM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal ; rdfs:comment "Lowest Astronomical Tide (LAT) offset relative to AHD for coastal and estuarine bay columns." .
+grid:tidalRangeM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:flowVelocityMs a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+grid:waveHeightSignificantM a rdf:Property ; rdfs:domain grid:DualSurfaceHydroColumn ; rdfs:range xsd:decimal .
+
+grid:hasInnerRadiusM a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:hasOuterRadiusM a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:hasEvictRadiusM a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:originSnapMultiple a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:integer .
+grid:morphStartFraction a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:decimal .
+grid:ringScaleLevel a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range grid:ScaleLevel .
+grid:maxResidentInstances a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range xsd:integer .
+grid:usesStitchingContract a rdf:Property ; rdfs:domain grid:ActiveWindowRing ; rdfs:range grid:SeamStitchingContract .
+
+# ---------------------------------------------------------------------------
+# 4. Execution Primitives & 2x Nested Scale Pyramid (Two-Tier GPU Split)
+# ---------------------------------------------------------------------------
+
+grid:PrimitiveInstanced10d a grid:ExecutionPrimitive ;
+    rdfs:label "Hardware-Instanced Neutral .10d Base Tiles" ;
+    rdfs:comment "Near-field 0-96 m execution: full 3D micro-bevels, kerbs, ruts, riverbanks, beach swash, burrows, and active trenches." .
+
+grid:PrimitiveToroidalClipmap a grid:ExecutionPrimitive ;
+    rdfs:label "Unified GPU Toroidal Geometry Clipmap" ;
+    rdfs:comment "Far-field 96 m to 10 km execution: toroidal height + M64 + .emf textures rendering Cotter-to-Brindabella ridges, wide lakes, bays, and open coastline horizons in ~5 static draws with zero CPU re-binning." .
+
+grid:Level0Atomic a grid:ScaleLevel ;
+    rdfs:label "L0 Atomic Micro-Tile (0.30 m)" ;
+    grid:levelIndex 0 ;
+    grid:cellSizeM "0.30"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 1 ;
+    grid:supportsExcavation true ;
+    grid:usesExecutionPrimitive grid:PrimitiveInstanced10d ;
+    rdfs:comment "Canonical 30 cm x 30 cm ground, water-edge, and 30 cm cubed subsurface voxel cell. Governs tyre contact, kerbstones, riverbanks, swash lines, shovel digging, ant nests, wombat burrows, and social-graph edits." .
+
+grid:Level05NearBridge a grid:ScaleLevel ;
+    rdfs:label "L0.5 Driver Look-Ahead Bridge Tile (0.60 m)" ;
+    grid:levelIndex 1 ;
+    grid:cellSizeM "0.60"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 2 ;
+    grid:aggregatesLevel grid:Level0Atomic ;
+    grid:subdividesInto grid:Level0Atomic ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveInstanced10d ;
+    rdfs:comment "2x step (4:1 area ratio) bridging the 24-48 m driver focal zone so kerbs, river crests, beach berms, and ruts transition without popping." .
+
+grid:Level1Meso a grid:ScaleLevel ;
+    rdfs:label "L1 Meso-Tile (1.20 m)" ;
+    grid:levelIndex 2 ;
+    grid:cellSizeM "1.20"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 4 ;
+    grid:aggregatesLevel grid:Level05NearBridge ;
+    grid:subdividesInto grid:Level05NearBridge ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveInstanced10d ;
+    rdfs:comment "2x step covering 48-96 m with sparse pinned L0 civil, shoreline, and cliff cells preserving crisp verges and ledges out to mid-field." .
+
+grid:Level2ClipmapInner a grid:ScaleLevel ;
+    rdfs:label "L2 Toroidal Clipmap Inner Band (2.40 m -> 9.60 m)" ;
+    grid:levelIndex 3 ;
+    grid:cellSizeM "2.40"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 8 ;
+    grid:aggregatesLevel grid:Level1Meso ;
+    grid:subdividesInto grid:Level1Meso ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveToroidalClipmap ;
+    rdfs:comment "Beyond 96 m a 30 cm bevel subtends less than 0.18 deg; toroidal GPU clipmap rings render hills, river meanders, lakes, bays, and coastal headlands seamlessly." .
+
+grid:Level3ClipmapHorizon a grid:ScaleLevel ;
+    rdfs:label "L3 Toroidal Clipmap Horizon Band (19.20 m -> 38.40 m)" ;
+    grid:levelIndex 4 ;
+    grid:cellSizeM "19.20"^^xsd:decimal ;
+    grid:atomicSpanPerEdge 64 ;
+    grid:aggregatesLevel grid:Level2ClipmapInner ;
+    grid:subdividesInto grid:Level2ClipmapInner ;
+    grid:supportsExcavation false ;
+    grid:usesExecutionPrimitive grid:PrimitiveToroidalClipmap ;
+    rdfs:comment "Covers 1.2 km to 10 km regional catchments, Brindabella skyline, wide estuaries, and open ocean horizons." .
+
+# ---------------------------------------------------------------------------
+# 5. Active-Window Rings & Morph-Stitched Seam Contracts
+# ---------------------------------------------------------------------------
+
+grid:MorphChordStitching a grid:SeamStitchingContract ;
+    rdfs:label "Continuous Vertex Morph (0.85..1.0 R_max) + Linear Edge-Chord Lock" ;
+    rdfs:comment "Perimeter vertices slide smoothly onto the coarser L(k+1) edge chord across alpha = clamp((r - 0.85*R_max)/(0.15*R_max), 0, 1) with ring origins snapping on 2 * cell_size boundaries, eliminating T-junction cracks and wet specular faceting." .
+
+grid:Ring0NearField a grid:ActiveWindowRing ;
+    rdfs:label "Ring 0 — Immediate 0.30 m Interaction Bubble (0-24 m)" ;
+    grid:ringScaleLevel grid:Level0Atomic ;
+    grid:hasInnerRadiusM "0.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "24.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "28.8"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 20480 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+grid:Ring05LookAhead a grid:ActiveWindowRing ;
+    rdfs:label "Ring 0.5 — 0.60 m Driver Focal Bridge (24-48 m)" ;
+    grid:ringScaleLevel grid:Level05NearBridge ;
+    grid:hasInnerRadiusM "24.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "48.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "56.0"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 16384 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+grid:Ring1MesoField a grid:ActiveWindowRing ;
+    rdfs:label "Ring 1 — 1.20 m Mid-Field Collar (48-96 m)" ;
+    grid:ringScaleLevel grid:Level1Meso ;
+    grid:hasInnerRadiusM "48.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "96.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "112.0"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 16384 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+grid:Ring2ClipmapFar a grid:ActiveWindowRing ;
+    rdfs:label "Ring 2+ — GPU Toroidal Clipmap Horizon (96 m - 10 km)" ;
+    grid:ringScaleLevel grid:Level2ClipmapInner ;
+    grid:hasInnerRadiusM "96.0"^^xsd:decimal ;
+    grid:hasOuterRadiusM "10000.0"^^xsd:decimal ;
+    grid:hasEvictRadiusM "12000.0"^^xsd:decimal ;
+    grid:originSnapMultiple 2 ;
+    grid:morphStartFraction "0.85"^^xsd:decimal ;
+    grid:maxResidentInstances 5 ;
+    grid:usesStitchingContract grid:MorphChordStitching .
+
+# ---------------------------------------------------------------------------
+# 6. Cotter Valley & Coastal Reference Anchors
+# ---------------------------------------------------------------------------
+
+grid:CotterValleyAnchor a grid:SpatialReferenceAnchor ;
+    rdfs:label "Cotter Bend & Murrumbidgee Confluence GDA2020/AHD Origin" ;
+    grid:anchorLatDeg "-35.323796"^^xsd:double ;
+    grid:anchorLonDeg "148.940376"^^xsd:double ;
+    grid:elevationDatumM "462.6"^^xsd:double ;
+    grid:metresPerDegLon "90856.71"^^xsd:double ;
+    grid:metresPerDegLat "110945.98"^^xsd:double ;
+    rdfs:comment "Authoritative Cotter Bend anchor (+X East, +Y Up, +Z South) grounded to Geoscience Australia Terrarium DEM and ACTmapi GDA2020." .
+
+grid:JervisBayCoastalAnchor a grid:SpatialReferenceAnchor ;
+    rdfs:label "NSW South Coast / Jervis Bay Tidal Reference Anchor (Template)" ;
+    grid:anchorLatDeg "-35.060000"^^xsd:double ;
+    grid:anchorLonDeg "150.700000"^^xsd:double ;
+    grid:elevationDatumM "0.0"^^xsd:double ;
+    grid:metresPerDegLon "91125.00"^^xsd:double ;
+    grid:metresPerDegLat "110942.00"^^xsd:double ;
+    rdfs:comment "Reference coastal/bay anchor verifying that the same 0.30 m computational grid supports open ocean coastlines, sandy beaches, rocky headlands, and sheltered estuarine bays at 0.0 m AHD." .
+
+# ---------------------------------------------------------------------------
+# 7. N3Logic Subdivision & Dual-Surface Hydrology Invariants
+# ---------------------------------------------------------------------------
+
+{
+    ?cell a grid:SubsurfaceVoxelCell .
+} => {
+    ?cell grid:atScaleLevel grid:Level0Atomic .
+} .
+
+{
+    ?col a grid:DualSurfaceHydroColumn ;
+         grid:waterColumnDepthM ?d .
+    ?d log:greaterThan "0.0"^^xsd:decimal .
+} => {
+    ?col grid:hasSubmergedBenthicBed true .
+} .
+# ===== base-tile-morphology.n3 =====
+# ===========================================================================
+# Webizen / QualiaDB Neutral Base-Tile Morphology & Edge-Blending Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Defines 38 reusable NEUTRAL ("grey")
+# 30 cm (.10d) geometric base-tile archetypes — strictly decoupled from soil,
+# water, vegetation, or rock appearance (draped via the .emf spectral layer).
+#
+# v1.1 Expansion:
+#   - Full River, Lake, Bay & Coastline morphology library (10 new archetypes:
+#     river cut-bank undercut, river point-bar shoal, river thalweg bed,
+#     lake littoral shelf, lake embankment, bay estuarine mudflat, coastal beach
+#     swash slope, coastal headland sea cliff, coastal rock platform shelf,
+#     coastal surf/chop water wave),
+#   - Explicit 4-bit GPU BlendContract codes (0..6) for antisymmetric WGSL
+#     seam-locked blending (WebGPU & WebGL2 compatible),
+#   - N3Logic neighbor-driven transition promotion rules for rivers, lakes,
+#     bays, coastlines, roads, cliffs, and excavations.
+# ===========================================================================
+
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header & Architectural Invariant
+# ---------------------------------------------------------------------------
+
+tile:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB Neutral Base-Tile Morphology & Blending Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Defines 38 neutral-grey 0.30 m .10d base-tile geometry archetypes loaded once onto the GPU and hardware-instanced across hills, cliffs, rivers, lakes, bays, coastlines, roads, excavations, and biogenic apertures." ;
+    tile:schemaVersion "1.1.0" ;
+    tile:archetypeCount 38 ;
+    tile:neutralGreyGeometryInvariant true ;
+    tile:loadOnceInstanceMany true .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+tile:BaseTileArchetype a rdfs:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Neutral Grey Base-Tile Archetype (.10d)" .
+
+tile:MorphologyFamily a rdfs:Class ;
+    rdfs:label "Geomorphic, Hydrological, Coastal or Structural Morphology Family" .
+
+tile:EdgeSocketClass a rdfs:Class ;
+    rdfs:label "Tile Perimeter Edge Socket Class" .
+
+tile:BlendingContract a rdfs:Class ;
+    rdfs:label "Antisymmetric Neighbor Tile Blending Contract" .
+
+tile:TilePlacement a rdfs:Class ;
+    rdfs:label "Grid-Anchored Base-Tile Instance" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+tile:archetypeGpuId a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:integer .
+tile:morphologyFamily a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range tile:MorphologyFamily .
+tile:neutralAlbedoOnly a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:geometry10dUri a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:anyURI .
+tile:geometrySha256 a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:string .
+tile:minSlopeDeg a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:decimal .
+tile:maxSlopeDeg a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:decimal .
+tile:curvatureSign a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:string .
+tile:canRotate90 a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:canTiltToGisNormal a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:isWaterSurfaceLayer a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+tile:isSubmergedBenthicLayer a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range xsd:boolean .
+
+tile:hasEdgeSocket a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range tile:EdgeSocketClass .
+tile:socketNorth a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketEast  a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketSouth a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketWest  a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketTop   a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+tile:socketBottom a rdf:Property ; rdfs:subPropertyOf tile:hasEdgeSocket .
+
+tile:usesBlendingContract a rdf:Property ; rdfs:domain tile:BaseTileArchetype ; rdfs:range tile:BlendingContract .
+tile:compatibleWithSocket a rdf:Property ; rdfs:domain tile:EdgeSocketClass ; rdfs:range tile:EdgeSocketClass .
+tile:requiresTransitionTile a rdf:Property ; rdfs:domain tile:EdgeSocketClass ; rdfs:range tile:BaseTileArchetype .
+
+tile:blendContractCode a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:integer ; rdfs:comment "4-bit WGSL blend code packed into the 64-bit per-instance neighbor descriptor (0..6)." .
+tile:cornerHeightPinning a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:boolean .
+tile:tangentNormalSmoothing a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:boolean .
+tile:emfTransitionSharpness01 a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:decimal .
+tile:antisymmetricSeamLock a rdf:Property ; rdfs:domain tile:BlendingContract ; rdfs:range xsd:boolean .
+
+tile:placedAtCell a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range grid:GridCell .
+tile:usesArchetype a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range tile:BaseTileArchetype .
+tile:yawQuarterTurns a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range xsd:integer .
+tile:adjacentTo a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range tile:TilePlacement .
+tile:promotesToTransition a rdf:Property ; rdfs:domain tile:TilePlacement ; rdfs:range tile:BaseTileArchetype .
+
+# ---------------------------------------------------------------------------
+# 4. Morphology Families (7 Families)
+# ---------------------------------------------------------------------------
+
+tile:FamilyPlanarUndulating     a tile:MorphologyFamily ; rdfs:label "Planar, Sloped & Undulating Landforms" .
+tile:FamilyCliffEscarpment      a tile:MorphologyFamily ; rdfs:label "Cliffs, Ledges, Outcrops & Scree" .
+tile:FamilyHydrological         a tile:MorphologyFamily ; rdfs:label "Rivers, Lakes, Water-Crests, Banks & Benthic Channels" .
+tile:FamilyCoastalMarine        a tile:MorphologyFamily ; rdfs:label "Bays, Estuaries, Beaches, Sea Cliffs & Intertidal Platforms" .
+tile:FamilyCivilGroundwork      a tile:MorphologyFamily ; rdfs:label "Roads, Pavements, Kerbs, Drains & Camp Pads" .
+tile:FamilyExcavationSubsurface a tile:MorphologyFamily ; rdfs:label "Digging Cuts, Trenches, Spoil & Subsurface Voids" .
+tile:FamilyBiogenicAperture     a tile:MorphologyFamily ; rdfs:label "Mounds, Burrow Mouths & Nest Apertures" .
+
+# ---------------------------------------------------------------------------
+# 5. Edge Socket Classes & Antisymmetric Blending Contracts
+# ---------------------------------------------------------------------------
+
+tile:SocketNaturalContinuous a tile:EdgeSocketClass ;
+    rdfs:label "Continuous Natural Terrain Edge" ;
+    tile:compatibleWithSocket tile:SocketNaturalContinuous, tile:SocketRockLedge, tile:SocketWaterCrestLip, tile:SocketIntertidalSwash, tile:SocketExcavationRim .
+
+tile:SocketRockLedge a tile:EdgeSocketClass ;
+    rdfs:label "Fractured Rock / Cliff Ledge Edge" ;
+    tile:compatibleWithSocket tile:SocketRockLedge, tile:SocketNaturalContinuous, tile:SocketIntertidalSwash, tile:SocketWaterCrestLip .
+
+tile:SocketWaterSurface a tile:EdgeSocketClass ;
+    rdfs:label "Open Water Plane Edge (River, Lake, Bay, Ocean)" ;
+    tile:compatibleWithSocket tile:SocketWaterSurface, tile:SocketWaterCrestLip, tile:SocketIntertidalSwash .
+
+tile:SocketWaterCrestLip a tile:EdgeSocketClass ;
+    rdfs:label "Shoreline / Riverbank / Lake-Edge Water-Crest Socket" ;
+    tile:compatibleWithSocket tile:SocketWaterSurface, tile:SocketNaturalContinuous, tile:SocketRockLedge, tile:SocketSubmergedBed .
+
+tile:SocketIntertidalSwash a tile:EdgeSocketClass ;
+    rdfs:label "Tidal Swash, Beach Berm, Bay Mudflat & Rock-Platform Edge" ;
+    tile:compatibleWithSocket tile:SocketIntertidalSwash, tile:SocketWaterSurface, tile:SocketNaturalContinuous, tile:SocketRockLedge, tile:SocketSubmergedBed .
+
+tile:SocketSubmergedBed a tile:EdgeSocketClass ;
+    rdfs:label "Underwater River, Lake, Bay or Seabed Benthic Socket" ;
+    tile:compatibleWithSocket tile:SocketSubmergedBed, tile:SocketWaterCrestLip, tile:SocketIntertidalSwash .
+
+tile:SocketCrispCivilEdge a tile:EdgeSocketClass ;
+    rdfs:label "Crisp Civil Pavement / Kerb / Carriageway Edge" ;
+    tile:compatibleWithSocket tile:SocketCrispCivilEdge, tile:SocketNaturalContinuous .
+
+tile:SocketExcavationRim a tile:EdgeSocketClass ;
+    rdfs:label "Vertical Excavation Cut Rim / Wall Socket" ;
+    tile:compatibleWithSocket tile:SocketNaturalContinuous, tile:SocketExcavationVoid .
+
+tile:SocketExcavationVoid a tile:EdgeSocketClass ;
+    rdfs:label "Open Subsurface Trench / Tunnel Void Socket" ;
+    tile:compatibleWithSocket tile:SocketExcavationVoid, tile:SocketExcavationRim .
+
+tile:BlendOrganicC1 a tile:BlendingContract ;
+    rdfs:label "C0 Corner-Pinned + C1 Smooth Organic Interlock" ;
+    tile:blendContractCode 0 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing true ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.15"^^xsd:decimal .
+
+tile:BlendRockFacetedC0 a tile:BlendingContract ;
+    rdfs:label "C0 Corner-Pinned + Faceted Rock Crest Blend" ;
+    tile:blendContractCode 1 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.55"^^xsd:decimal .
+
+tile:BlendWaterCrestMeniscus a tile:BlendingContract ;
+    rdfs:label "C0 Water-Crest Bank Bevel + Capillary Wet Meniscus" ;
+    tile:blendContractCode 2 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing true ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.35"^^xsd:decimal .
+
+tile:BlendCrispCivil a tile:BlendingContract ;
+    rdfs:label "C0 Corner-Pinned + Crisp Architectural Edge (< 3 mm)" ;
+    tile:blendContractCode 3 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.90"^^xsd:decimal .
+
+tile:BlendExcavationCut a tile:BlendingContract ;
+    rdfs:label "C0 Rim-Pinned + Vertical Horizon Step Blend" ;
+    tile:blendContractCode 4 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.85"^^xsd:decimal .
+
+tile:BlendTidalSwashC1 a tile:BlendingContract ;
+    rdfs:label "C1 Foreshore Swash, Bay Mudflat & Littoral Wet-Line Feather" ;
+    tile:blendContractCode 5 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing true ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.22"^^xsd:decimal .
+
+tile:BlendCoastalCliffC0 a tile:BlendingContract ;
+    rdfs:label "C0 Wave-Cut Sea Cliff Notch & Intertidal Rock Platform Seam" ;
+    tile:blendContractCode 6 ;
+    tile:cornerHeightPinning true ;
+    tile:tangentNormalSmoothing false ;
+    tile:antisymmetricSeamLock true ;
+    tile:emfTransitionSharpness01 "0.65"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 6. Canonical Neutral Grey 30 cm Base-Tile Archetype Library (38 Forms)
+# ---------------------------------------------------------------------------
+
+# --- A. Planar, Sloped & Undulating Landforms (0..6) ---
+
+tile:FlatLevel a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 0 ;
+    rdfs:label "Flat Level Ground (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:flat-level_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "5.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:SlopeGentle a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 1 ;
+    rdfs:label "Gentle Hill Slope (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:slope-gentle_10d ;
+    tile:minSlopeDeg "4.0"^^xsd:decimal ; tile:maxSlopeDeg "15.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:SlopeModerate a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 2 ;
+    rdfs:label "Moderate Hillside Slope (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:slope-moderate_10d ;
+    tile:minSlopeDeg "14.0"^^xsd:decimal ; tile:maxSlopeDeg "25.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:UndulatingAngulating a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 3 ;
+    rdfs:label "Angulating / Undulating Hummock Surface (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:undulating-angulating_10d ;
+    tile:minSlopeDeg "3.0"^^xsd:decimal ; tile:maxSlopeDeg "24.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:HillRidgeCrest a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 4 ;
+    rdfs:label "Convex Hilltop / Spur Ridge Crest (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:hill-ridge-crest_10d ;
+    tile:minSlopeDeg "5.0"^^xsd:decimal ; tile:maxSlopeDeg "28.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:ValleySwaleConcave a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 5 ;
+    rdfs:label "Concave Gully / Drainage Swale (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:valley-swale_10d ;
+    tile:minSlopeDeg "1.0"^^xsd:decimal ; tile:maxSlopeDeg "22.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:TerraceBenchStep a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 6 ;
+    rdfs:label "Alluvial Terrace / Contour Bench Step (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyPlanarUndulating ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:terrace-bench_10d ;
+    tile:minSlopeDeg "8.0"^^xsd:decimal ; tile:maxSlopeDeg "24.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+# --- B. Cliffs, Escarpments & Rock Forms (7..11) ---
+
+tile:CliffFaceLedge a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 7 ;
+    rdfs:label "Steep Layered Cliff Ledge (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-face-ledge_10d ;
+    tile:minSlopeDeg "25.0"^^xsd:decimal ; tile:maxSlopeDeg "85.0"^^xsd:decimal ;
+    tile:curvatureSign "vertical" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:CliffCornerOuter a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 8 ;
+    rdfs:label "Convex Cliff Spur / Escarpment Corner (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-corner-outer_10d ;
+    tile:minSlopeDeg "25.0"^^xsd:decimal ; tile:maxSlopeDeg "85.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:CliffCornerInner a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 9 ;
+    rdfs:label "Concave Cliff Re-entrant / Gorge Alcove (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-corner-inner_10d ;
+    tile:minSlopeDeg "25.0"^^xsd:decimal ; tile:maxSlopeDeg "85.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:CliffTalusScree a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 10 ;
+    rdfs:label "Fractured Talus & Scree Transition Apron (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:cliff-talus-scree_10d ;
+    tile:minSlopeDeg "16.0"^^xsd:decimal ; tile:maxSlopeDeg "34.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+tile:RockOutcropTor a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 11 ;
+    rdfs:label "Exposed Bedrock Outcrop / Tor Facet (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCliffEscarpment ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:rock-outcrop-tor_10d ;
+    tile:minSlopeDeg "4.0"^^xsd:decimal ; tile:maxSlopeDeg "45.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketRockLedge ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+# --- C. Hydrological: Rivers & Lakes (12..21) ---
+
+tile:WaterSurfaceCalm a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 12 ;
+    rdfs:label "Open Calm Water Surface — Lake, Pool & Sheltered Bay (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isWaterSurfaceLayer true ;
+    tile:geometry10dUri tile10d:water-surface-calm_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "2.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketWaterSurface ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:WaterSurfaceRiffle a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 13 ;
+    rdfs:label "Flowing River Riffle / Rapids Water Surface (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isWaterSurfaceLayer true ;
+    tile:geometry10dUri tile10d:water-surface-riffle_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "12.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:WaterCrestBankStraight a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 14 ;
+    rdfs:label "Water-Crest Riverbank / Lake-Edge Straight Lip (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:water-crest-bank_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "28.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:socketEast  tile:SocketWaterCrestLip ;
+    tile:socketWest  tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:WaterCrestBankCorner a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 15 ;
+    rdfs:label "Water-Crest River Bend / Confluence Corner (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:water-crest-corner_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "28.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:IncisedCreekChannel a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 16 ;
+    rdfs:label "Incised Creek / Gully Bed Channel (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:incised-creek_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "18.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:RiverCutBankUndercut a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 17 ;
+    rdfs:label "Outer-Bend Fluvial Cut-Bank & Root Overhang (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:river-cut-bank_10d ;
+    tile:minSlopeDeg "35.0"^^xsd:decimal ; tile:maxSlopeDeg "88.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:socketBottom tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:RiverPointBarShoal a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 18 ;
+    rdfs:label "Inner-Bend River Gravel & Sand Point-Bar Shoal (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:river-point-bar_10d ;
+    tile:minSlopeDeg "1.0"^^xsd:decimal ; tile:maxSlopeDeg "12.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketWaterCrestLip ;
+    tile:usesBlendingContract tile:BlendWaterCrestMeniscus .
+
+tile:RiverThalwegBed a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 19 ;
+    rdfs:label "Submerged River Thalweg Cobble Channel Bed (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:river-thalweg-bed_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "10.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:LakeShoreLittoralShelf a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 20 ;
+    rdfs:label "Lacustrine Littoral Shelf & Shallow Reed Bench (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:lake-littoral-shelf_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "9.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketSubmergedBed ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+tile:LakeShoreEmbankment a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 21 ;
+    rdfs:label "Lake / Reservoir Stepped Riprap & Retaining Foreshore (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyHydrological ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:lake-embankment_10d ;
+    tile:minSlopeDeg "12.0"^^xsd:decimal ; tile:maxSlopeDeg "45.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:usesBlendingContract tile:BlendRockFacetedC0 .
+
+# --- D. Bays, Estuaries & Coastlines (22..26) ---
+
+tile:BayEstuarineMudflat a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 22 ;
+    rdfs:label "Sheltered Bay Intertidal Mudflat & Drainage Rill (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:isSubmergedBenthicLayer true ;
+    tile:geometry10dUri tile10d:bay-mudflat_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "3.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+tile:CoastalBeachSwashSlope a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 23 ;
+    rdfs:label "Coastal Foreshore Beach Berm & Tidal Swash Slope (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:coastal-beach-swash_10d ;
+    tile:minSlopeDeg "1.5"^^xsd:decimal ; tile:maxSlopeDeg "14.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketWaterSurface ;
+    tile:socketEast  tile:SocketIntertidalSwash ;
+    tile:socketWest  tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+tile:CoastalHeadlandSeaCliff a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 24 ;
+    rdfs:label "Coastal Headland Wave-Cut Sea Cliff & Basal Notch (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:coastal-sea-cliff_10d ;
+    tile:minSlopeDeg "42.0"^^xsd:decimal ; tile:maxSlopeDeg "89.0"^^xsd:decimal ;
+    tile:curvatureSign "vertical" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:socketNorth tile:SocketRockLedge ;
+    tile:socketSouth tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendCoastalCliffC0 .
+
+tile:CoastalRockPlatformShelf a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 25 ;
+    rdfs:label "Intertidal Wave-Cut Rock Platform & Rockpool Bench (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:coastal-rock-platform_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "10.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketIntertidalSwash ;
+    tile:usesBlendingContract tile:BlendCoastalCliffC0 .
+
+tile:CoastalWaterSurfWave a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 26 ;
+    rdfs:label "Coastal Shoaling Swell, Surf & Bay Chop Water Surface (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCoastalMarine ;
+    tile:neutralAlbedoOnly true ;
+    tile:isWaterSurfaceLayer true ;
+    tile:geometry10dUri tile10d:coastal-water-surf_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "24.0"^^xsd:decimal ;
+    tile:curvatureSign "compound" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketWaterSurface ;
+    tile:usesBlendingContract tile:BlendTidalSwashC1 .
+
+# --- E. Civil Groundworks, Roads, Pavements & Camp Pads (27..32) ---
+
+tile:PavementSlabFlat a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 27 ;
+    rdfs:label "Level Paved / Hardstand Slab (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:pavement-slab_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "8.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketCrispCivilEdge ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+tile:CrownedCarriageway a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 28 ;
+    rdfs:label "Crowned Road Carriageway Segment (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:crowned-carriageway_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "18.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketCrispCivilEdge ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+tile:BevelledKerbStraight a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 29 ;
+    rdfs:label "Bevelled Kerb / Gutter Straight Edge (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:bevelled-kerb_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "12.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketCrispCivilEdge ;
+    tile:socketSouth tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+tile:RoadShoulderTaper a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 30 ;
+    rdfs:label "Tapered Road Verge / Shoulder Lip (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:road-shoulder-taper_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "20.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:StormwaterTableDrain a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 31 ;
+    rdfs:label "Roadside Stormwater Table-Drain Swale (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:table-drain_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "20.0"^^xsd:decimal ;
+    tile:curvatureSign "concave" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:CampPadBorderEdge a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 32 ;
+    rdfs:label "Camp Bay / Garden Sleeper Retaining Border (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyCivilGroundwork ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:sleeper-border_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "10.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketCrispCivilEdge ;
+    tile:usesBlendingContract tile:BlendCrispCivil .
+
+# --- F. Excavation, Digging, Subsurface & Biogenic Aperture Forms (33..37) ---
+
+tile:ExcavationRimLip a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 33 ;
+    rdfs:label "Excavated Pit / Trench Upper Rim Lip (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:excavation-rim_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "30.0"^^xsd:decimal ;
+    tile:curvatureSign "stepped" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:socketNorth tile:SocketNaturalContinuous ;
+    tile:socketSouth tile:SocketExcavationVoid ;
+    tile:socketBottom tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendExcavationCut .
+
+tile:ExcavationCutWall a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 34 ;
+    rdfs:label "Subsurface Exposed Strata Cut Wall (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:excavation-wall_10d ;
+    tile:minSlopeDeg "60.0"^^xsd:decimal ; tile:maxSlopeDeg "90.0"^^xsd:decimal ;
+    tile:curvatureSign "vertical" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendExcavationCut .
+
+tile:ExcavationTrenchFloor a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 35 ;
+    rdfs:label "Excavated Trench / Pit Floor (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:excavation-floor_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "15.0"^^xsd:decimal ;
+    tile:curvatureSign "flat" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal false ;
+    tile:hasEdgeSocket tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendExcavationCut .
+
+tile:SpoilMoundHeaped a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 36 ;
+    rdfs:label "Heaped Excavated Spoil / Loose Earth Mound (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyExcavationSubsurface ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:spoil-mound_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "35.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+tile:BiogenicMoundAperture a tile:BaseTileArchetype ;
+    tile:archetypeGpuId 37 ;
+    rdfs:label "Biogenic Mound & Burrow / Ant-Nest Entrance Aperture (30 cm Neutral)" ;
+    tile:morphologyFamily tile:FamilyBiogenicAperture ;
+    tile:neutralAlbedoOnly true ;
+    tile:geometry10dUri tile10d:biogenic-aperture_10d ;
+    tile:minSlopeDeg "0.0"^^xsd:decimal ; tile:maxSlopeDeg "25.0"^^xsd:decimal ;
+    tile:curvatureSign "convex" ;
+    tile:canRotate90 true ; tile:canTiltToGisNormal true ;
+    tile:hasEdgeSocket tile:SocketNaturalContinuous ;
+    tile:socketBottom tile:SocketExcavationVoid ;
+    tile:usesBlendingContract tile:BlendOrganicC1 .
+
+# ---------------------------------------------------------------------------
+# 7. N3Logic Neighbor-Driven Transition Promotion Rules (Land, Rivers, Lakes, Bays, Coastlines)
+# ---------------------------------------------------------------------------
+
+{
+    ?p1 tile:usesArchetype tile:WaterSurfaceCalm ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype ?arch2 .
+    ?arch2 tile:hasEdgeSocket tile:SocketNaturalContinuous .
+} => {
+    ?p1 tile:promotesToTransition tile:WaterCrestBankStraight .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:CoastalWaterSurfWave ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype tile:FlatLevel .
+} => {
+    ?p1 tile:promotesToTransition tile:CoastalBeachSwashSlope .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:CoastalWaterSurfWave ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype tile:CliffFaceLedge .
+} => {
+    ?p1 tile:promotesToTransition tile:CoastalRockPlatformShelf .
+    ?p2 tile:promotesToTransition tile:CoastalHeadlandSeaCliff .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:PavementSlabFlat ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype ?arch2 .
+    ?arch2 tile:hasEdgeSocket tile:SocketNaturalContinuous .
+} => {
+    ?p1 tile:promotesToTransition tile:BevelledKerbStraight .
+} .
+
+{
+    ?p1 tile:usesArchetype tile:SlopeModerate ;
+        tile:adjacentTo ?p2 .
+    ?p2 tile:usesArchetype tile:CliffFaceLedge .
+} => {
+    ?p1 tile:promotesToTransition tile:CliffTalusScree .
+} .
+# ===== soil-strata-substrate.n3 =====
+# ===========================================================================
+# Webizen / QualiaDB Soil, Regolith, Bedrock, Benthic & Coastal Substrate Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Aligned 1:1 with:
+#   - qualia_core_db::domains::geospatial::terrain::M64StrataCell (64B DOD column,
+#     including the 12 reserved bytes for water_table_depth_m, root_cohesion_kpa, pore_water_kpa)
+#   - qualia_sim::geomechanics::SoilMechanicsProfile (cohesion, friction, pore water,
+#     root tensile reinforcement, bulking factor, angle of repose, UCS)
+#   - Australian Soil Classification 3rd Edition (Isbell & NCST 2021 — ALL 15 Soil Orders
+#     including Arenosol for coastal dunes, beaches & aeolian sand sheets)
+#   - ANSIS / GloSIS (GL_Horizon vs GL_Layer), OGC MUDDI, SOSA/SSN, QUDT, OBO ENVO
+#   - Fluvial, lacustrine, estuarine bay & coastal marine substrates.
+# ===========================================================================
+
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header
+# ---------------------------------------------------------------------------
+
+soil:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB Soil, Regolith, Benthic & Coastal Substrate Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Models all 15 Australian Soil Classification (3rd Ed. 2021) orders including Arenosol, 8 stratigraphic horizons mapped to M64StrataCell, 1:1 qualia-sim::geomechanics parameters, buried utility constraints (OGC MUDDI), and river/lake/bay/coastal benthic substrates." ;
+    soil:schemaVersion "1.1.0" ;
+    soil:ascEdition "ASC-3rd-Edition-2021-15-Orders" .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes (Aligned with ANSIS/GloSIS, OBO ENVO & OGC MUDDI)
+# ---------------------------------------------------------------------------
+
+soil:SubstrateMaterial a rdfs:Class ;
+    rdfs:label "Physical Ground or Benthic Substrate Material" .
+
+soil:SoilOrderASC a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Australian Soil Classification (ASC 3rd Ed.) Soil Order" .
+
+soil:SoilHorizonClass a rdfs:Class ;
+    rdfs:subClassOf glosis:GL_Horizon ;
+    rdfs:label "Pedological Stratigraphic Horizon" .
+
+soil:SoilTextureClass a rdfs:Class ;
+    rdfs:label "USDA / Australian Particle-Size Texture Class" .
+
+soil:BedrockLithology a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Underlying Bedrock Lithology" .
+
+soil:AquaticBenthicSubstrate a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Riverbed, Lakebed, Estuarine Bay & Coastal Marine Substrate" .
+
+soil:ConstructedSubstrate a rdfs:Class ;
+    rdfs:subClassOf soil:SubstrateMaterial ;
+    rdfs:label "Anthropogenic / Constructed Ground Surface" .
+
+soil:BuriedUtilityConduit a rdfs:Class ;
+    rdfs:subClassOf muddi:NetworkFeature ;
+    rdfs:label "Buried Civic Utility / Pipe / Cable Constraint (OGC MUDDI)" ;
+    rdfs:comment "Prevents unsafe 30 cm excavation across mapped water mains, fibre, or stormwater culverts." .
+
+soil:SoilLandscapeUnit a rdfs:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "GIS Soil Landscape Mapping Unit" .
+
+soil:StratigraphicColumn a rdfs:Class ;
+    rdfs:subClassOf glosis:GL_Layer ;
+    rdfs:label "Vertical Stratigraphic Column (M64StrataCell 64-Byte Binding)" .
+
+soil:CellSubstrateState a rdfs:Class ;
+    rdfs:subClassOf sosa:Observation ;
+    rdfs:label "Dynamic 30 cm Cell Substrate State" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties (1:1 Aligned with qualia-sim::geomechanics::SoilMechanicsProfile)
+# ---------------------------------------------------------------------------
+
+soil:m64FieldBinding a rdf:Property ; rdfs:domain soil:SoilHorizonClass ; rdfs:range xsd:string .
+soil:hasTexture a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range soil:SoilTextureClass .
+soil:bulkDensityKgM3 a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:cohesionKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:frictionAngleDeg a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:poreWaterPressureKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal ; rdfs:comment "Maps directly to SoilMechanicsProfile::pore_water_pressure_kpa (negative = capillary suction; positive = phreatic seepage)." .
+soil:rootTensileReinforcementKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal ; rdfs:comment "Maps directly to SoilMechanicsProfile::root_tensile_reinforcement_kpa supporting vegetated cut-banks and overhangs." .
+soil:soilToolAdhesionKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:bulkingFactor a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal ; rdfs:comment "Volumetric swell ratio upon excavation (e.g. 1.15 sand, 1.25 loam, 1.35 clay)." .
+soil:angleOfReposeDeg a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:unconfinedCompressiveStrengthKpa a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:infiltrationRateMmHr a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:rollingResistanceCoeff a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:tyreGripDry a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:tyreGripWet a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:excavationDifficulty01 a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:decimal .
+soil:phTypical a rdf:Property ; rdfs:domain soil:SoilOrderASC ; rdfs:range xsd:decimal .
+soil:organicCarbonPct a rdf:Property ; rdfs:domain soil:SoilOrderASC ; rdfs:range xsd:decimal .
+soil:supportsBurrowing a rdf:Property ; rdfs:domain soil:SubstrateMaterial ; rdfs:range xsd:boolean .
+
+soil:moistureFraction01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:waterTableDepthM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal ; rdfs:comment "Packed into M64StrataCell._reserved[0..4]; governs phreatic seepage and burrow flooding." .
+soil:piezometricHeadAhdM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:compactionIndex01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:rutDepthM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:litterCover01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:fireCharState01 a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:excavatedDepthM a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range xsd:decimal .
+soil:exposedHorizon a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range soil:SoilHorizonClass .
+soil:dominantSubstrate a rdf:Property ; rdfs:domain soil:CellSubstrateState ; rdfs:range soil:SubstrateMaterial .
+soil:underlyingBedrock a rdf:Property ; rdfs:domain soil:SoilLandscapeUnit ; rdfs:range soil:BedrockLithology .
+soil:columnAtCell a rdf:Property ; rdfs:domain soil:StratigraphicColumn ; rdfs:range grid:GridCell .
+
+# ---------------------------------------------------------------------------
+# 4. Vertical Stratigraphic Horizons (8 Horizons -> Direct M64StrataCell Mapping)
+# ---------------------------------------------------------------------------
+
+soil:HorizonO_OrganicLitter a soil:SoilHorizonClass ;
+    rdfs:label "O Horizon — Organic Leaf Litter, Bark & Duff" ;
+    soil:m64FieldBinding "regolith_m" .
+
+soil:HorizonP_PeatOrganic a soil:SoilHorizonClass ;
+    rdfs:label "P Horizon — Saturated Peat & Montane/Estuarine Organic Fibric Layer" ;
+    soil:m64FieldBinding "regolith_m" .
+
+soil:HorizonA1_Topsoil a soil:SoilHorizonClass ;
+    rdfs:label "A1 Horizon — Dark Mineral Topsoil & Rhizosphere" ;
+    soil:m64FieldBinding "silt_m" .
+
+soil:HorizonA2_Eluvial a soil:SoilHorizonClass ;
+    rdfs:label "A2 Horizon — Bleached Sandy / Gravelly Eluvial Layer" ;
+    soil:m64FieldBinding "sand_m" .
+
+soil:HorizonB_SubsoilClay a soil:SoilHorizonClass ;
+    rdfs:label "B Horizon — Structured Clay / Iron-Oxide Subsoil" ;
+    soil:m64FieldBinding "regolith_m" .
+
+soil:HorizonC_Saprolite a soil:SoilHorizonClass ;
+    rdfs:label "C Horizon — Weathered Fractured Saprolite" ;
+    soil:m64FieldBinding "saprolite_m" .
+
+soil:HorizonD_ContrastingSubstrate a soil:SoilHorizonClass ;
+    rdfs:label "D Horizon — Buried Alluvial Gravel, Shell Grit or Contrasting Substrate" ;
+    soil:m64FieldBinding "sand_m" .
+
+soil:HorizonR_Bedrock a soil:SoilHorizonClass ;
+    rdfs:label "R Horizon — Unweathered Parent Bedrock" ;
+    soil:m64FieldBinding "bedrock_m" .
+
+# ---------------------------------------------------------------------------
+# 5. Particle-Size Texture Classes
+# ---------------------------------------------------------------------------
+
+soil:TextureCoarseSand    a soil:SoilTextureClass ; rdfs:label "Coarse Alluvial & Coastal Quartz Sand" .
+soil:TextureSandyLoam     a soil:SoilTextureClass ; rdfs:label "Sandy Loam" .
+soil:TextureLoam          a soil:SoilTextureClass ; rdfs:label "Loam" .
+soil:TextureClayLoam      a soil:SoilTextureClass ; rdfs:label "Clay Loam" .
+soil:TextureHeavyClay     a soil:SoilTextureClass ; rdfs:label "Heavy Clay" .
+soil:TextureEstuarineMud  a soil:SoilTextureClass ; rdfs:label "Saturated Estuarine Silt-Clay Mud" .
+soil:TextureRiverShingle  a soil:SoilTextureClass ; rdfs:label "River Shingle, Pebbles & Cobbles" .
+soil:TextureGravellyScree a soil:SoilTextureClass ; rdfs:label "Angular Colluvial Gravel & Scree" .
+soil:TextureSolidRock     a soil:SoilTextureClass ; rdfs:label "Intact Bedrock" .
+
+# ---------------------------------------------------------------------------
+# 6. All 15 Australian Soil Classification (ASC 3rd Ed. 2021) Soil Orders
+# ---------------------------------------------------------------------------
+
+soil:OrderKandosol a soil:SoilOrderASC ;
+    rdfs:label "Kandosol (Massive Red/Yellow Tablelands Earth)" ;
+    skos:closeMatch envo:00001998 ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1420.0"^^xsd:decimal ;
+    soil:cohesionKpa "14.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "31.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-14.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "6.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.25"^^xsd:decimal ;
+    soil:angleOfReposeDeg "34.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "95.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "32.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.042"^^xsd:decimal ;
+    soil:tyreGripDry "0.74"^^xsd:decimal ;
+    soil:tyreGripWet "0.52"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.35"^^xsd:decimal ;
+    soil:phTypical "5.8"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderChromosol a soil:SoilOrderASC ;
+    rdfs:label "Chromosol (Red/Brown Texture-Contrast Woodland Soil)" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "1380.0"^^xsd:decimal ;
+    soil:cohesionKpa "18.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "29.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-16.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "8.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.28"^^xsd:decimal ;
+    soil:angleOfReposeDeg "33.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "115.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "22.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.045"^^xsd:decimal ;
+    soil:tyreGripDry "0.72"^^xsd:decimal ;
+    soil:tyreGripWet "0.46"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.42"^^xsd:decimal ;
+    soil:phTypical "6.2"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderRudosol a soil:SoilOrderASC ;
+    rdfs:label "Rudosol (Shallow Skeletal Ridge & Steep-Slope Soil)" ;
+    soil:hasTexture soil:TextureGravellyScree ;
+    soil:bulkDensityKgM3 "1580.0"^^xsd:decimal ;
+    soil:cohesionKpa "8.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "36.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-8.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "4.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.30"^^xsd:decimal ;
+    soil:angleOfReposeDeg "37.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "140.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "58.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.055"^^xsd:decimal ;
+    soil:tyreGripDry "0.70"^^xsd:decimal ;
+    soil:tyreGripWet "0.58"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.68"^^xsd:decimal ;
+    soil:phTypical "5.4"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderTenosol a soil:SoilOrderASC ;
+    rdfs:label "Tenosol (Sandy Alluvial River Terrace & Shingle Soil)" ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1520.0"^^xsd:decimal ;
+    soil:cohesionKpa "4.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "33.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-5.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "7.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.15"^^xsd:decimal ;
+    soil:angleOfReposeDeg "32.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "45.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "95.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.075"^^xsd:decimal ;
+    soil:tyreGripDry "0.62"^^xsd:decimal ;
+    soil:tyreGripWet "0.55"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.18"^^xsd:decimal ;
+    soil:phTypical "6.4"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderArenosol a soil:SoilOrderASC ;
+    rdfs:label "Arenosol (Deep Coastal Dune, Beach Barrier & Aeolian Sand — ASC 3rd Ed. 2021)" ;
+    skos:closeMatch envo:01000017 ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1560.0"^^xsd:decimal ;
+    soil:cohesionKpa "1.5"^^xsd:decimal ;
+    soil:frictionAngleDeg "32.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-3.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "3.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.12"^^xsd:decimal ;
+    soil:angleOfReposeDeg "31.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "18.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "180.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.135"^^xsd:decimal ;
+    soil:tyreGripDry "0.48"^^xsd:decimal ;
+    soil:tyreGripWet "0.62"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.08"^^xsd:decimal ;
+    soil:phTypical "6.8"^^xsd:decimal ;
+    soil:supportsBurrowing false ;
+    rdfs:comment "15th ASC soil order (Isbell & NCST 2021): deep > 1 m unconsolidated sandy profiles across Australian coastal dunes, beach barriers, and arid dunefields; damp swash sand gains capillary traction over dry loose dune sand." .
+
+soil:OrderSodosol a soil:SoilOrderASC ;
+    rdfs:label "Sodosol (Dispersive Sodic Subsoil Clay)" ;
+    soil:hasTexture soil:TextureClayLoam ;
+    soil:bulkDensityKgM3 "1460.0"^^xsd:decimal ;
+    soil:cohesionKpa "24.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "24.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-18.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "4.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.34"^^xsd:decimal ;
+    soil:angleOfReposeDeg "28.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "130.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "6.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.062"^^xsd:decimal ;
+    soil:tyreGripDry "0.68"^^xsd:decimal ;
+    soil:tyreGripWet "0.28"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.58"^^xsd:decimal ;
+    soil:phTypical "7.1"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderDermosol a soil:SoilOrderASC ;
+    rdfs:label "Dermosol (Well-Structured Fertile Loam)" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "1300.0"^^xsd:decimal ;
+    soil:cohesionKpa "16.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "28.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-15.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "9.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.26"^^xsd:decimal ;
+    soil:angleOfReposeDeg "32.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "100.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "38.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.046"^^xsd:decimal ;
+    soil:tyreGripDry "0.73"^^xsd:decimal ;
+    soil:tyreGripWet "0.44"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.30"^^xsd:decimal ;
+    soil:phTypical "6.3"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderFerrosol a soil:SoilOrderASC ;
+    rdfs:label "Ferrosol (High-Iron Red Basaltic Volcanic Soil)" ;
+    soil:hasTexture soil:TextureClayLoam ;
+    soil:bulkDensityKgM3 "1250.0"^^xsd:decimal ;
+    soil:cohesionKpa "19.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "30.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-14.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "8.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.28"^^xsd:decimal ;
+    soil:angleOfReposeDeg "34.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "110.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "52.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.044"^^xsd:decimal ;
+    soil:tyreGripDry "0.74"^^xsd:decimal ;
+    soil:tyreGripWet "0.48"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.32"^^xsd:decimal ;
+    soil:phTypical "5.9"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderHydrosol a soil:SoilOrderASC ;
+    rdfs:label "Hydrosol (Seasonally Saturated Riparian, Lake-Edge & Estuarine Soil)" ;
+    soil:hasTexture soil:TextureEstuarineMud ;
+    soil:bulkDensityKgM3 "1220.0"^^xsd:decimal ;
+    soil:cohesionKpa "12.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "20.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "2.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "6.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.18"^^xsd:decimal ;
+    soil:angleOfReposeDeg "22.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "35.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "8.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.110"^^xsd:decimal ;
+    soil:tyreGripDry "0.58"^^xsd:decimal ;
+    soil:tyreGripWet "0.24"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.25"^^xsd:decimal ;
+    soil:phTypical "6.0"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderVertosol a soil:SoilOrderASC ;
+    rdfs:label "Vertosol (Cracking Shrink-Swell Heavy Clay)" ;
+    soil:hasTexture soil:TextureHeavyClay ;
+    soil:bulkDensityKgM3 "1340.0"^^xsd:decimal ;
+    soil:cohesionKpa "32.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "19.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-22.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "5.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.38"^^xsd:decimal ;
+    soil:angleOfReposeDeg "26.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "165.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "3.5"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.085"^^xsd:decimal ;
+    soil:tyreGripDry "0.70"^^xsd:decimal ;
+    soil:tyreGripWet "0.20"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.65"^^xsd:decimal ;
+    soil:phTypical "7.8"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderKurosol a soil:SoilOrderASC ;
+    rdfs:label "Kurosol (Strongly Acidic Texture-Contrast Soil)" ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1410.0"^^xsd:decimal ;
+    soil:cohesionKpa "15.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "28.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-14.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "6.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.26"^^xsd:decimal ;
+    soil:angleOfReposeDeg "31.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "95.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "18.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.048"^^xsd:decimal ;
+    soil:tyreGripDry "0.71"^^xsd:decimal ;
+    soil:tyreGripWet "0.42"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.45"^^xsd:decimal ;
+    soil:phTypical "4.7"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderPodosol a soil:SoilOrderASC ;
+    rdfs:label "Podosol (Leached Organic-Rich Coastal Heath Sand)" ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1450.0"^^xsd:decimal ;
+    soil:cohesionKpa "3.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "32.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-6.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "5.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.14"^^xsd:decimal ;
+    soil:angleOfReposeDeg "32.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "30.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "120.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.082"^^xsd:decimal ;
+    soil:tyreGripDry "0.58"^^xsd:decimal ;
+    soil:tyreGripWet "0.52"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.14"^^xsd:decimal ;
+    soil:phTypical "4.9"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderCalcarosol a soil:SoilOrderASC ;
+    rdfs:label "Calcarosol (Calcareous Dryland & Coastal Limestone Soil)" ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1440.0"^^xsd:decimal ;
+    soil:cohesionKpa "12.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "30.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-12.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "4.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.22"^^xsd:decimal ;
+    soil:angleOfReposeDeg "33.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "85.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "28.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.045"^^xsd:decimal ;
+    soil:tyreGripDry "0.73"^^xsd:decimal ;
+    soil:tyreGripWet "0.48"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.38"^^xsd:decimal ;
+    soil:phTypical "8.2"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:OrderOrganosol a soil:SoilOrderASC ;
+    rdfs:label "Organosol (Montane Bog & High-Organic Peat)" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "650.0"^^xsd:decimal ;
+    soil:cohesionKpa "10.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "18.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "1.5"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "11.0"^^xsd:decimal ;
+    soil:bulkingFactor "1.20"^^xsd:decimal ;
+    soil:angleOfReposeDeg "24.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "28.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "65.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.140"^^xsd:decimal ;
+    soil:tyreGripDry "0.48"^^xsd:decimal ;
+    soil:tyreGripWet "0.22"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.15"^^xsd:decimal ;
+    soil:phTypical "4.8"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:OrderAnthroposol a soil:SoilOrderASC ;
+    rdfs:label "Anthroposol (Human-Modified Fill, Garden & Camp-Ground Soil)" ;
+    soil:hasTexture soil:TextureSandyLoam ;
+    soil:bulkDensityKgM3 "1550.0"^^xsd:decimal ;
+    soil:cohesionKpa "14.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "32.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-10.0"^^xsd:decimal ;
+    soil:rootTensileReinforcementKpa "3.5"^^xsd:decimal ;
+    soil:bulkingFactor "1.24"^^xsd:decimal ;
+    soil:angleOfReposeDeg "34.0"^^xsd:decimal ;
+    soil:unconfinedCompressiveStrengthKpa "90.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "35.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.036"^^xsd:decimal ;
+    soil:tyreGripDry "0.78"^^xsd:decimal ;
+    soil:tyreGripWet "0.60"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.35"^^xsd:decimal ;
+    soil:phTypical "6.6"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+# ---------------------------------------------------------------------------
+# 7. Riverbed, Lakebed, Estuarine Bay & Coastal Marine Benthic Substrates
+# ---------------------------------------------------------------------------
+
+soil:SubstrateRiverBedCobble a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Armoured Fluvial Riverbed Cobbles & Quartz Shingle" ;
+    soil:hasTexture soil:TextureRiverShingle ;
+    soil:bulkDensityKgM3 "1880.0"^^xsd:decimal ;
+    soil:cohesionKpa "1.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "38.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.090"^^xsd:decimal ;
+    soil:tyreGripDry "0.66"^^xsd:decimal ;
+    soil:tyreGripWet "0.42"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.48"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateLacustrineSiltBed a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Submerged Lake & Reservoir Fine Benthic Silt" ;
+    soil:hasTexture soil:TextureEstuarineMud ;
+    soil:bulkDensityKgM3 "1320.0"^^xsd:decimal ;
+    soil:cohesionKpa "6.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "16.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.160"^^xsd:decimal ;
+    soil:tyreGripDry "0.52"^^xsd:decimal ;
+    soil:tyreGripWet "0.18"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.12"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateCoastalQuartzSand a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Coastal Beach Swash & Sheltered Bay Quartz Sand" ;
+    soil:hasTexture soil:TextureCoarseSand ;
+    soil:bulkDensityKgM3 "1620.0"^^xsd:decimal ;
+    soil:cohesionKpa "2.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "33.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "-4.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "210.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.115"^^xsd:decimal ;
+    soil:tyreGripDry "0.46"^^xsd:decimal ;
+    soil:tyreGripWet "0.64"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.08"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateEstuarineMangroveMud a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Intertidal Estuarine Bay & Mangrove Saline Mudflat" ;
+    soil:hasTexture soil:TextureEstuarineMud ;
+    soil:bulkDensityKgM3 "1280.0"^^xsd:decimal ;
+    soil:cohesionKpa "9.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "15.0"^^xsd:decimal ;
+    soil:poreWaterPressureKpa "3.0"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "2.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.195"^^xsd:decimal ;
+    soil:tyreGripDry "0.45"^^xsd:decimal ;
+    soil:tyreGripWet "0.14"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.15"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+soil:SubstrateIntertidalRockPlatform a soil:AquaticBenthicSubstrate ;
+    rdfs:label "Wave-Cut Coastal Sandstone / Basalt Intertidal Rock Platform" ;
+    soil:hasTexture soil:TextureSolidRock ;
+    soil:bulkDensityKgM3 "2480.0"^^xsd:decimal ;
+    soil:cohesionKpa "680.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "45.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.032"^^xsd:decimal ;
+    soil:tyreGripDry "0.78"^^xsd:decimal ;
+    soil:tyreGripWet "0.26"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.96"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+# ---------------------------------------------------------------------------
+# 8. Bedrock Lithologies & Constructed Civic Substrates
+# ---------------------------------------------------------------------------
+
+soil:BedrockSilurianVolcanic a soil:BedrockLithology ;
+    rdfs:label "ACT Silurian Dacite & Ignimbrite Volcanics (Cotter / Stromlo)" ;
+    soil:hasTexture soil:TextureSolidRock ;
+    soil:bulkDensityKgM3 "2640.0"^^xsd:decimal ;
+    soil:cohesionKpa "950.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "48.0"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.98"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.025"^^xsd:decimal ;
+    soil:tyreGripDry "0.82"^^xsd:decimal ;
+    soil:tyreGripWet "0.62"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:BedrockCanberraGranite a soil:BedrockLithology ;
+    rdfs:label "Murrumbidgee Batholith Granite / Granodiorite" ;
+    soil:hasTexture soil:TextureSolidRock ;
+    soil:bulkDensityKgM3 "2680.0"^^xsd:decimal ;
+    soil:cohesionKpa "1200.0"^^xsd:decimal ;
+    soil:frictionAngleDeg "50.0"^^xsd:decimal ;
+    soil:excavationDifficulty01 "1.00"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.022"^^xsd:decimal ;
+    soil:tyreGripDry "0.84"^^xsd:decimal ;
+    soil:tyreGripWet "0.64"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateBitumenAsphalt a soil:ConstructedSubstrate ;
+    rdfs:label "Sealed Rural Bitumen Asphalt" ;
+    soil:bulkDensityKgM3 "2350.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.014"^^xsd:decimal ;
+    soil:tyreGripDry "0.96"^^xsd:decimal ;
+    soil:tyreGripWet "0.78"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.92"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "0.5"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateCrushedGranite a soil:ConstructedSubstrate ;
+    rdfs:label "Compacted Decomposed Granite Roadbase / Camp Pad" ;
+    soil:hasTexture soil:TextureGravellyScree ;
+    soil:bulkDensityKgM3 "1920.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.028"^^xsd:decimal ;
+    soil:tyreGripDry "0.82"^^xsd:decimal ;
+    soil:tyreGripWet "0.68"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.55"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "42.0"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateConcrete a soil:ConstructedSubstrate ;
+    rdfs:label "Structural Concrete Pavement / Kerb" ;
+    soil:bulkDensityKgM3 "2400.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.013"^^xsd:decimal ;
+    soil:tyreGripDry "0.95"^^xsd:decimal ;
+    soil:tyreGripWet "0.76"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.96"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "0.2"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateHardwoodTimber a soil:ConstructedSubstrate ;
+    rdfs:label "Hardwood Sleeper / Wharf / Bridge Decking Timber" ;
+    soil:bulkDensityKgM3 "920.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.018"^^xsd:decimal ;
+    soil:tyreGripDry "0.80"^^xsd:decimal ;
+    soil:tyreGripWet "0.52"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.75"^^xsd:decimal ;
+    soil:supportsBurrowing false .
+
+soil:SubstrateGardenMulch a soil:ConstructedSubstrate ;
+    rdfs:label "Community Grounds Mulched Compost Garden Bed" ;
+    soil:hasTexture soil:TextureLoam ;
+    soil:bulkDensityKgM3 "880.0"^^xsd:decimal ;
+    soil:rollingResistanceCoeff "0.095"^^xsd:decimal ;
+    soil:tyreGripDry "0.55"^^xsd:decimal ;
+    soil:tyreGripWet "0.35"^^xsd:decimal ;
+    soil:excavationDifficulty01 "0.10"^^xsd:decimal ;
+    soil:infiltrationRateMmHr "110.0"^^xsd:decimal ;
+    soil:supportsBurrowing true .
+
+# ---------------------------------------------------------------------------
+# 9. Cotter Valley Soil Landscape Units (ACTmapi ACTGOV_Soil_Landscapes)
+# ---------------------------------------------------------------------------
+
+soil:LandscapeCotterCampbell a soil:SoilLandscapeUnit ;
+    rdfs:label "ACTmapi Campbell (caw) — Steep Silurian Volcanic Hills & Cotter Gorge" ;
+    dct:source actmapi:ACTGOV_Soil_Landscapes ;
+    soil:dominantSubstrate soil:OrderRudosol ;
+    soil:underlyingBedrock soil:BedrockSilurianVolcanic .
+
+soil:LandscapeCotterAlluvial a soil:SoilLandscapeUnit ;
+    rdfs:label "Cotter & Murrumbidgee Alluvial Sand/Shingle Terraces" ;
+    dct:source actmapi:ACTGOV_Soil_Landscapes ;
+    soil:dominantSubstrate soil:OrderTenosol ;
+    soil:underlyingBedrock soil:BedrockCanberraGranite .
+
+soil:LandscapeStromloBoxGum a soil:SoilLandscapeUnit ;
+    rdfs:label "Stromlo & Cotter Road Foothills Red-Brown Kandosol / Chromosol" ;
+    dct:source actmapi:ACTGOV_Soil_Landscapes ;
+    soil:dominantSubstrate soil:OrderKandosol ;
+    soil:underlyingBedrock soil:BedrockSilurianVolcanic .
+
+# ---------------------------------------------------------------------------
+# 10. N3Logic Excavation & Phreatic Seepage Rules
+# ---------------------------------------------------------------------------
+
+{
+    ?state a soil:CellSubstrateState ;
+           soil:excavatedDepthM ?d .
+    ?d log:notLessThan "0.30"^^xsd:decimal .
+} => {
+    ?state soil:exposedHorizon soil:HorizonB_SubsoilClay ;
+           soil:litterCover01 "0.0"^^xsd:decimal .
+} .
+
+{
+    ?state a soil:CellSubstrateState ;
+           soil:excavatedDepthM ?d .
+    ?d log:notLessThan "0.90"^^xsd:decimal .
+} => {
+    ?state soil:exposedHorizon soil:HorizonC_Saprolite .
+} .
+# ===== emf-surface-appearance.n3 =====
+# ===========================================================================
+# Webizen / QualiaDB .emf Spectral Surface & Hydro-Coastal Optical Ontology (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Formalizes how NEUTRAL ("grey")
+# 30 cm .10d base-tiles receive their live visual surface appearance from
+# the .emf electromagnetic / spectral media layer draped over them, reusing
+# QualiaDB's canonical portal_emf_binding predicates:
+#   urn:qualia:anatomy:atlas:appearance:*
+#
+# v1.1 Expansion:
+#   - Explicitly distinguishes compact GPU uniform SoilSpectralProfileGpu
+#     (64 B, WebGPU + WebGL2 uniform compatible) from Q42EMF64 EmfCellRecord64
+#     (scientific Stokes/Poynting/6-band spectral cell in emf_spectrum.rs),
+#   - 16 deterministic gpuProfileId (0..15) profiles covering Tablelands soils,
+#     woodland/grassland cover, Silurian rock, roads/pads, AND Rivers, Lakes,
+#     Estuarine Bays, Coastal Ocean, Beach Sand, Mudflats & Rock Platforms,
+#   - Beer-Lambert water depth attenuation (kdAttenuationPerM), turbidity NTU,
+#     salinity PSU, Lekner-Dorf 1610 nm SWIR wetness coupling, and
+#     ModulatorTidalSwashZone + ModulatorParaconsistentLens.
+# ===========================================================================
+
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header
+# ---------------------------------------------------------------------------
+
+emf:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB .emf Spectral Surface & Hydro-Coastal Appearance Ontology (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Binds neutral-grey 30 cm .10d base-tile geometry to .emf spectral reflectance profiles (land, river, lake, bay, coastline) and spatial optical companions driven by soil mineralogy, water depth/turbidity, tidal swash, wear, fire, and paraconsistent lenses." ;
+    emf:schemaVersion "1.1.0" ;
+    emf:profileCount 16 ;
+    emf:webgl2UniformCompatible true .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+emf:SpectralSurfaceProfile a rdfs:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Reusable .emf Spectral Surface Material Profile (SoilSpectralProfileGpu)" .
+
+emf:SpatialEmfFieldLayer a rdfs:Class ;
+    rdfs:subClassOf app:IllustrativeFieldCompanion, prov:Entity ;
+    rdfs:label "Spatial .emf Optical Field Layer (Q42EMF64 Companion)" .
+
+emf:SpectralModulator a rdfs:Class ;
+    rdfs:label "Dynamic Physical & Epistemic Spectral Modulator" .
+
+emf:TileSurfaceBinding a rdfs:Class ;
+    rdfs:label "Resolved 30 cm Tile-to-EMF Optical Binding" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+emf:gpuProfileId a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:integer ; rdfs:comment "Deterministic index (0..63) into the WebGPU/WebGL2 SoilSpectralProfileGpu uniform array." .
+emf:appliesToSubstrate a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range soil:SubstrateMaterial .
+emf:appliesToHorizon a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range soil:SoilHorizonClass .
+emf:emfProfileUri a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:anyURI .
+emf:reflectanceBlue490nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceGreen560nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceRed665nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceNir842nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:reflectanceSwir1610nm a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:roughnessDry01 a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:roughnessWet01 a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:wetDarkeningFactor a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:dielectricIor a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:microGrainScaleM a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:kdAttenuationPerM a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal ; rdfs:comment "Diffuse downwelling Beer-Lambert attenuation coefficient K_d (m^-1) governing underwater benthic visibility in rivers, lakes, bays, and coastal shelves." .
+emf:turbidityNtu a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+emf:salinityPsu a rdf:Property ; rdfs:domain emf:SpectralSurfaceProfile ; rdfs:range xsd:decimal .
+
+emf:bindsTilePlacement a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range tile:TilePlacement .
+emf:bindsSpectralProfile a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range emf:SpectralSurfaceProfile .
+emf:bindsSpatialEmf a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range emf:SpatialEmfFieldLayer .
+emf:hasSubstrateState a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range soil:CellSubstrateState .
+emf:modulatedBy a rdf:Property ; rdfs:domain emf:TileSurfaceBinding ; rdfs:range emf:SpectralModulator .
+
+# ---------------------------------------------------------------------------
+# 4. Canonical .emf Spectral Surface Profiles (16 Profiles: Land, Rivers, Lakes, Bays, Coast)
+# ---------------------------------------------------------------------------
+
+emf:ProfileRedBrownKandosol a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 0 ;
+    rdfs:label "Red-Brown Tablelands Kandosol Earth (.emf)" ;
+    emf:appliesToSubstrate soil:OrderKandosol ;
+    emf:appliesToHorizon soil:HorizonB_SubsoilClay ;
+    emf:emfProfileUri emfres:soil-kandosol-redbrown_emf ;
+    emf:reflectanceRed665nm "0.285"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.185"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.110"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.340"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.390"^^xsd:decimal ;
+    emf:roughnessDry01 "0.93"^^xsd:decimal ;
+    emf:roughnessWet01 "0.56"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.52"^^xsd:decimal ;
+    emf:dielectricIor "1.54"^^xsd:decimal ;
+    emf:microGrainScaleM "0.008"^^xsd:decimal .
+
+emf:ProfileBoxGumWoodlandDuff a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 1 ;
+    rdfs:label "Yellow Box – Blakely's Red Gum Olive Litter & Loam (.emf)" ;
+    emf:appliesToSubstrate soil:OrderChromosol ;
+    emf:appliesToHorizon soil:HorizonO_OrganicLitter ;
+    emf:emfProfileUri emfres:cover-boxgum-duff_emf ;
+    emf:reflectanceRed665nm "0.180"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.195"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.100"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.390"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.260"^^xsd:decimal ;
+    emf:roughnessDry01 "0.94"^^xsd:decimal ;
+    emf:roughnessWet01 "0.68"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.60"^^xsd:decimal ;
+    emf:dielectricIor "1.48"^^xsd:decimal ;
+    emf:microGrainScaleM "0.045"^^xsd:decimal .
+
+emf:ProfileKangarooGrassland a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 2 ;
+    rdfs:label "Dry Golden Canberra Kangaroo Grass Meadow (.emf)" ;
+    emf:appliesToSubstrate soil:OrderChromosol ;
+    emf:appliesToHorizon soil:HorizonO_OrganicLitter ;
+    emf:emfProfileUri emfres:cover-kangaroo-grass_emf ;
+    emf:reflectanceRed665nm "0.275"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.230"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.105"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.420"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.310"^^xsd:decimal ;
+    emf:roughnessDry01 "0.91"^^xsd:decimal ;
+    emf:roughnessWet01 "0.70"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.68"^^xsd:decimal ;
+    emf:dielectricIor "1.45"^^xsd:decimal ;
+    emf:microGrainScaleM "0.060"^^xsd:decimal .
+
+emf:ProfileSilurianVolcanicCliff a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 3 ;
+    rdfs:label "Weathered Cotter Silurian Volcanic & Granite Rock (.emf)" ;
+    emf:appliesToSubstrate soil:BedrockSilurianVolcanic ;
+    emf:appliesToHorizon soil:HorizonR_Bedrock ;
+    emf:emfProfileUri emfres:rock-silurian-granite_emf ;
+    emf:reflectanceRed665nm "0.305"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.285"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.255"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.320"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.350"^^xsd:decimal ;
+    emf:roughnessDry01 "0.95"^^xsd:decimal ;
+    emf:roughnessWet01 "0.52"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.78"^^xsd:decimal ;
+    emf:dielectricIor "1.56"^^xsd:decimal ;
+    emf:microGrainScaleM "0.120"^^xsd:decimal .
+
+emf:ProfileCotterRiverShingle a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 4 ;
+    rdfs:label "Cotter Alluvial Sand & Quartz River Shingle (.emf)" ;
+    emf:appliesToSubstrate soil:OrderTenosol ;
+    emf:appliesToHorizon soil:HorizonA2_Eluvial ;
+    emf:emfProfileUri emfres:alluvial-cotter-shingle_emf ;
+    emf:reflectanceRed665nm "0.335"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.290"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.205"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.370"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.410"^^xsd:decimal ;
+    emf:roughnessDry01 "0.88"^^xsd:decimal ;
+    emf:roughnessWet01 "0.34"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.54"^^xsd:decimal ;
+    emf:dielectricIor "1.54"^^xsd:decimal ;
+    emf:microGrainScaleM "0.035"^^xsd:decimal .
+
+emf:ProfileGullyHydrosolMud a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 5 ;
+    rdfs:label "Damp Riparian Gully & Lake-Edge Hydrosol Silt (.emf)" ;
+    emf:appliesToSubstrate soil:OrderHydrosol ;
+    emf:appliesToHorizon soil:HorizonA1_Topsoil ;
+    emf:emfProfileUri emfres:soil-hydrosol-silt_emf ;
+    emf:reflectanceRed665nm "0.130"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.155"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.095"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.210"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.140"^^xsd:decimal ;
+    emf:roughnessDry01 "0.86"^^xsd:decimal ;
+    emf:roughnessWet01 "0.24"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.48"^^xsd:decimal ;
+    emf:dielectricIor "1.42"^^xsd:decimal ;
+    emf:microGrainScaleM "0.005"^^xsd:decimal .
+
+emf:ProfileCotterRiverWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 6 ;
+    rdfs:label "Clear Tablelands Flowing River Water (.emf)" ;
+    emf:emfProfileUri emfres:water-cotter-river_emf ;
+    emf:reflectanceRed665nm "0.045"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.175"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.210"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.015"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.005"^^xsd:decimal ;
+    emf:roughnessDry01 "0.12"^^xsd:decimal ;
+    emf:roughnessWet01 "0.08"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.333"^^xsd:decimal ;
+    emf:microGrainScaleM "0.015"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.65"^^xsd:decimal ;
+    emf:turbidityNtu "3.5"^^xsd:decimal ;
+    emf:salinityPsu "0.1"^^xsd:decimal .
+
+emf:ProfileRuralBitumen a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 7 ;
+    rdfs:label "Weathered Australian Rural Bitumen Asphalt (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateBitumenAsphalt ;
+    emf:emfProfileUri emfres:civil-rural-bitumen_emf ;
+    emf:reflectanceRed665nm "0.085"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.088"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.085"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.105"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.120"^^xsd:decimal ;
+    emf:roughnessDry01 "0.84"^^xsd:decimal ;
+    emf:roughnessWet01 "0.28"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.62"^^xsd:decimal ;
+    emf:dielectricIor "1.52"^^xsd:decimal ;
+    emf:microGrainScaleM "0.012"^^xsd:decimal .
+
+emf:ProfileCrushedGranitePad a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 8 ;
+    rdfs:label "Compacted Crushed-Granite Camp Bay & Verge (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateCrushedGranite ;
+    emf:emfProfileUri emfres:civil-crushed-granite_emf ;
+    emf:reflectanceRed665nm "0.295"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.245"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.180"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.330"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.360"^^xsd:decimal ;
+    emf:roughnessDry01 "0.89"^^xsd:decimal ;
+    emf:roughnessWet01 "0.54"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.60"^^xsd:decimal ;
+    emf:dielectricIor "1.54"^^xsd:decimal ;
+    emf:microGrainScaleM "0.020"^^xsd:decimal .
+
+emf:ProfileConcreteKerb a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 9 ;
+    rdfs:label "Structural Concrete Pavement & Kerb (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateConcrete ;
+    emf:emfProfileUri emfres:civil-concrete_emf ;
+    emf:reflectanceRed665nm "0.550"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.535"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.495"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.540"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.510"^^xsd:decimal ;
+    emf:roughnessDry01 "0.82"^^xsd:decimal ;
+    emf:roughnessWet01 "0.42"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.68"^^xsd:decimal ;
+    emf:dielectricIor "1.50"^^xsd:decimal ;
+    emf:microGrainScaleM "0.004"^^xsd:decimal .
+
+# --- Lakes, Bays & Coastline .emf Spectral Profiles (10..15) ---
+
+emf:ProfileLakeReservoirWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 10 ;
+    rdfs:label "Deep Lacustrine Lake & Reservoir Water (Cotter Dam / LBG .emf)" ;
+    emf:emfProfileUri emfres:water-lake-reservoir_emf ;
+    emf:reflectanceRed665nm "0.032"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.140"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.190"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.010"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.004"^^xsd:decimal ;
+    emf:roughnessDry01 "0.08"^^xsd:decimal ;
+    emf:roughnessWet01 "0.06"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.333"^^xsd:decimal ;
+    emf:microGrainScaleM "0.025"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.45"^^xsd:decimal ;
+    emf:turbidityNtu "2.2"^^xsd:decimal ;
+    emf:salinityPsu "0.1"^^xsd:decimal .
+
+emf:ProfileEstuarineBayWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 11 ;
+    rdfs:label "Sheltered Estuarine Bay Brackish-Marine Water (.emf)" ;
+    emf:emfProfileUri emfres:water-estuarine-bay_emf ;
+    emf:reflectanceRed665nm "0.048"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.185"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.195"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.012"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.004"^^xsd:decimal ;
+    emf:roughnessDry01 "0.11"^^xsd:decimal ;
+    emf:roughnessWet01 "0.09"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.339"^^xsd:decimal ;
+    emf:microGrainScaleM "0.030"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.55"^^xsd:decimal ;
+    emf:turbidityNtu "6.0"^^xsd:decimal ;
+    emf:salinityPsu "28.0"^^xsd:decimal .
+
+emf:ProfileCoastalOceanWater a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 12 ;
+    rdfs:label "Open Coastal Pelagic & Shoaling Surf Ocean Water (.emf)" ;
+    emf:emfProfileUri emfres:water-coastal-ocean_emf ;
+    emf:reflectanceRed665nm "0.024"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.135"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.245"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.008"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.003"^^xsd:decimal ;
+    emf:roughnessDry01 "0.16"^^xsd:decimal ;
+    emf:roughnessWet01 "0.14"^^xsd:decimal ;
+    emf:wetDarkeningFactor "1.00"^^xsd:decimal ;
+    emf:dielectricIor "1.340"^^xsd:decimal ;
+    emf:microGrainScaleM "0.040"^^xsd:decimal ;
+    emf:kdAttenuationPerM "0.18"^^xsd:decimal ;
+    emf:turbidityNtu "1.2"^^xsd:decimal ;
+    emf:salinityPsu "35.5"^^xsd:decimal .
+
+emf:ProfileCoastalBeachSand a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 13 ;
+    rdfs:label "Australian Coastal Quartz Beach & Arenosol Dune Sand (.emf)" ;
+    emf:appliesToSubstrate soil:OrderArenosol ;
+    emf:appliesToHorizon soil:HorizonA2_Eluvial ;
+    emf:emfProfileUri emfres:coast-quartz-sand_emf ;
+    emf:reflectanceRed665nm "0.620"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.565"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.455"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.660"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.690"^^xsd:decimal ;
+    emf:roughnessDry01 "0.86"^^xsd:decimal ;
+    emf:roughnessWet01 "0.22"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.52"^^xsd:decimal ;
+    emf:dielectricIor "1.544"^^xsd:decimal ;
+    emf:microGrainScaleM "0.002"^^xsd:decimal .
+
+emf:ProfileEstuarineMudflat a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 14 ;
+    rdfs:label "Intertidal Bay & Mangrove Saline Mudflat (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateEstuarineMangroveMud ;
+    emf:emfProfileUri emfres:bay-estuarine-mudflat_emf ;
+    emf:reflectanceRed665nm "0.115"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.125"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.095"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.145"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.105"^^xsd:decimal ;
+    emf:roughnessDry01 "0.74"^^xsd:decimal ;
+    emf:roughnessWet01 "0.14"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.46"^^xsd:decimal ;
+    emf:dielectricIor "1.40"^^xsd:decimal ;
+    emf:microGrainScaleM "0.003"^^xsd:decimal .
+
+emf:ProfileCoastalRockPlatform a emf:SpectralSurfaceProfile ;
+    emf:gpuProfileId 15 ;
+    rdfs:label "Wave-Cut Sandstone / Basalt Coastal Rock Platform (.emf)" ;
+    emf:appliesToSubstrate soil:SubstrateIntertidalRockPlatform ;
+    emf:emfProfileUri emfres:coast-rock-platform_emf ;
+    emf:reflectanceRed665nm "0.340"^^xsd:decimal ;
+    emf:reflectanceGreen560nm "0.305"^^xsd:decimal ;
+    emf:reflectanceBlue490nm "0.240"^^xsd:decimal ;
+    emf:reflectanceNir842nm "0.355"^^xsd:decimal ;
+    emf:reflectanceSwir1610nm "0.370"^^xsd:decimal ;
+    emf:roughnessDry01 "0.90"^^xsd:decimal ;
+    emf:roughnessWet01 "0.26"^^xsd:decimal ;
+    emf:wetDarkeningFactor "0.64"^^xsd:decimal ;
+    emf:dielectricIor "1.55"^^xsd:decimal ;
+    emf:microGrainScaleM "0.080"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 5. Dynamic Physical & Epistemic Modulators + N3Logic Coupling Rules
+# ---------------------------------------------------------------------------
+
+emf:ModulatorMoistureFilm a emf:SpectralModulator ;
+    rdfs:label "Lekner-Dorf 1610 nm SWIR Water-Film Darkening & Specular Gloss" .
+
+emf:ModulatorExcavationSubsoil a emf:SpectralModulator ;
+    rdfs:label "Subsoil Horizon Spectral Reveal on Digging" .
+
+emf:ModulatorTyreCompactionWear a emf:SpectralModulator ;
+    rdfs:label "Wheel-Track Litter Clearing & Mineral Exposure" .
+
+emf:ModulatorBiogenicMoundApron a emf:SpectralModulator ;
+    rdfs:label "Ant-Nest / Burrow Excavated Gravel Apron Clearing" .
+
+emf:ModulatorFireEcologyChar a emf:SpectralModulator ;
+    rdfs:label "Post-Fire Ash Darkening & Epicormic Recovery Curve" .
+
+emf:ModulatorTidalSwashZone a emf:SpectralModulator ;
+    rdfs:label "Dynamic Tidal & Swash Capillary Darkening + Foam Meniscus" .
+
+emf:ModulatorWaterDepthAttenuation a emf:SpectralModulator ;
+    rdfs:label "Beer-Lambert Depth-Driven Benthic Visibility & Pelagic Shift" .
+
+emf:ModulatorParaconsistentLens a emf:SpectralModulator ;
+    rdfs:label "Holographic Paraconsistent Ghost Branch for Competing Social Proposals" .
+
+{
+    ?binding a emf:TileSurfaceBinding ;
+             emf:hasSubstrateState ?st .
+    ?st soil:moistureFraction01 ?m .
+    ?m log:notLessThan "0.35"^^xsd:decimal .
+} => {
+    ?binding emf:modulatedBy emf:ModulatorMoistureFilm .
+} .
+
+{
+    ?binding a emf:TileSurfaceBinding ;
+             emf:hasSubstrateState ?st .
+    ?st soil:exposedHorizon soil:HorizonB_SubsoilClay .
+} => {
+    ?binding emf:modulatedBy emf:ModulatorExcavationSubsoil ;
+             emf:bindsSpectralProfile emf:ProfileRedBrownKandosol .
+} .
+
+{
+    ?binding a emf:TileSurfaceBinding ;
+             emf:hasSubstrateState ?st .
+    ?st soil:fireCharState01 ?f .
+    ?f log:notLessThan "0.10"^^xsd:decimal .
+} => {
+    ?binding emf:modulatedBy emf:ModulatorFireEcologyChar .
+} .
+# ===== environment-framework.n3 =====
+# ===========================================================================
+# Webizen / QualiaDB Environment Placement, Hydrology, Coastal & Social-Graph Framework (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Pure N3 / Q42 specification (zero JSON). Organizes the structured open-world
+# environment across:
+#   1. Measured GIS Evidence Layers (DEM, ACTmapi, Bathymetry & Coastal Contours),
+#   2. Load-Once Neutral 30 cm Base-Tile Instancing (38 archetypes),
+#   3. First-Class Hydrological & Coastal Water-Body Systems (Rivers, Lakes,
+#      Bays & Coastlines with dual-surface water-plane + benthic bed coupling),
+#   4. Living Ecological Entities & Subterranean Biogenic Structures (Meat Ant
+#      Nests, Wombat Burrows, Intertidal Mangroves/Seagrass),
+#   5. Consented Paraconsistent Named-Graph Delta Lattice for Social-Graph
+#      Tile Contributions (ODRL 2.2, UDHR Art. 27, Perimeter^2 <= 64*Area).
+# ===========================================================================
+
+
+# ---------------------------------------------------------------------------
+# 1. Ontology Header
+# ---------------------------------------------------------------------------
+
+env:Ontology a prov:Entity ;
+    dct:title "Webizen & QualiaDB Ontological Environment Placement Framework (v1.1)" ;
+    dct:creator "Timothy Charles Holborn" ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:description "Unifies measured GIS evidence, 38 load-once neutral 30 cm base-tile archetypes, M64 soil/benthic strata, .emf spectral surface layers, rivers/lakes/bays/coastlines, living biogenic entities, and consented paraconsistent social-graph world contributions." ;
+    env:schemaVersion "1.1.0" ;
+    env:requiresZeroJsonRuntime true ;
+    env:canonicalLogicFormat "N3-Q42-VibeScript" .
+
+# ---------------------------------------------------------------------------
+# 2. Core Classes
+# ---------------------------------------------------------------------------
+
+env:EnvironmentFramework a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Ontological Environment Placement Framework" .
+env:GisEvidenceLayer a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Measured GIS Evidence Layer" .
+env:WaterBodySystem a rdfs:Class ; rdfs:subClassOf geo:Feature, prov:Entity ; rdfs:label "Hydrological or Coastal Water-Body System" .
+env:WaterBodyRiver a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Fluvial River / Creek System" .
+env:WaterBodyLake a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Lacustrine Lake / Reservoir System" .
+env:WaterBodyBay a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Sheltered Estuarine Bay / Inlet System" .
+env:WaterBodyCoastline a rdfs:Class ; rdfs:subClassOf env:WaterBodySystem ; rdfs:label "Open Ocean Coastline & Foreshore System" .
+env:BiogenicGroundEntity a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Living Biogenic Ground & Subsurface Entity" .
+env:SubterraneanGalleryGraph a rdfs:Class ; rdfs:label "Subsurface Chamber & Tunnel Network" .
+env:ExcavationEvent a rdfs:Class ; rdfs:subClassOf prov:Activity ; rdfs:label "Physical Ground Digging / Excavation Activity" .
+env:SocialTileContribution a rdfs:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Consented Social-Graph Named-Graph Delta Contribution" .
+
+# ---------------------------------------------------------------------------
+# 3. Properties
+# ---------------------------------------------------------------------------
+
+env:epistemicClass a rdf:Property ; rdfs:domain env:GisEvidenceLayer ; rdfs:range xsd:string .
+env:sourceCustodian a rdf:Property ; rdfs:domain env:GisEvidenceLayer ; rdfs:range xsd:string .
+env:sourceLicence a rdf:Property ; rdfs:domain env:GisEvidenceLayer ; rdfs:range xsd:string .
+
+env:usesGridAnchor a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range grid:SpatialReferenceAnchor .
+env:usesTileLibraryQ42 a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range xsd:anyURI .
+env:usesResolverVibe a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range xsd:anyURI .
+env:hasGisEvidence a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range env:GisEvidenceLayer .
+env:hasWaterBodySystem a rdf:Property ; rdfs:domain env:EnvironmentFramework ; rdfs:range env:WaterBodySystem .
+
+env:waterRegimeKind a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:string ; rdfs:comment "One of: river, lake, bay, coastline." .
+env:surfaceEmfProfile a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range emf:SpectralSurfaceProfile .
+env:benthicSubstrate a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range soil:SubstrateMaterial .
+env:shorelineArchetype a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range tile:BaseTileArchetype .
+env:waterSurfaceArchetype a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range tile:BaseTileArchetype .
+env:meanWaterElevationAhdM a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+env:tidalRangeM a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+env:meanFlowVelocityMs a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+env:significantWaveHeightM a rdf:Property ; rdfs:domain env:WaterBodySystem ; rdfs:range xsd:decimal .
+
+env:taxonDid a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:string .
+env:prefersSoilOrder a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range soil:SoilOrderASC .
+env:modulatesSurfaceArchetype a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range tile:BaseTileArchetype .
+env:modulatesSurfaceEmf a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range emf:SpectralModulator .
+env:surfaceClearingRadiusM a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:decimal .
+env:maxSubsurfaceDepthM a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:decimal .
+env:minWaterTableClearanceM a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range xsd:decimal .
+env:ownsSubterraneanGallery a rdf:Property ; rdfs:domain env:BiogenicGroundEntity ; rdfs:range env:SubterraneanGalleryGraph .
+
+env:requiresExplicitConsent a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:boolean .
+env:nonViolent a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:boolean .
+env:contributorIdentifier a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:string .
+env:attributionNotice a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:string .
+env:stewardshipStatus a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:string .
+env:competesParaconsistentlyWith a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range env:SocialTileContribution .
+env:maxAffectedCells30cm a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:patchAreaCells30cm a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:patchPerimeterCells30cm a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:haloCollarWidthCells a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range xsd:integer .
+env:odrlPolicy a rdf:Property ; rdfs:domain env:SocialTileContribution ; rdfs:range odrl:Policy .
+
+# ---------------------------------------------------------------------------
+# 4. Cotter Valley Living Environment Framework & Reference Water-Body Systems
+# ---------------------------------------------------------------------------
+
+env:CotterValleyFramework a env:EnvironmentFramework ;
+    rdfs:label "Cotter Valley — Murrumbidgee Confluence Unified Living Environment" ;
+    env:usesGridAnchor grid:CotterValleyAnchor ;
+    env:usesTileLibraryQ42 ontres:world_grid_suite_q42 ;
+    env:usesResolverVibe ontres:environment_resolver_vibe ;
+    env:hasGisEvidence
+        env:GisCotterTerrariumDem ,
+        env:GisActmapiVegetation2026 ,
+        env:GisActmapiSoilLandscapes ,
+        env:GisActmapiWaterPolygons ,
+        env:GisActmapiRoadCentrelines ,
+        env:GisActmapiMatureTrees2020 ;
+    env:hasWaterBodySystem
+        env:SystemCotterRiver ,
+        env:SystemMurrumbidgeeRiver ,
+        env:SystemCotterReservoirLake .
+
+env:GisCotterTerrariumDem a env:GisEvidenceLayer ;
+    rdfs:label "Geoscience Australia / Mapzen Terrarium z=14 DEM (Cotter Valley)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "Geoscience Australia / Mapzen Terrain Tiles" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiVegetation2026 a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Vegetation Map 2026 (Cotter Corridor)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data (EPSDD)" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiSoilLandscapes a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Soil Landscapes (Cotter & Murrumbidgee)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiWaterPolygons a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Water Body Polygons (Cotter Dam, Cotter & Murrumbidgee Rivers)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiRoadCentrelines a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government Road Centrelines & Edges (Cotter Road Corridor)" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data (TCCS)" ;
+    env:sourceLicence "CC BY 4.0" .
+
+env:GisActmapiMatureTrees2020 a env:GisEvidenceLayer ;
+    rdfs:label "ACT Government LiDAR Mature Tree Crown Survey 2020" ;
+    env:epistemicClass "measured-gis" ;
+    env:sourceCustodian "ACT Government — ACTmapi Open Data" ;
+    env:sourceLicence "CC BY 4.0" .
+
+# --- First-Class River, Lake, Bay & Coastline Water-Body Instances ---
+
+env:SystemCotterRiver a env:WaterBodyRiver ;
+    rdfs:label "Cotter River — Clear Cobble Riffle & Cut-Bank Fluvial System" ;
+    env:waterRegimeKind "river" ;
+    env:surfaceEmfProfile emf:ProfileCotterRiverWater ;
+    env:benthicSubstrate soil:SubstrateRiverBedCobble ;
+    env:waterSurfaceArchetype tile:WaterSurfaceRiffle ;
+    env:shorelineArchetype tile:RiverPointBarShoal ;
+    env:meanWaterElevationAhdM "457.5"^^xsd:decimal ;
+    env:tidalRangeM "0.0"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.85"^^xsd:decimal ;
+    env:significantWaveHeightM "0.06"^^xsd:decimal .
+
+env:SystemMurrumbidgeeRiver a env:WaterBodyRiver ;
+    rdfs:label "Murrumbidgee River — Alluvial Gorge & Deep Pool Fluvial System" ;
+    env:waterRegimeKind "river" ;
+    env:surfaceEmfProfile emf:ProfileCotterRiverWater ;
+    env:benthicSubstrate soil:SubstrateRiverBedCobble ;
+    env:waterSurfaceArchetype tile:WaterSurfaceCalm ;
+    env:shorelineArchetype tile:RiverCutBankUndercut ;
+    env:meanWaterElevationAhdM "455.2"^^xsd:decimal ;
+    env:tidalRangeM "0.0"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.55"^^xsd:decimal ;
+    env:significantWaveHeightM "0.08"^^xsd:decimal .
+
+env:SystemCotterReservoirLake a env:WaterBodyLake ;
+    rdfs:label "Cotter Dam Reservoir — Deep Tablelands Lacustrine Lake System" ;
+    env:waterRegimeKind "lake" ;
+    env:surfaceEmfProfile emf:ProfileLakeReservoirWater ;
+    env:benthicSubstrate soil:SubstrateLacustrineSiltBed ;
+    env:waterSurfaceArchetype tile:WaterSurfaceCalm ;
+    env:shorelineArchetype tile:LakeShoreLittoralShelf ;
+    env:meanWaterElevationAhdM "550.8"^^xsd:decimal ;
+    env:tidalRangeM "0.0"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.02"^^xsd:decimal ;
+    env:significantWaveHeightM "0.14"^^xsd:decimal .
+
+env:SystemShelteredEstuarineBay a env:WaterBodyBay ;
+    rdfs:label "Australian Sheltered Estuarine Bay Template (e.g. Jervis Bay / Batemans Bay)" ;
+    env:waterRegimeKind "bay" ;
+    env:surfaceEmfProfile emf:ProfileEstuarineBayWater ;
+    env:benthicSubstrate soil:SubstrateEstuarineMangroveMud ;
+    env:waterSurfaceArchetype tile:WaterSurfaceCalm ;
+    env:shorelineArchetype tile:BayEstuarineMudflat ;
+    env:meanWaterElevationAhdM "0.0"^^xsd:decimal ;
+    env:tidalRangeM "1.45"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.35"^^xsd:decimal ;
+    env:significantWaveHeightM "0.35"^^xsd:decimal .
+
+env:SystemOpenOceanCoastline a env:WaterBodyCoastline ;
+    rdfs:label "Australian Open Ocean Coastline Template (Sandy Swash & Wave-Cut Headlands)" ;
+    env:waterRegimeKind "coastline" ;
+    env:surfaceEmfProfile emf:ProfileCoastalOceanWater ;
+    env:benthicSubstrate soil:SubstrateCoastalQuartzSand ;
+    env:waterSurfaceArchetype tile:CoastalWaterSurfWave ;
+    env:shorelineArchetype tile:CoastalBeachSwashSlope ;
+    env:meanWaterElevationAhdM "0.0"^^xsd:decimal ;
+    env:tidalRangeM "1.65"^^xsd:decimal ;
+    env:meanFlowVelocityMs "0.45"^^xsd:decimal ;
+    env:significantWaveHeightM "1.40"^^xsd:decimal .
+
+# ---------------------------------------------------------------------------
+# 5. Biogenic Ground & Subsurface Living Entities (Ant Nests & Wombat Burrows)
+# ---------------------------------------------------------------------------
+
+env:EntityMeatAntNest a env:BiogenicGroundEntity ;
+    rdfs:label "Australian Meat Ant Colony Mound & Subterranean Nest (Iridomyrmex purpureus)" ;
+    env:taxonDid "did:q42:taxon:iridomyrmex-purpureus" ;
+    env:prefersSoilOrder soil:OrderKandosol, soil:OrderChromosol ;
+    env:modulatesSurfaceArchetype tile:BiogenicMoundAperture ;
+    env:modulatesSurfaceEmf emf:ModulatorBiogenicMoundApron ;
+    env:surfaceClearingRadiusM "1.50"^^xsd:decimal ;
+    env:maxSubsurfaceDepthM "1.20"^^xsd:decimal ;
+    env:minWaterTableClearanceM "0.60"^^xsd:decimal ;
+    env:ownsSubterraneanGallery env:GalleryMeatAntPrototype .
+
+env:GalleryMeatAntPrototype a env:SubterraneanGalleryGraph ;
+    rdfs:label "Polydomous Multi-Entrance Ant Brood Gallery Network" .
+
+env:EntityWombatBurrow a env:BiogenicGroundEntity ;
+    rdfs:label "Common Wombat Burrow System (Vombatus ursinus)" ;
+    env:taxonDid "did:q42:taxon:vombatus-ursinus" ;
+    env:prefersSoilOrder soil:OrderTenosol, soil:OrderDermosol, soil:OrderChromosol ;
+    env:modulatesSurfaceArchetype tile:BiogenicMoundAperture ;
+    env:modulatesSurfaceEmf emf:ModulatorBiogenicMoundApron ;
+    env:surfaceClearingRadiusM "1.20"^^xsd:decimal ;
+    env:maxSubsurfaceDepthM "2.40"^^xsd:decimal ;
+    env:minWaterTableClearanceM "0.80"^^xsd:decimal ;
+    env:ownsSubterraneanGallery env:GalleryWombatPrototype .
+
+env:GalleryWombatPrototype a env:SubterraneanGalleryGraph ;
+    rdfs:label "Branching Subterranean Wombat Sleeping Chamber & Entrance Tunnel" .
+
+# ---------------------------------------------------------------------------
+# 6. Consented Paraconsistent Social-Graph Contribution Contract (ODRL + UDHR Art. 27)
+# ---------------------------------------------------------------------------
+
+env:PolicyPermissiveCommonsNonViolent a odrl:Policy ;
+    rdfs:label "Non-Violent Human-Agency Consented Tile Overlay Policy" .
+
+env:ContributionCotterCommunityGardenProposal a env:SocialTileContribution ;
+    rdfs:label "Community Riparian Native Pollinator Garden — 30 cm Tile Overlay Proposal" ;
+    env:requiresExplicitConsent true ;
+    env:nonViolent true ;
+    env:contributorIdentifier "did:web:webizen.au:participants:cotter-stewardship-demo" ;
+    env:attributionNotice "Contributed under CC BY-NC-ND 4.0 with explicit UDHR Art. 27 moral rights attribution." ;
+    env:stewardshipStatus "proposed" ;
+    env:maxAffectedCells30cm 144 ;
+    env:patchAreaCells30cm 64 ;
+    env:patchPerimeterCells30cm 32 ;
+    env:haloCollarWidthCells 1 ;
+    env:odrlPolicy env:PolicyPermissiveCommonsNonViolent ;
+    rdfs:comment "Compact 8x8 patch (Perimeter^2 = 1024 <= 64 * 64 = 4096) with 1-cell blending halo collar; contested siblings render simultaneously via ModulatorParaconsistentLens." .
+
+# ---------------------------------------------------------------------------
+# 7. N3Logic Default-Deny Paraconsistent & Biogenic Surface Rules
+# ---------------------------------------------------------------------------
+
+{
+    ?entity a env:BiogenicGroundEntity ;
+            env:modulatesSurfaceArchetype ?arch ;
+            env:modulatesSurfaceEmf ?mod .
+} => {
+    ?entity env:requiresAtomic30cmCell true ;
+            env:appliesArchetype ?arch ;
+            env:appliesEmfModulator ?mod .
+} .
+
+{
+    ?contrib a env:SocialTileContribution ;
+             env:competesParaconsistentlyWith ?other .
+} => {
+    ?contrib env:stewardshipStatus "contested-paraconsistent" ;
+             env:rendersWithModulator emf:ModulatorParaconsistentLens .
+} .
+# ===== world-grid-shapes.shacl.n3 =====
+# ===========================================================================
+# Webizen / QualiaDB SHACL Validation Shapes for the 30 cm World Grid Suite (v1.1)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+#
+# Fail-closed property-level SHACL shapes executed natively by QualiaDB's
+# shacl_compiler. Cross-property invariants (isoperimetric Perimeter^2 <= 64*Area,
+# burrow phreatic clearance, Hilbert paraconsistent branching) are enforced in
+# parallel by executable VibeScript gates inside environment-resolver.vibe.
+# ===========================================================================
+
+
+tile:BaseTileArchetypeShape a sh:NodeShape ;
+    sh:targetClass tile:BaseTileArchetype ;
+    sh:property [
+        sh:path tile:neutralAlbedoOnly ;
+        sh:hasValue true ;
+        sh:minCount 1 ;
+        sh:message "Every BaseTileArchetype must be neutral grey geometry (neutralAlbedoOnly = true); soil, water, and vegetation appearance belongs in the .emf layer." ;
+    ] ;
+    sh:property [
+        sh:path tile:archetypeGpuId ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 63 ;
+    ] ;
+    sh:property [
+        sh:path tile:geometry10dUri ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:anyURI ;
+    ] ;
+    sh:property [
+        sh:path tile:usesBlendingContract ;
+        sh:minCount 1 ;
+        sh:class tile:BlendingContract ;
+    ] ;
+    sh:property [
+        sh:path tile:morphologyFamily ;
+        sh:minCount 1 ;
+        sh:class tile:MorphologyFamily ;
+    ] .
+
+soil:SoilOrderShape a sh:NodeShape ;
+    sh:targetClass soil:SoilOrderASC ;
+    sh:property [
+        sh:path soil:bulkDensityKgM3 ;
+        sh:minCount 1 ;
+        sh:minExclusive "100.0"^^xsd:decimal ;
+        sh:maxInclusive "3200.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:cohesionKpa ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:bulkingFactor ;
+        sh:minCount 1 ;
+        sh:minInclusive "1.0"^^xsd:decimal ;
+        sh:maxInclusive "1.6"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:tyreGripDry ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.05"^^xsd:decimal ;
+        sh:maxInclusive "1.20"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path soil:excavationDifficulty01 ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] .
+
+emf:SpectralProfileShape a sh:NodeShape ;
+    sh:targetClass emf:SpectralSurfaceProfile ;
+    sh:property [
+        sh:path emf:gpuProfileId ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 63 ;
+    ] ;
+    sh:property [
+        sh:path emf:emfProfileUri ;
+        sh:minCount 1 ;
+        sh:datatype xsd:anyURI ;
+    ] ;
+    sh:property [
+        sh:path emf:reflectanceRed665nm ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path emf:reflectanceGreen560nm ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path emf:reflectanceBlue490nm ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.0"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] ;
+    sh:property [
+        sh:path emf:wetDarkeningFactor ;
+        sh:minCount 1 ;
+        sh:minInclusive "0.20"^^xsd:decimal ;
+        sh:maxInclusive "1.0"^^xsd:decimal ;
+    ] .
+
+env:WaterBodySystemShape a sh:NodeShape ;
+    sh:targetClass env:WaterBodySystem ;
+    sh:property [
+        sh:path env:waterRegimeKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path env:surfaceEmfProfile ;
+        sh:minCount 1 ;
+        sh:class emf:SpectralSurfaceProfile ;
+    ] ;
+    sh:property [
+        sh:path env:benthicSubstrate ;
+        sh:minCount 1 ;
+        sh:class soil:SubstrateMaterial ;
+    ] .
+
+env:SocialTileContributionShape a sh:NodeShape ;
+    sh:targetClass env:SocialTileContribution ;
+    sh:property [
+        sh:path env:requiresExplicitConsent ;
+        sh:hasValue true ;
+        sh:minCount 1 ;
+        sh:message "Social-graph tile contributions must default-deny until explicit visitor consent is granted." ;
+    ] ;
+    sh:property [
+        sh:path env:nonViolent ;
+        sh:hasValue true ;
+        sh:minCount 1 ;
+        sh:message "All Webizen open-world contributions must be non-violent." ;
+    ] ;
+    sh:property [
+        sh:path env:contributorIdentifier ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+    ] ;
+    sh:property [
+        sh:path env:attributionNotice ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "UDHR Art. 27 creator attribution is mandatory." ;
+    ] ;
+    sh:property [
+        sh:path env:haloCollarWidthCells ;
+        sh:minCount 1 ;
+        sh:minInclusive 1 ;
+        sh:maxInclusive 4 ;
+    ] .

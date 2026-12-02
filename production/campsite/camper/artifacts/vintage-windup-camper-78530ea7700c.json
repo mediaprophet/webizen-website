@@ -1,0 +1,1305 @@
+{
+  "binary": {
+    "path": "C:\\github\\synth\\target-prod\\debug\\synth.exe",
+    "sha256": "e1d2e3881c31bff67ae5579d215eda37130f560526d53cdf140da466809893b7",
+    "version": "0.1.0"
+  },
+  "catalog": {
+    "count": 150,
+    "sha256": "57e0bf32ca98f8be58c79531c9128e4a5f92e8d88d3aa2d6b182873337645132"
+  },
+  "execution_host": "synth.production",
+  "handle_lifetime": "one source evaluation; only encoded resources in this receipt are durable",
+  "hmc": {
+    "bytes": 1799081,
+    "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c.hmc",
+    "sha256": "90fbab289acedb8b15e3adddbc54aa45695241c13abe1d3e3395c34ac084ee6d"
+  },
+  "inputs": [],
+  "limits": {
+    "accounting_scope": "per-revision logical component allowances; overlapping candidates and clones are not a process-peak or allocator bound",
+    "asset_work_units": 500000000,
+    "combined_logical_budget_bytes": 312475648,
+    "effective_asset_work_units": 499277612,
+    "effective_host_bytes": 245319040,
+    "evaluation_steps": 722388,
+    "evaluation_workspace_bytes": 44040192,
+    "package_bytes": 335544320,
+    "resource_bytes": 67108864,
+    "source_available_bytes": 2097152,
+    "source_bytes": 180597,
+    "source_reservation_bytes": 23116416,
+    "source_reservation_kind": "conservative logical estimate, not an allocator bound",
+    "source_work_units": 722388,
+    "standalone_wire_bytes": 4194304,
+    "total_resource_bytes": 268435456
+  },
+  "native_reviews": [],
+  "presentation_path": null,
+  "producer": {
+    "id": "files",
+    "version": "2"
+  },
+  "quality_profile": "production16",
+  "requested_reviews": [],
+  "resources": [
+    {
+      "bytes": 2142,
+      "key": "a-frame-drawbar--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\a-frame-drawbar--1.dxf",
+      "sha256": "437ab661c07d6921bb9bcdf35ac8ab479851c92a15e99bdfc26dd9f05024a41d"
+    },
+    {
+      "bytes": 2110,
+      "key": "a-frame-drawbar-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\a-frame-drawbar-1.dxf",
+      "sha256": "8063f5636b0d69c55a9bfdcbde58ca4caa24d47ebd0394b80181ff4b6eca4bfd"
+    },
+    {
+      "bytes": 14700,
+      "key": "a-frame-spare-hubcap.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\a-frame-spare-hubcap.dxf",
+      "sha256": "88d620e6e29bd31c16a4b1c7f6f91d9d3993449679042b7b05d263e9897b4cf7"
+    },
+    {
+      "bytes": 18420,
+      "key": "a-frame-spare-painted-hub.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\a-frame-spare-painted-hub.dxf",
+      "sha256": "6802aa55e251cf27c9226d92068bfaef5fb0fce865c5b73a893d1d5ccfa2f18a"
+    },
+    {
+      "bytes": 178484,
+      "key": "a-frame-spare-rubber.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\a-frame-spare-rubber.dxf",
+      "sha256": "73aadc3fc94f6af19b52b29bcecfcb4c302d40efb1f84f31d109b9dc9afab320"
+    },
+    {
+      "bytes": 2048,
+      "key": "canvas-valance-left.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-valance-left.dxf",
+      "sha256": "4fb88eed26a5ba3832877b92a6c5cf5dd1489ee7b9654fd5e258e7063853ef45"
+    },
+    {
+      "bytes": 1980,
+      "key": "canvas-valance-right-front.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-valance-right-front.dxf",
+      "sha256": "16689af6d6d5c2c98d78c54438e59387bbb0bff3f01225f1617d4f5f68beed88"
+    },
+    {
+      "bytes": 2016,
+      "key": "canvas-valance-right-rear.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-valance-right-rear.dxf",
+      "sha256": "e6ed2b44f1390f76c49dd63220648bf25f71cd96fcfdfb6c490165814b1d9659"
+    },
+    {
+      "bytes": 2048,
+      "key": "canvas-wall-left.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-wall-left.dxf",
+      "sha256": "8cd2adb027c054d7b82b3d36aba3541833f357c8afd03a4d2b195eb9ed86a763"
+    },
+    {
+      "bytes": 1980,
+      "key": "canvas-wall-right-front.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-wall-right-front.dxf",
+      "sha256": "5da97c5f5c46f4814c70782d142fa7bf394052e6a2f9b51711d01cb2b7274b3a"
+    },
+    {
+      "bytes": 2016,
+      "key": "canvas-wall-right-rear.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-wall-right-rear.dxf",
+      "sha256": "e510041c53dae460ae5f201928c87af2bddc96c3257edade6eb859eb694b6a3a"
+    },
+    {
+      "bytes": 3764,
+      "key": "canvas-window--1--0.88-mesh--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-mesh--1.dxf",
+      "sha256": "a8351c25dc1f2f59049e14732ba620f0bce44ab442ccc51249430406aa25545d"
+    },
+    {
+      "bytes": 3764,
+      "key": "canvas-window--1--0.88-mesh-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-mesh-0.dxf",
+      "sha256": "413c7f5697ce49ea9ee49a5c5f8d1026ebac9e19c20391274702512fd1076a4e"
+    },
+    {
+      "bytes": 3724,
+      "key": "canvas-window--1--0.88-mesh-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-mesh-1.dxf",
+      "sha256": "c2e69123dd934a4079875adbd8b2a7d4341fdcd9e25dd1321850abe03566f373"
+    },
+    {
+      "bytes": 3764,
+      "key": "canvas-window--1--0.88-mesh-cross.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-mesh-cross.dxf",
+      "sha256": "14390583a29ba3397a05e386ec555c0738b61dfc285010246238ec58db5de656"
+    },
+    {
+      "bytes": 2116,
+      "key": "canvas-window--1--0.88-screen.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-screen.dxf",
+      "sha256": "bf079d7a0626f05cb8305312e6954a1def4d27bcfe9670f22a396f58a5b1c92d"
+    },
+    {
+      "bytes": 4916,
+      "key": "canvas-window--1--0.88-seam-y-1.57.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-seam-y-1.57.dxf",
+      "sha256": "4ddb4a4324d154ee4ca032ea427fbadc1cf7c5f2ec76230a620f1cdedd699806"
+    },
+    {
+      "bytes": 4902,
+      "key": "canvas-window--1--0.88-seam-y-2.39.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-seam-y-2.39.dxf",
+      "sha256": "a397e12faed34d40cba2a7a15f9b9fe56ad0e62bfffeb2b40311aab145790d0d"
+    },
+    {
+      "bytes": 4916,
+      "key": "canvas-window--1--0.88-seam-z--0.32.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-seam-z--0.32.dxf",
+      "sha256": "7732ddd11333085b3c92489555947176948351178afe6ea46d964db4ea0dbf3e"
+    },
+    {
+      "bytes": 4916,
+      "key": "canvas-window--1--0.88-seam-z--1.44.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1--0.88-seam-z--1.44.dxf",
+      "sha256": "f6022b4420fa7c83add708162625cae2d0037fcfc43c6520044b1e392956d5a3"
+    },
+    {
+      "bytes": 3628,
+      "key": "canvas-window--1-0.88-mesh--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-mesh--1.dxf",
+      "sha256": "4260b519864c6d44fefc21ca752de11f531c16d95d369552d6f775ddfcc60292"
+    },
+    {
+      "bytes": 3668,
+      "key": "canvas-window--1-0.88-mesh-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-mesh-0.dxf",
+      "sha256": "e748f53de78be9370e5e9553134b6ecce7b3ba2a991a30696ef5f2ce41ca8982"
+    },
+    {
+      "bytes": 3668,
+      "key": "canvas-window--1-0.88-mesh-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-mesh-1.dxf",
+      "sha256": "cae1a291d4fcf3b3ede13e581cbd913b35218950294a174131d292bc71cb68a0"
+    },
+    {
+      "bytes": 3668,
+      "key": "canvas-window--1-0.88-mesh-cross.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-mesh-cross.dxf",
+      "sha256": "aa612ba0f35dc69074cc1ba2721d5cfac95735e8bacc2a5b1c288e3535a1d82f"
+    },
+    {
+      "bytes": 2052,
+      "key": "canvas-window--1-0.88-screen.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-screen.dxf",
+      "sha256": "5f3863e65a002801408ae9b27ef58a8ca8bb9ada44aa7311be294c8140ba2b3e"
+    },
+    {
+      "bytes": 4788,
+      "key": "canvas-window--1-0.88-seam-y-1.57.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-seam-y-1.57.dxf",
+      "sha256": "4bbec558279ed3d34e03a28699c3b2ffe5eae22dae23126f1f4ca451813ab678"
+    },
+    {
+      "bytes": 4774,
+      "key": "canvas-window--1-0.88-seam-y-2.39.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-seam-y-2.39.dxf",
+      "sha256": "e2b5ec412357e58e83a78ad9d064692f9fedad6eb1e027f1e548e563a0b5554f"
+    },
+    {
+      "bytes": 4788,
+      "key": "canvas-window--1-0.88-seam-z-0.32.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-seam-z-0.32.dxf",
+      "sha256": "b1b51fa62d49bd38ef34bc49179e810a12c94304a86ca1d7a7e924d916df673c"
+    },
+    {
+      "bytes": 4788,
+      "key": "canvas-window--1-0.88-seam-z-1.44.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window--1-0.88-seam-z-1.44.dxf",
+      "sha256": "691a3ce1a0855da97f5a184b575a6509c02545990d367e01cb7afe73b50a758f"
+    },
+    {
+      "bytes": 3668,
+      "key": "canvas-window-1--0.72-mesh--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-mesh--1.dxf",
+      "sha256": "ad9d454d4cbfa991113b9c3be3c359849a667b34f5d9a9071340603fd140b168"
+    },
+    {
+      "bytes": 3668,
+      "key": "canvas-window-1--0.72-mesh-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-mesh-0.dxf",
+      "sha256": "a634bbad05745f32b76aa15d4e0e07040367275cc65f599a1b57681416109a5c"
+    },
+    {
+      "bytes": 3628,
+      "key": "canvas-window-1--0.72-mesh-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-mesh-1.dxf",
+      "sha256": "4f2bab133bd2915dd2001bafb39aea46c4e700b1c5c04ed4246bfa77b6098419"
+    },
+    {
+      "bytes": 3620,
+      "key": "canvas-window-1--0.72-mesh-cross.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-mesh-cross.dxf",
+      "sha256": "1277c64482d06d5df51f29295e12dabef663aa09395655d4f588c2f7fa24adc9"
+    },
+    {
+      "bytes": 2052,
+      "key": "canvas-window-1--0.72-screen.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-screen.dxf",
+      "sha256": "8faf5f45cb17eaebbef7811599ef11ed2c90c10cf1d7395d1c40cca586f7b199"
+    },
+    {
+      "bytes": 4788,
+      "key": "canvas-window-1--0.72-seam-y-1.57.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-seam-y-1.57.dxf",
+      "sha256": "08dfb40a972258664e0a9fcfe34d86a6ebbf89df7844fa03a4137f412a376efa"
+    },
+    {
+      "bytes": 4774,
+      "key": "canvas-window-1--0.72-seam-y-2.39.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-seam-y-2.39.dxf",
+      "sha256": "1699079e333a71c94213fbb88511058b3c3e0ee7476ab56c20ea7c559ee01475"
+    },
+    {
+      "bytes": 4788,
+      "key": "canvas-window-1--0.72-seam-z--0.08.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-seam-z--0.08.dxf",
+      "sha256": "8d5109e9a4d31fd619e4c7d63b612e09418871b4aba326feae0a765611fc7aef"
+    },
+    {
+      "bytes": 4788,
+      "key": "canvas-window-1--0.72-seam-z--1.36.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\canvas-window-1--0.72-seam-z--1.36.dxf",
+      "sha256": "ada634856efb9c0aa8c0ee697da5e7838a9d901a9d78b63a2c77ac2b658c578e"
+    },
+    {
+      "bytes": 2032,
+      "key": "chassis-crossmember--0.15.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\chassis-crossmember--0.15.dxf",
+      "sha256": "4384e42c8aeeb4681ce8a23fb3b539ae7402490b4c2c26358f7a27c884aff8ed"
+    },
+    {
+      "bytes": 2032,
+      "key": "chassis-crossmember--1.45.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\chassis-crossmember--1.45.dxf",
+      "sha256": "1fce93e4203e37429270f9c7b79c29449d997a295747fbdcbb6928614cdf4cd6"
+    },
+    {
+      "bytes": 1968,
+      "key": "chassis-crossmember-1.45.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\chassis-crossmember-1.45.dxf",
+      "sha256": "8b8b6bb7f78f6f4ff086894faf39faeb268beeb43c173b5724997c395007dec9"
+    },
+    {
+      "bytes": 2032,
+      "key": "chassis-rail--0.74.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\chassis-rail--0.74.dxf",
+      "sha256": "3ffaa5cd678afc305a63f755ae9e7a6567eac36b90bd5aadb3901fb7cade2c8f"
+    },
+    {
+      "bytes": 1968,
+      "key": "chassis-rail-0.74.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\chassis-rail-0.74.dxf",
+      "sha256": "4e76075fb5d7a793abb6e1d7915cd355edc7de9e9aa9f722d796c1b36a009ef9"
+    },
+    {
+      "bytes": 1948,
+      "key": "chassis-skirt.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\chassis-skirt.dxf",
+      "sha256": "752744433703dd78a37a9c4c918e7085d7920359e589c00f67589752335ccf89"
+    },
+    {
+      "bytes": 2152,
+      "key": "coupler-latch.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\coupler-latch.dxf",
+      "sha256": "bbcd40c50fd030a2b47a64860c11a65a3bcf06ac5256251a1c469fc5a162cdd0"
+    },
+    {
+      "bytes": 27636,
+      "key": "cream-lower-body.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\cream-lower-body.dxf",
+      "sha256": "82dd748d34e05dd1549270bd2f7e9a1ef6380e97e0bb6adf24ba461242091c5b"
+    },
+    {
+      "bytes": 1988,
+      "key": "door-aluminium-frame.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\door-aluminium-frame.dxf",
+      "sha256": "6ce18354a595a40996c36ec7b763572befd1d153e73bec657a0648813895487e"
+    },
+    {
+      "bytes": 1948,
+      "key": "door-central-rail.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\door-central-rail.dxf",
+      "sha256": "916bfe1311d1bee299ebe884ed0c67112a0ad879cbe8bf1178dd43e13efb3324"
+    },
+    {
+      "bytes": 6128,
+      "key": "door-handle.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\door-handle.dxf",
+      "sha256": "dce05fcdf95db4515dc842aa275c86ea936adeeb1cd087903037631acfdf92d0"
+    },
+    {
+      "bytes": 1988,
+      "key": "door-lower-panel.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\door-lower-panel.dxf",
+      "sha256": "ee9c9af2baa808cf5b769a42eb5d3ecefe3f98f905d2263597c8693d35200ff3"
+    },
+    {
+      "bytes": 1932,
+      "key": "door-upper-screen.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\door-upper-screen.dxf",
+      "sha256": "ec28204fa848dbed92278e05d69cd478e9cc80cbe28756bae23723de747333cd"
+    },
+    {
+      "bytes": 1976,
+      "key": "drawbar-crossplate.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\drawbar-crossplate.dxf",
+      "sha256": "93f7cc143a4b0e5d7939d97b6baf320658b4e0c046a5551e64f71d2cf1f0b845"
+    },
+    {
+      "bytes": 2060,
+      "key": "fender-skirt--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\fender-skirt--1.dxf",
+      "sha256": "a90f7d4f2503514ed619ce745687fd5329d48d8b24096ccc7b751a5805bedb22"
+    },
+    {
+      "bytes": 1996,
+      "key": "fender-skirt-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\fender-skirt-1.dxf",
+      "sha256": "5660d3587e2b5df8b0f8163532630c396fa978458fe14a8470437b5b510d78f4"
+    },
+    {
+      "bytes": 1832,
+      "key": "fold-down-step.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\fold-down-step.dxf",
+      "sha256": "0ce88dc07326b38d234e560c81d842c1fe614d15569f49cb86fe8d4166c905c8"
+    },
+    {
+      "bytes": 2300,
+      "key": "front-amber-marker--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-amber-marker--1.dxf",
+      "sha256": "dc58141f5458685ee5db67ff2b41c67fc1326865fd168f99aeab89fc3291bef7"
+    },
+    {
+      "bytes": 2236,
+      "key": "front-amber-marker-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-amber-marker-1.dxf",
+      "sha256": "fdf3a2ddbcb96f9b2c9a81162db08eb4baeb05faf86091781ec32359425e9543"
+    },
+    {
+      "bytes": 3766,
+      "key": "front-bed-end-mesh-window.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-end-mesh-window.dxf",
+      "sha256": "8530479dfb2c77529152c60a9cf3448c0119dca0d95e8df7c952ce19bad8f990"
+    },
+    {
+      "bytes": 4536,
+      "key": "front-bed-screen-seam-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-0.dxf",
+      "sha256": "a52e2ed9cac5642004d0713818519bda45a01e90d6d1113cd66c4eb9901d6d06"
+    },
+    {
+      "bytes": 4472,
+      "key": "front-bed-screen-seam-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-1.dxf",
+      "sha256": "18682d906941d4309dbf007c70b0d44300f2857fd09680e85c2e402b5843cccf"
+    },
+    {
+      "bytes": 4892,
+      "key": "front-bed-screen-seam-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-2.dxf",
+      "sha256": "d4b8d6aa1a02a691cbc6e1fa044129c1fd79b146fe112c097c1eb3df41b558e1"
+    },
+    {
+      "bytes": 5056,
+      "key": "front-bed-screen-seam-3.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-3.dxf",
+      "sha256": "b6e48e3ab9c66dd273a38d4fe1272a13cfe7530317056ddb91e6949cfb2e76ca"
+    },
+    {
+      "bytes": 5121,
+      "key": "front-bed-screen-seam-4.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-4.dxf",
+      "sha256": "94382c49c7b3899958fb03286b8c8c9fa1b0519f31ece0d89196359160ebb52a"
+    },
+    {
+      "bytes": 5020,
+      "key": "front-bed-screen-seam-5.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-5.dxf",
+      "sha256": "d2b2a1fc7b1837fa7f2a16df831ece3238a6333bc2e89b91903ea4316b48f06b"
+    },
+    {
+      "bytes": 4600,
+      "key": "front-bed-screen-seam-6.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-seam-6.dxf",
+      "sha256": "8a45206d5e5745e8aad0d17f2b6ede64a632ffd980674dd10c667de6f5378bd7"
+    },
+    {
+      "bytes": 3444,
+      "key": "front-bed-screen-weave--0.32.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-weave--0.32.dxf",
+      "sha256": "57b1721fd5a7568990ee141e99d3de6240b4cc8a7ab4edfb817db68082781336"
+    },
+    {
+      "bytes": 3348,
+      "key": "front-bed-screen-weave-0.32.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-weave-0.32.dxf",
+      "sha256": "ed3f849a48ba2dae234106187181422f6695b9ab67cbbe092883eca59d8bd7b8"
+    },
+    {
+      "bytes": 3690,
+      "key": "front-bed-screen-weave-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bed-screen-weave-0.dxf",
+      "sha256": "279f1dc73ca5ebd969601835cfd0dae0b99ba3ede58db7cde9e2cc8e6e957211"
+    },
+    {
+      "bytes": 1924,
+      "key": "front-boot.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-boot.dxf",
+      "sha256": "b6002b763cd7453c74f4dc80569a87224d8db088ed9604b9839d1ae790269b06"
+    },
+    {
+      "bytes": 2000,
+      "key": "front-bunk-valance.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-bunk-valance.dxf",
+      "sha256": "e68a10e6a717cfb69c968e341c0fd6c102d28308d69db6aa7a2b398fd46fec20"
+    },
+    {
+      "bytes": 8967,
+      "key": "front-deployed-canvas-bed-tent.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-deployed-canvas-bed-tent.dxf",
+      "sha256": "729ff208868a0f7dbc8228c31865a49aaa662c6cc06fdc9853323e2ace40d313"
+    },
+    {
+      "bytes": 4728,
+      "key": "front-diagonal-bed-support--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-diagonal-bed-support--1.dxf",
+      "sha256": "4c0623a130c1a8d9ac0b0568a1c658cefa2f20d29d548a1dcaa3e53861114c77"
+    },
+    {
+      "bytes": 4600,
+      "key": "front-diagonal-bed-support-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-diagonal-bed-support-1.dxf",
+      "sha256": "2c856e3e0ef9fc508e5721b8ff5bec110017194a4146108b1f3fd72b9ad3b48b"
+    },
+    {
+      "bytes": 2124,
+      "key": "front-side-mesh--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-side-mesh--1.dxf",
+      "sha256": "4893ca40b8a130c7419cec7e4879ae8b00ef4c726cbb80402f22e1fb66d2d797"
+    },
+    {
+      "bytes": 2060,
+      "key": "front-side-mesh-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-side-mesh-1.dxf",
+      "sha256": "8fa3b2b5fe8198c054c5ea11ac027b54327d4f586d3c22367101feb95075e520"
+    },
+    {
+      "bytes": 2008,
+      "key": "front-slide-out-bed-platform.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-slide-out-bed-platform.dxf",
+      "sha256": "f0ab3d0d2a2ea5c100b900d828826aafdb0b1b100e8d7b916bd17a3108333f55"
+    },
+    {
+      "bytes": 4344,
+      "key": "front-sliding-bed-rail--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-sliding-bed-rail--1.dxf",
+      "sha256": "17bfd839696ed4e9d2aae6c63b41fe7acbce61b9db45e5743b3e917a2e445db7"
+    },
+    {
+      "bytes": 4216,
+      "key": "front-sliding-bed-rail-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-sliding-bed-rail-1.dxf",
+      "sha256": "0be70387a28d090253dd4f2db17483fb2faf073066708e65ea3ea4db30f5c52f"
+    },
+    {
+      "bytes": 5256,
+      "key": "front-upper-canvas-seam--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-upper-canvas-seam--1.dxf",
+      "sha256": "9319c6e4ca8fce2988c5ba7ecce7a53bcef0ccb72c40f89e93fb3ae72ad28a34"
+    },
+    {
+      "bytes": 5128,
+      "key": "front-upper-canvas-seam-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\front-upper-canvas-seam-1.dxf",
+      "sha256": "562c21fb9e88a01ea81edfd514aba3a0ee4d142053b83d71e749160abfba8e81"
+    },
+    {
+      "bytes": 37078,
+      "key": "gas-bottle.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\gas-bottle.dxf",
+      "sha256": "b7bbea8d5104690bfb44c4c9f6acebd2858512f392c0887f324c183488349061"
+    },
+    {
+      "bytes": 4244,
+      "key": "gas-valve-guard.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\gas-valve-guard.dxf",
+      "sha256": "92bd5af072eabef101fdc3f7391f147cb7761753ebc6ccc381b80a81d4b6cd2c"
+    },
+    {
+      "bytes": 6216,
+      "key": "gas-valve.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\gas-valve.dxf",
+      "sha256": "4066525434cbc05626e6b2bbde7bf95b7ff8f03c462cb6d6f342887749d215ae"
+    },
+    {
+      "bytes": 3208,
+      "key": "jayco-badge-0-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-0-0.dxf",
+      "sha256": "c60b61c6135b2868c37e55d783a7cedf037156c9782a73e4835bcc201df38905"
+    },
+    {
+      "bytes": 3296,
+      "key": "jayco-badge-0-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-0-1.dxf",
+      "sha256": "90ca674939824c5d61757171d96b2667fa9e8f8667d934eee93fd60fb1063e68"
+    },
+    {
+      "bytes": 3492,
+      "key": "jayco-badge-0-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-0-2.dxf",
+      "sha256": "c029f54c660d61e589a64cc6556e139ae8c0fdaaeae08798127ed943ac69395c"
+    },
+    {
+      "bytes": 3492,
+      "key": "jayco-badge-0-3.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-0-3.dxf",
+      "sha256": "0a2a50d8896e1f528ce82fff1ca43b5772987b45a3f1aa095806083ff20955ea"
+    },
+    {
+      "bytes": 3396,
+      "key": "jayco-badge-1-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-1-0.dxf",
+      "sha256": "4bfea271243f59b0d7a8cc93ba26b6bf0cd5c9298d5bd8e65e54f9d2d6b55e88"
+    },
+    {
+      "bytes": 3396,
+      "key": "jayco-badge-1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-1-1.dxf",
+      "sha256": "00b201e174e043800935227365d4d11506f490bd2b3ba79598ae57f08e2994bc"
+    },
+    {
+      "bytes": 3440,
+      "key": "jayco-badge-1-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-1-2.dxf",
+      "sha256": "f70fde8dc2db84d6c3d5c80da9ccabd39ad5d169a6a7331b2edb5f8bbd0160c2"
+    },
+    {
+      "bytes": 3452,
+      "key": "jayco-badge-2-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-2-0.dxf",
+      "sha256": "9260236be9266de7f44398dd6768559cd6c76e28deff249222c0ee065a85ef3b"
+    },
+    {
+      "bytes": 3452,
+      "key": "jayco-badge-2-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-2-1.dxf",
+      "sha256": "5e31d74d680f7d16657d6cedf70760ea4bd8182a50485c2f79c4fe483440d02f"
+    },
+    {
+      "bytes": 3248,
+      "key": "jayco-badge-2-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-2-2.dxf",
+      "sha256": "6db1217e91a3677f6a01acdef99f5e8b62fa9d874d6607fc3c7bb8717f2f2891"
+    },
+    {
+      "bytes": 3256,
+      "key": "jayco-badge-3-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-3-0.dxf",
+      "sha256": "6b73c55a0d81ad48480d674695fddf7d8607e923f533003f18b1f8c0f08a0ba6"
+    },
+    {
+      "bytes": 3472,
+      "key": "jayco-badge-3-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-3-1.dxf",
+      "sha256": "90bee87eb64c8e774443d4358d2c715088214d0c95a8423c8008581bbeea5df8"
+    },
+    {
+      "bytes": 3304,
+      "key": "jayco-badge-3-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-3-2.dxf",
+      "sha256": "6376e13b382d638fc5f3da0bda84582c851065ef99628eefdb4163da98ba572b"
+    },
+    {
+      "bytes": 3472,
+      "key": "jayco-badge-3-3.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-3-3.dxf",
+      "sha256": "548290401e55b354ae7703c73975d8839c4a8f0449bb7d51e49f5eb47aef2eff"
+    },
+    {
+      "bytes": 3256,
+      "key": "jayco-badge-3-4.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-3-4.dxf",
+      "sha256": "81b09bf5e9ca9b1e3a530a432ad9474910030c491c2fa8f58eabee7dc0cd6605"
+    },
+    {
+      "bytes": 3304,
+      "key": "jayco-badge-4-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-0.dxf",
+      "sha256": "2bcf076faf58b447aaa67bf6cb0ff50881555f500ec391d66003c7b22eb91067"
+    },
+    {
+      "bytes": 3452,
+      "key": "jayco-badge-4-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-1.dxf",
+      "sha256": "a91696113d1feab78f5e7045d1f88781060ce6f0808fc24da40508acd8c2d41b"
+    },
+    {
+      "bytes": 3208,
+      "key": "jayco-badge-4-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-2.dxf",
+      "sha256": "6e6f34378eb4573631bc880c451cc5d067674770e9935edd23eeb048f09fc28e"
+    },
+    {
+      "bytes": 3452,
+      "key": "jayco-badge-4-3.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-3.dxf",
+      "sha256": "d9f2c386605f00709330157585ddfb51e3e96525dc25e73c6a5a9e65eda143b3"
+    },
+    {
+      "bytes": 3304,
+      "key": "jayco-badge-4-4.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-4.dxf",
+      "sha256": "8347694fd9858b940511d9bc20677dc150b02ef4745ea4fb1d77aff02c1a2804"
+    },
+    {
+      "bytes": 3452,
+      "key": "jayco-badge-4-5.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-5.dxf",
+      "sha256": "cd5fd147996b258f6aa2b9144bee41fe946f689e76b492f289807156e6e921d5"
+    },
+    {
+      "bytes": 3208,
+      "key": "jayco-badge-4-6.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-6.dxf",
+      "sha256": "839efe4f3ee4a6d5d7dedd7b9572a66b855abd1263e2c134fbcc022e41fb02d9"
+    },
+    {
+      "bytes": 3452,
+      "key": "jayco-badge-4-7.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jayco-badge-4-7.dxf",
+      "sha256": "ef52ec46d0852f96d1cf946ecdd5eb2b62b71cd341c31ab7f6a2f884baca99da"
+    },
+    {
+      "bytes": 13636,
+      "key": "jockey-wheel-hubcap.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jockey-wheel-hubcap.dxf",
+      "sha256": "7de72ed626d84e66494db6d281190c6c4a33ba432706e12cf9690759f00e14cd"
+    },
+    {
+      "bytes": 18052,
+      "key": "jockey-wheel-painted-hub.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jockey-wheel-painted-hub.dxf",
+      "sha256": "6609e0b6cd240753168510c686136d6f6c8a5dd313c32001d2cf5fc6cd876eb6"
+    },
+    {
+      "bytes": 6168,
+      "key": "jockey-wheel-post.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jockey-wheel-post.dxf",
+      "sha256": "6a5ffccb465ada99bb8c9c31817cac78b02eb10569aa829f868679b93616eba9"
+    },
+    {
+      "bytes": 174900,
+      "key": "jockey-wheel-rubber.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jockey-wheel-rubber.dxf",
+      "sha256": "d41567f90deb030905142c34e78336a6bf7b0b0e64173a7b80418788b4298d99"
+    },
+    {
+      "bytes": 4172,
+      "key": "jockey-winder.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\jockey-winder.dxf",
+      "sha256": "bb9fcbc566d32d493c5c7fc7eb7f4e77fe2d341a71c6ea9e6f1d26cf5920f915"
+    },
+    {
+      "bytes": 14292,
+      "key": "left-wheel-hubcap.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\left-wheel-hubcap.dxf",
+      "sha256": "1b2a79fe4a8859873a7bc410100417fb61af5745307b3124ffede64bf05f4cd2"
+    },
+    {
+      "bytes": 19364,
+      "key": "left-wheel-painted-hub.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\left-wheel-painted-hub.dxf",
+      "sha256": "a341849c2c8a1410f9d2941ffd893c7df87171bea08b571401c5af1e0dbcc3a0"
+    },
+    {
+      "bytes": 180308,
+      "key": "left-wheel-rubber.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\left-wheel-rubber.dxf",
+      "sha256": "4cea38c348cde29ffbc9ec20504f1abd3c29c5e6f764c2f24b907ab9f5f75276"
+    },
+    {
+      "bytes": 4504,
+      "key": "lower-aluminium-trim--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\lower-aluminium-trim--1.dxf",
+      "sha256": "e7917261c5c56ec8a2c06dbea974913a7e9b7e26ded3959d9e16a67e9c94c046"
+    },
+    {
+      "bytes": 4376,
+      "key": "lower-aluminium-trim-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\lower-aluminium-trim-1.dxf",
+      "sha256": "7d2300e341580674ba913c06868e5ed5cee0e298a463e98c6ce03596b9a375c2"
+    },
+    {
+      "bytes": 2104,
+      "key": "period-stripe-end--1-ochre.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-end--1-ochre.dxf",
+      "sha256": "4428948b35c07b4f0604edd3e17bb776f6a86cddbc3aa025fb4cff82180a91cd"
+    },
+    {
+      "bytes": 2040,
+      "key": "period-stripe-end--1-olive.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-end--1-olive.dxf",
+      "sha256": "fc306815eda9e73f2deb950b3acfb66db8de93252eb835eaaaa9c4f79b40b2b6"
+    },
+    {
+      "bytes": 2040,
+      "key": "period-stripe-end-1-ochre.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-end-1-ochre.dxf",
+      "sha256": "cb2984fcfe68b13e14aec896034df62591efa156fb35e5daf04ba7e255fd67fd"
+    },
+    {
+      "bytes": 1976,
+      "key": "period-stripe-end-1-olive.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-end-1-olive.dxf",
+      "sha256": "4ce3a282a30e13c671bbc8ce7a3b6a6b9ac9b75d61ecf42e96a31465c4185930"
+    },
+    {
+      "bytes": 2076,
+      "key": "period-stripe-side--1-ochre.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-side--1-ochre.dxf",
+      "sha256": "ffb39174c0f7a948f1ec2a8d7338043942ed3ad05d51da1bd3adc9abfdb2d56f"
+    },
+    {
+      "bytes": 2012,
+      "key": "period-stripe-side--1-olive.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-side--1-olive.dxf",
+      "sha256": "d472c2e971b3f2fbb033fd626ee8c214d4ef87fba03b9094e152db12509673e1"
+    },
+    {
+      "bytes": 2012,
+      "key": "period-stripe-side-1-ochre.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-side-1-ochre.dxf",
+      "sha256": "ed8fe81bbfe51cd2ab54a31dbe4f394c785c7175f954446bc9894fa3cddc91b7"
+    },
+    {
+      "bytes": 1948,
+      "key": "period-stripe-side-1-olive.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\period-stripe-side-1-olive.dxf",
+      "sha256": "b5ba44671cc3a3c7bca2812ed6ee8fa80bc47dcb8d637f441c94b711e800bae8"
+    },
+    {
+      "bytes": 27544,
+      "key": "raised-roof.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\raised-roof.dxf",
+      "sha256": "d1d1de8abd3c5ef1f70d8f6c02cf59e813859267b201f9a9b77d3337d9baa7ea"
+    },
+    {
+      "bytes": 3878,
+      "key": "rear-bed-end-mesh-window.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-end-mesh-window.dxf",
+      "sha256": "1abf4c78d0f1c6967fec684497fa30205e62d6bb04d37591429af1cd512b3bee"
+    },
+    {
+      "bytes": 4664,
+      "key": "rear-bed-screen-seam-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-0.dxf",
+      "sha256": "eb76f15402568136bcdf3381860fac0f42a373cf386d546521a87a175688d917"
+    },
+    {
+      "bytes": 4600,
+      "key": "rear-bed-screen-seam-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-1.dxf",
+      "sha256": "d2f2da49e78c5a838cb2026d6118d4151fded4d6b82e03c811940e32bc751173"
+    },
+    {
+      "bytes": 5020,
+      "key": "rear-bed-screen-seam-2.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-2.dxf",
+      "sha256": "1418582976342ddee7f83b159ae32cb7138351ea1cb240925fd9c66c102ac36c"
+    },
+    {
+      "bytes": 5184,
+      "key": "rear-bed-screen-seam-3.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-3.dxf",
+      "sha256": "dc3f2e84b94169f7460e423bb437594d01716cf62680c7860a9a7aca3ad4f9fb"
+    },
+    {
+      "bytes": 5249,
+      "key": "rear-bed-screen-seam-4.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-4.dxf",
+      "sha256": "71b9feda00bec912f4d77c9297d8c8bb1a64d3bf2ad5ecabf3fd31e957bcce36"
+    },
+    {
+      "bytes": 5148,
+      "key": "rear-bed-screen-seam-5.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-5.dxf",
+      "sha256": "397fbd5ad7c56ff5f778003b7ff0ed942006aa3de816bb9f3b20760e12711910"
+    },
+    {
+      "bytes": 4728,
+      "key": "rear-bed-screen-seam-6.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-seam-6.dxf",
+      "sha256": "c4063ccd838c97b353ff22ed23b137fbc2ca313310b40552fcb2c0f75d5ffe82"
+    },
+    {
+      "bytes": 3540,
+      "key": "rear-bed-screen-weave--0.32.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-weave--0.32.dxf",
+      "sha256": "6c8da3bc6610190d575972c84cfdbf3b9ef05bcd8fb8e3852ceb6b175fb3b7bc"
+    },
+    {
+      "bytes": 3444,
+      "key": "rear-bed-screen-weave-0.32.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-weave-0.32.dxf",
+      "sha256": "a109e5a51e25d0a6ab86076b67a4b610b1766ba1b82e6bdb6542cab21f8f8689"
+    },
+    {
+      "bytes": 3786,
+      "key": "rear-bed-screen-weave-0.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bed-screen-weave-0.dxf",
+      "sha256": "db6e3f470fc6b8e674861b904999c1640eb5c9ee84a7973589068a80f6bc0e69"
+    },
+    {
+      "bytes": 2064,
+      "key": "rear-bunk-valance.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-bunk-valance.dxf",
+      "sha256": "8780e11c934ffc04b09608d4b62ae36c034cc8215d902d869c1f5cece00bd5ab"
+    },
+    {
+      "bytes": 9247,
+      "key": "rear-deployed-canvas-bed-tent.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-deployed-canvas-bed-tent.dxf",
+      "sha256": "85a03ae65e818206cfe0aa9265587fc40e4cbfa3bac65b5ca5cf183c29162b92"
+    },
+    {
+      "bytes": 4856,
+      "key": "rear-diagonal-bed-support--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-diagonal-bed-support--1.dxf",
+      "sha256": "4e18bbc069d8b2b2b27568fb143bb169754427da3f915f3ea819bc8c8c63e61f"
+    },
+    {
+      "bytes": 4728,
+      "key": "rear-diagonal-bed-support-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-diagonal-bed-support-1.dxf",
+      "sha256": "fec336e79913ebd1b8899cddfd8f03d6f3e28562dcf54c4192ca9c5a5a7939f3"
+    },
+    {
+      "bytes": 2204,
+      "key": "rear-red-lamp--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-red-lamp--1.dxf",
+      "sha256": "207cc863382182f4aef26a586f6cb97173b78a42724115fe88db55bced48457d"
+    },
+    {
+      "bytes": 2140,
+      "key": "rear-red-lamp-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-red-lamp-1.dxf",
+      "sha256": "e0b65717fd3da79461ffe5c588844734f10d47f4f09617efce1bea276d36114b"
+    },
+    {
+      "bytes": 2188,
+      "key": "rear-side-mesh--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-side-mesh--1.dxf",
+      "sha256": "309d39e1e9cdecd47cad578981ebdf2a9a6d24426726ecbd5ab46e320248872e"
+    },
+    {
+      "bytes": 2124,
+      "key": "rear-side-mesh-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-side-mesh-1.dxf",
+      "sha256": "57edf520f65c203c1b51c182d4299fa8b565bdfdb356aea38972e2568159590e"
+    },
+    {
+      "bytes": 2072,
+      "key": "rear-slide-out-bed-platform.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-slide-out-bed-platform.dxf",
+      "sha256": "8e1ec97530ccb5e235017a021b45b5fca03363c663287b2fc48f61eff945cd40"
+    },
+    {
+      "bytes": 4472,
+      "key": "rear-sliding-bed-rail--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-sliding-bed-rail--1.dxf",
+      "sha256": "dfb10ad79e69e8734db2db3a0ac24f59cce17cf38a2399822ff3069d4823e53e"
+    },
+    {
+      "bytes": 4344,
+      "key": "rear-sliding-bed-rail-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-sliding-bed-rail-1.dxf",
+      "sha256": "da20a4146339140d0346e842d7aa16257f3903a94c6ace42625aa5bebdbaa9b5"
+    },
+    {
+      "bytes": 5384,
+      "key": "rear-upper-canvas-seam--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-upper-canvas-seam--1.dxf",
+      "sha256": "ae4ea54087d9f627ca41fd66b7980e11c6bea95d80edfd5189228b3f1fb0c8c1"
+    },
+    {
+      "bytes": 5256,
+      "key": "rear-upper-canvas-seam-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rear-upper-canvas-seam-1.dxf",
+      "sha256": "ead32b028cfebb2f5261ac42cc1fbc20384191759f0c7d578eafe1e693f60f39"
+    },
+    {
+      "bytes": 13908,
+      "key": "right-wheel-hubcap.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\right-wheel-hubcap.dxf",
+      "sha256": "4e766e72efb7ca6f32c5237faa3dbe894af64e1d1ae910f75fb1c819c05e757e"
+    },
+    {
+      "bytes": 18852,
+      "key": "right-wheel-painted-hub.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\right-wheel-painted-hub.dxf",
+      "sha256": "35abc28bd757623190cf458f6309c53d120260540ba5d812aae6a706b397678f"
+    },
+    {
+      "bytes": 175700,
+      "key": "right-wheel-rubber.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\right-wheel-rubber.dxf",
+      "sha256": "7dfa1e47c065470d3bf8899d043b3e60cba5ee3540ce5a359616b64d31ce2ade"
+    },
+    {
+      "bytes": 38309,
+      "key": "rolled-wheel-guard--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rolled-wheel-guard--1.dxf",
+      "sha256": "b3a39b10f0c5d19d87beac8ebf176efb107525c73f84a66c6371ed987a624945"
+    },
+    {
+      "bytes": 37349,
+      "key": "rolled-wheel-guard-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\rolled-wheel-guard-1.dxf",
+      "sha256": "0c50722b439d5452cc2b3f17bad7f90d38276aa1fa3a6e4ee85f2c9fb4cdcd42"
+    },
+    {
+      "bytes": 4416,
+      "key": "roof-edge-gutter--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\roof-edge-gutter--1.dxf",
+      "sha256": "23243281474bf2462a4b86700621ac0bdb035b4c4d06e3dcfae4e5ef0443bc7e"
+    },
+    {
+      "bytes": 4288,
+      "key": "roof-edge-gutter-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\roof-edge-gutter-1.dxf",
+      "sha256": "01da532d3d1d0da7960ac539a9a598c7b29b98223a71954432f845c543adcba9"
+    },
+    {
+      "bytes": 2268,
+      "key": "roof-latch--1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\roof-latch--1--1.dxf",
+      "sha256": "87dc7389da7a4b2cd2a16889f64db1b942978bbe1cc3f1b61b19e6d509a3a675"
+    },
+    {
+      "bytes": 2204,
+      "key": "roof-latch--1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\roof-latch--1-1.dxf",
+      "sha256": "be8f294fa055858e8397a94b7819681dd869cf23d64daabae64e874e0b80837b"
+    },
+    {
+      "bytes": 2204,
+      "key": "roof-latch-1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\roof-latch-1--1.dxf",
+      "sha256": "9b6559215956a99bf922cf375ace1a31a87acef050250bef3a55f65edd1f6dc8"
+    },
+    {
+      "bytes": 2140,
+      "key": "roof-latch-1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\roof-latch-1-1.dxf",
+      "sha256": "c9670d38f02702f918dac4e4931bd79935eb449c7899fe7cbb2f51babb93dc34"
+    },
+    {
+      "bytes": 6668,
+      "key": "single-axle.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\single-axle.dxf",
+      "sha256": "7c043c0a2e67c5df3f1dafc983c32b3a69455e4f0ba2a6c3a2cd6a37121ab0aa"
+    },
+    {
+      "bytes": 2260,
+      "key": "stabiliser-foot--1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-foot--1--1.dxf",
+      "sha256": "8e583ebad136de456de2f703fe578ae7b95e08cdc85664c6a91332546e8cafec"
+    },
+    {
+      "bytes": 2196,
+      "key": "stabiliser-foot--1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-foot--1-1.dxf",
+      "sha256": "17906c4bf61dd4729555e5f115a036118b9d24ad5245d1863e6e5fe3ad29f182"
+    },
+    {
+      "bytes": 2196,
+      "key": "stabiliser-foot-1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-foot-1--1.dxf",
+      "sha256": "9ecbdf87e700985e952f445649c8bc99abcc1d221d63f2fd9da0cbc869b234f2"
+    },
+    {
+      "bytes": 2132,
+      "key": "stabiliser-foot-1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-foot-1-1.dxf",
+      "sha256": "2eed56babb2b43842e69bfd8c8b7a6cc3a2eadb6132d09d2cf3e57665d907c81"
+    },
+    {
+      "bytes": 5212,
+      "key": "stabiliser-leg--1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-leg--1--1.dxf",
+      "sha256": "31f0487218c88133c706f773772542dcd228ab5a0c7359037b06751162596fa5"
+    },
+    {
+      "bytes": 5084,
+      "key": "stabiliser-leg--1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-leg--1-1.dxf",
+      "sha256": "df56e49e30d0c900f2ad16a002c330e09264bbfbbaa729d1bd6b916b4e8740cc"
+    },
+    {
+      "bytes": 5084,
+      "key": "stabiliser-leg-1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-leg-1--1.dxf",
+      "sha256": "15f271bf0e4085de056166bce7e962626803e3d0a4f8d5ab8a5a4cee5fad49f8"
+    },
+    {
+      "bytes": 4956,
+      "key": "stabiliser-leg-1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\stabiliser-leg-1-1.dxf",
+      "sha256": "7bdd0fd072fb4a4f355875b2cd11bed5ffa1e57a661f39626d42dd1f4f24f585"
+    },
+    {
+      "bytes": 4634,
+      "key": "step-brace-0.44.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\step-brace-0.44.dxf",
+      "sha256": "f6eeefea79cc080615c2186fd40c03466a85996bfcc10161e008573ba6b5ab1e"
+    },
+    {
+      "bytes": 4634,
+      "key": "step-brace-0.86.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\step-brace-0.86.dxf",
+      "sha256": "8a3e64e5e76e85035cd67c8da8dcda205e4cd314105a234f58ee603a31e3db41"
+    },
+    {
+      "bytes": 8706,
+      "key": "tow-coupling.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\tow-coupling.dxf",
+      "sha256": "bb7f53c78e05f62410558206e2b7c973b7980c67270ca8bc828701e18ea2c5a9"
+    },
+    {
+      "bytes": 4476,
+      "key": "tub-rim-trim--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\tub-rim-trim--1.dxf",
+      "sha256": "3f2b792761ff92f72f1411f7c6372220a04e61ac4d5905faabefc8c66f167240"
+    },
+    {
+      "bytes": 4348,
+      "key": "tub-rim-trim-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\tub-rim-trim-1.dxf",
+      "sha256": "3d194635f3f16b05921612bd40490229a0ea70ab523d733520e57740130e25f9"
+    },
+    {
+      "bytes": 2156,
+      "key": "wind-up-lift-post--1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\wind-up-lift-post--1--1.dxf",
+      "sha256": "31fba0dc19141a28127ae25c33ac6957e68d306a49b25a559d6d3a0d19185926"
+    },
+    {
+      "bytes": 2092,
+      "key": "wind-up-lift-post--1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\wind-up-lift-post--1-1.dxf",
+      "sha256": "1faea0f1b52ff1ab2d30cc0d11f54e02ec59827ea60b24d9fbd69a993df18ea1"
+    },
+    {
+      "bytes": 2092,
+      "key": "wind-up-lift-post-1--1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\wind-up-lift-post-1--1.dxf",
+      "sha256": "f449c73343c1e31ef5ebe3bf75d4ed618774603f7145a64b64e608744ac03de9"
+    },
+    {
+      "bytes": 2028,
+      "key": "wind-up-lift-post-1-1.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\wind-up-lift-post-1-1.dxf",
+      "sha256": "232a82b8d55d5ffbe2e3c7ccaf2f1524fdab3541b2797acb2fff54814e456d84"
+    },
+    {
+      "bytes": 4300,
+      "key": "winder-grip.dxf",
+      "kind": "dxf",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-78530ea7700c\\winder-grip.dxf",
+      "sha256": "7e68938213db339fd15dc25d9262e82d8a514b63f9633ecab3ddf3d86be00843"
+    }
+  ],
+  "review_status": "not_requested",
+  "schema": "synth.production-receipt/v1",
+  "source_sha256": "f70afb4286335b7a34b16381ab937c8ee15ef4916f6c4765dd15951ed8f385e8",
+  "strict_replay_verified": true,
+  "visual_acceptance": "pending inspection"
+}

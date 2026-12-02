@@ -1,0 +1,78 @@
+{
+  "schema": "webizen.vehicle-descriptor/v1",
+  "id": "passat-b7-jayco",
+  "title": "VW Passat B7 + 1980s Jayco Swan Camper-Trailer",
+  "rig_class": "car-camper-trailer",
+  "description": "Gold VW Passat B7 Wagon paired with an articulated 1980s Jayco Swan wind-up camper-trailer, portable solar array, and field-studio Starlink kit.",
+  "tow_vehicle": {
+    "length_m": 4.77,
+    "width_m": 1.82,
+    "height_m": 1.52,
+    "wheelbase_m": 2.712,
+    "wheel_radius_m": 0.318,
+    "kerb_mass_kg": 1560,
+    "gvm_kg": 2150,
+    "gcm_kg": 3950,
+    "max_braked_tow_kg": 1800,
+    "max_towball_kg": 90,
+    "top_speed_kmh": 135,
+    "accel_mps2": 3.4,
+    "brake_mps2": 8.5,
+    "max_steer_deg": 32.1,
+    "drivetrain": "fwd",
+    "hitch_offset_z_m": -2.35
+  },
+  "trailer": {
+    "id": "jayco-swan-1986",
+    "title": "1980s Jayco Swan Wind-Up Camper",
+    "kind": "camper-trailer",
+    "length_m": 4.35,
+    "width_m": 2.08,
+    "height_m": 1.62,
+    "axle_offset_m": 2.95,
+    "atm_kg": 980,
+    "towball_kg": 82,
+    "max_articulation_deg": 72.0,
+    "occludes_rear_mirror": false,
+    "hitchable_default": true
+  },
+  "camera": {
+    "chase_distance_m": 8.4,
+    "chase_height_m": 2.6,
+    "wide_tow_distance_m": 13.8,
+    "wide_tow_height_m": 4.2,
+    "fov_min_deg": 54.0,
+    "fov_max_deg": 67.0,
+    "auto_recenter_s": 2.2
+  },
+  "thermal": {
+    "normal_coolant_c": 89.0,
+    "warn_coolant_c": 104.0,
+    "normal_oil_c": 94.0,
+    "warn_oil_c": 126.0,
+    "grade_load_factor": 1.05
+  },
+  "living_fitout": {
+    "berths": 4,
+    "supports_camp_deploy": true,
+    "deploy_features": [
+      "pop-top",
+      "awning",
+      "stabiliser-legs",
+      "portable-solar",
+      "starlink-dish",
+      "annex"
+    ],
+    "solar_watts": 360,
+    "battery_kwh": 2.56,
+    "water_litres": 82,
+    "self_contained": false
+  },
+  "economics_aud": {
+    "purchase_estimate_aud": 19500,
+    "fitout_estimate_aud": 4200,
+    "weekly_fuel_maint_aud": 185,
+    "fuel_l_per_100km_solo": 6.2,
+    "fuel_l_per_100km_towing": 9.8
+  }
+}

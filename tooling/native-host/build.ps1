@@ -1,6 +1,7 @@
 param(
   [string]$OutputDir = "$PSScriptRoot/../../site/pkg/native-world",
-  [string]$Bindgen = 'C:/Users/Hp/AppData/Local/.wasm-pack/wasm-bindgen-06a9b89f25ab66ba/wasm-bindgen.exe'
+  [string]$Bindgen = 'C:/Users/Hp/AppData/Local/.wasm-pack/wasm-bindgen-06a9b89f25ab66ba/wasm-bindgen.exe',
+  [switch]$LocalPreview
 )
 $ErrorActionPreference = 'Stop'
 $crate = [IO.Path]::GetFullPath("$PSScriptRoot/../../native/world-host")
@@ -22,7 +23,9 @@ try {
     & $Bindgen 'C:/github/qualiaDB/target/wasm32-unknown-unknown/release/webizen_world_host.wasm' --target web --out-dir $out --out-name webizen_world
     if ($LASTEXITCODE -ne 0) { throw 'Native world binding generation failed' }
   } finally { Pop-Location }
-  & python "$PSScriptRoot/receipt.py" --output $out --bindgen $Bindgen
+  $receiptArgs = @("--output", $out, "--bindgen", $Bindgen)
+  if ($LocalPreview) { $receiptArgs += "--local-preview" }
+  & python "$PSScriptRoot/receipt.py" @receiptArgs
   if ($LASTEXITCODE -ne 0) { throw 'Build receipt generation failed' }
 } finally {
   $env:CARGO_TARGET_DIR = $oldTarget

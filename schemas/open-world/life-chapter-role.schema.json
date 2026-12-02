@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webizen.au/schemas/open-world/life-chapter-role.v1.schema.json",
+  "title": "Webizen Private-Local LifeChapter & Role State",
+  "description": "Private, local-first OPFS/IndexedDB protagonist state aligned with poiesis/game-demo 05-narrative-onboarding.md and 24-character-behaviour-and-logic-mechanics.md. Keeps Person, Community, and Project ledgers separate and forbids morality or human-worth scoring.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile_id",
+    "storage_scope",
+    "role_id",
+    "perspective",
+    "created_at",
+    "revised_at",
+    "selected_rig_id",
+    "ledgers",
+    "commitments",
+    "event_log"
+  ],
+  "properties": {
+    "schema": { "const": "webizen.life-chapter-role/v1" },
+    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+    "storage_scope": { "const": "local-private-opfs" },
+    "display_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "role_id": { "type": "string", "minLength": 1 },
+    "perspective": {
+      "enum": ["person-rebuilding", "council-officer", "community-steward", "researcher", "visitor"]
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "revised_at": { "type": "string", "format": "date-time" },
+    "selected_rig_id": { "type": "string", "minLength": 1 },
+    "life_chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "template_id": { "type": "string" },
+        "goals": { "type": "array", "items": { "type": "string" } },
+        "constraints": { "type": "array", "items": { "type": "string" } },
+        "prefer_not_to_disclose": { "type": "boolean", "default": true }
+      }
+    },
+    "position_enu_m": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "ledgers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["person", "community", "project"],
+      "properties": {
+        "person": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cash_aud", "weekly_income_aud", "weekly_expenses_aud", "shelter_status"],
+          "properties": {
+            "cash_aud": { "type": "number" },
+            "weekly_income_aud": { "type": "number" },
+            "weekly_expenses_aud": { "type": "number" },
+            "shelter_status": { "enum": ["unhoused-ad-hoc", "tent-camp", "vehicle-solo", "community-ground-bay", "transitional", "stable-housing"] },
+            "skills": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "community": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["treasury_aud", "available_bays", "occupied_bays"],
+          "properties": {
+            "treasury_aud": { "type": "number" },
+            "available_bays": { "type": "integer", "minimum": 0 },
+            "occupied_bays": { "type": "integer", "minimum": 0 },
+            "active_agreements": { "type": "array", "items": { "type": "string" } },
+            "recorded_dissents": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "project": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["council_capex_remaining_aud", "council_annual_opex_aud", "waitlist_households"],
+          "properties": {
+            "council_capex_remaining_aud": { "type": "number" },
+            "council_annual_opex_aud": { "type": "number" },
+            "waitlist_households": { "type": "integer", "minimum": 0 },
+            "ground_status": { "enum": ["proposed", "pilot-approved", "full-approved", "deferred", "refused", "operating"] }
+          }
+        }
+      }
+    },
+    "commitments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "statement": { "type": "string" },
+          "status": { "enum": ["active", "fulfilled", "revised", "withdrawn"] }
+        }
+      }
+    },
+    "event_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seq", "timestamp", "pack_id", "scenario_id", "choice_id", "action_iri", "verdict", "receipt_summary"],
+        "properties": {
+          "seq": { "type": "integer", "minimum": 1 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "pack_id": { "type": "string" },
+          "scenario_id": { "type": "string" },
+          "choice_id": { "type": "string" },
+          "action_iri": { "type": "string" },
+          "verdict": { "enum": ["accepted", "held", "refused"] },
+          "logic_gates": { "type": "array", "items": { "type": "string" } },
+          "receipt_summary": { "type": "string" }
+        }
+      }
+    }
+  }
+}

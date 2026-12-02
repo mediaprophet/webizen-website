@@ -1,0 +1,67 @@
+{
+  "binary": {
+    "path": "C:\\github\\synth\\target-prod\\debug\\synth.exe",
+    "sha256": "e1d2e3881c31bff67ae5579d215eda37130f560526d53cdf140da466809893b7",
+    "version": "0.1.0"
+  },
+  "catalog": {
+    "count": 150,
+    "sha256": "57e0bf32ca98f8be58c79531c9128e4a5f92e8d88d3aa2d6b182873337645132"
+  },
+  "execution_host": "synth.production",
+  "handle_lifetime": "one source evaluation; only encoded resources in this receipt are durable",
+  "hmc": {
+    "bytes": 153034,
+    "path": "\\\\?\\C:\\github\\webizen-website\\production\\native-world\\artifacts\\world-vintage-windup-camper--steel-cff3e792b742.hmc",
+    "sha256": "fe93d1b99e9fca74a083a8d974e5477bca4974324ab0278575ba1f243934933b"
+  },
+  "inputs": [
+    {
+      "bytes": 31844,
+      "key": "world.glb",
+      "kind": "glb",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\native-world\\inputs\\vintage-windup-camper--steel.glb",
+      "sha256": "90ad63e3f81c2e38caa9659606b6f899c4d8f229223b9625084c7a287a40ecb1"
+    }
+  ],
+  "limits": {
+    "accounting_scope": "per-revision logical component allowances; overlapping candidates and clones are not a process-peak or allocator bound",
+    "asset_work_units": 500000000,
+    "combined_logical_budget_bytes": 312475648,
+    "effective_asset_work_units": 499997844,
+    "effective_host_bytes": 268366464,
+    "evaluation_steps": 100000,
+    "evaluation_workspace_bytes": 44040192,
+    "package_bytes": 335544320,
+    "resource_bytes": 67108864,
+    "source_available_bytes": 2096903,
+    "source_bytes": 539,
+    "source_reservation_bytes": 68992,
+    "source_reservation_kind": "conservative logical estimate, not an allocator bound",
+    "source_work_units": 2156,
+    "standalone_wire_bytes": 4194304,
+    "total_resource_bytes": 268435456
+  },
+  "native_reviews": [],
+  "presentation_path": null,
+  "producer": {
+    "id": "files",
+    "version": "2"
+  },
+  "quality_profile": "production16",
+  "requested_reviews": [],
+  "resources": [
+    {
+      "bytes": 119920,
+      "key": "vintage-windup-camper--steel.10d",
+      "kind": "10d",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\native-world\\artifacts\\world-vintage-windup-camper--steel-cff3e792b742\\vintage-windup-camper--steel.10d",
+      "sha256": "158264bbd471811b9fc16ca45194a1fce5b9323b20c23667f99152c8fcb37e2e"
+    }
+  ],
+  "review_status": "not_requested",
+  "schema": "synth.production-receipt/v1",
+  "source_sha256": "a65d00a88f60ca069b437796055fa24c238d868edcc59d5124c223bd0e19be83",
+  "strict_replay_verified": true,
+  "visual_acceptance": "pending inspection"
+}

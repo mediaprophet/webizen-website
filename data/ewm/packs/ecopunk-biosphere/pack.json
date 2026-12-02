@@ -1,0 +1,374 @@
+{
+  "schema": "webizen.world-pack/v1",
+  "id": "ecopunk-biosphere",
+  "version": "1.0.0",
+  "title": "Ecopunk Biosphere & Catchments",
+  "category": "ecopunk-biosphere",
+  "summary": "Peaceful open-world biosphere touring across Woodland Field Studio, Cotter Bend Campground, and Stromlo Gateway: relocate and deploy the Jayco camper base, survey real intenteco catchment flora and fauna with Binoculars (B), and practice smooth wildlife-yielding eco-driving.",
+  "non_violent": true,
+  "not_real_world_advice_notice": "Fictional ecological touring & biosphere survey scenario — not real-world ecological management, park regulation, driving instruction, financial, legal, medical, or service-eligibility advice.",
+  "entry_spawn": "woodland-camp",
+  "recommended_rigs": [
+    "passat-b7-jayco",
+    "4wd-caravan",
+    "campervan-hiace"
+  ],
+  "roles": [
+    {
+      "id": "catchment-ecologist",
+      "label": "Catchment Ecologist",
+      "perspective": "researcher",
+      "starting_summary": "Surveys riparian and box-gum woodland species from species-catalog.ttl using Binoculars (B) and inspects rhizosphere/anatomy layers.",
+      "default_rig_id": "4wd-caravan",
+      "initial_ledger": {
+        "person_weekly_income_aud": 0,
+        "person_cash_aud": 280,
+        "community_treasury_aud": 3600,
+        "council_capex_budget_aud": 0,
+        "council_annual_opex_aud": 0,
+        "housing_waitlist_households": 0,
+        "available_ground_bays": 5
+      }
+    },
+    {
+      "id": "quiet-camp-tourer",
+      "label": "Quiet Camp Tourer",
+      "perspective": "visitor",
+      "starting_summary": "Hitches the Jayco camper at Woodland Camp, follows Cotter Road gently to Cotter Bend Campground, and deploys camp to establish a fast-travel base.",
+      "default_rig_id": "passat-b7-jayco",
+      "initial_ledger": {
+        "person_weekly_income_aud": 0,
+        "person_cash_aud": 210,
+        "community_treasury_aud": 2400,
+        "council_capex_budget_aud": 0,
+        "council_annual_opex_aud": 0,
+        "housing_waitlist_households": 0,
+        "available_ground_bays": 5
+      }
+    },
+    {
+      "id": "landcare-steward",
+      "label": "Landcare & Habitat Steward",
+      "perspective": "community-steward",
+      "starting_summary": "Coordinates non-invasive wildlife-yielding road etiquette and local habitat logs across the five catchment survey stations.",
+      "default_rig_id": "campervan-hiace"
+    }
+  ],
+  "artifacts": {
+    "ontology_n3": {
+      "url": "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.n3",
+      "sha256": "5db4cce32d701d4112a768af2e21f1996b6d76b73f82e3b67a15f35e4eb98e24",
+      "bytes": 7364
+    },
+    "ontology_q42": {
+      "url": "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.q42",
+      "sha256": "1e872766d51e847a0679036639cc52e64df4c78d556ea3c696bb9432dc391b53",
+      "bytes": 9961
+    },
+    "logic_vibe": {
+      "url": "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.vibe",
+      "sha256": "169c682e716e5fabad0515a4dd67b33dee8d160338b684968bad72f4cb06813e",
+      "bytes": 2505
+    }
+  },
+  "stations": [
+    {
+      "id": "station-woodland-hitch-bay",
+      "title": "Woodland Field Studio Hitch Bay",
+      "kind": "campsite",
+      "position_enu_m": [0.0, 0.0],
+      "radius_m": 18,
+      "requires_camp_deploy": false,
+      "requires_parked": true,
+      "max_rig_length_m": 14,
+      "nightly_fee_aud": 0,
+      "scenario_id": "cotter-camp-relocation"
+    },
+    {
+      "id": "station-cotter-camp-bay",
+      "title": "Cotter Bend Campground Bay",
+      "kind": "campsite",
+      "position_enu_m": [-185.9644, -77.4098],
+      "radius_m": 24,
+      "requires_camp_deploy": true,
+      "requires_parked": true,
+      "max_rig_length_m": 14,
+      "nightly_fee_aud": 0,
+      "scenario_id": "cotter-camp-relocation"
+    },
+    {
+      "id": "station-survey-river-gum",
+      "title": "Catchment Station 1: Woodland River Reach",
+      "kind": "ecopunk-survey",
+      "position_enu_m": [0.0, 16.0],
+      "radius_m": 22,
+      "scenario_id": "catchment-field-survey"
+    },
+    {
+      "id": "station-survey-box-woodland",
+      "title": "Catchment Station 2: Community Grounds Box-Gum Woodland",
+      "kind": "ecopunk-survey",
+      "position_enu_m": [330.0, 55.1],
+      "radius_m": 24,
+      "scenario_id": "catchment-field-survey"
+    },
+    {
+      "id": "station-survey-campground-valley",
+      "title": "Catchment Station 3: Cotter Valley Bank & Wombat Burrows",
+      "kind": "ecopunk-survey",
+      "position_enu_m": [-185.9644, -77.4098],
+      "radius_m": 24,
+      "scenario_id": "catchment-field-survey"
+    },
+    {
+      "id": "station-survey-cotter-confluence",
+      "title": "Catchment Station 4: Cotter Bend Confluence & Fern Gully",
+      "kind": "ecopunk-survey",
+      "position_enu_m": [-1014.7053, 187.2681],
+      "radius_m": 26,
+      "scenario_id": "catchment-field-survey"
+    },
+    {
+      "id": "station-survey-stromlo-ridge",
+      "title": "Catchment Station 5: Stromlo Ridge Sclerophyll Canopy",
+      "kind": "ecopunk-survey",
+      "position_enu_m": [1920.0, 380.0],
+      "radius_m": 28,
+      "scenario_id": "catchment-field-survey"
+    },
+    {
+      "id": "station-cotter-studio-waypoint",
+      "title": "Cotter Road Field Studio Eco-Drive Checkpoint",
+      "kind": "landmark",
+      "position_enu_m": [1524.2293, 461.829],
+      "radius_m": 25,
+      "scenario_id": "scenic-eco-drive"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "cotter-camp-relocation",
+      "title": "Cotter Camp Relocation (Hitch, Route & Deploy Base)",
+      "mode": "camp-relocation",
+      "applicable_roles": ["catchment-ecologist", "quiet-camp-tourer", "landcare-steward"],
+      "trigger": {
+        "kind": "hitch-state",
+        "station_id": "station-cotter-camp-bay",
+        "radius_m": 24
+      },
+      "start_node_id": "relocate-hitch",
+      "nodes": [
+        {
+          "id": "relocate-hitch",
+          "prompt": "Prepare to move camp from Woodland Field Studio [0, 0] to Cotter Bend Campground [-185.96, -77.41]. Hitch the Jayco camper (H), verify articulation stays within +/- 55 deg, and set your GPS route along Cotter Road (M).",
+          "choices": [
+            {
+              "id": "hitch-and-route-cotter",
+              "label": "Hitch Jayco camper (H) & lock GPS route to Cotter Bend Campground",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/hitch-and-route-cotter",
+              "logic_gates": ["deontic", "n3"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Jayco camper hitched; GPS route set to Cotter Bend Campground Bay [-185.96, -77.41]."
+                },
+                {
+                  "scope": "ecology",
+                  "certainty": "likely",
+                  "summary": "Following sealed/gravel Cotter Road avoids compacting creek-bank turf."
+                }
+              ],
+              "next_node_id": "relocate-deploy"
+            }
+          ]
+        },
+        {
+          "id": "relocate-deploy",
+          "prompt": "Arrive at Cotter Bend Campground Bay [-185.96, -77.41], come to a gentle stop (< 1 km/h), unhitch (H), and Deploy Camp (K) to raise awning, solar panels, and stabilisers.",
+          "completion_text": "Cotter Bend Campground fast-travel base unlocked and logged to your Local Field Journal.",
+          "choices": [
+            {
+              "id": "unhitch-and-deploy-camp",
+              "label": "Confirm parked (< 1 km/h), unhitch (H) & Deploy Camp (K) to unlock fast-travel base",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/deploy-cotter-camp",
+              "logic_gates": ["deontic", "linear-budget"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Camp deployed safely (< 1 km/h, unhitched, <= 14 m rig envelope); fast-travel base unlocked.",
+                  "delta_aud": 0,
+                  "rule_iri": "https://webizen.au/packs/ecopunk-biosphere/rule/camp-deploy-safety-envelope"
+                },
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Zero bay fee at shared field station; bay remains tidy for next tourer."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "catchment-field-survey",
+      "title": "Catchment Ecological Survey (5 Stations with Binoculars B)",
+      "mode": "field-survey",
+      "applicable_roles": ["catchment-ecologist", "quiet-camp-tourer", "landcare-steward"],
+      "trigger": {
+        "kind": "scanner-target",
+        "station_id": "station-survey-river-gum",
+        "radius_m": 24
+      },
+      "start_node_id": "survey-riparian-woodland",
+      "nodes": [
+        {
+          "id": "survey-riparian-woodland",
+          "prompt": "Stations 1 & 2 (Woodland River Reach [0, 16] & Community Grounds [330, 55.1]): Open Binoculars/Scanner (B) to identify River Red Gum (did:q42:taxon:eucalyptus-camaldulensis), Platypus (did:q42:taxon:ornithorhynchus-anatinus), Yellow Box (did:q42:taxon:eucalyptus-melliodora), and Kangaroo Grass (did:q42:taxon:themeda-triandra).",
+          "choices": [
+            {
+              "id": "scan-riparian-and-box-gum",
+              "label": "Scan Stations 1-2 taxa & inspect rhizosphere / anatomy ontology cards",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/scan-stations-1-2",
+              "logic_gates": ["epistemic", "n3"],
+              "effects": [
+                {
+                  "scope": "ecology",
+                  "certainty": "known",
+                  "summary": "Identified River Red Gum, River Tussock-grass, Platypus, Yellow Box, Kangaroo Grass, and Eastern Grey Kangaroo via species-catalog.ttl.",
+                  "rule_iri": "https://webizen.au/packs/ecopunk-biosphere/rule/catchment-non-invasive-observation"
+                },
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Observations stored privately in local OPFS Field Journal."
+                }
+              ],
+              "next_node_id": "survey-cotter-valley"
+            }
+          ]
+        },
+        {
+          "id": "survey-cotter-valley",
+          "prompt": "Stations 3 & 4 (Cotter Valley [-185.96, -77.41] & Cotter Bend Confluence [-1014.71, 187.27]): Scan Spiny-headed Mat-rush (did:q42:taxon:lomandra-longifolia), Bare-Nosed Wombat (did:q42:taxon:vombatus-ursinus), Laughing Kookaburra (did:q42:taxon:dacelo-novaeguineae), Soft Tree Fern (did:q42:taxon:dicksonia-antarctica), and Swamp Wallaby (did:q42:taxon:wallabia-bicolor).",
+          "choices": [
+            {
+              "id": "scan-cotter-stations",
+              "label": "Scan Stations 3-4 taxa & verify riparian x-ray rhizosphere bounds",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/scan-stations-3-4",
+              "logic_gates": ["epistemic", "n3"],
+              "effects": [
+                {
+                  "scope": "ecology",
+                  "certainty": "known",
+                  "summary": "Logged riparian fern gully & wombat burrow corridor taxa without leaving formed trails."
+                }
+              ],
+              "next_node_id": "survey-stromlo-ridge"
+            }
+          ]
+        },
+        {
+          "id": "survey-stromlo-ridge",
+          "prompt": "Station 5 (Stromlo Ridge [1920, 380]): Scan Golden Wattle (did:q42:taxon:acacia-pycnantha), Sweet Bursaria (did:q42:taxon:bursaria-spinosa), and Common Everlasting (did:q42:taxon:chrysocephalum-apiculatum) to complete the 5-station catchment survey.",
+          "completion_text": "All 5 catchment survey stations logged across species-catalog.ttl!",
+          "choices": [
+            {
+              "id": "complete-catchment-survey",
+              "label": "Complete 5-station Catchment Ecological Survey & archive in Journal",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/complete-catchment-survey",
+              "logic_gates": ["epistemic"],
+              "effects": [
+                {
+                  "scope": "ecology",
+                  "certainty": "known",
+                  "summary": "5-station catchment biodiversity baseline compiled locally across flora and fauna taxa."
+                },
+                {
+                  "scope": "community",
+                  "certainty": "likely",
+                  "summary": "Shared taxonomy links (intenteco .10d + taxon.q42) remain verifiable under Permissive Commons."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenic-eco-drive",
+      "title": "Scenic Eco-Drive (Woodland, Cotter Bend & Stromlo)",
+      "mode": "eco-drive",
+      "applicable_roles": ["catchment-ecologist", "quiet-camp-tourer", "landcare-steward"],
+      "trigger": {
+        "kind": "route-complete",
+        "station_id": "station-cotter-studio-waypoint",
+        "radius_m": 30
+      },
+      "start_node_id": "eco-drive-start",
+      "nodes": [
+        {
+          "id": "eco-drive-start",
+          "prompt": "Drive peacefully along the Woodland -> Cotter Bend -> Cotter Field Studio -> Stromlo Gateway loop. Maintain gentle braking (<= 2.2 m/s2), stay on formed bitumen/gravel roads, and yield whenever kangaroos or wallabies cross.",
+          "choices": [
+            {
+              "id": "practice-smooth-yielding",
+              "label": "Keep to formed roads, brake smoothly, and yield for Eastern Grey Kangaroos & Swamp Wallabies",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/smooth-wildlife-yield",
+              "logic_gates": ["n3", "deontic"],
+              "effects": [
+                {
+                  "scope": "ecology",
+                  "certainty": "known",
+                  "summary": "Wildlife crossings respected (Macropus giganteus, Wallabia bicolor, Vombatus ursinus); roadside grass tussocks undisturbed.",
+                  "rule_iri": "https://webizen.au/packs/ecopunk-biosphere/rule/gentle-eco-driving-stewardship"
+                },
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Smooth driving lowered vehicle thermal stress and energy consumption."
+                }
+              ],
+              "next_node_id": "eco-drive-complete"
+            }
+          ]
+        },
+        {
+          "id": "eco-drive-complete",
+          "prompt": "You have reached the Stromlo Gateway overlook cleanly. Review your eco-drive stewardship receipt in the Field Journal (J).",
+          "completion_text": "Scenic Eco-Drive completed with gentle road & wildlife stewardship.",
+          "choices": [
+            {
+              "id": "log-eco-drive-receipt",
+              "label": "Save Eco-Drive stewardship receipt to Field Journal",
+              "action_iri": "https://webizen.au/packs/ecopunk-biosphere/action/log-eco-drive-receipt",
+              "logic_gates": ["n3"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Scenic corridor shared courteously with walkers, cyclists, campers, and native fauna."
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "licence": "CC BY-NC-ND 4.0",
+    "sources": [
+      "/data/ewm/world-tiles.json",
+      "/data/ewm/species-catalog.ttl",
+      "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.n3",
+      "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.vibe"
+    ],
+    "note": "Copyright (c) 2026 Timothy Charles Holborn. Cites real intenteco taxa from species-catalog.ttl under Permissive Commons & human-rights agreement vocabulary."
+  }
+}

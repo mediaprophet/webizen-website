@@ -213,7 +213,15 @@
         "prototype-grass-near",
         "prototype-leaf-litter",
         "prototype-shrub-branches",
-        "prototype-shrub-leaves"
+        "prototype-shrub-leaves",
+        "poiesis-community-civic-hall",
+        "poiesis-community-grounds-growing-station",
+        "riparian-gum-stem",
+        "riparian-gum-leaf",
+        "riparian-gum-twig",
+        "understorey-shrub-stem",
+        "understorey-shrub-leaf",
+        "understorey-shrub-twig"
       ],
       "enhancement": [],
       "colocated": [
@@ -257,7 +265,9 @@
       "base": [
         "canberra-reference-terrain",
         "habitat-terrain",
-        "prototype-eucalyptus-lush-mid"
+        "prototype-eucalyptus-lush-mid",
+        "poiesis-timber-storage-barn",
+        "poiesis-community-mesh-comms-mast"
       ],
       "enhancement": [],
       "colocated": [

@@ -1,4 +1,4 @@
-// The world is authored here and in the Q42 graph. Rust hosts this program;
+﻿// The world is authored here and in the Q42 graph. Rust hosts this program;
 // the browser's generated WASM loader does not construct or control the scene.
 module living_world;
 import "vibe:0.1/math" as math;
@@ -132,10 +132,10 @@ pure fn world_settings() -> Record {
             [-45.0,12.0,40.0,180.0, 0.70,0.775,0.59, 0.11,0.13,0.09, 0.10,0.12,0.08, 0.09,0.11,0.07, 0.08,0.10,0.06, 0.07,0.08,0.05, 0.7,0.5,-0.4],
             [45.0,16.0,-25.0,200.0, 0.575,0.725,0.825, 0.11,0.15,0.18, 0.10,0.14,0.17, 0.09,0.13,0.15, 0.08,0.11,0.13, 0.07,0.09,0.11, -0.7,0.5,0.4]
         ],
-        exposure_ev: 0.0,
-        sun: [-0.55, 0.7, 0.35, 1.7, 0.20],
+        exposure_ev: 0.22,
+        sun: [-0.48, 0.62, 0.42, 1.86, 0.26],
         camera: {yaw: 0.63275, pitch: 0.17555, zoom: 18.8915, target: [-22.0, 5.490921689, 28.0]},
-        water: {colour: [0.055, 0.24, 0.25, 0.88], amplitude: 0.035, frequency: 1.4, quality: 1},
+        water: {colour: [0.047, 0.21, 0.23, 0.86], amplitude: 0.026, frequency: 1.18, quality: 1},
         max_dpr: 1.5
     };
 }

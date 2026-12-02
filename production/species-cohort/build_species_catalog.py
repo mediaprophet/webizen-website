@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
-ECO_INTENT_ROOT = Path(r"C:\github\eco-intent")
-WEBIZEN_ROOT = Path(r"C:\github\webizen-website")
+WEBIZEN_ROOT = Path(__file__).resolve().parents[2]
+ECO_INTENT_ROOT = Path(os.environ.get("WEBIZEN_ECO_INTENT_ROOT", WEBIZEN_ROOT.parent / "eco-intent"))
 OUT_TTL = WEBIZEN_ROOT / "data" / "ewm" / "species-catalog.ttl"
 OUT_JSON = WEBIZEN_ROOT / "production" / "species-cohort" / "species-catalog.json"
 
@@ -34,6 +35,19 @@ SPECIES_META = [
     ("themeda-triandra", "flora", "Grassy box-gum woodlands, basalt plains & open sclerophyll understorey (SE Australia)"),
     ("lomandra-longifolia", "flora", "Riparian banks, damp gullies, coastal dunes & dry-to-wet sclerophyll understorey (SE Australia)"),
     ("bursaria-spinosa", "flora", "Dry & damp sclerophyll woodland understorey, grassy box-gum plains & rocky slopes (SE Australia)"),
+    ("rytidosperma-caespitosum", "flora", "Grassy box-gum woodlands, native pastures & tableland slopes (SE Australia)"),
+    ("microlaena-stipoides", "flora", "Shaded wet/dry sclerophyll forest floors, riparian margins & damp grassy woodlands (SE Australia)"),
+    ("austrostipa-scabra", "flora", "Dry grasslands, grassy box-gum woodlands & rocky granite slopes (SE Australia)"),
+    ("lolium-perenne", "flora", "Higher-rainfall pastures, clearing margins & disturbed alluvial flats (SE Australia)"),
+    ("taraxacum-officinale", "flora", "Clearing margins, pasture edges & moist disturbed ground (SE Australia)"),
+    ("hypochaeris-radicata", "flora", "Grassy woodlands, pastures & clearing fringes (SE Australia)"),
+    ("microseris-walteri", "flora", "Native temperate grasslands & grassy box-gum woodlands (SE Australia)"),
+    ("plantago-lanceolata", "flora", "Grassland edges, pasture margins & alluvial flats (SE Australia)"),
+    ("trifolium-repens", "flora", "Moist grassland, riparian flats & nitrogen-fixing pasture swards (SE Australia)"),
+    ("dichondra-repens", "flora", "Shaded forest & woodland understorey, damp gullies & creek banks (SE Australia)"),
+    ("wahlenbergia-capillaris", "flora", "Grassy box-gum woodlands, open grasslands & rocky slopes (SE Australia)"),
+    ("bulbine-bulbosa", "flora", "Moist grassy woodlands, tableland meadows & seasonally damp slopes (SE Australia)"),
+    ("chrysocephalum-apiculatum", "flora", "Open grassy woodlands, dry ridges & sunny tableland slopes (SE Australia)"),
 ]
 
 

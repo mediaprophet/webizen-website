@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/excavation-wall.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186278,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "cb3c36c6092f238cc607bfc795427760b09a72474627d812891c9b42be984c58",
+      "outputs_merkle_root": "29a54f66e4ecabd88a81393842154c0063381ba1d02be2e9f73163c98f3fe5cd",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "excavation-wall-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "1828208cd4f66791a24c9aed9926bd7b68e717cdb44d5bd12b2535157eda196d",
+          "bytes": 10176
+        },
+        {
+          "key": "excavation-wall-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "ee3866f4e86366a0cdea673af58935fcea33604f73987b32c02b297453f60e81",
+          "bytes": 1078
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "be909aaa5addb26fca92d2bb7c752541a7def7f744de4c2fbabb7bd94b8d7bb5",
+          "bytes": 689
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "a75a301ee5140800566cff3712dfa78aa7da36e1eae50d46729201a8a4e6a0e2",
+      "revision_commitment_sha256": "02dbf2fbad3d5757aef88cc1218b68cb1855af89335f632dd2130a751139b13f",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/excavation-wall.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

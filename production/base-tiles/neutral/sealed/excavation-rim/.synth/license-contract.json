@@ -1,0 +1,22 @@
+{
+  "schema": "synth.asset.license-contract/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/excavation-rim.10d",
+  "spdx_or_qualia_id": "CC-BY-NC-ND-4.0",
+  "regime": "QualiaCcByNcNd4",
+  "inalienable_moral_rights": true,
+  "attributed_to": [
+    "Timothy Charles Holborn — Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0"
+  ],
+  "travels_with_artifact": true,
+  "contract_stage": "draft_proposed",
+  "target_pool_t_cents": 0,
+  "roi_multiplier": 1.0,
+  "settled_s_cents": 0,
+  "discharged_w_cents": 0,
+  "holds_h_cents": 0,
+  "currency": "AUD",
+  "human_rights_no_charge_permitted": true,
+  "extinguishes_on_cost_recovery": false,
+  "ongoing_royalty_bps": 0,
+  "upstream_source_license": "CC-BY-NC-ND-4.0"
+}

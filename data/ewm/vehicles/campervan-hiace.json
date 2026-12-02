@@ -1,0 +1,63 @@
+{
+  "schema": "webizen.vehicle-descriptor/v1",
+  "id": "campervan-hiace",
+  "title": "Self-Contained HiAce LWB Campervan",
+  "rig_class": "campervan",
+  "description": "Compact single-vehicle living van with roof solar, house lithium battery, fresh/grey water tanks, and rapid urban-to-camp transition without towing.",
+  "tow_vehicle": {
+    "length_m": 5.26,
+    "width_m": 1.95,
+    "height_m": 2.48,
+    "wheelbase_m": 3.21,
+    "wheel_radius_m": 0.345,
+    "kerb_mass_kg": 2380,
+    "gvm_kg": 3300,
+    "gcm_kg": 4700,
+    "max_braked_tow_kg": 1400,
+    "max_towball_kg": 140,
+    "top_speed_kmh": 120,
+    "accel_mps2": 2.3,
+    "brake_mps2": 7.4,
+    "max_steer_deg": 35.0,
+    "drivetrain": "rwd",
+    "hitch_offset_z_m": -2.6
+  },
+  "trailer": null,
+  "camera": {
+    "chase_distance_m": 8.4,
+    "chase_height_m": 3.0,
+    "wide_tow_distance_m": 11.8,
+    "wide_tow_height_m": 4.0,
+    "fov_min_deg": 54.0,
+    "fov_max_deg": 66.0,
+    "auto_recenter_s": 2.2
+  },
+  "thermal": {
+    "normal_coolant_c": 88.0,
+    "warn_coolant_c": 103.0,
+    "normal_oil_c": 93.0,
+    "warn_oil_c": 124.0,
+    "grade_load_factor": 0.85
+  },
+  "living_fitout": {
+    "berths": 2,
+    "supports_camp_deploy": true,
+    "deploy_features": [
+      "pop-top",
+      "awning",
+      "portable-solar",
+      "starlink-dish"
+    ],
+    "solar_watts": 440,
+    "battery_kwh": 3.84,
+    "water_litres": 110,
+    "self_contained": true
+  },
+  "economics_aud": {
+    "purchase_estimate_aud": 38000,
+    "fitout_estimate_aud": 14500,
+    "weekly_fuel_maint_aud": 205,
+    "fuel_l_per_100km_solo": 9.6,
+    "fuel_l_per_100km_towing": 12.2
+  }
+}

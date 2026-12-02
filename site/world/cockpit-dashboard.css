@@ -1,0 +1,303 @@
+/*
+ * Webizen Open-World — In-Car Cockpit Dashboard & Live Rear/Side Towing Mirrors
+ * Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+ */
+
+#webizen-cockpit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  display: none;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#webizen-cockpit-overlay.is-active {
+  display: block;
+}
+
+html.clean-view #webizen-cockpit-overlay {
+  display: none !important;
+}
+
+/* Quick View Switcher Bar (Always Accessible Top-Center Below Compass) */
+#webizen-view-switcher {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(11, 32, 27, 0.88);
+  border: 1px solid rgba(213, 216, 181, 0.32);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+html.clean-view #webizen-view-switcher {
+  display: none !important;
+}
+
+#webizen-view-switcher button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #dbe4d4;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#webizen-view-switcher button:hover {
+  color: #ffe1a5;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+#webizen-view-switcher button.is-active {
+  background: #c4a15a;
+  color: #102a23;
+  border-color: #f0dfad;
+}
+
+/* Cabin A-Pillars & Roof Liner */
+.wcp-roof-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: linear-gradient(180deg, #161b19 0%, #242b28 70%, rgba(20, 26, 23, 0) 100%);
+}
+
+.wcp-pillar-left,
+.wcp-pillar-right {
+  position: absolute;
+  top: 0;
+  bottom: 18%;
+  width: 44px;
+  background: linear-gradient(90deg, #171c1a, #272f2c 55%, #111614);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.55);
+}
+
+.wcp-pillar-left {
+  left: -12px;
+  transform: skewX(-10deg);
+  transform-origin: top left;
+}
+
+.wcp-pillar-right {
+  right: -12px;
+  transform: skewX(10deg);
+  transform-origin: top right;
+}
+
+/* Center Rear-View Mirror (Top-Center Inside Windshield) */
+.wcp-rear-mirror-wrap {
+  position: absolute;
+  top: 116px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(310px, 44vw);
+  padding: 6px;
+  border-radius: 16px 16px 12px 12px;
+  background: linear-gradient(180deg, #1c2220, #0d1110);
+  border: 2px solid rgba(180, 195, 185, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.wcp-rear-mirror-stem {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 22px;
+  background: #141817;
+  border-radius: 4px 4px 0 0;
+}
+
+.wcp-mirror-canvas {
+  display: block;
+  width: 100%;
+  height: 84px;
+  border-radius: 8px;
+  background: #142228;
+}
+
+.wcp-mirror-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #b8c6bc;
+}
+
+/* Left & Right Side Towing Mirrors */
+.wcp-side-mirror {
+  position: absolute;
+  bottom: 24%;
+  width: min(190px, 24vw);
+  padding: 6px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1e2523, #0e1311);
+  border: 2px solid rgba(185, 198, 188, 0.32);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.wcp-side-mirror-left {
+  left: 16px;
+  border-radius: 16px 10px 10px 16px;
+}
+
+.wcp-side-mirror-right {
+  right: 16px;
+  border-radius: 10px 16px 16px 10px;
+}
+
+@media (max-width: 1180px) {
+  .wcp-side-mirror-left {
+    bottom: 292px;
+  }
+  .wcp-side-mirror-right {
+    bottom: 292px;
+  }
+}
+
+.wcp-side-mirror .wcp-mirror-canvas {
+  height: 98px;
+}
+
+/* Lower Dashboard Deck + RHD Binnacle + Steering Wheel */
+.wcp-dash-deck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(215px, 27vh);
+  background: linear-gradient(
+    180deg,
+    rgba(28, 34, 32, 0.96) 0%,
+    rgba(18, 23, 21, 0.98) 28%,
+    #0e1211 100%
+  );
+  border-top: 3px solid rgba(196, 161, 90, 0.45);
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.68);
+  clip-path: polygon(0 18%, 18% 6%, 82% 6%, 100% 18%, 100% 100%, 0 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 4% 12px 4%;
+  gap: 20px;
+}
+
+.wcp-center-console {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(260px, 32vw);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #10241f, #091714);
+  border: 1px solid rgba(185, 206, 185, 0.28);
+  color: #e9eedf;
+  font-size: 11px;
+}
+
+.wcp-console-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d8c08a;
+  margin-bottom: 6px;
+}
+
+.wcp-console-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.wcp-console-cell {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.wcp-console-cell small {
+  display: block;
+  font-size: 9px;
+  color: #9bb1a3;
+}
+
+.wcp-console-cell strong {
+  font-size: 12px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+/* Right-Hand Drive Instrument Cluster + Steering Wheel (Australia RHD) */
+.wcp-driver-pod {
+  position: relative;
+  width: min(340px, 42vw);
+  height: 170px;
+  margin-right: 2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wcp-binnacle-canvas {
+  width: 280px;
+  height: 128px;
+  border-radius: 64px 64px 14px 14px;
+  background: radial-gradient(ellipse at 50% 60%, #101917 0%, #070b0a 100%);
+  border: 2px solid rgba(190, 200, 188, 0.32);
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.85);
+}
+
+.wcp-wheel-svg {
+  position: absolute;
+  bottom: -48px;
+  left: 50%;
+  width: 215px;
+  height: 215px;
+  margin-left: -107.5px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.72));
+  transition: transform 45ms linear;
+}
+
+@media (max-width: 720px) {
+  .wcp-side-mirror {
+    display: none;
+  }
+  .wcp-center-console {
+    display: none;
+  }
+  .wcp-rear-mirror-wrap {
+    top: 120px;
+    width: 220px;
+  }
+  .wcp-rear-mirror-wrap .wcp-mirror-canvas {
+    height: 62px;
+  }
+  .wcp-driver-pod {
+    margin: 0 auto;
+    width: 280px;
+  }
+}

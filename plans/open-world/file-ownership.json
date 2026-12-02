@@ -1,0 +1,28 @@
+{
+  "schema": "webizen.file-ownership/v1",
+  "plan": "plans/open-world/OPEN-WORLD-DRIVING-PLAN.md",
+  "rules": [
+    "No two parallel packets in the same wave may own overlapping paths.",
+    "Only coordinator may edit shared glue (boot.rs, runtime.rs, play.rs, ui.rs, Cargo.toml, site/index.html, tooling/build_pages.py) or invoke tooling/native-host/build.ps1.",
+    "Specialists write pure, unit-testable modules within their owned_paths and declare clean public interfaces for coordinator integration.",
+    "Never copy eco-intent, poiesis, or civics.au monolith binaries into webizen-website; register SHA-256 catalog pointers and compact .q42 packs only."
+  ],
+  "ownership": {
+    "OW-00": ["schemas/open-world/**", "tooling/validate_open_world_schemas.py"],
+    "OW-01": ["native/world-host/src/runtime/graphics.rs", "site/world/boot-telemetry.js"],
+    "OW-02": ["native/world-host/src/runtime/tile_region.rs", "native/world-host/src/runtime/stream/tiles.rs", "native/world-host/src/runtime/ocs_frames.rs"],
+    "OW-03": ["tooling/build_world_tiles.py", "production/world-tiles/**", "data/ewm/world-tiles.json", "data/ewm/world-tiles.ttl", "data/ewm/world-tiles.q42"],
+    "OW-04": ["native/world-host/src/runtime/vehicle.rs", "native/world-host/src/runtime/vehicle_camera.rs", "data/ewm/vehicles/**"],
+    "OW-05": ["site/world/radar.js", "site/world/world-map.js", "site/world/hud-driving.css"],
+    "OW-06": ["site/world/geo-layers.js", "data/ewm/geospatial-layers.json", "native/world-host/src/runtime/consent.rs"],
+    "OW-07": ["native/world-host/src/runtime/activity.rs", "native/world-host/src/runtime/civics_sim.rs", "native/world-host/src/runtime/journal.rs"],
+    "OW-08A": ["data/ewm/packs/civics-welfare/**", "site/world/civics-decision-ui.js"],
+    "OW-08B": ["data/ewm/packs/qualiadb-showcase/**", "data/ewm/packs/ecopunk-biosphere/**", "site/world/journal-ui.js"],
+    "OW-09": ["site/world/audio-engine.js", "site/world/time-of-day.vibe", "native/world-host/src/runtime/wildlife_yield.rs"],
+    "OW-10": ["tooling/add_world_content.py", "docs/GROW-THE-WORLD.md"],
+    "OW-11": ["site/world/touch-controls.js", "site/world/touch-controls.css"],
+    "OW-12": ["site/index.html", "site/cotter/index.html", "tooling/build_pages.py", "tooling/copy_aaa_review.py"],
+    "OW-13": ["native/world-host/src/runtime.rs", "native/world-host/src/runtime/boot.rs", "native/world-host/src/runtime/play.rs", "native/world-host/src/runtime/ui.rs", "native/world-host/Cargo.toml", "site/pkg/native-world/**"],
+    "OW-14": ["tests/open-world/**", "evidence/open-world/**", "plans/open-world/gate-reports/**"]
+  }
+}

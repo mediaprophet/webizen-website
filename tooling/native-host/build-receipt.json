@@ -1,6 +1,6 @@
 {
   "schema": "webizen.native-world-build/v1",
-  "compiler": "rustc 1.96.1 (31fca3adb 2026-06-26)",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "binding_generator": "wasm-bindgen 0.2.129",
   "binding_generator_sha256": "7923ed91d8ece7a2986dc5de9395bff2a8e5cae483330b13d0ec97a955b0e351",
   "source_files": [
@@ -158,10 +158,10 @@
     },
     {
       "path": "native\\world-host\\src\\runtime.rs",
-      "sha256": "89766876666dad61f45298c251e5c61235cf562f7b1eb66eee5a8803074a3a57"
+      "sha256": "b8edddc1e07e081ccb0d7fbc07def3d777e2812e83e4ee347686f44ac06b8cbb"
     }
   ],
-  "cargo_lock_sha256": "1af98ef6a549f24cd96be430e6d683d95c2601da5b52dc2d0f25097e2d407f0b",
+  "cargo_lock_sha256": "6d86d8d6496eaba507d6928b92d5a90222407cc30c9c84f11ca7e3080490f6cb",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
   "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -169,24 +169,24 @@
   "authored_javascript_world_logic": false,
   "outputs": [
     {
-      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world.js",
-      "bytes": 363625,
-      "sha256": "2ebed1ecaef846926005bc9530b0ff65803c6500aa05d172b65a1f7b7f7e6055"
+      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world.js",
+      "bytes": 393759,
+      "sha256": "121f0730300f2c7091b9db3c627b36eed7177947794cba7c87a31c55edf6688b"
     },
     {
-      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
-      "bytes": 21469846,
-      "sha256": "7f59ff1d70299794ee09ca92eff36278835cb09968d1a8e476a2502f44fa834c"
+      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world_bg.wasm",
+      "bytes": 23692367,
+      "sha256": "1b84f7fcb38b830e2cfc3587b96bb5828d5e180050df4c03175a520d937aa60e"
     },
     {
-      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world.d.ts",
-      "bytes": 128754,
-      "sha256": "e049a003a8ce435f2915da26cd938b1b2758a29bbd16a041f2f982488431b1d6"
+      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world.d.ts",
+      "bytes": 141214,
+      "sha256": "679146bf489f7202c54fd3f1676b3adf2b737d84b528e55fb5721f921ac28adf"
     },
     {
-      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm.d.ts",
-      "bytes": 37721,
-      "sha256": "5092f9de60e36cff6b6eb767f6ad93ce9b0d6611c9568f96ff2887f2fb8ba364"
+      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world_bg.wasm.d.ts",
+      "bytes": 43252,
+      "sha256": "380c4c432d60afd4b6946161aeec1de59fc27cdaa2573ad7bf892c36c086a1e4"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -195,16 +195,16 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 21469846,
-      "sha256": "7f59ff1d70299794ee09ca92eff36278835cb09968d1a8e476a2502f44fa834c"
+      "bytes": 23692367,
+      "sha256": "1b84f7fcb38b830e2cfc3587b96bb5828d5e180050df4c03175a520d937aa60e"
     },
-    "generated_loader_sha256": "2ebed1ecaef846926005bc9530b0ff65803c6500aa05d172b65a1f7b7f7e6055",
-    "host_source_fingerprint": "fb34942b8093d15b674ec84c436e25e27ee88e087c825e010690b7387de896d1",
-    "cargo_lock_sha256": "1af98ef6a549f24cd96be430e6d683d95c2601da5b52dc2d0f25097e2d407f0b",
+    "generated_loader_sha256": "121f0730300f2c7091b9db3c627b36eed7177947794cba7c87a31c55edf6688b",
+    "host_source_fingerprint": "e29a4eb876e93e27237711d3816526963f2fcdd8df29eab86c70c0f5a023825a",
+    "cargo_lock_sha256": "6d86d8d6496eaba507d6928b92d5a90222407cc30c9c84f11ca7e3080490f6cb",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
-      "revision": "c110aaf319798c1f547360995dd0461a5396c6f2",
-      "source_kind": "local path patches of C:/github/etalon at git revision c110aaf319798c1f547360995dd0461a5396c6f2",
+      "revision": "2663d53a14e2105bda36714fc0af87f0304719ab",
+      "source_kind": "local path patches of C:/github/etalon at git revision 2663d53a14e2105bda36714fc0af87f0304719ab",
       "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
       "emf_cpu_reference_sha256": "924ec1a65fb81de0302e8d588bdf005307d852af745f351f43dab4ccd34903d9",
       "resolved_crates": [
@@ -358,30 +358,19 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "3bd44eaee263fb873db4acfefe5ec4dda6e1c629",
+      "revision": "8995a0f5b3f7bc05a4281df48e0f27a75bc5115e",
       "tracked_dirty": [
-        " M crates/qualia-core-db/Cargo.toml",
-        " M crates/qualia-core-db/src/bundle/stream/publish/mod.rs",
-        " M crates/qualia-core-db/src/bundle/stream/publish/tests.rs",
-        " M crates/qualia-core-db/src/container_10d/provenance_section.rs",
-        " M crates/qualia-core-db/src/container_10d/skeletal_container.rs",
-        " M crates/qualia-core-db/src/net/qdnf/bearer/local_stream/unix.rs",
-        " M crates/qualia-core-db/src/render/portal/scene_mesh.rs",
-        " M crates/qualia-core-db/src/render/vertebrate_skin_seal.rs"
+        " M crates/qualia-core-db/src/render/portal/mod.rs"
       ],
-      "untracked_source_files": [
-        "src/bin/ewm-first-paint.rs",
-        "src/bundle/stream/publish/ewm_first_paint.rs",
-        "src/bundle/stream/publish/tests/ewm_first_paint.rs"
-      ],
-      "source_fingerprint": "699278699af5e6c354b3e906711157a5962f4d9a74d78569957ff7236b7c0eb6",
-      "source_file_count": 3883
+      "untracked_source_files": [],
+      "source_fingerprint": "1d82ea9acbb615217c7b8a873286bbdc6a7417018d506ac34fc9948673ce9213",
+      "source_file_count": 3914
     },
-    "compiler": "rustc 1.96.1 (31fca3adb 2026-06-26)"
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "qualified_bundle": {
-    "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\qualified\\0d18b0815040e659d8df6a0c1058ba2aa7bdb27cd03f3ea719acd4d6ba7a1aaa",
-    "identity_sha256": "0d18b0815040e659d8df6a0c1058ba2aa7bdb27cd03f3ea719acd4d6ba7a1aaa",
+    "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\qualified\\b64a90a7268f60e0a778de87897c420e570a7c02e0dd7526e110c3bb0d4472e1",
+    "identity_sha256": "b64a90a7268f60e0a778de87897c420e570a7c02e0dd7526e110c3bb0d4472e1",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

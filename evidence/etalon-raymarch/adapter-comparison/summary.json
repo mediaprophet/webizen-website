@@ -1,0 +1,611 @@
+{
+  "schema": "webizen.webgpu-adapter-ab/v1",
+  "adapters": {
+    "intel": {
+      "name": "Intel(R) UHD Graphics",
+      "vendor": "8086",
+      "device": "a788",
+      "luid": "0,75728",
+      "dedicated_bytes": 134217728,
+      "shared_bytes": 16985233408,
+      "software": false,
+      "chrome": "157.0.8103.79",
+      "webgpu": {
+        "width": 1280,
+        "height": 720,
+        "backend": "WebGPU",
+        "vendor": "intel",
+        "architecture": "gen-12lp",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+        "shaders": {
+          "standalone": "92cdc429118d978d104145ac87ce3f9edc2c09eb7f2077d32d5c9786edcd1ae8",
+          "spectral": "6ca11f6b3ac45a707e1a0c2ca3f0dac0d21a2b43b81f814b9aa8fdd34a02b014",
+          "embedded": "2dec2d9543518441a84d45f96f750ce37ded9af65f5b7e934275ec80ef17f4af"
+        },
+        "assets": {
+          "camper-canvas-seams": {
+            "triangles": 144,
+            "fields": 9,
+            "originalDigests": [
+              "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
+              "46b494839fb2ce57fb29935224472db96349bb957db93cd5e1564ce8eb20ff68"
+            ]
+          },
+          "field-studio-laptop-base": {
+            "triangles": 540,
+            "fields": 1,
+            "originalDigests": [
+              "8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141",
+              "4e88d432635936466b58fee8db6e772297b591272b773b7cd53cec1f8079a4ae"
+            ]
+          }
+        },
+        "dxgiId": "0,75728",
+        "chromeGpuDevices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 42888,
+            "subSysId": 2369720380,
+            "revision": 4,
+            "vendorString": "",
+            "deviceString": "Intel(R) UHD Graphics",
+            "driverVendor": "",
+            "driverVersion": "32.0.101.7092"
+          },
+          {
+            "vendorId": 4318,
+            "deviceId": 11608,
+            "subSysId": 2369720380,
+            "revision": 161,
+            "vendorString": "",
+            "deviceString": "NVIDIA GeForce RTX 5070 Laptop GPU",
+            "driverVendor": "Intel",
+            "driverVersion": "32.0.16.2114"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "angleRenderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.101.7092)"
+      }
+    },
+    "nvidia": {
+      "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "vendor": "10de",
+      "device": "2d58",
+      "luid": "0,76817",
+      "dedicated_bytes": 8274313216,
+      "shared_bytes": 16985233408,
+      "software": false,
+      "chrome": "157.0.8103.79",
+      "webgpu": {
+        "width": 1280,
+        "height": 720,
+        "backend": "WebGPU",
+        "vendor": "nvidia",
+        "architecture": "blackwell",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false,
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+        "shaders": {
+          "standalone": "92cdc429118d978d104145ac87ce3f9edc2c09eb7f2077d32d5c9786edcd1ae8",
+          "spectral": "6ca11f6b3ac45a707e1a0c2ca3f0dac0d21a2b43b81f814b9aa8fdd34a02b014",
+          "embedded": "2dec2d9543518441a84d45f96f750ce37ded9af65f5b7e934275ec80ef17f4af"
+        },
+        "assets": {
+          "camper-canvas-seams": {
+            "triangles": 144,
+            "fields": 9,
+            "originalDigests": [
+              "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
+              "46b494839fb2ce57fb29935224472db96349bb957db93cd5e1564ce8eb20ff68"
+            ]
+          },
+          "field-studio-laptop-base": {
+            "triangles": 540,
+            "fields": 1,
+            "originalDigests": [
+              "8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141",
+              "4e88d432635936466b58fee8db6e772297b591272b773b7cd53cec1f8079a4ae"
+            ]
+          }
+        },
+        "dxgiId": "0,76817",
+        "chromeGpuDevices": [
+          {
+            "vendorId": 4318,
+            "deviceId": 11608,
+            "subSysId": 2369720380,
+            "revision": 161,
+            "vendorString": "",
+            "deviceString": "NVIDIA GeForce RTX 5070 Laptop GPU",
+            "driverVendor": "NVIDIA",
+            "driverVersion": "32.0.16.2114"
+          },
+          {
+            "vendorId": 32902,
+            "deviceId": 42888,
+            "subSysId": 2369720380,
+            "revision": 4,
+            "vendorString": "",
+            "deviceString": "Intel(R) UHD Graphics",
+            "driverVendor": "",
+            "driverVersion": "32.0.101.7092"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "angleRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.2114)"
+      }
+    }
+  },
+  "results": [
+    {
+      "workload": {
+        "id": "camper-canvas-seams",
+        "side": 1,
+        "count": 1,
+        "nodeCount": 9,
+        "originalTriangles": 144,
+        "proxyTriangles": 108
+      },
+      "coverage": {
+        "intel": {
+          "mesh": {
+            "foreground": 19799,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 21807,
+            "pixels": 921600,
+            "iou": 0.9076570380559377
+          },
+          "embedded": {
+            "foreground": 21809,
+            "pixels": 921600,
+            "iou": 0.9075738125802311
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "foreground": 19799,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 21807,
+            "pixels": 921600,
+            "iou": 0.9076570380559377
+          },
+          "embedded": {
+            "foreground": 21809,
+            "pixels": 921600,
+            "iou": 0.9075738125802311
+          }
+        }
+      },
+      "statistics_ms": {
+        "intel": {
+          "mesh": {
+            "draw": {
+              "p50": 1.563167,
+              "p95": 1.571318
+            },
+            "frame": {
+              "p50": 12.457500010728836,
+              "p95": 17.17500001192093
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 6.921884,
+              "p95": 6.9327950000000005
+            },
+            "frame": {
+              "p50": 17.019999980926514,
+              "p95": 18.90999999642372
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 12.921273,
+              "p95": 13.0686425
+            },
+            "frame": {
+              "p50": 23.082500010728836,
+              "p95": 25.174999982118607
+            }
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "draw": {
+              "p50": 0.102976,
+              "p95": 0.114432
+            },
+            "frame": {
+              "p50": 8.435000002384186,
+              "p95": 13.277500003576279
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 0.315376,
+              "p95": 0.33632
+            },
+            "frame": {
+              "p50": 9.662499994039536,
+              "p95": 13.75500002503395
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 0.5545439999999999,
+              "p95": 1.181904
+            },
+            "frame": {
+              "p50": 9.709999978542328,
+              "p95": 13.902500003576279
+            }
+          }
+        }
+      }
+    },
+    {
+      "workload": {
+        "id": "camper-canvas-seams",
+        "side": 14,
+        "count": 196,
+        "nodeCount": 1764,
+        "originalTriangles": 28224,
+        "proxyTriangles": 21168
+      },
+      "coverage": {
+        "intel": {
+          "mesh": {
+            "foreground": 27717,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 30716,
+            "pixels": 921600,
+            "iou": 0.9022397291490332
+          },
+          "embedded": {
+            "foreground": 30729,
+            "pixels": 921600,
+            "iou": 0.9018580586378575
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "foreground": 27717,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 30716,
+            "pixels": 921600,
+            "iou": 0.9022397291490332
+          },
+          "embedded": {
+            "foreground": 30727,
+            "pixels": 921600,
+            "iou": 0.9019167561586775
+          }
+        }
+      },
+      "statistics_ms": {
+        "intel": {
+          "mesh": {
+            "draw": {
+              "p50": 4.343071500000001,
+              "p95": 4.3561445
+            },
+            "frame": {
+              "p50": 14.617499977350235,
+              "p95": 17.985000014305115
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 25.579268,
+              "p95": 25.8926765
+            },
+            "frame": {
+              "p50": 35.90499997138977,
+              "p95": 37.72249999642372
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 49.325291,
+              "p95": 49.758595
+            },
+            "frame": {
+              "p50": 59.46249997615814,
+              "p95": 61.71249997615814
+            }
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "draw": {
+              "p50": 0.254528,
+              "p95": 0.27208
+            },
+            "frame": {
+              "p50": 9.024999976158142,
+              "p95": 13.525000005960464
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 1.1784,
+              "p95": 4.6785440000000005
+            },
+            "frame": {
+              "p50": 10.2325000166893,
+              "p95": 16.109999984502792
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 2.270912,
+              "p95": 9.355328
+            },
+            "frame": {
+              "p50": 12.754999965429306,
+              "p95": 20.405000030994415
+            }
+          }
+        }
+      }
+    },
+    {
+      "workload": {
+        "id": "field-studio-laptop-base",
+        "side": 1,
+        "count": 1,
+        "nodeCount": 1,
+        "originalTriangles": 540,
+        "proxyTriangles": 12
+      },
+      "coverage": {
+        "intel": {
+          "mesh": {
+            "foreground": 126751,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 126285,
+            "pixels": 921600,
+            "iou": 0.9923937606790497
+          },
+          "embedded": {
+            "foreground": 126287,
+            "pixels": 921600,
+            "iou": 0.9924095085865465
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "foreground": 126751,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 126285,
+            "pixels": 921600,
+            "iou": 0.9923937606790497
+          },
+          "embedded": {
+            "foreground": 126287,
+            "pixels": 921600,
+            "iou": 0.9924095085865465
+          }
+        }
+      },
+      "statistics_ms": {
+        "intel": {
+          "mesh": {
+            "draw": {
+              "p50": 6.0723835,
+              "p95": 6.2172789999999996
+            },
+            "frame": {
+              "p50": 16.30750000476837,
+              "p95": 18.647499978542328
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 10.301445999999999,
+              "p95": 10.5404545
+            },
+            "frame": {
+              "p50": 20.554999977350235,
+              "p95": 22.270000010728836
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 19.393655000000003,
+              "p95": 19.687610999999997
+            },
+            "frame": {
+              "p50": 29.622500002384186,
+              "p95": 31.62000000476837
+            }
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "draw": {
+              "p50": 0.38616,
+              "p95": 0.391088
+            },
+            "frame": {
+              "p50": 9.102500021457672,
+              "p95": 14.652500003576279
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 0.625936,
+              "p95": 1.206256
+            },
+            "frame": {
+              "p50": 10.52250000834465,
+              "p95": 14.742500007152557
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 1.1504159999999999,
+              "p95": 3.830848
+            },
+            "frame": {
+              "p50": 10.957499980926514,
+              "p95": 15.900000005960464
+            }
+          }
+        }
+      }
+    },
+    {
+      "workload": {
+        "id": "field-studio-laptop-base",
+        "side": 14,
+        "count": 196,
+        "nodeCount": 196,
+        "originalTriangles": 105840,
+        "proxyTriangles": 2352
+      },
+      "coverage": {
+        "intel": {
+          "mesh": {
+            "foreground": 194635,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 193879,
+            "pixels": 921600,
+            "iou": 0.9927064954248902
+          },
+          "embedded": {
+            "foreground": 193890,
+            "pixels": 921600,
+            "iou": 0.9927629149398876
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "foreground": 194633,
+            "pixels": 921600,
+            "iou": 1
+          },
+          "standalone": {
+            "foreground": 193879,
+            "pixels": 921600,
+            "iou": 0.9927166788055353
+          },
+          "embedded": {
+            "foreground": 193890,
+            "pixels": 921600,
+            "iou": 0.9927730988992952
+          }
+        }
+      },
+      "statistics_ms": {
+        "intel": {
+          "mesh": {
+            "draw": {
+              "p50": 13.568248,
+              "p95": 13.873299
+            },
+            "frame": {
+              "p50": 23.80000001192093,
+              "p95": 26.109999984502792
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 22.865274,
+              "p95": 23.176079
+            },
+            "frame": {
+              "p50": 33.17500001192093,
+              "p95": 35.33499997854233
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 42.783716999999996,
+              "p95": 43.1256685
+            },
+            "frame": {
+              "p50": 53.152499973773956,
+              "p95": 55.2325000166893
+            }
+          }
+        },
+        "nvidia": {
+          "mesh": {
+            "draw": {
+              "p50": 0.763856,
+              "p95": 3.16136
+            },
+            "frame": {
+              "p50": 10.36999997496605,
+              "p95": 14.512500017881393
+            }
+          },
+          "standalone": {
+            "draw": {
+              "p50": 1.3647040000000001,
+              "p95": 3.989392
+            },
+            "frame": {
+              "p50": 9.770000010728836,
+              "p95": 13.202500015497208
+            }
+          },
+          "embedded": {
+            "draw": {
+              "p50": 2.589104,
+              "p95": 6.084928
+            },
+            "frame": {
+              "p50": 11.237500011920929,
+              "p95": 14.36499997973442
+            }
+          }
+        }
+      }
+    }
+  ]
+}

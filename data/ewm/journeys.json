@@ -1,0 +1,377 @@
+{
+  "schema": "webizen.driving-map/v1",
+  "title": "Field Studio drives",
+  "maps": [
+    {
+      "id": "woodland",
+      "title": "Woodland access track",
+      "frame": "local-enu-m",
+      "bounds": [
+        -36,
+        14,
+        122,
+        62
+      ],
+      "places": [
+        "field-studio",
+        "woodland-park",
+        "corridor-rest"
+      ]
+    },
+    {
+      "id": "corridor",
+      "title": "Field Studio to Community Grounds",
+      "frame": "local-enu-m",
+      "bounds": [
+        -42,
+        10,
+        355,
+        70
+      ],
+      "places": [
+        "field-studio",
+        "woodland-park",
+        "corridor-rest",
+        "community-grounds"
+      ]
+    },
+    {
+      "id": "cotter-drive",
+      "title": "Field Studio to Cotter Bend",
+      "frame": "local-enu-m",
+      "region": "cotter",
+      "bounds": [
+        -1125,
+        -725,
+        1625,
+        575
+      ],
+      "places": [
+        "cotter",
+        "cotter-campground",
+        "cotter-field-studio"
+      ],
+      "routeLayer": "/data/ewm/maps/cotter-drive-lines.json",
+      "attribution": "ACTmapi roads · OpenStreetMap access and water · Copernicus GLO-30 terrain"
+    },
+    {
+      "id": "act",
+      "title": "Western Canberra and the Cotter",
+      "frame": "EPSG:4326",
+      "bounds": [
+        148.88,
+        -35.54,
+        149.05,
+        -35.27
+      ],
+      "places": [
+        "stromlo",
+        "cotter",
+        "cotter-campground",
+        "tidbinbilla",
+        "deep-space"
+      ],
+      "roads": "/data/ewm/maps/western-act-roads.geojson",
+      "attribution": "Road centrelines © ACT Government, ACTmapi"
+    }
+  ],
+  "drive": {
+    "origin": "field-studio",
+    "waypoints": [
+      [
+        -22,
+        28
+      ],
+      [
+        -8,
+        29
+      ],
+      [
+        8,
+        31
+      ],
+      [
+        24,
+        35
+      ],
+      [
+        40,
+        39
+      ],
+      [
+        56,
+        43
+      ],
+      [
+        72,
+        47
+      ],
+      [
+        88,
+        49
+      ],
+      [
+        100,
+        50
+      ],
+      [
+        130,
+        51
+      ],
+      [
+        165,
+        52
+      ],
+      [
+        200,
+        52.5
+      ],
+      [
+        240,
+        52.1
+      ],
+      [
+        280,
+        51.1
+      ],
+      [
+        300,
+        50.35
+      ],
+      [
+        315,
+        51.9
+      ],
+      [
+        330,
+        55.1
+      ]
+    ]
+  },
+  "places": [
+    {
+      "id": "field-studio",
+      "title": "Field Studio",
+      "kind": "Campsite",
+      "parking": [
+        -22,
+        28
+      ],
+      "radius": 7,
+      "story": {
+        "title": "A bench in the clearing",
+        "paragraphs": [
+          "The workbench opens onto the gravel track. The car, camper and field kit are ready for the next run.",
+          "Follow the woodland access track east. The woodland park is the first stop and the Community Grounds are past the sealed road."
+        ]
+      }
+    },
+    {
+      "id": "woodland-park",
+      "title": "Woodland Park",
+      "kind": "Park",
+      "parking": [
+        37,
+        38.2
+      ],
+      "radius": 7,
+      "story": {
+        "title": "The creek beyond the clearing",
+        "paragraphs": [
+          "The track climbs away from the creek here. From the parking bay, look back towards the gums and the lower, wetter ground by the water.",
+          "Use this stop as a field notebook. You can write what you noticed, which species you want to model, and where a walking trail could begin."
+        ],
+        "asset": {
+          "title": "Download Woodland Park’s compact waymarker (.10d)",
+          "url": "/production/journeys/camp-route-marker-low-4c9ff01e3b38.10d",
+          "owner": "https://github.com/qualia-poiesis/camp-route-marker",
+          "iri": "https://webizen.au/scene/asset/camp-route-marker",
+          "sha256": "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045",
+          "preview": "/production/journeys/camp-route-marker-three-quarter.png"
+        }
+      }
+    },
+    {
+      "id": "corridor-rest",
+      "title": "Road Corridor Rest Area",
+      "kind": "Rest area",
+      "parking": [
+        108,
+        50.3
+      ],
+      "radius": 8,
+      "story": {
+        "title": "Gravel meets bitumen",
+        "paragraphs": [
+          "The bush track gives way to sealed road here. This is a place to pull over and look back at the change in surface and vegetation.",
+          "The next stretch follows the low valley towards the Community Grounds."
+        ]
+      }
+    },
+    {
+      "id": "community-grounds",
+      "title": "Community Grounds",
+      "kind": "Activity centre",
+      "parking": [
+        330,
+        55.1
+      ],
+      "radius": 10,
+      "story": {
+        "title": "The shared grounds",
+        "paragraphs": [
+          "The gravel apron opens onto a clearing used for growing, meeting and working together.",
+          "A visit might start with a shared meal or a repair. The story of the grounds can grow around the people using them and the choices they make."
+        ]
+      }
+    },
+    {
+      "id": "stromlo",
+      "title": "Stromlo Forest Park",
+      "kind": "Public reference",
+      "coordinates": [
+        149.0271,
+        -35.31392
+      ],
+      "story": {
+        "title": "Stromlo Forest Park",
+        "paragraphs": [
+          "This public site is a reference for modelling a trailhead activity centre, with walking and cycling connections and clear choices for where to stop."
+        ]
+      },
+      "sources": [
+        {
+          "title": "Stromlo Forest Park access and trail maps",
+          "url": "https://www.stromloforestpark.act.gov.au/visit/park-maps"
+        }
+      ]
+    },
+    {
+      "id": "cotter",
+      "title": "Cotter Bend",
+      "kind": "Picnic area and parking",
+      "coordinates": [
+        148.93883773983828,
+        -35.32768786011717
+      ],
+      "story": {
+        "title": "Where two rivers meet",
+        "paragraphs": [
+          "Leave the road behind and follow the shade down towards the water. This is where Paddys River meets the Cotter and the valley opens onto a pool and sandy bank.",
+          "The Bend is a day-use picnic stop. The tables, shelter and parking belong to this part of the recreation area. Across the valley, Cotter Campground is the overnight stop."
+        ],
+        "asset": {
+          "title": "Open the Cotter shelter model (.10d)",
+          "preview": "/production/cotter-drive/cotter-shelter-preview-e600e42806b8.png",
+          "alt": "Gabled picnic shelter model",
+          "url": "/production/cotter-drive/cotter-picnic-shelter-1ec858c18d2f.10d",
+          "sha256": "1ec858c18d2fd243986e029db45ef8d287f85c1682d2c224e30d6e3b8d288220",
+          "owner": "https://github.com/qualia-poiesis/cotter-picnic-shelter",
+          "iri": "https://webizen.au/scenes/cotter/cotter-picnic-shelter"
+        }
+      },
+      "sources": [
+        {
+          "title": "Parks ACT · Cotter Bend",
+          "url": "https://www.parks.act.gov.au/find-a-nature-park/murrumbidgee-river-corridor/cotter-bend"
+        }
+      ],
+      "driveRegion": "cotter",
+      "parking": [
+        -1014.7052600000001,
+        187.26808
+      ],
+      "radius": 13
+    },
+    {
+      "id": "tidbinbilla",
+      "title": "Tidbinbilla Nature Reserve",
+      "kind": "Public reference",
+      "coordinates": [
+        148.9325,
+        -35.447
+      ],
+      "story": {
+        "title": "Tidbinbilla Nature Reserve",
+        "paragraphs": [
+          "The visitor centre and trail connections offer references for a reserve arrival area, including how visitors choose where to go next."
+        ]
+      },
+      "sources": [
+        {
+          "title": "Tidbinbilla Nature Reserve access",
+          "url": "https://www.tidbinbilla.act.gov.au/visit/getting-here"
+        }
+      ]
+    },
+    {
+      "id": "deep-space",
+      "title": "Canberra Deep Space Communication Complex",
+      "kind": "Public reference",
+      "coordinates": [
+        148.97086,
+        -35.39972
+      ],
+      "story": {
+        "title": "Messages across deep space",
+        "paragraphs": [
+          "This public visitor centre is a reference for the world’s observatory activity. A future model can show how an antenna tracks spacecraft and why a reply takes time to arrive.",
+          "Site layout and Earth-based observations belong in the ground map. Orbit propagation and signal-travel calculations can be loaded separately when visitors open the astronomy activity."
+        ]
+      },
+      "sources": [
+        {
+          "title": "Canberra Deep Space Communication Complex visitor information",
+          "url": "https://www.cdscc.nasa.gov/Pages/opening_hours.html"
+        }
+      ]
+    },
+    {
+      "id": "cotter-campground",
+      "title": "Cotter Campground",
+      "kind": "Overnight campsite",
+      "driveRegion": "cotter",
+      "coordinates": [
+        148.94795429954345,
+        -35.3253023001352
+      ],
+      "parking": [
+        -185.9644,
+        -77.4098
+      ],
+      "radius": 12,
+      "story": {
+        "title": "A night by the Cotter",
+        "paragraphs": [
+          "At the campground, pull off the shared access lane before setting up. The river runs down towards the Murrumbidgee through a landscape shaped by water and by the people who look after it.",
+          "Use this stop for an overnight story, then take the short drive to the Bend for the picnic area and the river junction."
+        ]
+      },
+      "sources": [
+        {
+          "title": "Parks ACT · Cotter Campground",
+          "url": "https://www.parks.act.gov.au/find-a-nature-park/murrumbidgee-river-corridor/cotter-campground"
+        }
+      ]
+    },
+    {
+      "id": "cotter-field-studio",
+      "title": "Field Studio gateway",
+      "kind": "Field Studio departure",
+      "driveRegion": "cotter",
+      "parking": [
+        1524.2293358013915,
+        461.8290072209246
+      ],
+      "radius": 9,
+      "story": {
+        "title": "Set out on Cotter Road",
+        "paragraphs": [
+          "From the Field Studio gateway, head out to Cotter Road. The route follows the ridges and descends toward the Cotter valley.",
+          "The studio turnout is an authored game entrance. The public road corridor and destination parking anchor the route in the actual landscape."
+        ]
+      }
+    }
+  ],
+  "overlays": []
+}

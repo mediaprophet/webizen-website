@@ -1,0 +1,67 @@
+{
+  "binary": {
+    "path": "C:\\github\\synth\\target-prod\\debug\\synth.exe",
+    "sha256": "e1d2e3881c31bff67ae5579d215eda37130f560526d53cdf140da466809893b7",
+    "version": "0.1.0"
+  },
+  "catalog": {
+    "count": 150,
+    "sha256": "57e0bf32ca98f8be58c79531c9128e4a5f92e8d88d3aa2d6b182873337645132"
+  },
+  "execution_host": "synth.production",
+  "handle_lifetime": "one source evaluation; only encoded resources in this receipt are durable",
+  "hmc": {
+    "bytes": 1947976,
+    "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-sealed-431568283817.hmc",
+    "sha256": "e5fb97618394147b3bd9661df1da72d0b6f14f80e8d6261526aae496dd8c0c19"
+  },
+  "inputs": [
+    {
+      "bytes": 349342,
+      "key": "assembly.obj",
+      "kind": "obj",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\recipes\\vintage-windup-camper.obj",
+      "sha256": "ed9bf7a85c30f4e0aeba00fb83d0cb05e49aa0a9930f2b47c19b85e945527c58"
+    }
+  ],
+  "limits": {
+    "accounting_scope": "per-revision logical component allowances; overlapping candidates and clones are not a process-peak or allocator bound",
+    "asset_work_units": 500000000,
+    "combined_logical_budget_bytes": 312475648,
+    "effective_asset_work_units": 499998776,
+    "effective_host_bytes": 268396288,
+    "evaluation_steps": 100000,
+    "evaluation_workspace_bytes": 44040192,
+    "package_bytes": 335544320,
+    "resource_bytes": 67108864,
+    "source_available_bytes": 2094422,
+    "source_bytes": 306,
+    "source_reservation_bytes": 39168,
+    "source_reservation_kind": "conservative logical estimate, not an allocator bound",
+    "source_work_units": 1224,
+    "standalone_wire_bytes": 4194304,
+    "total_resource_bytes": 268435456
+  },
+  "native_reviews": [],
+  "presentation_path": null,
+  "producer": {
+    "id": "files",
+    "version": "2"
+  },
+  "quality_profile": "production16",
+  "requested_reviews": [],
+  "resources": [
+    {
+      "bytes": 1597528,
+      "key": "vintage-windup-camper.10d",
+      "kind": "10d",
+      "path": "\\\\?\\C:\\github\\webizen-website\\production\\campsite\\camper\\artifacts\\vintage-windup-camper-sealed-431568283817\\vintage-windup-camper.10d",
+      "sha256": "06dda9e0a39817c1af0ca0240fb6f8dc026e0db4787eb9ede7e12f1aeccd9b74"
+    }
+  ],
+  "review_status": "not_requested",
+  "schema": "synth.production-receipt/v1",
+  "source_sha256": "89fd8b5b4945f4a73e738a2460d201ae922cf0fb558347ff9dcf8daf2baf3d77",
+  "strict_replay_verified": true,
+  "visual_acceptance": "pending inspection"
+}

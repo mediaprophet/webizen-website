@@ -38,597 +38,667 @@
     },
     {
       "scene_id": "habitat-terrain",
-      "sha256": "0d71982db5c21d05a068e9188f7a823670cbadb500f0af5015fdbb008a032d21",
-      "bytes": 8723576,
-      "url": "/production/aaa-proof/assets/habitat-terrain-943e1673baf4.10d",
+      "sha256": "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d",
+      "bytes": 8732480,
+      "url": "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d",
       "hmc": "/packages/qbdl/base/habitat-terrain.hmc"
     },
     {
       "scene_id": "prototype-eucalyptus-lush-mid",
-      "sha256": "3dc877492545766c7a63c5fe499e8c96f62c667bf3b2cd75e0c1e179e5759077",
-      "bytes": 1036928,
-      "url": "/production/aaa-proof/assets/prototype-eucalyptus-lush-mid-0973a52d81b0.10d",
+      "sha256": "0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf",
+      "bytes": 1049472,
+      "url": "/production/holographic-v2/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d",
       "hmc": "/packages/qbdl/base/prototype-eucalyptus-lush-mid.hmc"
     },
     {
       "scene_id": "car-passat-b7--gold",
-      "sha256": "867940c9ca9ed32cf7161757d34807ba1d91f45714f95817702e38f84a8964d7",
-      "bytes": 880696,
-      "url": "/production/native-world/assets/car-passat-b7--gold.10d",
+      "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
+      "bytes": 891072,
+      "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
       "hmc": "/packages/qbdl/base/car-passat-b7--gold.hmc"
     },
     {
       "scene_id": "car-passat-b7--glass",
-      "sha256": "6e8db07d9364b72bcfa3db507e55d1e30198e23fd6d4ed24ea4b326616f68046",
-      "bytes": 435736,
-      "url": "/production/native-world/assets/car-passat-b7--glass.10d",
+      "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
+      "bytes": 451840,
+      "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
       "hmc": "/packages/qbdl/base/car-passat-b7--glass.hmc"
     },
     {
       "scene_id": "car-passat-b7--chrome",
-      "sha256": "499456a6fc89bfead47337c0ebca31d3cdb91f0d46bfca33997af9ff8e353a26",
-      "bytes": 1100272,
-      "url": "/production/native-world/assets/car-passat-b7--chrome.10d",
+      "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
+      "bytes": 1118656,
+      "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
       "hmc": "/packages/qbdl/base/car-passat-b7--chrome.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--chassis",
-      "sha256": "71be390db74238d9cb615fded09c335bac4bc99ca22908857b9c75dd5e596d00",
-      "bytes": 103568,
-      "url": "/production/native-world/assets/vintage-windup-camper--chassis.10d",
+      "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
+      "bytes": 117696,
+      "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--chassis.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--rubber",
-      "sha256": "3d60b312f59b4b3487a0a49d5aa37de549be2aca98750ad74cffa7ca28b82de4",
-      "bytes": 755320,
-      "url": "/production/native-world/assets/vintage-windup-camper--rubber.10d",
+      "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
+      "bytes": 760384,
+      "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--rubber.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--enamel",
-      "sha256": "0c67cb69d5345a7f1ae693f0fe8ad55bc73320e91623da636b45e735323e23cc",
-      "bytes": 271032,
-      "url": "/production/native-world/assets/vintage-windup-camper--enamel.10d",
+      "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
+      "bytes": 280512,
+      "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--enamel.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--chrome",
-      "sha256": "1a9fbf712f25674d7f4d6857775de38e1c4ad18a8e2023fdd165a7c2f455cfe6",
-      "bytes": 171064,
-      "url": "/production/native-world/assets/vintage-windup-camper--chrome.10d",
+      "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
+      "bytes": 178240,
+      "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--chrome.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--ochre",
-      "sha256": "44e49cdb762e2d0c23b664891e50eca449056e0ab841d2f00a5d1f9b34d4c454",
-      "bytes": 49328,
-      "url": "/production/native-world/assets/vintage-windup-camper--ochre.10d",
+      "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
+      "bytes": 52736,
+      "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--ochre.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--olive",
-      "sha256": "3943265e8585c0e4070ecbd1096db33921099ee7a00ec2a00dfa7cbcb22507f0",
-      "bytes": 134296,
-      "url": "/production/native-world/assets/vintage-windup-camper--olive.10d",
+      "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
+      "bytes": 139392,
+      "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--olive.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--roof",
-      "sha256": "ecabf9a2e51672a38ec79d428e744ec91e331694230d66b8ef30cb6f4a0ae88e",
-      "bytes": 99344,
-      "url": "/production/native-world/assets/vintage-windup-camper--roof.10d",
+      "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
+      "bytes": 110016,
+      "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--roof.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--canvas",
-      "sha256": "68ae6e8c8a6461491c9ed311cfa3cc032d3a92f2002e306c51aa4fe0573ea90d",
-      "bytes": 251896,
-      "url": "/production/native-world/assets/vintage-windup-camper--canvas.10d",
+      "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
+      "bytes": 268608,
+      "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--canvas.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--screen",
-      "sha256": "b00a0217b42e3955d3bf69b7664eb12a5a5b4ee0dd6680846f0c61cf8e146fde",
-      "bytes": 83744,
-      "url": "/production/native-world/assets/vintage-windup-camper--screen.10d",
+      "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
+      "bytes": 88640,
+      "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--screen.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--canvas-seam",
-      "sha256": "3a0644f3654b8225536762bb5ddd7c30b48b3a4224e3390a0d1133a75111d29e",
-      "bytes": 60912,
-      "url": "/production/native-world/assets/vintage-windup-camper--canvas-seam.10d",
+      "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
+      "bytes": 71360,
+      "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--canvas-seam.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--screen-wire",
-      "sha256": "539ff7e970aab8687ec45b909dbad51d1a45dfdea27e6b614b0100cd5157e9e2",
-      "bytes": 54496,
-      "url": "/production/native-world/assets/vintage-windup-camper--screen-wire.10d",
+      "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
+      "bytes": 57984,
+      "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--screen-wire.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--step",
-      "sha256": "dc1622aacf7009e5a9bc769f92651e4cf87878fa5ee40668019594882dd45968",
-      "bytes": 36784,
-      "url": "/production/native-world/assets/vintage-windup-camper--step.10d",
+      "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
+      "bytes": 39424,
+      "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--step.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--steel",
-      "sha256": "57e7e3e8c811fa7a9df45be29b92fb0b0f04cc8f62c2ad168df41170e1d94b93",
-      "bytes": 104624,
-      "url": "/production/native-world/assets/vintage-windup-camper--steel.10d",
+      "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
+      "bytes": 111040,
+      "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--steel.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--canvas-roof",
-      "sha256": "ef252d66b5e8f6fab9d28d6aa9fad54b924864cd7d25dc94ff6bad4164cfd505",
-      "bytes": 145688,
-      "url": "/production/native-world/assets/vintage-windup-camper--canvas-roof.10d",
+      "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
+      "bytes": 153984,
+      "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--canvas-roof.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--red-lens",
-      "sha256": "b8c2b1a7e3e7f612ecba90624691fbf09c4c5f1184e71fedb90478d0381e4496",
-      "bytes": 39672,
-      "url": "/production/native-world/assets/vintage-windup-camper--red-lens.10d",
+      "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
+      "bytes": 55168,
+      "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--red-lens.hmc"
     },
     {
       "scene_id": "vintage-windup-camper--amber-lens",
-      "sha256": "c666569f6533ac37e9938d3569d0a79b2157a580e1b63f6ca74958867cefee98",
-      "bytes": 39672,
-      "url": "/production/native-world/assets/vintage-windup-camper--amber-lens.10d",
+      "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
+      "bytes": 55168,
+      "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
       "hmc": "/packages/qbdl/base/vintage-windup-camper--amber-lens.hmc"
     },
     {
       "scene_id": "solar-array-three--panel",
-      "sha256": "138d17c22dfac500f26d821f000e8797a9da406c8ab83248830b122f90c9e994",
-      "bytes": 57976,
-      "url": "/production/native-world/assets/solar-array-three--panel.10d",
+      "sha256": "98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733",
+      "bytes": 78464,
+      "url": "/production/holographic-v2/98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733.10d",
       "hmc": "/packages/qbdl/base/solar-array-three--panel.hmc"
     },
     {
       "scene_id": "starlink-mini--dish-front",
-      "sha256": "596be4ffd10787d159d8981ae89668c7990742c59cc8d0e2655cdfcb81a9e8b3",
-      "bytes": 61328,
-      "url": "/production/native-world/assets/starlink-mini--dish-front.10d",
+      "sha256": "3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a",
+      "bytes": 70208,
+      "url": "/production/holographic-v2/3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a.10d",
       "hmc": "/packages/qbdl/base/starlink-mini--dish-front.hmc"
     },
     {
       "scene_id": "field-studio-operator-opt",
-      "sha256": "73b75ab208c25e68abb245b75dcf3c1a3f5f1cac1b34440037e65c9bf078d5b7",
-      "bytes": 678688,
-      "url": "/production/native-world/assets/field-studio-operator-opt.10d",
+      "sha256": "5b3ea380dcd78165c0fed16e5ce8af5afa222220496961866fec116f39a7d6b9",
+      "bytes": 694400,
+      "url": "/production/holographic-v2/5b3ea380dcd78165c0fed16e5ce8af5afa222220496961866fec116f39a7d6b9.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-opt.hmc"
     },
     {
       "scene_id": "field-studio-operator-desk",
-      "sha256": "24c2b20ca930836f7f8d023c41d3f688bf833ca12259645ee19a7dfc2bb0739b",
-      "bytes": 365552,
-      "url": "/production/native-world/assets/field-studio-operator-desk.10d",
+      "sha256": "0b0ce5c394f2baa50ae7cfca9758e4a1667c3cb12c461df7a362bc36e2b4951b",
+      "bytes": 377472,
+      "url": "/production/holographic-v2/0b0ce5c394f2baa50ae7cfca9758e4a1667c3cb12c461df7a362bc36e2b4951b.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-desk.hmc"
     },
     {
       "scene_id": "field-studio-operator-laptop",
-      "sha256": "a0cf742e760bf46e8ceca1908fac4704a809b3473be24a5acc68120b0bbda9f0",
-      "bytes": 117952,
-      "url": "/production/native-world/assets/field-studio-operator-laptop.10d",
+      "sha256": "8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141",
+      "bytes": 126656,
+      "url": "/production/holographic-v2/8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-laptop.hmc"
     },
     {
       "scene_id": "field-studio-operator-laptop-lid",
-      "sha256": "6727050e63acf8fd1c9334926e45b17fe323a958976ebc7534927a6666e12f06",
-      "bytes": 117952,
-      "url": "/production/native-world/assets/field-studio-operator-laptop-lid.10d",
+      "sha256": "54d56555edc87fb9fbea2ca2563bf2c8da7a61b6d77f748370cbd9c75960fb9e",
+      "bytes": 126720,
+      "url": "/production/holographic-v2/54d56555edc87fb9fbea2ca2563bf2c8da7a61b6d77f748370cbd9c75960fb9e.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-laptop-lid.hmc"
     },
     {
       "scene_id": "field-studio-operator-shirt",
-      "sha256": "4d809a5f81538fd2bd4d5ed4882a13d72810f26824f114c76a51e420ced1344a",
-      "bytes": 277904,
-      "url": "/production/native-world/assets/field-studio-operator-shirt.10d",
+      "sha256": "b194b00b5a1a0f6b3432cd2a381851c53f4db8725e18a6e23d5d1504908541df",
+      "bytes": 288768,
+      "url": "/production/holographic-v2/b194b00b5a1a0f6b3432cd2a381851c53f4db8725e18a6e23d5d1504908541df.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-shirt.hmc"
     },
     {
       "scene_id": "field-studio-operator-shorts",
-      "sha256": "6943fbcdf7701d3a0a8e628de97dcb424c42ae62d7287b88552e7e47c20f660a",
-      "bytes": 442224,
-      "url": "/production/native-world/assets/field-studio-operator-shorts.10d",
+      "sha256": "1bc2c97754e346c5f5ebfa4bd7e1202ab749c75babbe4275b0e40e2d23ea4767",
+      "bytes": 453056,
+      "url": "/production/holographic-v2/1bc2c97754e346c5f5ebfa4bd7e1202ab749c75babbe4275b0e40e2d23ea4767.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-shorts.hmc"
     },
     {
       "scene_id": "field-studio-operator-hair",
-      "sha256": "8be5d9e4b1b131a31c4566d1a4921e9cbc15165678d6527267ff09a5b2290abc",
-      "bytes": 202384,
-      "url": "/production/native-world/assets/field-studio-operator-hair.10d",
+      "sha256": "5f1f2553ac25c75d4122b26d28909b89bc53b12430a27d1c52ea2b0b955055e8",
+      "bytes": 211136,
+      "url": "/production/holographic-v2/5f1f2553ac25c75d4122b26d28909b89bc53b12430a27d1c52ea2b0b955055e8.10d",
       "hmc": "/packages/qbdl/enhancement/field-studio-operator-hair.hmc"
     },
     {
       "scene_id": "car-passat-b7--alloy",
-      "sha256": "716d3e0fd9f1fbc939dcaa6bf20b845335f3976e3ec05614842adab133ece362",
-      "bytes": 934120,
-      "url": "/production/native-world/assets/car-passat-b7--alloy.10d",
+      "sha256": "f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5",
+      "bytes": 945216,
+      "url": "/production/holographic-v2/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--alloy.hmc"
     },
     {
       "scene_id": "car-passat-b7--brake",
-      "sha256": "468c85dcfa9d5fe0638a5345adaf0c66d419bd790ef5ddb1e1b2fe81882c0219",
-      "bytes": 196408,
-      "url": "/production/native-world/assets/car-passat-b7--brake.10d",
+      "sha256": "fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a",
+      "bytes": 199872,
+      "url": "/production/holographic-v2/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--brake.hmc"
     },
     {
       "scene_id": "car-passat-b7--lamp",
-      "sha256": "fbf113ca06776e709d2961aeba2ec539607dc2e277233bb3c72addbf11f8af0a",
-      "bytes": 258648,
-      "url": "/production/native-world/assets/car-passat-b7--lamp.10d",
+      "sha256": "46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226",
+      "bytes": 261888,
+      "url": "/production/holographic-v2/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--lamp.hmc"
     },
     {
       "scene_id": "car-passat-b7--lamp-interior",
-      "sha256": "924af626677f93c70a3b956ad4244fee2b059e531f5a894e459e0842bd8c3f28",
-      "bytes": 764504,
-      "url": "/production/native-world/assets/car-passat-b7--lamp-interior.10d",
+      "sha256": "bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997",
+      "bytes": 772672,
+      "url": "/production/holographic-v2/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--lamp-interior.hmc"
     },
     {
       "scene_id": "car-passat-b7--plate",
-      "sha256": "484b0f864ff73891da1c6d76bfa2affdb37559c121d294a2e7188de341f730a9",
-      "bytes": 226280,
-      "url": "/production/native-world/assets/car-passat-b7--plate.10d",
+      "sha256": "af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6",
+      "bytes": 229184,
+      "url": "/production/holographic-v2/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--plate.hmc"
     },
     {
       "scene_id": "car-passat-b7--projector",
-      "sha256": "b325e1e9c31362fc83a23ba1da34143d9813274aaf4fe24c9abd8f21b8b805e3",
-      "bytes": 389176,
-      "url": "/production/native-world/assets/car-passat-b7--projector.10d",
+      "sha256": "43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268",
+      "bytes": 393408,
+      "url": "/production/holographic-v2/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--projector.hmc"
     },
     {
       "scene_id": "car-passat-b7--red",
-      "sha256": "392c21aa786bf0e4ccb977e01de453d8eaa92da3b6da0c8c58d4bd5ea5993a40",
-      "bytes": 403112,
-      "url": "/production/native-world/assets/car-passat-b7--red.10d",
+      "sha256": "ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387",
+      "bytes": 414848,
+      "url": "/production/holographic-v2/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--red.hmc"
     },
     {
       "scene_id": "car-passat-b7--roofbox",
-      "sha256": "7817e6c448f95a8ccc14b688cc670a903d502245339272b0a131c063232e104e",
-      "bytes": 96400,
-      "url": "/production/native-world/assets/car-passat-b7--roofbox.10d",
+      "sha256": "1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50",
+      "bytes": 105280,
+      "url": "/production/holographic-v2/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--roofbox.hmc"
     },
     {
       "scene_id": "car-passat-b7--roofbox-base",
-      "sha256": "2160425a2a8d576e1c1220386c08744f97e6b2bb378d404c880f67009cfd45c7",
-      "bytes": 197592,
-      "url": "/production/native-world/assets/car-passat-b7--roofbox-base.10d",
+      "sha256": "f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793",
+      "bytes": 205952,
+      "url": "/production/holographic-v2/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--roofbox-base.hmc"
     },
     {
       "scene_id": "car-passat-b7--rubber",
-      "sha256": "39aa9e607f33bb998a97e08982541c0f1be6aebaab0e54ccd9378779e6e22e79",
-      "bytes": 934328,
-      "url": "/production/native-world/assets/car-passat-b7--rubber.10d",
+      "sha256": "a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952",
+      "bytes": 942080,
+      "url": "/production/holographic-v2/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--rubber.hmc"
     },
     {
       "scene_id": "car-passat-b7--trim",
-      "sha256": "57afc4e963e7b0008df4534176295f21b2f98a48edf84e815a83b044d4a6788e",
-      "bytes": 2099688,
-      "url": "/production/native-world/assets/car-passat-b7--trim.10d",
+      "sha256": "3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222",
+      "bytes": 2108992,
+      "url": "/production/holographic-v2/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
       "hmc": "/packages/qbdl/enhancement/car-passat-b7--trim.hmc"
     },
     {
       "scene_id": "solar-array-three--aluminium",
-      "sha256": "55fa97a577e3aab5f5dd913ba8c034122b2097ced012ea4467d5781a2bd10060",
-      "bytes": 243896,
-      "url": "/production/native-world/assets/solar-array-three--aluminium.10d",
+      "sha256": "8ea0c5974b335e33bebb6e7e99cb5b92db83c9f4b313a20bba0ddcc9e46c628b",
+      "bytes": 265088,
+      "url": "/production/holographic-v2/8ea0c5974b335e33bebb6e7e99cb5b92db83c9f4b313a20bba0ddcc9e46c628b.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-three--aluminium.hmc"
     },
     {
       "scene_id": "solar-array-three--backing",
-      "sha256": "a742aa791829d94a649ef842e55d04c5cecf9be46f9f4935efaa1ceb7fbdadd7",
-      "bytes": 57976,
-      "url": "/production/native-world/assets/solar-array-three--backing.10d",
+      "sha256": "6aeea4346743770350e499982ac406b9fbb4293dabff1fb5f55e84b1ea172699",
+      "bytes": 78464,
+      "url": "/production/holographic-v2/6aeea4346743770350e499982ac406b9fbb4293dabff1fb5f55e84b1ea172699.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-three--backing.hmc"
     },
     {
       "scene_id": "solar-array-three--cell-line",
-      "sha256": "5135fafe7bcb3cd56fedc352e4b771ad7b33d448e98e1b2fa39c4bcf0964f054",
-      "bytes": 271992,
-      "url": "/production/native-world/assets/solar-array-three--cell-line.10d",
+      "sha256": "d0c97a46b640ac3a3a9671145daf127bedc35c12175c8848c161cde70b02cf35",
+      "bytes": 296064,
+      "url": "/production/holographic-v2/d0c97a46b640ac3a3a9671145daf127bedc35c12175c8848c161cde70b02cf35.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-three--cell-line.hmc"
     },
     {
       "scene_id": "solar-array-three--rubber",
-      "sha256": "028a155587fbe10bfcefedd1e5acf13c0a77529e4e9e220411c32f76a0c85f96",
-      "bytes": 223896,
-      "url": "/production/native-world/assets/solar-array-three--rubber.10d",
+      "sha256": "e5c4324f77af68a7caf0410ee160aaec61b64593bcd0a15ddaae7aac9e64273d",
+      "bytes": 232832,
+      "url": "/production/holographic-v2/e5c4324f77af68a7caf0410ee160aaec61b64593bcd0a15ddaae7aac9e64273d.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-three--rubber.hmc"
     },
     {
       "scene_id": "solar-array-two--aluminium",
-      "sha256": "b24d54169993b011271508f894b521874e11ff98977f89f4b569aa19da08b90e",
-      "bytes": 113080,
-      "url": "/production/native-world/assets/solar-array-two--aluminium.10d",
+      "sha256": "a08110865f9ca3204b441dcc2421b2df4b080350365e1598b87422d009b75c6c",
+      "bytes": 129728,
+      "url": "/production/holographic-v2/a08110865f9ca3204b441dcc2421b2df4b080350365e1598b87422d009b75c6c.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-two--aluminium.hmc"
     },
     {
       "scene_id": "solar-array-two--backing",
-      "sha256": "12e59dc647ff0c80033b5463a555ce8d93a9de55858a37d95387ae4faa00bc54",
-      "bytes": 47544,
-      "url": "/production/native-world/assets/solar-array-two--backing.10d",
+      "sha256": "77a1e8201367dc24023a4c20ec9fa8dff517b51dc3aaeb679398845d54e33b4a",
+      "bytes": 56832,
+      "url": "/production/holographic-v2/77a1e8201367dc24023a4c20ec9fa8dff517b51dc3aaeb679398845d54e33b4a.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-two--backing.hmc"
     },
     {
       "scene_id": "solar-array-two--cell-line",
-      "sha256": "74caee3cd6fae95fd7a116c24d5c8fe11af13437d32b4817b97a3f142a6ea3f7",
-      "bytes": 124856,
-      "url": "/production/native-world/assets/solar-array-two--cell-line.10d",
+      "sha256": "bbc8d22c5c08561896e049cd5050010d7ef4bdfa4e9552a2ad622cb184d36e25",
+      "bytes": 146368,
+      "url": "/production/holographic-v2/bbc8d22c5c08561896e049cd5050010d7ef4bdfa4e9552a2ad622cb184d36e25.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-two--cell-line.hmc"
     },
     {
       "scene_id": "solar-array-two--panel",
-      "sha256": "db70b240653101707fde16c2535821dbdc15fa6caf437f7663b1034dadb38ad5",
-      "bytes": 47544,
-      "url": "/production/native-world/assets/solar-array-two--panel.10d",
+      "sha256": "d536a66c8c3bb056d76c20e385d9ad740e3237fe750e5047e8f8611d84e39525",
+      "bytes": 61440,
+      "url": "/production/holographic-v2/d536a66c8c3bb056d76c20e385d9ad740e3237fe750e5047e8f8611d84e39525.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-two--panel.hmc"
     },
     {
       "scene_id": "solar-array-two--rubber",
-      "sha256": "8171886a63020b2ea8054a001bc4a8c17ede26037347652d596c20be78b4a942",
-      "bytes": 114056,
-      "url": "/production/native-world/assets/solar-array-two--rubber.10d",
+      "sha256": "f1c985c6ae249350cfd4d76802fcd7617433f0d3d29aab68112cd79a8fd69842",
+      "bytes": 122048,
+      "url": "/production/holographic-v2/f1c985c6ae249350cfd4d76802fcd7617433f0d3d29aab68112cd79a8fd69842.10d",
       "hmc": "/packages/qbdl/enhancement/solar-array-two--rubber.hmc"
     },
     {
       "scene_id": "starlink-mini--aluminium",
-      "sha256": "8d7c00889d522216745725f808f9c905e151a5827ecc230ea1405c93fe412ebe",
-      "bytes": 62904,
-      "url": "/production/native-world/assets/starlink-mini--aluminium.10d",
+      "sha256": "aab9fb5c195e5e701f3c9d4b5c49107f5146ecd31129d7886e62f7d7f5dc3ce3",
+      "bytes": 69056,
+      "url": "/production/holographic-v2/aab9fb5c195e5e701f3c9d4b5c49107f5146ecd31129d7886e62f7d7f5dc3ce3.10d",
       "hmc": "/packages/qbdl/enhancement/starlink-mini--aluminium.hmc"
     },
     {
       "scene_id": "starlink-mini--backing",
-      "sha256": "1f873f6ca8e525de67a6b9367b6c3f1f4a4355b74372d60fa4f4b8e673c65c27",
-      "bytes": 44656,
-      "url": "/production/native-world/assets/starlink-mini--backing.10d",
+      "sha256": "3911c8d9ff65e882e6aece9b4a101dfb0af17746bf3ed66aa1d1eaaa197d447a",
+      "bytes": 47296,
+      "url": "/production/holographic-v2/3911c8d9ff65e882e6aece9b4a101dfb0af17746bf3ed66aa1d1eaaa197d447a.10d",
       "hmc": "/packages/qbdl/enhancement/starlink-mini--backing.hmc"
     },
     {
       "scene_id": "starlink-mini--dish-back",
-      "sha256": "a6f2be1d35e7aab38851c277cfc480efc7f4489411285b954e4d01125e3b61a8",
-      "bytes": 82576,
-      "url": "/production/native-world/assets/starlink-mini--dish-back.10d",
+      "sha256": "7a6f7e81075b7c7a1bd57082e76b2057b79e46239470ce9dbecd4d088a05767b",
+      "bytes": 92160,
+      "url": "/production/holographic-v2/7a6f7e81075b7c7a1bd57082e76b2057b79e46239470ce9dbecd4d088a05767b.10d",
       "hmc": "/packages/qbdl/enhancement/starlink-mini--dish-back.hmc"
     },
     {
       "scene_id": "starlink-mini--mount",
-      "sha256": "efc81d775f815e1d86db8d71b30f5fddc7f47bb1e897f9d4e789b0bfdb4d5447",
-      "bytes": 56712,
-      "url": "/production/native-world/assets/starlink-mini--mount.10d",
+      "sha256": "1c80d4a2415d4698dba5e7342e3c3359544c4fd8af31a3d8106b4437802f385b",
+      "bytes": 65728,
+      "url": "/production/holographic-v2/1c80d4a2415d4698dba5e7342e3c3359544c4fd8af31a3d8106b4437802f385b.10d",
       "hmc": "/packages/qbdl/enhancement/starlink-mini--mount.hmc"
     },
     {
       "scene_id": "starlink-mini--rubber",
-      "sha256": "8e13f79fd88433ba93b775b9df34f38c0e295434cb2c6c4014110c856d9bb84d",
-      "bytes": 66024,
-      "url": "/production/native-world/assets/starlink-mini--rubber.10d",
+      "sha256": "7131b9f5eb5b998458a68fc479e324962c4ac55a43208e2a1f88550b82413c32",
+      "bytes": 75072,
+      "url": "/production/holographic-v2/7131b9f5eb5b998458a68fc479e324962c4ac55a43208e2a1f88550b82413c32.10d",
       "hmc": "/packages/qbdl/enhancement/starlink-mini--rubber.hmc"
     },
     {
       "scene_id": "canopy--bronze",
-      "sha256": "97422e8b70694ac7b0f9c23097ac000117c90827325925db94a77da8e553586d",
-      "bytes": 1000184,
-      "url": "/production/native-world/assets/canopy--bronze.10d",
+      "sha256": "a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4",
+      "bytes": 1008128,
+      "url": "/production/holographic-v2/a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4.10d",
       "hmc": "/packages/qbdl/enhancement/canopy--bronze.hmc"
     },
     {
       "scene_id": "canopy--limestone",
-      "sha256": "ad5d1ac24d71add9373540a41960e1c1126e44bbb3ceff3b83dcb3cd56319188",
-      "bytes": 322192,
-      "url": "/production/native-world/assets/canopy--limestone.10d",
+      "sha256": "0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3",
+      "bytes": 331072,
+      "url": "/production/holographic-v2/0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3.10d",
       "hmc": "/packages/qbdl/enhancement/canopy--limestone.hmc"
     },
     {
       "scene_id": "canopy--timber",
-      "sha256": "d63a0fc859720de902e35592da7676e430d78542aa52c8e1f807c290687a40a2",
-      "bytes": 2339256,
-      "url": "/production/native-world/assets/canopy--timber.10d",
+      "sha256": "05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38",
+      "bytes": 2362752,
+      "url": "/production/holographic-v2/05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38.10d",
       "hmc": "/packages/qbdl/enhancement/canopy--timber.hmc"
     },
     {
       "scene_id": "tidal-vessel--bronze",
-      "sha256": "78afe807825237b32229beebeca95f17199fca963a46ffe6a3bb77f510aeb7fb",
-      "bytes": 1479408,
-      "url": "/production/native-world/assets/tidal-vessel--bronze.10d",
+      "sha256": "7893f9456cb34a0f07217440c4dcb6ecdbe23ee41f1aa4e26e7a0681fa6156e7",
+      "bytes": 1495616,
+      "url": "/production/holographic-v2/7893f9456cb34a0f07217440c4dcb6ecdbe23ee41f1aa4e26e7a0681fa6156e7.10d",
       "hmc": "/packages/qbdl/enhancement/tidal-vessel--bronze.hmc"
     },
     {
       "scene_id": "tidal-vessel--limestone",
-      "sha256": "78cf11cc7b75aff9555bb363db971aee4acb590721cc9b3859580c68dcfe3480",
-      "bytes": 289168,
-      "url": "/production/native-world/assets/tidal-vessel--limestone.10d",
+      "sha256": "4de68be8724082c87c4687f07f4d584c5bedd2994656589d9add405fe492c985",
+      "bytes": 298048,
+      "url": "/production/holographic-v2/4de68be8724082c87c4687f07f4d584c5bedd2994656589d9add405fe492c985.10d",
       "hmc": "/packages/qbdl/enhancement/tidal-vessel--limestone.hmc"
     },
     {
       "scene_id": "tidal-vessel--verdigris",
-      "sha256": "6addef4bceb9c75699ba7471c376ec178838204a20ad7f0fecac6cfb4e0e4bda",
-      "bytes": 2997584,
-      "url": "/production/native-world/assets/tidal-vessel--verdigris.10d",
+      "sha256": "495de5da784ae8f617630b9b0227b2241484b5f44301ebdad287aeedad44a9c2",
+      "bytes": 3008576,
+      "url": "/production/holographic-v2/495de5da784ae8f617630b9b0227b2241484b5f44301ebdad287aeedad44a9c2.10d",
       "hmc": "/packages/qbdl/enhancement/tidal-vessel--verdigris.hmc"
     },
     {
       "scene_id": "memory-frond--bronze",
-      "sha256": "7104f41967108a4538427a86a30c3bc13c1647356d94607ee3ed6e7d59150458",
-      "bytes": 189664,
-      "url": "/production/native-world/assets/memory-frond--bronze.10d",
+      "sha256": "f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f",
+      "bytes": 202560,
+      "url": "/production/holographic-v2/f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f.10d",
       "hmc": "/packages/qbdl/enhancement/memory-frond--bronze.hmc"
     },
     {
       "scene_id": "memory-frond--leaf",
-      "sha256": "9b8080cbf57eb26d8184fb967fd346031518ed3b4514d84771094fdebcdfec0a",
-      "bytes": 1928312,
-      "url": "/production/native-world/assets/memory-frond--leaf.10d",
+      "sha256": "25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e",
+      "bytes": 1951232,
+      "url": "/production/holographic-v2/25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e.10d",
       "hmc": "/packages/qbdl/enhancement/memory-frond--leaf.hmc"
     },
     {
       "scene_id": "memory-frond--limestone",
-      "sha256": "04d839d4c89ae698436266c588e52a1e2d1a77604ebeff2ac3430c6533ddd475",
-      "bytes": 202640,
-      "url": "/production/native-world/assets/memory-frond--limestone.10d",
+      "sha256": "dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc",
+      "bytes": 211520,
+      "url": "/production/holographic-v2/dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc.10d",
       "hmc": "/packages/qbdl/enhancement/memory-frond--limestone.hmc"
     },
     {
       "scene_id": "footbridge--bridge-heartwood",
-      "sha256": "c6599a1a80e933b53ce69c9f05d99317b6049fff0242b51590f2578bfdbb59a9",
-      "bytes": 237400,
-      "url": "/production/native-world/assets/footbridge--bridge-heartwood.10d",
+      "sha256": "f133eb5320c619900f6fc67397e75601c246f003f3ab1ba47bc7fefa4062c074",
+      "bytes": 242368,
+      "url": "/production/holographic-v2/f133eb5320c619900f6fc67397e75601c246f003f3ab1ba47bc7fefa4062c074.10d",
       "hmc": "/packages/qbdl/enhancement/footbridge--bridge-heartwood.hmc"
     },
     {
       "scene_id": "footbridge--bridge-timber",
-      "sha256": "53b7ceb4128c3e680eb51046fb92ffe4c11e6f5b06dbd9fc0e76fb6e1920b34e",
-      "bytes": 520472,
-      "url": "/production/native-world/assets/footbridge--bridge-timber.10d",
+      "sha256": "e19086ff6bc5aa2615b4ac2d2fba2a3a00ae190c6df4e63a4a2fdc0eef93f4d7",
+      "bytes": 556224,
+      "url": "/production/holographic-v2/e19086ff6bc5aa2615b4ac2d2fba2a3a00ae190c6df4e63a4a2fdc0eef93f4d7.10d",
       "hmc": "/packages/qbdl/enhancement/footbridge--bridge-timber.hmc"
     },
     {
       "scene_id": "footbridge--pale-limestone",
-      "sha256": "cef3713993dbe144b47ad7e3928c78080d709344d7ac13753551c299a47980ed",
-      "bytes": 53304,
-      "url": "/production/native-world/assets/footbridge--pale-limestone.10d",
+      "sha256": "eb3515686b105a6a372971689594ff968fc3a5d5ecfefacc97242ae11fbaf721",
+      "bytes": 61568,
+      "url": "/production/holographic-v2/eb3515686b105a6a372971689594ff968fc3a5d5ecfefacc97242ae11fbaf721.10d",
       "hmc": "/packages/qbdl/enhancement/footbridge--pale-limestone.hmc"
     },
     {
       "scene_id": "footbridge--patinated-bronze",
-      "sha256": "5eeca81394164d0021b26cbca19612d99450d7aebe7ce47d7d7737a5bc25bca2",
-      "bytes": 799288,
-      "url": "/production/native-world/assets/footbridge--patinated-bronze.10d",
+      "sha256": "d8d8b159c57b857bac64f4cd6bcd0e0e98f33629c4792ba67042d887367406b5",
+      "bytes": 809024,
+      "url": "/production/holographic-v2/d8d8b159c57b857bac64f4cd6bcd0e0e98f33629c4792ba67042d887367406b5.10d",
       "hmc": "/packages/qbdl/enhancement/footbridge--patinated-bronze.hmc"
     },
     {
       "scene_id": "observatory--pale-limestone",
-      "sha256": "b4c7b8d2b04d932b20d4eca282c373a4d5053f1e821e188184d32bbfc65cb505",
-      "bytes": 256144,
-      "url": "/production/native-world/assets/observatory--pale-limestone.10d",
+      "sha256": "06d1b3757258f5142811748d86e55190ca3c8bec6fd7bdffbfbcb038d8075150",
+      "bytes": 265024,
+      "url": "/production/holographic-v2/06d1b3757258f5142811748d86e55190ca3c8bec6fd7bdffbfbcb038d8075150.10d",
       "hmc": "/packages/qbdl/enhancement/observatory--pale-limestone.hmc"
     },
     {
       "scene_id": "observatory--patinated-bronze",
-      "sha256": "dfbd0f55ad8f2833f88be7dc689f65c3962afd017f6fb07acf436f1fc46510df",
-      "bytes": 1906616,
-      "url": "/production/native-world/assets/observatory--patinated-bronze.10d",
+      "sha256": "9ee3f3857d7f36b66b8a751ace4c6062b89e09aca6668d1c9fe4f30c959714bb",
+      "bytes": 1922176,
+      "url": "/production/holographic-v2/9ee3f3857d7f36b66b8a751ace4c6062b89e09aca6668d1c9fe4f30c959714bb.10d",
       "hmc": "/packages/qbdl/enhancement/observatory--patinated-bronze.hmc"
     },
     {
       "scene_id": "observatory--receiver-ceramic",
-      "sha256": "36ffd5c9637fc73dc7edc31594b1a3d088e1798587d1f8a9e7723dd8cdd32016",
-      "bytes": 2397520,
-      "url": "/production/native-world/assets/observatory--receiver-ceramic.10d",
+      "sha256": "fc89ac6ccbd8aa449a43e06f4e87bca859b4504e705b185ff7d9b43e789b5d61",
+      "bytes": 2406400,
+      "url": "/production/holographic-v2/fc89ac6ccbd8aa449a43e06f4e87bca859b4504e705b185ff7d9b43e789b5d61.10d",
       "hmc": "/packages/qbdl/enhancement/observatory--receiver-ceramic.hmc"
     },
     {
       "scene_id": "observatory--shadow-metal",
-      "sha256": "49392c92c95eb7e91960571f1f14e56f6a8ba5c041fe6fae6f7bae3139256edc",
-      "bytes": 916712,
-      "url": "/production/native-world/assets/observatory--shadow-metal.10d",
+      "sha256": "cdcb9e754ed74f44fa4ea105b4f56a00e1e42d11953e9beabf72172061f195a8",
+      "bytes": 931584,
+      "url": "/production/holographic-v2/cdcb9e754ed74f44fa4ea105b4f56a00e1e42d11953e9beabf72172061f195a8.10d",
       "hmc": "/packages/qbdl/enhancement/observatory--shadow-metal.hmc"
     },
     {
       "scene_id": "biology--helix-gold",
-      "sha256": "b215990b8099111199130ddc00e5f99375e40db2ef7ddcd4f902066a2351a010",
-      "bytes": 893992,
-      "url": "/production/native-world/assets/biology--helix-gold.10d",
+      "sha256": "3fa18e4d2456594c25082e8d5ce7df93418e4f77aa45a6034782f6b2a6375b4f",
+      "bytes": 917632,
+      "url": "/production/holographic-v2/3fa18e4d2456594c25082e8d5ce7df93418e4f77aa45a6034782f6b2a6375b4f.10d",
       "hmc": "/packages/qbdl/enhancement/biology--helix-gold.hmc"
     },
     {
       "scene_id": "biology--helix-teal",
-      "sha256": "2e0db72e8f83bc4711722fc95799588d6be3c21c0676a2cb0520fc0f3c1e74d5",
-      "bytes": 893992,
-      "url": "/production/native-world/assets/biology--helix-teal.10d",
+      "sha256": "b474097b956885da1833178fe1a4c7e77f0f7cea63e9bbe8740c666830e52fa6",
+      "bytes": 917632,
+      "url": "/production/holographic-v2/b474097b956885da1833178fe1a4c7e77f0f7cea63e9bbe8740c666830e52fa6.10d",
       "hmc": "/packages/qbdl/enhancement/biology--helix-teal.hmc"
     },
     {
       "scene_id": "biology--pale-limestone",
-      "sha256": "92633b093eaed90b76dea41410892df488a7c13232868ea0aa0523d1c1a047c7",
-      "bytes": 256144,
-      "url": "/production/native-world/assets/biology--pale-limestone.10d",
+      "sha256": "6461a9e36fb48fbb45a7f111ba986b4b215d959778a2fea2f90d659307fa5bfd",
+      "bytes": 265024,
+      "url": "/production/holographic-v2/6461a9e36fb48fbb45a7f111ba986b4b215d959778a2fea2f90d659307fa5bfd.10d",
       "hmc": "/packages/qbdl/enhancement/biology--pale-limestone.hmc"
     },
     {
       "scene_id": "biology--shadow-metal",
-      "sha256": "65de3b882e409896874ea426267cd5fbed071c10a4bef5b64506099987d0b98e",
-      "bytes": 55640,
-      "url": "/production/native-world/assets/biology--shadow-metal.10d",
+      "sha256": "3e9186355a178930c964112c80d49343429abd57547c784cd5ff49e5b8e3cebb",
+      "bytes": 59264,
+      "url": "/production/holographic-v2/3e9186355a178930c964112c80d49343429abd57547c784cd5ff49e5b8e3cebb.10d",
       "hmc": "/packages/qbdl/enhancement/biology--shadow-metal.hmc"
     },
     {
       "scene_id": "prototype-bank-rock-mid",
-      "sha256": "416cbead287c66ea02d468370aeba4427c304d9fce8a97f409536a3e8c13c93f",
-      "bytes": 162384,
-      "url": "/production/aaa-proof/assets/prototype-bank-rock-mid-c2cc079fe018.10d",
+      "sha256": "b4ac5b69fc6698dd5b67b92cf6ce9fe40d2902fef106cf787f244e2ecac76819",
+      "bytes": 171264,
+      "url": "/production/holographic-v2/b4ac5b69fc6698dd5b67b92cf6ce9fe40d2902fef106cf787f244e2ecac76819.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-bank-rock-mid.hmc"
     },
     {
       "scene_id": "prototype-bank-rock-near",
-      "sha256": "bdc27bd0a169c5897f04554c7c21ad838f23263bfc22775a46b7cb07efc9f0f9",
-      "bytes": 319968,
-      "url": "/production/aaa-proof/assets/prototype-bank-rock-near-1904439a9443.10d",
+      "sha256": "5fd6d4b51c22fbb87de32f71561ee6862cfc1ac6ac5683b8b8a6bf1c4dbb7f3e",
+      "bytes": 328832,
+      "url": "/production/holographic-v2/5fd6d4b51c22fbb87de32f71561ee6862cfc1ac6ac5683b8b8a6bf1c4dbb7f3e.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-bank-rock-near.hmc"
     },
     {
       "scene_id": "prototype-grass-mid",
-      "sha256": "ffa01f20d815ada5d3aa5d090dcd15aedb5c70c2c98650a589891e210657a569",
-      "bytes": 457288,
-      "url": "/production/aaa-proof/assets/prototype-grass-mid-f5c8c389926f.10d",
+      "sha256": "660e0105aedc6b3f7f79b61d56057c179e6a56ef046f951379cedc2a361b56e1",
+      "bytes": 468416,
+      "url": "/production/holographic-v2/660e0105aedc6b3f7f79b61d56057c179e6a56ef046f951379cedc2a361b56e1.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-grass-mid.hmc"
     },
     {
       "scene_id": "prototype-grass-near",
-      "sha256": "589b7b28c94037276c966ecc866c3db151922f22a2b7a42c9b6bc99532d509fb",
-      "bytes": 1118280,
-      "url": "/production/aaa-proof/assets/prototype-grass-near-2b9c0211c3d7.10d",
+      "sha256": "e26726def23151b59800d71342ae5a26af05cc470bb04f83e0dbf277444aab42",
+      "bytes": 1133376,
+      "url": "/production/holographic-v2/e26726def23151b59800d71342ae5a26af05cc470bb04f83e0dbf277444aab42.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-grass-near.hmc"
     },
     {
       "scene_id": "prototype-leaf-litter",
-      "sha256": "c85f85e4e7822742ec98bedf50da7bfdb1b059405d52c7ac0a0eaa93b3684314",
-      "bytes": 276704,
-      "url": "/production/aaa-proof/assets/prototype-leaf-litter-36d61711a481.10d",
+      "sha256": "c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67",
+      "bytes": 287744,
+      "url": "/production/holographic-v2/c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-leaf-litter.hmc"
     },
     {
       "scene_id": "prototype-shrub-branches",
-      "sha256": "ccb5daa02fbbda9e195ab026c7e6ee07a5f4b5fbad5fc57aad488ce79fb2ba4a",
-      "bytes": 465952,
-      "url": "/production/aaa-proof/assets/prototype-shrub-branches-2b91df5f5d65.10d",
+      "sha256": "4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea",
+      "bytes": 475456,
+      "url": "/production/holographic-v2/4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-shrub-branches.hmc"
     },
     {
       "scene_id": "prototype-shrub-leaves",
-      "sha256": "a84a4e0ffc694cbf99423d68d6704f9eac208a26e9d0da2de498611553117e60",
-      "bytes": 1694320,
-      "url": "/production/aaa-proof/assets/prototype-shrub-leaves-00d7290859af.10d",
+      "sha256": "fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746",
+      "bytes": 1713920,
+      "url": "/production/holographic-v2/fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-shrub-leaves.hmc"
     },
     {
       "scene_id": "prototype-eucalyptus-lush-near",
-      "sha256": "789f60c18729e665dd54593219c15f3fd39fc4ffd24ac0a06ee4fff4d12c6852",
-      "bytes": 11470616,
-      "url": "/production/aaa-proof/assets/prototype-eucalyptus-lush-near-3df762d29532.10d",
+      "sha256": "d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858",
+      "bytes": 11487424,
+      "url": "/production/holographic-v2/d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858.10d",
       "hmc": "/packages/qbdl/enhancement/prototype-eucalyptus-lush-near.hmc"
+    },
+    {
+      "scene_id": "poiesis-community-civic-hall",
+      "sha256": "747801cac5902363d676b23e7b7dfd29634cc3784d0210c886d9f3edba134032",
+      "bytes": 61760,
+      "url": "/production/holographic-v2/747801cac5902363d676b23e7b7dfd29634cc3784d0210c886d9f3edba134032.10d",
+      "hmc": "/packages/qbdl/base/poiesis-community-civic-hall.hmc"
+    },
+    {
+      "scene_id": "poiesis-community-grounds-growing-station",
+      "sha256": "cb71eea773db37d6666d346c0e5ab886e274d4a145ab1e6742bcef5a511d9203",
+      "bytes": 394304,
+      "url": "/production/holographic-v2/cb71eea773db37d6666d346c0e5ab886e274d4a145ab1e6742bcef5a511d9203.10d",
+      "hmc": "/packages/qbdl/base/poiesis-community-grounds-growing-station.hmc"
+    },
+    {
+      "scene_id": "poiesis-timber-storage-barn",
+      "sha256": "1b89cefacbc62f1355f1e8707dc210e1275c017739d35caeb44d2097b050648d",
+      "bytes": 51328,
+      "url": "/production/holographic-v2/1b89cefacbc62f1355f1e8707dc210e1275c017739d35caeb44d2097b050648d.10d",
+      "hmc": "/packages/qbdl/base/poiesis-timber-storage-barn.hmc"
+    },
+    {
+      "scene_id": "poiesis-community-mesh-comms-mast",
+      "sha256": "9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103",
+      "bytes": 38656,
+      "url": "/production/holographic-v2/9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103.10d",
+      "hmc": "/packages/qbdl/base/poiesis-community-mesh-comms-mast.hmc"
+    },
+    {
+      "scene_id": "riparian-gum-stem",
+      "sha256": "a0c3bf66a064d83f22d8d0f488a281d91a7e5673c24961a7d3f84541a8062287",
+      "bytes": 40448,
+      "url": "/production/lush-woodland/native-vegetation/riparian-gum-stem-a0c3bf66a064.10d",
+      "hmc": "/packages/qbdl/base/riparian-gum-stem.hmc"
+    },
+    {
+      "scene_id": "riparian-gum-leaf",
+      "sha256": "ec14b769c327451766d43f956346f12cea992747ae5e35e5baa2e81e61507469",
+      "bytes": 8896,
+      "url": "/production/lush-woodland/native-vegetation/riparian-gum-leaf-ec14b769c327.10d",
+      "hmc": "/packages/qbdl/base/riparian-gum-leaf.hmc"
+    },
+    {
+      "scene_id": "riparian-gum-twig",
+      "sha256": "eec0c435e31243723e39fcdf347f272271052c945a459db0469bd5698caf9c0b",
+      "bytes": 9216,
+      "url": "/production/lush-woodland/native-vegetation/riparian-gum-twig-eec0c435e312.10d",
+      "hmc": "/packages/qbdl/base/riparian-gum-twig.hmc"
+    },
+    {
+      "scene_id": "understorey-shrub-stem",
+      "sha256": "23e8cda7b4650c67e4c63851d486877302eeddcaf07b76103a261c93154e9eb8",
+      "bytes": 43136,
+      "url": "/production/lush-woodland/native-vegetation/understorey-shrub-stem-23e8cda7b465.10d",
+      "hmc": "/packages/qbdl/base/understorey-shrub-stem.hmc"
+    },
+    {
+      "scene_id": "understorey-shrub-leaf",
+      "sha256": "742e4e985f39e7e4af354389fc8cb3694007f11f5e4ce8acac701d570bb097ab",
+      "bytes": 9152,
+      "url": "/production/lush-woodland/native-vegetation/understorey-shrub-leaf-742e4e985f39.10d",
+      "hmc": "/packages/qbdl/base/understorey-shrub-leaf.hmc"
+    },
+    {
+      "scene_id": "understorey-shrub-twig",
+      "sha256": "9402b9f545be4ddb4a4d1e9750fc3521a3a2560ea3bcebbdcd210db536ed8d0c",
+      "bytes": 9216,
+      "url": "/production/lush-woodland/native-vegetation/understorey-shrub-twig-9402b9f545be.10d",
+      "hmc": "/packages/qbdl/base/understorey-shrub-twig.hmc"
     }
   ],
   "source_publication": "data/publications/aaa/terrain-model-v2/reference-terrain-model.10d",
   "candidate": {
-    "descriptor_sha384": "7c8c1d54ce84c59d999a941c5e90f58a46483b98775a0f9eabb775412b657f5faa079a41710d3ab6a60edc2c34e2df1e",
-    "context_sha384": "f5b6e26c2ebe84e6d3f0256c89b8757eda9bce3d6d2fd4b87e4e5e17685720f329904d7456614ee11d25424485706f55",
+    "descriptor_sha384": "8715abea36e33c9497cf820c1e60507f92fbbd8eea32eaf0179446e1900cb710cc108a8b939b8049332b4799c23b12d7",
+    "context_sha384": "229ea5ff39cd43425e6600513e978841d923a90e2026fbed30c41e9e5952a4cc6a1cc4bd1b466e2373df612583b5e879",
     "generation": 0,
     "entries": 24
   },

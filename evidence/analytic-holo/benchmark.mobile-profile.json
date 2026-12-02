@@ -1,0 +1,2010 @@
+{
+  "settings": {
+    "backend": "webgl2",
+    "assets": [
+      "camper-step",
+      "camper-canvas-seams",
+      "camper-ochre-trim",
+      "camper-red-lenses",
+      "camper-amber-lenses",
+      "field-studio-laptop-base"
+    ],
+    "width": 780,
+    "height": 1688,
+    "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1"
+  },
+  "cases": [
+    {
+      "id": "camper-step",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 58.12999999523163,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 10,
+        "triangle_count": 16,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.529999999998836,
+        "p95": 29.484999999993306
+      },
+      "submit": {
+        "n": 24,
+        "p50": 6.790000021457672,
+        "p95": 16.430000007152557
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 16,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 16,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-step",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 6.8950000405311584,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.485000000000582,
+        "p95": 20.845000000001164
+      },
+      "submit": {
+        "n": 24,
+        "p50": 7.180000007152557,
+        "p95": 17.2950000166893
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 12,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 12,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 27.24500000476837,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.705000000001746,
+        "p95": 16.729999999995925
+      },
+      "submit": {
+        "n": 24,
+        "p50": 8.245000004768372,
+        "p95": 12.455000042915344
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 144,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 144,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 5.4549999833106995,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 12.305000000000291,
+        "p95": 20.654999999998836
+      },
+      "submit": {
+        "n": 24,
+        "p50": 9.165000021457672,
+        "p95": 14.685000002384186
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 108,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 108,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-ochre-trim",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 41.34999996423721,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 50,
+        "triangle_count": 80,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.359999999993306,
+        "p95": 12.599999999998545
+      },
+      "submit": {
+        "n": 24,
+        "p50": 4.264999985694885,
+        "p95": 9.384999990463257
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 80,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 80,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-ochre-trim",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 4.050000011920929,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 40,
+        "triangle_count": 60,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 5,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.559999999997672,
+        "p95": 33.24499999999534
+      },
+      "submit": {
+        "n": 24,
+        "p50": 6.639999985694885,
+        "p95": 26.10499995946884
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 60,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 60,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-red-lenses",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 17.480000019073486,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 20,
+        "triangle_count": 32,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 48,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.434999999997672,
+        "p95": 20.924999999995634
+      },
+      "submit": {
+        "n": 24,
+        "p50": 5.6049999594688416,
+        "p95": 17.400000035762787
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 32,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 32,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-red-lenses",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 5.215000033378601,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 16,
+        "triangle_count": 24,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 2,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 9.064999999995052,
+        "p95": 17.114999999997963
+      },
+      "submit": {
+        "n": 24,
+        "p50": 6.305000007152557,
+        "p95": 11.2049999833107
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 24,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 24,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-amber-lenses",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 19.1700000166893,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 20,
+        "triangle_count": 32,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 48,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.279999999998836,
+        "p95": 16.97500000000582
+      },
+      "submit": {
+        "n": 24,
+        "p50": 6.590000033378601,
+        "p95": 15.0799999833107
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 32,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 32,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-amber-lenses",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 5.180000007152557,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 16,
+        "triangle_count": 24,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 2,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.24500000000262,
+        "p95": 12.64999999999418
+      },
+      "submit": {
+        "n": 24,
+        "p50": 5.285000026226044,
+        "p95": 8.455000042915344
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 24,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 24,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 1,
+      "loadMs": 41.25999999046326,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.360000000000582,
+        "p95": 12.314999999995052
+      },
+      "submit": {
+        "n": 24,
+        "p50": 6.315000057220459,
+        "p95": 8.839999973773956
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 540,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 540,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 1,
+      "loadMs": 8.6700000166893,
+      "drawn": 1,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 24,
+        "p50": 8.315000000002328,
+        "p95": 15.894999999996799
+      },
+      "submit": {
+        "n": 24,
+        "p50": 4.919999957084656,
+        "p95": 9.2950000166893
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 12,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 12,
+          "current_visible_instances": 1,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 1
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 22.87999999523163,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.319999999999709,
+        "p95": 16.889999999999418
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.6450000405311584,
+        "p95": 13.480000019073486
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 21456,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 5.740000009536743,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.24500000000262,
+        "p95": 17.19499999999971
+      },
+      "submit": {
+        "n": 65,
+        "p50": 4.594999969005585,
+        "p95": 13.354999959468842
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 16092,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 38.62000000476837,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.299999999995634,
+        "p95": 16.645000000004075
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.9200000166893005,
+        "p95": 11.239999949932098
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 82620,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 8.854999959468842,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.355000000003201,
+        "p95": 20.029999999998836
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.8299999833106995,
+        "p95": 12.819999992847443
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 1836,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 4.764999985694885,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 11.660000000003492,
+        "p95": 28.875
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.180000007152557,
+        "p95": 12.935000002384186
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 16092,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 29.769999980926514,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.27499999999418,
+        "p95": 20.224999999998545
+      },
+      "submit": {
+        "n": 65,
+        "p50": 4.540000021457672,
+        "p95": 13.520000040531158
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 21456,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 9.060000002384186,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.37999999999738,
+        "p95": 16.94499999999971
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.214999973773956,
+        "p95": 13.485000014305115
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 1836,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 39.93000000715256,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.355000000003201,
+        "p95": 13.035000000003492
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.129999995231628,
+        "p95": 12.47000002861023
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 82620,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 23.935000002384186,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.419999999998254,
+        "p95": 21.034999999996217
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.615000009536743,
+        "p95": 10.969999969005585
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 21456,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 6.710000038146973,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 12.339999999996508,
+        "p95": 33.98500000000058
+      },
+      "submit": {
+        "n": 65,
+        "p50": 8.305000007152557,
+        "p95": 26.014999985694885
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 16092,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 36.90499997138977,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.50499999999738,
+        "p95": 25.035000000003492
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.019999980926514,
+        "p95": 14.504999995231628
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 82620,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 7.875,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.639999999999418,
+        "p95": 29.14999999999418
+      },
+      "submit": {
+        "n": 65,
+        "p50": 6.2950000166893005,
+        "p95": 18.769999980926514
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 1836,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 5.180000007152557,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 72,
+        "triangle_count": 108,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 9,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.514999999999418,
+        "p95": 29.2699999999968
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.939999997615814,
+        "p95": 12.59500002861023
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 21168,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 16092,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "camper-canvas-seams",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 27.085000038146973,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 90,
+        "triangle_count": 144,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.214999999996508,
+        "p95": 16.409999999996217
+      },
+      "submit": {
+        "n": 65,
+        "p50": 4.665000021457672,
+        "p95": 12.310000002384186
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 28224,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 21456,
+          "current_visible_instances": 149,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "holo",
+      "side": 14,
+      "loadMs": 8.719999969005585,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 8,
+        "triangle_count": 12,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "HolographicMultiSegmentField",
+        "holo_segment_count": 1,
+        "active_harmonic_order": 1
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.479999999995925,
+        "p95": 17.03499999998894
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.745000004768372,
+        "p95": 16.064999997615814
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 2352,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 1836,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    },
+    {
+      "id": "field-studio-laptop-base",
+      "mode": "mesh",
+      "side": 14,
+      "loadMs": 39.4549999833107,
+      "drawn": 196,
+      "receipt": {
+        "vertex_count": 272,
+        "triangle_count": 540,
+        "provenance_mu": 1,
+        "governance_refused": false,
+        "field_representation": "QuantizedMesh",
+        "holo_segment_count": 24,
+        "active_harmonic_order": 12
+      },
+      "interval": {
+        "n": 65,
+        "p50": 8.289999999993597,
+        "p95": 13.125
+      },
+      "submit": {
+        "n": 65,
+        "p50": 5.300000011920929,
+        "p95": 9.810000002384186
+      },
+      "gpu": null,
+      "diagnostics": {
+        "available": false,
+        "completed_frames": 0,
+        "enabled": true,
+        "gpu_duration_measured": false,
+        "includes_timestamp_marker_overhead": true,
+        "latest_frame": 0,
+        "mesh_workload": {
+          "authored_expanded_triangles": 105840,
+          "captured_at_observed_frame": 0,
+          "current_submitted_triangles": 82620,
+          "current_visible_instances": 153,
+          "prototype_groups": 0,
+          "scope": "Current camera-frustum-visible mesh index spans multiplied by their submitted instance counts. Excludes raster clipping, sky, water, projectors and additional depth/shadow passes. This is current submission state, not the older completed GPU timestamp sample.",
+          "source_geometry_triangles": 0,
+          "source_geometry_vertices": 0,
+          "source_instances": 196
+        },
+        "method": "Etalon GPU query timestamps at pass-range boundaries",
+        "observed_frame": 0,
+        "oldest_sample_frame": 0,
+        "p50_ms": null,
+        "p95_ms": null,
+        "pass_ms": null,
+        "quantile_method": "nearest rank",
+        "readback_errors": 0,
+        "readback_slots": 4,
+        "sample_age_frames": 0,
+        "sample_count": 0,
+        "scope": "AO; cached cascaded shadows; queued picking; forward scene including sky/water; temporal/output postprocessing. Excludes CPU submission, presentation wait and timestamp readback.",
+        "selected_adapter": {
+          "backend": "Gl",
+          "device_id": 0,
+          "device_type": "Other",
+          "driver": "",
+          "driver_info": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+          "name": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "source": "Actual adapter used to create this portal device; privacy-redacted fields remain empty",
+          "vendor_id": 4318
+        },
+        "skipped_frames": 0,
+        "unavailable_reason": "Device timestamp queries or bounded telemetry reservation unavailable",
+        "window_capacity": 16
+      }
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Could not load /publication/world.q42: 404"
+  ]
+}

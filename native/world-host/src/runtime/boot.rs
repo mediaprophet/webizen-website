@@ -29,6 +29,16 @@ pub(super) fn place_logic_volume_if_differs(url: Option<&str>) -> Option<String>
     Some(url.to_string())
 }
 
+pub(super) fn scene_asset_object(asset: &Asset, raw: &[u8]) -> Result<JsValue, JsValue> {
+    let value = js_sys::Object::new();
+    js_sys::Reflect::set(&value, &"bytes".into(), &js_sys::Uint8Array::from(raw))?;
+    js_sys::Reflect::set(&value, &"id".into(), &asset.id.clone().into())?;
+    for (name, channel) in ["r", "g", "b", "a"].iter().zip(asset.colour) {
+        js_sys::Reflect::set(&value, &(*name).into(), &JsValue::from_f64(channel as f64))?;
+    }
+    Ok(value.into())
+}
+
 pub async fn boot() -> Result<(), JsValue> {
     element("native-world-status", "p")?.set_attribute("role", "status")?;
     text("native-world-status", "Opening the native living world…");
@@ -60,6 +70,16 @@ pub async fn boot() -> Result<(), JsValue> {
         .any(|p| p == "gpu-timing=1");
     let ewm_streaming = super::stream::ewm_query_enabled(&query, &canvas);
     let preview_scene = canvas.get_attribute("data-scene").unwrap_or_default();
+    let region_url = canvas.get_attribute("data-drive-region");
+    let regional_drive = if !ewm_streaming {
+        if let Some(url) = region_url.as_deref() {
+            Some(Rc::new(super::drive_region::DriveRegion::load(url).await?))
+        } else {
+            None
+        }
+    } else {
+        None
+    };
     if preview_scene.ends_with(".q42") && !ewm_streaming {
         return Err(err(
             "The woodland streams when you add ?ewm=1. The reading view remains available.",
@@ -264,6 +284,7 @@ pub async fn boot() -> Result<(), JsValue> {
     let mut overlapping = Vec::new();
     let mut infosphere = false;
     let mut ewm_live = None;
+    let mut regional_assets = None;
     let (uploaded, upload_receipt, asset_receipts, texture_bindings) = if ewm_streaming {
         let catalog = admitted_catalog.ok_or(err("Streaming woodland needs the catalog Q42"))?;
         let paint = super::stream::load_first_paint(&mut portal, &scene, &camera, catalog).await?;
@@ -279,6 +300,7 @@ pub async fn boot() -> Result<(), JsValue> {
             // Catchment streaming loop replaces legacy 64-asset white-trunk enhancement
             // immediately after first paint without stalling `ewm.busy` for 30+ seconds.
             enhancement_pending: false,
+            catchment_owns_window: scene_url == WOODLAND_SCENE_VOLUME,
             place_volume_pending: false,
             busy: Rc::new(AtomicBool::new(false)),
             abort: Rc::new(RefCell::new(None)),
@@ -314,20 +336,11 @@ pub async fn boot() -> Result<(), JsValue> {
             super::admission::check(&a.id, &raw)?;
             texture_bindings +=
                 super::textures::verify_asset(&a.id, &raw, &scene.textures, &mut material_registry)?;
-            let obj = js_sys::Object::new();
-            js_sys::Reflect::set(
-                &obj,
-                &"bytes".into(),
-                &js_sys::Uint8Array::from(raw.as_slice()),
-            )?;
-            js_sys::Reflect::set(&obj, &"id".into(), &a.id.clone().into())?;
-            for (name, value) in ["r", "g", "b", "a"].iter().zip(a.colour) {
-                js_sys::Reflect::set(&obj, &(*name).into(), &JsValue::from_f64(value as f64))?;
-            }
-            assets.push(&obj);
+            assets.push(&scene_asset_object(a, &raw)?);
             asset_receipts.push(json!({"id":a.id,"sha256":a.sha256}));
         }
         let uploaded = portal.load_scene_assets(&assets)?;
+        regional_assets = Some(assets);
         let upload_receipt: Value = serde_json::from_str(
             &js_sys::JSON::stringify(&uploaded)?
                 .as_string()
@@ -353,11 +366,13 @@ pub async fn boot() -> Result<(), JsValue> {
         return Err(err(format!("Native scene refused {refused} assets")));
     }
     let instance_receipt = if ewm_streaming {
-        super::instances::bind_resident(
+        super::instances::bind_budgeted_resident(
             &mut portal,
             &scene,
             &upload_receipt,
             macros_live.as_ref(),
+            camera.target,
+            graphics_init.tier_budget.max_resident_triangles,
         )?
     } else {
         super::instances::bind(&mut portal, &scene, &upload_receipt, None)?
@@ -412,7 +427,7 @@ pub async fn boot() -> Result<(), JsValue> {
     portal.upload_tensor_buffer(&tensor_bytes)?;
     portal.set_temporal_slice(0., 0.08);
     portal.set_tensor_projection_enabled(
-        settings["scene_mode"] != "reference-model"
+        regional_drive.is_none() && settings["scene_mode"] != "reference-model"
             && settings["markers_visible"].as_bool().unwrap_or(true),
     );
     if let Some(ref water) = scene.water {
@@ -497,12 +512,17 @@ pub async fn boot() -> Result<(), JsValue> {
         play_observer: None,
         play_purpose: String::new(),
         play_focus_group: None,
+        resident_js_assets: regional_assets.clone(),
     }));
     set_camera(&mut state.borrow_mut())?;
     ui::install_panel_toggle()?;
     play::install(&state)?;
     ui::install_controls(&state)?;
     input::install_input(&state)?;
+    if let Some(region) = regional_drive {
+        super::play::install_drive_region(&state, region.clone());
+        region.stream(state.clone());
+    }
     play::init_ewm_bridge(
         &state,
         graphics_init.device_tier.as_str(),

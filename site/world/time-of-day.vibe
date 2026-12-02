@@ -1,0 +1,293 @@
+// Webizen Open-World — Dynamic Time-of-Day Atmosphere & Thermal Telemetry (`OW-09`)
+// Copyright (c) 2026 Timothy Charles Holborn
+// License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+//
+// Pure VibeScript atmosphere presets for Dawn, Morning, Midday, Golden Hour, Dusk, and Night.
+// Outputs sun elevation/azimuth, directional sun vector, sky tint, exposure EV,
+// ambient air temperature (`ambient_c`) for vehicle thermal telemetry, and
+// automatic headlight / camp-lantern activation flags at Dusk & Night.
+
+module <https://webizen.au/world/time_of_day>;
+import "vibe:0.1/math" as math;
+
+pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
+    return math.min(hi, math.max(lo, v));
+}
+
+pure fn lerp(a: f64, b: f64, t: f64) -> f64 {
+    return a + (b - a) * clamp(t, 0.0, 1.0);
+}
+
+pure fn deg_to_rad(deg: f64) -> f64 {
+    return deg * 0.017453292519943295;
+}
+
+pure fn preset_order() -> List {
+    return ["dawn", "morning", "midday", "golden", "dusk", "night"];
+}
+
+pure fn normalize_preset(raw: String) -> String {
+    if raw == "dawn" || raw == "Dawn" { return "dawn"; }
+    if raw == "morning" || raw == "Morning" { return "morning"; }
+    if raw == "midday" || raw == "Midday" || raw == "day" || raw == "Day" || raw == "noon" {
+        return "midday";
+    }
+    if raw == "golden" || raw == "Golden" || raw == "golden-hour" || raw == "golden_hour" || raw == "Golden Hour" || raw == "afternoon" {
+        return "golden";
+    }
+    if raw == "dusk" || raw == "Dusk" || raw == "twilight" || raw == "evening" {
+        return "dusk";
+    }
+    if raw == "night" || raw == "Night" {
+        return "night";
+    }
+    return "morning";
+}
+
+pure fn next_preset(current: String) -> String {
+    let p = normalize_preset(current);
+    if p == "dawn" { return "morning"; }
+    if p == "morning" { return "midday"; }
+    if p == "midday" { return "golden"; }
+    if p == "golden" { return "dusk"; }
+    if p == "dusk" { return "night"; }
+    return "dawn";
+}
+
+// Converts solar elevation & azimuth (degrees, 0 = North, 90 = East) into ENU sun direction [x, y, z].
+pure fn sun_direction_enu(elevation_deg: f64, azimuth_deg: f64) -> List {
+    let el = deg_to_rad(elevation_deg);
+    let az = deg_to_rad(azimuth_deg);
+    let cos_el = math.cos(el);
+    let sx = cos_el * math.sin(az);
+    let sy = math.sin(el);
+    let sz = cos_el * math.cos(az);
+    return [sx, sy, sz];
+}
+
+// Smooth SE Australian tablelands diurnal temperature curve (deg C) across [0.0, 24.0).
+// Coolest near 05:30 (~7.5 C), warmest near 14:30 (~24.0 C).
+pure fn ambient_temp_c(hour: f64) -> f64 {
+    let h = clamp(hour, 0.0, 24.0);
+    let phase = (h - 14.5) * 0.2617993877991494; // 2*pi / 24
+    return 15.75 + 8.25 * math.cos(phase);
+}
+
+pure fn should_activate_headlights(preset: String, sun_elevation_deg: f64) -> bool {
+    let p = normalize_preset(preset);
+    if p == "dusk" || p == "night" { return true; }
+    return sun_elevation_deg <= 4.5;
+}
+
+pure fn should_activate_camp_lanterns(preset: String, sun_elevation_deg: f64) -> bool {
+    let p = normalize_preset(preset);
+    if p == "dusk" || p == "night" { return true; }
+    return sun_elevation_deg <= 6.0;
+}
+
+pure fn atmosphere_preset(raw: String) -> Record {
+    let p = normalize_preset(raw);
+
+    if p == "dawn" {
+        let dir = sun_direction_enu(8.0, 74.0);
+        return {
+            preset: "dawn",
+            label: "Dawn",
+            hour: 6.0,
+            sky_preset: 2,
+            sun_elevation_deg: 8.0,
+            sun_azimuth_deg: 74.0,
+            sun_dir: dir,
+            sun: [dir[0], dir[1], dir[2], 1.35, 0.34],
+            sky_tint: [0.68, 0.56, 0.58, 1.0],
+            fog_tint: [0.76, 0.68, 0.67, 1.0],
+            exposure_ev: -0.05,
+            ambient_c: 8.4,
+            auto_headlights: false,
+            auto_camp_lanterns: false,
+            starfield_active: false,
+            description_en_au: "Cool eucalyptus-mist dawn over Cotter Valley with low eastern sun."
+        };
+    }
+
+    if p == "morning" {
+        let dir = sun_direction_enu(32.0, 56.0);
+        return {
+            preset: "morning",
+            label: "Morning",
+            hour: 9.25,
+            sky_preset: 1,
+            sun_elevation_deg: 32.0,
+            sun_azimuth_deg: 56.0,
+            sun_dir: dir,
+            sun: [dir[0], dir[1], dir[2], 1.72, 0.31],
+            sky_tint: [0.46, 0.67, 0.88, 1.0],
+            fog_tint: [0.74, 0.83, 0.90, 1.0],
+            exposure_ev: 0.15,
+            ambient_c: 15.2,
+            auto_headlights: false,
+            auto_camp_lanterns: false,
+            starfield_active: false,
+            description_en_au: "Crisp tablelands morning with clear light along the creek and woodland."
+        };
+    }
+
+    if p == "midday" {
+        let dir = sun_direction_enu(64.0, 355.0);
+        return {
+            preset: "midday",
+            label: "Midday",
+            hour: 13.0,
+            sky_preset: 1,
+            sun_elevation_deg: 64.0,
+            sun_azimuth_deg: 355.0,
+            sun_dir: dir,
+            sun: [dir[0], dir[1], dir[2], 1.92, 0.28],
+            sky_tint: [0.36, 0.58, 0.86, 1.0],
+            fog_tint: [0.70, 0.80, 0.90, 1.0],
+            exposure_ev: 0.05,
+            ambient_c: 23.4,
+            auto_headlights: false,
+            auto_camp_lanterns: false,
+            starfield_active: false,
+            description_en_au: "Bright southern tablelands midday sun high across open grass and gums."
+        };
+    }
+
+    if p == "golden" {
+        let dir = sun_direction_enu(14.0, 290.0);
+        return {
+            preset: "golden",
+            label: "Golden Hour",
+            hour: 17.5,
+            sky_preset: 2,
+            sun_elevation_deg: 14.0,
+            sun_azimuth_deg: 290.0,
+            sun_dir: dir,
+            sun: [dir[0], dir[1], dir[2], 1.48, 0.34],
+            sky_tint: [0.90, 0.58, 0.34, 1.0],
+            fog_tint: [0.89, 0.71, 0.50, 1.0],
+            exposure_ev: 0.12,
+            ambient_c: 20.6,
+            auto_headlights: false,
+            auto_camp_lanterns: false,
+            starfield_active: false,
+            description_en_au: "Warm ochre-amber late afternoon raking across River Red Gums."
+        };
+    }
+
+    if p == "dusk" {
+        let dir = sun_direction_enu(2.5, 274.0);
+        return {
+            preset: "dusk",
+            label: "Dusk",
+            hour: 19.25,
+            sky_preset: 3,
+            sun_elevation_deg: 2.5,
+            sun_azimuth_deg: 274.0,
+            sun_dir: dir,
+            sun: [dir[0], dir[1], dir[2], 0.64, 0.20],
+            sky_tint: [0.16, 0.20, 0.34, 1.0],
+            fog_tint: [0.22, 0.24, 0.36, 1.0],
+            exposure_ev: -0.18,
+            ambient_c: 14.4,
+            auto_headlights: true,
+            auto_camp_lanterns: true,
+            starfield_active: false,
+            description_en_au: "Quiet twilight descending; vehicle headlights and camp lanterns activate."
+        };
+    }
+
+    let dir = sun_direction_enu(-18.0, 235.0);
+    return {
+        preset: "night",
+        label: "Night",
+        hour: 22.0,
+        sky_preset: 3,
+        sun_elevation_deg: -18.0,
+        sun_azimuth_deg: 235.0,
+        sun_dir: dir,
+        sun: [-0.28, 0.68, -0.56, 0.26, 0.14],
+        sky_tint: [0.03, 0.06, 0.14, 1.0],
+        fog_tint: [0.05, 0.08, 0.15, 1.0],
+        exposure_ev: -0.45,
+        ambient_c: 9.2,
+        auto_headlights: true,
+        auto_camp_lanterns: true,
+        starfield_active: true,
+        description_en_au: "Clear southern night sky with warm camp lanterns and low-beam headlights."
+    };
+}
+
+pure fn all_presets() -> List {
+    return [
+        atmosphere_preset("dawn"),
+        atmosphere_preset("morning"),
+        atmosphere_preset("midday"),
+        atmosphere_preset("golden"),
+        atmosphere_preset("dusk"),
+        atmosphere_preset("night")
+    ];
+}
+
+// Maps continuous 24h clock [0.0, 24.0) to the nearest atmospheric band with continuous ambient_c.
+pure fn atmosphere_for_hour(hour_raw: f64) -> Record {
+    let h = clamp(hour_raw, 0.0, 23.999);
+    let band = if h >= 5.0 && h < 7.5 {
+        "dawn"
+    } else {
+        if h >= 7.5 && h < 11.0 {
+            "morning"
+        } else {
+            if h >= 11.0 && h < 16.0 {
+                "midday"
+            } else {
+                if h >= 16.0 && h < 18.5 {
+                    "golden"
+                } else {
+                    if h >= 18.5 && h < 20.5 {
+                        "dusk"
+                    } else {
+                        "night"
+                    }
+                }
+            }
+        }
+    };
+    let base = atmosphere_preset(band);
+    let temp = ambient_temp_c(h);
+    return {
+        preset: base.preset,
+        label: base.label,
+        hour: h,
+        sky_preset: base.sky_preset,
+        sun_elevation_deg: base.sun_elevation_deg,
+        sun_azimuth_deg: base.sun_azimuth_deg,
+        sun_dir: base.sun_dir,
+        sun: base.sun,
+        sky_tint: base.sky_tint,
+        fog_tint: base.fog_tint,
+        exposure_ev: base.exposure_ev,
+        ambient_c: temp,
+        auto_headlights: base.auto_headlights,
+        auto_camp_lanterns: base.auto_camp_lanterns,
+        starfield_active: base.starfield_active,
+        description_en_au: base.description_en_au
+    };
+}
+
+// Ambient-coupled vehicle thermal telemetry helper for radiator & oil cooling margins.
+pure fn thermal_telemetry_margin(ambient_c: f64, coolant_temp_c: f64, oil_temp_c: f64) -> Record {
+    let effective_ambient = clamp(ambient_c, -15.0, 50.0);
+    let coolant_headroom_c = 108.0 - coolant_temp_c;
+    let oil_headroom_c = 128.0 - oil_temp_c;
+    let warm_day_factor = clamp((effective_ambient - 18.0) / 22.0, 0.0, 1.0);
+    let thermal_caution = coolant_temp_c >= 102.0 || oil_temp_c >= 120.0;
+    return {
+        ambient_c: effective_ambient,
+        coolant_headroom_c: coolant_headroom_c,
+        oil_headroom_c: oil_headroom_c,
+        warm_day_load_factor: warm_day_factor,
+        thermal_caution: thermal_caution
+    };
+}

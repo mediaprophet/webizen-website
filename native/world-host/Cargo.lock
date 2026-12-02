@@ -89,6 +89,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "anvil-core"
+version = "0.1.0"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=4d8e5be4dd8c0014fd0cb9acf42b4058af14ca3c#4d8e5be4dd8c0014fd0cb9acf42b4058af14ca3c"
+
+[[package]]
+name = "anvil-gpu"
+version = "0.1.0"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=4d8e5be4dd8c0014fd0cb9acf42b4058af14ca3c#4d8e5be4dd8c0014fd0cb9acf42b4058af14ca3c"
+dependencies = [
+ "anvil-core",
+]
+
+[[package]]
 name = "apple-native-keyring-store"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1161,6 +1174,8 @@ dependencies = [
 name = "etalon-agent"
 version = "0.0.2"
 dependencies = [
+ "anvil-core",
+ "anvil-gpu",
  "bytemuck",
  "etalon",
  "etalon-resources",
@@ -1406,6 +1421,8 @@ dependencies = [
 name = "etalon-resources"
 version = "0.0.2"
 dependencies = [
+ "anvil-core",
+ "anvil-gpu",
  "etalon",
 ]
 
@@ -3174,6 +3191,7 @@ version = "0.0.41"
 dependencies = [
  "aead 0.6.1",
  "aes-gcm",
+ "anvil-core",
  "async-trait",
  "atoi",
  "axum",

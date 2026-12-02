@@ -1,0 +1,164 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix geo:    <http://www.opengis.net/ont/geosparql#> .
+@prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix ewm:    <https://webizen.au/relation/> .
+@prefix pack:   <https://webizen.au/packs/qualiadb-showcase/> .
+@prefix stn:    <https://webizen.au/packs/qualiadb-showcase/station/> .
+@prefix scen:   <https://webizen.au/packs/qualiadb-showcase/scenario/> .
+@prefix rule:   <https://webizen.au/packs/qualiadb-showcase/rule/> .
+@prefix shape:  <https://webizen.au/packs/qualiadb-showcase/shape/> .
+@prefix sample: <https://webizen.au/packs/qualiadb-showcase/sample/> .
+@prefix wt:     <https://webizen.au/world-tiles/> .
+
+pack:manifest
+    a ewm:WorldPack ;
+    rdfs:label "QualiaDB Ecosystem Showcase"@en-AU ;
+    ewm:packId "qualiadb-showcase" ;
+    ewm:schema "webizen.world-pack/v1" ;
+    ewm:category "qualiadb-showcase" ;
+    ewm:nonViolent "true"^^xsd:boolean ;
+    ewm:entrySpawn <https://webizen.au/world-tiles/spawn/woodland-camp> ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:rightsHolder "Timothy Charles Holborn" ;
+    ewm:humanRightsBasis "UDHR Art. 27(2) and ICESCR Art. 15(1)(c) moral and material interests of the author; Permissive Commons for qualifying non-commercial community stewardship." ;
+    ewm:hasStation stn:station-sparql-kiosk , stn:station-shacl-deontic , stn:station-solar-twin , stn:station-10d-holo ;
+    ewm:hasScenario scen:showcase-sparql-kiosk , scen:showcase-shacl-deontic , scen:showcase-solar-twin , scen:showcase-10d-holo .
+
+# --- Station 1: Woodland Field Studio SPARQL & GeoSPARQL Kiosk ---
+stn:station-sparql-kiosk
+    a ewm:ShowcaseStation ;
+    rdfs:label "Woodland Field Studio — Live SPARQL & GeoSPARQL Kiosk"@en-AU ;
+    ewm:stationKind "qualiadb-sparql" ;
+    ewm:posX "0.0"^^xsd:double ;
+    ewm:posZ "0.0"^^xsd:double ;
+    ewm:radiusM "18.0"^^xsd:double ;
+    geo:asWKT "POINT(148.95 -35.326)" ;
+    ewm:queriesVolume "/data/ewm/world-tiles.q42" ;
+    ewm:queriesVolume "/data/ewm/species-catalog.q42" ;
+    ewm:scenarioId "showcase-sparql-kiosk" .
+
+scen:showcase-sparql-kiosk
+    a ewm:Scenario ;
+    rdfs:label "Live SPARQL & GeoSPARQL over Q42 Volumes"@en-AU ;
+    ewm:mode "qualiadb-demo" ;
+    ewm:station stn:station-sparql-kiosk ;
+    ewm:demonstratesRule rule:n3-geosparql-tile-join .
+
+rule:n3-geosparql-tile-join
+    a ewm:N3Implication ;
+    rdfs:label "GeoSPARQL tile bounding box & species corridor join"@en-AU ;
+    ewm:logicGate "n3" ;
+    ewm:epistemicCertainty "known" ;
+    ewm:summary "Joins 1km x 1km ENU terrain tiles in world-tiles.q42 with DwC taxon records in species-catalog.q42 without server-side tracking." .
+
+# --- Station 2: Community Grounds SHACL & Deontic Sandbox ---
+stn:station-shacl-deontic
+    a ewm:ShowcaseStation ;
+    rdfs:label "Community Grounds — SHACL & Deontic Agreement Sandbox"@en-AU ;
+    ewm:stationKind "qualiadb-shacl" ;
+    ewm:posX "330.0"^^xsd:double ;
+    ewm:posZ "55.1"^^xsd:double ;
+    ewm:radiusM "22.0"^^xsd:double ;
+    geo:asWKT "POINT(148.95363 -35.32650)" ;
+    ewm:scenarioId "showcase-shacl-deontic" .
+
+scen:showcase-shacl-deontic
+    a ewm:Scenario ;
+    rdfs:label "SHACL & Deontic Agreement Validation Sandbox"@en-AU ;
+    ewm:mode "qualiadb-demo" ;
+    ewm:station stn:station-shacl-deontic ;
+    ewm:demonstratesRule rule:deontic-human-dignity-guard .
+
+shape:CommunityAgreementShape
+    a sh:NodeShape ;
+    rdfs:label "Dignified Community Agreement SHACL Shape"@en-AU ;
+    sh:targetClass ewm:CommunityAgreement ;
+    ewm:requiresNaturalPersonConsent "true"^^xsd:boolean ;
+    ewm:requiresSeparatedLedgers "true"^^xsd:boolean ;
+    ewm:requiresPermissiveCommonsAttribution "true"^^xsd:boolean ;
+    ewm:forbidsMoralityWorthScoring "true"^^xsd:boolean ;
+    ewm:forbidsMandatoryTraumaDisclosure "true"^^xsd:boolean .
+
+rule:deontic-human-dignity-guard
+    a ewm:DeonticNorm ;
+    rdfs:label "Deontic prohibition on human-worth scoring & ledger conflation"@en-AU ;
+    ewm:logicGate "deontic" ;
+    ewm:forbidsPredicate ewm:moralityScore ;
+    ewm:requiresPredicate ewm:personLedgerScope ;
+    ewm:requiresPredicate ewm:communityLedgerScope ;
+    ewm:requiresPredicate ewm:projectLedgerScope .
+
+sample:valid-community-agreement
+    a ewm:CommunityAgreement ;
+    rdfs:label "Valid Bay-Sharing Permissive Commons Agreement"@en-AU ;
+    ewm:naturalPersonConsent "true"^^xsd:boolean ;
+    ewm:separatedLedgers "true"^^xsd:boolean ;
+    ewm:permissiveCommonsAttribution "CC-BY-NC-ND-4.0" ;
+    ewm:forbidsMoralityWorthScoring "true"^^xsd:boolean ;
+    ewm:validationExpected "accepted" .
+
+sample:invalid-collapsed-agreement
+    a ewm:CommunityAgreement ;
+    rdfs:label "Invalid Agreement (Collapsed Budgets & Worth Score)"@en-AU ;
+    ewm:naturalPersonConsent "false"^^xsd:boolean ;
+    ewm:separatedLedgers "false"^^xsd:boolean ;
+    ewm:moralityScore "0.42" ;
+    ewm:validationExpected "refused" .
+
+# --- Station 3: Cotter Field Studio Off-Grid Solar & Thermal Twin ---
+stn:station-solar-twin
+    a ewm:ShowcaseStation ;
+    rdfs:label "Cotter Field Studio — Off-Grid Solar & Thermal Digital Twin"@en-AU ;
+    ewm:stationKind "qualiadb-digital-twin" ;
+    ewm:posX "1524.2293"^^xsd:double ;
+    ewm:posZ "461.829"^^xsd:double ;
+    ewm:radiusM "25.0"^^xsd:double ;
+    geo:asWKT "POINT(148.96677 -35.33016)" ;
+    ewm:scenarioId "showcase-solar-twin" .
+
+scen:showcase-solar-twin
+    a ewm:Scenario ;
+    rdfs:label "Off-Grid Camper Solar, Battery SoC & Thermal Twin"@en-AU ;
+    ewm:mode "qualiadb-demo" ;
+    ewm:station stn:station-solar-twin ;
+    ewm:demonstratesRule rule:solar-thermal-conservation .
+
+rule:solar-thermal-conservation
+    a ewm:PhysicalTwinLaw ;
+    rdfs:label "Linear Energy Budget & Thermal Derate Law"@en-AU ;
+    ewm:logicGate "linear-budget" ;
+    ewm:ratedSolarArrayWatts "480.0"^^xsd:double ;
+    ewm:batteryCapacityWh "2400.0"^^xsd:double ;
+    ewm:thermalDerateCelsius "52.0"^^xsd:double ;
+    ewm:l6Note "Grounded in L0-L6 multi-scale energy conservation; solar PV irradiance maps photon flux to regulated LiFePO4 bus." .
+
+# --- Station 4: Stromlo Gateway Holographic .10d v2 & Floating-Origin Inspector ---
+stn:station-10d-holo
+    a ewm:ShowcaseStation ;
+    rdfs:label "Stromlo Gateway — Holographic .10d v2 & Floating-Origin Inspector"@en-AU ;
+    ewm:stationKind "qualiadb-10d-inspector" ;
+    ewm:posX "1920.0"^^xsd:double ;
+    ewm:posZ "380.0"^^xsd:double ;
+    ewm:radiusM "28.0"^^xsd:double ;
+    geo:asWKT "POINT(148.97112 -35.32942)" ;
+    ewm:scenarioId "showcase-10d-holo" .
+
+scen:showcase-10d-holo
+    a ewm:Scenario ;
+    rdfs:label "Holographic .10d v2 (HOLO 0x0306) & Floating-Origin Tile Inspection"@en-AU ;
+    ewm:mode "qualiadb-demo" ;
+    ewm:station stn:station-10d-holo ;
+    ewm:demonstratesRule rule:holo-v2-floating-origin .
+
+rule:holo-v2-floating-origin
+    a ewm:SpatialInvariant ;
+    rdfs:label "Floating-Origin 1km ENU Tile & HOLO 0x0306 Scale-Space LOD"@en-AU ;
+    ewm:logicGate "epistemic" ;
+    ewm:holoFieldKind "0x0306" ;
+    ewm:tileSizeM "1000.0"^^xsd:double ;
+    ewm:loadRadiusM "1600.0"^^xsd:double ;
+    ewm:evictRadiusM "2400.0"^^xsd:double ;
+    ewm:maxResidentTiles "9"^^xsd:integer .

@@ -1,0 +1,1249 @@
+<https://webizen.au/journeys/catalogue> <http://www.w3.org/2000/01/rdf-schema#label> "Field Studio drives" .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/hasMap> <https://webizen.au/journeys/map/act> .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/hasMap> <https://webizen.au/journeys/map/corridor> .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/hasMap> <https://webizen.au/journeys/map/cotter-drive> .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/hasMap> <https://webizen.au/journeys/map/woodland> .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/hasRoute> <https://webizen.au/journeys/route/drivable-corridor> .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/overlayGeometryFrame> "EPSG:4326, GeoJSON longitude latitude" .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/overlayJoin> "geography edition + geography level + stable area identifier" .
+<https://webizen.au/journeys/catalogue> <https://webizen.au/relation/schema> "webizen.driving-map/v1" .
+<https://webizen.au/journeys/layer/act-roads> <http://purl.org/dc/terms/rights> "ACT Government, ACTmapi" .
+<https://webizen.au/journeys/layer/act-roads> <http://purl.org/dc/terms/source> <https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_ROAD_CENTRELINES/FeatureServer/0> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/10304> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/10315> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/15109> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/15162> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22594> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22602> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22603> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22604> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22605> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22606> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/22607> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/23173> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/23174> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/32975> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/32976> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/32977> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/33812> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34599> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34600> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34601> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34602> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34771> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34836> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34837> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34838> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34839> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34847> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34848> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/34851> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35390> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35391> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35392> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35393> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35394> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35395> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35397> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35398> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35401> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35402> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35403> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35404> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35405> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35406> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35407> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35408> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35465> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35466> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35467> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35468> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35469> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35470> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35471> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35472> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35473> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35474> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35475> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35476> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35477> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35478> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35479> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35483> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35484> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35485> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35486> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35490> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35491> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35528> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35529> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35531> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35532> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35533> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35534> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35535> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35536> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35537> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35538> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35540> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35542> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35544> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35588> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35589> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35590> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35591> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35592> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35768> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35817> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35818> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35819> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35821> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35822> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35824> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35825> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35914> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35920> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/35947> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36119> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36197> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36251> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36252> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36253> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36254> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36255> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36259> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36307> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36308> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36309> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36310> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36311> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36312> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36314> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36334> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36335> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36336> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36337> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36338> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36339> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36340> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36341> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36343> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36346> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36347> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36368> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36369> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36370> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36371> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36372> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36373> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36382> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36389> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36390> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36392> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36394> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36397> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36420> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36421> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36428> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36430> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36431> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36437> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36451> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36477> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36478> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36503> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36526> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36597> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36611> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36612> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36621> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36622> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36623> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36624> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36625> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36626> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36627> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36628> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36629> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36630> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36639> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36640> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36676> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36773> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36774> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36779> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36780> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36781> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36782> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36829> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36881> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36904> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36906> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36907> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36908> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36909> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36950> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36951> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36952> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36953> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36954> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36955> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36957> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36994> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/36995> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37024> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37212> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37213> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37214> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37223> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37266> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37267> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37270> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37272> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37274> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37275> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37278> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37279> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37280> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37281> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37283> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37284> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37285> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37286> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37287> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37288> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37289> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37290> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37349> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37350> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37352> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37353> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37354> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37355> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37356> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37357> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37358> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37359> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37361> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37390> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37394> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37395> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37396> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37397> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37398> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37400> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37410> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37414> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37415> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37416> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37418> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37419> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37420> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37421> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37459> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37902> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/37903> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/38101> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/39023> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/39786> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/40261> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41279> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41282> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41283> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41358> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41365> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41498> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41503> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41504> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41505> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41722> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41723> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41724> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41725> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41726> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41727> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41728> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41729> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41730> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41731> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/41732> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/42249> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/42250> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/42397> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/42398> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/42595> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/42821> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43038> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43039> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43041> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43042> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43043> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43128> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43130> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43134> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43146> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43147> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43217> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43221> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43222> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43302> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43304> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43305> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43306> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43307> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43308> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43309> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43310> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/43311> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45292> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45303> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45324> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45345> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45348> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45544> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45548> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/45657> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/46051> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/46059> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/46239> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47187> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47217> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47436> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47437> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47438> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47439> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47442> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47446> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47452> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47521> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47522> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47523> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47524> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47527> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47528> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47529> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47530> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47708> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/hasSegment> <https://webizen.au/journeys/road-segment/47709> .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/layerSha256> "4cf142c32d86914160d4266d95c46c945f9af65e21b012261d5e4eb4dd380829" .
+<https://webizen.au/journeys/layer/act-roads> <https://webizen.au/relation/mapLayerUrl> "/data/ewm/maps/western-act-roads.geojson" .
+<https://webizen.au/journeys/map/act> <http://www.w3.org/2000/01/rdf-schema#label> "Western Canberra and the Cotter" .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/coordinateFrame> "EPSG:4326" .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/hasLayer> <https://webizen.au/journeys/layer/act-roads> .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter> .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter-campground> .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/deep-space> .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/stromlo> .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/tidbinbilla> .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/maxX> 149.05 .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/maxY> -35.27 .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/minX> 148.88 .
+<https://webizen.au/journeys/map/act> <https://webizen.au/relation/minY> -35.54 .
+<https://webizen.au/journeys/map/corridor> <http://www.w3.org/2000/01/rdf-schema#label> "Field Studio to Community Grounds" .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/community-grounds> .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/corridor-rest> .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/field-studio> .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/woodland-park> .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/maxX> 355 .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/maxY> 70 .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/minX> -42 .
+<https://webizen.au/journeys/map/corridor> <https://webizen.au/relation/minY> 10 .
+<https://webizen.au/journeys/map/cotter-drive> <http://www.w3.org/2000/01/rdf-schema#label> "Field Studio to Cotter Bend" .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/driveRegion> "cotter" .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter> .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter-campground> .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter-field-studio> .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/maxX> 1625 .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/maxY> 575 .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/minX> -1125 .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/minY> -725 .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/routeGeometry> "/data/ewm/maps/cotter-drive-lines.json" .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/routeSha256> "db6df3c17cdb8c5e5dcfd8ff7461055cd43001d0497958a98616971b322b8563" .
+<https://webizen.au/journeys/map/woodland> <http://www.w3.org/2000/01/rdf-schema#label> "Woodland access track" .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/corridor-rest> .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/field-studio> .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/woodland-park> .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/maxX> 122 .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/maxY> 62 .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/minX> -36 .
+<https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/minY> 14 .
+<https://webizen.au/journeys/place/community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Community Grounds" .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/arrivalRadiusM> 10 .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/community-grounds> .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/ordinateX> 330 .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/ordinateY> 55.1 .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/placeKind> "Activity centre" .
+<https://webizen.au/journeys/place/corridor-rest> <http://www.w3.org/2000/01/rdf-schema#label> "Road Corridor Rest Area" .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/arrivalRadiusM> 8 .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/corridor-rest> .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/ordinateX> 108 .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/ordinateY> 50.3 .
+<https://webizen.au/journeys/place/corridor-rest> <https://webizen.au/relation/placeKind> "Rest area" .
+<https://webizen.au/journeys/place/cotter> <http://purl.org/dc/terms/source> <https://www.parks.act.gov.au/find-a-nature-park/murrumbidgee-river-corridor/cotter-bend> .
+<https://webizen.au/journeys/place/cotter> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Bend" .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/arrivalRadiusM> 13 .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/driveRegion> "cotter" .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/cotter> .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/latitude> -35.32768786011717 .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/longitude> 148.93883773983828 .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/ordinateX> -1014.7052600000001 .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/ordinateY> 187.26808 .
+<https://webizen.au/journeys/place/cotter> <https://webizen.au/relation/placeKind> "Picnic area and parking" .
+<https://webizen.au/journeys/place/cotter-campground> <http://purl.org/dc/terms/source> <https://www.parks.act.gov.au/find-a-nature-park/murrumbidgee-river-corridor/cotter-campground> .
+<https://webizen.au/journeys/place/cotter-campground> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Campground" .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/arrivalRadiusM> 12 .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/driveRegion> "cotter" .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/cotter-campground> .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/latitude> -35.3253023001352 .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/longitude> 148.94795429954345 .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/ordinateX> -185.9644 .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/ordinateY> -77.4098 .
+<https://webizen.au/journeys/place/cotter-campground> <https://webizen.au/relation/placeKind> "Overnight campsite" .
+<https://webizen.au/journeys/place/cotter-field-studio> <http://www.w3.org/2000/01/rdf-schema#label> "Field Studio gateway" .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/arrivalRadiusM> 9 .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/driveRegion> "cotter" .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/cotter-field-studio> .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/ordinateX> 1524.2293358013915 .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/ordinateY> 461.8290072209246 .
+<https://webizen.au/journeys/place/cotter-field-studio> <https://webizen.au/relation/placeKind> "Field Studio departure" .
+<https://webizen.au/journeys/place/deep-space> <http://purl.org/dc/terms/source> <https://www.cdscc.nasa.gov/Pages/opening_hours.html> .
+<https://webizen.au/journeys/place/deep-space> <http://www.w3.org/2000/01/rdf-schema#label> "Canberra Deep Space Communication Complex" .
+<https://webizen.au/journeys/place/deep-space> <https://webizen.au/relation/activityCentreState> "public reference" .
+<https://webizen.au/journeys/place/deep-space> <https://webizen.au/relation/coordinateFrame> "EPSG:4326" .
+<https://webizen.au/journeys/place/deep-space> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/deep-space> .
+<https://webizen.au/journeys/place/deep-space> <https://webizen.au/relation/ordinateX> 148.97086 .
+<https://webizen.au/journeys/place/deep-space> <https://webizen.au/relation/ordinateY> -35.39972 .
+<https://webizen.au/journeys/place/deep-space> <https://webizen.au/relation/placeKind> "Public reference" .
+<https://webizen.au/journeys/place/field-studio> <http://www.w3.org/2000/01/rdf-schema#label> "Field Studio" .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/arrivalRadiusM> 7 .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/field-studio> .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/ordinateX> -22 .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/ordinateY> 28 .
+<https://webizen.au/journeys/place/field-studio> <https://webizen.au/relation/placeKind> "Campsite" .
+<https://webizen.au/journeys/place/stromlo> <http://purl.org/dc/terms/source> <https://www.stromloforestpark.act.gov.au/visit/park-maps> .
+<https://webizen.au/journeys/place/stromlo> <http://www.w3.org/2000/01/rdf-schema#label> "Stromlo Forest Park" .
+<https://webizen.au/journeys/place/stromlo> <https://webizen.au/relation/activityCentreState> "public reference" .
+<https://webizen.au/journeys/place/stromlo> <https://webizen.au/relation/coordinateFrame> "EPSG:4326" .
+<https://webizen.au/journeys/place/stromlo> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/stromlo> .
+<https://webizen.au/journeys/place/stromlo> <https://webizen.au/relation/ordinateX> 149.0271 .
+<https://webizen.au/journeys/place/stromlo> <https://webizen.au/relation/ordinateY> -35.31392 .
+<https://webizen.au/journeys/place/stromlo> <https://webizen.au/relation/placeKind> "Public reference" .
+<https://webizen.au/journeys/place/tidbinbilla> <http://purl.org/dc/terms/source> <https://www.tidbinbilla.act.gov.au/visit/getting-here> .
+<https://webizen.au/journeys/place/tidbinbilla> <http://www.w3.org/2000/01/rdf-schema#label> "Tidbinbilla Nature Reserve" .
+<https://webizen.au/journeys/place/tidbinbilla> <https://webizen.au/relation/activityCentreState> "public reference" .
+<https://webizen.au/journeys/place/tidbinbilla> <https://webizen.au/relation/coordinateFrame> "EPSG:4326" .
+<https://webizen.au/journeys/place/tidbinbilla> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/tidbinbilla> .
+<https://webizen.au/journeys/place/tidbinbilla> <https://webizen.au/relation/ordinateX> 148.9325 .
+<https://webizen.au/journeys/place/tidbinbilla> <https://webizen.au/relation/ordinateY> -35.447 .
+<https://webizen.au/journeys/place/tidbinbilla> <https://webizen.au/relation/placeKind> "Public reference" .
+<https://webizen.au/journeys/place/woodland-park> <http://www.w3.org/2000/01/rdf-schema#label> "Woodland Park" .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/activityCentreState> "playable model" .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/arrivalRadiusM> 7 .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/woodland-park> .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/ordinateX> 37 .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/ordinateY> 38.2 .
+<https://webizen.au/journeys/place/woodland-park> <https://webizen.au/relation/placeKind> "Park" .
+<https://webizen.au/journeys/road-segment/10304> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/10304> <https://webizen.au/relation/sourceObjectId> 10304 .
+<https://webizen.au/journeys/road-segment/10315> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/10315> <https://webizen.au/relation/sourceObjectId> 10315 .
+<https://webizen.au/journeys/road-segment/15109> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/15109> <https://webizen.au/relation/sourceObjectId> 15109 .
+<https://webizen.au/journeys/road-segment/15162> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/15162> <https://webizen.au/relation/sourceObjectId> 15162 .
+<https://webizen.au/journeys/road-segment/22594> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22594> <https://webizen.au/relation/sourceObjectId> 22594 .
+<https://webizen.au/journeys/road-segment/22602> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22602> <https://webizen.au/relation/sourceObjectId> 22602 .
+<https://webizen.au/journeys/road-segment/22603> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22603> <https://webizen.au/relation/sourceObjectId> 22603 .
+<https://webizen.au/journeys/road-segment/22604> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22604> <https://webizen.au/relation/sourceObjectId> 22604 .
+<https://webizen.au/journeys/road-segment/22605> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22605> <https://webizen.au/relation/sourceObjectId> 22605 .
+<https://webizen.au/journeys/road-segment/22606> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22606> <https://webizen.au/relation/sourceObjectId> 22606 .
+<https://webizen.au/journeys/road-segment/22607> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/22607> <https://webizen.au/relation/sourceObjectId> 22607 .
+<https://webizen.au/journeys/road-segment/23173> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/23173> <https://webizen.au/relation/sourceObjectId> 23173 .
+<https://webizen.au/journeys/road-segment/23174> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/23174> <https://webizen.au/relation/sourceObjectId> 23174 .
+<https://webizen.au/journeys/road-segment/32975> <http://www.w3.org/2000/01/rdf-schema#label> "DAVE MCINNES ROAD" .
+<https://webizen.au/journeys/road-segment/32975> <https://webizen.au/relation/sourceObjectId> 32975 .
+<https://webizen.au/journeys/road-segment/32976> <http://www.w3.org/2000/01/rdf-schema#label> "DAVE MCINNES ROAD" .
+<https://webizen.au/journeys/road-segment/32976> <https://webizen.au/relation/sourceObjectId> 32976 .
+<https://webizen.au/journeys/road-segment/32977> <http://www.w3.org/2000/01/rdf-schema#label> "DAVE MCINNES ROAD" .
+<https://webizen.au/journeys/road-segment/32977> <https://webizen.au/relation/sourceObjectId> 32977 .
+<https://webizen.au/journeys/road-segment/33812> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/33812> <https://webizen.au/relation/sourceObjectId> 33812 .
+<https://webizen.au/journeys/road-segment/34599> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34599> <https://webizen.au/relation/sourceObjectId> 34599 .
+<https://webizen.au/journeys/road-segment/34600> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34600> <https://webizen.au/relation/sourceObjectId> 34600 .
+<https://webizen.au/journeys/road-segment/34601> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34601> <https://webizen.au/relation/sourceObjectId> 34601 .
+<https://webizen.au/journeys/road-segment/34602> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34602> <https://webizen.au/relation/sourceObjectId> 34602 .
+<https://webizen.au/journeys/road-segment/34771> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34771> <https://webizen.au/relation/sourceObjectId> 34771 .
+<https://webizen.au/journeys/road-segment/34836> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34836> <https://webizen.au/relation/sourceObjectId> 34836 .
+<https://webizen.au/journeys/road-segment/34837> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34837> <https://webizen.au/relation/sourceObjectId> 34837 .
+<https://webizen.au/journeys/road-segment/34838> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34838> <https://webizen.au/relation/sourceObjectId> 34838 .
+<https://webizen.au/journeys/road-segment/34839> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34839> <https://webizen.au/relation/sourceObjectId> 34839 .
+<https://webizen.au/journeys/road-segment/34847> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34847> <https://webizen.au/relation/sourceObjectId> 34847 .
+<https://webizen.au/journeys/road-segment/34848> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34848> <https://webizen.au/relation/sourceObjectId> 34848 .
+<https://webizen.au/journeys/road-segment/34851> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/34851> <https://webizen.au/relation/sourceObjectId> 34851 .
+<https://webizen.au/journeys/road-segment/35390> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35390> <https://webizen.au/relation/sourceObjectId> 35390 .
+<https://webizen.au/journeys/road-segment/35391> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35391> <https://webizen.au/relation/sourceObjectId> 35391 .
+<https://webizen.au/journeys/road-segment/35392> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35392> <https://webizen.au/relation/sourceObjectId> 35392 .
+<https://webizen.au/journeys/road-segment/35393> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35393> <https://webizen.au/relation/sourceObjectId> 35393 .
+<https://webizen.au/journeys/road-segment/35394> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35394> <https://webizen.au/relation/sourceObjectId> 35394 .
+<https://webizen.au/journeys/road-segment/35395> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35395> <https://webizen.au/relation/sourceObjectId> 35395 .
+<https://webizen.au/journeys/road-segment/35397> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35397> <https://webizen.au/relation/sourceObjectId> 35397 .
+<https://webizen.au/journeys/road-segment/35398> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35398> <https://webizen.au/relation/sourceObjectId> 35398 .
+<https://webizen.au/journeys/road-segment/35401> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35401> <https://webizen.au/relation/sourceObjectId> 35401 .
+<https://webizen.au/journeys/road-segment/35402> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35402> <https://webizen.au/relation/sourceObjectId> 35402 .
+<https://webizen.au/journeys/road-segment/35403> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35403> <https://webizen.au/relation/sourceObjectId> 35403 .
+<https://webizen.au/journeys/road-segment/35404> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35404> <https://webizen.au/relation/sourceObjectId> 35404 .
+<https://webizen.au/journeys/road-segment/35405> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35405> <https://webizen.au/relation/sourceObjectId> 35405 .
+<https://webizen.au/journeys/road-segment/35406> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35406> <https://webizen.au/relation/sourceObjectId> 35406 .
+<https://webizen.au/journeys/road-segment/35407> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35407> <https://webizen.au/relation/sourceObjectId> 35407 .
+<https://webizen.au/journeys/road-segment/35408> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35408> <https://webizen.au/relation/sourceObjectId> 35408 .
+<https://webizen.au/journeys/road-segment/35465> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35465> <https://webizen.au/relation/sourceObjectId> 35465 .
+<https://webizen.au/journeys/road-segment/35466> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35466> <https://webizen.au/relation/sourceObjectId> 35466 .
+<https://webizen.au/journeys/road-segment/35467> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35467> <https://webizen.au/relation/sourceObjectId> 35467 .
+<https://webizen.au/journeys/road-segment/35468> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35468> <https://webizen.au/relation/sourceObjectId> 35468 .
+<https://webizen.au/journeys/road-segment/35469> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35469> <https://webizen.au/relation/sourceObjectId> 35469 .
+<https://webizen.au/journeys/road-segment/35470> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35470> <https://webizen.au/relation/sourceObjectId> 35470 .
+<https://webizen.au/journeys/road-segment/35471> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35471> <https://webizen.au/relation/sourceObjectId> 35471 .
+<https://webizen.au/journeys/road-segment/35472> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35472> <https://webizen.au/relation/sourceObjectId> 35472 .
+<https://webizen.au/journeys/road-segment/35473> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35473> <https://webizen.au/relation/sourceObjectId> 35473 .
+<https://webizen.au/journeys/road-segment/35474> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35474> <https://webizen.au/relation/sourceObjectId> 35474 .
+<https://webizen.au/journeys/road-segment/35475> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35475> <https://webizen.au/relation/sourceObjectId> 35475 .
+<https://webizen.au/journeys/road-segment/35476> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35476> <https://webizen.au/relation/sourceObjectId> 35476 .
+<https://webizen.au/journeys/road-segment/35477> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35477> <https://webizen.au/relation/sourceObjectId> 35477 .
+<https://webizen.au/journeys/road-segment/35478> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35478> <https://webizen.au/relation/sourceObjectId> 35478 .
+<https://webizen.au/journeys/road-segment/35479> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35479> <https://webizen.au/relation/sourceObjectId> 35479 .
+<https://webizen.au/journeys/road-segment/35483> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35483> <https://webizen.au/relation/sourceObjectId> 35483 .
+<https://webizen.au/journeys/road-segment/35484> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35484> <https://webizen.au/relation/sourceObjectId> 35484 .
+<https://webizen.au/journeys/road-segment/35485> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35485> <https://webizen.au/relation/sourceObjectId> 35485 .
+<https://webizen.au/journeys/road-segment/35486> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35486> <https://webizen.au/relation/sourceObjectId> 35486 .
+<https://webizen.au/journeys/road-segment/35490> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35490> <https://webizen.au/relation/sourceObjectId> 35490 .
+<https://webizen.au/journeys/road-segment/35491> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35491> <https://webizen.au/relation/sourceObjectId> 35491 .
+<https://webizen.au/journeys/road-segment/35528> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35528> <https://webizen.au/relation/sourceObjectId> 35528 .
+<https://webizen.au/journeys/road-segment/35529> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35529> <https://webizen.au/relation/sourceObjectId> 35529 .
+<https://webizen.au/journeys/road-segment/35531> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35531> <https://webizen.au/relation/sourceObjectId> 35531 .
+<https://webizen.au/journeys/road-segment/35532> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35532> <https://webizen.au/relation/sourceObjectId> 35532 .
+<https://webizen.au/journeys/road-segment/35533> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35533> <https://webizen.au/relation/sourceObjectId> 35533 .
+<https://webizen.au/journeys/road-segment/35534> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35534> <https://webizen.au/relation/sourceObjectId> 35534 .
+<https://webizen.au/journeys/road-segment/35535> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35535> <https://webizen.au/relation/sourceObjectId> 35535 .
+<https://webizen.au/journeys/road-segment/35536> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35536> <https://webizen.au/relation/sourceObjectId> 35536 .
+<https://webizen.au/journeys/road-segment/35537> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35537> <https://webizen.au/relation/sourceObjectId> 35537 .
+<https://webizen.au/journeys/road-segment/35538> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35538> <https://webizen.au/relation/sourceObjectId> 35538 .
+<https://webizen.au/journeys/road-segment/35540> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35540> <https://webizen.au/relation/sourceObjectId> 35540 .
+<https://webizen.au/journeys/road-segment/35542> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35542> <https://webizen.au/relation/sourceObjectId> 35542 .
+<https://webizen.au/journeys/road-segment/35544> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35544> <https://webizen.au/relation/sourceObjectId> 35544 .
+<https://webizen.au/journeys/road-segment/35588> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35588> <https://webizen.au/relation/sourceObjectId> 35588 .
+<https://webizen.au/journeys/road-segment/35589> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35589> <https://webizen.au/relation/sourceObjectId> 35589 .
+<https://webizen.au/journeys/road-segment/35590> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35590> <https://webizen.au/relation/sourceObjectId> 35590 .
+<https://webizen.au/journeys/road-segment/35591> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35591> <https://webizen.au/relation/sourceObjectId> 35591 .
+<https://webizen.au/journeys/road-segment/35592> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35592> <https://webizen.au/relation/sourceObjectId> 35592 .
+<https://webizen.au/journeys/road-segment/35768> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35768> <https://webizen.au/relation/sourceObjectId> 35768 .
+<https://webizen.au/journeys/road-segment/35817> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35817> <https://webizen.au/relation/sourceObjectId> 35817 .
+<https://webizen.au/journeys/road-segment/35818> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35818> <https://webizen.au/relation/sourceObjectId> 35818 .
+<https://webizen.au/journeys/road-segment/35819> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/35819> <https://webizen.au/relation/sourceObjectId> 35819 .
+<https://webizen.au/journeys/road-segment/35821> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35821> <https://webizen.au/relation/sourceObjectId> 35821 .
+<https://webizen.au/journeys/road-segment/35822> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35822> <https://webizen.au/relation/sourceObjectId> 35822 .
+<https://webizen.au/journeys/road-segment/35824> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35824> <https://webizen.au/relation/sourceObjectId> 35824 .
+<https://webizen.au/journeys/road-segment/35825> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35825> <https://webizen.au/relation/sourceObjectId> 35825 .
+<https://webizen.au/journeys/road-segment/35914> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35914> <https://webizen.au/relation/sourceObjectId> 35914 .
+<https://webizen.au/journeys/road-segment/35920> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/35920> <https://webizen.au/relation/sourceObjectId> 35920 .
+<https://webizen.au/journeys/road-segment/35947> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/35947> <https://webizen.au/relation/sourceObjectId> 35947 .
+<https://webizen.au/journeys/road-segment/36119> <http://www.w3.org/2000/01/rdf-schema#label> "PADDYS RIVER ROAD" .
+<https://webizen.au/journeys/road-segment/36119> <https://webizen.au/relation/sourceObjectId> 36119 .
+<https://webizen.au/journeys/road-segment/36197> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36197> <https://webizen.au/relation/sourceObjectId> 36197 .
+<https://webizen.au/journeys/road-segment/36251> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/36251> <https://webizen.au/relation/sourceObjectId> 36251 .
+<https://webizen.au/journeys/road-segment/36252> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/36252> <https://webizen.au/relation/sourceObjectId> 36252 .
+<https://webizen.au/journeys/road-segment/36253> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36253> <https://webizen.au/relation/sourceObjectId> 36253 .
+<https://webizen.au/journeys/road-segment/36254> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36254> <https://webizen.au/relation/sourceObjectId> 36254 .
+<https://webizen.au/journeys/road-segment/36255> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36255> <https://webizen.au/relation/sourceObjectId> 36255 .
+<https://webizen.au/journeys/road-segment/36259> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36259> <https://webizen.au/relation/sourceObjectId> 36259 .
+<https://webizen.au/journeys/road-segment/36307> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/36307> <https://webizen.au/relation/sourceObjectId> 36307 .
+<https://webizen.au/journeys/road-segment/36308> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/36308> <https://webizen.au/relation/sourceObjectId> 36308 .
+<https://webizen.au/journeys/road-segment/36309> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/36309> <https://webizen.au/relation/sourceObjectId> 36309 .
+<https://webizen.au/journeys/road-segment/36310> <http://www.w3.org/2000/01/rdf-schema#label> "DAVE MCINNES ROAD" .
+<https://webizen.au/journeys/road-segment/36310> <https://webizen.au/relation/sourceObjectId> 36310 .
+<https://webizen.au/journeys/road-segment/36311> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36311> <https://webizen.au/relation/sourceObjectId> 36311 .
+<https://webizen.au/journeys/road-segment/36312> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36312> <https://webizen.au/relation/sourceObjectId> 36312 .
+<https://webizen.au/journeys/road-segment/36314> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/36314> <https://webizen.au/relation/sourceObjectId> 36314 .
+<https://webizen.au/journeys/road-segment/36334> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36334> <https://webizen.au/relation/sourceObjectId> 36334 .
+<https://webizen.au/journeys/road-segment/36335> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36335> <https://webizen.au/relation/sourceObjectId> 36335 .
+<https://webizen.au/journeys/road-segment/36336> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36336> <https://webizen.au/relation/sourceObjectId> 36336 .
+<https://webizen.au/journeys/road-segment/36337> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36337> <https://webizen.au/relation/sourceObjectId> 36337 .
+<https://webizen.au/journeys/road-segment/36338> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36338> <https://webizen.au/relation/sourceObjectId> 36338 .
+<https://webizen.au/journeys/road-segment/36339> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36339> <https://webizen.au/relation/sourceObjectId> 36339 .
+<https://webizen.au/journeys/road-segment/36340> <http://www.w3.org/2000/01/rdf-schema#label> "MOUNT STROMLO ROAD" .
+<https://webizen.au/journeys/road-segment/36340> <https://webizen.au/relation/sourceObjectId> 36340 .
+<https://webizen.au/journeys/road-segment/36341> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36341> <https://webizen.au/relation/sourceObjectId> 36341 .
+<https://webizen.au/journeys/road-segment/36343> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36343> <https://webizen.au/relation/sourceObjectId> 36343 .
+<https://webizen.au/journeys/road-segment/36346> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36346> <https://webizen.au/relation/sourceObjectId> 36346 .
+<https://webizen.au/journeys/road-segment/36347> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36347> <https://webizen.au/relation/sourceObjectId> 36347 .
+<https://webizen.au/journeys/road-segment/36368> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36368> <https://webizen.au/relation/sourceObjectId> 36368 .
+<https://webizen.au/journeys/road-segment/36369> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36369> <https://webizen.au/relation/sourceObjectId> 36369 .
+<https://webizen.au/journeys/road-segment/36370> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36370> <https://webizen.au/relation/sourceObjectId> 36370 .
+<https://webizen.au/journeys/road-segment/36371> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36371> <https://webizen.au/relation/sourceObjectId> 36371 .
+<https://webizen.au/journeys/road-segment/36372> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36372> <https://webizen.au/relation/sourceObjectId> 36372 .
+<https://webizen.au/journeys/road-segment/36373> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36373> <https://webizen.au/relation/sourceObjectId> 36373 .
+<https://webizen.au/journeys/road-segment/36382> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36382> <https://webizen.au/relation/sourceObjectId> 36382 .
+<https://webizen.au/journeys/road-segment/36389> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36389> <https://webizen.au/relation/sourceObjectId> 36389 .
+<https://webizen.au/journeys/road-segment/36390> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36390> <https://webizen.au/relation/sourceObjectId> 36390 .
+<https://webizen.au/journeys/road-segment/36392> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36392> <https://webizen.au/relation/sourceObjectId> 36392 .
+<https://webizen.au/journeys/road-segment/36394> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36394> <https://webizen.au/relation/sourceObjectId> 36394 .
+<https://webizen.au/journeys/road-segment/36397> <http://www.w3.org/2000/01/rdf-schema#label> "BRINDABELLA ROAD" .
+<https://webizen.au/journeys/road-segment/36397> <https://webizen.au/relation/sourceObjectId> 36397 .
+<https://webizen.au/journeys/road-segment/36420> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36420> <https://webizen.au/relation/sourceObjectId> 36420 .
+<https://webizen.au/journeys/road-segment/36421> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36421> <https://webizen.au/relation/sourceObjectId> 36421 .
+<https://webizen.au/journeys/road-segment/36428> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36428> <https://webizen.au/relation/sourceObjectId> 36428 .
+<https://webizen.au/journeys/road-segment/36430> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36430> <https://webizen.au/relation/sourceObjectId> 36430 .
+<https://webizen.au/journeys/road-segment/36431> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36431> <https://webizen.au/relation/sourceObjectId> 36431 .
+<https://webizen.au/journeys/road-segment/36437> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36437> <https://webizen.au/relation/sourceObjectId> 36437 .
+<https://webizen.au/journeys/road-segment/36451> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36451> <https://webizen.au/relation/sourceObjectId> 36451 .
+<https://webizen.au/journeys/road-segment/36477> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36477> <https://webizen.au/relation/sourceObjectId> 36477 .
+<https://webizen.au/journeys/road-segment/36478> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36478> <https://webizen.au/relation/sourceObjectId> 36478 .
+<https://webizen.au/journeys/road-segment/36503> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36503> <https://webizen.au/relation/sourceObjectId> 36503 .
+<https://webizen.au/journeys/road-segment/36526> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36526> <https://webizen.au/relation/sourceObjectId> 36526 .
+<https://webizen.au/journeys/road-segment/36597> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36597> <https://webizen.au/relation/sourceObjectId> 36597 .
+<https://webizen.au/journeys/road-segment/36611> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36611> <https://webizen.au/relation/sourceObjectId> 36611 .
+<https://webizen.au/journeys/road-segment/36612> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36612> <https://webizen.au/relation/sourceObjectId> 36612 .
+<https://webizen.au/journeys/road-segment/36621> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36621> <https://webizen.au/relation/sourceObjectId> 36621 .
+<https://webizen.au/journeys/road-segment/36622> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36622> <https://webizen.au/relation/sourceObjectId> 36622 .
+<https://webizen.au/journeys/road-segment/36623> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36623> <https://webizen.au/relation/sourceObjectId> 36623 .
+<https://webizen.au/journeys/road-segment/36624> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36624> <https://webizen.au/relation/sourceObjectId> 36624 .
+<https://webizen.au/journeys/road-segment/36625> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/36625> <https://webizen.au/relation/sourceObjectId> 36625 .
+<https://webizen.au/journeys/road-segment/36626> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36626> <https://webizen.au/relation/sourceObjectId> 36626 .
+<https://webizen.au/journeys/road-segment/36627> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36627> <https://webizen.au/relation/sourceObjectId> 36627 .
+<https://webizen.au/journeys/road-segment/36628> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36628> <https://webizen.au/relation/sourceObjectId> 36628 .
+<https://webizen.au/journeys/road-segment/36629> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36629> <https://webizen.au/relation/sourceObjectId> 36629 .
+<https://webizen.au/journeys/road-segment/36630> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36630> <https://webizen.au/relation/sourceObjectId> 36630 .
+<https://webizen.au/journeys/road-segment/36639> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36639> <https://webizen.au/relation/sourceObjectId> 36639 .
+<https://webizen.au/journeys/road-segment/36640> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36640> <https://webizen.au/relation/sourceObjectId> 36640 .
+<https://webizen.au/journeys/road-segment/36676> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36676> <https://webizen.au/relation/sourceObjectId> 36676 .
+<https://webizen.au/journeys/road-segment/36773> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36773> <https://webizen.au/relation/sourceObjectId> 36773 .
+<https://webizen.au/journeys/road-segment/36774> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/36774> <https://webizen.au/relation/sourceObjectId> 36774 .
+<https://webizen.au/journeys/road-segment/36779> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36779> <https://webizen.au/relation/sourceObjectId> 36779 .
+<https://webizen.au/journeys/road-segment/36780> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36780> <https://webizen.au/relation/sourceObjectId> 36780 .
+<https://webizen.au/journeys/road-segment/36781> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36781> <https://webizen.au/relation/sourceObjectId> 36781 .
+<https://webizen.au/journeys/road-segment/36782> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36782> <https://webizen.au/relation/sourceObjectId> 36782 .
+<https://webizen.au/journeys/road-segment/36829> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36829> <https://webizen.au/relation/sourceObjectId> 36829 .
+<https://webizen.au/journeys/road-segment/36881> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36881> <https://webizen.au/relation/sourceObjectId> 36881 .
+<https://webizen.au/journeys/road-segment/36904> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36904> <https://webizen.au/relation/sourceObjectId> 36904 .
+<https://webizen.au/journeys/road-segment/36906> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36906> <https://webizen.au/relation/sourceObjectId> 36906 .
+<https://webizen.au/journeys/road-segment/36907> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36907> <https://webizen.au/relation/sourceObjectId> 36907 .
+<https://webizen.au/journeys/road-segment/36908> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36908> <https://webizen.au/relation/sourceObjectId> 36908 .
+<https://webizen.au/journeys/road-segment/36909> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/36909> <https://webizen.au/relation/sourceObjectId> 36909 .
+<https://webizen.au/journeys/road-segment/36950> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36950> <https://webizen.au/relation/sourceObjectId> 36950 .
+<https://webizen.au/journeys/road-segment/36951> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36951> <https://webizen.au/relation/sourceObjectId> 36951 .
+<https://webizen.au/journeys/road-segment/36952> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36952> <https://webizen.au/relation/sourceObjectId> 36952 .
+<https://webizen.au/journeys/road-segment/36953> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36953> <https://webizen.au/relation/sourceObjectId> 36953 .
+<https://webizen.au/journeys/road-segment/36954> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36954> <https://webizen.au/relation/sourceObjectId> 36954 .
+<https://webizen.au/journeys/road-segment/36955> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/36955> <https://webizen.au/relation/sourceObjectId> 36955 .
+<https://webizen.au/journeys/road-segment/36957> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA ROAD" .
+<https://webizen.au/journeys/road-segment/36957> <https://webizen.au/relation/sourceObjectId> 36957 .
+<https://webizen.au/journeys/road-segment/36994> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA ROAD" .
+<https://webizen.au/journeys/road-segment/36994> <https://webizen.au/relation/sourceObjectId> 36994 .
+<https://webizen.au/journeys/road-segment/36995> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA ROAD" .
+<https://webizen.au/journeys/road-segment/36995> <https://webizen.au/relation/sourceObjectId> 36995 .
+<https://webizen.au/journeys/road-segment/37024> <http://www.w3.org/2000/01/rdf-schema#label> "CORIN ROAD" .
+<https://webizen.au/journeys/road-segment/37024> <https://webizen.au/relation/sourceObjectId> 37024 .
+<https://webizen.au/journeys/road-segment/37212> <http://www.w3.org/2000/01/rdf-schema#label> "DAVE MCINNES ROAD" .
+<https://webizen.au/journeys/road-segment/37212> <https://webizen.au/relation/sourceObjectId> 37212 .
+<https://webizen.au/journeys/road-segment/37213> <http://www.w3.org/2000/01/rdf-schema#label> "DAVE MCINNES ROAD" .
+<https://webizen.au/journeys/road-segment/37213> <https://webizen.au/relation/sourceObjectId> 37213 .
+<https://webizen.au/journeys/road-segment/37214> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/37214> <https://webizen.au/relation/sourceObjectId> 37214 .
+<https://webizen.au/journeys/road-segment/37223> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37223> <https://webizen.au/relation/sourceObjectId> 37223 .
+<https://webizen.au/journeys/road-segment/37266> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37266> <https://webizen.au/relation/sourceObjectId> 37266 .
+<https://webizen.au/journeys/road-segment/37267> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37267> <https://webizen.au/relation/sourceObjectId> 37267 .
+<https://webizen.au/journeys/road-segment/37270> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37270> <https://webizen.au/relation/sourceObjectId> 37270 .
+<https://webizen.au/journeys/road-segment/37272> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37272> <https://webizen.au/relation/sourceObjectId> 37272 .
+<https://webizen.au/journeys/road-segment/37274> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37274> <https://webizen.au/relation/sourceObjectId> 37274 .
+<https://webizen.au/journeys/road-segment/37275> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37275> <https://webizen.au/relation/sourceObjectId> 37275 .
+<https://webizen.au/journeys/road-segment/37278> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37278> <https://webizen.au/relation/sourceObjectId> 37278 .
+<https://webizen.au/journeys/road-segment/37279> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37279> <https://webizen.au/relation/sourceObjectId> 37279 .
+<https://webizen.au/journeys/road-segment/37280> <http://www.w3.org/2000/01/rdf-schema#label> "OPPERMAN AVENUE" .
+<https://webizen.au/journeys/road-segment/37280> <https://webizen.au/relation/sourceObjectId> 37280 .
+<https://webizen.au/journeys/road-segment/37281> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37281> <https://webizen.au/relation/sourceObjectId> 37281 .
+<https://webizen.au/journeys/road-segment/37283> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37283> <https://webizen.au/relation/sourceObjectId> 37283 .
+<https://webizen.au/journeys/road-segment/37284> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37284> <https://webizen.au/relation/sourceObjectId> 37284 .
+<https://webizen.au/journeys/road-segment/37285> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37285> <https://webizen.au/relation/sourceObjectId> 37285 .
+<https://webizen.au/journeys/road-segment/37286> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37286> <https://webizen.au/relation/sourceObjectId> 37286 .
+<https://webizen.au/journeys/road-segment/37287> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37287> <https://webizen.au/relation/sourceObjectId> 37287 .
+<https://webizen.au/journeys/road-segment/37288> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37288> <https://webizen.au/relation/sourceObjectId> 37288 .
+<https://webizen.au/journeys/road-segment/37289> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37289> <https://webizen.au/relation/sourceObjectId> 37289 .
+<https://webizen.au/journeys/road-segment/37290> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37290> <https://webizen.au/relation/sourceObjectId> 37290 .
+<https://webizen.au/journeys/road-segment/37349> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37349> <https://webizen.au/relation/sourceObjectId> 37349 .
+<https://webizen.au/journeys/road-segment/37350> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37350> <https://webizen.au/relation/sourceObjectId> 37350 .
+<https://webizen.au/journeys/road-segment/37352> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37352> <https://webizen.au/relation/sourceObjectId> 37352 .
+<https://webizen.au/journeys/road-segment/37353> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37353> <https://webizen.au/relation/sourceObjectId> 37353 .
+<https://webizen.au/journeys/road-segment/37354> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37354> <https://webizen.au/relation/sourceObjectId> 37354 .
+<https://webizen.au/journeys/road-segment/37355> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37355> <https://webizen.au/relation/sourceObjectId> 37355 .
+<https://webizen.au/journeys/road-segment/37356> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37356> <https://webizen.au/relation/sourceObjectId> 37356 .
+<https://webizen.au/journeys/road-segment/37357> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37357> <https://webizen.au/relation/sourceObjectId> 37357 .
+<https://webizen.au/journeys/road-segment/37358> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37358> <https://webizen.au/relation/sourceObjectId> 37358 .
+<https://webizen.au/journeys/road-segment/37359> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37359> <https://webizen.au/relation/sourceObjectId> 37359 .
+<https://webizen.au/journeys/road-segment/37361> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37361> <https://webizen.au/relation/sourceObjectId> 37361 .
+<https://webizen.au/journeys/road-segment/37390> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37390> <https://webizen.au/relation/sourceObjectId> 37390 .
+<https://webizen.au/journeys/road-segment/37394> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37394> <https://webizen.au/relation/sourceObjectId> 37394 .
+<https://webizen.au/journeys/road-segment/37395> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37395> <https://webizen.au/relation/sourceObjectId> 37395 .
+<https://webizen.au/journeys/road-segment/37396> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37396> <https://webizen.au/relation/sourceObjectId> 37396 .
+<https://webizen.au/journeys/road-segment/37397> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37397> <https://webizen.au/relation/sourceObjectId> 37397 .
+<https://webizen.au/journeys/road-segment/37398> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37398> <https://webizen.au/relation/sourceObjectId> 37398 .
+<https://webizen.au/journeys/road-segment/37400> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37400> <https://webizen.au/relation/sourceObjectId> 37400 .
+<https://webizen.au/journeys/road-segment/37410> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37410> <https://webizen.au/relation/sourceObjectId> 37410 .
+<https://webizen.au/journeys/road-segment/37414> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37414> <https://webizen.au/relation/sourceObjectId> 37414 .
+<https://webizen.au/journeys/road-segment/37415> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37415> <https://webizen.au/relation/sourceObjectId> 37415 .
+<https://webizen.au/journeys/road-segment/37416> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37416> <https://webizen.au/relation/sourceObjectId> 37416 .
+<https://webizen.au/journeys/road-segment/37418> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37418> <https://webizen.au/relation/sourceObjectId> 37418 .
+<https://webizen.au/journeys/road-segment/37419> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37419> <https://webizen.au/relation/sourceObjectId> 37419 .
+<https://webizen.au/journeys/road-segment/37420> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37420> <https://webizen.au/relation/sourceObjectId> 37420 .
+<https://webizen.au/journeys/road-segment/37421> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/37421> <https://webizen.au/relation/sourceObjectId> 37421 .
+<https://webizen.au/journeys/road-segment/37459> <http://www.w3.org/2000/01/rdf-schema#label> "CORIN ROAD" .
+<https://webizen.au/journeys/road-segment/37459> <https://webizen.au/relation/sourceObjectId> 37459 .
+<https://webizen.au/journeys/road-segment/37902> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/37902> <https://webizen.au/relation/sourceObjectId> 37902 .
+<https://webizen.au/journeys/road-segment/37903> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA RESERVE ROAD" .
+<https://webizen.au/journeys/road-segment/37903> <https://webizen.au/relation/sourceObjectId> 37903 .
+<https://webizen.au/journeys/road-segment/38101> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/38101> <https://webizen.au/relation/sourceObjectId> 38101 .
+<https://webizen.au/journeys/road-segment/39023> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/39023> <https://webizen.au/relation/sourceObjectId> 39023 .
+<https://webizen.au/journeys/road-segment/39786> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/39786> <https://webizen.au/relation/sourceObjectId> 39786 .
+<https://webizen.au/journeys/road-segment/40261> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/40261> <https://webizen.au/relation/sourceObjectId> 40261 .
+<https://webizen.au/journeys/road-segment/41279> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41279> <https://webizen.au/relation/sourceObjectId> 41279 .
+<https://webizen.au/journeys/road-segment/41282> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41282> <https://webizen.au/relation/sourceObjectId> 41282 .
+<https://webizen.au/journeys/road-segment/41283> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41283> <https://webizen.au/relation/sourceObjectId> 41283 .
+<https://webizen.au/journeys/road-segment/41358> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/41358> <https://webizen.au/relation/sourceObjectId> 41358 .
+<https://webizen.au/journeys/road-segment/41365> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/41365> <https://webizen.au/relation/sourceObjectId> 41365 .
+<https://webizen.au/journeys/road-segment/41498> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/41498> <https://webizen.au/relation/sourceObjectId> 41498 .
+<https://webizen.au/journeys/road-segment/41503> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/41503> <https://webizen.au/relation/sourceObjectId> 41503 .
+<https://webizen.au/journeys/road-segment/41504> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/41504> <https://webizen.au/relation/sourceObjectId> 41504 .
+<https://webizen.au/journeys/road-segment/41505> <http://www.w3.org/2000/01/rdf-schema#label> "COTTER ROAD" .
+<https://webizen.au/journeys/road-segment/41505> <https://webizen.au/relation/sourceObjectId> 41505 .
+<https://webizen.au/journeys/road-segment/41722> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41722> <https://webizen.au/relation/sourceObjectId> 41722 .
+<https://webizen.au/journeys/road-segment/41723> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41723> <https://webizen.au/relation/sourceObjectId> 41723 .
+<https://webizen.au/journeys/road-segment/41724> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41724> <https://webizen.au/relation/sourceObjectId> 41724 .
+<https://webizen.au/journeys/road-segment/41725> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41725> <https://webizen.au/relation/sourceObjectId> 41725 .
+<https://webizen.au/journeys/road-segment/41726> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41726> <https://webizen.au/relation/sourceObjectId> 41726 .
+<https://webizen.au/journeys/road-segment/41727> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41727> <https://webizen.au/relation/sourceObjectId> 41727 .
+<https://webizen.au/journeys/road-segment/41728> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41728> <https://webizen.au/relation/sourceObjectId> 41728 .
+<https://webizen.au/journeys/road-segment/41729> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41729> <https://webizen.au/relation/sourceObjectId> 41729 .
+<https://webizen.au/journeys/road-segment/41730> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41730> <https://webizen.au/relation/sourceObjectId> 41730 .
+<https://webizen.au/journeys/road-segment/41731> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41731> <https://webizen.au/relation/sourceObjectId> 41731 .
+<https://webizen.au/journeys/road-segment/41732> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/41732> <https://webizen.au/relation/sourceObjectId> 41732 .
+<https://webizen.au/journeys/road-segment/42249> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/42249> <https://webizen.au/relation/sourceObjectId> 42249 .
+<https://webizen.au/journeys/road-segment/42250> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/42250> <https://webizen.au/relation/sourceObjectId> 42250 .
+<https://webizen.au/journeys/road-segment/42397> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/42397> <https://webizen.au/relation/sourceObjectId> 42397 .
+<https://webizen.au/journeys/road-segment/42398> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/42398> <https://webizen.au/relation/sourceObjectId> 42398 .
+<https://webizen.au/journeys/road-segment/42595> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/42595> <https://webizen.au/relation/sourceObjectId> 42595 .
+<https://webizen.au/journeys/road-segment/42821> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/42821> <https://webizen.au/relation/sourceObjectId> 42821 .
+<https://webizen.au/journeys/road-segment/43038> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43038> <https://webizen.au/relation/sourceObjectId> 43038 .
+<https://webizen.au/journeys/road-segment/43039> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43039> <https://webizen.au/relation/sourceObjectId> 43039 .
+<https://webizen.au/journeys/road-segment/43041> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43041> <https://webizen.au/relation/sourceObjectId> 43041 .
+<https://webizen.au/journeys/road-segment/43042> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43042> <https://webizen.au/relation/sourceObjectId> 43042 .
+<https://webizen.au/journeys/road-segment/43043> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43043> <https://webizen.au/relation/sourceObjectId> 43043 .
+<https://webizen.au/journeys/road-segment/43128> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43128> <https://webizen.au/relation/sourceObjectId> 43128 .
+<https://webizen.au/journeys/road-segment/43130> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43130> <https://webizen.au/relation/sourceObjectId> 43130 .
+<https://webizen.au/journeys/road-segment/43134> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43134> <https://webizen.au/relation/sourceObjectId> 43134 .
+<https://webizen.au/journeys/road-segment/43146> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43146> <https://webizen.au/relation/sourceObjectId> 43146 .
+<https://webizen.au/journeys/road-segment/43147> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43147> <https://webizen.au/relation/sourceObjectId> 43147 .
+<https://webizen.au/journeys/road-segment/43217> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43217> <https://webizen.au/relation/sourceObjectId> 43217 .
+<https://webizen.au/journeys/road-segment/43221> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43221> <https://webizen.au/relation/sourceObjectId> 43221 .
+<https://webizen.au/journeys/road-segment/43222> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43222> <https://webizen.au/relation/sourceObjectId> 43222 .
+<https://webizen.au/journeys/road-segment/43302> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43302> <https://webizen.au/relation/sourceObjectId> 43302 .
+<https://webizen.au/journeys/road-segment/43304> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43304> <https://webizen.au/relation/sourceObjectId> 43304 .
+<https://webizen.au/journeys/road-segment/43305> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43305> <https://webizen.au/relation/sourceObjectId> 43305 .
+<https://webizen.au/journeys/road-segment/43306> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43306> <https://webizen.au/relation/sourceObjectId> 43306 .
+<https://webizen.au/journeys/road-segment/43307> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43307> <https://webizen.au/relation/sourceObjectId> 43307 .
+<https://webizen.au/journeys/road-segment/43308> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43308> <https://webizen.au/relation/sourceObjectId> 43308 .
+<https://webizen.au/journeys/road-segment/43309> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43309> <https://webizen.au/relation/sourceObjectId> 43309 .
+<https://webizen.au/journeys/road-segment/43310> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43310> <https://webizen.au/relation/sourceObjectId> 43310 .
+<https://webizen.au/journeys/road-segment/43311> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/43311> <https://webizen.au/relation/sourceObjectId> 43311 .
+<https://webizen.au/journeys/road-segment/45292> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45292> <https://webizen.au/relation/sourceObjectId> 45292 .
+<https://webizen.au/journeys/road-segment/45303> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45303> <https://webizen.au/relation/sourceObjectId> 45303 .
+<https://webizen.au/journeys/road-segment/45324> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45324> <https://webizen.au/relation/sourceObjectId> 45324 .
+<https://webizen.au/journeys/road-segment/45345> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45345> <https://webizen.au/relation/sourceObjectId> 45345 .
+<https://webizen.au/journeys/road-segment/45348> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45348> <https://webizen.au/relation/sourceObjectId> 45348 .
+<https://webizen.au/journeys/road-segment/45544> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45544> <https://webizen.au/relation/sourceObjectId> 45544 .
+<https://webizen.au/journeys/road-segment/45548> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45548> <https://webizen.au/relation/sourceObjectId> 45548 .
+<https://webizen.au/journeys/road-segment/45657> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/45657> <https://webizen.au/relation/sourceObjectId> 45657 .
+<https://webizen.au/journeys/road-segment/46051> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/46051> <https://webizen.au/relation/sourceObjectId> 46051 .
+<https://webizen.au/journeys/road-segment/46059> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/46059> <https://webizen.au/relation/sourceObjectId> 46059 .
+<https://webizen.au/journeys/road-segment/46239> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/46239> <https://webizen.au/relation/sourceObjectId> 46239 .
+<https://webizen.au/journeys/road-segment/47187> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47187> <https://webizen.au/relation/sourceObjectId> 47187 .
+<https://webizen.au/journeys/road-segment/47217> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47217> <https://webizen.au/relation/sourceObjectId> 47217 .
+<https://webizen.au/journeys/road-segment/47436> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA ROAD" .
+<https://webizen.au/journeys/road-segment/47436> <https://webizen.au/relation/sourceObjectId> 47436 .
+<https://webizen.au/journeys/road-segment/47437> <http://www.w3.org/2000/01/rdf-schema#label> "CORIN ROAD" .
+<https://webizen.au/journeys/road-segment/47437> <https://webizen.au/relation/sourceObjectId> 47437 .
+<https://webizen.au/journeys/road-segment/47438> <http://www.w3.org/2000/01/rdf-schema#label> "CORIN ROAD" .
+<https://webizen.au/journeys/road-segment/47438> <https://webizen.au/relation/sourceObjectId> 47438 .
+<https://webizen.au/journeys/road-segment/47439> <http://www.w3.org/2000/01/rdf-schema#label> "CORIN ROAD" .
+<https://webizen.au/journeys/road-segment/47439> <https://webizen.au/relation/sourceObjectId> 47439 .
+<https://webizen.au/journeys/road-segment/47442> <http://www.w3.org/2000/01/rdf-schema#label> "TIDBINBILLA ROAD" .
+<https://webizen.au/journeys/road-segment/47442> <https://webizen.au/relation/sourceObjectId> 47442 .
+<https://webizen.au/journeys/road-segment/47446> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/47446> <https://webizen.au/relation/sourceObjectId> 47446 .
+<https://webizen.au/journeys/road-segment/47452> <http://www.w3.org/2000/01/rdf-schema#label> "JOHN GORTON DRIVE" .
+<https://webizen.au/journeys/road-segment/47452> <https://webizen.au/relation/sourceObjectId> 47452 .
+<https://webizen.au/journeys/road-segment/47521> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47521> <https://webizen.au/relation/sourceObjectId> 47521 .
+<https://webizen.au/journeys/road-segment/47522> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47522> <https://webizen.au/relation/sourceObjectId> 47522 .
+<https://webizen.au/journeys/road-segment/47523> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47523> <https://webizen.au/relation/sourceObjectId> 47523 .
+<https://webizen.au/journeys/road-segment/47524> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47524> <https://webizen.au/relation/sourceObjectId> 47524 .
+<https://webizen.au/journeys/road-segment/47527> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47527> <https://webizen.au/relation/sourceObjectId> 47527 .
+<https://webizen.au/journeys/road-segment/47528> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47528> <https://webizen.au/relation/sourceObjectId> 47528 .
+<https://webizen.au/journeys/road-segment/47529> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47529> <https://webizen.au/relation/sourceObjectId> 47529 .
+<https://webizen.au/journeys/road-segment/47530> <http://www.w3.org/2000/01/rdf-schema#label> "URIARRA ROAD" .
+<https://webizen.au/journeys/road-segment/47530> <https://webizen.au/relation/sourceObjectId> 47530 .
+<https://webizen.au/journeys/road-segment/47708> <http://www.w3.org/2000/01/rdf-schema#label> "PADDYS RIVER ROAD" .
+<https://webizen.au/journeys/road-segment/47708> <https://webizen.au/relation/sourceObjectId> 47708 .
+<https://webizen.au/journeys/road-segment/47709> <http://www.w3.org/2000/01/rdf-schema#label> "PADDYS RIVER ROAD" .
+<https://webizen.au/journeys/road-segment/47709> <https://webizen.au/relation/sourceObjectId> 47709 .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/1> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/10> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/11> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/12> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/13> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/14> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/15> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/16> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/17> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/2> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/3> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/4> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/5> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/6> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/7> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/8> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/hasWaypoint> <https://webizen.au/journeys/route/drivable-corridor/waypoint/9> .
+<https://webizen.au/journeys/route/drivable-corridor> <https://webizen.au/relation/startsAt> <https://webizen.au/journeys/place/field-studio> .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/1> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/1> <https://webizen.au/relation/ordinateX> -22 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/1> <https://webizen.au/relation/ordinateY> 28 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/10> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/10> <https://webizen.au/relation/index> 10 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/10> <https://webizen.au/relation/ordinateX> 130 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/10> <https://webizen.au/relation/ordinateY> 51 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/11> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/11> <https://webizen.au/relation/index> 11 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/11> <https://webizen.au/relation/ordinateX> 165 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/11> <https://webizen.au/relation/ordinateY> 52 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/12> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/12> <https://webizen.au/relation/index> 12 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/12> <https://webizen.au/relation/ordinateX> 200 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/12> <https://webizen.au/relation/ordinateY> 52.5 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/13> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/13> <https://webizen.au/relation/index> 13 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/13> <https://webizen.au/relation/ordinateX> 240 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/13> <https://webizen.au/relation/ordinateY> 52.1 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/14> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/14> <https://webizen.au/relation/index> 14 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/14> <https://webizen.au/relation/ordinateX> 280 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/14> <https://webizen.au/relation/ordinateY> 51.1 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/15> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/15> <https://webizen.au/relation/index> 15 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/15> <https://webizen.au/relation/ordinateX> 300 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/15> <https://webizen.au/relation/ordinateY> 50.35 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/16> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/16> <https://webizen.au/relation/index> 16 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/16> <https://webizen.au/relation/ordinateX> 315 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/16> <https://webizen.au/relation/ordinateY> 51.9 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/17> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/17> <https://webizen.au/relation/index> 17 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/17> <https://webizen.au/relation/ordinateX> 330 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/17> <https://webizen.au/relation/ordinateY> 55.1 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/2> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/2> <https://webizen.au/relation/ordinateX> -8 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/2> <https://webizen.au/relation/ordinateY> 29 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/3> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/3> <https://webizen.au/relation/index> 3 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/3> <https://webizen.au/relation/ordinateX> 8 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/3> <https://webizen.au/relation/ordinateY> 31 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/4> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/4> <https://webizen.au/relation/index> 4 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/4> <https://webizen.au/relation/ordinateX> 24 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/4> <https://webizen.au/relation/ordinateY> 35 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/5> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/5> <https://webizen.au/relation/index> 5 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/5> <https://webizen.au/relation/ordinateX> 40 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/5> <https://webizen.au/relation/ordinateY> 39 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/6> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/6> <https://webizen.au/relation/index> 6 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/6> <https://webizen.au/relation/ordinateX> 56 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/6> <https://webizen.au/relation/ordinateY> 43 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/7> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/7> <https://webizen.au/relation/index> 7 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/7> <https://webizen.au/relation/ordinateX> 72 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/7> <https://webizen.au/relation/ordinateY> 47 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/8> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/8> <https://webizen.au/relation/index> 8 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/8> <https://webizen.au/relation/ordinateX> 88 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/8> <https://webizen.au/relation/ordinateY> 49 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/index> 9 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/ordinateX> 100 .
+<https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/ordinateY> 50 .
+<https://webizen.au/journeys/story/community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "The shared grounds" .
+<https://webizen.au/journeys/story/community-grounds> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/community-grounds/paragraph/1> .
+<https://webizen.au/journeys/story/community-grounds> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/community-grounds/paragraph/2> .
+<https://webizen.au/journeys/story/community-grounds/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/community-grounds/paragraph/1> <https://webizen.au/relation/text> "The gravel apron opens onto a clearing used for growing, meeting and working together." .
+<https://webizen.au/journeys/story/community-grounds/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/community-grounds/paragraph/2> <https://webizen.au/relation/text> "A visit might start with a shared meal or a repair. The story of the grounds can grow around the people using them and the choices they make." .
+<https://webizen.au/journeys/story/corridor-rest> <http://www.w3.org/2000/01/rdf-schema#label> "Gravel meets bitumen" .
+<https://webizen.au/journeys/story/corridor-rest> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/corridor-rest/paragraph/1> .
+<https://webizen.au/journeys/story/corridor-rest> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/corridor-rest/paragraph/2> .
+<https://webizen.au/journeys/story/corridor-rest/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/corridor-rest/paragraph/1> <https://webizen.au/relation/text> "The bush track gives way to sealed road here. This is a place to pull over and look back at the change in surface and vegetation." .
+<https://webizen.au/journeys/story/corridor-rest/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/corridor-rest/paragraph/2> <https://webizen.au/relation/text> "The next stretch follows the low valley towards the Community Grounds." .
+<https://webizen.au/journeys/story/cotter> <http://www.w3.org/2000/01/rdf-schema#label> "Where two rivers meet" .
+<https://webizen.au/journeys/story/cotter> <https://webizen.au/relation/hasArtefact> <https://webizen.au/scenes/cotter/cotter-picnic-shelter> .
+<https://webizen.au/journeys/story/cotter> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/cotter/paragraph/1> .
+<https://webizen.au/journeys/story/cotter> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/cotter/paragraph/2> .
+<https://webizen.au/journeys/story/cotter-campground> <http://www.w3.org/2000/01/rdf-schema#label> "A night by the Cotter" .
+<https://webizen.au/journeys/story/cotter-campground> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/cotter-campground/paragraph/1> .
+<https://webizen.au/journeys/story/cotter-campground> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/cotter-campground/paragraph/2> .
+<https://webizen.au/journeys/story/cotter-campground/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/cotter-campground/paragraph/1> <https://webizen.au/relation/text> "At the campground, pull off the shared access lane before setting up. The river runs down towards the Murrumbidgee through a landscape shaped by water and by the people who look after it." .
+<https://webizen.au/journeys/story/cotter-campground/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/cotter-campground/paragraph/2> <https://webizen.au/relation/text> "Use this stop for an overnight story, then take the short drive to the Bend for the picnic area and the river junction." .
+<https://webizen.au/journeys/story/cotter-field-studio> <http://www.w3.org/2000/01/rdf-schema#label> "Set out on Cotter Road" .
+<https://webizen.au/journeys/story/cotter-field-studio> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/cotter-field-studio/paragraph/1> .
+<https://webizen.au/journeys/story/cotter-field-studio> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/cotter-field-studio/paragraph/2> .
+<https://webizen.au/journeys/story/cotter-field-studio/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/cotter-field-studio/paragraph/1> <https://webizen.au/relation/text> "From the Field Studio gateway, head out to Cotter Road. The route follows the ridges and descends toward the Cotter valley." .
+<https://webizen.au/journeys/story/cotter-field-studio/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/cotter-field-studio/paragraph/2> <https://webizen.au/relation/text> "The studio turnout is an authored game entrance. The public road corridor and destination parking anchor the route in the actual landscape." .
+<https://webizen.au/journeys/story/cotter/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/cotter/paragraph/1> <https://webizen.au/relation/text> "Leave the road behind and follow the shade down towards the water. This is where Paddys River meets the Cotter and the valley opens onto a pool and sandy bank." .
+<https://webizen.au/journeys/story/cotter/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/cotter/paragraph/2> <https://webizen.au/relation/text> "The Bend is a day-use picnic stop. The tables, shelter and parking belong to this part of the recreation area. Across the valley, Cotter Campground is the overnight stop." .
+<https://webizen.au/journeys/story/deep-space> <http://www.w3.org/2000/01/rdf-schema#label> "Messages across deep space" .
+<https://webizen.au/journeys/story/deep-space> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/deep-space/paragraph/1> .
+<https://webizen.au/journeys/story/deep-space> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/deep-space/paragraph/2> .
+<https://webizen.au/journeys/story/deep-space/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/deep-space/paragraph/1> <https://webizen.au/relation/text> "This public visitor centre is a reference for the world’s observatory activity. A future model can show how an antenna tracks spacecraft and why a reply takes time to arrive." .
+<https://webizen.au/journeys/story/deep-space/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/deep-space/paragraph/2> <https://webizen.au/relation/text> "Site layout and Earth-based observations belong in the ground map. Orbit propagation and signal-travel calculations can be loaded separately when visitors open the astronomy activity." .
+<https://webizen.au/journeys/story/field-studio> <http://www.w3.org/2000/01/rdf-schema#label> "A bench in the clearing" .
+<https://webizen.au/journeys/story/field-studio> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/field-studio/paragraph/1> .
+<https://webizen.au/journeys/story/field-studio> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/field-studio/paragraph/2> .
+<https://webizen.au/journeys/story/field-studio/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/field-studio/paragraph/1> <https://webizen.au/relation/text> "The workbench opens onto the gravel track. The car, camper and field kit are ready for the next run." .
+<https://webizen.au/journeys/story/field-studio/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/field-studio/paragraph/2> <https://webizen.au/relation/text> "Follow the woodland access track east. The woodland park is the first stop and the Community Grounds are past the sealed road." .
+<https://webizen.au/journeys/story/stromlo> <http://www.w3.org/2000/01/rdf-schema#label> "Stromlo Forest Park" .
+<https://webizen.au/journeys/story/stromlo> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/stromlo/paragraph/1> .
+<https://webizen.au/journeys/story/stromlo/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/stromlo/paragraph/1> <https://webizen.au/relation/text> "This public site is a reference for modelling a trailhead activity centre, with walking and cycling connections and clear choices for where to stop." .
+<https://webizen.au/journeys/story/tidbinbilla> <http://www.w3.org/2000/01/rdf-schema#label> "Tidbinbilla Nature Reserve" .
+<https://webizen.au/journeys/story/tidbinbilla> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/tidbinbilla/paragraph/1> .
+<https://webizen.au/journeys/story/tidbinbilla/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/tidbinbilla/paragraph/1> <https://webizen.au/relation/text> "The visitor centre and trail connections offer references for a reserve arrival area, including how visitors choose where to go next." .
+<https://webizen.au/journeys/story/woodland-park> <http://www.w3.org/2000/01/rdf-schema#label> "The creek beyond the clearing" .
+<https://webizen.au/journeys/story/woodland-park> <https://webizen.au/relation/hasArtefact> <https://webizen.au/scene/asset/camp-route-marker> .
+<https://webizen.au/journeys/story/woodland-park> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/woodland-park/paragraph/1> .
+<https://webizen.au/journeys/story/woodland-park> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/woodland-park/paragraph/2> .
+<https://webizen.au/journeys/story/woodland-park/paragraph/1> <https://webizen.au/relation/index> 1 .
+<https://webizen.au/journeys/story/woodland-park/paragraph/1> <https://webizen.au/relation/text> "The track climbs away from the creek here. From the parking bay, look back towards the gums and the lower, wetter ground by the water." .
+<https://webizen.au/journeys/story/woodland-park/paragraph/2> <https://webizen.au/relation/index> 2 .
+<https://webizen.au/journeys/story/woodland-park/paragraph/2> <https://webizen.au/relation/text> "Use this stop as a field notebook. You can write what you noticed, which species you want to model, and where a walking trail could begin." .
+<https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetOwner> <https://github.com/qualia-poiesis/camp-route-marker> .
+<https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetSha256> "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045" .
+<https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetOwner> <https://github.com/qualia-poiesis/cotter-picnic-shelter> .
+<https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetSha256> "1ec858c18d2fd243986e029db45ef8d287f85c1682d2c224e30d6e3b8d288220" .

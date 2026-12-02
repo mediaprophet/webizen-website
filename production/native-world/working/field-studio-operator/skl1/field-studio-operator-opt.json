@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "original_sections_unchanged": true,
+  "header_flags_preserved": true,
+  "native_governance_refused": false,
+  "vertices": 14964,
+  "triangles": 4988,
+  "bytes": 678688,
+  "source_bytes": 58280,
+  "source_media_type": "text/x-vibe-script",
+  "id": "field-studio-operator-opt",
+  "original_path": "production/native-world/working/field-studio-operator/skl1/field-studio-operator-opt.unattested.10d",
+  "attested_path": "production/native-world/working/field-studio-operator/skl1/field-studio-operator-opt.10d",
+  "original_sha256": "ca3ae1a8779d9d23090ff8076fe27e713abd762724c1fca430c7052ba3150a2b",
+  "source_sha256": "4759fee6045895a33084105b3999d168de2ab97efd67f9018417d081c287098a",
+  "attested_sha256": "73b75ab208c25e68abb245b75dcf3c1a3f5f1cac1b34440037e65c9bf078d5b7",
+  "native_helper_sha256": "635a802cf8c6efe54566f8f565c30cdad736a6bf055668ab570cbd59308b5931",
+  "source_path": "production/native-world/recipes/field-studio-operator.vibe",
+  "rights": "User-commissioned artwork for the Webizen website project; local preview and inclusion in this project authorised by the project owner. No general reuse licence or third-party endorsement asserted.",
+  "credential_asserted": false,
+  "compile_vertebrate_anatomy_10d": false,
+  "role": "Enhancement",
+  "first_paint": false,
+  "clip_names": [
+    "walk_to_panels",
+    "walk_to_hitch"
+  ],
+  "reduced_motion_skips_clips": true,
+  "skl1_vertices": 14964,
+  "skl1_joints": 9,
+  "skl1_clips": 2,
+  "clip_records": [
+    {
+      "name": "walk_to_panels",
+      "id": 1151622369036704078,
+      "duration": 1.2,
+      "looping": true
+    },
+    {
+      "name": "walk_to_hitch",
+      "id": 410179958110642925,
+      "duration": 1.2,
+      "looping": true
+    }
+  ],
+  "unattested_bytes": 620032,
+  "attested_bytes": 678688,
+  "assets_copy": "integrator copies attested operator-opt .10d into production/native-world/assets after SKL1 readback",
+  "first_paint_len": 24,
+  "inner_ranges": false,
+  "streaming_default": false
+}

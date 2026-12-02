@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/river-cut-bank.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186223,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "c19b201ed7bf02f1fd58973892a5a46cf035fe04430b37ee382bd570754cdebe",
+      "outputs_merkle_root": "219bf65f822ec69ea1658f750f594734c6eb19c594dd7aa285652f0a5089ff80",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "river-cut-bank-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "d1f4126ffa5e611365403a690e8dadccaae9d61a45c17141253d887fbd2519a3",
+          "bytes": 10176
+        },
+        {
+          "key": "river-cut-bank-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "4fe80f8f2fe57592941a1b4e89c7f5d664cfbdcde0a7b616f9888a4758e7b393",
+          "bytes": 1075
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "9c6bb08ba67f82ced5c8bc5e79dd8d41ca4d95418ce199e426e5e602ed3bb631",
+          "bytes": 686
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "be01b7579cfcaa89a53c66fd135514729f3dded2dac9ba1553a5e5a7ae52281f",
+      "revision_commitment_sha256": "9ef3649de8d6072344348c134ab8f653581e8bf1c2b0e67cb7ca79072890ba60",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/river-cut-bank.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

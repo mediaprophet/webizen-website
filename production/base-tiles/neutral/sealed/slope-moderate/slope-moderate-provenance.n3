@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
+
+<https://webizen.au/production/base-tiles/neutral/slope-moderate.10d> a src-lic:ConvertedEmbodiment ;
+src-lic:compiled10dCrc32c 4014965828 ;
+prov:wasDerivedFrom <https://webizen.au/production/base-tiles/neutral/slope-moderate.10d#source> .
+
+<https://webizen.au/production/base-tiles/neutral/slope-moderate.10d#source> a src-lic:SourceAssetRecord ;
+src-lic:sourceFormat "obj" ;
+src-lic:sourceByteLength 1077 ;
+src-lic:sourceCrc32c 2398352271 ;
+src-lic:sourceSha256 "f9a99023ca1a499b6e5ee5d60646c68cb846586fa5dd8fb1e125d3551499194e"^^xsd:hexBinary ;
+src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
+src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
+src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0" .

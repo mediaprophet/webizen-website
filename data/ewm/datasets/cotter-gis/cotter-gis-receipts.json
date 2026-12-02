@@ -1,0 +1,197 @@
+{
+  "bbox_wgs84": [
+    148.926,
+    -35.342,
+    148.984,
+    -35.308
+  ],
+  "terrarium_zoom": 14,
+  "terrarium_range": [
+    14969,
+    9911,
+    14972,
+    9913
+  ],
+  "receipts": [
+    {
+      "id": "terrarium-z14-14969-9911",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14969/9911.png",
+      "file": "14_14969_9911.png",
+      "bytes": 93049,
+      "sha256": "626508f1d8e5d87c5b92bab0e290bcce57862bbdc328236d34949d4022e9af36",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14969-9912",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14969/9912.png",
+      "file": "14_14969_9912.png",
+      "bytes": 89959,
+      "sha256": "4ea985e324a90fa51a8fc70ddaeb32f691847482d209f0b90cefa6dd74d39dee",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14969-9913",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14969/9913.png",
+      "file": "14_14969_9913.png",
+      "bytes": 83557,
+      "sha256": "2c5efa4c1cbcff51165948eb97a9d8e7596e33858a711cf6b0e577fadf3184cc",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14970-9911",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14970/9911.png",
+      "file": "14_14970_9911.png",
+      "bytes": 90628,
+      "sha256": "e597c19273f0b948a7edbfda66ce144a383f044cdcb2ad05a65718c42d469c3d",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14970-9912",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14970/9912.png",
+      "file": "14_14970_9912.png",
+      "bytes": 95811,
+      "sha256": "343077d37c345934bdc1c984a38fc61ffe334d3a09ae6c0e09acf94535726cff",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14970-9913",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14970/9913.png",
+      "file": "14_14970_9913.png",
+      "bytes": 87638,
+      "sha256": "7ed1e2886623105d8cfb826f1f5e254f3bbd7fffc3b69130fd82c393c5c3d6af",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14971-9911",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14971/9911.png",
+      "file": "14_14971_9911.png",
+      "bytes": 90922,
+      "sha256": "98544712dcf7cb4dc5a07353ed2c80f9815a7d0675abc9744bbe8a445ff7aeda",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14971-9912",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14971/9912.png",
+      "file": "14_14971_9912.png",
+      "bytes": 83673,
+      "sha256": "143db0a81a95e6438e95c25d2530aa0129d79a19863d6f29690ff9972966b0b0",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14971-9913",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14971/9913.png",
+      "file": "14_14971_9913.png",
+      "bytes": 96285,
+      "sha256": "48e2d62a66de0472e24a1ab0c5d340b5941145f6c84295c2d5c23de5124e11bd",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14972-9911",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14972/9911.png",
+      "file": "14_14972_9911.png",
+      "bytes": 82218,
+      "sha256": "e978f26c75da2bcf11c0a9c3dbb24503d57cdf47c648fa9d4c4b18d712927e3a",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14972-9912",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14972/9912.png",
+      "file": "14_14972_9912.png",
+      "bytes": 80527,
+      "sha256": "77e987e18c69f48a78f7832c4a274426f5208460bf09db3aa5e502dc9da3d509",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "terrarium-z14-14972-9913",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/14/14972/9913.png",
+      "file": "14_14972_9913.png",
+      "bytes": 75643,
+      "sha256": "3bf73954855d28e4044a818f742e7e7fb7de839a38f63f4db64ae1ac48495324",
+      "attribution": "Mapzen Terrain Tiles / Geoscience Australia DEM",
+      "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+    },
+    {
+      "id": "actmapi-cotter-vegetation-2026",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_Vegetation_Map_2026/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_vegetation_2026.geojson",
+      "bytes": 1505145,
+      "sha256": "26f48f59bda82a3857de54e8d4c54694a6e6cdcc342a65af4df9a58ca3850180",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-soil-landscapes",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_Soil_Landscapes/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_soil_landscapes.geojson",
+      "bytes": 964862,
+      "sha256": "caf166106d39e0aa948209e72461eeab16bf5f508c847ac8270c8e711c1132ca",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-water-poly",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_WATER_BODY_POLY/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_water_poly.geojson",
+      "bytes": 480387,
+      "sha256": "18c09dd11ac548b3a78cc3f2465d65af6743025e5a81673364c02ff9f229f7a1",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-water-line",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_WATER_BODY_LINE/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_water_line.geojson",
+      "bytes": 138819,
+      "sha256": "788b0e9834a10269d848c856cadd3c3eb07610b8f5395015c36a4859119af66d",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-road-centrelines",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_ROAD_CENTRELINES/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_road_centrelines.geojson",
+      "bytes": 60130,
+      "sha256": "8e511fc15bdd708d0656dfc9b959a4c56c37bc9589e68c483dfd4ea7b00e4338",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-road-edges",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_ROAD_EDGES/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_road_edges.geojson",
+      "bytes": 331282,
+      "sha256": "2a6642b5061e8f4c0bcb9d927302256ce63ccae9ef635a3974f4d12f7ab493c8",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-buildings",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_BUILDING_FOOTPRINTS/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_buildings.geojson",
+      "bytes": 98,
+      "sha256": "1ce7eb457779acd1dc230a1bcb4692d06f27533481f26cbfe0e9e599134c0cd4",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    },
+    {
+      "id": "actmapi-cotter-mature-trees",
+      "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/ArcGIS/rest/services/ACTGOV_Mature_Trees_2020_Centre_Points/FeatureServer/0/query?where=1%3D1&geometry=148.926%2C-35.342%2C148.984%2C-35.308&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=2000&f=geojson",
+      "file": "actmapi_cotter_mature_trees.geojson",
+      "bytes": 660392,
+      "sha256": "b1e592dd7258ec6dff2ad42acd276fc96480bd3653b95bc3f8be2a3bbe6035ba",
+      "attribution": "ACT Government \u2014 ACTmapi Open Data",
+      "licence": "CC BY 4.0"
+    }
+  ]
+}

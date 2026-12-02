@@ -1,0 +1,449 @@
+// Webizen / QualiaDB 30 cm Computational Grid, Hydrology, Coastal & .emf Resolver (v1.1)
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+//
+// Pure VibeScript evaluated natively inside QualiaDB PoetSnapshot (zero JSON).
+// Coordinate Frame: Local ENU (+X = East, +Y = Up, +Z = South / -Z = North).
+//
+// Separates:
+//   1. 2x Near-Field Instanced LoD (0.30 / 0.60 / 1.20 m) + Toroidal Clipmap (> 96 m),
+//   2. Strictly NEUTRAL ("grey") 38-archetype BaseTileArchetype morphology (hills, cliffs,
+//      rivers, lakes, bays, coastlines, civil roads/kerbs, excavations, biogenic mounds),
+//   3. Physical M64 Soil/Benthic Stratigraphy & Lekner-Dorf / Beer-Lambert .emf optics,
+//   4. Executable fail-closed gates (social-patch isoperimetric compactness + burrow flood).
+
+module world_grid_resolver;
+
+pure fn resolve_scale_level(distance_m: f64) -> Record {
+    if distance_m < 24.0 {
+        let mut morph = (distance_m - 20.4) / 3.6;
+        if morph < 0.0 { morph = 0.0; }
+        if morph > 1.0 { morph = 1.0; }
+        return {
+            level: 0,
+            iri: "https://ns.webcivics.net/world-grid/Level0Atomic",
+            cell_size_m: 0.30,
+            execution: "instanced-10d",
+            supports_excavation: true,
+            morph_alpha: morph
+        };
+    }
+    if distance_m < 48.0 {
+        let mut morph = (distance_m - 40.8) / 7.2;
+        if morph < 0.0 { morph = 0.0; }
+        if morph > 1.0 { morph = 1.0; }
+        return {
+            level: 1,
+            iri: "https://ns.webcivics.net/world-grid/Level05NearBridge",
+            cell_size_m: 0.60,
+            execution: "instanced-10d",
+            supports_excavation: false,
+            morph_alpha: morph
+        };
+    }
+    if distance_m < 96.0 {
+        let mut morph = (distance_m - 81.6) / 14.4;
+        if morph < 0.0 { morph = 0.0; }
+        if morph > 1.0 { morph = 1.0; }
+        return {
+            level: 2,
+            iri: "https://ns.webcivics.net/world-grid/Level1Meso",
+            cell_size_m: 1.20,
+            execution: "instanced-10d",
+            supports_excavation: false,
+            morph_alpha: morph
+        };
+    }
+    return {
+        level: 3,
+        iri: "https://ns.webcivics.net/world-grid/Level2ClipmapInner",
+        cell_size_m: 2.40,
+        execution: "toroidal-clipmap",
+        supports_excavation: false,
+        morph_alpha: 0.0
+    };
+}
+
+// Layer 1: Select strictly NEUTRAL ("grey") base-tile geometry archetype across land,
+// rivers, lakes, bays, coastlines, civil roads, excavations, and biogenic apertures.
+// water_regime: "none" | "river" | "lake" | "bay" | "coastline"
+pure fn resolve_neutral_tile_archetype(
+    slope_deg: f64,
+    curvature: f64,
+    water_depth_m: f64,
+    water_regime: String,
+    is_road: bool,
+    is_pavement: bool,
+    excavated_depth_m: f64,
+    has_biogenic_aperture: bool
+) -> Record {
+    if excavated_depth_m >= 0.30 {
+        return {
+            gpu_id: 35,
+            archetype_iri: "https://ns.webcivics.net/base-tile/ExcavationTrenchFloor",
+            blend_code: 4,
+            blending: "https://ns.webcivics.net/base-tile/BlendExcavationCut",
+            neutral_grey: true
+        };
+    }
+    if has_biogenic_aperture {
+        return {
+            gpu_id: 37,
+            archetype_iri: "https://ns.webcivics.net/base-tile/BiogenicMoundAperture",
+            blend_code: 0,
+            blending: "https://ns.webcivics.net/base-tile/BlendOrganicC1",
+            neutral_grey: true
+        };
+    }
+    if is_road {
+        return {
+            gpu_id: 28,
+            archetype_iri: "https://ns.webcivics.net/base-tile/CrownedCarriageway",
+            blend_code: 3,
+            blending: "https://ns.webcivics.net/base-tile/BlendCrispCivil",
+            neutral_grey: true
+        };
+    }
+    if is_pavement {
+        return {
+            gpu_id: 27,
+            archetype_iri: "https://ns.webcivics.net/base-tile/PavementSlabFlat",
+            blend_code: 3,
+            blending: "https://ns.webcivics.net/base-tile/BlendCrispCivil",
+            neutral_grey: true
+        };
+    }
+
+    // Hydrological & Coastal Morphology (Rivers, Lakes, Bays, Coastlines)
+    if water_regime == "coastline" {
+        if water_depth_m > 0.20 {
+            return {
+                gpu_id: 26,
+                archetype_iri: "https://ns.webcivics.net/base-tile/CoastalWaterSurfWave",
+                blend_code: 5,
+                blending: "https://ns.webcivics.net/base-tile/BlendTidalSwashC1",
+                neutral_grey: true
+            };
+        }
+        if slope_deg >= 42.0 {
+            return {
+                gpu_id: 24,
+                archetype_iri: "https://ns.webcivics.net/base-tile/CoastalHeadlandSeaCliff",
+                blend_code: 6,
+                blending: "https://ns.webcivics.net/base-tile/BlendCoastalCliffC0",
+                neutral_grey: true
+            };
+        }
+        if slope_deg >= 14.0 {
+            return {
+                gpu_id: 25,
+                archetype_iri: "https://ns.webcivics.net/base-tile/CoastalRockPlatformShelf",
+                blend_code: 6,
+                blending: "https://ns.webcivics.net/base-tile/BlendCoastalCliffC0",
+                neutral_grey: true
+            };
+        }
+        return {
+            gpu_id: 23,
+            archetype_iri: "https://ns.webcivics.net/base-tile/CoastalBeachSwashSlope",
+            blend_code: 5,
+            blending: "https://ns.webcivics.net/base-tile/BlendTidalSwashC1",
+            neutral_grey: true
+        };
+    }
+
+    if water_regime == "bay" {
+        if water_depth_m > 0.25 {
+            return {
+                gpu_id: 12,
+                archetype_iri: "https://ns.webcivics.net/base-tile/WaterSurfaceCalm",
+                blend_code: 5,
+                blending: "https://ns.webcivics.net/base-tile/BlendTidalSwashC1",
+                neutral_grey: true
+            };
+        }
+        if slope_deg <= 3.0 {
+            return {
+                gpu_id: 22,
+                archetype_iri: "https://ns.webcivics.net/base-tile/BayEstuarineMudflat",
+                blend_code: 5,
+                blending: "https://ns.webcivics.net/base-tile/BlendTidalSwashC1",
+                neutral_grey: true
+            };
+        }
+        return {
+            gpu_id: 23,
+            archetype_iri: "https://ns.webcivics.net/base-tile/CoastalBeachSwashSlope",
+            blend_code: 5,
+            blending: "https://ns.webcivics.net/base-tile/BlendTidalSwashC1",
+            neutral_grey: true
+        };
+    }
+
+    if water_regime == "lake" {
+        if water_depth_m > 0.20 {
+            return {
+                gpu_id: 12,
+                archetype_iri: "https://ns.webcivics.net/base-tile/WaterSurfaceCalm",
+                blend_code: 2,
+                blending: "https://ns.webcivics.net/base-tile/BlendWaterCrestMeniscus",
+                neutral_grey: true
+            };
+        }
+        if slope_deg >= 12.0 {
+            return {
+                gpu_id: 21,
+                archetype_iri: "https://ns.webcivics.net/base-tile/LakeShoreEmbankment",
+                blend_code: 1,
+                blending: "https://ns.webcivics.net/base-tile/BlendRockFacetedC0",
+                neutral_grey: true
+            };
+        }
+        return {
+            gpu_id: 20,
+            archetype_iri: "https://ns.webcivics.net/base-tile/LakeShoreLittoralShelf",
+            blend_code: 5,
+            blending: "https://ns.webcivics.net/base-tile/BlendTidalSwashC1",
+            neutral_grey: true
+        };
+    }
+
+    if water_regime == "river" || water_depth_m > 0.0 {
+        if water_depth_m > 0.15 {
+            if slope_deg > 2.2 {
+                return {
+                    gpu_id: 13,
+                    archetype_iri: "https://ns.webcivics.net/base-tile/WaterSurfaceRiffle",
+                    blend_code: 2,
+                    blending: "https://ns.webcivics.net/base-tile/BlendWaterCrestMeniscus",
+                    neutral_grey: true
+                };
+            }
+            return {
+                gpu_id: 12,
+                archetype_iri: "https://ns.webcivics.net/base-tile/WaterSurfaceCalm",
+                blend_code: 2,
+                blending: "https://ns.webcivics.net/base-tile/BlendWaterCrestMeniscus",
+                neutral_grey: true
+            };
+        }
+        if slope_deg >= 32.0 {
+            return {
+                gpu_id: 17,
+                archetype_iri: "https://ns.webcivics.net/base-tile/RiverCutBankUndercut",
+                blend_code: 2,
+                blending: "https://ns.webcivics.net/base-tile/BlendWaterCrestMeniscus",
+                neutral_grey: true
+            };
+        }
+        if slope_deg <= 10.0 && curvature < 0.0 {
+            return {
+                gpu_id: 18,
+                archetype_iri: "https://ns.webcivics.net/base-tile/RiverPointBarShoal",
+                blend_code: 2,
+                blending: "https://ns.webcivics.net/base-tile/BlendWaterCrestMeniscus",
+                neutral_grey: true
+            };
+        }
+        return {
+            gpu_id: 14,
+            archetype_iri: "https://ns.webcivics.net/base-tile/WaterCrestBankStraight",
+            blend_code: 2,
+            blending: "https://ns.webcivics.net/base-tile/BlendWaterCrestMeniscus",
+            neutral_grey: true
+        };
+    }
+
+    // Terrestrial Landforms
+    if slope_deg >= 25.0 {
+        return {
+            gpu_id: 7,
+            archetype_iri: "https://ns.webcivics.net/base-tile/CliffFaceLedge",
+            blend_code: 1,
+            blending: "https://ns.webcivics.net/base-tile/BlendRockFacetedC0",
+            neutral_grey: true
+        };
+    }
+    if slope_deg >= 17.0 {
+        return {
+            gpu_id: 10,
+            archetype_iri: "https://ns.webcivics.net/base-tile/CliffTalusScree",
+            blend_code: 1,
+            blending: "https://ns.webcivics.net/base-tile/BlendRockFacetedC0",
+            neutral_grey: true
+        };
+    }
+    if curvature < -0.025 {
+        return {
+            gpu_id: 4,
+            archetype_iri: "https://ns.webcivics.net/base-tile/HillRidgeCrest",
+            blend_code: 0,
+            blending: "https://ns.webcivics.net/base-tile/BlendOrganicC1",
+            neutral_grey: true
+        };
+    }
+    if curvature > 0.025 {
+        return {
+            gpu_id: 5,
+            archetype_iri: "https://ns.webcivics.net/base-tile/ValleySwaleConcave",
+            blend_code: 0,
+            blending: "https://ns.webcivics.net/base-tile/BlendOrganicC1",
+            neutral_grey: true
+        };
+    }
+    if slope_deg >= 11.0 {
+        return {
+            gpu_id: 3,
+            archetype_iri: "https://ns.webcivics.net/base-tile/UndulatingAngulating",
+            blend_code: 0,
+            blending: "https://ns.webcivics.net/base-tile/BlendOrganicC1",
+            neutral_grey: true
+        };
+    }
+    if slope_deg >= 4.0 {
+        return {
+            gpu_id: 1,
+            archetype_iri: "https://ns.webcivics.net/base-tile/SlopeGentle",
+            blend_code: 0,
+            blending: "https://ns.webcivics.net/base-tile/BlendOrganicC1",
+            neutral_grey: true
+        };
+    }
+    return {
+        gpu_id: 0,
+        archetype_iri: "https://ns.webcivics.net/base-tile/FlatLevel",
+        blend_code: 0,
+        blending: "https://ns.webcivics.net/base-tile/BlendOrganicC1",
+        neutral_grey: true
+    };
+}
+
+// Layer 2 + 3: Resolve active soil/benthic horizon & .emf spectral surface profile over the grey tile.
+pure fn resolve_emf_surface(
+    soil_order: String,
+    water_regime: String,
+    water_depth_m: f64,
+    excavated_depth_m: f64,
+    moisture_01: f64,
+    compaction_01: f64,
+    biogenic_apron: bool
+) -> Record {
+    let mut exposed_horizon = "HorizonO_OrganicLitter";
+    let mut emf_profile = "https://ns.webcivics.net/emf-surface/ProfileBoxGumWoodlandDuff";
+    let mut gpu_profile_id = 1;
+    let mut wet_factor = 0.60;
+
+    if water_depth_m > 0.15 {
+        exposed_horizon = "WaterSurfacePlane";
+        if water_regime == "coastline" {
+            emf_profile = "https://ns.webcivics.net/emf-surface/ProfileCoastalOceanWater";
+            gpu_profile_id = 12;
+        } else if water_regime == "bay" {
+            emf_profile = "https://ns.webcivics.net/emf-surface/ProfileEstuarineBayWater";
+            gpu_profile_id = 11;
+        } else if water_regime == "lake" {
+            emf_profile = "https://ns.webcivics.net/emf-surface/ProfileLakeReservoirWater";
+            gpu_profile_id = 10;
+        } else {
+            emf_profile = "https://ns.webcivics.net/emf-surface/ProfileCotterRiverWater";
+            gpu_profile_id = 6;
+        }
+        wet_factor = 1.00;
+    } else if soil_order == "OrderArenosol" || soil_order == "SubstrateCoastalQuartzSand" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileCoastalBeachSand";
+        gpu_profile_id = 13;
+        wet_factor = 0.52;
+    } else if soil_order == "SubstrateEstuarineMangroveMud" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileEstuarineMudflat";
+        gpu_profile_id = 14;
+        wet_factor = 0.46;
+    } else if soil_order == "SubstrateIntertidalRockPlatform" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileCoastalRockPlatform";
+        gpu_profile_id = 15;
+        wet_factor = 0.64;
+    } else if soil_order == "OrderTenosol" || soil_order == "SubstrateRiverBedCobble" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileCotterRiverShingle";
+        gpu_profile_id = 4;
+        wet_factor = 0.54;
+    } else if soil_order == "OrderRudosol" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileSilurianVolcanicCliff";
+        gpu_profile_id = 3;
+        wet_factor = 0.78;
+    } else if soil_order == "OrderHydrosol" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileGullyHydrosolMud";
+        gpu_profile_id = 5;
+        wet_factor = 0.48;
+    } else if soil_order == "SubstrateBitumenAsphalt" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileRuralBitumen";
+        gpu_profile_id = 7;
+        wet_factor = 0.62;
+    } else if soil_order == "SubstrateCrushedGranite" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileCrushedGranitePad";
+        gpu_profile_id = 8;
+        wet_factor = 0.60;
+    } else if soil_order == "SubstrateConcrete" {
+        emf_profile = "https://ns.webcivics.net/emf-surface/ProfileConcreteKerb";
+        gpu_profile_id = 9;
+        wet_factor = 0.68;
+    }
+
+    if water_depth_m <= 0.15 {
+        if excavated_depth_m >= 0.90 {
+            exposed_horizon = "HorizonC_Saprolite";
+            emf_profile = "https://ns.webcivics.net/emf-surface/ProfileSilurianVolcanicCliff";
+            gpu_profile_id = 3;
+            wet_factor = 0.75;
+        } else if excavated_depth_m >= 0.25 || biogenic_apron || compaction_01 > 0.75 {
+            exposed_horizon = "HorizonB_SubsoilClay";
+            emf_profile = "https://ns.webcivics.net/emf-surface/ProfileRedBrownKandosol";
+            gpu_profile_id = 0;
+            wet_factor = 0.52;
+        }
+    }
+
+    let reflectance_scale = 1.0 - (moisture_01 * (1.0 - wet_factor));
+    return {
+        soil_order: soil_order,
+        water_regime: water_regime,
+        exposed_horizon: exposed_horizon,
+        gpu_profile_id: gpu_profile_id,
+        emf_profile_iri: emf_profile,
+        moisture_01: moisture_01,
+        reflectance_scale: reflectance_scale,
+        wet_film_active: moisture_01 >= 0.35
+    };
+}
+
+// Fail-closed VibeScript gate: anti-grief isoperimetric compactness (Perimeter^2 <= 64 * Area)
+// + default-deny consent + non-violence + UDHR Art. 27 attribution.
+pure fn validate_social_patch_gate(
+    area_cells: f64,
+    perimeter_cells: f64,
+    requires_consent: bool,
+    non_violent: bool,
+    has_attribution: bool
+) -> Record {
+    let compactness_ok = area_cells >= 1.0 && (perimeter_cells * perimeter_cells) <= (64.0 * area_cells);
+    let admitted = requires_consent && non_violent && has_attribution && compactness_ok;
+    return {
+        admitted: admitted,
+        compactness_ok: compactness_ok,
+        requires_consent: requires_consent,
+        non_violent: non_violent,
+        has_attribution: has_attribution
+    };
+}
+
+// Fail-closed VibeScript gate: biogenic burrow / ant-nest dry-chamber clearance above water table.
+pure fn validate_burrow_flood_gate(
+    burrow_floor_ahd_m: f64,
+    water_table_ahd_m: f64,
+    soil_cohesion_kpa: f64
+) -> Record {
+    let clearance_m = burrow_floor_ahd_m - water_table_ahd_m;
+    let viable = clearance_m >= 0.60 && soil_cohesion_kpa >= 3.0;
+    return {
+        viable: viable,
+        clearance_m: clearance_m,
+        flood_risk: clearance_m < 0.60
+    };
+}

@@ -1,0 +1,892 @@
+//! Native QualiaDB SKL1 Fauna Skeletal Rigger for Cotter Drive wildlife `.10d` assets.
+//!
+//! Uses `qualia_core_db::container_10d::skeletal_section::encode_skeletal_section_into`,
+//! `skeletal_container::attach_skeletal_section_into`, and verifies every sealed `.10d`
+//! through `SkeletalSection::parse` and `SkeletalPlayer::from_section_with_budget`.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+
+use std::fs;
+use std::path::Path;
+
+use qualia_core_db::container_10d::header::Container10dHeader;
+use qualia_core_db::container_10d::mesh_section::decode_mesh_section;
+use qualia_core_db::container_10d::section::{parse_section_table, SectionType};
+use qualia_core_db::container_10d::skeletal_container::{
+    attach_skeletal_section_into, read_skeletal_section,
+};
+use qualia_core_db::container_10d::skeletal_section::{
+    encode_skeletal_section_into, ClipRecord, Counts, SkeletalData,
+};
+use qualia_core_db::q_hash;
+use qualia_core_db::render::skeletal::{Joint, Key, Motor, SkinWeight, SkeletalPlayer, Track};
+
+fn motor_t(t: [f64; 3]) -> Motor {
+    Motor::from_translation(t[0], t[1], t[2]).normalize()
+}
+
+fn motor_euler_t(rx: f64, ry: f64, rz: f64, t: [f64; 3]) -> Motor {
+    // q = qy * qx * qz in scalar-first [w, x, y, z]
+    let (hx, hy, hz) = (rx * 0.5, ry * 0.5, rz * 0.5);
+    let qx = [hx.cos(), hx.sin(), 0.0, 0.0];
+    let qy = [hy.cos(), 0.0, hy.sin(), 0.0];
+    let qz = [hz.cos(), 0.0, 0.0, hz.sin()];
+    let q_mul = |a: [f64; 4], b: [f64; 4]| -> [f64; 4] {
+        [
+            a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+            a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+            a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+            a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+        ]
+    };
+    let q = q_mul(q_mul(qy, qx), qz);
+    let n = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt();
+    let qn = [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
+    Motor::from_rotation_translation(qn, t).normalize()
+}
+
+struct JointSpec {
+    name: &'static str,
+    parent: Option<u16>,
+    world_pos: [f64; 3],
+}
+
+fn build_joints(specs: &[JointSpec]) -> (Vec<Joint>, Vec<u64>, Vec<[f64; 3]>) {
+    let mut joints = Vec::with_capacity(specs.len());
+    let mut ids = Vec::with_capacity(specs.len());
+    let mut locals = Vec::with_capacity(specs.len());
+    let mut globals: Vec<Motor> = Vec::with_capacity(specs.len());
+
+    for spec in specs {
+        let local_t = match spec.parent {
+            Some(p) => {
+                let pp = specs[p as usize].world_pos;
+                [
+                    spec.world_pos[0] - pp[0],
+                    spec.world_pos[1] - pp[1],
+                    spec.world_pos[2] - pp[2],
+                ]
+            }
+            None => spec.world_pos,
+        };
+        let rest_local = motor_t(local_t);
+        let global = match spec.parent {
+            Some(p) => globals[p as usize].mul(&rest_local).normalize(),
+            None => rest_local,
+        };
+        let inverse_bind = global.conjugate().normalize();
+        globals.push(global);
+        locals.push(local_t);
+        joints.push(Joint {
+            parent: spec.parent,
+            rest_local,
+            inverse_bind,
+        });
+        ids.push(q_hash(spec.name));
+    }
+    (joints, ids, locals)
+}
+
+fn dist_point_segment(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
+    let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    let ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+    let ab_len2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
+    let t = if ab_len2 > 1e-10 {
+        ((ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / ab_len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let cx = a[0] + ab[0] * t - p[0];
+    let cy = a[1] + ab[1] * t - p[1];
+    let cz = a[2] + ab[2] * t - p[2];
+    (cx * cx + cy * cy + cz * cz).sqrt()
+}
+
+fn capsule_weights(p: [f64; 3], capsules: &[(u16, [f64; 3], [f64; 3], f64)]) -> SkinWeight {
+    let mut scores: Vec<(u16, f64)> = Vec::with_capacity(capsules.len());
+    for &(joint, a, b, sigma) in capsules {
+        let d = dist_point_segment(p, a, b);
+        let w = (-0.5 * (d / sigma).powi(2)).exp();
+        if let Some(existing) = scores.iter_mut().find(|(j, _)| *j == joint) {
+            if w > existing.1 {
+                existing.1 = w;
+            }
+        } else {
+            scores.push((joint, w));
+        }
+    }
+    scores.sort_by(|a, b| b.1.total_cmp(&a.1));
+    scores.truncate(4);
+    let sum: f64 = scores.iter().map(|(_, w)| *w).sum();
+    let mut joints = [0u16; 4];
+    let mut weights = [0.0f32; 4];
+    if sum <= 1e-12 {
+        joints[0] = capsules[0].0;
+        weights[0] = 1.0;
+    } else {
+        let mut total = 0.0f32;
+        for (i, &(j, w)) in scores.iter().enumerate() {
+            joints[i] = j;
+            let wf = (w / sum) as f32;
+            weights[i] = wf;
+            total += wf;
+        }
+        // Absorb any f32 rounding error into the dominant weight so sum == 1.0 strictly
+        weights[0] += 1.0 - total;
+    }
+    SkinWeight { joints, weights }
+}
+
+struct ClipBuilder {
+    clips: Vec<ClipRecord>,
+    tracks: Vec<Track>,
+    keys: Vec<Key>,
+}
+
+impl ClipBuilder {
+    fn new() -> Self {
+        Self {
+            clips: Vec::new(),
+            tracks: Vec::new(),
+            keys: Vec::new(),
+        }
+    }
+
+    fn add_clip(
+        &mut self,
+        name: &str,
+        duration: f64,
+        looping: bool,
+        joint_locals: &[[f64; 3]],
+        keyframes: &[(f64, Vec<(usize, [f64; 3], [f64; 3])>)], // (time, [(joint_idx, euler_xyz, delta_t)])
+    ) {
+        let first_track = self.tracks.len() as u32;
+        let num_joints = joint_locals.len();
+
+        // Find all joints animated in this clip
+        let mut animated = vec![false; num_joints];
+        for (_, pose) in keyframes {
+            for &(j, _, _) in pose {
+                animated[j] = true;
+            }
+        }
+        // Always include root joint 0 so every clip has at least 1 track
+        animated[0] = true;
+
+        for j in 0..num_joints {
+            if !animated[j] {
+                continue;
+            }
+            let first_key = self.keys.len() as u32;
+            let base_t = joint_locals[j];
+            for (t, pose) in keyframes {
+                let (e, dt) = pose
+                    .iter()
+                    .find(|(idx, _, _)| *idx == j)
+                    .map(|(_, e, dt)| (*e, *dt))
+                    .unwrap_or(([0.0; 3], [0.0; 3]));
+                let m = motor_euler_t(
+                    e[0],
+                    e[1],
+                    e[2],
+                    [base_t[0] + dt[0], base_t[1] + dt[1], base_t[2] + dt[2]],
+                );
+                self.keys.push(Key {
+                    time: *t,
+                    local: m,
+                });
+            }
+            let key_count = ((self.keys.len() as u32) - first_key) as u16;
+            self.tracks.push(Track {
+                joint: j as u16,
+                first_key,
+                key_count,
+            });
+        }
+        let track_count = (self.tracks.len() as u32) - first_track;
+        self.clips.push(ClipRecord {
+            id: q_hash(name),
+            duration,
+            first_track,
+            track_count,
+            looping,
+        });
+    }
+}
+
+fn decode_10d_positions(bytes: &[u8]) -> Vec<[f32; 3]> {
+    let hdr = Container10dHeader::parse(bytes).expect("parse 10d header");
+    let sections = parse_section_table(bytes, &hdr).expect("parse section table");
+    let mesh_sec = sections
+        .iter()
+        .find(|s| s.typ() == Some(SectionType::QuantizedMesh))
+        .expect("missing QuantizedMesh");
+    let slice = &bytes[mesh_sec.byte_offset as usize
+        ..(mesh_sec.byte_offset + mesh_sec.byte_length) as usize];
+    let mesh = decode_mesh_section(slice).expect("decode mesh");
+    mesh.positions
+}
+
+fn seal_and_verify(
+    in_path: &Path,
+    out_path: &Path,
+    joints: &[Joint],
+    joint_ids: &[u64],
+    skin: &[SkinWeight],
+    cb: &ClipBuilder,
+) {
+    let raw = fs::read(in_path).unwrap_or_else(|e| panic!("read {}: {e}", in_path.display()));
+    let data = SkeletalData {
+        joints,
+        joint_ids,
+        skin,
+        clips: &cb.clips,
+        tracks: &cb.tracks,
+        keys: &cb.keys,
+    };
+    let counts = Counts {
+        joints: joints.len(),
+        vertices: skin.len(),
+        clips: cb.clips.len(),
+        tracks: cb.tracks.len(),
+        keys: cb.keys.len(),
+    };
+    let skl_len = counts.encoded_len().expect("SKL1 encoded_len");
+    let mut skl_buf = vec![0u8; skl_len];
+    let written_skl = encode_skeletal_section_into(&data, &mut skl_buf).expect("encode SKL1");
+    assert_eq!(written_skl, skl_len);
+
+    // Attach SKL1 into a fresh copy of the .10d container (with generous headroom for section alignment)
+    let mut out_buf = vec![0u8; raw.len() + skl_len + 4096];
+    let written = attach_skeletal_section_into(&raw, &skl_buf, &mut out_buf)
+        .expect("attach SKL1 section into 10d");
+    out_buf.truncate(written);
+
+    // Round-trip verify with QualiaDB's exact reader + Etalon SkeletalPlayer!
+    let parsed = read_skeletal_section(&out_buf).expect("round-trip read_skeletal_section");
+    let hdr = Container10dHeader::parse(&out_buf).expect("hdr");
+    let sections = parse_section_table(&out_buf, &hdr).expect("sections");
+    let mesh_sec = sections
+        .iter()
+        .find(|s| s.typ() == Some(SectionType::QuantizedMesh))
+        .expect("mesh");
+    let mesh = decode_mesh_section(
+        &out_buf[mesh_sec.byte_offset as usize..(mesh_sec.byte_offset + mesh_sec.byte_length) as usize],
+    )
+    .expect("mesh decode");
+    let normals = vec![[0.0f32, 1.0, 0.0]; mesh.positions.len()];
+    let uvs = vec![[0.0f32; 2]; mesh.positions.len()];
+    let indices: Vec<u32> = mesh.triangles.iter().flatten().copied().collect();
+    let mut player = SkeletalPlayer::from_section_with_budget(
+        &parsed,
+        &mesh.positions,
+        &normals,
+        &uvs,
+        &indices,
+        42 * 1024 * 1024,
+    )
+    .expect("SkeletalPlayer admission");
+    for step in 0..8 {
+        player
+            .advance(0.10, false)
+            .unwrap_or_else(|e| panic!("player step {step} failed: {e:?}"));
+    }
+
+    fs::write(out_path, &out_buf).unwrap_or_else(|e| panic!("write {}: {e}", out_path.display()));
+    println!(
+        "SEALED SKL1 OK: {} ({} verts, {} joints, {} clips, {} B -> {} B, player {} KiB)",
+        out_path.file_name().unwrap().to_string_lossy(),
+        mesh.positions.len(),
+        joints.len(),
+        cb.clips.len(),
+        raw.len(),
+        out_buf.len(),
+        player.allocated_bytes() / 1024
+    );
+}
+
+fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, bound_first: bool) {
+    let positions = decode_10d_positions(
+        &fs::read(in_path).unwrap_or_else(|e| panic!("read {}: {e}", in_path.display())),
+    );
+    let s = scale_factor;
+    let specs = vec![
+        JointSpec { name: "pelvis_root",    parent: None,     world_pos: [ 0.000 * s, 0.640 * s, -0.055 * s] }, // 0
+        JointSpec { name: "spine",          parent: Some(0),  world_pos: [ 0.000 * s, 0.900 * s, -0.020 * s] }, // 1
+        JointSpec { name: "chest",          parent: Some(1),  world_pos: [ 0.000 * s, 1.180 * s,  0.045 * s] }, // 2
+        JointSpec { name: "neck",           parent: Some(2),  world_pos: [ 0.000 * s, 1.380 * s,  0.115 * s] }, // 3
+        JointSpec { name: "head",           parent: Some(3),  world_pos: [ 0.000 * s, 1.500 * s,  0.175 * s] }, // 4
+        JointSpec { name: "left_hip",       parent: Some(0),  world_pos: [-0.125 * s, 0.630 * s, -0.035 * s] }, // 5
+        JointSpec { name: "left_knee",      parent: Some(5),  world_pos: [-0.165 * s, 0.410 * s,  0.060 * s] }, // 6
+        JointSpec { name: "left_ankle",     parent: Some(6),  world_pos: [-0.165 * s, 0.045 * s, -0.135 * s] }, // 7
+        JointSpec { name: "right_hip",      parent: Some(0),  world_pos: [ 0.125 * s, 0.630 * s, -0.035 * s] }, // 8
+        JointSpec { name: "right_knee",     parent: Some(8),  world_pos: [ 0.165 * s, 0.410 * s,  0.060 * s] }, // 9
+        JointSpec { name: "right_ankle",    parent: Some(9),  world_pos: [ 0.165 * s, 0.045 * s, -0.135 * s] }, // 10
+        JointSpec { name: "left_shoulder",  parent: Some(2),  world_pos: [-0.105 * s, 1.155 * s,  0.070 * s] }, // 11
+        JointSpec { name: "left_elbow",     parent: Some(11), world_pos: [-0.120 * s, 0.980 * s,  0.120 * s] }, // 12
+        JointSpec { name: "right_shoulder", parent: Some(2),  world_pos: [ 0.105 * s, 1.155 * s,  0.070 * s] }, // 13
+        JointSpec { name: "right_elbow",    parent: Some(13), world_pos: [ 0.120 * s, 0.980 * s,  0.120 * s] }, // 14
+        JointSpec { name: "tail_base",      parent: Some(0),  world_pos: [ 0.000 * s, 0.580 * s, -0.175 * s] }, // 15
+        JointSpec { name: "tail_mid",       parent: Some(15), world_pos: [ 0.000 * s, 0.280 * s, -0.520 * s] }, // 16
+        JointSpec { name: "tail_tip",       parent: Some(16), world_pos: [ 0.000 * s, 0.060 * s, -0.880 * s] }, // 17
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+
+    let tail_caps = [
+        (0u16,  wp(0),  wp(15), 0.14 * s),
+        (15u16, wp(15), wp(16), 0.14 * s),
+        (16u16, wp(16), wp(17), 0.13 * s),
+        (17u16, wp(17), [0.0, 0.0, -1.20 * s], 0.14 * s),
+    ];
+    let left_leg_caps = [
+        (0u16, wp(0), wp(5), 0.11 * s),
+        (5u16, wp(5), wp(6), 0.12 * s),
+        (6u16, wp(6), wp(7), 0.10 * s),
+        (7u16, wp(7), [-0.165 * s, 0.02 * s, 0.28 * s], 0.10 * s),
+    ];
+    let right_leg_caps = [
+        (0u16,  wp(0),  wp(8),  0.11 * s),
+        (8u16,  wp(8),  wp(9),  0.12 * s),
+        (9u16,  wp(9),  wp(10), 0.10 * s),
+        (10u16, wp(10), [0.165 * s, 0.02 * s, 0.28 * s], 0.10 * s),
+    ];
+    let left_arm_caps = [
+        (2u16,  wp(2),  wp(11), 0.09 * s),
+        (11u16, wp(11), wp(12), 0.08 * s),
+        (12u16, wp(12), [-0.120 * s, 0.82 * s, 0.30 * s], 0.09 * s),
+    ];
+    let right_arm_caps = [
+        (2u16,  wp(2),  wp(13), 0.09 * s),
+        (13u16, wp(13), wp(14), 0.08 * s),
+        (14u16, wp(14), [0.120 * s, 0.82 * s, 0.30 * s], 0.09 * s),
+    ];
+    let axial_caps = [
+        (0u16, wp(0), wp(1), 0.17 * s),
+        (1u16, wp(1), wp(2), 0.17 * s),
+        (2u16, wp(2), wp(3), 0.14 * s),
+        (3u16, wp(3), wp(4), 0.11 * s),
+        (4u16, wp(4), [0.0, 1.62 * s, 0.42 * s], 0.14 * s),
+    ];
+
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| {
+            let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
+            let (x, y, z) = (pf[0], pf[1], pf[2]);
+            if z < -0.14 * s && y < 0.78 * s && x.abs() < 0.14 * s {
+                capsule_weights(pf, &tail_caps)
+            } else if y < 0.78 * s && (x.abs() > 0.092 * s || y < 0.48 * s) {
+                if x < 0.0 {
+                    capsule_weights(pf, &left_leg_caps)
+                } else {
+                    capsule_weights(pf, &right_leg_caps)
+                }
+            } else if y >= 0.78 * s && y <= 1.24 * s && z > 0.065 * s && (x.abs() > 0.082 * s || z > 0.17 * s) {
+                if x < 0.0 {
+                    capsule_weights(pf, &left_arm_caps)
+                } else {
+                    capsule_weights(pf, &right_arm_caps)
+                }
+            } else {
+                capsule_weights(pf, &axial_caps)
+            }
+        })
+        .collect();
+
+    // Biomechanically accurate saltatorial bounding cycle (0.84 s for Eastern Grey, 0.68 s for Wallaby)
+    let bound_dur = if s > 0.75 { 0.84 } else { 0.68 };
+    let bound_frame = |frac: f64,
+                       p_dy: f64,
+                       p_rx: f64,
+                       sp_rx: f64,
+                       ch_rx: f64,
+                       nk_rx: f64,
+                       hd_rx: f64,
+                       hip_rx: f64,
+                       kn_rx: f64,
+                       an_rx: f64,
+                       sh_rx: f64,
+                       el_rx: f64,
+                       tb_rx: f64,
+                       tm_rx: f64,
+                       tt_rx: f64| {
+        (
+            frac * bound_dur,
+            vec![
+                (0,  [p_rx,   0.0, 0.0], [0.0, p_dy * s, 0.0]),
+                (1,  [sp_rx,  0.0, 0.0], [0.0; 3]),
+                (2,  [ch_rx,  0.0, 0.0], [0.0; 3]),
+                (3,  [nk_rx,  0.0, 0.0], [0.0; 3]),
+                (4,  [hd_rx,  0.0, 0.0], [0.0; 3]),
+                (5,  [hip_rx, 0.0, 0.0], [0.0; 3]),
+                (6,  [kn_rx,  0.0, 0.0], [0.0; 3]),
+                (7,  [an_rx,  0.0, 0.0], [0.0; 3]),
+                (8,  [hip_rx, 0.0, 0.0], [0.0; 3]),
+                (9,  [kn_rx,  0.0, 0.0], [0.0; 3]),
+                (10, [an_rx,  0.0, 0.0], [0.0; 3]),
+                (11, [sh_rx,  0.0, 0.0], [0.0; 3]),
+                (12, [el_rx,  0.0, 0.0], [0.0; 3]),
+                (13, [sh_rx,  0.0, 0.0], [0.0; 3]),
+                (14, [el_rx,  0.0, 0.0], [0.0; 3]),
+                (15, [tb_rx,  0.0, 0.0], [0.0; 3]),
+                (16, [tm_rx,  0.0, 0.0], [0.0; 3]),
+                (17, [tt_rx,  0.0, 0.0], [0.0; 3]),
+            ],
+        )
+    };
+    // Biomechanically matched to Eastern Grey Kangaroo reference sheet:
+    // Strong forward-leaning streamlined spine (~60-68 deg from upright), level counter-stabilized head,
+    // straight horizontal counterbalance tail, tucked forelimbs, and parent-compensated hip/knee/ankle chain!
+    let bound_k0 = bound_frame(0.00, -0.06, 0.56, 0.28, 0.16, -0.48, -0.42, -1.00, 0.58, -0.14, -0.55, -0.45, -0.18,  0.08,  0.18);
+    let bound_keys = vec![
+        bound_k0.clone(),
+        // Phase 1: Deep elastic crouch (feet planted flat, back leaned ~60 deg forward, tail low behind)
+        bound_frame(0.16, -0.16, 0.58, 0.30, 0.16, -0.50, -0.44, -1.14, 0.96, -0.40, -0.60, -0.48, -0.26,  0.14,  0.22),
+        // Pre-launch coil drive (back pitching horizontal, legs beginning powerful extension)
+        bound_frame(0.30, -0.06, 0.64, 0.32, 0.18, -0.56, -0.46, -0.78, 0.56, -0.10, -0.68, -0.52, -0.12,  0.02,  0.04),
+        // Phase 2: Explosive push-off (back ~68 deg nearly horizontal, legs fully extended back, straight horizontal tail!)
+        bound_frame(0.42,  0.12, 0.68, 0.32, 0.18, -0.58, -0.48, -0.34, 0.14,  0.42, -0.76, -0.56, -0.10, -0.04, -0.04),
+        // Ascending ballistic flight (streamlined horizontal torpedo from nose to tail tip!)
+        bound_frame(0.56,  0.38, 0.64, 0.32, 0.18, -0.56, -0.46, -0.62, 0.46,  0.34, -0.78, -0.58, -0.06, -0.06, -0.04),
+        // Phase 3: Ballistic apex (high off ground, horizontal rudder tail, knees drawing forward under belly)
+        bound_frame(0.70,  0.48, 0.62, 0.32, 0.18, -0.56, -0.44, -0.94, 0.72,  0.24, -0.75, -0.55, -0.04, -0.08, -0.06),
+        // Phase 4: Forward-reaching landing (hind legs reaching ahead of body to absorb impact smoothly)
+        bound_frame(0.86,  0.20, 0.58, 0.30, 0.16, -0.50, -0.42, -1.04, 0.52, -0.08, -0.62, -0.48, -0.20,  0.08,  0.18),
+        (bound_dur, bound_k0.1),
+    ];
+
+    // Calm natural grazing + alert head-scan cycle (4.80 s looping, feet 100% planted)
+    let graze_dur = 4.80;
+    let graze_frame = |frac: f64,
+                       p_dy: f64,
+                       sp_rx: f64,
+                       ch_rx: f64,
+                       nk_rx: f64,
+                       nk_ry: f64,
+                       hd_rx: f64,
+                       hd_ry: f64,
+                       hip_rx: f64,
+                       kn_rx: f64,
+                       an_rx: f64,
+                       sh_rx: f64,
+                       tb_rx: f64| {
+        (
+            frac * graze_dur,
+            vec![
+                (0,  [0.0,    0.0,   0.0], [0.0, p_dy * s, 0.0]),
+                (1,  [sp_rx,  0.0,   0.0], [0.0; 3]),
+                (2,  [ch_rx,  0.0,   0.0], [0.0; 3]),
+                (3,  [nk_rx,  nk_ry, 0.0], [0.0; 3]),
+                (4,  [hd_rx,  hd_ry, 0.0], [0.0; 3]),
+                (5,  [hip_rx, 0.0,   0.0], [0.0; 3]),
+                (6,  [kn_rx,  0.0,   0.0], [0.0; 3]),
+                (7,  [an_rx,  0.0,   0.0], [0.0; 3]),
+                (8,  [hip_rx, 0.0,   0.0], [0.0; 3]),
+                (9,  [kn_rx,  0.0,   0.0], [0.0; 3]),
+                (10, [an_rx,  0.0,   0.0], [0.0; 3]),
+                (11, [sh_rx,  0.0,   0.0], [0.0; 3]),
+                (13, [sh_rx,  0.0,   0.0], [0.0; 3]),
+                (15, [tb_rx,  0.0,   0.0], [0.0; 3]),
+            ],
+        )
+    };
+    let graze_k0 = graze_frame(0.00, 0.00, 0.04, 0.03, -0.02, 0.00, -0.02, 0.00, -0.04, 0.06, -0.02, 0.00, 0.02);
+    let graze_keys = vec![
+        graze_k0.clone(),
+        // Alert head scan left
+        graze_frame(0.16, 0.00, 0.02, 0.01, -0.04,  0.22, -0.04,  0.30, -0.03, 0.04, -0.01, -0.06, 0.00),
+        // Alert head scan right
+        graze_frame(0.32, 0.00, 0.03, 0.02, -0.03, -0.20, -0.03, -0.28, -0.04, 0.05, -0.01, -0.04, 0.02),
+        // Bow smoothly forward to graze native kangaroo grass
+        graze_frame(0.50, -0.09, 0.34, 0.28, 0.24,  0.04,  0.24,  0.06, -0.24, 0.34, -0.10,  0.22, 0.16),
+        // Gentle nibble 1
+        graze_frame(0.62, -0.10, 0.36, 0.30, 0.28, -0.06,  0.30, -0.08, -0.26, 0.36, -0.10,  0.26, 0.18),
+        // Gentle nibble 2
+        graze_frame(0.75, -0.09, 0.32, 0.26, 0.20,  0.10,  0.22,  0.12, -0.22, 0.32, -0.10,  0.20, 0.15),
+        // Rise back upright calmly
+        graze_frame(0.90, -0.02, 0.08, 0.05,  0.00,  0.04,  0.00,  0.04, -0.06, 0.09, -0.03,  0.04, 0.04),
+        (graze_dur, graze_k0.1),
+    ];
+
+    let mut cb = ClipBuilder::new();
+    if bound_first {
+        cb.add_clip("macropod_bound", bound_dur, true, &locals, &bound_keys);
+        cb.add_clip("macropod_graze_alert", graze_dur, true, &locals, &graze_keys);
+    } else {
+        cb.add_clip("macropod_graze_alert", graze_dur, true, &locals, &graze_keys);
+        cb.add_clip("macropod_bound", bound_dur, true, &locals, &bound_keys);
+    }
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+fn rig_wombat(in_path: &Path, out_path: &Path) {
+    let positions = decode_10d_positions(&fs::read(in_path).expect("read wombat"));
+    let specs = vec![
+        JointSpec { name: "pelvis_root",    parent: None,    world_pos: [ 0.00, 0.26, -0.16] }, // 0
+        JointSpec { name: "spine",          parent: Some(0), world_pos: [ 0.00, 0.29,  0.08] }, // 1
+        JointSpec { name: "head",           parent: Some(1), world_pos: [ 0.00, 0.31,  0.30] }, // 2
+        JointSpec { name: "left_hip",       parent: Some(0), world_pos: [-0.14, 0.22, -0.22] }, // 3
+        JointSpec { name: "right_hip",      parent: Some(0), world_pos: [ 0.14, 0.22, -0.22] }, // 4
+        JointSpec { name: "left_shoulder",  parent: Some(1), world_pos: [-0.15, 0.22,  0.20] }, // 5
+        JointSpec { name: "right_shoulder", parent: Some(1), world_pos: [ 0.15, 0.22,  0.20] }, // 6
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+    let body_caps = [
+        (0u16, [0.0, 0.25, -0.45], wp(1), 0.22),
+        (1u16, wp(1), wp(2), 0.20),
+        (2u16, wp(2), [0.0, 0.30, 0.56], 0.18),
+    ];
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| {
+            let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
+            if pf[1] < 0.20 && pf[0].abs() > 0.07 {
+                let leg = if pf[2] < 0.0 {
+                    if pf[0] < 0.0 { (3u16, wp(3), [-0.14, 0.02, -0.22], 0.12) }
+                    else { (4u16, wp(4), [0.14, 0.02, -0.22], 0.12) }
+                } else {
+                    if pf[0] < 0.0 { (5u16, wp(5), [-0.15, 0.02, 0.20], 0.12) }
+                    else { (6u16, wp(6), [0.15, 0.02, 0.20], 0.12) }
+                };
+                let parent = if leg.0 <= 4 { 0u16 } else { 1u16 };
+                capsule_weights(pf, &[(parent, wp(parent as usize), leg.1, 0.14), leg])
+            } else {
+                capsule_weights(pf, &body_caps)
+            }
+        })
+        .collect();
+
+    let dur = 1.20;
+    let wf = |f: f64, roll: f64, dy: f64, sp_ry: f64, hd_rx: f64, fl: f64, fr: f64, hl: f64, hr: f64| {
+        (
+            f * dur,
+            vec![
+                (0, [0.0, 0.0, roll], [0.0, dy, 0.0]),
+                (1, [0.0, sp_ry, 0.0], [0.0; 3]),
+                (2, [hd_rx, -sp_ry * 0.6, 0.0], [0.0; 3]),
+                (3, [hl, 0.0, 0.0], [0.0; 3]),
+                (4, [hr, 0.0, 0.0], [0.0; 3]),
+                (5, [fl, 0.0, 0.0], [0.0; 3]),
+                (6, [fr, 0.0, 0.0], [0.0; 3]),
+            ],
+        )
+    };
+    let k0 = wf(0.00,  0.07, 0.000,  0.06, 0.04, -0.26,  0.26,  0.24, -0.24);
+    let keys = vec![
+        k0.clone(),
+        wf(0.25,  0.00, 0.014,  0.00, 0.10,  0.00,  0.00,  0.00,  0.00),
+        wf(0.50, -0.07, 0.000, -0.06, 0.04,  0.26, -0.26, -0.24,  0.24),
+        wf(0.75,  0.00, 0.014,  0.00, 0.08,  0.00,  0.00,  0.00,  0.00),
+        (dur, k0.1),
+    ];
+    let mut cb = ClipBuilder::new();
+    cb.add_clip("wombat_waddle", dur, true, &locals, &keys);
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+fn rig_kookaburra(in_path: &Path, out_path: &Path) {
+    let positions = decode_10d_positions(&fs::read(in_path).expect("read kookaburra"));
+    let specs = vec![
+        JointSpec { name: "pelvis_root",     parent: None,    world_pos: [ 0.00, 0.30,  0.00] }, // 0
+        JointSpec { name: "head",            parent: Some(0), world_pos: [ 0.00, 0.39,  0.02] }, // 1
+        JointSpec { name: "tail_base",       parent: Some(0), world_pos: [ 0.00, 0.19, -0.04] }, // 2
+        JointSpec { name: "left_shoulder",   parent: Some(0), world_pos: [-0.05, 0.31,  0.00] }, // 3
+        JointSpec { name: "left_elbow",      parent: Some(3), world_pos: [-0.22, 0.31,  0.00] }, // 4
+        JointSpec { name: "right_shoulder",  parent: Some(0), world_pos: [ 0.05, 0.31,  0.00] }, // 5
+        JointSpec { name: "right_elbow",     parent: Some(5), world_pos: [ 0.22, 0.31,  0.00] }, // 6
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+    let lwing_caps = [
+        (0u16, wp(0), wp(3), 0.05),
+        (3u16, wp(3), wp(4), 0.07),
+        (4u16, wp(4), [-0.46, 0.31, 0.0], 0.08),
+    ];
+    let rwing_caps = [
+        (0u16, wp(0), wp(5), 0.05),
+        (5u16, wp(5), wp(6), 0.07),
+        (6u16, wp(6), [0.46, 0.31, 0.0], 0.08),
+    ];
+    let body_caps = [
+        (0u16, [0.0, 0.22, -0.02], wp(1), 0.08),
+        (1u16, wp(1), [0.0, 0.42, 0.14], 0.07),
+        (2u16, wp(2), [0.0, 0.06, -0.18], 0.07),
+    ];
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| {
+            let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
+            if pf[0] < -0.048 {
+                capsule_weights(pf, &lwing_caps)
+            } else if pf[0] > 0.048 {
+                capsule_weights(pf, &rwing_caps)
+            } else {
+                capsule_weights(pf, &body_caps)
+            }
+        })
+        .collect();
+
+    // Realistic flight rhythm: 3 smooth wingbeats followed by a graceful thermal glide (2.40 s)
+    let dur = 2.40;
+    let kf = |f: f64, dy: f64, in_rz: f64, out_rz: f64, tail_rx: f64| {
+        (
+            f * dur,
+            vec![
+                (0, [0.0, 0.0, 0.0], [0.0, dy, 0.0]),
+                (2, [tail_rx, 0.0, 0.0], [0.0; 3]),
+                // Left wing (+X is right, -X is left): +rz lifts right wing UP, -rz lifts left wing UP
+                (3, [0.0, 0.0, -in_rz],  [0.0; 3]),
+                (4, [0.0, 0.0, -out_rz], [0.0; 3]),
+                (5, [0.0, 0.0,  in_rz],  [0.0; 3]),
+                (6, [0.0, 0.0,  out_rz], [0.0; 3]),
+            ],
+        )
+    };
+    let k0 = kf(0.00, 0.00,  0.08,  0.05,  0.00);
+    let keys = vec![
+        k0.clone(),
+        // Wingbeat 1 upstroke / downstroke
+        kf(0.08, -0.02,  0.42,  0.24,  0.05),
+        kf(0.18,  0.04, -0.46, -0.22, -0.06),
+        // Wingbeat 2
+        kf(0.28, -0.02,  0.42,  0.24,  0.05),
+        kf(0.38,  0.04, -0.46, -0.22, -0.06),
+        // Wingbeat 3
+        kf(0.48, -0.02,  0.38,  0.20,  0.04),
+        kf(0.58,  0.03, -0.36, -0.16, -0.04),
+        // Smooth soaring dihedral glide
+        kf(0.75,  0.01,  0.14,  0.08,  0.02),
+        kf(0.90,  0.00,  0.10,  0.06,  0.01),
+        (dur, k0.1),
+    ];
+    let mut cb = ClipBuilder::new();
+    cb.add_clip("kookaburra_flap_glide", dur, true, &locals, &keys);
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+fn rig_platypus(in_path: &Path, out_path: &Path) {
+    let positions = decode_10d_positions(&fs::read(in_path).expect("read platypus"));
+    let specs = vec![
+        JointSpec { name: "pelvis_root",    parent: None,    world_pos: [ 0.00, 0.07, -0.04] }, // 0
+        JointSpec { name: "head",           parent: Some(0), world_pos: [ 0.00, 0.08,  0.12] }, // 1
+        JointSpec { name: "left_shoulder",  parent: Some(0), world_pos: [-0.07, 0.05,  0.06] }, // 2
+        JointSpec { name: "right_shoulder", parent: Some(0), world_pos: [ 0.07, 0.05,  0.06] }, // 3
+        JointSpec { name: "tail_base",      parent: Some(0), world_pos: [ 0.00, 0.06, -0.14] }, // 4
+        JointSpec { name: "tail_tip",       parent: Some(4), world_pos: [ 0.00, 0.05, -0.25] }, // 5
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+    let caps = [
+        (0u16, wp(4), wp(1), 0.09),
+        (1u16, wp(1), [0.0, 0.06, 0.25], 0.07),
+        (2u16, wp(2), [-0.16, 0.03, 0.08], 0.06),
+        (3u16, wp(3), [ 0.16, 0.03, 0.08], 0.06),
+        (4u16, wp(4), wp(5), 0.07),
+        (5u16, wp(5), [0.0, 0.05, -0.34], 0.07),
+    ];
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| capsule_weights([p[0] as f64, p[1] as f64, p[2] as f64], &caps))
+        .collect();
+
+    let dur = 1.60;
+    let pf = |f: f64, head_ry: f64, lp: f64, rp: f64, tb_ry: f64, tt_ry: f64| {
+        (
+            f * dur,
+            vec![
+                (0, [0.0, 0.0, 0.0], [0.0; 3]),
+                (1, [0.0, head_ry, 0.0], [0.0; 3]),
+                (2, [0.0, lp, 0.0], [0.0; 3]),
+                (3, [0.0, rp, 0.0], [0.0; 3]),
+                (4, [0.0, tb_ry, 0.0], [0.0; 3]),
+                (5, [0.0, tt_ry, 0.0], [0.0; 3]),
+            ],
+        )
+    };
+    let k0 = pf(0.00,  0.10,  0.34, -0.34, -0.14, -0.18);
+    let keys = vec![
+        k0.clone(),
+        pf(0.25,  0.00,  0.00,  0.00,  0.00, -0.10),
+        pf(0.50, -0.10, -0.34,  0.34,  0.14,  0.18),
+        pf(0.75,  0.00,  0.00,  0.00,  0.00,  0.10),
+        (dur, k0.1),
+    ];
+    let mut cb = ClipBuilder::new();
+    cb.add_clip("platypus_swim", dur, true, &locals, &keys);
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+fn rig_ground_forager(in_path: &Path, out_path: &Path, scale: f64, clip_name: &str) {
+    let positions = decode_10d_positions(&fs::read(in_path).expect("read ground bird"));
+    let s = scale;
+    let specs = vec![
+        JointSpec { name: "pelvis_root", parent: None,    world_pos: [ 0.000,      0.200 * s, -0.010 * s] }, // 0
+        JointSpec { name: "neck",        parent: Some(0), world_pos: [ 0.000,      0.270 * s,  0.095 * s] }, // 1
+        JointSpec { name: "head",        parent: Some(1), world_pos: [ 0.000,      0.320 * s,  0.145 * s] }, // 2
+        JointSpec { name: "tail_base",   parent: Some(0), world_pos: [ 0.000,      0.185 * s, -0.100 * s] }, // 3
+        JointSpec { name: "left_hip",    parent: Some(0), world_pos: [-0.032 * s,  0.155 * s, -0.010 * s] }, // 4
+        JointSpec { name: "right_hip",   parent: Some(0), world_pos: [ 0.032 * s,  0.155 * s, -0.010 * s] }, // 5
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+    let body_caps = [
+        (0u16, wp(3), wp(1), 0.075 * s),
+        (1u16, wp(1), wp(2), 0.055 * s),
+        (2u16, wp(2), [0.0, 0.32 * s, 0.26 * s], 0.065 * s),
+        (3u16, wp(3), [0.0, 0.14 * s, -0.26 * s], 0.060 * s),
+    ];
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| {
+            let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
+            if pf[1] < 0.145 * s {
+                if pf[0] < 0.0 {
+                    capsule_weights(pf, &[(0u16, wp(0), wp(4), 0.05 * s), (4u16, wp(4), [-0.032 * s, 0.0, 0.0], 0.05 * s)])
+                } else {
+                    capsule_weights(pf, &[(0u16, wp(0), wp(5), 0.05 * s), (5u16, wp(5), [ 0.032 * s, 0.0, 0.0], 0.05 * s)])
+                }
+            } else {
+                capsule_weights(pf, &body_caps)
+            }
+        })
+        .collect();
+
+    let dur = 2.60;
+    let gf = |f: f64, dy: f64, b_rx: f64, nk_rx: f64, hd_rx: f64, hd_ry: f64, hd_rz: f64, tb_rx: f64, ll: f64, rl: f64| {
+        (
+            f * dur,
+            vec![
+                (0, [b_rx,  0.0,   0.0],   [0.0, dy * s, 0.0]),
+                (1, [nk_rx, 0.0,   0.0],   [0.0; 3]),
+                (2, [hd_rx, hd_ry, hd_rz], [0.0; 3]),
+                (3, [tb_rx, 0.0,   0.0],   [0.0; 3]),
+                (4, [ll,    0.0,   0.0],   [0.0; 3]),
+                (5, [rl,    0.0,   0.0],   [0.0; 3]),
+            ],
+        )
+    };
+    let k0 = gf(0.00,  0.000,  0.00,  0.00,  0.00,  0.00,  0.00,  0.00, -0.30,  0.30);
+    let keys = vec![
+        k0.clone(),
+        // Confident alternating walking steps
+        gf(0.14,  0.008,  0.04, -0.05, -0.04,  0.08,  0.00,  0.05,  0.30, -0.30),
+        gf(0.28,  0.000,  0.02,  0.02,  0.00, -0.08,  0.00,  0.02, -0.30,  0.30),
+        gf(0.40,  0.006,  0.03, -0.04, -0.02,  0.10,  0.00,  0.04,  0.24, -0.24),
+        // Pause & tilt head sideways listening for grubs
+        gf(0.54,  0.000,  0.06,  0.08,  0.10,  0.38,  0.24,  0.08,  0.00,  0.00),
+        // Quick ground-probe peck
+        gf(0.68, -0.022,  0.46,  0.32,  0.34,  0.05,  0.00,  0.36, -0.18, -0.18),
+        // Proud upright carolling / calling head lift
+        gf(0.84,  0.005, -0.08, -0.18, -0.20, -0.26,  0.00, -0.08,  0.00,  0.00),
+        (dur, k0.1),
+    ];
+    let mut cb = ClipBuilder::new();
+    cb.add_clip(clip_name, dur, true, &locals, &keys);
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+fn rig_fairywren(in_path: &Path, out_path: &Path) {
+    let positions = decode_10d_positions(&fs::read(in_path).expect("read fairywren"));
+    let specs = vec![
+        JointSpec { name: "pelvis_root", parent: None,    world_pos: [ 0.000, 0.072, -0.006] }, // 0
+        JointSpec { name: "head",        parent: Some(0), world_pos: [ 0.000, 0.112,  0.042] }, // 1
+        JointSpec { name: "tail_base",   parent: Some(0), world_pos: [ 0.000, 0.076, -0.042] }, // 2
+        JointSpec { name: "left_hip",    parent: Some(0), world_pos: [-0.012, 0.048, -0.005] }, // 3
+        JointSpec { name: "right_hip",   parent: Some(0), world_pos: [ 0.012, 0.048, -0.005] }, // 4
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+    let body_caps = [
+        (0u16, wp(2), wp(1), 0.032),
+        (1u16, wp(1), [0.0, 0.125, 0.088], 0.028),
+        (2u16, wp(2), [0.0, 0.188, -0.098], 0.025),
+    ];
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| {
+            let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
+            if pf[1] < 0.045 {
+                if pf[0] < 0.0 {
+                    capsule_weights(pf, &[(0u16, wp(0), wp(3), 0.02), (3u16, wp(3), [-0.012, 0.0, 0.0], 0.02)])
+                } else {
+                    capsule_weights(pf, &[(0u16, wp(0), wp(4), 0.02), (4u16, wp(4), [ 0.012, 0.0, 0.0], 0.02)])
+                }
+            } else {
+                capsule_weights(pf, &body_caps)
+            }
+        })
+        .collect();
+
+    let dur = 1.40;
+    let wf = |f: f64, dy: f64, b_rx: f64, hd_rx: f64, hd_ry: f64, tb_rx: f64, leg: f64| {
+        (
+            f * dur,
+            vec![
+                (0, [b_rx,  0.0,   0.0], [0.0, dy, 0.0]),
+                (1, [hd_rx, hd_ry, 0.0], [0.0; 3]),
+                (2, [tb_rx, 0.0,   0.0], [0.0; 3]),
+                (3, [leg,   0.0,   0.0], [0.0; 3]),
+                (4, [leg,   0.0,   0.0], [0.0; 3]),
+            ],
+        )
+    };
+    let k0 = wf(0.00,  0.000,  0.00,  0.00,  0.00,  0.00,  0.00);
+    let keys = vec![
+        k0.clone(),
+        // Quick crouch + cocked tail flick forward
+        wf(0.14, -0.012,  0.16, -0.10,  0.32,  0.24, -0.25),
+        // Sprightly double-foot bush hop!
+        wf(0.30,  0.072,  0.22, -0.16,  0.20, -0.22,  0.38),
+        // Perky landing + darting head glance right + tail bob
+        wf(0.46, -0.006,  0.04, -0.04, -0.44,  0.28, -0.10),
+        // Second quick hop
+        wf(0.64,  0.064,  0.18, -0.14, -0.18, -0.20,  0.34),
+        // Settle & quick insect peck / alert look left
+        wf(0.82,  0.000,  0.10,  0.12,  0.42,  0.18,  0.00),
+        (dur, k0.1),
+    ];
+    let mut cb = ClipBuilder::new();
+    cb.add_clip("malurus_bush_hop", dur, true, &locals, &keys);
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+fn main() {
+    let synth = Path::new(r"C:\github\synth\production");
+    let out = Path::new(r"C:\github\webizen-website\production\cotter-drive\skl1-rigged");
+    fs::create_dir_all(out).expect("mkdir skl1-rigged");
+
+    let roo_src = synth.join(r"cotter-v2-lod1-macropus\macropus-giganteus-v2-lod1.10d");
+    rig_macropod(&roo_src, &out.join("macropus-giganteus-v2-skl1-graze.10d"), 1.0, false);
+    rig_macropod(&roo_src, &out.join("macropus-giganteus-v2-skl1-bound.10d"), 1.0, true);
+
+    let wallaby_src = synth.join(r"cotter-v2-lod1-wallabia\wallabia-bicolor-v2-lod1.10d");
+    rig_macropod(&wallaby_src, &out.join("wallabia-bicolor-v2-skl1.10d"), 0.56, true);
+
+    let wombat_src = synth.join(r"cotter-v2-lod1-vombatus\vombatus-ursinus-v2-lod1.10d");
+    rig_wombat(&wombat_src, &out.join("vombatus-ursinus-v2-skl1.10d"));
+
+    let kooka_src = synth.join(r"cotter-v2-lod1-dacelo\dacelo-novaeguineae-flight-v2-lod1.10d");
+    rig_kookaburra(&kooka_src, &out.join("dacelo-novaeguineae-flight-v2-skl1.10d"));
+
+    let cockatoo_src = synth.join(r"cotter-v2-cacatua-flight\cacatua-galerita-flight-v2.10d");
+    rig_kookaburra(&cockatoo_src, &out.join("cacatua-galerita-flight-v2-skl1.10d"));
+
+    let magpie_src = synth.join(r"cotter-v2-gymnorhina\gymnorhina-tibicen-v2.10d");
+    rig_ground_forager(&magpie_src, &out.join("gymnorhina-tibicen-v2-skl1.10d"), 1.0, "gymnorhina_forage");
+
+    let raven_src = synth.join(r"cotter-v2-corvus\corvus-coronoides-v2.10d");
+    rig_ground_forager(&raven_src, &out.join("corvus-coronoides-v2-skl1.10d"), 1.22, "corvus_forage");
+
+    let wren_m_src = synth.join(r"cotter-v2-malurus-male\malurus-cyaneus-male-v2.10d");
+    rig_fairywren(&wren_m_src, &out.join("malurus-cyaneus-male-v2-skl1.10d"));
+
+    let wren_f_src = synth.join(r"cotter-v2-malurus-female\malurus-cyaneus-female-v2.10d");
+    rig_fairywren(&wren_f_src, &out.join("malurus-cyaneus-female-v2-skl1.10d"));
+
+    let platy_src = synth.join(r"cotter-v2-lod1-ornithorhynchus\ornithorhynchus-anatinus-v2-lod1.10d");
+    rig_platypus(&platy_src, &out.join("ornithorhynchus-anatinus-v2-skl1.10d"));
+
+    println!("ALL 11 WILDLIFE SKL1 SKELETAL RIGS SEALED AND VERIFIED!");
+}

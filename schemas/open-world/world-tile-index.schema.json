@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webizen.au/schemas/open-world/world-tile-index.v1.schema.json",
+  "title": "Webizen Open-World Chunked Tile Index",
+  "description": "Multi-tile spatial registry replacing single-region heightfield ceilings. Each tile is a deterministic 1 km x 1 km (or configured) ENU terrain, road-surface, and scenery chunk with SHA-256 integrity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "anchor_wgs84",
+    "tile_size_m",
+    "default_spawn",
+    "spawns",
+    "tiles"
+  ],
+  "properties": {
+    "schema": { "const": "webizen.world-tile-index/v1" },
+    "version": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "anchor_wgs84": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon", "alt_m"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "alt_m": { "type": "number", "minimum": -500, "maximum": 9000 },
+        "label": { "type": "string" }
+      }
+    },
+    "tile_size_m": { "type": "number", "minimum": 100, "maximum": 4000 },
+    "load_radius_m": { "type": "number", "minimum": 250, "maximum": 10000, "default": 1600 },
+    "evict_radius_m": { "type": "number", "minimum": 500, "maximum": 15000, "default": 2400 },
+    "max_resident_tiles": { "type": "integer", "minimum": 1, "maximum": 64, "default": 9 },
+    "default_spawn": { "type": "string", "minLength": 1 },
+    "spawns": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/spawn" }
+    },
+    "tiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/tile" }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "licence"],
+      "properties": {
+        "sources": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "licence": { "type": "string", "minLength": 1 },
+        "generated_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "vec2": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "safe_url": {
+      "type": "string",
+      "pattern": "^/(?:data|production)/[a-zA-Z0-9._/-]+$"
+    },
+    "spawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "position_enu_m", "heading_enu"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$" },
+        "label": { "type": "string", "minLength": 1 },
+        "position_enu_m": { "$ref": "#/$defs/vec2" },
+        "heading_enu": { "$ref": "#/$defs/vec2" },
+        "default_mode": { "enum": ["walk", "drive"], "default": "walk" },
+        "default_rig_id": { "type": "string" },
+        "is_camp_bay": { "type": "boolean", "default": false },
+        "max_rig_length_m": { "type": "number", "minimum": 3, "maximum": 25 }
+      }
+    },
+    "road": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "points_enu_m", "half_width_m", "surface"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "points_enu_m": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4096,
+          "items": { "$ref": "#/$defs/vec2" }
+        },
+        "half_width_m": { "type": "number", "minimum": 1.0, "maximum": 18.0 },
+        "surface": { "enum": ["bitumen", "gravel", "grass", "silt", "creek_bank"] },
+        "speed_limit_kmh": { "type": "number", "minimum": 5, "maximum": 110 },
+        "caravan_suitable": { "type": "boolean", "default": true }
+      }
+    },
+    "scenery_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "sha256", "bytes", "centre_enu_m", "radius_m"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/safe_url" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 25165824 },
+        "centre_enu_m": { "$ref": "#/$defs/vec2" },
+        "radius_m": { "type": "number", "minimum": 10, "maximum": 3000 },
+        "tier": { "enum": ["A", "B", "C"], "default": "B" }
+      }
+    },
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tile_id",
+        "grid",
+        "origin_enu_m",
+        "spacing_m",
+        "grid_size",
+        "heightfield",
+        "roads"
+      ],
+      "properties": {
+        "tile_id": { "type": "string", "pattern": "^tile_[a-z0-9_-]{2,48}$" },
+        "grid": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer" }
+        },
+        "label": { "type": "string" },
+        "origin_enu_m": { "$ref": "#/$defs/vec2" },
+        "spacing_m": { "type": "number", "minimum": 1.0, "maximum": 100.0 },
+        "grid_size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 3, "maximum": 513 }
+        },
+        "bounds_wgs84": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "type": "number" }
+        },
+        "heightfield": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "sha256", "bytes", "encoding"],
+          "properties": {
+            "url": { "$ref": "#/$defs/safe_url" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "bytes": { "type": "integer", "minimum": 36, "maximum": 25165824 },
+            "encoding": { "enum": ["f32le", "m64"] },
+            "min_elev_m": { "type": "number" },
+            "max_elev_m": { "type": "number" }
+          }
+        },
+        "terrain_mesh_10d": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "sha256", "bytes"],
+          "properties": {
+            "url": { "$ref": "#/$defs/safe_url" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "bytes": { "type": "integer", "minimum": 1, "maximum": 25165824 }
+          }
+        },
+        "road_mesh_10d": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["url", "sha256", "bytes"],
+          "properties": {
+            "url": { "$ref": "#/$defs/safe_url" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "bytes": { "type": "integer", "minimum": 1, "maximum": 25165824 }
+          }
+        },
+        "roads": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/road" }
+        },
+        "scenery": {
+          "type": "array",
+          "default": [],
+          "items": { "$ref": "#/$defs/scenery_ref" }
+        },
+        "neighbors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "n": { "type": ["string", "null"] },
+            "s": { "type": ["string", "null"] },
+            "e": { "type": ["string", "null"] },
+            "w": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

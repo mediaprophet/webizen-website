@@ -1,0 +1,83 @@
+{
+  "schema": "synth.asset.changelog/v1",
+  "asset_id": "https://webizen.au/production/base-tiles/neutral/water-crest-bank.10d",
+  "head_rev": 1,
+  "total_effort_minutes": 0,
+  "revisions": [
+    {
+      "rev_number": 1,
+      "revision_id": "r1",
+      "predecessor_ids": [],
+      "action": "Convert3D",
+      "created_at_epoch_s": 1796186218,
+      "user": {
+        "did": "Timothy Charles Holborn",
+        "display_name": "Timothy Charles Holborn",
+        "role": "Steward",
+        "organization": "Webizen / Qualia",
+        "jurisdiction": "AU",
+        "work_status": "SelfFunded"
+      },
+      "agent": {
+        "agent_id": "agent-synth-mcp",
+        "model_name": "Antigravity Agent",
+        "model_version": "2026-11",
+        "role": "authoring",
+        "within_validated_scope": true
+      },
+      "harness": {
+        "harness_name": "Webizen AI Synth 3D Converter",
+        "synth_version": "0.0.41.20",
+        "synth_binary_sha256": null,
+        "gpu_backend": "native",
+        "quality_profile": "production16"
+      },
+      "source_vibe_sha256": "7bac54644f1aa1f51c0dca041309ca44ebc8b8324d98d09067701337688fb396",
+      "outputs_merkle_root": "02adaf5ea21e5b84bd5c9f99aa51061876d9d64e2ca760c6cf042ef5d2d0693b",
+      "hmc_sha256": null,
+      "epistemic_horizon_q42_sha256": null,
+      "changed_resources": [
+        {
+          "key": "water-crest-bank-archetype.10d",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "de9b531ad49f0ac369c82d073c6bff9cf0eb0b18864724afe9d88c969622878b",
+          "bytes": 10176
+        },
+        {
+          "key": "water-crest-bank-provenance.n3",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "00c5908ede02d7e7b8335feb142db952086f0de61cc038463a183ea2bea95f9c",
+          "bytes": 1081
+        },
+        {
+          "key": "manifest.q42.yaml",
+          "op": "Added",
+          "old_sha256": null,
+          "new_sha256": "8ac77ab4a72771adaa2cc44c77ae499c54238b82f4cb7db6090ba350dcc38b99",
+          "bytes": 692
+        }
+      ],
+      "economics": {
+        "human_effort_minutes": 0,
+        "capital_advanced_cents": 0,
+        "reimbursable_expense_cents": 0,
+        "currency": "AUD",
+        "work_status": "SelfFunded",
+        "input_tokens": null,
+        "output_tokens": null,
+        "reasoning_tokens": null,
+        "local_inference": false,
+        "wall_time_ms": 0,
+        "asset_work_units": 0,
+        "peak_ram_bytes": 0,
+        "estimated_energy_joules": null
+      },
+      "license_contract_digest": "9d6bed6fae5d5c3e0d80cd180bb3d57ea4289c8204fb0c0059b6828d1813785c",
+      "revision_commitment_sha256": "12bbc6e25c5c2832bac3f6c5553bb0e60945d5a054f17ce45e327fd966498403",
+      "attestation_kind": "host_build_attestation",
+      "summary": "Converted 3D asset C:/github/webizen-website/production/base-tiles/neutral/src/water-crest-bank.obj under license CC-BY-NC-ND-4.0"
+    }
+  ]
+}

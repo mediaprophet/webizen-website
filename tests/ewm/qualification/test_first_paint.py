@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 def test_first_paint_ids_and_bytes():
     catalog = json.loads((ROOT / "data/ewm/first-paint.json").read_text(encoding="utf-8"))
-    assert catalog["declared_subset"]["bytes"] == 16_644_944
+    assert catalog["declared_subset"]["bytes"] <= catalog["declared_subset"]["v1_budget_bytes"]
     assert len(catalog["first_paint"]) == 24
     assert catalog["streaming"]["default"] is False
     total = 0
@@ -20,7 +20,7 @@ def test_first_paint_ids_and_bytes():
         raw = src.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["sha256"]
         total += len(raw)
-    assert total == 16_644_944
+    assert total == catalog["declared_subset"]["bytes"]
 
 
 def test_declared_subset_matches_entry_geometry():

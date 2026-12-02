@@ -1,0 +1,58 @@
+{
+  "schema": "webizen.vehicle-descriptor/v1",
+  "id": "passat-b7-solo",
+  "title": "VW Passat B7 Wagon (Solo)",
+  "rig_class": "solo-car",
+  "description": "Everyday 2.0 TDI touring wagon for peaceful regional drives, errand loops, and solo exploration across bitumen and graded gravel tracks.",
+  "tow_vehicle": {
+    "length_m": 4.77,
+    "width_m": 1.82,
+    "height_m": 1.52,
+    "wheelbase_m": 2.712,
+    "wheel_radius_m": 0.318,
+    "kerb_mass_kg": 1560,
+    "gvm_kg": 2150,
+    "gcm_kg": 3950,
+    "max_braked_tow_kg": 1800,
+    "max_towball_kg": 90,
+    "top_speed_kmh": 135,
+    "accel_mps2": 3.4,
+    "brake_mps2": 8.5,
+    "max_steer_deg": 32.1,
+    "drivetrain": "fwd",
+    "hitch_offset_z_m": -2.35
+  },
+  "trailer": null,
+  "camera": {
+    "chase_distance_m": 7.6,
+    "chase_height_m": 2.3,
+    "wide_tow_distance_m": 10.8,
+    "wide_tow_height_m": 3.2,
+    "fov_min_deg": 54.0,
+    "fov_max_deg": 68.0,
+    "auto_recenter_s": 2.2
+  },
+  "thermal": {
+    "normal_coolant_c": 88.0,
+    "warn_coolant_c": 104.0,
+    "normal_oil_c": 92.0,
+    "warn_oil_c": 124.0,
+    "grade_load_factor": 0.55
+  },
+  "living_fitout": {
+    "berths": 1,
+    "supports_camp_deploy": false,
+    "deploy_features": [],
+    "solar_watts": 0,
+    "battery_kwh": 0.8,
+    "water_litres": 10,
+    "self_contained": false
+  },
+  "economics_aud": {
+    "purchase_estimate_aud": 12500,
+    "fitout_estimate_aud": 450,
+    "weekly_fuel_maint_aud": 135,
+    "fuel_l_per_100km_solo": 6.2,
+    "fuel_l_per_100km_towing": 6.2
+  }
+}

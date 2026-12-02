@@ -231,6 +231,11 @@ def main() -> int:
     for place in place_index.get("places") or []:
         bases[place["id"]] = list(place.get("base") or [])
         enhancements[place["id"]] = list(place.get("enhancement") or [])
+    # Base exhibits in their own place should not fill other places' enhancement windows.
+    place_base_assets = {
+        asset_id for place_id, ids in bases.items() if place_id != "field-studio"
+        for asset_id in ids
+    }
     if "canberra-public-reference" not in bases:
         bases["canberra-public-reference"] = list(first_paint)
 
@@ -316,7 +321,8 @@ def main() -> int:
             fact(uri, "forPlace", CAT + "place/" + row["place_id"])
         fact(uri, "epistemicClass", row.get("epistemic_class", "authored-artwork"))
         fact(uri, "family", row.get("family", "TenD"))
-        fact(uri, "role", row["role"])
+        role = "Base" if row["scene_id"] in place_base_assets else row["role"]
+        fact(uri, "role", role)
         fact(uri, "obligation", row["obligation"])
         fact(uri, "sha256", row["sha256"])
         fact(uri, "bytes", lit_int(row["bytes"]))

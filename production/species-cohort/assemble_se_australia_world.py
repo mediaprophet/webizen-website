@@ -25,6 +25,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -32,7 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 TERRAIN_DIR = REPO / "production" / "terrain-v2"
-ECO_INTENT_ROOT = Path(r"C:\github\eco-intent")
+ECO_INTENT_ROOT = Path(os.environ.get("WEBIZEN_ECO_INTENT_ROOT", REPO.parent / "eco-intent"))
 
 sys.path.insert(0, str(TERRAIN_DIR))
 import build_terrain_v2 as tv2  # noqa: E402
@@ -192,6 +193,123 @@ SPECIES_ECOLOGY_META = {
         "rhizosphere_signaling": "0.1-40 Hz understorey root bio-electric & pollinator-nurse fluxes",
         "target_count": 90,
         "root_radius_m": 0.6,
+    },
+    "rytidosperma-caespitosum": {
+        "zone": "box-gum-woodland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 1.9,
+        "mycorrhizal_type": "AM C3 Wallaby-Grass Symbiosis",
+        "rhizosphere_signaling": "0.1-35 Hz C3 grass rhizosphere exudate & drought-dormancy signaling",
+        "target_count": 64,
+        "root_radius_m": 0.12,
+    },
+    "microlaena-stipoides": {
+        "zone": "wet-sclerophyll-gully",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.1,
+        "mycorrhizal_type": "AM Shade-Tolerant C3 Grass Symbiosis",
+        "rhizosphere_signaling": "0.1-35 Hz year-round forest-floor moisture & C/N exudate pulses",
+        "target_count": 64,
+        "root_radius_m": 0.12,
+    },
+    "austrostipa-scabra": {
+        "zone": "granite-ridge-headland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 1.8,
+        "mycorrhizal_type": "AM Dry-Slope Speargrass Symbiosis",
+        "rhizosphere_signaling": "0.1-30 Hz deep fibrous root hydraulic redistribution & soil binding",
+        "target_count": 56,
+        "root_radius_m": 0.12,
+    },
+    "lolium-perenne": {
+        "zone": "riparian-floodplain",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.0,
+        "mycorrhizal_type": "AM + Epichloë Endophyte Pasture Sward Symbiosis",
+        "rhizosphere_signaling": "0.1-30 Hz pasture sward root exudate & alkaloid defense signaling",
+        "target_count": 48,
+        "root_radius_m": 0.10,
+    },
+    "taraxacum-officinale": {
+        "zone": "riparian-floodplain",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.6,
+        "mycorrhizal_type": "AM Taproot Rosette Symbiosis",
+        "rhizosphere_signaling": "0.1-25 Hz taproot latex/inulin & potassium-mobilizing exudates",
+        "target_count": 36,
+        "root_radius_m": 0.08,
+    },
+    "hypochaeris-radicata": {
+        "zone": "box-gum-woodland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.2,
+        "mycorrhizal_type": "AM Perennial Taproot Rosette Symbiosis",
+        "rhizosphere_signaling": "0.1-25 Hz deep taproot moisture & pollinator-forage allocation",
+        "target_count": 36,
+        "root_radius_m": 0.08,
+    },
+    "microseris-walteri": {
+        "zone": "box-gum-woodland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.3,
+        "mycorrhizal_type": "AM Tuberous Murnong Guild",
+        "rhizosphere_signaling": "0.1-35 Hz seasonal inulin tuber storage & mycorrhizal P/C exchange",
+        "target_count": 48,
+        "root_radius_m": 0.08,
+    },
+    "plantago-lanceolata": {
+        "zone": "riparian-floodplain",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.4,
+        "mycorrhizal_type": "AM Ribwort Rosette Guild (aucubin/catalpol iridoid exudates)",
+        "rhizosphere_signaling": "0.1-30 Hz iridoid glycoside nitrification-inhibiting root exudates",
+        "target_count": 36,
+        "root_radius_m": 0.08,
+    },
+    "trifolium-repens": {
+        "zone": "riparian-floodplain",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 3.0,
+        "mycorrhizal_type": "AM + Rhizobium leguminosarum N2-Fixing Root Nodules",
+        "rhizosphere_signaling": "0.1-40 Hz flavonoid nod-gene induction & symbiotic N2-fixation flux",
+        "target_count": 44,
+        "root_radius_m": 0.08,
+    },
+    "dichondra-repens": {
+        "zone": "wet-sclerophyll-gully",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 3.5,
+        "mycorrhizal_type": "AM Mat-Forming Stoloniferous Understorey Symbiosis",
+        "rhizosphere_signaling": "0.1-35 Hz nodal rootlet moisture retention & surface soil stabilization",
+        "target_count": 48,
+        "root_radius_m": 0.06,
+    },
+    "wahlenbergia-capillaris": {
+        "zone": "box-gum-woodland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.8,
+        "mycorrhizal_type": "AM Campanulaceae Grassland Herb Symbiosis",
+        "rhizosphere_signaling": "0.1-30 Hz fine rootlet phosphorus uptake & floral nectar signaling",
+        "target_count": 44,
+        "root_radius_m": 0.08,
+    },
+    "bulbine-bulbosa": {
+        "zone": "box-gum-woodland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.2,
+        "mycorrhizal_type": "AM Cormous Geophyte Symbiosis",
+        "rhizosphere_signaling": "0.1-35 Hz starch-corm geophyte storage & spring wet-flush activation",
+        "target_count": 44,
+        "root_radius_m": 0.08,
+    },
+    "chrysocephalum-apiculatum": {
+        "zone": "granite-ridge-headland",
+        "locomotion_class": "sessile_flora",
+        "sway_hz": 2.5,
+        "mycorrhizal_type": "AM Asteraceae Dry-Woodland Forb Guild",
+        "rhizosphere_signaling": "0.1-35 Hz xeric root-crown mycorrhizal exchange & pollinator beacon",
+        "target_count": 44,
+        "root_radius_m": 0.10,
     },
 }
 
@@ -388,8 +506,9 @@ def _near_clearing_dist(x: float, z: float) -> float:
 def main() -> int:
     catalog = json.loads(SPECIES_CATALOG_JSON.read_text(encoding="utf-8"))
     terrain = json.loads(TERRAIN_MANIFEST_JSON.read_text(encoding="utf-8"))
+    runtime_terrain = {**terrain["assets"], **terrain.get("runtime_3d", {})}
     by_slug = {s["slug"]: s for s in catalog["species"]}
-    assert len(by_slug) == 17, f"Expected 17 species, got {len(by_slug)}"
+    assert len(by_slug) == 30, f"Expected 30 species, got {len(by_slug)}"
 
     # Separate spacing lists for canopy trees, shrubs, groundcover grasses, and fauna
     tree_positions: list[tuple[float, float]] = []
@@ -725,6 +844,58 @@ def main() -> int:
             add_individual(slug, x, buried_flora_y(slug, x, z), z, idx, u_age, hscale, vigor, stress, "riparian-floodplain")
             grass_positions.append((x, z))
 
+    # 4g. Groundcover Cohort (WEB-WP-16G: 13 SE Australian grasses, herbs & wildflowers)
+    groundcover_specs = [
+        ("rytidosperma-caespitosum", 14101, 15.8, 175.0, "box-gum-woodland", 4),
+        ("microlaena-stipoides", 14303, 15.5, 165.0, "wet-sclerophyll-gully", 4),
+        ("austrostipa-scabra", 14519, 18.0, 180.0, "granite-ridge-headland", 4),
+        ("lolium-perenne", 14731, 15.6, 155.0, "riparian-floodplain", 4),
+        ("taraxacum-officinale", 14947, 15.5, 145.0, "riparian-floodplain", 3),
+        ("hypochaeris-radicata", 15161, 15.8, 160.0, "box-gum-woodland", 3),
+        ("microseris-walteri", 15373, 16.0, 170.0, "box-gum-woodland", 4),
+        ("plantago-lanceolata", 15583, 15.6, 155.0, "riparian-floodplain", 3),
+        ("trifolium-repens", 15791, 15.5, 150.0, "riparian-floodplain", 4),
+        ("dichondra-repens", 16001, 15.5, 160.0, "wet-sclerophyll-gully", 4),
+        ("wahlenbergia-capillaris", 16217, 16.0, 170.0, "box-gum-woodland", 4),
+        ("bulbine-bulbosa", 16421, 15.8, 165.0, "box-gum-woodland", 4),
+        ("chrysocephalum-apiculatum", 16633, 17.0, 175.0, "granite-ridge-headland", 4),
+    ]
+    for slug, seed_off, min_c_r, max_c_r, zone, cluster_n in groundcover_specs:
+        target = SPECIES_ECOLOGY_META[slug]["target_count"]
+        for ax, az in place_clearing_or_catchment(candidate_points(seed_off, 16000), min_c_r, max_c_r):
+            if len(placed_by_slug[slug]) >= target:
+                break
+            d_river = abs(ax - tv2.river_x(az))
+            surf_ay = tv2.terrain_height(ax, az)
+            if zone == "riparian-floodplain" and not (5.5 <= d_river <= 45.0 and 0.4 <= surf_ay <= 14.0):
+                continue
+            if zone == "wet-sclerophyll-gully" and not ((ax < -35.0 and az < -10.0 and d_river >= 6.0) or (5.8 <= d_river <= 24.0)):
+                continue
+            if zone == "granite-ridge-headland" and not (surf_ay >= 6.5 and d_river >= 14.0):
+                continue
+            if zone == "box-gum-woodland" and not (d_river >= 10.0 and 1.2 <= surf_ay <= 22.0):
+                continue
+            if not is_clear_of_infrastructure(ax, az, 0.9):
+                continue
+            for member in range(cluster_n):
+                if len(placed_by_slug[slug]) >= target:
+                    break
+                ang = member * (math.tau / cluster_n) + halton(len(placed_by_slug[slug]) + 13, 5) * 1.3
+                rad = 0.45 + 1.35 * halton(len(placed_by_slug[slug]) + 31, 3)
+                x = ax + math.cos(ang) * rad
+                z = az + math.sin(ang) * rad
+                if abs(x - tv2.river_x(z)) < 5.2 or not is_clear_of_infrastructure(x, z, 0.65):
+                    continue
+                if too_close(x, z, tree_positions, 1.4):
+                    continue
+                idx = len(placed_by_slug[slug])
+                u_age = 0.55 + 0.45 * halton(idx + 7, 5)
+                hscale = 0.82 + 0.36 * halton(idx + 19, 7)
+                vigor = 0.88 + 0.22 * halton(idx + 29, 3)
+                stress = [0.10, 0.07, 0.06, 0.08]
+                add_individual(slug, x, buried_flora_y(slug, x, z), z, idx, u_age, hscale, vigor, stress, zone)
+                grass_positions.append((x, z))
+
     # 5. Fauna Placements (6 species across authentic zones + visible near clearing 30-70 m)
     # 5a. Ornithorhynchus anatinus (Platypus) along creek banks (dist_to_river in 4.2..9.0 m)
     slug = "ornithorhynchus-anatinus"
@@ -905,13 +1076,7 @@ def main() -> int:
         "bounds_xz_m": [-300.0, 300.0],
         "origin_lat_lon": terrain["assets"]["m64"]["origin_lat_lon"],
         "campsite_ground_y": tv2.CAMPSITE_LEVEL,
-        "terrain": {
-            "lod0": terrain["assets"]["lod0"],
-            "lod1": terrain["assets"]["lod1"],
-            "water": terrain["assets"]["water"],
-            "m64": terrain["assets"]["m64"],
-            "pbr_textures": terrain["pbr_textures"],
-        },
+        "terrain": {**runtime_terrain, "pbr_textures": terrain["pbr_textures"]},
         "species_count": len(species_records),
         "total_placements": len(all_placements),
         "placement_counts": counts,
@@ -939,12 +1104,12 @@ def main() -> int:
         '    rel:id "se-australia-catchment" ;',
         '    rel:title "SE Australia Living Catchment (600 m x 600 m)" ;',
         '    rel:hasSceneVolume "/data/ewm/places/se-australia-catchment.q42" ;',
-        '    rel:terrainLod0Url "/production/terrain-v2/catchment-600m-lod0.10d" ;',
-        f'    rel:terrainLod0Sha256 {ttl_str(terrain["assets"]["lod0"]["sha256"])} ;',
-        '    rel:terrainLod1Url "/production/terrain-v2/catchment-600m-lod1.10d" ;',
-        f'    rel:terrainLod1Sha256 {ttl_str(terrain["assets"]["lod1"]["sha256"])} ;',
-        '    rel:waterUrl "/production/terrain-v2/catchment-600m-water.10d" ;',
-        f'    rel:waterSha256 {ttl_str(terrain["assets"]["water"]["sha256"])} ;',
+        f'    rel:terrainLod0Url {ttl_str("/" + runtime_terrain["lod0"]["path"])} ;',
+        f'    rel:terrainLod0Sha256 {ttl_str(runtime_terrain["lod0"]["sha256"])} ;',
+        f'    rel:terrainLod1Url {ttl_str("/" + runtime_terrain["lod1"]["path"])} ;',
+        f'    rel:terrainLod1Sha256 {ttl_str(runtime_terrain["lod1"]["sha256"])} ;',
+        f'    rel:waterUrl {ttl_str("/" + runtime_terrain["water"]["path"])} ;',
+        f'    rel:waterSha256 {ttl_str(runtime_terrain["water"]["sha256"])} ;',
         '    rel:terrainM64Url "/production/terrain-v2/catchment-600m.m64" ;',
         f'    rel:terrainM64Sha256 {ttl_str(terrain["assets"]["m64"]["sha256"])} ;',
         f"    rel:speciesCount {len(species_records)} ;",

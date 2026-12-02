@@ -1,0 +1,54 @@
+{
+  "schema": "webizen.world-pack-index/v1",
+  "version": "1.0.0",
+  "packs": [
+    {
+      "id": "civics-welfare",
+      "version": "1.0.0",
+      "title": "Civics.au Welfare & Maslow's Challenge — Community Grounds",
+      "category": "civics-welfare",
+      "summary": "Explore Australia's Community Grounds early-intervention model from three separated perspectives — a Person Rebuilding ($600/wk baseline, $15/night powered bay, rig & solar tradeoffs), a Council/Government Officer (capex/opex vs crisis-accommodation cost shift), and a Community Steward (fair-terms microgrid contracts, UDHR Art. 27 attribution, and paraconsistent dispute resolution). Fictional simulation — never assigns a morality or human-worth score.",
+      "url": "/data/ewm/packs/civics-welfare/pack.json",
+      "sha256": "4dfa240167718afe9a92b304a1d64f18a3472a4b36cedc70a7df2a632c72c2ea",
+      "bytes": 37585,
+      "entry_spawn": "community-grounds",
+      "ontology_q42_url": "/data/ewm/packs/civics-welfare/civics-welfare.q42",
+      "ontology_q42_sha256": "d00a037951b7917957d36afda4bac715e552c90453e7f8e5f6498dde4f0c9a14",
+      "ontology_q42_bytes": 21067,
+      "non_violent": true,
+      "not_real_world_advice_notice": "Fictional scenario — not real-world financial, legal, medical, or service-eligibility advice. Grounded in civics.au concept notes and poiesis/game-demo fixtures; personal LifeChapter choices stay private and local to your browser."
+    },
+    {
+      "id": "ecopunk-biosphere",
+      "version": "1.0.0",
+      "title": "Ecopunk Biosphere & Catchments",
+      "category": "ecopunk-biosphere",
+      "summary": "Peaceful open-world biosphere touring across Woodland Field Studio, Cotter Bend Campground, and Stromlo Gateway: relocate and deploy the Jayco camper base, survey real intenteco catchment flora and fauna with Binoculars (B), and practice smooth wildlife-yielding eco-driving.",
+      "url": "/data/ewm/packs/ecopunk-biosphere/pack.json",
+      "sha256": "8de4cef7b81946e8409c398834940019558c18d0cc8f854514212002aa3860c9",
+      "bytes": 16139,
+      "entry_spawn": "woodland-camp",
+      "ontology_q42_url": "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.q42",
+      "ontology_q42_sha256": "1e872766d51e847a0679036639cc52e64df4c78d556ea3c696bb9432dc391b53",
+      "ontology_q42_bytes": 9961,
+      "non_violent": true,
+      "not_real_world_advice_notice": "Fictional ecological touring & biosphere survey scenario — not real-world ecological management, park regulation, driving instruction, financial, legal, medical, or service-eligibility advice."
+    },
+    {
+      "id": "qualiadb-showcase",
+      "version": "1.0.0",
+      "title": "QualiaDB Ecosystem Showcase",
+      "category": "qualiadb-showcase",
+      "summary": "Four interactive in-world technical stations demonstrating live SPARQL/GeoSPARQL queries over .q42 volumes, SHACL & deontic agreement verification, off-grid solar/thermal digital twin physics, and Holographic .10d v2 (HOLO 0x0306) floating-origin tile inspection.",
+      "url": "/data/ewm/packs/qualiadb-showcase/pack.json",
+      "sha256": "66ba3f4627cd70c82e35b7034f776dab02bb1369c2b46c62c75a836ca17ef90d",
+      "bytes": 18778,
+      "entry_spawn": "woodland-camp",
+      "ontology_q42_url": "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.q42",
+      "ontology_q42_sha256": "6df476e3efeceae60ad00508ea8a476d8c931a625988559be19bf2ec262021e4",
+      "ontology_q42_bytes": 10467,
+      "non_violent": true,
+      "not_real_world_advice_notice": "Fictional technical & civic-commons showcase scenario — not real-world financial, legal, medical, engineering certification, or service-eligibility advice."
+    }
+  ]
+}

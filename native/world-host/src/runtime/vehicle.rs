@@ -1,18 +1,34 @@
-//! Drivable VW Passat B7 Wagon + Articulated 1980s Jayco Wind-Up Camper Trailer dynamics.
+//! Drivable Multi-Rig Peaceful Touring & Living Vehicle Physics.
 //!
-//! Pure-Rust, deterministic, zero-external-crate physics module supporting:
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//!
+//! Pure-Rust, deterministic, non-violent vehicle & articulated-trailer simulation supporting:
+//! - Solo passenger cars (`solo-car`), car + camper-trailer (`car-camper-trailer`),
+//!   self-contained campervans (`campervan`), 4WD + heavy caravan (`4wd-caravan`), and
+//!   4WD + roof-top tent (`4wd-rooftop-tent`) driven from declarative `VehicleDescriptor` JSON.
 //! - 4-wheel independent spring-damper suspension (`FL`, `FR`, `RL`, `RR`) sampling terrain
 //!   `height_at(x, z)` independently for realistic heave, pitch (nose dive/squat), and roll.
-//! - Slip-angle tyre friction across 5 ecological/road `SurfaceType` grip profiles.
-//! - Ackermann steering geometry with speed-sensitive damping, 6-speed automatic gearbox
-//!   (`P / R / N / D1..D6`), steep-slope (`>28°`) traction loss clamp, and circular obstacle
-//!   collision response (trees, campsite dome, community-grounds perimeter).
-//! - Articulated Jayco camper trailer ball-hitch coupling with reverse-steering articulation,
-//!   jackknife angle clamping (`±72°`), 2-wheel terrain-conforming pitch/roll, and hitch/unhitch.
+//! - Slip-angle tyre friction across 5 ecological/road `SurfaceType` grip profiles,
+//!   tow-load braking & climb thermal telemetry, Ackermann steering with speed-sensitive damping,
+//!   6-speed automatic gearbox (`P / R / N / D1..D6`), steep-slope (`>28°`) traction loss clamp,
+//!   and gentle non-violent obstacle deflection (`soft_deflect`) + upright recovery (`R`).
+//! - Articulated camper-trailer / caravan ball-hitch coupling with reverse-steering articulation,
+//!   jackknife warning (`|angle| > 55°`) & clamp, 2-wheel terrain-conforming pitch/roll,
+//!   polite horn (`G`), and parked Camp Deploy / Pack (`K`).
 
 #![allow(dead_code)]
 
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use std::f64::consts::{FRAC_PI_2, PI};
+
+// ---------------------------------------------------------------------------
+// Multi-Rig & Open-World Contract Constants
+// ---------------------------------------------------------------------------
+pub const VEHICLE_DESCRIPTOR_SCHEMA: &str = "webizen.vehicle-descriptor/v1";
+pub const JACKKNIFE_WARNING_DEG: f64 = 55.0;
+pub const CAMP_DEPLOY_MAX_SPEED_KMH: f64 = 1.0;
+pub const CAMP_DEPLOY_DRIVE_BLOCK_MSG: &str = "Pack up camp (K) before driving";
 
 // ---------------------------------------------------------------------------
 // VW Passat B7 Wagon Physical Constants
@@ -97,6 +113,28 @@ impl SurfaceType {
             SurfaceType::CreekBank => "CreekBank",
         }
     }
+
+    /// Lowercase surface identifier matching `window.__webizenVehicleState` (`bridge-events.md`).
+    pub const fn bridge_str(self) -> &'static str {
+        match self {
+            SurfaceType::BitumenRoad => "bitumen",
+            SurfaceType::GravelTrack => "gravel",
+            SurfaceType::GrassClearing => "grass",
+            SurfaceType::AlluvialSilt => "silt",
+            SurfaceType::CreekBank => "creek_bank",
+        }
+    }
+
+    /// Surface rolling roughness factor used for climb/tow thermal load modelling.
+    pub const fn thermal_roughness(self) -> f64 {
+        match self {
+            SurfaceType::BitumenRoad => 0.04,
+            SurfaceType::GravelTrack => 0.18,
+            SurfaceType::GrassClearing => 0.24,
+            SurfaceType::AlluvialSilt => 0.34,
+            SurfaceType::CreekBank => 0.42,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -142,9 +180,10 @@ impl Gear {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DriveCameraMode {
     ChaseFollow,
+    WideTowChase,
     BonnetHood,
     CockpitDriver,
 }
@@ -153,6 +192,7 @@ impl DriveCameraMode {
     pub const fn as_str(self) -> &'static str {
         match self {
             DriveCameraMode::ChaseFollow => "ChaseFollow",
+            DriveCameraMode::WideTowChase => "WideTowChase",
             DriveCameraMode::BonnetHood => "BonnetHood",
             DriveCameraMode::CockpitDriver => "CockpitDriver",
         }
@@ -160,9 +200,421 @@ impl DriveCameraMode {
 
     pub const fn next(self) -> Self {
         match self {
-            DriveCameraMode::ChaseFollow => DriveCameraMode::BonnetHood,
+            DriveCameraMode::ChaseFollow => DriveCameraMode::WideTowChase,
+            DriveCameraMode::WideTowChase => DriveCameraMode::BonnetHood,
             DriveCameraMode::BonnetHood => DriveCameraMode::CockpitDriver,
             DriveCameraMode::CockpitDriver => DriveCameraMode::ChaseFollow,
+        }
+    }
+
+    /// Parse UI / bridge camera mode string (`webizen:drive-camera-toggle`).
+    pub fn parse_lossy(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().as_str() {
+            "chase" | "chasefollow" | "chase-follow" => Some(DriveCameraMode::ChaseFollow),
+            "wide" | "widetow" | "widetowchase" | "wide-tow" | "wide-tow-chase" => {
+                Some(DriveCameraMode::WideTowChase)
+            }
+            "bonnet" | "hood" | "bonnethood" | "bonnet-hood" => Some(DriveCameraMode::BonnetHood),
+            "cockpit" | "driver" | "cockpitdriver" | "cockpit-driver" => {
+                Some(DriveCameraMode::CockpitDriver)
+            }
+            _ => None,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Declarative Multi-Rig Descriptor Schema (`vehicle-descriptor.schema.json`)
+// ---------------------------------------------------------------------------
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_auto_recenter_s() -> f64 {
+    2.2
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RigClass {
+    SoloCar,
+    CarCamperTrailer,
+    Campervan,
+    #[serde(rename = "4wd-caravan")]
+    FourWdCaravan,
+    #[serde(rename = "4wd-rooftop-tent")]
+    FourWdRooftopTent,
+}
+
+impl RigClass {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            RigClass::SoloCar => "solo-car",
+            RigClass::CarCamperTrailer => "car-camper-trailer",
+            RigClass::Campervan => "campervan",
+            RigClass::FourWdCaravan => "4wd-caravan",
+            RigClass::FourWdRooftopTent => "4wd-rooftop-tent",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Drivetrain {
+    Fwd,
+    Rwd,
+    Awd,
+    #[serde(rename = "4wd")]
+    FourWd,
+}
+
+impl Drivetrain {
+    /// Modest off-bitumen traction multiplier for AWD/4WD rigs (strictly capped by physics).
+    pub const fn loose_surface_grip_scale(self, surface: SurfaceType) -> f64 {
+        match (self, surface) {
+            (Drivetrain::FourWd, SurfaceType::GravelTrack) => 1.12,
+            (Drivetrain::FourWd, SurfaceType::GrassClearing) => 1.15,
+            (Drivetrain::FourWd, SurfaceType::AlluvialSilt) => 1.22,
+            (Drivetrain::FourWd, SurfaceType::CreekBank) => 1.25,
+            (Drivetrain::Awd, SurfaceType::GravelTrack) => 1.08,
+            (Drivetrain::Awd, SurfaceType::GrassClearing) => 1.10,
+            (Drivetrain::Awd, SurfaceType::AlluvialSilt) => 1.12,
+            (Drivetrain::Awd, SurfaceType::CreekBank) => 1.14,
+            _ => 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TrailerKind {
+    CamperTrailer,
+    CaravanSingleAxle,
+    CaravanTandem,
+    UtilityTrailer,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum DeployFeature {
+    PopTop,
+    Awning,
+    StabiliserLegs,
+    PortableSolar,
+    StarlinkDish,
+    Annex,
+    RooftopTent,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TowVehicleSpec {
+    #[serde(default)]
+    pub asset_10d_url: Option<String>,
+    #[serde(default)]
+    pub asset_sha256: Option<String>,
+    pub length_m: f64,
+    pub width_m: f64,
+    pub height_m: f64,
+    pub wheelbase_m: f64,
+    pub wheel_radius_m: f64,
+    pub kerb_mass_kg: f64,
+    pub gvm_kg: f64,
+    pub gcm_kg: f64,
+    pub max_braked_tow_kg: f64,
+    pub max_towball_kg: f64,
+    pub top_speed_kmh: f64,
+    pub accel_mps2: f64,
+    pub brake_mps2: f64,
+    pub max_steer_deg: f64,
+    pub drivetrain: Drivetrain,
+    #[serde(default)]
+    pub hitch_offset_z_m: Option<f64>,
+}
+
+impl TowVehicleSpec {
+    pub fn effective_hitch_offset_z_m(&self) -> f64 {
+        self.hitch_offset_z_m
+            .unwrap_or_else(|| -(self.length_m * 0.49))
+    }
+
+    pub fn effective_track_width_m(&self) -> f64 {
+        (self.width_m - 0.268).clamp(1.30, 2.25)
+    }
+
+    pub fn effective_max_steer_rad(&self) -> f64 {
+        self.max_steer_deg.to_radians().clamp(0.30, 0.80)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrailerSpec {
+    pub id: String,
+    pub title: String,
+    pub kind: TrailerKind,
+    #[serde(default)]
+    pub asset_10d_url: Option<String>,
+    #[serde(default)]
+    pub asset_sha256: Option<String>,
+    pub length_m: f64,
+    pub width_m: f64,
+    pub height_m: f64,
+    pub axle_offset_m: f64,
+    pub atm_kg: f64,
+    pub towball_kg: f64,
+    pub max_articulation_deg: f64,
+    pub occludes_rear_mirror: bool,
+    #[serde(default = "default_true")]
+    pub hitchable_default: bool,
+}
+
+impl TrailerSpec {
+    pub fn effective_track_width_m(&self) -> f64 {
+        (self.width_m - 0.23).clamp(1.20, 2.35)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CameraSpec {
+    pub chase_distance_m: f64,
+    pub chase_height_m: f64,
+    pub wide_tow_distance_m: f64,
+    pub wide_tow_height_m: f64,
+    pub fov_min_deg: f64,
+    pub fov_max_deg: f64,
+    #[serde(default = "default_auto_recenter_s")]
+    pub auto_recenter_s: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThermalSpec {
+    pub normal_coolant_c: f64,
+    pub warn_coolant_c: f64,
+    pub normal_oil_c: f64,
+    pub warn_oil_c: f64,
+    pub grade_load_factor: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LivingFitoutSpec {
+    pub berths: u8,
+    pub supports_camp_deploy: bool,
+    #[serde(default)]
+    pub deploy_features: Vec<DeployFeature>,
+    pub solar_watts: f64,
+    pub battery_kwh: f64,
+    pub water_litres: f64,
+    pub self_contained: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EconomicsAudSpec {
+    pub purchase_estimate_aud: f64,
+    pub fitout_estimate_aud: f64,
+    pub weekly_fuel_maint_aud: f64,
+    #[serde(default)]
+    pub fuel_l_per_100km_solo: Option<f64>,
+    #[serde(default)]
+    pub fuel_l_per_100km_towing: Option<f64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VehicleDescriptor {
+    pub schema: String,
+    pub id: String,
+    pub title: String,
+    pub rig_class: RigClass,
+    #[serde(default)]
+    pub description: Option<String>,
+    pub tow_vehicle: TowVehicleSpec,
+    #[serde(default)]
+    pub trailer: Option<TrailerSpec>,
+    pub camera: CameraSpec,
+    pub thermal: ThermalSpec,
+    pub living_fitout: LivingFitoutSpec,
+    pub economics_aud: EconomicsAudSpec,
+}
+
+impl VehicleDescriptor {
+    /// Parse and validate a `webizen.vehicle-descriptor/v1` JSON document.
+    pub fn parse_json(raw: &str) -> Result<Self, String> {
+        let desc: Self =
+            serde_json::from_str(raw).map_err(|e| format!("Invalid vehicle descriptor JSON: {e}"))?;
+        desc.validate()?;
+        Ok(desc)
+    }
+
+    /// Structural and physical sanity checks mirroring `vehicle-descriptor.schema.json`.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.schema != VEHICLE_DESCRIPTOR_SCHEMA {
+            return Err(format!(
+                "Unsupported vehicle descriptor schema '{}', expected '{}'",
+                self.schema, VEHICLE_DESCRIPTOR_SCHEMA
+            ));
+        }
+        if self.id.len() < 2 || self.id.len() > 49 {
+            return Err(format!("Invalid vehicle id length: '{}'", self.id));
+        }
+        if !self
+            .id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            || self.id.starts_with('-')
+        {
+            return Err(format!("Invalid vehicle id characters: '{}'", self.id));
+        }
+        if self.title.trim().is_empty() {
+            return Err("Vehicle title must not be empty".into());
+        }
+        if !(2.5..=10.0).contains(&self.tow_vehicle.length_m)
+            || !(1.8..=6.0).contains(&self.tow_vehicle.wheelbase_m)
+            || !(700.0..=5500.0).contains(&self.tow_vehicle.kerb_mass_kg)
+            || !(40.0..=140.0).contains(&self.tow_vehicle.top_speed_kmh)
+            || !(0.8..=6.0).contains(&self.tow_vehicle.accel_mps2)
+            || !(2.5..=10.0).contains(&self.tow_vehicle.brake_mps2)
+        {
+            return Err(format!("Tow vehicle physical parameters out of bounds for '{}'", self.id));
+        }
+        if self.camera.fov_max_deg < self.camera.fov_min_deg {
+            return Err("camera.fov_max_deg must be >= camera.fov_min_deg".into());
+        }
+        if self.camera.wide_tow_distance_m < self.camera.chase_distance_m {
+            return Err("camera.wide_tow_distance_m must be >= camera.chase_distance_m".into());
+        }
+        if self.thermal.warn_coolant_c <= self.thermal.normal_coolant_c
+            || self.thermal.warn_oil_c <= self.thermal.normal_oil_c
+        {
+            return Err("thermal warning thresholds must exceed normal operating temps".into());
+        }
+        if let Some(tr) = &self.trailer {
+            if !(1.2..=6.5).contains(&tr.axle_offset_m)
+                || !(350.0..=3800.0).contains(&tr.atm_kg)
+                || !(45.0..=82.0).contains(&tr.max_articulation_deg)
+            {
+                return Err(format!("Trailer physical parameters out of bounds for '{}'", tr.id));
+            }
+        }
+        Ok(())
+    }
+
+    /// Built-in default descriptor for the gold VW Passat B7 + 1980s Jayco Swan camper-trailer.
+    pub fn default_passat_b7_jayco() -> Self {
+        Self {
+            schema: VEHICLE_DESCRIPTOR_SCHEMA.to_string(),
+            id: "passat-b7-jayco".to_string(),
+            title: "VW Passat B7 + 1980s Jayco Swan Camper-Trailer".to_string(),
+            rig_class: RigClass::CarCamperTrailer,
+            description: Some(
+                "Gold VW Passat B7 Wagon paired with an articulated 1980s Jayco Swan wind-up camper-trailer."
+                    .to_string(),
+            ),
+            tow_vehicle: TowVehicleSpec {
+                asset_10d_url: None,
+                asset_sha256: None,
+                length_m: 4.77,
+                width_m: 1.82,
+                height_m: 1.52,
+                wheelbase_m: PASSAT_WHEELBASE_M,
+                wheel_radius_m: PASSAT_WHEEL_RADIUS_M,
+                kerb_mass_kg: PASSAT_KERB_MASS_KG,
+                gvm_kg: 2150.0,
+                gcm_kg: 3950.0,
+                max_braked_tow_kg: 1800.0,
+                max_towball_kg: 90.0,
+                top_speed_kmh: 135.0,
+                accel_mps2: 3.4,
+                brake_mps2: 8.5,
+                max_steer_deg: PASSAT_MAX_STEER_RAD.to_degrees(),
+                drivetrain: Drivetrain::Fwd,
+                hitch_offset_z_m: Some(PASSAT_HITCH_OFFSET_Z_M),
+            },
+            trailer: Some(TrailerSpec {
+                id: "jayco-swan-1986".to_string(),
+                title: "1980s Jayco Swan Wind-Up Camper".to_string(),
+                kind: TrailerKind::CamperTrailer,
+                asset_10d_url: None,
+                asset_sha256: None,
+                length_m: 4.35,
+                width_m: 2.08,
+                height_m: 1.62,
+                axle_offset_m: JAYCO_DRAWBAR_LEN_M,
+                atm_kg: JAYCO_MASS_KG,
+                towball_kg: 82.0,
+                max_articulation_deg: JAYCO_MAX_JACKKNIFE_DEG,
+                occludes_rear_mirror: false,
+                hitchable_default: true,
+            }),
+            camera: CameraSpec {
+                chase_distance_m: 7.8,
+                chase_height_m: 2.6,
+                wide_tow_distance_m: 13.8,
+                wide_tow_height_m: 4.2,
+                fov_min_deg: 54.0,
+                fov_max_deg: 67.0,
+                auto_recenter_s: 2.2,
+            },
+            thermal: ThermalSpec {
+                normal_coolant_c: 89.0,
+                warn_coolant_c: 104.0,
+                normal_oil_c: 94.0,
+                warn_oil_c: 126.0,
+                grade_load_factor: 1.05,
+            },
+            living_fitout: LivingFitoutSpec {
+                berths: 4,
+                supports_camp_deploy: true,
+                deploy_features: vec![
+                    DeployFeature::PopTop,
+                    DeployFeature::Awning,
+                    DeployFeature::StabiliserLegs,
+                    DeployFeature::PortableSolar,
+                    DeployFeature::StarlinkDish,
+                    DeployFeature::Annex,
+                ],
+                solar_watts: 360.0,
+                battery_kwh: 2.56,
+                water_litres: 82.0,
+                self_contained: false,
+            },
+            economics_aud: EconomicsAudSpec {
+                purchase_estimate_aud: 19500.0,
+                fitout_estimate_aud: 4200.0,
+                weekly_fuel_maint_aud: 185.0,
+                fuel_l_per_100km_solo: Some(6.2),
+                fuel_l_per_100km_towing: Some(9.8),
+            },
+        }
+    }
+}
+
+/// Live engine coolant & oil thermal telemetry for hill-climb and tow-load awareness.
+/// Strictly informational and non-violent (advises easing off / cooling down; never explodes).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ThermalState {
+    pub coolant_temp_c: f64,
+    pub oil_temp_c: f64,
+    pub thermal_warning: bool,
+    pub ambient_c: f64,
+    pub grade_percent: f64,
+    pub thermal_load: f64,
+}
+
+impl ThermalState {
+    pub fn from_spec(spec: &ThermalSpec) -> Self {
+        Self {
+            coolant_temp_c: spec.normal_coolant_c,
+            oil_temp_c: spec.normal_oil_c,
+            thermal_warning: false,
+            ambient_c: 24.0,
+            grade_percent: 0.0,
+            thermal_load: 0.25,
         }
     }
 }
@@ -466,7 +918,7 @@ pub fn ackermann_wheel_angles(
     wheelbase: f64,
     track_width: f64,
 ) -> (f64, f64) {
-    let delta = center_steer_rad.clamp(-PASSAT_MAX_STEER_RAD, PASSAT_MAX_STEER_RAD);
+    let delta = center_steer_rad.clamp(-0.80, 0.80);
     if delta.abs() < 1e-5 {
         return (0.0, 0.0);
     }
@@ -484,7 +936,7 @@ pub fn ackermann_wheel_angles(
     }
 }
 
-/// Complete VW Passat B7 Wagon + Articulated 1980s Jayco Camper physics rig.
+/// Complete multi-rig touring/living vehicle + optional articulated trailer physics rig.
 #[derive(Clone, Debug)]
 pub struct VehicleRig {
     pub active: bool,
@@ -518,6 +970,26 @@ pub struct VehicleRig {
     pub reverse_lights_on: bool,
     pub corridor_zone: CorridorZone,
     pub last_collision: Option<&'static str>,
+    /// Active declarative rig specification (`vehicle-descriptor.schema.json`).
+    pub descriptor: VehicleDescriptor,
+    /// Whether this rig includes a hitchable trailer/caravan.
+    pub trailer_present: bool,
+    /// Live engine coolant & oil thermal telemetry.
+    pub thermal: ThermalState,
+    /// Camp deployed state (`K` key — awning, pop-top, stabilisers, portable solar).
+    pub camp_deployed: bool,
+    /// Friendly non-violent status message when throttle is softly blocked (e.g. camp deployed).
+    pub last_drive_block_reason: Option<&'static str>,
+    /// Polite horn active state (`G` key).
+    pub horn_active: bool,
+    /// House / starter battery charge percentage `[0.0, 100.0]`.
+    pub battery_pct: f64,
+    /// Fresh water tank percentage `[0.0, 100.0]`.
+    pub water_pct: f64,
+    /// Currently occupied open-world tile ID (for `telemetry_snapshot`).
+    pub active_tile_id: Option<String>,
+    /// Current ENU floating origin `[east_m, north_m]` (for `telemetry_snapshot`).
+    pub floating_origin_enu: [f64; 2],
 }
 
 impl VehicleRig {
@@ -538,21 +1010,30 @@ impl VehicleRig {
     where
         F: Fn(f64, f64) -> f64,
     {
+        let desc = VehicleDescriptor::default_passat_b7_jayco();
         let susp = SuspensionConfig::default();
-        let static_sag = (PASSAT_KERB_MASS_KG * GRAVITY_MPS2 * 0.25 / susp.k_spring)
+        let static_sag = (desc.tow_vehicle.kerb_mass_kg * GRAVITY_MPS2 * 0.25 / susp.k_spring)
             .clamp(0.0, susp.max_travel);
         let ride_height = susp.rest_length - static_sag;
         let ground_y = height_at(x, z);
 
+        let hitch_z = desc.tow_vehicle.effective_hitch_offset_z_m();
+        let drawbar_len = desc
+            .trailer
+            .as_ref()
+            .map(|t| t.axle_offset_m)
+            .unwrap_or(JAYCO_DRAWBAR_LEN_M);
         let (fx, fz) = forward_xz(yaw);
-        let hx = x + fx * PASSAT_HITCH_OFFSET_Z_M;
-        let hz = z + fz * PASSAT_HITCH_OFFSET_Z_M;
-        let tx = hx - fx * JAYCO_DRAWBAR_LEN_M;
-        let tz = hz - fz * JAYCO_DRAWBAR_LEN_M;
+        let hx = x + fx * hitch_z;
+        let hz = z + fz * hitch_z;
+        let tx = hx - fx * drawbar_len;
+        let tz = hz - fz * drawbar_len;
         let ty = height_at(tx, tz) + JAYCO_WHEEL_RADIUS_M;
 
         let surface = surface_type_at(x, z, ground_y);
         let zone = corridor_zone_at(x, z);
+        let thermal = ThermalState::from_spec(&desc.thermal);
+        let trailer_present = desc.trailer.is_some();
 
         let mut rig = Self {
             active: false,
@@ -578,7 +1059,7 @@ impl VehicleRig {
             wheels: WheelState {
                 compression: [static_sag; 4],
                 contact_y: [ground_y; 4],
-                normal_force_n: [PASSAT_KERB_MASS_KG * GRAVITY_MPS2 * 0.25; 4],
+                normal_force_n: [desc.tow_vehicle.kerb_mass_kg * GRAVITY_MPS2 * 0.25; 4],
                 steer_angle_fl: 0.0,
                 steer_angle_fr: 0.0,
                 wheel_spin_rad: 0.0,
@@ -602,14 +1083,63 @@ impl VehicleRig {
             reverse_lights_on: false,
             corridor_zone: zone,
             last_collision: None,
+            descriptor: desc,
+            trailer_present,
+            thermal,
+            camp_deployed: false,
+            last_drive_block_reason: None,
+            horn_active: false,
+            battery_pct: 88.0,
+            water_pct: 85.0,
+            active_tile_id: None,
+            floating_origin_enu: [0.0, 0.0],
         };
         rig.update_trailer_terrain(&height_at);
         rig
     }
 
+    /// Apply a declarative `VehicleDescriptor` (solo car, camper-trailer, campervan,
+    /// 4WD + caravan, or 4WD + roof-top tent) to this live rig while preserving position/heading.
+    pub fn apply_descriptor(&mut self, desc: &VehicleDescriptor) {
+        self.descriptor = desc.clone();
+        self.trailer_present = desc.trailer.is_some();
+        self.camp_deployed = false;
+        self.last_drive_block_reason = None;
+        self.thermal = ThermalState::from_spec(&desc.thermal);
+
+        // Scale spring & damper rates with kerb mass so heavier 4WDs / campervans maintain
+        // consistent static sag and smooth natural suspension frequency.
+        let mass_ratio = (desc.tow_vehicle.kerb_mass_kg / PASSAT_KERB_MASS_KG).clamp(0.6, 3.5);
+        self.suspension.k_spring = SUSPENSION_K_SPRING_NPM * mass_ratio;
+        self.suspension.c_damper = SUSPENSION_C_DAMPER_NSPM * mass_ratio.sqrt();
+
+        let static_sag = (desc.tow_vehicle.kerb_mass_kg * GRAVITY_MPS2 * 0.25
+            / self.suspension.k_spring)
+            .clamp(0.0, self.suspension.max_travel);
+        self.wheels.compression = [static_sag; 4];
+        self.wheels.normal_force_n = [desc.tow_vehicle.kerb_mass_kg * GRAVITY_MPS2 * 0.25; 4];
+
+        if let Some(tr) = &desc.trailer {
+            let (hx, hz) = self.hitch_ball_world_xz();
+            let (fx, fz) = forward_xz(self.yaw);
+            self.trailer.yaw = self.yaw;
+            self.trailer.yaw_rate = 0.0;
+            self.trailer.hitch_angle_rad = 0.0;
+            self.trailer.x = hx - fx * tr.axle_offset_m;
+            self.trailer.z = hz - fz * tr.axle_offset_m;
+            self.trailer.speed_mps = self.speed_mps;
+            self.trailer.hitch_attached = tr.hitchable_default;
+        } else {
+            self.trailer.hitch_attached = false;
+            self.trailer.hitch_angle_rad = 0.0;
+            self.trailer.yaw_rate = 0.0;
+            self.trailer.speed_mps = 0.0;
+        }
+    }
+
     pub fn enter(&mut self) {
         self.active = true;
-        if self.gear == Gear::Park && self.speed_mps.abs() < 0.05 {
+        if self.gear == Gear::Park && self.speed_mps.abs() < 0.05 && !self.camp_deployed {
             self.gear = Gear::Neutral;
         }
     }
@@ -618,6 +1148,7 @@ impl VehicleRig {
         self.active = false;
         self.brake_lights_on = false;
         self.reverse_lights_on = false;
+        self.horn_active = false;
         if self.speed_mps.abs() < 0.5 {
             self.vx = 0.0;
             self.vz = 0.0;
@@ -635,27 +1166,57 @@ impl VehicleRig {
         self.active
     }
 
+    #[inline]
+    fn active_drawbar_len_m(&self) -> f64 {
+        self.descriptor
+            .trailer
+            .as_ref()
+            .map(|t| t.axle_offset_m)
+            .unwrap_or(JAYCO_DRAWBAR_LEN_M)
+    }
+
+    #[inline]
+    fn active_trailer_track_width_m(&self) -> f64 {
+        self.descriptor
+            .trailer
+            .as_ref()
+            .map(|t| t.effective_track_width_m())
+            .unwrap_or(JAYCO_TRACK_WIDTH_M)
+    }
+
+    #[inline]
+    fn active_max_jackknife_deg(&self) -> f64 {
+        self.descriptor
+            .trailer
+            .as_ref()
+            .map(|t| t.max_articulation_deg)
+            .unwrap_or(JAYCO_MAX_JACKKNIFE_DEG)
+    }
+
     /// Rear bumper ball-hitch world position `(hx, hz)`.
     pub fn hitch_ball_world_xz(&self) -> (f64, f64) {
         let (fx, fz) = forward_xz(self.yaw);
-        (
-            self.x + fx * PASSAT_HITCH_OFFSET_Z_M,
-            self.z + fz * PASSAT_HITCH_OFFSET_Z_M,
-        )
+        let hitch_z = self.descriptor.tow_vehicle.effective_hitch_offset_z_m();
+        (self.x + fx * hitch_z, self.z + fz * hitch_z)
     }
 
-    /// Distance in metres between the Passat rear hitch ball and the Jayco drawbar tongue tip.
+    /// Distance in metres between the rear hitch ball and the trailer drawbar tongue tip.
     pub fn hitch_distance_m(&self) -> f64 {
         let (hx, hz) = self.hitch_ball_world_xz();
         let (tfx, tfz) = forward_xz(self.trailer.yaw);
-        let tongue_x = self.trailer.x + tfx * JAYCO_DRAWBAR_LEN_M;
-        let tongue_z = self.trailer.z + tfz * JAYCO_DRAWBAR_LEN_M;
+        let drawbar = self.active_drawbar_len_m();
+        let tongue_x = self.trailer.x + tfx * drawbar;
+        let tongue_z = self.trailer.z + tfz * drawbar;
         ((hx - tongue_x).powi(2) + (hz - tongue_z).powi(2)).sqrt()
     }
 
-    /// Toggle Jayco camper hitch attachment. Attaches cleanly if the camper tongue is within
-    /// `JAYCO_HITCH_PROXIMITY_M` (8 m) of the Passat rear ball hitch.
+    /// Toggle camper-trailer / caravan hitch attachment. Attaches cleanly if the rig has a
+    /// trailer and the tongue is within `JAYCO_HITCH_PROXIMITY_M` (8 m) of the rear ball hitch.
     pub fn toggle_hitch(&mut self) -> bool {
+        if !self.trailer_present {
+            self.trailer.hitch_attached = false;
+            return false;
+        }
         if self.trailer.hitch_attached {
             self.trailer.hitch_attached = false;
             self.trailer.yaw_rate = 0.0;
@@ -668,8 +1229,12 @@ impl VehicleRig {
         }
     }
 
-    /// Explicitly attach or detach the Jayco camper (snapping tongue onto ball if attaching).
+    /// Explicitly attach or detach the trailer (snapping tongue onto ball if attaching).
     pub fn set_hitch_attached(&mut self, attached: bool) -> bool {
+        if !self.trailer_present {
+            self.trailer.hitch_attached = false;
+            return false;
+        }
         if attached {
             self.attach_trailer_now();
         } else {
@@ -680,14 +1245,19 @@ impl VehicleRig {
     }
 
     fn attach_trailer_now(&mut self) {
+        if !self.trailer_present {
+            self.trailer.hitch_attached = false;
+            return;
+        }
         let (hx, hz) = self.hitch_ball_world_xz();
-        let max_rad = JAYCO_MAX_JACKKNIFE_DEG.to_radians();
+        let max_rad = self.active_max_jackknife_deg().to_radians();
         let rel = wrap_angle(self.trailer.yaw - self.yaw).clamp(-max_rad, max_rad);
         self.trailer.yaw = wrap_angle(self.yaw + rel);
         self.trailer.hitch_angle_rad = rel;
         let (tfx, tfz) = forward_xz(self.trailer.yaw);
-        self.trailer.x = hx - tfx * JAYCO_DRAWBAR_LEN_M;
-        self.trailer.z = hz - tfz * JAYCO_DRAWBAR_LEN_M;
+        let drawbar = self.active_drawbar_len_m();
+        self.trailer.x = hx - tfx * drawbar;
+        self.trailer.z = hz - tfz * drawbar;
         self.trailer.hitch_attached = true;
     }
 
@@ -701,21 +1271,329 @@ impl VehicleRig {
         self.camera_mode
     }
 
+    /// Toggle polite horn (`G` key).
+    pub fn set_horn(&mut self, active: bool) -> bool {
+        self.horn_active = active;
+        self.horn_active
+    }
+
+    /// Deploy or pack camp (`K` key). Only permits deployment when rig supports camp deploy
+    /// and vehicle speed is `< 1.0 km/h`. When deployed, driving throttle is softly blocked
+    /// with `"Pack up camp (K) before driving"`.
+    pub fn toggle_camp_deploy(&mut self) -> Result<bool, &'static str> {
+        self.set_camp_deployed(!self.camp_deployed)
+    }
+
+    /// Explicitly set camp deployed state (`webizen:camp-deploy-toggle`).
+    pub fn set_camp_deployed(&mut self, deploy: bool) -> Result<bool, &'static str> {
+        if !deploy {
+            self.camp_deployed = false;
+            self.last_drive_block_reason = None;
+            return Ok(false);
+        }
+        if !self.descriptor.living_fitout.supports_camp_deploy {
+            return Err("This rig has no deployable camp fit-out");
+        }
+        let speed_kmh = (self.speed_mps * 3.6).abs();
+        if speed_kmh >= CAMP_DEPLOY_MAX_SPEED_KMH {
+            return Err("Stop completely (< 1 km/h) before deploying camp");
+        }
+        self.vx = 0.0;
+        self.vz = 0.0;
+        self.speed_mps = 0.0;
+        self.yaw_rate = 0.0;
+        self.gear = Gear::Park;
+        self.camp_deployed = true;
+        self.last_drive_block_reason = None;
+        Ok(true)
+    }
+
+    /// Signed trailer hitch articulation angle in degrees and jackknife warning (`|deg| > 55.0`).
+    pub fn articulation_status(&self) -> (f64, bool) {
+        if !self.trailer_present || !self.trailer.hitch_attached {
+            return (0.0, false);
+        }
+        let deg = self.trailer.hitch_angle_rad.to_degrees();
+        (deg, deg.abs() > JACKKNIFE_WARNING_DEG)
+    }
+
+    /// Whether the towed trailer currently occludes the interior rear-view mirror.
+    pub fn rear_mirror_occluded(&self) -> bool {
+        self.trailer_present
+            && self.trailer.hitch_attached
+            && self
+                .descriptor
+                .trailer
+                .as_ref()
+                .map(|t| t.occludes_rear_mirror)
+                .unwrap_or(false)
+    }
+
+    /// Step coolant and oil temperatures scaled by climb grade, towed mass, surface roughness,
+    /// throttle demand, and ambient air temperature. Strictly informational (non-violent).
+    pub fn step_thermal(&mut self, dt: f64, grade_percent: f64, throttle: f64, ambient_c: f64) {
+        if !dt.is_finite() || dt <= 0.0 {
+            return;
+        }
+        let dt_clamped = dt.clamp(0.0, 2.0);
+        let ambient = if ambient_c.is_finite() {
+            ambient_c.clamp(-10.0, 55.0)
+        } else {
+            24.0
+        };
+        let grade = if grade_percent.is_finite() {
+            grade_percent.clamp(-30.0, 30.0)
+        } else {
+            0.0
+        };
+        let thr = if throttle.is_finite() {
+            throttle.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+
+        let kerb_mass = self.descriptor.tow_vehicle.kerb_mass_kg.max(700.0);
+        let towed_mass = if self.trailer_present && self.trailer.hitch_attached {
+            self.descriptor
+                .trailer
+                .as_ref()
+                .map(|t| t.atm_kg)
+                .unwrap_or(0.0)
+        } else {
+            0.0
+        };
+        let tow_ratio = towed_mass / kerb_mass;
+        let spec = self.descriptor.thermal;
+
+        let climb_load =
+            grade.max(0.0) * 0.14 * spec.grade_load_factor * (1.0 + tow_ratio * 0.95) * (0.25 + 0.75 * thr);
+        let tow_drag_load = tow_ratio * 0.42 * thr;
+        let roughness_load = self.surface.thermal_roughness() * (0.2 + 0.8 * thr);
+        let load = (0.18 + thr * 0.48 + climb_load + tow_drag_load + roughness_load).clamp(0.10, 2.8);
+
+        // Radiator airflow increases with forward speed; slow steep climbs get minimal airflow.
+        let airflow = (self.speed_mps.abs() * 0.42).min(10.0);
+        let ambient_delta = (ambient - 24.0) * 0.45;
+
+        let excess_load = (load - 0.35).max(0.0);
+        let target_coolant = (spec.normal_coolant_c + ambient_delta + excess_load * 20.0 - airflow * 0.55)
+            .clamp(ambient.max(20.0), 130.0);
+        let target_oil = (spec.normal_oil_c + ambient_delta + excess_load * 29.0 - airflow * 0.75)
+            .clamp(ambient.max(20.0), 150.0);
+
+        let coolant_alpha = 1.0 - (-dt_clamped * 0.055).exp();
+        let oil_alpha = 1.0 - (-dt_clamped * 0.038).exp();
+
+        self.thermal.ambient_c = ambient;
+        self.thermal.grade_percent = grade;
+        self.thermal.thermal_load = load;
+        self.thermal.coolant_temp_c += (target_coolant - self.thermal.coolant_temp_c) * coolant_alpha;
+        self.thermal.oil_temp_c += (target_oil - self.thermal.oil_temp_c) * oil_alpha;
+        self.thermal.thermal_warning = self.thermal.coolant_temp_c >= spec.warn_coolant_c
+            || self.thermal.oil_temp_c >= spec.warn_oil_c;
+    }
+
+    /// Gentle non-violent obstacle deflection & speed damping (zero crash damage).
+    /// Pushes chassis cleanly out of penetration along `obstacle_normal_xz` and smoothly
+    /// glides tangential velocity without violent rebound.
+    pub fn soft_deflect(&mut self, obstacle_normal_xz: [f64; 2], penetration_m: f64) {
+        let len = (obstacle_normal_xz[0] * obstacle_normal_xz[0]
+            + obstacle_normal_xz[1] * obstacle_normal_xz[1])
+            .sqrt();
+        if !len.is_finite() || len <= 1e-6 {
+            return;
+        }
+        let nx = obstacle_normal_xz[0] / len;
+        let nz = obstacle_normal_xz[1] / len;
+        let push = if penetration_m.is_finite() {
+            penetration_m.max(0.0)
+        } else {
+            0.0
+        };
+
+        self.x += nx * push;
+        self.z += nz * push;
+
+        let vn = self.vx * nx + self.vz * nz;
+        if vn < 0.0 {
+            // Decompose into inward normal + tangential glide, gently damping slide speed.
+            let tx = self.vx - vn * nx;
+            let tz = self.vz - vn * nz;
+            let bounce_cushion = -vn * 0.08;
+            let glide_damp = 0.82;
+            self.vx = tx * glide_damp + nx * bounce_cushion;
+            self.vz = tz * glide_damp + nz * bounce_cushion;
+
+            let (fx, fz) = forward_xz(self.yaw);
+            self.speed_mps = self.vx * fx + self.vz * fz;
+            self.yaw_rate *= 0.65;
+        }
+    }
+
+    /// Gentle upright / unstuck recovery (`R` key): levels pitch & roll, settles chassis at
+    /// static ride height above `ground_y`, zeros velocity, and straightens an attached trailer.
+    pub fn recover_upright(&mut self, ground_y: f64) {
+        let ground = if ground_y.is_finite() { ground_y } else { 0.0 };
+        let kerb_mass = self.descriptor.tow_vehicle.kerb_mass_kg;
+        let static_sag = (kerb_mass * GRAVITY_MPS2 * 0.25 / self.suspension.k_spring)
+            .clamp(0.0, self.suspension.max_travel);
+        let ride_height = self.suspension.rest_length - static_sag;
+
+        self.y = ground + ride_height;
+        self.vx = 0.0;
+        self.vy = 0.0;
+        self.vz = 0.0;
+        self.speed_mps = 0.0;
+        self.yaw_rate = 0.0;
+        self.pitch_rad = 0.0;
+        self.pitch_rate = 0.0;
+        self.roll_rad = 0.0;
+        self.roll_rate = 0.0;
+        self.steer_rad = 0.0;
+        self.wheels.compression = [static_sag; 4];
+        self.wheels.contact_y = [ground; 4];
+        self.wheels.normal_force_n = [kerb_mass * GRAVITY_MPS2 * 0.25; 4];
+        self.wheels.steer_angle_fl = 0.0;
+        self.wheels.steer_angle_fr = 0.0;
+        self.last_collision = None;
+        if self.gear != Gear::Park {
+            self.gear = if self.active { Gear::Neutral } else { Gear::Park };
+        }
+
+        if self.trailer_present && self.trailer.hitch_attached {
+            let (hx, hz) = self.hitch_ball_world_xz();
+            let (fx, fz) = forward_xz(self.yaw);
+            let drawbar = self.active_drawbar_len_m();
+            self.trailer.yaw = self.yaw;
+            self.trailer.yaw_rate = 0.0;
+            self.trailer.hitch_angle_rad = 0.0;
+            self.trailer.pitch_rad = 0.0;
+            self.trailer.roll_rad = 0.0;
+            self.trailer.speed_mps = 0.0;
+            self.trailer.x = hx - fx * drawbar;
+            self.trailer.z = hz - fz * drawbar;
+            self.trailer.y = ground + JAYCO_WHEEL_RADIUS_M;
+        }
+    }
+
+    /// Produce the exact `window.__webizenVehicleState` JSON payload specified in
+    /// `schemas/open-world/bridge-events.md` while preserving legacy telemetry keys.
+    pub fn telemetry_snapshot(
+        &self,
+        active_tile_id: Option<&str>,
+        floating_origin_enu: [f64; 2],
+    ) -> Value {
+        let (articulation_deg, jackknife_warning) = self.articulation_status();
+        let hitched = self.trailer_present && self.trailer.hitch_attached;
+        let tile = active_tile_id.or(self.active_tile_id.as_deref());
+        let (trailer_x, trailer_z, trailer_heading_rad) = if self.trailer_present {
+            (
+                Some(self.trailer.x),
+                Some(self.trailer.z),
+                Some(self.trailer.yaw),
+            )
+        } else {
+            (None, None, None)
+        };
+        let solar_watts = if self.camp_deployed || self.descriptor.living_fitout.self_contained {
+            self.descriptor.living_fitout.solar_watts
+        } else {
+            // Fixed roof solar charges on the move; portable-only arrays charge once deployed.
+            let portable_only = self
+                .descriptor
+                .living_fitout
+                .deploy_features
+                .contains(&DeployFeature::PortableSolar)
+                && !self.descriptor.living_fitout.self_contained;
+            if portable_only {
+                0.0
+            } else {
+                self.descriptor.living_fitout.solar_watts
+            }
+        };
+
+        let mut map = serde_json::Map::with_capacity(44);
+        // Canonical OW-00 / OW-04 bridge-events.md contract
+        map.insert("x".into(), json!(self.x));
+        map.insert("z".into(), json!(self.z));
+        map.insert("y".into(), json!(self.y));
+        map.insert("heading_rad".into(), json!(self.yaw));
+        map.insert("speed_kmh".into(), json!(self.speed_mps * 3.6));
+        map.insert("gear".into(), json!(self.gear.as_str()));
+        map.insert("surface".into(), json!(self.surface.bridge_str()));
+        map.insert("driving".into(), json!(self.active));
+        map.insert("hitched".into(), json!(hitched));
+        map.insert("headlights".into(), json!(self.headlights_on));
+        map.insert("camera_mode".into(), json!(self.camera_mode.as_str()));
+        map.insert("rig_id".into(), json!(self.descriptor.id));
+        map.insert("rig_class".into(), json!(self.descriptor.rig_class.as_str()));
+        map.insert("trailer_present".into(), json!(self.trailer_present));
+        map.insert("trailer_x".into(), json!(trailer_x));
+        map.insert("trailer_z".into(), json!(trailer_z));
+        map.insert("trailer_heading_rad".into(), json!(trailer_heading_rad));
+        map.insert("articulation_deg".into(), json!(articulation_deg));
+        map.insert("jackknife_warning".into(), json!(jackknife_warning));
+        map.insert("rear_mirror_occluded".into(), json!(self.rear_mirror_occluded()));
+        map.insert("grade_percent".into(), json!(self.thermal.grade_percent));
+        map.insert("coolant_temp_c".into(), json!(self.thermal.coolant_temp_c));
+        map.insert("oil_temp_c".into(), json!(self.thermal.oil_temp_c));
+        map.insert("thermal_warning".into(), json!(self.thermal.thermal_warning));
+        map.insert("camp_deployed".into(), json!(self.camp_deployed));
+        map.insert("solar_watts".into(), json!(solar_watts));
+        map.insert("battery_pct".into(), json!(self.battery_pct));
+        map.insert("water_pct".into(), json!(self.water_pct));
+        map.insert("active_tile_id".into(), json!(tile));
+        map.insert("floating_origin_enu".into(), json!(floating_origin_enu));
+
+        // Backward-compatible legacy keys preserved for existing play.rs / UI callers
+        map.insert("active".into(), json!(self.active));
+        map.insert("hitch_attached".into(), json!(hitched));
+        map.insert("yaw_rad".into(), json!(self.yaw));
+        map.insert("pitch_deg".into(), json!(self.pitch_rad.to_degrees()));
+        map.insert("roll_deg".into(), json!(self.roll_rad.to_degrees()));
+        map.insert("steer_deg".into(), json!(self.steer_rad.to_degrees()));
+        map.insert("traction".into(), json!(self.traction));
+        map.insert("trailer_yaw_deg".into(), json!(self.trailer.yaw.to_degrees()));
+        map.insert("brake_lights".into(), json!(self.brake_lights_on));
+        map.insert("reverse_lights".into(), json!(self.reverse_lights_on));
+        map.insert("corridor_zone".into(), json!(self.corridor_zone.as_str()));
+        map.insert("horn_active".into(), json!(self.horn_active));
+        map.insert("drive_blocked_reason".into(), json!(self.last_drive_block_reason));
+
+        Value::Object(map)
+    }
+
     /// Reposition the vehicle (and attached trailer) to a named waypoint / tour stop.
     pub fn teleport_to<F>(&mut self, x: f64, z: f64, yaw: f64, height_at: F)
     where
         F: Fn(f64, f64) -> f64,
     {
         let was_active = self.active;
-        let was_hitched = self.trailer.hitch_attached;
+        let was_hitched = self.trailer_present && self.trailer.hitch_attached;
         let cam_mode = self.camera_mode;
         let lights = self.headlights_on;
+        let desc = self.descriptor.clone();
+        let battery_pct = self.battery_pct;
+        let water_pct = self.water_pct;
+        let active_tile_id = self.active_tile_id.clone();
+        let floating_origin_enu = self.floating_origin_enu;
+
         *self = Self::spawn_at(x, z, yaw, &height_at);
+        self.apply_descriptor(&desc);
         self.active = was_active;
         self.camera_mode = cam_mode;
         self.headlights_on = lights;
-        if was_hitched {
-            self.attach_trailer_now();
+        self.battery_pct = battery_pct;
+        self.water_pct = water_pct;
+        self.active_tile_id = active_tile_id;
+        self.floating_origin_enu = floating_origin_enu;
+        self.camp_deployed = false;
+        self.last_drive_block_reason = None;
+        if self.trailer_present {
+            self.trailer.hitch_attached = was_hitched;
+            if was_hitched {
+                self.attach_trailer_now();
+            }
             self.update_trailer_terrain(&height_at);
         }
     }
@@ -726,8 +1604,8 @@ impl VehicleRig {
         self.step_with_terrain(input, dt_s, corridor_height_at, None, &obstacles);
     }
 
-    /// Advance 4-wheel suspension, tyre friction, gearbox, obstacle collisions, and articulated
-    /// Jayco camper trailer dynamics by `dt_s` seconds.
+    /// Advance 4-wheel suspension, tyre friction, gearbox, obstacle deflection, thermal state,
+    /// and articulated trailer dynamics by `dt_s` seconds.
     pub fn step_with_terrain<F>(
         &mut self,
         input: VehicleInput,
@@ -745,12 +1623,12 @@ impl VehicleRig {
         let substeps = ((total_dt / (1.0 / 120.0)).ceil() as usize).clamp(1, 8);
         let dt = total_dt / (substeps as f64);
 
-        let throttle = if input.throttle.is_finite() {
+        let raw_throttle = if input.throttle.is_finite() {
             input.throttle.clamp(0.0, 1.0)
         } else {
             0.0
         };
-        let brake = if input.brake.is_finite() {
+        let raw_brake = if input.brake.is_finite() {
             input.brake.clamp(0.0, 1.0)
         } else {
             0.0
@@ -761,6 +1639,17 @@ impl VehicleRig {
             0.0
         };
 
+        // Soft camp-deploy drive lock: politely advise packing camp (K) before driving.
+        let (throttle, brake, handbrake) = if self.camp_deployed {
+            if raw_throttle > 0.02 || (raw_brake > 0.08 && self.speed_mps.abs() < 0.35) {
+                self.last_drive_block_reason = Some(CAMP_DEPLOY_DRIVE_BLOCK_MSG);
+            }
+            (0.0, raw_brake, true)
+        } else {
+            self.last_drive_block_reason = None;
+            (raw_throttle, raw_brake, input.handbrake)
+        };
+
         self.last_collision = None;
 
         for _ in 0..substeps {
@@ -768,7 +1657,7 @@ impl VehicleRig {
                 throttle,
                 brake,
                 steer_cmd,
-                input.handbrake,
+                handbrake,
                 dt,
                 &height_at,
                 surface_override,
@@ -794,9 +1683,16 @@ impl VehicleRig {
         let (fx, fz) = forward_xz(self.yaw);
         let (rx, rz) = right_xz(self.yaw);
 
+        let wheelbase = self.descriptor.tow_vehicle.wheelbase_m;
+        let track_width = self.descriptor.tow_vehicle.effective_track_width_m();
+        let kerb_mass = self.descriptor.tow_vehicle.kerb_mass_kg;
+        let wheel_radius = self.descriptor.tow_vehicle.wheel_radius_m;
+        let max_steer_rad = self.descriptor.tow_vehicle.effective_max_steer_rad();
+        let mass_scale = (kerb_mass / PASSAT_KERB_MASS_KG).clamp(0.6, 3.5);
+
         // 1. Sample 4 independent wheel contact patches [FL, FR, RL, RR]
-        let half_l = PASSAT_WHEELBASE_M * 0.5;
-        let half_w = PASSAT_TRACK_WIDTH_M * 0.5;
+        let half_l = wheelbase * 0.5;
+        let half_w = track_width * 0.5;
         let wheel_offsets: [(f64, f64); 4] = [
             (-half_w, half_l),  // FL
             (half_w, half_l),   // FR
@@ -844,14 +1740,21 @@ impl VehicleRig {
         let avg_ground_y = ground_sum * 0.25;
         let front_ground = 0.5 * (self.wheels.contact_y[0] + self.wheels.contact_y[1]);
         let rear_ground = 0.5 * (self.wheels.contact_y[2] + self.wheels.contact_y[3]);
-        let slope_rad = ((front_ground - rear_ground) / PASSAT_WHEELBASE_M).atan();
+        let slope_rad = ((front_ground - rear_ground) / wheelbase).atan();
         self.slope_deg = slope_rad.to_degrees();
 
         // 2. Determine surface grip & corridor zone
         self.surface =
             surface_override.unwrap_or_else(|| surface_type_at(self.x, self.z, avg_ground_y));
         self.corridor_zone = corridor_zone_at(self.x, self.z);
-        let mu = self.surface.friction_mu();
+        let base_mu = self.surface.friction_mu();
+        let mu = (base_mu
+            * self
+                .descriptor
+                .tow_vehicle
+                .drivetrain
+                .loose_surface_grip_scale(self.surface))
+        .clamp(0.25, 0.95);
         let c_rr = self.surface.rolling_resistance();
 
         // 3. Decompose planar velocity into vehicle longitudinal & lateral components
@@ -860,19 +1763,19 @@ impl VehicleRig {
 
         // 4. Speed-sensitive steering smoothing + Ackermann front wheel angles
         let speed_damp = 1.0 / (1.0 + 0.016 * v_long * v_long);
-        let target_steer = steer_cmd * PASSAT_MAX_STEER_RAD * speed_damp;
+        let target_steer = steer_cmd * max_steer_rad * speed_damp;
         let steer_rate_limit = 3.8; // rad/s rack response
         let max_delta = steer_rate_limit * dt;
         self.steer_rad += (target_steer - self.steer_rad).clamp(-max_delta, max_delta);
-        let (fl_ang, fr_ang) =
-            ackermann_wheel_angles(self.steer_rad, PASSAT_WHEELBASE_M, PASSAT_TRACK_WIDTH_M);
+        let (fl_ang, fr_ang) = ackermann_wheel_angles(self.steer_rad, wheelbase, track_width);
         self.wheels.steer_angle_fl = fl_ang;
         self.wheels.steer_angle_fr = fr_ang;
 
         // 5. Automatic gearbox selection (`P / R / N / D1..D6`)
         let speed_kmh = v_long.abs() * 3.6;
-        let reversing_cmd = brake > 0.08 && throttle < 0.05 && v_long <= 0.35 && !handbrake;
-        self.gear = if !self.active && v_long.abs() < 0.25 {
+        let reversing_cmd =
+            brake > 0.08 && throttle < 0.05 && v_long <= 0.35 && !handbrake && !self.camp_deployed;
+        self.gear = if self.camp_deployed || (!self.active && v_long.abs() < 0.25) {
             Gear::Park
         } else if handbrake && v_long.abs() < 0.25 && throttle < 0.05 {
             Gear::Park
@@ -897,13 +1800,17 @@ impl VehicleRig {
         self.reverse_lights_on = self.gear == Gear::Reverse;
         self.brake_lights_on = (brake > 0.05 && !reversing_cmd) || handbrake;
 
-        // 6. Longitudinal forces: engine, braking, gravity slope, rolling resistance, aero drag
-        let total_mass = PASSAT_KERB_MASS_KG
-            + if self.trailer.hitch_attached {
-                JAYCO_MASS_KG
-            } else {
-                0.0
-            };
+        // 6. Longitudinal forces: engine, tow-scaled braking, gravity slope, rolling resistance, aero
+        let trailer_mass = if self.trailer_present && self.trailer.hitch_attached {
+            self.descriptor
+                .trailer
+                .as_ref()
+                .map(|t| t.atm_kg)
+                .unwrap_or(JAYCO_MASS_KG)
+        } else {
+            0.0
+        };
+        let total_mass = kerb_mass + trailer_mass;
 
         // Steep uphill slope traction clamp (>28 deg causes severe tyre slip / stall)
         let uphill_slope = if throttle > 0.0 {
@@ -919,25 +1826,33 @@ impl VehicleRig {
             1.0
         };
 
-        // Engine torque curve (VW Passat 2.0 TDI ~350 Nm through 6-speed DSG)
-        let max_traction_force = mu * PASSAT_KERB_MASS_KG * GRAVITY_MPS2 * 0.85 * slope_traction_factor;
+        // Engine torque curve scaled by descriptor acceleration & kerb mass
+        let accel_scale = (self.descriptor.tow_vehicle.accel_mps2 / 3.4) * mass_scale;
+        let max_traction_force = mu * kerb_mass * GRAVITY_MPS2 * 0.85 * slope_traction_factor;
+        let governor_mps = ((self.descriptor.tow_vehicle.top_speed_kmh / 3.6) * 1.12).max(12.0);
         let drive_force = if throttle > 0.0 && !handbrake && self.gear != Gear::Reverse {
             let gear_ratio = self.gear.ratio().max(0.58);
-            let raw_drive = throttle * (3_450.0 * gear_ratio).min(8_200.0);
-            // Soft speed governor near 145 km/h (40 m/s)
-            let speed_fade = (1.0 - (v_long / 42.0).clamp(0.0, 1.0)).max(0.0);
+            let raw_drive = throttle * (3_450.0 * accel_scale * gear_ratio).min(8_200.0 * accel_scale);
+            let speed_fade = (1.0 - (v_long / governor_mps).clamp(0.0, 1.0)).max(0.0);
             (raw_drive * (0.35 + 0.65 * speed_fade)).min(max_traction_force)
         } else if reversing_cmd {
             let rev_fade = (1.0 - ((-v_long) / 8.5).clamp(0.0, 1.0)).max(0.0);
-            -(brake * 3_400.0 * rev_fade).min(max_traction_force)
+            -(brake * 3_400.0 * mass_scale * rev_fade).min(max_traction_force)
         } else {
             0.0
         };
 
-        // Service brake + handbrake opposing current longitudinal motion
+        // Service brake + handbrake opposing current longitudinal motion (with tow-mass scaling)
         let mut brake_force = 0.0;
         if brake > 0.0 && !reversing_cmd {
-            brake_force += brake * mu * total_mass * GRAVITY_MPS2 * 0.92;
+            let base_brake_decel =
+                (mu * GRAVITY_MPS2 * 0.92).min(self.descriptor.tow_vehicle.brake_mps2);
+            let tow_brake_efficiency = if trailer_mass > 0.0 {
+                kerb_mass / (kerb_mass + trailer_mass * 0.65)
+            } else {
+                1.0
+            };
+            brake_force += brake * total_mass * base_brake_decel * tow_brake_efficiency;
         }
         if handbrake {
             brake_force += mu * total_mass * GRAVITY_MPS2 * 0.78;
@@ -947,8 +1862,22 @@ impl VehicleRig {
             brake_force += total_mass * 3.5;
         }
 
+        let frontal_scale = (self.descriptor.tow_vehicle.width_m * self.descriptor.tow_vehicle.height_m
+            / (1.82 * 1.52))
+            .clamp(0.8, 2.6);
+        let trailer_aero_cda = if trailer_mass > 0.0 {
+            self.descriptor
+                .trailer
+                .as_ref()
+                .map(|t| (t.width_m * t.height_m * 0.22).clamp(0.3, 2.2))
+                .unwrap_or(0.45)
+        } else {
+            0.0
+        };
+        let effective_cda = PASSAT_AERO_CDA * frontal_scale + trailer_aero_cda;
+
         let f_grav = -total_mass * GRAVITY_MPS2 * slope_rad.sin();
-        let f_aero = -0.5 * 1.225 * PASSAT_AERO_CDA * v_long * v_long.abs();
+        let f_aero = -0.5 * 1.225 * effective_cda * v_long * v_long.abs();
         let f_roll = if v_long.abs() > 0.02 {
             -c_rr * total_mass * GRAVITY_MPS2 * v_long.signum()
         } else {
@@ -974,7 +1903,7 @@ impl VehicleRig {
         // 7. Lateral slip-angle tyre friction + bicycle/Ackermann yaw dynamics
         // Turning right (steer_rad > 0) with v_long > 0 rotates yaw negatively in [-sin, -cos] frame.
         let desired_yaw_rate = if v_long.abs() > 0.05 {
-            -(v_long / PASSAT_WHEELBASE_M) * self.steer_rad.tan()
+            -(v_long / wheelbase) * self.steer_rad.tan()
         } else {
             0.0
         };
@@ -1020,13 +1949,14 @@ impl VehicleRig {
 
         self.x += self.vx * dt;
         self.z += self.vz * dt;
-        self.wheels.wheel_spin_rad += (v_long * dt) / PASSAT_WHEEL_RADIUS_M;
+        self.wheels.wheel_spin_rad += (v_long * dt) / wheel_radius;
 
-        // 8. Circular obstacle collision clamping (trees, campsite dome, community grounds fence)
+        // 8. Gentle non-violent circular obstacle deflection (trees, campsite dome, perimeter)
+        let collision_radius = (self.descriptor.tow_vehicle.width_m * 0.632).max(PASSAT_COLLISION_RADIUS_M);
         for obs in obstacles {
             let dx = self.x - obs.x;
             let dz = self.z - obs.z;
-            let min_dist = PASSAT_COLLISION_RADIUS_M + obs.radius;
+            let min_dist = collision_radius + obs.radius;
             let dist_sq = dx * dx + dz * dz;
             if dist_sq < min_dist * min_dist {
                 let dist = dist_sq.sqrt();
@@ -1035,21 +1965,14 @@ impl VehicleRig {
                 } else {
                     (1.0, 0.0)
                 };
-                self.x = obs.x + nx * min_dist;
-                self.z = obs.z + nz * min_dist;
-                let vn = self.vx * nx + self.vz * nz;
-                if vn < 0.0 {
-                    // Remove inward velocity component + gentle restitution
-                    self.vx -= 1.15 * vn * nx;
-                    self.vz -= 1.15 * vn * nz;
-                    self.speed_mps = self.vx * nfx + self.vz * nfz;
-                }
+                let penetration = (min_dist - dist).max(0.0);
+                self.soft_deflect([nx, nz], penetration);
                 self.last_collision = Some(obs.label);
             }
         }
 
         // 9. Integrate sprung body heave, pitch (nose dive/squat), and roll (cornering + uneven track)
-        let a_y = (total_fz - PASSAT_KERB_MASS_KG * GRAVITY_MPS2) / PASSAT_KERB_MASS_KG;
+        let a_y = (total_fz - kerb_mass * GRAVITY_MPS2) / kerb_mass;
         self.vy += a_y * dt;
         self.y += self.vy * dt;
 
@@ -1063,48 +1986,62 @@ impl VehicleRig {
         }
 
         // Rotational inertias & load-transfer torques
-        let i_pitch = 2_850.0;
-        let i_roll = 1_250.0;
-        let pitch_load_transfer = PASSAT_KERB_MASS_KG * a_long * PASSAT_CG_HEIGHT_M;
-        let roll_load_transfer = -PASSAT_KERB_MASS_KG * a_lat_centripetal * PASSAT_CG_HEIGHT_M;
+        let i_pitch = 2_850.0 * mass_scale;
+        let i_roll = 1_250.0 * mass_scale;
+        let pitch_load_transfer = kerb_mass * a_long * PASSAT_CG_HEIGHT_M;
+        let roll_load_transfer = -kerb_mass * a_lat_centripetal * PASSAT_CG_HEIGHT_M;
 
-        let alpha_pitch = (pitch_spring_torque + pitch_load_transfer - 2_400.0 * self.pitch_rate) / i_pitch;
-        let alpha_roll = (roll_spring_torque + roll_load_transfer - 1_600.0 * self.roll_rate) / i_roll;
+        let alpha_pitch =
+            (pitch_spring_torque + pitch_load_transfer - (2_400.0 * mass_scale) * self.pitch_rate)
+                / i_pitch;
+        let alpha_roll =
+            (roll_spring_torque + roll_load_transfer - (1_600.0 * mass_scale) * self.roll_rate)
+                / i_roll;
 
         self.pitch_rate += alpha_pitch * dt;
         self.roll_rate += alpha_roll * dt;
         self.pitch_rad = (self.pitch_rad + self.pitch_rate * dt).clamp(-0.62, 0.62);
         self.roll_rad = (self.roll_rad + self.roll_rate * dt).clamp(-0.55, 0.55);
 
-        // 10. Articulated 1980s Jayco Wind-Up Camper Trailer dynamics
-        self.step_trailer(v_long, dt, height_at);
+        // 10. Climb & tow-load thermal telemetry step
+        let grade_percent = slope_rad.tan() * 100.0;
+        self.step_thermal(dt, grade_percent, throttle, self.thermal.ambient_c);
+
+        // 11. Articulated trailer dynamics (when rig carries a trailer)
+        if self.trailer_present {
+            self.step_trailer(self.speed_mps, dt, height_at);
+        }
     }
 
     fn step_trailer<F>(&mut self, car_v_long: f64, dt: f64, height_at: &F)
     where
         F: Fn(f64, f64) -> f64,
     {
+        let drawbar = self.active_drawbar_len_m();
+        let max_jackknife_deg = self.active_max_jackknife_deg();
+        let hitch_arm = self.descriptor.tow_vehicle.effective_hitch_offset_z_m().abs();
+
         if self.trailer.hitch_attached {
             let rel_angle = wrap_angle(self.yaw - self.trailer.yaw);
-            // Kinematic + dynamic single-axle articulated trailer yaw rate:
+            // Kinematic + dynamic articulated trailer yaw rate:
             // Works seamlessly in forward AND reverse (reverse-steering articulation).
-            let hitch_arm = PASSAT_HITCH_OFFSET_Z_M.abs();
-            let trailer_yaw_rate = (car_v_long / JAYCO_DRAWBAR_LEN_M) * rel_angle.sin()
-                - (hitch_arm / JAYCO_DRAWBAR_LEN_M) * self.yaw_rate * rel_angle.cos();
+            let trailer_yaw_rate = (car_v_long / drawbar) * rel_angle.sin()
+                - (hitch_arm / drawbar) * self.yaw_rate * rel_angle.cos();
 
             self.trailer.yaw_rate = trailer_yaw_rate;
             let raw_yaw = wrap_angle(self.trailer.yaw + trailer_yaw_rate * dt);
 
-            // Enforce strict ±72° jackknife angle clamp relative to Passat heading
-            let max_jackknife_rad = JAYCO_MAX_JACKKNIFE_DEG.to_radians();
-            let clamped_rel = wrap_angle(raw_yaw - self.yaw).clamp(-max_jackknife_rad, max_jackknife_rad);
+            // Enforce strict jackknife angle clamp relative to tow vehicle heading
+            let max_jackknife_rad = max_jackknife_deg.to_radians();
+            let clamped_rel =
+                wrap_angle(raw_yaw - self.yaw).clamp(-max_jackknife_rad, max_jackknife_rad);
             self.trailer.hitch_angle_rad = clamped_rel;
             self.trailer.yaw = wrap_angle(self.yaw + clamped_rel);
 
             let (hx, hz) = self.hitch_ball_world_xz();
             let (tfx, tfz) = forward_xz(self.trailer.yaw);
-            self.trailer.x = hx - tfx * JAYCO_DRAWBAR_LEN_M;
-            self.trailer.z = hz - tfz * JAYCO_DRAWBAR_LEN_M;
+            self.trailer.x = hx - tfx * drawbar;
+            self.trailer.z = hz - tfz * drawbar;
             self.trailer.speed_mps = car_v_long * clamped_rel.cos();
             self.trailer.wheel_spin_rad += (self.trailer.speed_mps * dt) / JAYCO_WHEEL_RADIUS_M;
         } else {
@@ -1133,7 +2070,9 @@ impl VehicleRig {
     {
         let (tfx, tfz) = forward_xz(self.trailer.yaw);
         let (trx, trz) = right_xz(self.trailer.yaw);
-        let half_tw = JAYCO_TRACK_WIDTH_M * 0.5;
+        let track_w = self.active_trailer_track_width_m();
+        let half_tw = track_w * 0.5;
+        let drawbar = self.active_drawbar_len_m();
 
         let h_left = height_at(self.trailer.x - trx * half_tw, self.trailer.z - trz * half_tw);
         let h_right = height_at(self.trailer.x + trx * half_tw, self.trailer.z + trz * half_tw);
@@ -1141,36 +2080,60 @@ impl VehicleRig {
         self.trailer.y = axle_y + JAYCO_WHEEL_RADIUS_M;
 
         // Trailer roll > 0 when right wheel is lower than left wheel
-        self.trailer.roll_rad = ((h_left - h_right) / JAYCO_TRACK_WIDTH_M).atan().clamp(-0.55, 0.55);
+        self.trailer.roll_rad = ((h_left - h_right) / track_w).atan().clamp(-0.55, 0.55);
 
         let tongue_y = if self.trailer.hitch_attached {
             self.y - 0.08
         } else {
             height_at(
-                self.trailer.x + tfx * JAYCO_DRAWBAR_LEN_M,
-                self.trailer.z + tfz * JAYCO_DRAWBAR_LEN_M,
+                self.trailer.x + tfx * drawbar,
+                self.trailer.z + tfz * drawbar,
             ) + 0.34
         };
-        self.trailer.pitch_rad = ((tongue_y - self.trailer.y) / JAYCO_DRAWBAR_LEN_M)
+        self.trailer.pitch_rad = ((tongue_y - self.trailer.y) / drawbar)
             .atan()
             .clamp(-0.55, 0.55);
     }
 
-    /// Compute orbit-compatible camera pose for `ChaseFollow`, `BonnetHood`, or `CockpitDriver`.
+    /// Compute orbit-compatible camera pose for `ChaseFollow`, `WideTowChase`, `BonnetHood`, or
+    /// `CockpitDriver`.
     pub fn compute_drive_camera(&self) -> DriveCameraPose {
         let (fx, fz) = forward_xz(self.yaw);
         let (rx, rz) = right_xz(self.yaw);
+        let cam = &self.descriptor.camera;
+        let hitched = self.trailer_present && self.trailer.hitch_attached;
         match self.camera_mode {
             DriveCameraMode::ChaseFollow => DriveCameraPose {
                 yaw: self.yaw as f32,
                 pitch: (0.24 - self.pitch_rad * 0.35).clamp(0.08, 0.65) as f32,
-                zoom: if self.trailer.hitch_attached { 11.5 } else { 7.8 },
+                zoom: if hitched {
+                    (cam.chase_distance_m + 3.7).max(11.5) as f32
+                } else {
+                    cam.chase_distance_m as f32
+                },
                 target: [
                     (self.x + fx * 0.6) as f32,
                     (self.y + 1.25) as f32,
                     (self.z + fz * 0.6) as f32,
                 ],
             },
+            DriveCameraMode::WideTowChase => {
+                // Frame tow vehicle + trailer cleanly by anchoring target slightly rearward toward hitch
+                let (tx, tz) = if hitched {
+                    (self.x * 0.68 + self.trailer.x * 0.32, self.z * 0.68 + self.trailer.z * 0.32)
+                } else {
+                    (self.x, self.z)
+                };
+                let pitch = (cam.wide_tow_height_m / cam.wide_tow_distance_m.max(4.0))
+                    .atan()
+                    .clamp(0.16, 0.62);
+                DriveCameraPose {
+                    yaw: self.yaw as f32,
+                    pitch: (pitch - self.pitch_rad * 0.25).clamp(0.12, 0.68) as f32,
+                    zoom: cam.wide_tow_distance_m as f32,
+                    target: [tx as f32, (self.y + 1.45) as f32, tz as f32],
+                }
+            }
             DriveCameraMode::BonnetHood => DriveCameraPose {
                 yaw: self.yaw as f32,
                 pitch: (0.06 - self.pitch_rad * 0.85).clamp(-0.35, 0.45) as f32,
@@ -1185,7 +2148,7 @@ impl VehicleRig {
                 yaw: self.yaw as f32,
                 pitch: (0.04 - self.pitch_rad * 0.90).clamp(-0.35, 0.45) as f32,
                 zoom: 0.25,
-                // Right-hand drive Australian VW Passat B7 driver seat offset (+0.38 m right)
+                // Right-hand drive Australian driver seat offset (+0.38 m right)
                 target: [
                     (self.x + fx * 0.15 + rx * 0.38) as f32,
                     (self.y + 1.22) as f32,
@@ -1558,9 +2521,14 @@ mod tests {
     fn drive_camera_modes_lights_and_tour_stop_teleport() {
         let mut rig = VehicleRig::spawn_campsite();
         assert_eq!(rig.camera_mode, DriveCameraMode::ChaseFollow);
+        assert_eq!(rig.cycle_camera_mode(), DriveCameraMode::WideTowChase);
         assert_eq!(rig.cycle_camera_mode(), DriveCameraMode::BonnetHood);
         assert_eq!(rig.cycle_camera_mode(), DriveCameraMode::CockpitDriver);
         assert_eq!(rig.cycle_camera_mode(), DriveCameraMode::ChaseFollow);
+        assert_eq!(
+            DriveCameraMode::parse_lossy("WideTowChase"),
+            Some(DriveCameraMode::WideTowChase)
+        );
 
         assert!(!rig.headlights_on);
         assert!(rig.toggle_headlights());
@@ -1570,6 +2538,15 @@ mod tests {
         assert!(rig.toggle_hitch());
         let chase = rig.compute_drive_camera();
         assert!(chase.zoom >= 10.0, "hitched chase camera should zoom out to frame trailer");
+        rig.camera_mode = DriveCameraMode::WideTowChase;
+        let wide = rig.compute_drive_camera();
+        assert!(
+            wide.zoom > chase.zoom,
+            "WideTowChase ({:.2}) should pull further back than ChaseFollow ({:.2})",
+            wide.zoom,
+            chase.zoom
+        );
+        rig.camera_mode = DriveCameraMode::ChaseFollow;
 
         // Teleport to Town-Outskirts Community Grounds tour stop
         rig.teleport_to(330.0, 54.0, -FRAC_PI_2, corridor_height_at);
@@ -1626,5 +2603,312 @@ mod tests {
         }
         assert_eq!(rev.gear, Gear::Reverse, "brake from rest must engage Reverse");
         assert!(rev.speed_mps < -0.5, "expected negative reverse velocity, got {:.2}", rev.speed_mps);
+    }
+
+    #[test]
+    fn parse_all_five_declarative_vehicle_descriptors_and_apply() {
+        let fixtures: [(&str, &str, RigClass, bool, bool); 5] = [
+            (
+                include_str!("../../../../data/ewm/vehicles/passat-b7-solo.json"),
+                "passat-b7-solo",
+                RigClass::SoloCar,
+                false,
+                false,
+            ),
+            (
+                include_str!("../../../../data/ewm/vehicles/passat-b7-jayco.json"),
+                "passat-b7-jayco",
+                RigClass::CarCamperTrailer,
+                true,
+                false,
+            ),
+            (
+                include_str!("../../../../data/ewm/vehicles/campervan-hiace.json"),
+                "campervan-hiace",
+                RigClass::Campervan,
+                false,
+                false,
+            ),
+            (
+                include_str!("../../../../data/ewm/vehicles/4wd-caravan.json"),
+                "4wd-caravan",
+                RigClass::FourWdCaravan,
+                true,
+                true,
+            ),
+            (
+                include_str!("../../../../data/ewm/vehicles/4wd-rooftop-tent.json"),
+                "4wd-rooftop-tent",
+                RigClass::FourWdRooftopTent,
+                false,
+                false,
+            ),
+        ];
+
+        for (raw, expected_id, expected_class, expect_trailer, expect_occluded) in fixtures {
+            let desc = VehicleDescriptor::parse_json(raw)
+                .unwrap_or_else(|e| panic!("failed to parse {expected_id}: {e}"));
+            assert_eq!(desc.id, expected_id);
+            assert_eq!(desc.rig_class, expected_class);
+            assert_eq!(desc.trailer.is_some(), expect_trailer);
+
+            let mut rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 2.0);
+            rig.apply_descriptor(&desc);
+            assert_eq!(rig.descriptor.id, expected_id);
+            assert_eq!(rig.trailer_present, expect_trailer);
+            assert_eq!(rig.rear_mirror_occluded(), expect_occluded);
+
+            if !expect_trailer {
+                assert!(
+                    !rig.toggle_hitch(),
+                    "solo/non-trailer rig {expected_id} must not attach a trailer"
+                );
+            }
+        }
+
+        // Reject mismatched schema version
+        let bad = r#"{"schema":"wrong/v0","id":"bad"}"#;
+        assert!(VehicleDescriptor::parse_json(bad).is_err());
+    }
+
+    #[test]
+    fn solo_vs_towed_braking_distance_and_climb_thermal_scaling() {
+        let solo_desc = VehicleDescriptor::parse_json(include_str!(
+            "../../../../data/ewm/vehicles/passat-b7-solo.json"
+        ))
+        .unwrap();
+        let caravan_desc = VehicleDescriptor::parse_json(include_str!(
+            "../../../../data/ewm/vehicles/4wd-caravan.json"
+        ))
+        .unwrap();
+
+        let measure_stop_from_18mps = |desc: &VehicleDescriptor| -> f64 {
+            let mut rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);
+            rig.apply_descriptor(desc);
+            rig.enter();
+            rig.vx = 18.0;
+            rig.speed_mps = 18.0;
+            let start_x = rig.x;
+            for _ in 0..480 {
+                rig.step_with_terrain(
+                    VehicleInput { brake: 1.0, ..Default::default() },
+                    1.0 / 60.0,
+                    |_, _| 0.0,
+                    Some(SurfaceType::BitumenRoad),
+                    &[],
+                );
+                if rig.speed_mps <= 0.05 {
+                    break;
+                }
+            }
+            rig.x - start_x
+        };
+
+        let d_solo = measure_stop_from_18mps(&solo_desc);
+        let d_caravan = measure_stop_from_18mps(&caravan_desc);
+        assert!(
+            d_caravan > d_solo * 1.45,
+            "heavy 4WD+caravan braking ({d_caravan:.1} m) must exceed solo car ({d_solo:.1} m)"
+        );
+
+        // Thermal climb scaling: heavy 4WD+caravan climbing 10% grade in 34C heats faster & hotter
+        let mut solo_rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);
+        solo_rig.apply_descriptor(&solo_desc);
+        solo_rig.speed_mps = 8.0;
+
+        let mut tow_rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);
+        tow_rig.apply_descriptor(&caravan_desc);
+        tow_rig.speed_mps = 8.0;
+
+        for _ in 0..90 {
+            solo_rig.step_thermal(0.5, 10.0, 0.95, 34.0);
+            tow_rig.step_thermal(0.5, 10.0, 0.95, 34.0);
+        }
+        assert!(
+            tow_rig.thermal.coolant_temp_c > solo_rig.thermal.coolant_temp_c + 4.0,
+            "heavy tow climb coolant ({:.1}C) should exceed solo ({:.1}C)",
+            tow_rig.thermal.coolant_temp_c,
+            solo_rig.thermal.coolant_temp_c
+        );
+        assert!(
+            tow_rig.thermal.oil_temp_c > solo_rig.thermal.oil_temp_c + 6.0,
+            "heavy tow climb oil ({:.1}C) should exceed solo ({:.1}C)",
+            tow_rig.thermal.oil_temp_c,
+            solo_rig.thermal.oil_temp_c
+        );
+        assert!(
+            tow_rig.thermal.thermal_warning,
+            "sustained heavy 10% climb in 34C should trigger thermal_warning"
+        );
+    }
+
+    #[test]
+    fn jackknife_warning_threshold_at_55_degrees() {
+        let mut rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);
+        assert!(rig.toggle_hitch());
+
+        rig.trailer.hitch_angle_rad = 42.0_f64.to_radians();
+        let (deg_ok, warn_ok) = rig.articulation_status();
+        assert!((deg_ok - 42.0).abs() < 1e-6);
+        assert!(!warn_ok, "42 deg articulation should not warn");
+
+        rig.trailer.hitch_angle_rad = 55.0_f64.to_radians();
+        let (_, warn_edge) = rig.articulation_status();
+        assert!(!warn_edge, "exact 55.0 deg must not trigger > 55 deg warning");
+
+        rig.trailer.hitch_angle_rad = -58.5_f64.to_radians();
+        let (deg_warn, warn_hi) = rig.articulation_status();
+        assert!((deg_warn + 58.5).abs() < 1e-6);
+        assert!(warn_hi, "|angle| > 55 deg must trigger jackknife_warning");
+
+        // Unhitched trailer produces (0.0, false)
+        rig.set_hitch_attached(false);
+        assert_eq!(rig.articulation_status(), (0.0, false));
+    }
+
+    #[test]
+    fn camp_deploy_speed_guard_and_drive_throttle_lock() {
+        // Solo car without camp fit-out refuses deploy politely
+        let solo_desc = VehicleDescriptor::parse_json(include_str!(
+            "../../../../data/ewm/vehicles/passat-b7-solo.json"
+        ))
+        .unwrap();
+        let mut solo = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);
+        solo.apply_descriptor(&solo_desc);
+        assert!(solo.toggle_camp_deploy().is_err());
+
+        // Passat + Jayco camper supports camp deploy only when speed < 1.0 km/h
+        let mut rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);
+        rig.enter();
+        rig.speed_mps = 3.0; // 10.8 km/h
+        assert!(
+            rig.toggle_camp_deploy().is_err(),
+            "must refuse camp deploy while moving >= 1 km/h"
+        );
+
+        rig.speed_mps = 0.0;
+        rig.vx = 0.0;
+        rig.vz = 0.0;
+        assert_eq!(rig.toggle_camp_deploy(), Ok(true));
+        assert!(rig.camp_deployed);
+        assert_eq!(rig.gear, Gear::Park);
+
+        // Pressing throttle while camp is deployed must stay parked and set friendly message
+        let parked_x = rig.x;
+        for _ in 0..30 {
+            rig.step_with_terrain(
+                VehicleInput { throttle: 1.0, ..Default::default() },
+                1.0 / 60.0,
+                |_, _| 0.0,
+                Some(SurfaceType::GrassClearing),
+                &[],
+            );
+        }
+        assert!((rig.x - parked_x).abs() < 1e-4, "rig must stay parked while camp deployed");
+        assert_eq!(rig.last_drive_block_reason, Some(CAMP_DEPLOY_DRIVE_BLOCK_MSG));
+
+        // Pack camp (K) and verify driving resumes cleanly
+        assert_eq!(rig.toggle_camp_deploy(), Ok(false));
+        assert!(!rig.camp_deployed);
+        for _ in 0..60 {
+            rig.step_with_terrain(
+                VehicleInput { throttle: 0.9, ..Default::default() },
+                1.0 / 60.0,
+                |_, _| 0.0,
+                Some(SurfaceType::BitumenRoad),
+                &[],
+            );
+        }
+        assert!(rig.x > parked_x + 1.0, "rig should drive cleanly after packing camp");
+        assert_eq!(rig.last_drive_block_reason, None);
+    }
+
+    #[test]
+    fn soft_deflect_and_upright_recovery_and_bridge_telemetry_contract() {
+        let mut rig = VehicleRig::spawn_at(10.0, 5.0, -FRAC_PI_2, |_, _| 2.0);
+        rig.enter();
+        assert!(rig.toggle_hitch());
+        rig.vx = 10.0;
+        rig.vz = 2.0;
+        rig.speed_mps = 10.0;
+
+        // Soft deflection pushing west (-X) by 0.4 m
+        rig.soft_deflect([-1.0, 0.0], 0.4);
+        assert!((rig.x - 9.6).abs() < 1e-6, "position must clear penetration cleanly");
+        assert!(rig.vx <= 0.0, "inward velocity into obstacle must be arrested gently");
+        assert!(rig.vx.abs() < 2.0, "deflection must be gentle (no violent rebound)");
+        assert!(rig.vz.abs() < 2.0, "tangential slide should gently damp");
+
+        // Perturb pitch, roll, height, and trailer angle, then run upright recovery (R)
+        rig.pitch_rad = 0.55;
+        rig.roll_rad = -0.48;
+        rig.y = 6.5;
+        rig.trailer.hitch_angle_rad = 1.1;
+        rig.trailer.pitch_rad = 0.4;
+        rig.trailer.roll_rad = -0.4;
+        rig.recover_upright(3.0);
+
+        assert!(rig.pitch_rad.abs() < 1e-9 && rig.roll_rad.abs() < 1e-9);
+        assert!(rig.speed_mps.abs() < 1e-9);
+        assert!(rig.y > 3.0 && rig.y < 3.5);
+        assert!(rig.trailer.hitch_angle_rad.abs() < 1e-9);
+        assert!(rig.trailer.pitch_rad.abs() < 1e-9 && rig.trailer.roll_rad.abs() < 1e-9);
+
+        // Polite horn (G)
+        assert!(rig.set_horn(true));
+        assert!(rig.horn_active);
+
+        // Verify exact window.__webizenVehicleState bridge contract keys
+        let snap = rig.telemetry_snapshot(Some("tile-0-0"), [12.5, -4.0]);
+        let required_keys = [
+            "x",
+            "z",
+            "y",
+            "heading_rad",
+            "speed_kmh",
+            "gear",
+            "surface",
+            "driving",
+            "hitched",
+            "headlights",
+            "camera_mode",
+            "rig_id",
+            "rig_class",
+            "trailer_present",
+            "trailer_x",
+            "trailer_z",
+            "trailer_heading_rad",
+            "articulation_deg",
+            "jackknife_warning",
+            "rear_mirror_occluded",
+            "grade_percent",
+            "coolant_temp_c",
+            "oil_temp_c",
+            "thermal_warning",
+            "camp_deployed",
+            "solar_watts",
+            "battery_pct",
+            "water_pct",
+            "active_tile_id",
+            "floating_origin_enu",
+        ];
+        for key in required_keys {
+            assert!(
+                snap.get(key).is_some(),
+                "telemetry_snapshot missing required bridge contract key '{key}'"
+            );
+        }
+        assert_eq!(snap["rig_id"], "passat-b7-jayco");
+        assert_eq!(snap["rig_class"], "car-camper-trailer");
+        assert_eq!(snap["active_tile_id"], "tile-0-0");
+        assert!(matches!(
+            snap["surface"].as_str(),
+            Some("bitumen" | "gravel" | "grass" | "silt" | "creek_bank")
+        ));
+        rig.surface = SurfaceType::BitumenRoad;
+        assert_eq!(
+            rig.telemetry_snapshot(Some("tile-0-0"), [0.0, 0.0])["surface"],
+            "bitumen"
+        );
     }
 }

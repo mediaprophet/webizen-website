@@ -1,0 +1,104 @@
+// QualiaDB Ecosystem Showcase Pack — Pure VibeScript Logic
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+module qualiadb_showcase;
+import "vibe:0.1/math" as math;
+
+pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
+    return math.min(hi, math.max(lo, v));
+}
+
+pure fn station_coords() -> List {
+    return [
+        {id: "station-sparql-kiosk", kind: "qualiadb-sparql", enu: [0.0, 0.0], radius_m: 18.0},
+        {id: "station-shacl-deontic", kind: "qualiadb-shacl", enu: [330.0, 55.1], radius_m: 22.0},
+        {id: "station-solar-twin", kind: "qualiadb-digital-twin", enu: [1524.2293, 461.829], radius_m: 25.0},
+        {id: "station-10d-holo", kind: "qualiadb-10d-inspector", enu: [1920.0, 380.0], radius_m: 28.0}
+    ];
+}
+
+// SHACL + Deontic agreement validation: preserves human dignity and separated ledgers.
+pure fn evaluate_shacl_agreement(
+    natural_person_consent: bool,
+    separated_ledgers: bool,
+    permissive_commons_attr: bool,
+    contains_morality_score: bool
+) -> Record {
+    if contains_morality_score {
+        return {
+            verdict: "refused",
+            gate: "deontic",
+            reason: "Deontic prohibition triggered: human-worth or morality scoring is forbidden."
+        };
+    }
+    if !natural_person_consent {
+        return {
+            verdict: "refused",
+            gate: "shacl",
+            reason: "SHACL violation: explicit natural-person consent flag is required."
+        };
+    }
+    if !separated_ledgers {
+        return {
+            verdict: "held",
+            gate: "linear-budget",
+            reason: "Linear-budget guard: Person, Community, and Project ledgers must remain separate."
+        };
+    }
+    if !permissive_commons_attr {
+        return {
+            verdict: "held",
+            gate: "shacl",
+            reason: "SHACL notice: Permissive Commons attribution metadata is missing."
+        };
+    }
+    return {
+        verdict: "accepted",
+        gate: "shacl+deontic",
+        reason: "Agreement satisfies SHACL shape, separated ledgers, and human-dignity guard."
+    };
+}
+
+// Physical digital twin for off-grid camper solar generation, LiFePO4 SoC, and inverter thermal dissipation.
+pure fn simulate_solar_twin(
+    irradiance_wm2: f64,
+    rated_watts: f64,
+    ambient_c: f64,
+    load_watts: f64,
+    soc_pct: f64,
+    battery_wh: f64,
+    dt_hours: f64
+) -> Record {
+    let irr = clamp(irradiance_wm2, 0.0, 1200.0);
+    let cell_temp_c = ambient_c + (irr / 1000.0) * 24.0;
+    let temp_derate = 1.0 - math.max(0.0, cell_temp_c - 25.0) * 0.004;
+    let solar_watts = clamp(rated_watts * (irr / 1000.0) * temp_derate, 0.0, rated_watts * 1.05);
+    let net_watts = solar_watts - math.max(0.0, load_watts);
+    let delta_pct = (net_watts * math.max(0.0, dt_hours) / math.max(1.0, battery_wh)) * 100.0;
+    let next_soc = clamp(soc_pct + delta_pct, 0.0, 100.0);
+    let inverter_temp_c = ambient_c + math.abs(net_watts) * 0.032;
+    let thermal_derate = inverter_temp_c > 52.0;
+    return {
+        solar_watts: solar_watts,
+        net_watts: net_watts,
+        next_soc_pct: next_soc,
+        inverter_temp_c: inverter_temp_c,
+        thermal_derate: thermal_derate
+    };
+}
+
+// Floating-origin 1 km ENU tile locator for .10d v2 (HOLO 0x0306) inspection.
+pure fn inspect_10d_holo_tile(enu_x: f64, enu_z: f64, tile_size_m: f64) -> Record {
+    let gx = math.floor(enu_x / tile_size_m);
+    let gz = math.floor(enu_z / tile_size_m);
+    let origin_x = gx * tile_size_m;
+    let origin_z = gz * tile_size_m;
+    return {
+        grid_x: gx,
+        grid_z: gz,
+        origin_x: origin_x,
+        origin_z: origin_z,
+        local_x: enu_x - origin_x,
+        local_z: enu_z - origin_z,
+        holo_field_kind: "0x0306"
+    };
+}

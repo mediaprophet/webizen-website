@@ -1,0 +1,168 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix dwc:    <http://rs.tdwg.org/dwc/terms/> .
+@prefix geo:    <http://www.opengis.net/ont/geosparql#> .
+@prefix ewm:    <https://webizen.au/relation/> .
+@prefix pack:   <https://webizen.au/packs/ecopunk-biosphere/> .
+@prefix stn:    <https://webizen.au/packs/ecopunk-biosphere/station/> .
+@prefix scen:   <https://webizen.au/packs/ecopunk-biosphere/scenario/> .
+@prefix rule:   <https://webizen.au/packs/ecopunk-biosphere/rule/> .
+
+pack:manifest
+    a ewm:WorldPack ;
+    rdfs:label "Ecopunk Biosphere & Catchments"@en-AU ;
+    ewm:packId "ecopunk-biosphere" ;
+    ewm:schema "webizen.world-pack/v1" ;
+    ewm:category "ecopunk-biosphere" ;
+    ewm:nonViolent "true"^^xsd:boolean ;
+    ewm:entrySpawn <https://webizen.au/world-tiles/spawn/woodland-camp> ;
+    dct:license "CC-BY-NC-ND-4.0" ;
+    dct:rightsHolder "Timothy Charles Holborn" ;
+    ewm:humanRightsBasis "UDHR Art. 27(2) and ICESCR Art. 15(1)(c); Permissive Commons ecological knowledge & peaceful biosphere touring." ;
+    ewm:hasStation
+        stn:station-woodland-hitch-bay ,
+        stn:station-cotter-camp-bay ,
+        stn:station-survey-river-gum ,
+        stn:station-survey-box-woodland ,
+        stn:station-survey-campground-valley ,
+        stn:station-survey-cotter-confluence ,
+        stn:station-survey-stromlo-ridge ,
+        stn:station-cotter-studio-waypoint ;
+    ewm:hasScenario
+        scen:cotter-camp-relocation ,
+        scen:catchment-field-survey ,
+        scen:scenic-eco-drive .
+
+# --- Scenario 1: Cotter Camp Relocation ---
+stn:station-woodland-hitch-bay
+    a ewm:CampStation ;
+    rdfs:label "Woodland Field Studio Hitch Bay"@en-AU ;
+    ewm:stationKind "campsite" ;
+    ewm:posX "0.0"^^xsd:double ;
+    ewm:posZ "0.0"^^xsd:double ;
+    ewm:radiusM "18.0"^^xsd:double ;
+    ewm:maxRigLengthM "14.0"^^xsd:double ;
+    ewm:scenarioId "cotter-camp-relocation" .
+
+stn:station-cotter-camp-bay
+    a ewm:CampStation ;
+    rdfs:label "Cotter Bend Campground Bay"@en-AU ;
+    ewm:stationKind "campsite" ;
+    ewm:posX "-185.9644"^^xsd:double ;
+    ewm:posZ "-77.4098"^^xsd:double ;
+    ewm:radiusM "24.0"^^xsd:double ;
+    ewm:requiresParked "true"^^xsd:boolean ;
+    ewm:requiresCampDeploy "true"^^xsd:boolean ;
+    ewm:maxRigLengthM "14.0"^^xsd:double ;
+    ewm:nightlyFeeAud "0.0"^^xsd:double ;
+    ewm:unlocksFastTravel "true"^^xsd:boolean ;
+    ewm:scenarioId "cotter-camp-relocation" .
+
+scen:cotter-camp-relocation
+    a ewm:Scenario ;
+    rdfs:label "Cotter Camp Relocation & Fast-Travel Base"@en-AU ;
+    ewm:mode "camp-relocation" ;
+    ewm:usesRule rule:camp-deploy-safety-envelope .
+
+rule:camp-deploy-safety-envelope
+    a ewm:DeonticNorm ;
+    rdfs:label "Campervan & Jayco Trailer Safe Deploy Guard"@en-AU ;
+    ewm:logicGate "deontic" ;
+    ewm:maxDeploySpeedKmh "1.0"^^xsd:double ;
+    ewm:maxArticulationDeg "55.0"^^xsd:double ;
+    ewm:summary "Requires parked state (< 1 km/h), unhitched trailer clearance, and bay envelope check before deploying camp awning and solar." .
+
+# --- Scenario 2: 5-Station Catchment Ecological Survey (Real intenteco Taxa) ---
+stn:station-survey-river-gum
+    a ewm:SurveyStation ;
+    rdfs:label "Station 1: Woodland River Reach (Riparian Floodplain)"@en-AU ;
+    ewm:stationKind "ecopunk-survey" ;
+    ewm:posX "0.0"^^xsd:double ;
+    ewm:posZ "16.0"^^xsd:double ;
+    ewm:radiusM "22.0"^^xsd:double ;
+    ewm:surveyOrder "1"^^xsd:integer ;
+    ewm:observesSpecies <did:q42:taxon:eucalyptus-camaldulensis> , <did:q42:taxon:poa-labillardierei> , <did:q42:taxon:ornithorhynchus-anatinus> ;
+    ewm:scenarioId "catchment-field-survey" .
+
+stn:station-survey-box-woodland
+    a ewm:SurveyStation ;
+    rdfs:label "Station 2: Community Grounds Grassy Box-Gum Woodland"@en-AU ;
+    ewm:stationKind "ecopunk-survey" ;
+    ewm:posX "330.0"^^xsd:double ;
+    ewm:posZ "55.1"^^xsd:double ;
+    ewm:radiusM "24.0"^^xsd:double ;
+    ewm:surveyOrder "2"^^xsd:integer ;
+    ewm:observesSpecies <did:q42:taxon:eucalyptus-melliodora> , <did:q42:taxon:themeda-triandra> , <did:q42:taxon:macropus-giganteus> ;
+    ewm:scenarioId "catchment-field-survey" .
+
+stn:station-survey-campground-valley
+    a ewm:SurveyStation ;
+    rdfs:label "Station 3: Cotter Valley Bank & Wombat Burrows"@en-AU ;
+    ewm:stationKind "ecopunk-survey" ;
+    ewm:posX "-185.9644"^^xsd:double ;
+    ewm:posZ "-77.4098"^^xsd:double ;
+    ewm:radiusM "24.0"^^xsd:double ;
+    ewm:surveyOrder "3"^^xsd:integer ;
+    ewm:observesSpecies <did:q42:taxon:lomandra-longifolia> , <did:q42:taxon:dacelo-novaeguineae> , <did:q42:taxon:vombatus-ursinus> ;
+    ewm:scenarioId "catchment-field-survey" .
+
+stn:station-survey-cotter-confluence
+    a ewm:SurveyStation ;
+    rdfs:label "Station 4: Cotter Bend Confluence & Cool Gully"@en-AU ;
+    ewm:stationKind "ecopunk-survey" ;
+    ewm:posX "-1014.7053"^^xsd:double ;
+    ewm:posZ "187.2681"^^xsd:double ;
+    ewm:radiusM "26.0"^^xsd:double ;
+    ewm:surveyOrder "4"^^xsd:integer ;
+    ewm:observesSpecies <did:q42:taxon:dicksonia-antarctica> , <did:q42:taxon:wallabia-bicolor> , <did:q42:taxon:dichondra-repens> ;
+    ewm:scenarioId "catchment-field-survey" .
+
+stn:station-survey-stromlo-ridge
+    a ewm:SurveyStation ;
+    rdfs:label "Station 5: Stromlo Ridge Sclerophyll Canopy"@en-AU ;
+    ewm:stationKind "ecopunk-survey" ;
+    ewm:posX "1920.0"^^xsd:double ;
+    ewm:posZ "380.0"^^xsd:double ;
+    ewm:radiusM "28.0"^^xsd:double ;
+    ewm:surveyOrder "5"^^xsd:integer ;
+    ewm:observesSpecies <did:q42:taxon:acacia-pycnantha> , <did:q42:taxon:bursaria-spinosa> , <did:q42:taxon:chrysocephalum-apiculatum> ;
+    ewm:scenarioId "catchment-field-survey" .
+
+scen:catchment-field-survey
+    a ewm:Scenario ;
+    rdfs:label "Catchment Ecological Survey (Binoculars & Rhizosphere)"@en-AU ;
+    ewm:mode "field-survey" ;
+    ewm:catalogSource "/data/ewm/species-catalog.ttl" ;
+    ewm:usesRule rule:catchment-non-invasive-observation .
+
+rule:catchment-non-invasive-observation
+    a ewm:EcologicalNorm ;
+    rdfs:label "Non-invasive Binocular & X-Ray Rhizosphere Observation"@en-AU ;
+    ewm:logicGate "epistemic" ;
+    ewm:summary "Logs species observations locally to private OPFS Field Journal without disturbing wildlife or leaking personal location telemetry." .
+
+# --- Scenario 3: Scenic Eco-Drive ---
+stn:station-cotter-studio-waypoint
+    a ewm:TourWaypoint ;
+    rdfs:label "Cotter Field Studio Eco-Drive Checkpoint"@en-AU ;
+    ewm:stationKind "landmark" ;
+    ewm:posX "1524.2293"^^xsd:double ;
+    ewm:posZ "461.829"^^xsd:double ;
+    ewm:radiusM "25.0"^^xsd:double ;
+    ewm:scenarioId "scenic-eco-drive" .
+
+scen:scenic-eco-drive
+    a ewm:Scenario ;
+    rdfs:label "Scenic Eco-Drive: Woodland, Cotter Bend & Stromlo"@en-AU ;
+    ewm:mode "eco-drive" ;
+    ewm:usesRule rule:gentle-eco-driving-stewardship .
+
+rule:gentle-eco-driving-stewardship
+    a ewm:EcologicalNorm ;
+    rdfs:label "Smooth Braking, On-Road Stewardship & Wildlife Yield"@en-AU ;
+    ewm:logicGate "n3" ;
+    ewm:smoothBrakingMaxMps2 "2.2"^^xsd:double ;
+    ewm:allowedSurfaces "bitumen,gravel" ;
+    ewm:yieldsForTaxon <did:q42:taxon:macropus-giganteus> , <did:q42:taxon:wallabia-bicolor> , <did:q42:taxon:vombatus-ursinus> .

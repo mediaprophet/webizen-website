@@ -1,0 +1,791 @@
+{
+  "schema": "webizen.world-pack/v1",
+  "id": "civics-welfare",
+  "version": "1.0.0",
+  "title": "Civics.au Welfare & Maslow's Challenge — Community Grounds",
+  "category": "civics-welfare",
+  "summary": "Explore Australia's Community Grounds early-intervention model from three separated perspectives — a Person Rebuilding ($600/wk baseline, $15/night powered bay, rig & solar tradeoffs), a Council/Government Officer (capex/opex vs crisis-accommodation cost shift), and a Community Steward (fair-terms microgrid contracts, UDHR Art. 27 attribution, and paraconsistent dispute resolution). Fictional simulation — never assigns a morality or human-worth score.",
+  "non_violent": true,
+  "not_real_world_advice_notice": "Fictional scenario — not real-world financial, legal, medical, or service-eligibility advice. Grounded in civics.au concept notes and poiesis/game-demo fixtures; personal LifeChapter choices stay private and local to your browser.",
+  "entry_spawn": "community-grounds",
+  "recommended_rigs": [
+    "passat-b7-solo",
+    "passat-b7-jayco",
+    "campervan-hiace",
+    "4wd-caravan"
+  ],
+  "roles": [
+    {
+      "id": "person-rebuilding",
+      "label": "Person Rebuilding — Walkabout Participant",
+      "perspective": "person-rebuilding",
+      "starting_summary": "Recently unhoused or rebuilding after a life transition on a $600/wk concession baseline and $1,200 cash buffer. Compare rig limits, $15/night Community Ground bays, portable solar/connectivity, and fair-terms pathways with full privacy.",
+      "default_rig_id": "passat-b7-jayco",
+      "initial_ledger": {
+        "person_weekly_income_aud": 600,
+        "person_cash_aud": 1200,
+        "community_treasury_aud": 45000,
+        "council_capex_budget_aud": 1850000,
+        "council_annual_opex_aud": 240000,
+        "housing_waitlist_households": 320,
+        "available_ground_bays": 12
+      }
+    },
+    {
+      "id": "council-officer",
+      "label": "Council / Government Officer — Civic Decision-Maker",
+      "perspective": "council-officer",
+      "starting_summary": "Evaluate the Community Grounds early-intervention hub proposal against a $1.85M capital budget, $240k/yr operating envelope, 320 waitlist households, and 0 active bays prior to determination.",
+      "default_rig_id": "passat-b7-solo",
+      "initial_ledger": {
+        "person_weekly_income_aud": 1850,
+        "person_cash_aud": 6400,
+        "community_treasury_aud": 45000,
+        "council_capex_budget_aud": 1850000,
+        "council_annual_opex_aud": 240000,
+        "housing_waitlist_households": 320,
+        "available_ground_bays": 0
+      }
+    },
+    {
+      "id": "community-steward",
+      "label": "Community Steward — Cooperative Builder",
+      "perspective": "community-steward",
+      "starting_summary": "Manage a $45,000 community treasury and 12 active bays across microgrid repairs, committee mandates, UDHR Art. 27 contributor attribution, and fair-terms safeguards.",
+      "default_rig_id": "campervan-hiace",
+      "initial_ledger": {
+        "person_weekly_income_aud": 920,
+        "person_cash_aud": 2800,
+        "community_treasury_aud": 45000,
+        "council_capex_budget_aud": 1850000,
+        "council_annual_opex_aud": 240000,
+        "housing_waitlist_households": 320,
+        "available_ground_bays": 12
+      }
+    }
+  ],
+  "artifacts": {
+    "ontology_n3": {
+      "url": "/data/ewm/packs/civics-welfare/civics-welfare.n3",
+      "sha256": "3557cce8cecc2337a1ed8b720dd19f8645c232ff8381252786ed05e2b4885094",
+      "bytes": 16145
+    },
+    "ontology_q42": {
+      "url": "/data/ewm/packs/civics-welfare/civics-welfare.q42",
+      "sha256": "d00a037951b7917957d36afda4bac715e552c90453e7f8e5f6498dde4f0c9a14",
+      "bytes": 21067
+    },
+    "logic_vibe": {
+      "url": "/data/ewm/packs/civics-welfare/civics-welfare.vibe",
+      "sha256": "27149fba72417fa7686a57104099caf7514f57f252bb17273655aeaf8d7ae7ce",
+      "bytes": 5005
+    }
+  },
+  "stations": [
+    {
+      "id": "community-grounds",
+      "title": "Community Grounds Activity Centre",
+      "kind": "community-ground-bay",
+      "position_enu_m": [330.0, 55.1],
+      "radius_m": 32,
+      "requires_camp_deploy": true,
+      "requires_parked": true,
+      "max_rig_length_m": 16.0,
+      "nightly_fee_aud": 15,
+      "scenario_id": "walkabout-first-week"
+    },
+    {
+      "id": "cotter-bend-campground",
+      "title": "Cotter Bend & Campground Bay",
+      "kind": "campsite",
+      "position_enu_m": [-185.9644, -77.4098],
+      "radius_m": 28,
+      "requires_camp_deploy": true,
+      "requires_parked": true,
+      "max_rig_length_m": 14.0,
+      "nightly_fee_aud": 15,
+      "scenario_id": "walkabout-first-week"
+    },
+    {
+      "id": "cotter-field-studio",
+      "title": "Cotter Road Field Studio Gateway",
+      "kind": "workshop-repair",
+      "position_enu_m": [1524.2293358013915, 461.8290072209246],
+      "radius_m": 30,
+      "requires_camp_deploy": false,
+      "requires_parked": true,
+      "max_rig_length_m": 16.0,
+      "scenario_id": "steward-microgrid-repair"
+    },
+    {
+      "id": "stromlo-gateway",
+      "title": "Stromlo Forest Park Ridge & Civic Chambers Briefing",
+      "kind": "council-chambers",
+      "position_enu_m": [1920.0, 380.0],
+      "radius_m": 35,
+      "requires_camp_deploy": false,
+      "requires_parked": false,
+      "scenario_id": "council-ground-determination"
+    },
+    {
+      "id": "woodland-camp",
+      "title": "Woodland Field Studio Camp",
+      "kind": "campsite",
+      "position_enu_m": [0.0, 0.0],
+      "radius_m": 26,
+      "requires_camp_deploy": true,
+      "requires_parked": true,
+      "max_rig_length_m": 14.0,
+      "nightly_fee_aud": 0,
+      "scenario_id": "walkabout-first-week"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "walkabout-first-week",
+      "title": "Walkabout First Week — Shelter, Rig Fit-Out & Fair Pathways",
+      "mode": "housing-pathway",
+      "applicable_roles": ["person-rebuilding"],
+      "trigger": {
+        "kind": "immediate",
+        "station_id": "community-grounds",
+        "radius_m": 32
+      },
+      "start_node_id": "choose-rig",
+      "nodes": [
+        {
+          "id": "choose-rig",
+          "prompt": "Step 1 — Choose a living & driving rig within your $1,200 cash buffer and $600/wk concession income. Each option carries real payload, towball, and weekly fuel/rego tradeoffs.",
+          "choices": [
+            {
+              "id": "rig-passat-solo",
+              "label": "Passat B7 Wagon + Tent / Swag (4.77 m, lightest footprint, $95/wk running)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#SelectRigPassatSolo",
+              "logic_gates": ["shacl", "linear-budget"],
+              "requires_role": ["person-rebuilding"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "No trailer towball load; preserves full $1,200 cash buffer and keeps running costs at $95/wk, relying on Community Ground ablutions and kitchen.",
+                  "delta_aud": 0,
+                  "delta_weekly_aud": -95,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RigPassatSolo"
+                }
+              ],
+              "next_node_id": "choose-shelter-bay"
+            },
+            {
+              "id": "rig-passat-jayco",
+              "label": "Passat B7 + Jayco Camper Trailer (9.90 m, 950 kg ATM / 95 kg ball, $250 setup + $125/wk)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#SelectRigPassatJayco",
+              "logic_gates": ["shacl", "linear-budget", "n3"],
+              "requires_role": ["person-rebuilding"],
+              "min_cash_aud": 250,
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Within 1,600 kg braked tow and 150 kg towball ratings; $250 hitch/safety check upfront and $125/wk running cost. Fits 14–16 m bays when hitched.",
+                  "delta_aud": -250,
+                  "delta_weekly_aud": -125,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RigPassatJayco"
+                }
+              ],
+              "next_node_id": "choose-shelter-bay"
+            },
+            {
+              "id": "rig-campervan-hiace",
+              "label": "HiAce High-Roof Campervan (5.38 m, 900 kg GVM payload margin, $320 setup + $135/wk)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#SelectRigCampervanHiace",
+              "logic_gates": ["shacl", "linear-budget"],
+              "requires_role": ["person-rebuilding"],
+              "min_cash_aud": 320,
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Single-vehicle stand-up living with no hitch articulation; $320 rego/safety check and $135/wk running. Watch water and battery weight against 900 kg payload.",
+                  "delta_aud": -320,
+                  "delta_weekly_aud": -135,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RigCampervanHiace"
+                }
+              ],
+              "next_node_id": "choose-shelter-bay"
+            },
+            {
+              "id": "rig-4wd-caravan",
+              "label": "4WD Dual-Cab + Single-Axle Caravan (12.40 m, 2,200 kg ATM / 220 kg ball, $420 setup + $185/wk)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#SelectRig4wdCaravan",
+              "logic_gates": ["shacl", "linear-budget", "n3"],
+              "requires_role": ["person-rebuilding"],
+              "min_cash_aud": 420,
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "High liveability and 3,500 kg tow capacity, but $420 upfront and $185/wk fuel/tyres tighten a $600/wk budget. Requires 14–16 m serviced bays and sealed/gravel roads.",
+                  "delta_aud": -420,
+                  "delta_weekly_aud": -185,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#Rig4wdCaravan"
+                }
+              ],
+              "next_node_id": "choose-shelter-bay"
+            }
+          ]
+        },
+        {
+          "id": "choose-shelter-bay",
+          "prompt": "Step 2 — Where will you settle for this first week? Park near a station and press K to deploy camp, or compare the Community Ground bay against commercial and ad-hoc options.",
+          "choices": [
+            {
+              "id": "bay-community-ground",
+              "label": "Book & Deploy $15/night ($105/wk) Community Ground Powered Bay (90-day flex stay)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#DeployCommunityBay",
+              "logic_gates": ["shacl", "deontic", "n3", "linear-budget"],
+              "requires_role": ["person-rebuilding"],
+              "min_cash_aud": 105,
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Concession card verifies $15/night ($105/wk) powered bay with ablutions, drinking water, workshop access, and 90-day flexible stay cap.",
+                  "delta_aud": -105,
+                  "delta_weekly_aud": -105,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RuleBayFitAndDeploy"
+                },
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "One Community Ground bay allocated; site tariff contributes alongside solar microgrid revenue without extractive markups.",
+                  "delta_aud": 105,
+                  "delta_bays": -1,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#StationCommunityGrounds"
+                }
+              ],
+              "next_node_id": "energy-connectivity"
+            },
+            {
+              "id": "bay-commercial-park",
+              "label": "Stay at a Commercial Caravan Park ($45/night = $315/wk, 28-day cap)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#UseCommercialPark",
+              "logic_gates": ["linear-budget"],
+              "requires_role": ["person-rebuilding"],
+              "min_cash_aud": 315,
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Powered amenities available immediately, but $315/wk absorbs over half of a $600/wk baseline and enforces a 28-day move-on limit.",
+                  "delta_aud": -315,
+                  "delta_weekly_aud": -315
+                },
+                {
+                  "scope": "delayed",
+                  "certainty": "likely",
+                  "summary": "Higher recurring shelter cost shrinks buffer for study, vehicle maintenance, or bond savings.",
+                  "delta_aud": 0
+                }
+              ],
+              "next_node_id": "energy-connectivity"
+            },
+            {
+              "id": "bay-ad-hoc-camp",
+              "label": "Unserviced Ad-Hoc Roadside / Bush Camp ($0 site fee, no mains power or ablutions)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#UseAdHocCamp",
+              "logic_gates": ["deontic", "epistemic"],
+              "requires_role": ["person-rebuilding"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Preserves cash this week ($0 site fee), though fuel/heating and cold-weather exposure rise (+$40/wk) without powered amenities.",
+                  "delta_aud": 0,
+                  "delta_weekly_aud": -40
+                },
+                {
+                  "scope": "project",
+                  "certainty": "likely",
+                  "summary": "Absence of serviced bays increases informal roadside pressure and council compliance call-outs.",
+                  "delta_waitlist": 1
+                }
+              ],
+              "next_node_id": "energy-connectivity"
+            }
+          ]
+        },
+        {
+          "id": "energy-connectivity",
+          "prompt": "Step 3 — Energy & digital access: equip portable solar + W3C Solid-compatible data pod access, or protect your cash buffer using the ground's powered hub.",
+          "choices": [
+            {
+              "id": "invest-portable-solar",
+              "label": "Fit 200W Folding Solar + Smart Shunt & Data Pod ($260 upfront, lowers off-grid fuel draw)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#EquipPortableSolarAndPod",
+              "logic_gates": ["linear-budget", "n3"],
+              "requires_role": ["person-rebuilding"],
+              "min_cash_aud": 260,
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Adds portable 200W generation and private W3C Solid-compatible data pod custody (-$260 cash), saving ~$20/wk on generator/laundry/data costs.",
+                  "delta_aud": -260,
+                  "delta_weekly_aud": 20,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#GroundsEdgeHub"
+                }
+              ],
+              "next_node_id": "contribution-or-paid"
+            },
+            {
+              "id": "keep-cash-buffer",
+              "label": "Hold Cash Buffer & Rely on Community Ground Hub Power + Wi-Fi ($0 upfront)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#HoldCashBuffer",
+              "logic_gates": ["linear-budget", "deontic"],
+              "requires_role": ["person-rebuilding"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Keeps cash buffer intact for essentials and emergencies while using the Community Ground's shared hub connectivity.",
+                  "delta_aud": 0,
+                  "delta_weekly_aud": 0,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#ConcessionCardPolicy"
+                }
+              ],
+              "next_node_id": "contribution-or-paid"
+            }
+          ]
+        },
+        {
+          "id": "contribution-or-paid",
+          "prompt": "Step 4 — How do you want to spend your available hours this week? All paths uphold human dignity; you are never penalised for resting or protecting your privacy.",
+          "choices": [
+            {
+              "id": "voluntary-contribution-placement",
+              "label": "Join Voluntary Mutual-Learning Solar Check (c:ContributionPlacement — exit any time, non-displacing)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#JoinContributionPlacement",
+              "logic_gates": ["shacl", "deontic", "n3"],
+              "requires_role": ["person-rebuilding"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Records voluntary technical learning in your private LifeChapter graph with unrestricted exit rights and zero unpaid labour compulsion.",
+                  "delta_aud": 0,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RuleNonDisplacement"
+                },
+                {
+                  "scope": "community",
+                  "certainty": "likely",
+                  "summary": "Shared microgrid documentation improves without displacing paid local electrical trades.",
+                  "delta_aud": 0,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#MicrogridWorkerImpact"
+                }
+              ],
+              "next_node_id": null
+            },
+            {
+              "id": "paid-local-repair-shift",
+              "label": "Take Paid Local Workshop Maintenance Shift (+$280 AUD, fair award-aligned rate)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#WorkPaidRepairShift",
+              "logic_gates": ["deontic", "linear-budget"],
+              "requires_role": ["person-rebuilding"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Earns +$280 AUD into your personal buffer while keeping concession bay eligibility protected.",
+                  "delta_aud": 280,
+                  "delta_weekly_aud": 140
+                },
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Workshop tools and water fittings remain serviced under fair local payment terms.",
+                  "delta_aud": -280
+                }
+              ],
+              "next_node_id": null
+            },
+            {
+              "id": "focus-personal-chapter",
+              "label": "Rest, Study, or Family Care (No placement needed — full dignity & bay access preserved)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#FocusPersonalLifeChapter",
+              "logic_gates": ["deontic"],
+              "requires_role": ["person-rebuilding"],
+              "effects": [
+                {
+                  "scope": "person",
+                  "certainty": "known",
+                  "summary": "Your shelter stability and $15/night floor remain unaffected; health, study, and care never require justification.",
+                  "delta_aud": 0,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RuleNoHumanWorthScore"
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "council-ground-determination",
+      "title": "Council Determination — Community Grounds Early-Intervention Proposal",
+      "mode": "civics-decision",
+      "applicable_roles": ["council-officer"],
+      "trigger": {
+        "kind": "immediate",
+        "station_id": "stromlo-gateway",
+        "radius_m": 35
+      },
+      "start_node_id": "review-evidence",
+      "nodes": [
+        {
+          "id": "review-evidence",
+          "prompt": "Step 1 — Inspect the evidence package at Stromlo Civic Briefing. Waitlist households (320), emergency motel case costs (~$1,400–$2,600/wk per household), and serviced showground capacity are separate statistical series. How will you frame the assessment?",
+          "choices": [
+            {
+              "id": "admit-separated-series",
+              "label": "Admit Separated Series & Site Safety Plan (c:SocialHousingSystemProfile + c:SiteSafetyPlan)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#AdmitSeparatedSeries",
+              "logic_gates": ["shacl", "epistemic", "n3"],
+              "requires_role": ["council-officer"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Keeps waitlists, allocations, and crisis expenditure distinct while requiring non-punitive safety reporting under c:SiteSafetyPlan.",
+                  "delta_aud": 0,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RegionalHousingProfile"
+                }
+              ],
+              "next_node_id": "grant-determination"
+            }
+          ]
+        },
+        {
+          "id": "grant-determination",
+          "prompt": "Step 2 — Determine the Community Grounds proposal against your $1.85M capital budget and $240k/yr operating envelope.",
+          "choices": [
+            {
+              "id": "approve-full-hub",
+              "label": "Approve & Fund Full Hub ($1.45M capex, +24 serviced bays, microgrid & site safety plan)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#ApproveFullHub",
+              "logic_gates": ["shacl", "deontic", "linear-budget", "n3"],
+              "requires_role": ["council-officer"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Commits $1.45M capex and $95k/yr net opex (after solar & event cross-subsidy), adding 24 serviced bays and projecting -38 waitlist households.",
+                  "delta_aud": -1450000,
+                  "delta_weekly_aud": -1827,
+                  "delta_bays": 24,
+                  "delta_waitlist": -38,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#ProposalFullHub"
+                },
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Transfers 24 powered bays, upgraded ablutions, and islandable resilience microgrid to local stewardship.",
+                  "delta_bays": 24
+                }
+              ],
+              "next_node_id": "governance-protocol"
+            },
+            {
+              "id": "stage-pilot-10",
+              "label": "Stage a 10-Bay Pilot ($480k capex, +10 bays, 6-month evaluation milestone)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#StagePilot10",
+              "logic_gates": ["shacl", "linear-budget", "epistemic"],
+              "requires_role": ["council-officer"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Commits $480k capex and $42k/yr opex for 10 serviced bays, preserving $1.37M capital headroom while testing demand (-14 waitlist est.).",
+                  "delta_aud": -480000,
+                  "delta_weekly_aud": -808,
+                  "delta_bays": 10,
+                  "delta_waitlist": -14,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#ProposalPilot10"
+                },
+                {
+                  "scope": "community",
+                  "certainty": "likely",
+                  "summary": "Adds 10 concession bays; remaining 14 planned bays wait on the 6-month review gate.",
+                  "delta_bays": 10
+                }
+              ],
+              "next_node_id": "governance-protocol"
+            },
+            {
+              "id": "approve-conditional",
+              "label": "Approve with Fair-Terms & Safety Conditions ($1.18M capex, +18 bays, mandatory worker/safety gates)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#ApproveConditionalHub",
+              "logic_gates": ["shacl", "deontic", "linear-budget", "n3"],
+              "requires_role": ["council-officer"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Commits $1.18M capex and $76k/yr net opex for 18 bays (-28 waitlist est.), gated by FairTermsAssessment and LocalWorkerImpactAssessment.",
+                  "delta_aud": -1180000,
+                  "delta_weekly_aud": -1462,
+                  "delta_bays": 18,
+                  "delta_waitlist": -28,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#ProposalConditional"
+                },
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "18 serviced bays commissioned alongside binding local-worker non-displacement safeguards.",
+                  "delta_bays": 18
+                }
+              ],
+              "next_node_id": "governance-protocol"
+            },
+            {
+              "id": "refuse-defer",
+              "label": "Refuse / Defer Proposal ($0 capex today, 0 bays added, shifts load to crisis case costs)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#RefuseOrDeferProposal",
+              "logic_gates": ["deontic", "epistemic", "n3"],
+              "requires_role": ["council-officer"],
+              "effects": [
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Preserves $1.85M capex unspent today, with 0 new bays created.",
+                  "delta_aud": 0,
+                  "delta_bays": 0
+                },
+                {
+                  "scope": "delayed",
+                  "certainty": "likely",
+                  "summary": "Counterevidence (c:CaseCostRecord): recurring emergency motel and crisis-accommodation spending rises ~$165,000/yr while waitlist grows (+18 households) and informal camping increases.",
+                  "delta_weekly_aud": -3173,
+                  "delta_waitlist": 18,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#CrisisMotelCaseCostRecord"
+                }
+              ],
+              "next_node_id": "governance-protocol"
+            }
+          ]
+        },
+        {
+          "id": "governance-protocol",
+          "prompt": "Step 3 — Finalise the multi-use charter so agricultural shows, sport, emergency resilience, and transitional stays coexist cleanly.",
+          "choices": [
+            {
+              "id": "charter-resilience-and-shows",
+              "label": "Adopt Multi-Use Charter + Islandable Resilience Hub Plan (c:ResilienceHubPlan)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#AdoptMultiUseCharter",
+              "logic_gates": ["shacl", "deontic", "n3"],
+              "requires_role": ["council-officer"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Protects annual show/sport scheduling while designating battery-backed critical loads for bushfire or grid outages.",
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#GroundsResilienceHub"
+                },
+                {
+                  "scope": "project",
+                  "certainty": "known",
+                  "summary": "Establishes transparent incident escalation without penalising help-seeking.",
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#GroundsSafetyPlan"
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steward-microgrid-repair",
+      "title": "Community Steward — Solar Microgrid Repair, Fair Terms & Attribution",
+      "mode": "workshop-repair",
+      "applicable_roles": ["community-steward"],
+      "trigger": {
+        "kind": "immediate",
+        "station_id": "cotter-field-studio",
+        "radius_m": 30
+      },
+      "start_node_id": "audit-prior-record",
+      "nodes": [
+        {
+          "id": "audit-prior-record",
+          "prompt": "Step 1 — Before contracting the workshop solar & battery upgrade, residents Mara (access) and Eli (maintenance) have raised concerns about past uncredited work. How do you proceed?",
+          "choices": [
+            {
+              "id": "consult-and-record-history",
+              "label": "Hear Mara & Eli and Record Prior Contributor Provenance First",
+              "action_iri": "https://webizen.au/packs/civics-welfare#ConsultResidentsAndRecordHistory",
+              "logic_gates": ["deontic", "epistemic", "n3"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Records access & maintenance concerns in the committee charter before awarding funds, building a shared mandate.",
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#FieldStudioBenefitAgreement"
+                }
+              ],
+              "next_node_id": "microgrid-contract"
+            },
+            {
+              "id": "bypass-consultation",
+              "label": "Fast-Track Contract Without Resident Consultation",
+              "action_iri": "https://webizen.au/packs/civics-welfare#BypassResidentConsultation",
+              "logic_gates": ["deontic", "paraconsistent"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "disputed",
+                  "summary": "Saves meeting time today, but Mara and Eli log formal dissent in the paraconsistent committee ledger.",
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RuleParaconsistentAttribution"
+                }
+              ],
+              "next_node_id": "microgrid-contract"
+            }
+          ]
+        },
+        {
+          "id": "microgrid-contract",
+          "prompt": "Step 2 — Choose how the $45,000 community treasury funds the solar microgrid and workshop inverter repair.",
+          "choices": [
+            {
+              "id": "fair-shared-contract",
+              "label": "Award Shared Solar & Workshop Contract with Fair Payment & UDHR Art. 27 Attribution (-$6,800 treasury)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#AwardFairSharedContract",
+              "logic_gates": ["shacl", "deontic", "linear-budget", "n3"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Funds local trades and crew at fair rates (-$6,800 treasury), upgrades 4 kW solar & critical-load bus, and preserves shared contributor provenance.",
+                  "delta_aud": -6800,
+                  "delta_bays": 2,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#WorkshopFairContract"
+                }
+              ],
+              "next_node_id": "commission-metering"
+            },
+            {
+              "id": "renegotiate-scope",
+              "label": "Renegotiate Phased Scope with Salvaged Fittings & Shared Maintenance Rota (-$2,900 treasury)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#RenegotiatePhasedScope",
+              "logic_gates": ["shacl", "linear-budget", "deontic"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Restores the 2 kW critical-load bus while preserving $42,100 treasury reserve; schedules phase-two inverter upgrade on transparent rota.",
+                  "delta_aud": -2900,
+                  "delta_bays": 1,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#GroundsCriticalLoad"
+                }
+              ],
+              "next_node_id": "commission-metering"
+            },
+            {
+              "id": "claim-solo-credit",
+              "label": "Claim Solo Credit & Omit Crew Attribution (-$1,800 treasury payout)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#ClaimSoloCredit",
+              "logic_gates": ["deontic", "paraconsistent", "n3"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "disputed",
+                  "summary": "Lowers immediate treasury payout (-$1,800), but triggers a paraconsistent attribution dispute: prior contributor evidence cannot be erased and blocks clear commissioning until resolved.",
+                  "delta_aud": -1800,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RuleParaconsistentAttribution"
+                }
+              ],
+              "next_node_id": "dispute-restitution"
+            }
+          ]
+        },
+        {
+          "id": "dispute-restitution",
+          "prompt": "Step 3 — Paraconsistent Dispute Active: crew testimony conflicts with the solo-credit filing. Choose whether to repair the record through restitution or leave the dispute open.",
+          "choices": [
+            {
+              "id": "enact-restitution",
+              "label": "Enact Attribution Repair & Fair Restitution Payment (-$2,200 treasury, restores co-authorship)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#EnactAttributionRestitution",
+              "logic_gates": ["deontic", "paraconsistent", "linear-budget"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Settles outstanding crew compensation (-$2,200 treasury), restores UDHR Art. 27 attribution, and resolves the contested provenance flag.",
+                  "delta_aud": -2200,
+                  "delta_bays": 1,
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#FieldStudioBenefitAgreement"
+                }
+              ],
+              "next_node_id": null
+            },
+            {
+              "id": "leave-dispute-open",
+              "label": "Leave Dispute Unresolved (Recorded openly in paraconsistent log; delays future grants)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#LeaveDisputeUnresolved",
+              "logic_gates": ["paraconsistent", "epistemic"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "delayed",
+                  "certainty": "disputed",
+                  "summary": "Both conflicting claims remain visible in the Q42 provenance ledger; future cooperative partners may decline unverified contracts.",
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#RuleParaconsistentAttribution"
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        },
+        {
+          "id": "commission-metering",
+          "prompt": "Step 3 — Commission transparent microgrid metering so measurement stays separate from retail billing and concession tariffs remain protected.",
+          "choices": [
+            {
+              "id": "commission-transparent-metering",
+              "label": "Commission Separated Metering & Concession Tariff Arrangement (c:MeteringBillingArrangement)",
+              "action_iri": "https://webizen.au/packs/civics-welfare#CommissionMeteringArrangement",
+              "logic_gates": ["shacl", "deontic", "n3"],
+              "requires_role": ["community-steward"],
+              "effects": [
+                {
+                  "scope": "community",
+                  "certainty": "known",
+                  "summary": "Publishes meter accuracy, exit rights, and $15/night concession cross-subsidy boundaries without creating an opaque embedded-network trap.",
+                  "rule_iri": "https://webizen.au/packs/civics-welfare#GroundsMetering"
+                }
+              ],
+              "next_node_id": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "licence": "CC-BY-NC-ND-4.0",
+    "sources": [
+      "https://civics.au/ontology/community-opportunity.ttl",
+      "https://civics.au/ontology/evaluation.ttl",
+      "https://civics.au/community-grounds.html",
+      "https://civics.au/setup.html",
+      "https://github.com/WebCivics/poiesis/tree/main/game-demo"
+    ],
+    "note": "Copyright (c) 2026 Timothy Charles Holborn. Human-rights aligned vocabulary; fictional simulation scenarios only."
+  }
+}

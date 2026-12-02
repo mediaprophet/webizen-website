@@ -1,0 +1,81 @@
+// Ecopunk Biosphere & Catchments Pack — Pure VibeScript Logic
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+module ecopunk_biosphere;
+import "vibe:0.1/math" as math;
+
+pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
+    return math.min(hi, math.max(lo, v));
+}
+
+pure fn can_deploy_camp(
+    speed_kmh: f64,
+    hitched: bool,
+    rig_length_m: f64,
+    bay_max_length_m: f64
+) -> Record {
+    if math.abs(speed_kmh) >= 1.0 {
+        return {
+            allowed: false,
+            verdict: "held",
+            reason: "Vehicle must be parked (< 1.0 km/h) before deploying stabilisers and awning."
+        };
+    }
+    if hitched {
+        return {
+            allowed: false,
+            verdict: "held",
+            reason: "Unhitch the camper trailer (H) at the campground bay before deploying camp (K)."
+        };
+    }
+    if rig_length_m > bay_max_length_m {
+        return {
+            allowed: false,
+            verdict: "refused",
+            reason: "Rig length exceeds bay clearance envelope; choose a longer bay."
+        };
+    }
+    return {
+        allowed: true,
+        verdict: "accepted",
+        reason: "Parked, unhitched, and within bay envelope; fast-travel base unlocked."
+    };
+}
+
+pure fn evaluate_eco_drive(
+    speed_kmh: f64,
+    speed_limit_kmh: f64,
+    decel_mps2: f64,
+    surface: String,
+    wildlife_yielded: bool
+) -> Record {
+    let on_road = surface == "bitumen" || surface == "gravel";
+    let smooth_braking = decel_mps2 <= 2.2;
+    let within_limit = speed_kmh <= speed_limit_kmh + 2.0;
+    let gentle_stewardship = on_road && smooth_braking && within_limit && wildlife_yielded;
+    return {
+        on_road: on_road,
+        smooth_braking: smooth_braking,
+        within_limit: within_limit,
+        wildlife_yielded: wildlife_yielded,
+        verdict: if gentle_stewardship { "accepted" } else { "held" },
+        note: if gentle_stewardship {
+            "Smooth low-impact driving preserved verge habitat and wildlife crossing safety."
+        } else {
+            "Ease speed, brake gently, stay on formed road, or yield for macropods/wombats."
+        }
+    };
+}
+
+pure fn survey_species_match(
+    distance_m: f64,
+    binoculars_active: bool
+) -> Record {
+    let max_range = if binoculars_active { 120.0 } else { 25.0 };
+    let in_range = distance_m <= max_range;
+    return {
+        in_range: in_range,
+        max_range_m: max_range,
+        rhizosphere_inspectable: in_range,
+        anatomy_inspectable: in_range
+    };
+}

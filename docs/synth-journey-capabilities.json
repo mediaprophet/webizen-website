@@ -1,0 +1,751 @@
+{
+  "synthVersion": "0.0.41.19",
+  "operations": 400,
+  "categories": [
+    {
+      "category": "accessibility",
+      "operations": [
+        "qualia.accessibility.synthesize_iso17049_tactile_braille",
+        "qualia.accessibility.certify_pse_cvd_and_plain_language",
+        "qualia.accessibility.synthesize_sigml_sign_language_avatar",
+        "qualia.accessibility.compile_scene_focus_graph",
+        "qualia.accessibility.audit_affordance_equivalence"
+      ]
+    },
+    {
+      "category": "acoustics",
+      "operations": [
+        "hypermedia.acoustics.synthesize_tone",
+        "hypermedia.acoustics.scale_gain",
+        "hypermedia.acoustics.encode_wav",
+        "hypermedia.acoustics.filter_biquad",
+        "hypermedia.acoustics.mix_tracks",
+        "hypermedia.acoustics.encode_aac",
+        "hypermedia.acoustics.route_bus_dag",
+        "hypermedia.acoustics.spatialize_pga_zone",
+        "hypermedia.acoustics.analyze_ebu_r128_camelot_daw",
+        "hypermedia.acoustics.bridge_qac_ultrasound_haptic_and_bioacoustics",
+        "hypermedia.acoustics.solve_continuum_wave_3d",
+        "hypermedia.acoustics.room_rir_and_hoa_render",
+        "hypermedia.acoustics.master_opus_flac_and_stems",
+        "hypermedia.acoustics.synthesize_midi_sf2",
+        "qualia.acoustics.synthesize_articulatory_speech_and_holosonic",
+        "hypermedia.acoustics.solve_inverse_rir_prb_and_bss"
+      ]
+    },
+    {
+      "category": "ai",
+      "operations": [
+        "qualia.ai.interpret_p64_sae_and_renyi_dp_federation"
+      ]
+    },
+    {
+      "category": "anatomy",
+      "operations": [
+        "qualia.anatomy.seal_cardiac_m64_emf_and_work_graph",
+        "qualia.anatomy.bind_enthesis_and_retinaculum",
+        "qualia.anatomy.validate_topological_body",
+        "qualia.anatomy.synthesize_invertebrate_and_ergonomic_10d",
+        "qualia.anatomy.simulate_pathology_regime",
+        "qualia.anatomy.synthesize_organ_system_10d",
+        "qualia.anatomy.incise_resect_and_suture"
+      ]
+    },
+    {
+      "category": "anvil",
+      "operations": [
+        "qualia.anvil.attest_and_route_np64"
+      ]
+    },
+    {
+      "category": "bio",
+      "operations": [
+        "qualia.bio.solve_pbpk_pd_adme_clearance",
+        "qualia.bio.solve_grn_epigenetic_morphogenesis",
+        "qualia.bio.simulate_immunology_wound_and_seir_network"
+      ]
+    },
+    {
+      "category": "biology",
+      "operations": [
+        "qualia.biology.fold_macromolecule_and_cell_sheet"
+      ]
+    },
+    {
+      "category": "biosphere",
+      "operations": [
+        "qualia.biosphere.step_funga_and_trophic_web",
+        "qualia.biosphere.step_funga_microbial_trophic_coupling"
+      ]
+    },
+    {
+      "category": "botany",
+      "operations": [
+        "qualia.botany.step_fspm_vascular_and_leaf"
+      ]
+    },
+    {
+      "category": "category",
+      "operations": [
+        "qualia.category.compute_pushout_pullback_and_kan_extension",
+        "qualia.category.solve_adjoint_inverse_morphism",
+        "qualia.category.compose_parametric_optics_crdc"
+      ]
+    },
+    {
+      "category": "chemistry",
+      "operations": [
+        "qualia.chemistry.solve_reaction_network",
+        "qualia.chemistry.invert_flux_balance_and_rates",
+        "qualia.chemistry.step_molecular_dynamics"
+      ]
+    },
+    {
+      "category": "chronicle",
+      "operations": [
+        "hypermedia.chronicle.mux_mp4",
+        "hypermedia.chronicle.decode_mp4_frame",
+        "hypermedia.chronicle.capture_deterministic_movie",
+        "hypermedia.chronicle.sync_spatial_motors",
+        "hypermedia.chronicle.recalculate_tabular_fiduciary_archive",
+        "hypermedia.chronicle.interchange_aaf_omf_mxf_and_yin_midi",
+        "hypermedia.chronicle.evaluate_tabular_workbook_cube",
+        "hypermedia.chronicle.encode_video_master",
+        "hypermedia.chronicle.decode_video_master",
+        "hypermedia.chronicle.reconstruct_multiview_3d",
+        "hypermedia.chronicle.transcode_av1_cmaf_mxf",
+        "hypermedia.chronicle.demux_and_parse_mxf_cmaf",
+        "hypermedia.chronicle.calibrate_icvfx_led_volume_stage",
+        "hypermedia.chronicle.bind_timed_semantic_cues"
+      ]
+    },
+    {
+      "category": "compute",
+      "operations": [
+        "qualia.compute.compile_p64_surrogate_cartridge",
+        "qualia.compute.dispatch_wgsl_forge",
+        "qualia.compute.inspect_and_dequantize_p64"
+      ]
+    },
+    {
+      "category": "container",
+      "operations": [
+        "qualia.container.pack_and_diff_hmc",
+        "qualia.container.plan_hmc_semantic_working_set"
+      ]
+    },
+    {
+      "category": "control",
+      "operations": [
+        "hypermedia.control.bridge_iec61131_plc_and_ros2_hil"
+      ]
+    },
+    {
+      "category": "cooperative",
+      "operations": [
+        "qualia.cooperative.evaluate_nine_stage_lifecycle_and_abac",
+        "qualia.cooperative.reconcile_landed_cost_retainage_and_web_gis"
+      ]
+    },
+    {
+      "category": "cosmos",
+      "operations": [
+        "hypermedia.cosmos.ephemeris_propagate",
+        "hypermedia.cosmos.synth_planetary_body",
+        "hypermedia.cosmos.render_planetary_limb_sky",
+        "hypermedia.cosmos.synth_planetary_ring",
+        "hypermedia.cosmos.step_space_weather_aurora",
+        "hypermedia.cosmos.eval_nbody_transfer",
+        "hypermedia.cosmos.deep_space_rf_link",
+        "hypermedia.cosmos.raymarch_relativistic_disk"
+      ]
+    },
+    {
+      "category": "crypto",
+      "operations": [
+        "qualia.crypto.attest_vdf_roughtime_and_pq_threshold",
+        "qualia.crypto.prove_zk_deontic_pq_and_sanctuary",
+        "qualia.crypto.evaluate_zk_mpc_and_vole_psi"
+      ]
+    },
+    {
+      "category": "discourse",
+      "operations": [
+        "hypermedia.discourse.review_gallery",
+        "hypermedia.discourse.compile_pdf",
+        "hypermedia.discourse.compile_prose_docx",
+        "hypermedia.discourse.compile_deck_pptx",
+        "hypermedia.discourse.render_chart_svg",
+        "hypermedia.discourse.inspect_engine_telemetry",
+        "hypermedia.discourse.verify_fiduciary_rid",
+        "hypermedia.discourse.query_anatomical_ontology_pin",
+        "hypermedia.discourse.audit_tex_pdf_ua_matlang",
+        "qualia.discourse.ingest_office_smartart_xlsb_ods_and_formcalc",
+        "hypermedia.discourse.bind_evidence_fragments"
+      ]
+    },
+    {
+      "category": "economics",
+      "operations": [
+        "qualia.economics.solve_macro_market_portfolio_and_engineering"
+      ]
+    },
+    {
+      "category": "electromagnetics",
+      "operations": [
+        "hypermedia.electromagnetics.compile_emf",
+        "hypermedia.electromagnetics.verify_emf",
+        "hypermedia.electromagnetics.render_spectral_slice",
+        "hypermedia.electromagnetics.raymarch_vox0_dda",
+        "hypermedia.electromagnetics.project_metamer_nullspace",
+        "hypermedia.electromagnetics.sense_wifi_csi_vitals_aoa",
+        "hypermedia.electromagnetics.solve_maxwell_yee_3d",
+        "hypermedia.electromagnetics.solve_vlasov_maxwell_pic_plasma",
+        "hypermedia.electromagnetics.trace_rf_multipath_and_radar",
+        "hypermedia.electromagnetics.solve_adjoint_fdtd_inverse_design",
+        "hypermedia.electromagnetics.reconstruct_sar_isar_tomography"
+      ]
+    },
+    {
+      "category": "environment",
+      "operations": [
+        "qualia.environment.step_fire_and_soil_coupled",
+        "qualia.environment.solve_limnology_estuarine_biogeochemistry",
+        "qualia.environment.solve_atmospheric_photochemistry_dispersion"
+      ]
+    },
+    {
+      "category": "epistemics",
+      "operations": [
+        "qualia.epistemics.audit_research_and_grounding"
+      ]
+    },
+    {
+      "category": "fabrication",
+      "operations": [
+        "hypermedia.fabrication.unfold_sheet_and_cam_25d",
+        "hypermedia.fabrication.reconstruct_toolpath_to_solid",
+        "hypermedia.fabrication.route_pcb_and_wire_harness",
+        "hypermedia.fabrication.certify_dfm_manifold",
+        "hypermedia.fabrication.synth_tpms_lattice",
+        "hypermedia.fabrication.orient_nest_tree_support",
+        "hypermedia.fabrication.slice_and_toolpath",
+        "hypermedia.fabrication.export_print_package",
+        "hypermedia.fabrication.certify_cmm_metrology_gdt",
+        "hypermedia.fabrication.split_joinery_assembly",
+        "hypermedia.fabrication.simulate_molding_casting_and_composites",
+        "hypermedia.fabrication.plan_cnc_subtractive_multiaxis",
+        "hypermedia.fabrication.embed_digital_mesh_stego",
+        "hypermedia.fabrication.embed_physical_print_stego"
+      ]
+    },
+    {
+      "category": "geodesy",
+      "operations": [
+        "hypermedia.geodesy.sculpt_terrain",
+        "hypermedia.geodesy.compile_m64",
+        "hypermedia.geodesy.verify_m64",
+        "hypermedia.geodesy.advect_m64_grid",
+        "hypermedia.geodesy.couple_continuum_xpbd",
+        "hypermedia.geodesy.step_sector_continuum_3d",
+        "hypermedia.geodesy.kriging_variogram_morphometry",
+        "hypermedia.geodesy.solve_geomorph_stage",
+        "hypermedia.geodesy.gp_spatial_analyze",
+        "hypermedia.geodesy.simulate_ocean_water",
+        "hypermedia.geodesy.synthesize_ocean_spectrum",
+        "hypermedia.geodesy.synthesize_volumetric_cloud",
+        "hypermedia.geodesy.export_cog_zarr_netcdf4",
+        "hypermedia.geodesy.ingest_gis_corpus",
+        "hypermedia.geodesy.krige_subsurface_strata_m64",
+        "hypermedia.geodesy.solve_glaciology_and_permafrost",
+        "hypermedia.geodesy.simulate_seismology_and_tsunami_coupling",
+        "hypermedia.geodesy.solve_elastic_fwi_adjoint_tomography"
+      ]
+    },
+    {
+      "category": "geometry",
+      "operations": [
+        "qualia.geometry.advanced_cg_arrangements_and_meshing",
+        "qualia.geometry.repair_polygon_soup_and_ddg_poisson"
+      ]
+    },
+    {
+      "category": "geospatial",
+      "operations": [
+        "qualia.geospatial.synthesize_corridor_and_isogloss",
+        "qualia.geospatial.evaluate_gis_gp_terrain_and_datacubes",
+        "qualia.geospatial.erode_multires_rivers_and_ce_droplets"
+      ]
+    },
+    {
+      "category": "glyph",
+      "operations": [
+        "hypermedia.glyph.measure_bounds",
+        "hypermedia.glyph.shape_to_svg_path",
+        "hypermedia.glyph.project_svg",
+        "hypermedia.glyph.rasterize_rgba",
+        "hypermedia.glyph.shape_harfbuzz_bidi",
+        "hypermedia.glyph.pack_msdf_font_atlas",
+        "hypermedia.glyph.compose_knuth_plass_paragraph",
+        "qualia.glyph.shape_opentype_sfnt"
+      ]
+    },
+    {
+      "category": "governance",
+      "operations": [
+        "qualia.governance.evaluate_semantic_instruments_and_tk_bc",
+        "qualia.governance.validate_domain_shacl_and_tk_bc"
+      ]
+    },
+    {
+      "category": "graph",
+      "operations": [
+        "qualia.graph.prove_equivalence_scrub_and_rdf_star"
+      ]
+    },
+    {
+      "category": "image",
+      "operations": [
+        "hypermedia.image.segment_slic_grabcut_sky_and_roto_matte",
+        "hypermedia.image.roundtrip_psd_smart_filters_and_multi_app_brushes"
+      ]
+    },
+    {
+      "category": "inference",
+      "operations": [
+        "qualia.inference.compile_conditioning_and_q42_journal",
+        "qualia.inference.transcode_p64_ternary_and_sieve"
+      ]
+    },
+    {
+      "category": "infrastructure",
+      "operations": [
+        "qualia.infrastructure.solve_microgrid_and_lca_commons",
+        "hypermedia.infrastructure.solve_multimodal_transit_and_crowd",
+        "hypermedia.infrastructure.solve_hydraulic_pipe_and_stormwater",
+        "hypermedia.infrastructure.solve_geotechnical_slope_and_tunnel"
+      ]
+    },
+    {
+      "category": "interchange",
+      "operations": [
+        "qualia.interchange.transcode_scientific_cae_bio_and_qudt",
+        "hypermedia.interchange.transcode_openusd_openvdb_alembic",
+        "hypermedia.interchange.transcode_eda_spice_touchstone_odb",
+        "hypermedia.interchange.transcode_musicxml_and_mei_scores"
+      ]
+    },
+    {
+      "category": "kinetics",
+      "operations": [
+        "hypermedia.kinetics.sample_frames",
+        "hypermedia.kinetics.solve_two_bone_ik",
+        "hypermedia.kinetics.interpolate_keyframes",
+        "hypermedia.kinetics.export_lottie",
+        "hypermedia.kinetics.interpolate_motor_fti",
+        "hypermedia.kinetics.step_island_xpbd",
+        "hypermedia.kinetics.query_direct_space",
+        "hypermedia.kinetics.navigate_funnel_orca",
+        "hypermedia.kinetics.evaluate_nla_channelbag",
+        "hypermedia.kinetics.step_simulation_zone",
+        "hypermedia.kinetics.rig_biomechanical_archetype",
+        "hypermedia.kinetics.solve_continuum_fem_lbm",
+        "hypermedia.kinetics.drape_orthotropic_garment",
+        "hypermedia.kinetics.simulate_causal_block_diagram",
+        "hypermedia.kinetics.schedule_cpm_evm_montecarlo",
+        "hypermedia.kinetics.evaluate_mobility_fracture_risk",
+        "hypermedia.kinetics.compile_skl2_rig",
+        "hypermedia.kinetics.simulate_vehicle_aero_hydro_6dof",
+        "hypermedia.kinetics.solve_multibody_dca_ik",
+        "hypermedia.kinetics.solve_homeostatic_graph_flux",
+        "hypermedia.kinetics.bake_aeroelastic_wind",
+        "hypermedia.kinetics.fit_and_verify_articulation_sweep",
+        "hypermedia.kinetics.solve_explicit_dynamic_fem_and_buckling",
+        "hypermedia.kinetics.filter_gpu_vbd_contact_and_seam_links",
+        "hypermedia.kinetics.track_planar_and_animate_vector",
+        "hypermedia.kinetics.simulate_control_blocks_and_cpm",
+        "hypermedia.kinetics.evaluate_absm_blendspace",
+        "hypermedia.kinetics.build_navmesh",
+        "hypermedia.kinetics.step_vbd_soft_tissue",
+        "hypermedia.kinetics.solve_shallow_water_25d",
+        "hypermedia.kinetics.bind_skin_and_morphs",
+        "hypermedia.kinetics.solve_structural_fea_multiphysics",
+        "hypermedia.kinetics.step_cartoon_kinetics",
+        "hypermedia.kinetics.solve_cosserat_strand",
+        "hypermedia.kinetics.sew_and_drape_garment",
+        "hypermedia.kinetics.synthesize_laban_choreography",
+        "hypermedia.kinetics.solve_cfd_flip_smoke",
+        "hypermedia.kinetics.solve_tribology_ehl_and_wear",
+        "hypermedia.kinetics.solve_4dvar_fluid_and_contact_adjoint",
+        "hypermedia.kinetics.solve_free_surface_3d",
+        "hypermedia.kinetics.solve_pyro_buoyancy_3d",
+        "hypermedia.kinetics.solve_granular_mpm",
+        "hypermedia.kinetics.solve_compliant_soft_robotics_origami",
+        "hypermedia.kinetics.retarget_semantic_clip"
+      ]
+    },
+    {
+      "category": "knowledge",
+      "operations": [
+        "qualia.knowledge.evaluate_epistemic_jural_and_blackboard",
+        "qualia.knowledge.query_q42_sparql_and_n3",
+        "qualia.knowledge.solve_causal_temporal_rcc8"
+      ]
+    },
+    {
+      "category": "layout",
+      "operations": [
+        "hypermedia.layout.solve_box_tree",
+        "hypermedia.layout.bind_theme_scope",
+        "hypermedia.layout.render_ui_sheet",
+        "hypermedia.layout.project_ui_svg",
+        "hypermedia.layout.project_diegetic_surface",
+        "hypermedia.layout.route_input_action",
+        "hypermedia.layout.synchronize_companion_frustum",
+        "hypermedia.layout.solve_flexbox_grid_constraints",
+        "hypermedia.layout.typeset_paged_foliation",
+        "hypermedia.layout.compile_dataflow_nodegraph",
+        "hypermedia.layout.paginate_foliation_and_pdf_ua",
+        "hypermedia.layout.decompile_tagged_pdf_ua"
+      ]
+    },
+    {
+      "category": "linguistics",
+      "operations": [
+        "qualia.linguistics.analyze_spatiotemporal_semiotics"
+      ]
+    },
+    {
+      "category": "live",
+      "operations": [
+        "hypermedia.live.author_dmx_hbbtv_and_portal_world"
+      ]
+    },
+    {
+      "category": "locus",
+      "operations": [
+        "hypermedia.locus.construct",
+        "hypermedia.locus.transform",
+        "hypermedia.locus.project_svg",
+        "hypermedia.locus.spline",
+        "hypermedia.locus.offset",
+        "hypermedia.locus.boolean",
+        "hypermedia.locus.stroke_to_locus",
+        "hypermedia.locus.fillet",
+        "hypermedia.locus.resample",
+        "hypermedia.locus.trim",
+        "hypermedia.locus.bishop_rmf_cyclic",
+        "hypermedia.locus.shortest_edge_path",
+        "hypermedia.locus.solve_parametric_sketch",
+        "hypermedia.locus.pathfinder_warp_envelope",
+        "hypermedia.locus.transcode_geospatial_vector",
+        "hypermedia.locus.draft_cad_and_trace_vector"
+      ]
+    },
+    {
+      "category": "logic",
+      "operations": [
+        "qualia.logic.solve_cdcl_smt_and_egraph_arena",
+        "qualia.logic.check_cic_dependent_proof_kernel"
+      ]
+    },
+    {
+      "category": "manifold",
+      "operations": [
+        "hypermedia.manifold.extrude",
+        "hypermedia.manifold.revolve",
+        "hypermedia.manifold.loft",
+        "hypermedia.manifold.compile_10d",
+        "hypermedia.manifold.boolean_3d",
+        "hypermedia.manifold.simplify",
+        "hypermedia.manifold.import_mesh",
+        "hypermedia.manifold.project_dxf",
+        "hypermedia.manifold.compile_10d_pbr",
+        "hypermedia.manifold.radial_euler",
+        "hypermedia.manifold.bevel",
+        "hypermedia.manifold.inset",
+        "hypermedia.manifold.solidify",
+        "hypermedia.manifold.bisect_plane",
+        "hypermedia.manifold.subdivide_catmull_clark",
+        "hypermedia.manifold.evaluate_field",
+        "hypermedia.manifold.mesh_to_sdf_brick",
+        "hypermedia.manifold.sdf_brick_to_mesh",
+        "hypermedia.manifold.instance_on_points",
+        "hypermedia.manifold.realize_instances",
+        "hypermedia.manifold.fspm_vascular_grow",
+        "hypermedia.manifold.compile_botanical_organ_10d",
+        "hypermedia.manifold.compile_vertebrate_anatomy_10d",
+        "hypermedia.manifold.sweep_assembly_profile",
+        "hypermedia.manifold.compile_bim_ifc4",
+        "hypermedia.manifold.erode_geomorphic_heightfield",
+        "qualia.species.assemble_corpus",
+        "hypermedia.manifold.calibrate_biological_subject",
+        "hypermedia.manifold.fit_holographic_v2",
+        "hypermedia.manifold.seal_sdf_brick_10d",
+        "hypermedia.manifold.seal_leaf_assembly_10d",
+        "hypermedia.manifold.configure_interactive_cutaway",
+        "hypermedia.manifold.bake_gaussian_surfels_10d",
+        "hypermedia.manifold.compose_assembly_10d",
+        "hypermedia.manifold.transfer_attributes",
+        "hypermedia.manifold.accumulate_snow_lakes",
+        "hypermedia.manifold.colonize_branching_graph",
+        "qualia.manifold.seal_10d_with_cbld_licensing",
+        "hypermedia.manifold.scatter_biome_instances",
+        "qualia.manifold.compile_ssm1_and_eont_affordances",
+        "hypermedia.manifold.compile_bim_ifc_mep",
+        "hypermedia.manifold.retopologize_quad",
+        "hypermedia.manifold.sculpt_multires",
+        "hypermedia.manifold.populate_allometric_vascular_c1",
+        "hypermedia.manifold.amplify_terminal_phyllotaxis",
+        "hypermedia.manifold.step_cad_brep",
+        "hypermedia.manifold.export_step_ap242_brep",
+        "hypermedia.manifold.fracture_voronoi_3d",
+        "hypermedia.manifold.build_cluster_dag_and_impostor",
+        "hypermedia.manifold.measure_semantic_sections",
+        "hypermedia.manifold.verify_semantic_lod_transition"
+      ]
+    },
+    {
+      "category": "math",
+      "operations": [
+        "qualia.math.solve_symbolic_cas_and_ode"
+      ]
+    },
+    {
+      "category": "matter",
+      "operations": [
+        "qualia.matter.solve_m64_thermochem_electro"
+      ]
+    },
+    {
+      "category": "medical",
+      "operations": [
+        "qualia.medical.ingest_and_reconstruct_dicom",
+        "qualia.medical.segment_volume_to_10d",
+        "qualia.medical.analyze_histopathology_and_radiomics",
+        "qualia.medical.export_dicom_seg_rtstruct"
+      ]
+    },
+    {
+      "category": "narrative",
+      "operations": [
+        "qualia.narrative.solve_linear_logic_world_grammar"
+      ]
+    },
+    {
+      "category": "network",
+      "operations": [
+        "qualia.network.sync_solid_pod_and_qdnf_peer",
+        "qualia.network.dispatch_qdnf_ilp_ebpf_and_os_services"
+      ]
+    },
+    {
+      "category": "neuro",
+      "operations": [
+        "qualia.neuro.solve_hodgkin_huxley_connectome_gtop"
+      ]
+    },
+    {
+      "category": "physics",
+      "operations": [
+        "hypermedia.physics.homogenize_multiphase_and_cartoon_kinetics",
+        "qualia.physics.homogenize_to_continuum",
+        "qualia.physics.couple_exergetic_port_hamiltonian_operad",
+        "qualia.physics.solve_piezoelectric_multiferroic_coupling",
+        "qualia.physics.solve_boltzmann_radiation_and_bateman"
+      ]
+    },
+    {
+      "category": "poet",
+      "operations": [
+        "qualia.poet.bind_pulse_aura_hypermedia"
+      ]
+    },
+    {
+      "category": "privacy",
+      "operations": [
+        "qualia.privacy.redact_clinical_and_biometric_phi"
+      ]
+    },
+    {
+      "category": "provenance",
+      "operations": [
+        "qualia.provenance.encode_creation_tree_payload",
+        "qualia.provenance.decode_stego_and_verify_lineage",
+        "qualia.provenance.verify_microstructure_puf_fuzzy",
+        "qualia.provenance.rebase_hmc_review_anchors"
+      ]
+    },
+    {
+      "category": "q42",
+      "operations": [
+        "qualia.q42.encode_spatial_predicates_and_situated_place_time"
+      ]
+    },
+    {
+      "category": "quantum",
+      "operations": [
+        "qualia.quantum.simulate_openqasm_circuit",
+        "qualia.quantum.derive_hellmann_feynman_force_field",
+        "qualia.quantum.solve_dft_scf",
+        "qualia.quantum.solve_tdgl_cryogenic_superconductivity",
+        "qualia.quantum.evaluate_bio_coherence"
+      ]
+    },
+    {
+      "category": "radiance",
+      "operations": [
+        "hypermedia.radiance.rasterize_loci",
+        "hypermedia.radiance.convolve_blur",
+        "hypermedia.radiance.blend_rgb",
+        "hypermedia.radiance.transform_exposure",
+        "hypermedia.radiance.morphology_mask",
+        "hypermedia.radiance.encode_rgb_png",
+        "hypermedia.radiance.import_rgb_png",
+        "hypermedia.radiance.render_vector",
+        "hypermedia.radiance.create_rgba",
+        "hypermedia.radiance.compose_rgba",
+        "hypermedia.radiance.filter_rgba",
+        "hypermedia.radiance.encode_rgba_png",
+        "hypermedia.radiance.import_rgba_png",
+        "hypermedia.radiance.modify_mask",
+        "hypermedia.radiance.apply_lut",
+        "hypermedia.radiance.grade_color",
+        "hypermedia.radiance.convert_transfer",
+        "hypermedia.radiance.develop_photo",
+        "hypermedia.radiance.encode_psd",
+        "hypermedia.radiance.import_psd",
+        "hypermedia.radiance.filter_kuwahara_anisotropic",
+        "hypermedia.radiance.decode_cryptomatte_q42",
+        "hypermedia.radiance.vector_motion_blur",
+        "hypermedia.radiance.solve_sdfgi_froxel",
+        "hypermedia.radiance.build_light_tree",
+        "hypermedia.radiance.develop_camera_raw_hdr",
+        "hypermedia.radiance.grade_cdl_scopes",
+        "hypermedia.radiance.trace_vector_contours",
+        "hypermedia.radiance.pack_sprite_sheet",
+        "hypermedia.radiance.pack_nine_slice",
+        "hypermedia.radiance.compute_scopes_and_icc",
+        "hypermedia.radiance.composite_aov_graph",
+        "hypermedia.radiance.develop_raw_hdr_panorama",
+        "hypermedia.radiance.path_trace_scene",
+        "hypermedia.radiance.encode_exr_jxl_ktx2",
+        "hypermedia.radiance.import_exr_jxl_ktx2",
+        "hypermedia.radiance.render_gpu_hybrid",
+        "hypermedia.radiance.solve_mueller_polarimetry_and_thin_film",
+        "hypermedia.radiance.synthesize_cgh_wave_diffraction",
+        "hypermedia.radiance.bake_refractive_caustics",
+        "hypermedia.radiance.raytrace_multi_element_optical_lens",
+        "hypermedia.radiance.solve_adaptive_optics_and_nonlinear_nlse",
+        "hypermedia.radiance.solve_adjoint_prb_inverse_rendering",
+        "hypermedia.radiance.plan_semantic_viewpoints"
+      ]
+    },
+    {
+      "category": "rights",
+      "operations": [
+        "qualia.rights.evaluate_agreement_and_pool",
+        "qualia.rights.issue_pq_vc_and_agent_state",
+        "qualia.rights.seal_qecp_and_work_graph"
+      ]
+    },
+    {
+      "category": "science",
+      "operations": [
+        "qualia.science.validate_c02_passivity_and_oracles"
+      ]
+    },
+    {
+      "category": "sensing",
+      "operations": [
+        "qualia.sensing.optimize_csi_privshield_and_bvp",
+        "qualia.sensing.simulate_hardware_sensor_twin",
+        "qualia.sensing.bridge_etalon_nfc_radio_and_fusion"
+      ]
+    },
+    {
+      "category": "solvers",
+      "operations": [
+        "qualia.solvers.evaluate_graph_opt_active_learning_and_special_fns"
+      ]
+    },
+    {
+      "category": "statistics",
+      "operations": [
+        "qualia.statistics.evaluate_inference_and_econometrics"
+      ]
+    },
+    {
+      "category": "storage",
+      "operations": [
+        "qualia.storage.offload_zns_csd_and_qubo_commons"
+      ]
+    },
+    {
+      "category": "surface",
+      "operations": [
+        "hypermedia.surface.synthesize_maps",
+        "hypermedia.surface.unwrap_slim",
+        "hypermedia.surface.compute_mikktspace",
+        "hypermedia.surface.compile_bsdf_graph",
+        "hypermedia.surface.sample_procedural_field",
+        "hypermedia.surface.bake_pbr_materialx",
+        "hypermedia.surface.expand_procedural_brush",
+        "hypermedia.surface.pack_pbr_set",
+        "hypermedia.surface.paint_3d_texture",
+        "hypermedia.surface.node_graph_eval",
+        "hypermedia.surface.groom_hair_and_pelage",
+        "hypermedia.surface.stylize_npr_cartoon",
+        "hypermedia.surface.simulate_weathering_and_wear",
+        "hypermedia.surface.transcode_layered_raster"
+      ]
+    },
+    {
+      "category": "topology",
+      "operations": [
+        "qualia.topology.harbour_gtop_geometry_graphs",
+        "qualia.topology.compute_persistent_homology_ddg",
+        "qualia.topology.solve_cellular_sheaf_cohomology"
+      ]
+    },
+    {
+      "category": "twin",
+      "operations": [
+        "qualia.twin.evaluate_ethogram_and_entity_affordance"
+      ]
+    },
+    {
+      "category": "vector",
+      "operations": [
+        "hypermedia.vector.compute_rolling_ball_concave_hull_and_offset"
+      ]
+    },
+    {
+      "category": "vibe",
+      "operations": [
+        "qualia.vibe.decompile_merge_and_legislate_cof"
+      ]
+    },
+    {
+      "category": "vision",
+      "operations": [
+        "qualia.vision.super_resolve_and_compile_10d_observations",
+        "qualia.vision.process_and_track",
+        "qualia.vision.extract_biometrics_and_pose468"
+      ]
+    },
+    {
+      "category": "wellfair",
+      "operations": [
+        "qualia.wellfair.evaluate_personal_health_and_guardianship",
+        "qualia.wellfair.enact_safeguards_dead_mans_and_accountability"
+      ]
+    },
+    {
+      "category": "wellfare",
+      "operations": [
+        "qualia.wellfare.evaluate_clinical_burden_and_vault"
+      ]
+    }
+  ]
+}

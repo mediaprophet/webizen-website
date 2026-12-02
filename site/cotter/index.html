@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A living world of human centric computing, authored in VibeScript and Q42 and rendered by QualiaPortal.">
+<title>Field Studio to Cotter Bend · Webizen</title>
+<link rel="stylesheet" href="/world/native.css">
+<link rel="stylesheet" href="/world/loader.css">
+<link rel="stylesheet" href="/world/drive-atlas.css">
+<link rel="stylesheet" href="/world/hud-driving.css">
+<link rel="stylesheet" href="/world/cockpit-dashboard.css">
+<link rel="stylesheet" href="/world/touch-controls.css">
+<style>#native-compass-zone,#native-compass-zone + .compass-sep{display:none}</style>
+</head>
+<body>
+<a class="skip" href="#native-world-ui">Skip to world controls</a>
+<canvas id="native-world" data-ewm-streaming="0" data-scene="/production/cotter-drive/scene.json" data-drive-region="/production/cotter-drive/region.json" data-world-tiles="/data/ewm/world-tiles.json" data-world-tiles-q42="/data/ewm/world-tiles.q42" data-packs-index="/data/ewm/packs-index.json" data-default-spawn="cotter-field-studio" data-default-pack="civics-welfare" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
+<header><a class="brand" href="/"><b>W.</b><span>Field Studio<small>COTTER DRIVE</small></span></a><nav aria-label="World routes"><a href="/">Return to Field Studio</a></nav></header>
+<main id="native-world-ui" hidden></main>
+<details id="drive-atlas" data-region="cotter" open>
+  <summary>Drive map</summary>
+  <section class="atlas-panel" aria-label="Drive map and places">
+    <label class="atlas-map-choice">Map <select aria-label="Map" id="drive-map-select"></select></label>
+    <div class="atlas-viewport">
+      <canvas aria-hidden="true"></canvas>
+      <div class="atlas-pins"></div>
+    </div>
+    <div class="atlas-places" aria-label="Places"></div>
+    <div class="atlas-layers" aria-label="Map layers"></div>
+    <p class="atlas-layer-note"></p>
+    <h2 class="atlas-destination">Choose a place</h2>
+    <p class="atlas-status" role="status">Loading the drive map…</p>
+    <p class="atlas-guidance"></p>
+    <div class="atlas-actions">
+      <button class="atlas-start" type="button" disabled>Drive to this place</button>
+      <button class="atlas-park" type="button" hidden>Park here</button>
+      <button class="atlas-read" type="button" disabled>Open story</button>
+    </div>
+  </section>
+</details>
+<dialog id="drive-story" aria-labelledby="drive-story-title">
+  <form method="dialog"><button type="submit" aria-label="Close story">Close</button></form>
+  <h2 id="drive-story-title"></h2>
+  <div class="atlas-story-body"></div>
+</dialog>
+<div id="native-world-status" role="status" aria-live="polite">Opening the native living world…</div>
+<noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the world without scripts.</a></p></noscript>
+<script src="/world/boot-telemetry.js"></script>
+<script src="/world/gl-debug.js"></script>
+<script src="/world/loader.js"></script>
+<script type="module" src="/world/drive-atlas.js"></script>
+<script type="module" src="/world/radar.js"></script>
+<script type="module" src="/world/cockpit-dashboard.js"></script>
+<script type="module" src="/world/world-map.js"></script>
+<script type="module" src="/world/geo-layers.js"></script>
+<script type="module" src="/world/civics-decision-ui.js"></script>
+<script type="module" src="/world/journal-ui.js"></script>
+<script type="module" src="/world/audio-engine.js"></script>
+<script type="module" src="/world/touch-controls.js"></script>
+<!-- Loader only. All application behaviour is compiled in native/world-host. -->
+<script type="module">import init from '/pkg/native-world/webizen_world.js';try { await init(); } catch (error) {
+  document.getElementById('native-world-status').textContent = 'The living world could not start.';
+  document.dispatchEvent(new Event('webizen-world-startup-error'));
+  console.error(error);
+}</script>
+</body>
+</html>
