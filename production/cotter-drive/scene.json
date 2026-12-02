@@ -356,6 +356,25 @@
             1.25,
             1.25
           ]
+        },
+        {
+          "id": "cg-route-marker",
+          "translation": [
+            332.0,
+            77.106,
+            49.0
+          ],
+          "rotation": [
+            0.0,
+            0.04997916927067833,
+            0.0,
+            0.9987502603949663
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
         }
       ]
     },
@@ -15265,8 +15284,8 @@
     },
     {
       "id": "cotter-macropus-giganteus",
-      "url": "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-247c73afe251.10d",
-      "sha256": "247c73afe251e0a494ed634076a87bddc4b8081447f2326231e54a4ac60fc5ff",
+      "url": "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-e0732cf11521.10d",
+      "sha256": "e0732cf115212620e3d404a512e165c7a1a20346c5c3b61d666fb9f87469c1a6",
       "colour": [
         1,
         1,
@@ -15544,8 +15563,8 @@
     },
     {
       "id": "cotter-macropus-giganteus-bounder",
-      "url": "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-c23e84f4196e.10d",
-      "sha256": "c23e84f4196ed6ab1de7d0e12eae51314ee2f7c1f0b24647fe7b6d4dead156a6",
+      "url": "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-539b591b3c03.10d",
+      "sha256": "539b591b3c035000bed22c1290caf3764e36bf845a9b51187940debf877c9aac",
       "colour": [
         1,
         1,
@@ -15671,8 +15690,8 @@
     },
     {
       "id": "cotter-wallabia-bicolor",
-      "url": "/production/cotter-drive/assets/wallabia-bicolor-v2-skl1-lod1-12a1bdafc485.10d",
-      "sha256": "12a1bdafc485868adc1313ba0a81f9d89ec38c5eaab54ca691789694fc6842a4",
+      "url": "/production/cotter-drive/assets/wallabia-bicolor-v2-skl1-lod1-60ed1425514b.10d",
+      "sha256": "60ed1425514b75cddff21ddfa896a3e821f6265639e0931b8a94dd27a79fac0d",
       "colour": [
         1,
         1,
@@ -15798,8 +15817,8 @@
     },
     {
       "id": "cotter-vombatus-ursinus",
-      "url": "/production/cotter-drive/assets/vombatus-ursinus-v2-skl1-lod1-978eebeddc57.10d",
-      "sha256": "978eebeddc5784677a5487aedbfc7f90b050d777dffe97a7d10d71359323d6ed",
+      "url": "/production/cotter-drive/assets/vombatus-ursinus-v2-skl1-lod1-605a8b788e25.10d",
+      "sha256": "605a8b788e25125166deee157885a2ccc1366b867da3a6fc99f0ecbe07c8599b",
       "colour": [
         1,
         1,
@@ -16198,8 +16217,8 @@
     },
     {
       "id": "cotter-gymnorhina-tibicen",
-      "url": "/production/cotter-drive/assets/gymnorhina-tibicen-v2-skl1-64dddd061939.10d",
-      "sha256": "64dddd061939d0e251acb79819bb3594bd861c185d8f34ffb4be4a1dd1f87946",
+      "url": "/production/cotter-drive/assets/gymnorhina-tibicen-v2-skl1-9ffd34d80c39.10d",
+      "sha256": "9ffd34d80c393edf50c867e38cf55f9c493362d7106b366b38c177ce73e15d8e",
       "colour": [
         1,
         1,
@@ -16439,8 +16458,8 @@
     },
     {
       "id": "cotter-corvus-coronoides",
-      "url": "/production/cotter-drive/assets/corvus-coronoides-v2-skl1-7dcd9ad2580c.10d",
-      "sha256": "7dcd9ad2580cdd1115ca0f1aacae1229b92504c6d46ce5f1801f96c7951e9e7d",
+      "url": "/production/cotter-drive/assets/corvus-coronoides-v2-skl1-a76574765b40.10d",
+      "sha256": "a76574765b40e99a7dd8a5c63d6f288e09c46483e24a6602c39d27db6e87e151",
       "colour": [
         1,
         1,
@@ -16604,8 +16623,8 @@
     },
     {
       "id": "cotter-malurus-cyaneus-male",
-      "url": "/production/cotter-drive/assets/malurus-cyaneus-male-v2-skl1-544a68b1b0b5.10d",
-      "sha256": "544a68b1b0b580fcfd7cba95602696edd2d8ef75d22f37b4011478a4f64f3260",
+      "url": "/production/cotter-drive/assets/malurus-cyaneus-male-v2-skl1-9163183a4c88.10d",
+      "sha256": "9163183a4c8863fc578600fb59d3dd6d596aa69db8e17a7015c0494f0ea07fb7",
       "colour": [
         1,
         1,
@@ -16693,8 +16712,8 @@
     },
     {
       "id": "cotter-malurus-cyaneus-female",
-      "url": "/production/cotter-drive/assets/malurus-cyaneus-female-v2-skl1-bf5db3bce721.10d",
-      "sha256": "bf5db3bce72187f8d5c999ebfacf8d125eba4bda3b9fc2f557b9c15200855138",
+      "url": "/production/cotter-drive/assets/malurus-cyaneus-female-v2-skl1-f6b0da830663.10d",
+      "sha256": "f6b0da830663657ce8b828a058980319f3678e54c2654f1c3b4f454d2018f798",
       "colour": [
         1,
         1,
@@ -17082,6 +17101,25 @@
             0.29552020666133955,
             0.0,
             0.955336489125606
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "id": "cg-picnic-shelter",
+          "translation": [
+            342.0,
+            79.467,
+            44.0
+          ],
+          "rotation": [
+            0.0,
+            -0.27154693695611287,
+            0.0,
+            0.962425197628238
           ],
           "scale": [
             1.0,
@@ -18050,6 +18088,134 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cotter-community-grounds-hall",
+      "url": "/production/cotter-drive/assets/community-grounds-hall-07e72ede91ab.10d",
+      "sha256": "07e72ede91abbc12c8c8ff1ed1fbd033d82883ba8313ecef1f60244cf401bdf8",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cg-gathering-pavilion",
+          "translation": [
+            336.0,
+            76.244,
+            56.0
+          ],
+          "rotation": [
+            0.0,
+            -0.17410813759359595,
+            0.0,
+            0.9847265389049334
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-community-grounds-garden",
+      "url": "/production/cotter-drive/assets/community-grounds-garden-ff233c2ca709.10d",
+      "sha256": "ff233c2ca70929b706690a7e3e2a774f4006314d05c6f834685310861b87e2af",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cg-water-garden-circle",
+          "translation": [
+            324.0,
+            73.4,
+            64.0
+          ],
+          "rotation": [
+            0.0,
+            0.12467473338522769,
+            0.0,
+            0.992197667229329
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-explorer-male",
+      "url": "/production/cotter-drive/assets/explorer-male-v1-skl1-a2290b034515.10d",
+      "sha256": "a2290b034515637f42c8de4485450f0cfbd8815246cc26649adbb6378b28b12e",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "player-explorer-male-0",
+          "translation": [
+            1521.829,
+            138.417,
+            463.029
+          ],
+          "rotation": [
+            0.0,
+            0.29552020666133955,
+            0.0,
+            0.955336489125606
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "player-explorer-female",
+      "url": "/production/cotter-drive/assets/explorer-female-v1-skl1-5d027a973448.10d",
+      "sha256": "5d027a973448e458b3e941d728d621fea7ccf7b70e77bcd9bdffa26446c56985",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "player-explorer-female-0",
+          "translation": [
+            1521.829,
+            78.417,
+            463.029
+          ],
+          "rotation": [
+            0.0,
+            0.29552020666133955,
+            0.0,
+            0.955336489125606
+          ],
+          "scale": [
+            0.001,
+            0.001,
+            0.001
+          ]
+        }
+      ]
     }
   ],
   "textures": [
@@ -18072,5 +18238,5 @@
       "role": 0
     }
   ],
-  "expanded_triangle_count": 11221180
+  "expanded_triangle_count": 11225244
 }

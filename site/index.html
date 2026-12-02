@@ -14,10 +14,10 @@
 </head>
 <body>
 <a class="skip" href="#native-world-ui">Skip to world controls</a>
-<canvas id="native-world" data-ewm-streaming="1" data-scene="/production/lush-woodland/scene.q42" data-world-tiles="/data/ewm/world-tiles.json" data-world-tiles-q42="/data/ewm/world-tiles.q42" data-packs-index="/data/ewm/packs-index.json" data-default-pack="civics-welfare" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
-<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Reading routes"><a href="/publication/reading.html">Read the world</a><a href="/atlas/">The ecosystem</a><a href="/lab/">Tests &amp; benchmarks</a><a href="/journey/">The journey</a><a href="/cotter/">Cotter drive</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
+<canvas id="native-world" data-ewm-streaming="0" data-scene="/production/cotter-drive/scene.json" data-drive-region="/production/cotter-drive/region.json" data-world-tiles="/data/ewm/world-tiles.json" data-world-tiles-q42="/data/ewm/world-tiles.q42" data-packs-index="/data/ewm/packs-index.json" data-default-spawn="cotter-field-studio" data-default-pack="civics-welfare" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
+<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Reading routes"><a href="/publication/reading.html">Read the world</a><a href="/?stop=community-grounds">Community Grounds</a><a href="/cotter/">Cotter drive</a><a href="/atlas/">The ecosystem</a><a href="/lab/">Tests &amp; benchmarks</a><a href="/journey/">The journey</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
 <main id="native-world-ui" hidden></main>
-<details id="drive-atlas">
+<details id="drive-atlas" data-region="cotter">
   <summary>Drive map</summary>
   <section class="atlas-panel" aria-label="Drive map and places">
     <label class="atlas-map-choice">Map <select aria-label="Map" id="drive-map-select"></select></label>
@@ -57,6 +57,7 @@
 <script type="module" src="/world/journal-ui.js"></script>
 <script type="module" src="/world/audio-engine.js"></script>
 <script type="module" src="/world/touch-controls.js"></script>
+<script type="module" src="/world/character-creator.js"></script>
 <!-- Loader only. All application behaviour is compiled in native/world-host. -->
 <script type="module">import init from '/pkg/native-world/webizen_world.js';try { await init(); } catch (error) {
   document.getElementById('native-world-status').textContent = 'The living world could not start.';

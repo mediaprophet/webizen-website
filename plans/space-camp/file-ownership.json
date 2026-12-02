@@ -1,0 +1,70 @@
+{
+  "schema": "webizen.space-camp-file-ownership/v1",
+  "id": "SPACE-00",
+  "date": "2026-12-02",
+  "locale": "en-AU",
+  "max_active_specialists": 3,
+  "integrator_slots": 1,
+  "shared_file_owner": "space-integrator",
+  "id_series": "SPACE",
+  "id_collision_policy": "SPACE-00+ must not reuse A00-A27, N01-N09, EWM-00+, LW-00+, WR-00+, OW-*, or WEB-WP-*",
+  "runtime_behaviour_change": false,
+  "streaming_default": false,
+  "inner_ranges": false,
+  "first_paint_len": 24,
+  "catalog_may_gain_enhancement_rows": true,
+  "nav04_option": "A",
+  "playable_craft_did": "did:q42:design:ocs_star_taxi",
+  "exhibit_did": "did:q42:cosmos:starman-roadster",
+  "single_file_owners": {
+    "webizen-website/native/world-host/src/runtime/macros.rs": "LW-01",
+    "webizen-website/tooling/ewm_camp_q42.py": "LW-02",
+    "webizen-website/site/world/living-world.vibe": "LW-03",
+    "webizen-website/native/world-host/src/runtime/catalog.rs": "LW-04",
+    "webizen-website/native/world-host/src/runtime/stream/selection.rs": "LW-05",
+    "webizen-website/native/world-host/src/runtime/stream/flag.rs": "EWM-09",
+    "webizen-website/wrangler.jsonc": "EWM-05",
+    "webizen-website/packages/current.json": "EWM-10",
+    "webizen-website/data/ewm/first-paint.json": "EWM-00",
+    "webizen-website/native/world-host/src/runtime/ocs_frames.rs": "EWM-11",
+    "webizen-website/native/world-host/src/runtime/space_taxi.rs": "SPACE-07",
+    "webizen-website/native/world-host/src/runtime/instruments/star_taxi_hud.rs": "SPACE-08",
+    "webizen-website/native/world-host/src/runtime/space_paths.rs": "SPACE-09",
+    "webizen-website/native/world-host/src/runtime/celestial_bodies.rs": "SPACE-10",
+    "webizen-website/native/world-host/src/runtime/celestial_sky.rs": "SPACE-11",
+    "poiesis/ocs-star-taxi": "SPACE-01",
+    "poiesis/starman-roadster-exhibit": "SPACE-02"
+  },
+  "integrator_exclusive_paths": [
+    "webizen-website/native/world-host/src/runtime.rs",
+    "webizen-website/native/world-host/src/runtime/boot.rs",
+    "webizen-website/native/world-host/src/lib.rs",
+    "webizen-website/native/world-host/Cargo.toml"
+  ],
+  "ewm_keeps": {
+    "flag.rs": "EWM-09",
+    "wrangler.jsonc": "EWM-05",
+    "packages/current.json": "EWM-10",
+    "data/ewm/first-paint.json": "EWM-00",
+    "tests/ewm/qualification/**": "EWM-08",
+    "tests/ewm/rollback/**": "EWM-09",
+    "ocs_frames.rs": "EWM-11 integrator-patch only"
+  },
+  "lw_keeps": {
+    "macros.rs": "LW-01",
+    "ewm_camp_q42.py": "LW-02",
+    "living-world.vibe": "LW-03",
+    "catalog.rs": "LW-04",
+    "selection.rs": "LW-05"
+  },
+  "glob_collision_audit": {
+    "tests_ewm": "EWM-08 keeps tests/ewm/qualification/**; EWM-09 keeps tests/ewm/rollback/**; LW keeps tests/ewm/living-world/**; SPACE owns tests/ewm/space-camp/**.",
+    "first_paint": "EWM-00 keeps data/ewm/first-paint.json length 24. SPACE-06 adds Enhancement rows beside it.",
+    "packages": "EWM-10 owns packages/current.json. SPACE-06 adds production/space-camp/ static files.",
+    "ocs_frames": "EWM-11 owns ocs_frames.rs. SPACE-04 and SPACE-05 integrator_routes add Starman node and packed origins only.",
+    "vehicle": "vehicle.rs road bounds untouched. Taxi is not a VehicleDescriptor.",
+    "wrangler_flag_current": "wrangler.jsonc EWM-05; flag.rs EWM-09; packages/current.json EWM-10; not SPACE-owned.",
+    "timeline": "Timeline.json never stored. No exact campsite coordinates. No published personal-place identifiers. No inferred-work locality markers.",
+    "trademarks": "No Tesla/SpaceX/Elon in DIDs, slugs, or mesh ids. Starman is a mannequin."
+  }
+}

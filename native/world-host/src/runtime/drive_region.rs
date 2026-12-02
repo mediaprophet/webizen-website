@@ -98,10 +98,18 @@ impl DriveRegion {
     }
 
     pub(super) fn contains(&self, x: f64, z: f64) -> bool {
+        let (min_x, max_x, min_z, max_z) = self.bounds();
+        x >= min_x && z >= min_z && x <= max_x && z <= max_z
+    }
+
+    pub(super) fn bounds(&self) -> (f64, f64, f64, f64) {
         let TerrainGrid { origin: [left, top], spacing, size: [nx, nz], .. } = &self.descriptor.terrain;
-        x >= left + 2. && z >= top + 2.
-            && x <= left + spacing * (*nx - 1) as f64 - 2.
-            && z <= top + spacing * (*nz - 1) as f64 - 2.
+        (
+            left + 2.0,
+            left + spacing * (*nx - 1) as f64 - 2.0,
+            top + 2.0,
+            top + spacing * (*nz - 1) as f64 - 2.0,
+        )
     }
 
     pub(super) fn raw_terrain_height(&self, x: f64, z: f64) -> f64 {

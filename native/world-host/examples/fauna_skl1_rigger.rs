@@ -305,13 +305,13 @@ fn seal_and_verify(
     );
 }
 
-fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, bound_first: bool) {
+fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, root_name: &'static str) {
     let positions = decode_10d_positions(
         &fs::read(in_path).unwrap_or_else(|e| panic!("read {}: {e}", in_path.display())),
     );
     let s = scale_factor;
     let specs = vec![
-        JointSpec { name: "pelvis_root",    parent: None,     world_pos: [ 0.000 * s, 0.640 * s, -0.055 * s] }, // 0
+        JointSpec { name: root_name,        parent: None,     world_pos: [ 0.000 * s, 0.640 * s, -0.055 * s] }, // 0
         JointSpec { name: "spine",          parent: Some(0),  world_pos: [ 0.000 * s, 0.900 * s, -0.020 * s] }, // 1
         JointSpec { name: "chest",          parent: Some(1),  world_pos: [ 0.000 * s, 1.180 * s,  0.045 * s] }, // 2
         JointSpec { name: "neck",           parent: Some(2),  world_pos: [ 0.000 * s, 1.380 * s,  0.115 * s] }, // 3
@@ -510,20 +510,16 @@ fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, bound_first:
     ];
 
     let mut cb = ClipBuilder::new();
-    if bound_first {
-        cb.add_clip("macropod_bound", bound_dur, true, &locals, &bound_keys);
-        cb.add_clip("macropod_graze_alert", graze_dur, true, &locals, &graze_keys);
-    } else {
-        cb.add_clip("macropod_graze_alert", graze_dur, true, &locals, &graze_keys);
-        cb.add_clip("macropod_bound", bound_dur, true, &locals, &bound_keys);
-    }
+    // Always start in calm grazing/alert rest; runtime crossfades to "active" only during intermittent hop bursts!
+    cb.add_clip("rest", graze_dur, true, &locals, &graze_keys);
+    cb.add_clip("active", bound_dur, true, &locals, &bound_keys);
     seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
 }
 
 fn rig_wombat(in_path: &Path, out_path: &Path) {
     let positions = decode_10d_positions(&fs::read(in_path).expect("read wombat"));
     let specs = vec![
-        JointSpec { name: "pelvis_root",    parent: None,    world_pos: [ 0.00, 0.26, -0.16] }, // 0
+        JointSpec { name: "wombat_root",    parent: None,    world_pos: [ 0.00, 0.26, -0.16] }, // 0
         JointSpec { name: "spine",          parent: Some(0), world_pos: [ 0.00, 0.29,  0.08] }, // 1
         JointSpec { name: "head",           parent: Some(1), world_pos: [ 0.00, 0.31,  0.30] }, // 2
         JointSpec { name: "left_hip",       parent: Some(0), world_pos: [-0.14, 0.22, -0.22] }, // 3
@@ -581,8 +577,33 @@ fn rig_wombat(in_path: &Path, out_path: &Path) {
         wf(0.75,  0.00, 0.014,  0.00, 0.08,  0.00,  0.00,  0.00,  0.00),
         (dur, k0.1),
     ];
+    // Calm wombat rest/sniff in long grass (4.20 s, feet planted)
+    let rest_dur = 4.20;
+    let rkf = |f: f64, dy: f64, hd_rx: f64, hd_ry: f64| {
+        (
+            f * rest_dur,
+            vec![
+                (0, [0.0, 0.0, 0.0], [0.0, dy, 0.0]),
+                (1, [0.03, 0.0, 0.0], [0.0; 3]),
+                (2, [hd_rx, hd_ry, 0.0], [0.0; 3]),
+                (3, [0.0; 3], [0.0; 3]),
+                (4, [0.0; 3], [0.0; 3]),
+                (5, [0.0; 3], [0.0; 3]),
+                (6, [0.0; 3], [0.0; 3]),
+            ],
+        )
+    };
+    let rk0 = rkf(0.00, 0.000, 0.14, 0.00);
+    let rest_keys = vec![
+        rk0.clone(),
+        rkf(0.28, -0.008, 0.26,  0.14),
+        rkf(0.55, -0.004, 0.22, -0.16),
+        rkf(0.80,  0.002, 0.04,  0.08),
+        (rest_dur, rk0.1),
+    ];
     let mut cb = ClipBuilder::new();
-    cb.add_clip("wombat_waddle", dur, true, &locals, &keys);
+    cb.add_clip("rest", rest_dur, true, &locals, &rest_keys);
+    cb.add_clip("active", dur, true, &locals, &keys);
     seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
 }
 
@@ -718,11 +739,11 @@ fn rig_platypus(in_path: &Path, out_path: &Path) {
     seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
 }
 
-fn rig_ground_forager(in_path: &Path, out_path: &Path, scale: f64, clip_name: &str) {
+fn rig_ground_forager(in_path: &Path, out_path: &Path, scale: f64, root_name: &'static str) {
     let positions = decode_10d_positions(&fs::read(in_path).expect("read ground bird"));
     let s = scale;
     let specs = vec![
-        JointSpec { name: "pelvis_root", parent: None,    world_pos: [ 0.000,      0.200 * s, -0.010 * s] }, // 0
+        JointSpec { name: root_name,     parent: None,    world_pos: [ 0.000,      0.200 * s, -0.010 * s] }, // 0
         JointSpec { name: "neck",        parent: Some(0), world_pos: [ 0.000,      0.270 * s,  0.095 * s] }, // 1
         JointSpec { name: "head",        parent: Some(1), world_pos: [ 0.000,      0.320 * s,  0.145 * s] }, // 2
         JointSpec { name: "tail_base",   parent: Some(0), world_pos: [ 0.000,      0.185 * s, -0.100 * s] }, // 3
@@ -782,15 +803,39 @@ fn rig_ground_forager(in_path: &Path, out_path: &Path, scale: f64, clip_name: &s
         gf(0.84,  0.005, -0.08, -0.18, -0.20, -0.26,  0.00, -0.08,  0.00,  0.00),
         (dur, k0.1),
     ];
+    // Calm perched/standing alert look (3.80 s, feet still)
+    let rest_dur = 3.80;
+    let rgf = |f: f64, b_rx: f64, hd_rx: f64, hd_ry: f64, hd_rz: f64, tb_rx: f64| {
+        (
+            f * rest_dur,
+            vec![
+                (0, [b_rx, 0.0, 0.0], [0.0; 3]),
+                (1, [b_rx * 0.4, 0.0, 0.0], [0.0; 3]),
+                (2, [hd_rx, hd_ry, hd_rz], [0.0; 3]),
+                (3, [tb_rx, 0.0, 0.0], [0.0; 3]),
+                (4, [0.0; 3], [0.0; 3]),
+                (5, [0.0; 3], [0.0; 3]),
+            ],
+        )
+    };
+    let rk0 = rgf(0.00, 0.00, 0.00, 0.00, 0.00, 0.00);
+    let rest_keys = vec![
+        rk0.clone(),
+        rgf(0.24, 0.02, -0.04,  0.34,  0.14,  0.04),
+        rgf(0.54, 0.04,  0.04, -0.32, -0.10,  0.06),
+        rgf(0.78, -0.05, -0.16,  0.08,  0.00, -0.05),
+        (rest_dur, rk0.1),
+    ];
     let mut cb = ClipBuilder::new();
-    cb.add_clip(clip_name, dur, true, &locals, &keys);
+    cb.add_clip("rest", rest_dur, true, &locals, &rest_keys);
+    cb.add_clip("active", dur, true, &locals, &keys);
     seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
 }
 
-fn rig_fairywren(in_path: &Path, out_path: &Path) {
+fn rig_fairywren(in_path: &Path, out_path: &Path, root_name: &'static str) {
     let positions = decode_10d_positions(&fs::read(in_path).expect("read fairywren"));
     let specs = vec![
-        JointSpec { name: "pelvis_root", parent: None,    world_pos: [ 0.000, 0.072, -0.006] }, // 0
+        JointSpec { name: root_name,     parent: None,    world_pos: [ 0.000, 0.072, -0.006] }, // 0
         JointSpec { name: "head",        parent: Some(0), world_pos: [ 0.000, 0.112,  0.042] }, // 1
         JointSpec { name: "tail_base",   parent: Some(0), world_pos: [ 0.000, 0.076, -0.042] }, // 2
         JointSpec { name: "left_hip",    parent: Some(0), world_pos: [-0.012, 0.048, -0.005] }, // 3
@@ -847,8 +892,241 @@ fn rig_fairywren(in_path: &Path, out_path: &Path) {
         wf(0.82,  0.000,  0.10,  0.12,  0.42,  0.18,  0.00),
         (dur, k0.1),
     ];
+    // Calm perched cocked-tail look-around (3.00 s, feet still)
+    let rest_dur = 3.00;
+    let rwf = |f: f64, hd_ry: f64, tb_rx: f64| {
+        (
+            f * rest_dur,
+            vec![
+                (0, [0.0; 3], [0.0; 3]),
+                (1, [0.0, hd_ry, 0.0], [0.0; 3]),
+                (2, [tb_rx, 0.0, 0.0], [0.0; 3]),
+                (3, [0.0; 3], [0.0; 3]),
+                (4, [0.0; 3], [0.0; 3]),
+            ],
+        )
+    };
+    let rk0 = rwf(0.00, 0.00, 0.08);
+    let rest_keys = vec![
+        rk0.clone(),
+        rwf(0.28,  0.40, 0.20),
+        rwf(0.62, -0.42, 0.12),
+        rwf(0.84,  0.12, 0.24),
+        (rest_dur, rk0.1),
+    ];
     let mut cb = ClipBuilder::new();
-    cb.add_clip("malurus_bush_hop", dur, true, &locals, &keys);
+    cb.add_clip("rest", rest_dur, true, &locals, &rest_keys);
+    cb.add_clip("active", dur, true, &locals, &keys);
+    seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
+}
+
+/// Full 19-bone humanoid SKL1 rig with 6 full-range-of-motion clips:
+/// `idle`, `walk`, `run`, `interact`, `wave`, `seated`.
+fn rig_explorer_human(in_path: &Path, out_path: &Path, is_female: bool, root_name: &'static str) {
+    let positions = decode_10d_positions(
+        &fs::read(in_path).unwrap_or_else(|e| panic!("read {}: {e}", in_path.display())),
+    );
+    let stature = if is_female { 1.66 } else { 1.78 };
+    let s = stature / 1.74;
+    let hip_w = if is_female { 0.105 * s } else { 0.098 * s };
+    let sh_w = if is_female { 0.185 * s } else { 0.215 * s };
+
+    let specs = vec![
+        JointSpec { name: root_name,     parent: None,     world_pos: [ 0.0,           0.93 * s,  0.000] }, // 0 pelvis
+        JointSpec { name: "spine_lower", parent: Some(0),  world_pos: [ 0.0,           1.08 * s,  0.000] }, // 1
+        JointSpec { name: "spine_upper", parent: Some(1),  world_pos: [ 0.0,           1.28 * s,  0.000] }, // 2
+        JointSpec { name: "neck",        parent: Some(2),  world_pos: [ 0.0,           1.45 * s,  0.003 * s] }, // 3
+        JointSpec { name: "head",        parent: Some(3),  world_pos: [ 0.0,           1.55 * s,  0.010 * s] }, // 4
+        // Left arm (+X)
+        JointSpec { name: "shoulder_l",  parent: Some(2),  world_pos: [ sh_w + 0.025 * s, 1.40 * s,  0.000] }, // 5
+        JointSpec { name: "elbow_l",     parent: Some(5),  world_pos: [ sh_w + 0.075 * s, 1.13 * s, -0.010 * s] }, // 6
+        JointSpec { name: "wrist_l",     parent: Some(6),  world_pos: [ sh_w + 0.095 * s, 0.88 * s,  0.030 * s] }, // 7
+        // Right arm (-X)
+        JointSpec { name: "shoulder_r",  parent: Some(2),  world_pos: [-(sh_w + 0.025 * s), 1.40 * s,  0.000] }, // 8
+        JointSpec { name: "elbow_r",     parent: Some(8),  world_pos: [-(sh_w + 0.075 * s), 1.13 * s, -0.010 * s] }, // 9
+        JointSpec { name: "wrist_r",     parent: Some(9),  world_pos: [-(sh_w + 0.095 * s), 0.88 * s,  0.030 * s] }, // 10
+        // Left leg (+X)
+        JointSpec { name: "hip_l",       parent: Some(0),  world_pos: [ hip_w,         0.88 * s,  0.000] }, // 11
+        JointSpec { name: "knee_l",      parent: Some(11), world_pos: [ hip_w,         0.48 * s,  0.010 * s] }, // 12
+        JointSpec { name: "ankle_l",     parent: Some(12), world_pos: [ hip_w,         0.11 * s, -0.005 * s] }, // 13
+        // Right leg (-X)
+        JointSpec { name: "hip_r",       parent: Some(0),  world_pos: [-hip_w,         0.88 * s,  0.000] }, // 14
+        JointSpec { name: "knee_r",      parent: Some(14), world_pos: [-hip_w,         0.48 * s,  0.010 * s] }, // 15
+        JointSpec { name: "ankle_r",     parent: Some(15), world_pos: [-hip_w,         0.11 * s, -0.005 * s] }, // 16
+    ];
+    let (joints, joint_ids, locals) = build_joints(&specs);
+    let wp = |i: usize| specs[i].world_pos;
+
+    let torso_caps = [
+        (0u16, [0.0, 0.84 * s, 0.0], wp(1), 0.14 * s),
+        (1u16, wp(1), wp(2), 0.14 * s),
+        (2u16, wp(2), wp(3), 0.15 * s),
+        (3u16, wp(3), wp(4), 0.07 * s),
+        (4u16, wp(4), [0.0, 1.76 * s, 0.0], 0.11 * s),
+    ];
+    let larm_caps = [
+        (2u16, wp(2), wp(5), 0.07 * s),
+        (5u16, wp(5), wp(6), 0.065 * s),
+        (6u16, wp(6), wp(7), 0.055 * s),
+        (7u16, wp(7), [sh_w + 0.102 * s, 0.75 * s, 0.046 * s], 0.055 * s),
+    ];
+    let rarm_caps = [
+        (2u16, wp(2), wp(8), 0.07 * s),
+        (8u16, wp(8), wp(9), 0.065 * s),
+        (9u16, wp(9), wp(10), 0.055 * s),
+        (10u16, wp(10), [-(sh_w + 0.102 * s), 0.75 * s, 0.046 * s], 0.055 * s),
+    ];
+    let lleg_caps = [
+        (0u16, wp(0), wp(11), 0.09 * s),
+        (11u16, wp(11), wp(12), 0.085 * s),
+        (12u16, wp(12), wp(13), 0.075 * s),
+        (13u16, wp(13), [hip_w, 0.02 * s, 0.08 * s], 0.08 * s),
+    ];
+    let rleg_caps = [
+        (0u16, wp(0), wp(14), 0.09 * s),
+        (14u16, wp(14), wp(15), 0.085 * s),
+        (15u16, wp(15), wp(16), 0.075 * s),
+        (16u16, wp(16), [-hip_w, 0.02 * s, 0.08 * s], 0.08 * s),
+    ];
+
+    let arm_x_thresh = sh_w - 0.005 * s;
+    let skin: Vec<SkinWeight> = positions
+        .iter()
+        .map(|p| {
+            let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
+            let (x, y) = (pf[0], pf[1]);
+            if y >= 0.72 * s && y <= 1.44 * s && x.abs() > arm_x_thresh {
+                if x > 0.0 {
+                    capsule_weights(pf, &larm_caps)
+                } else {
+                    capsule_weights(pf, &rarm_caps)
+                }
+            } else if y < 0.87 * s {
+                if x >= 0.0 {
+                    capsule_weights(pf, &lleg_caps)
+                } else {
+                    capsule_weights(pf, &rleg_caps)
+                }
+            } else {
+                capsule_weights(pf, &torso_caps)
+            }
+        })
+        .collect();
+
+    // Helper: full 17-joint pose frame (+X = Left, -X = Right, +Z = Forward).
+    // Around +X axis: negative rx pitches limbs FORWARD (+Z), positive rx pitches BACKWARD (-Z).
+    let pose = |t: f64,
+                p_dy: f64,
+                p_ry: f64,
+                sp1_rx: f64,
+                sp2_rx: f64,
+                sp2_ry: f64,
+                hd_rx: f64,
+                hd_ry: f64,
+                sl: [f64; 3],
+                el_rx: f64,
+                sr: [f64; 3],
+                er_rx: f64,
+                hl_rx: f64,
+                kl_rx: f64,
+                al_rx: f64,
+                hr_rx: f64,
+                kr_rx: f64,
+                ar_rx: f64| {
+        (
+            t,
+            vec![
+                (0,  [0.0, p_ry, 0.0], [0.0, p_dy * s, 0.0]),
+                (1,  [sp1_rx, 0.0, 0.0], [0.0; 3]),
+                (2,  [sp2_rx, sp2_ry, 0.0], [0.0; 3]),
+                (3,  [hd_rx * 0.35, hd_ry * 0.35, 0.0], [0.0; 3]),
+                (4,  [hd_rx * 0.65, hd_ry * 0.65, 0.0], [0.0; 3]),
+                (5,  sl, [0.0; 3]),
+                (6,  [el_rx, 0.0, 0.0], [0.0; 3]),
+                (7,  [0.0; 3], [0.0; 3]),
+                (8,  sr, [0.0; 3]),
+                (9,  [er_rx, 0.0, 0.0], [0.0; 3]),
+                (10, [0.0; 3], [0.0; 3]),
+                (11, [hl_rx, 0.0, 0.0], [0.0; 3]),
+                (12, [kl_rx, 0.0, 0.0], [0.0; 3]),
+                (13, [al_rx, 0.0, 0.0], [0.0; 3]),
+                (14, [hr_rx, 0.0, 0.0], [0.0; 3]),
+                (15, [kr_rx, 0.0, 0.0], [0.0; 3]),
+                (16, [ar_rx, 0.0, 0.0], [0.0; 3]),
+            ],
+        )
+    };
+
+    let mut cb = ClipBuilder::new();
+
+    // 1. IDLE (3.60 s): calm breathing, subtle shoulder relax & attentive bush look-around
+    let d_idle = 3.60;
+    let i0 = pose(0.0, 0.000, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, [0.02, 0.0, 0.08], -0.10, [0.02, 0.0, -0.08], -0.10, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    let idle_keys = vec![
+        i0.clone(),
+        pose(0.28 * d_idle,  0.008,  0.02, -0.02, -0.02,  0.03, -0.03,  0.22, [0.04, 0.0, 0.09], -0.12, [0.00, 0.0, -0.09], -0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+        pose(0.62 * d_idle, -0.004, -0.02,  0.01,  0.01, -0.03,  0.02, -0.24, [0.00, 0.0, 0.08], -0.10, [0.04, 0.0, -0.08], -0.10, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+        (d_idle, i0.1),
+    ];
+    cb.add_clip("idle", d_idle, true, &locals, &idle_keys);
+
+    // 2. WALK (1.04 s): full natural bipedal gait (opposite arm/leg swing, knee bend, pelvis bob)
+    let d_walk = 1.04;
+    let w0 = pose(0.0, -0.015, -0.08, 0.04, 0.03,  0.10, -0.04, 0.0, [ 0.36, 0.0, 0.06], -0.22, [-0.42, 0.0, -0.06], -0.34, -0.44, 0.14,  0.12,  0.34, 0.20, -0.12);
+    let walk_keys = vec![
+        w0.clone(),
+        pose(0.25 * d_walk,  0.022,  0.00, 0.03, 0.02,  0.00, -0.03, 0.0, [ 0.00, 0.0, 0.06], -0.18, [ 0.00, 0.0, -0.06], -0.18, -0.06, 0.10,  0.00, -0.18, 0.68, -0.14),
+        pose(0.50 * d_walk, -0.015,  0.08, 0.04, 0.03, -0.10, -0.04, 0.0, [-0.42, 0.0, 0.06], -0.34, [ 0.36, 0.0, -0.06], -0.22,  0.34, 0.20, -0.12, -0.44, 0.14,  0.12),
+        pose(0.75 * d_walk,  0.022,  0.00, 0.03, 0.02,  0.00, -0.03, 0.0, [ 0.00, 0.0, 0.06], -0.18, [ 0.00, 0.0, -0.06], -0.18, -0.18, 0.68, -0.14, -0.06, 0.10,  0.00),
+        (d_walk, w0.1),
+    ];
+    cb.add_clip("walk", d_walk, true, &locals, &walk_keys);
+
+    // 3. RUN (0.68 s): athletic forward-leaning jog/run with high knee drive & pumping elbows
+    let d_run = 0.68;
+    let r0 = pose(0.0, -0.020, -0.14, 0.12, 0.10,  0.18, -0.14, 0.0, [ 0.68, 0.0, 0.04], -1.15, [-0.78, 0.0, -0.04], -1.25, -0.78, 0.26,  0.18,  0.62, 0.42, -0.24);
+    let run_keys = vec![
+        r0.clone(),
+        pose(0.25 * d_run,  0.055,  0.00, 0.10, 0.08,  0.00, -0.12, 0.0, [ 0.00, 0.0, 0.04], -1.10, [ 0.00, 0.0, -0.04], -1.10, -0.12, 0.24,  0.00, -0.42, 1.18, -0.20),
+        pose(0.50 * d_run, -0.020,  0.14, 0.12, 0.10, -0.18, -0.14, 0.0, [-0.78, 0.0, 0.04], -1.25, [ 0.68, 0.0, -0.04], -1.15,  0.62, 0.42, -0.24, -0.78, 0.26,  0.18),
+        pose(0.75 * d_run,  0.055,  0.00, 0.10, 0.08,  0.00, -0.12, 0.0, [ 0.00, 0.0, 0.04], -1.10, [ 0.00, 0.0, -0.04], -1.10, -0.42, 1.18, -0.20, -0.12, 0.24,  0.00),
+        (d_run, r0.1),
+    ];
+    cb.add_clip("run", d_run, true, &locals, &run_keys);
+
+    // 4. INTERACT (2.00 s): crouch / lean forward and reach with both hands to inspect/work
+    let d_int = 2.00;
+    let n0 = pose(0.0, 0.0, 0.0, 0.04, 0.04, 0.0, 0.0, 0.0, [0.02, 0.0, 0.08], -0.12, [0.02, 0.0, -0.08], -0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    let int_keys = vec![
+        n0.clone(),
+        pose(0.32 * d_int, -0.22, 0.0, 0.28, 0.26,  0.06, -0.26,  0.08, [-0.92, -0.16, 0.08], -0.58, [-0.96,  0.16, -0.08], -0.62, -0.68, 1.18, -0.46, -0.62, 1.12, -0.44),
+        pose(0.68 * d_int, -0.24, 0.0, 0.30, 0.28, -0.06, -0.28, -0.08, [-0.98, -0.12, 0.08], -0.72, [-0.88,  0.12, -0.08], -0.52, -0.70, 1.22, -0.48, -0.64, 1.14, -0.44),
+        (d_int, n0.1),
+    ];
+    cb.add_clip("interact", d_int, true, &locals, &int_keys);
+
+    // 5. WAVE (1.80 s): friendly overhead right-arm greeting wave
+    let d_wave = 1.80;
+    let v0 = pose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, [0.02, 0.0, 0.08], -0.12, [0.02, 0.0, -0.08], -0.12, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    let wave_keys = vec![
+        v0.clone(),
+        pose(0.24 * d_wave, 0.01, 0.04, -0.03, -0.03, 0.06, -0.05, -0.10, [0.04, 0.0, 0.10], -0.14, [-0.20, 0.0, -2.55], -0.45, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+        pose(0.46 * d_wave, 0.01, 0.04, -0.03, -0.03, 0.08, -0.05, -0.10, [0.04, 0.0, 0.10], -0.14, [-0.20, 0.0, -2.85], -0.25, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+        pose(0.68 * d_wave, 0.01, 0.04, -0.03, -0.03, 0.06, -0.05, -0.10, [0.04, 0.0, 0.10], -0.14, [-0.20, 0.0, -2.45], -0.52, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+        (d_wave, v0.1),
+    ];
+    cb.add_clip("wave", d_wave, true, &locals, &wave_keys);
+
+    // 6. SEATED (2.40 s): seated driver posture (hips flexed ~88 deg, knees bent ~84 deg, hands on wheel)
+    let d_seat = 2.40;
+    let s0 = pose(0.0, -0.34, 0.0, -0.08, -0.06, 0.0, 0.08,  0.00, [-0.88, -0.22, 0.12], -0.52, [-0.88,  0.22, -0.12], -0.52, -1.52, 1.44, 0.12, -1.52, 1.44, 0.12);
+    let seat_keys = vec![
+        s0.clone(),
+        pose(0.50 * d_seat, -0.34, 0.0, -0.08, -0.06, 0.02, 0.06, 0.08, [-0.90, -0.20, 0.14], -0.54, [-0.86, 0.24, -0.10], -0.50, -1.52, 1.44, 0.12, -1.52, 1.44, 0.12),
+        (d_seat, s0.1),
+    ];
+    cb.add_clip("seated", d_seat, true, &locals, &seat_keys);
+
     seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
 }
 
@@ -858,11 +1136,11 @@ fn main() {
     fs::create_dir_all(out).expect("mkdir skl1-rigged");
 
     let roo_src = synth.join(r"cotter-v2-lod1-macropus\macropus-giganteus-v2-lod1.10d");
-    rig_macropod(&roo_src, &out.join("macropus-giganteus-v2-skl1-graze.10d"), 1.0, false);
-    rig_macropod(&roo_src, &out.join("macropus-giganteus-v2-skl1-bound.10d"), 1.0, true);
+    rig_macropod(&roo_src, &out.join("macropus-giganteus-v2-skl1-graze.10d"), 1.0, "roo_graze_root");
+    rig_macropod(&roo_src, &out.join("macropus-giganteus-v2-skl1-bound.10d"), 1.0, "roo_bound_root");
 
     let wallaby_src = synth.join(r"cotter-v2-lod1-wallabia\wallabia-bicolor-v2-lod1.10d");
-    rig_macropod(&wallaby_src, &out.join("wallabia-bicolor-v2-skl1.10d"), 0.56, true);
+    rig_macropod(&wallaby_src, &out.join("wallabia-bicolor-v2-skl1.10d"), 0.56, "wallaby_root");
 
     let wombat_src = synth.join(r"cotter-v2-lod1-vombatus\vombatus-ursinus-v2-lod1.10d");
     rig_wombat(&wombat_src, &out.join("vombatus-ursinus-v2-skl1.10d"));
@@ -874,19 +1152,25 @@ fn main() {
     rig_kookaburra(&cockatoo_src, &out.join("cacatua-galerita-flight-v2-skl1.10d"));
 
     let magpie_src = synth.join(r"cotter-v2-gymnorhina\gymnorhina-tibicen-v2.10d");
-    rig_ground_forager(&magpie_src, &out.join("gymnorhina-tibicen-v2-skl1.10d"), 1.0, "gymnorhina_forage");
+    rig_ground_forager(&magpie_src, &out.join("gymnorhina-tibicen-v2-skl1.10d"), 1.0, "magpie_root");
 
     let raven_src = synth.join(r"cotter-v2-corvus\corvus-coronoides-v2.10d");
-    rig_ground_forager(&raven_src, &out.join("corvus-coronoides-v2-skl1.10d"), 1.22, "corvus_forage");
+    rig_ground_forager(&raven_src, &out.join("corvus-coronoides-v2-skl1.10d"), 1.22, "raven_root");
 
     let wren_m_src = synth.join(r"cotter-v2-malurus-male\malurus-cyaneus-male-v2.10d");
-    rig_fairywren(&wren_m_src, &out.join("malurus-cyaneus-male-v2-skl1.10d"));
+    rig_fairywren(&wren_m_src, &out.join("malurus-cyaneus-male-v2-skl1.10d"), "wren_male_root");
 
     let wren_f_src = synth.join(r"cotter-v2-malurus-female\malurus-cyaneus-female-v2.10d");
-    rig_fairywren(&wren_f_src, &out.join("malurus-cyaneus-female-v2-skl1.10d"));
+    rig_fairywren(&wren_f_src, &out.join("malurus-cyaneus-female-v2-skl1.10d"), "wren_female_root");
 
     let platy_src = synth.join(r"cotter-v2-lod1-ornithorhynchus\ornithorhynchus-anatinus-v2-lod1.10d");
     rig_platypus(&platy_src, &out.join("ornithorhynchus-anatinus-v2-skl1.10d"));
 
-    println!("ALL 11 WILDLIFE SKL1 SKELETAL RIGS SEALED AND VERIFIED!");
+    let male_src = synth.join(r"webizen-explorer-male-v1b\explorer-male-v1.10d");
+    rig_explorer_human(&male_src, &out.join("explorer-male-v1-skl1.10d"), false, "explorer_male_root");
+
+    let female_src = synth.join(r"webizen-explorer-female-v1b\explorer-female-v1.10d");
+    rig_explorer_human(&female_src, &out.join("explorer-female-v1-skl1.10d"), true, "explorer_female_root");
+
+    println!("ALL 13 SKL1 SKELETAL RIGS (11 WILDLIFE + 2 PLAYABLE EXPLORERS) SEALED AND VERIFIED!");
 }

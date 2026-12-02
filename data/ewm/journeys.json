@@ -49,6 +49,7 @@
       "places": [
         "cotter",
         "cotter-campground",
+        "community-grounds",
         "cotter-field-studio"
       ],
       "routeLayer": "/data/ewm/maps/cotter-drive-lines.json",
@@ -212,16 +213,17 @@
       "id": "community-grounds",
       "title": "Community Grounds",
       "kind": "Activity centre",
+      "driveRegion": "cotter",
       "parking": [
         330,
         55.1
       ],
-      "radius": 10,
+      "radius": 14,
       "story": {
-        "title": "The shared grounds",
+        "title": "Establishing the Community Grounds",
         "paragraphs": [
-          "The gravel apron opens onto a clearing used for growing, meeting and working together.",
-          "A visit might start with a shared meal or a repair. The story of the grounds can grow around the people using them and the choices they make."
+          "Along Cotter Road between the Field Studio gateway and Cotter Campground, this clearing is the living Community Grounds precinct — updating Maslow's Challenge directly inside the regional open world.",
+          "Step out of your rig to survey powered camp bays, commission the off-grid solar microgrid, power the Spotted Gum workshop, reconnect the mesh comms mast, plumb the rainwater tank and edible garden beds, and open the gathering pavilion."
         ]
       }
     },

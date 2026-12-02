@@ -100,6 +100,7 @@ pub async fn boot() -> Result<(), JsValue> {
     canvas.set_height((base_h * pre_dpr) as u32);
     let mut graphics_init =
         super::graphics::initialise_with_query(canvas.clone(), &query).await?;
+    let canvas = graphics_init.canvas.clone();
     let dpr = super::graphics::clamp_dpr(raw_dpr, settings_max_dpr, &graphics_init.tier_budget);
     let clamped_w = (base_w * dpr).max(1.) as u32;
     let clamped_h = (base_h * dpr).max(1.) as u32;

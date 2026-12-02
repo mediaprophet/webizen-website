@@ -1485,7 +1485,7 @@ fn current_altitude_m(w: &World) -> f64 {
         .unwrap_or_else(|| (w.camera.target[1] as f64).max(0.0))
 }
 
-fn apply_time_of_day(w: &mut World, preset: super::instruments::species::TimeOfDayPreset) {
+pub(super) fn apply_time_of_day(w: &mut World, preset: super::instruments::species::TimeOfDayPreset) {
     use super::instruments::species::{
         resolve_atmosphere_for_altitude, set_current_time_of_day, TimeOfDayPreset,
     };

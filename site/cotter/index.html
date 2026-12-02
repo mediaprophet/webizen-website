@@ -16,7 +16,7 @@
 <body>
 <a class="skip" href="#native-world-ui">Skip to world controls</a>
 <canvas id="native-world" data-ewm-streaming="0" data-scene="/production/cotter-drive/scene.json" data-drive-region="/production/cotter-drive/region.json" data-world-tiles="/data/ewm/world-tiles.json" data-world-tiles-q42="/data/ewm/world-tiles.q42" data-packs-index="/data/ewm/packs-index.json" data-default-spawn="cotter-field-studio" data-default-pack="civics-welfare" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
-<header><a class="brand" href="/"><b>W.</b><span>Field Studio<small>COTTER DRIVE</small></span></a><nav aria-label="World routes"><a href="/">Return to Field Studio</a></nav></header>
+<header><a class="brand" href="/"><b>W.</b><span>Field Studio<small>COTTER DRIVE</small></span></a><nav aria-label="World routes"><a href="/">Webizen World</a><a href="/cotter/?stop=community-grounds">Community Grounds</a></nav></header>
 <main id="native-world-ui" hidden></main>
 <details id="drive-atlas" data-region="cotter" open>
   <summary>Drive map</summary>
@@ -58,6 +58,7 @@
 <script type="module" src="/world/journal-ui.js"></script>
 <script type="module" src="/world/audio-engine.js"></script>
 <script type="module" src="/world/touch-controls.js"></script>
+<script type="module" src="/world/character-creator.js"></script>
 <!-- Loader only. All application behaviour is compiled in native/world-host. -->
 <script type="module">import init from '/pkg/native-world/webizen_world.js';try { await init(); } catch (error) {
   document.getElementById('native-world-status').textContent = 'The living world could not start.';

@@ -27,6 +27,7 @@ use crate::runtime::dynamic_world::{
 use crate::runtime::vehicle_camera::GtaChaseCamera;
 use crate::runtime::wildlife_yield::WildlifeFleet;
 use qualia_core_db::mini_parser::hash_token;
+use qualia_core_db::q_hash;
 use qualia_core_db::render::camera::{orbit_view_projection_with_near, CAMERA_NEAR_PLANE};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -88,6 +89,29 @@ struct VehicleKeyState {
     handbrake: bool,
 }
 
+#[derive(Clone, Debug)]
+struct PlayerExplorerState {
+    sex: String,
+    name: String,
+    height_scale: f64,
+    active_clip: String,
+    action_override: Option<(String, f64)>,
+    facing_yaw: f64,
+}
+
+impl Default for PlayerExplorerState {
+    fn default() -> Self {
+        Self {
+            sex: "male".into(),
+            name: "Alex".into(),
+            height_scale: 1.0,
+            active_clip: "idle".into(),
+            action_override: None,
+            facing_yaw: 0.6,
+        }
+    }
+}
+
 struct LivePlayBridge {
     ocs_tree: OcsFrameTree,
     floating_origin: FloatingOrigin,
@@ -113,6 +137,9 @@ struct LivePlayBridge {
     last_vehicle_stamp_ms: f64,
     last_vehicle_active: bool,
     wildlife_homes: BTreeMap<String, Vec<([f64; 3], [f64; 4], [f64; 3])>>,
+    wildlife_clips: BTreeMap<String, String>,
+    wildlife_last_tod: String,
+    player_explorer: PlayerExplorerState,
     last_wildlife_sync_ms: f64,
     wildlife_clock_s: f64,
 }
@@ -154,10 +181,25 @@ impl LivePlayBridge {
             last_vehicle_stamp_ms: 0.0,
             last_vehicle_active: false,
             wildlife_homes: BTreeMap::new(),
+            wildlife_clips: BTreeMap::new(),
+            wildlife_last_tod: String::new(),
+            player_explorer: PlayerExplorerState::default(),
             last_wildlife_sync_ms: 0.0,
             wildlife_clock_s: 0.0,
         }
     }
+}
+
+/// Sample active GIS `DriveRegion` height & bounds for on-foot walking and flight.
+pub(super) fn drive_region_terrain_at(x: f64, z: f64) -> Option<(f64, f64, f64, f64, f64)> {
+    PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        let region = br.drive_region.as_ref()?;
+        let (min_x, max_x, min_z, max_z) = region.bounds();
+        let cx = x.clamp(min_x, max_x);
+        let cz = z.clamp(min_z, max_z);
+        Some((region.height(cx, cz), min_x, max_x, min_z, max_z))
+    })
 }
 
 thread_local! {
@@ -696,24 +738,75 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         return false;
     }
 
+    // Current time-of-day drives natural Australian bush presence:
+    // - Dawn / Golden Hour / Dusk: crepuscular kangaroos, wallabies, wombats & platypus active + birds
+    // - Midday: bright bush midday — birds intermittently active; most macropods, wombats & platypus
+    //   resting out of sight in shade/burrows (leaving just 2 shaded motionless kangaroos under gums!)
+    let tod = super::instruments::species::current_time_of_day();
+    let is_midday = matches!(tod, super::instruments::species::TimeOfDayPreset::Midday);
+    let is_dusk = matches!(tod, super::instruments::species::TimeOfDayPreset::Dusk);
+
+    // Intermittent cycle helper: returns (is_active_window, cumulative_active_seconds)
+    // Animals spend most of the cycle resting/grazing peacefully and only move during brief active bursts!
+    let intermittent_cycle = |t: f64, period: f64, active_frac: f64, phase_off: f64| -> (bool, f64) {
+        let shifted = (t + phase_off).max(0.0);
+        let cycle_idx = (shifted / period).floor();
+        let frac = (shifted / period) - cycle_idx;
+        let active_dur = period * active_frac;
+        let in_burst = frac < active_frac;
+        let local_active = if in_burst { frac * period } else { active_dur };
+        (in_burst, cycle_idx * active_dur + local_active)
+    };
+
     // Helper: smooth step progress strictly during the airborne flight window of an SKL1 hop clip
-    let saltatorial_step = |t_s: f64, clip_dur: f64| -> f64 {
-        let cycles = t_s / clip_dur;
+    let saltatorial_step = |active_t: f64, clip_dur: f64| -> f64 {
+        let cycles = active_t / clip_dur;
         let idx = cycles.floor();
         let frac = cycles - idx;
-        // Feet stay 100% locked during stance/crouch (0.00..0.34); advance smoothly during flight (0.34..0.92)
         let u = ((frac - 0.34) / 0.58).clamp(0.0, 1.0);
         let smooth = u * u * (3.0 - 2.0 * u);
         idx + smooth
     };
 
+    // Crossfade an SKL1 species actor cleanly ONLY when its clip state changes
+    let switch_species_clip = |portal: &mut QualiaPortal, root_name: &str, clip_name: &str| {
+        let needs_switch = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let same = br
+                .wildlife_clips
+                .get(root_name)
+                .map(|c| c == clip_name)
+                .unwrap_or(false);
+            if !same {
+                br.wildlife_clips.insert(root_name.to_string(), clip_name.to_string());
+                true
+            } else {
+                false
+            }
+        });
+        if needs_switch {
+            let _ = portal.select_scene_animation_clip(q_hash(root_name), q_hash(clip_name), 0.35);
+        }
+    };
+
+    let hide_placement = |p: &mut super::instances::Placement, home: [f64; 3]| {
+        p.translation = [home[0], home[1] - 40.0, home[2]];
+        p.scale = [0.001, 0.001, 0.001];
+    };
+
     let mut changed = false;
+    let mut pending_clips: Vec<(&'static str, &'static str)> = Vec::new();
     for asset in &mut w.scene.assets {
         match asset.id.as_str() {
-            // 1. Grazing & Alert Family Mobs: SKL1 plays calm grazing + alert head-scan with feet 100% planted
+            // 1. Eastern Grey Kangaroo Family Mobs: crepuscular (Dawn / Golden Hour / Dusk).
+            //    At Midday, only 2 shaded individuals remain resting under gums; rest tucked in cover.
             "cotter-macropus-giganteus" => {
                 if let Some(homes) = homes_map.get("cotter-macropus-giganteus") {
-                    for (p, &(home, rest_q, sc)) in asset.placements.iter_mut().zip(homes.iter()) {
+                    for (i, (p, &(home, rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        if is_midday && i >= 2 {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let (x, z) = avoid_vehicle_xz(home[0], home[2], rig, 5.5);
                         let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
                         let gy = sample_ground(x, z, home[1]);
@@ -725,21 +818,29 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                         };
                         p.scale = sc;
                     }
+                    pending_clips.push(("roo_graze_root", "rest"));
                     changed = true;
                 }
             }
-            // 2. Bounding Kangaroo Family Pairs: SKL1 0.84 s saltatorial bound (pelvis_dy baked in SKL1!)
+            // 2. Bounding Kangaroo Family Pairs: crepuscular + intermittent!
+            //    Spend ~72% of each 28 s cycle calmly grazing/alert ("rest"), hopping only during ~7.8 s bursts ("active").
+            //    Tucked out of sight during hot Midday sun.
             "cotter-macropus-giganteus-bounder" => {
                 if let Some(homes) = homes_map.get("cotter-macropus-giganteus-bounder") {
-                    let step_count = saltatorial_step(anim_s, 0.84);
+                    let (in_burst, active_t) = intermittent_cycle(anim_s, 28.0, 0.28, 3.0);
+                    let step_count = saltatorial_step(active_t, 0.84);
+                    let clip = if !is_midday && in_burst { "active" } else { "rest" };
+                    pending_clips.push(("roo_bound_root", clip));
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        // Pair members (0&1, 2&3, 4&5) bound together in cohesive family formation
+                        if is_midday {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let pair_id = i / 2;
                         let pair_offset = (pair_id as f64) * 1.9;
                         let member_lag = if i % 2 == 0 { 0.0 } else { -0.18 };
                         let rx = 7.5 + ((pair_id % 2) as f64) * 1.8;
                         let rz = 4.6 + ((pair_id % 3) as f64) * 1.1;
-                        // ~2.1 m forward travel per hop along the meadow ellipse
                         let theta = step_count * 0.28 + pair_offset + member_lag;
                         let raw_x = home[0] + rx * theta.cos();
                         let raw_z = home[2] + rz * theta.sin();
@@ -755,11 +856,18 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 3. Swamp Wallabies: SKL1 0.68 s agile macropod hop along woodland edges
+            // 3. Swamp Wallabies: crepuscular & shy (~75% calm browse, ~25% brief woodland-edge hop)
             "cotter-wallabia-bicolor" => {
                 if let Some(homes) = homes_map.get("cotter-wallabia-bicolor") {
-                    let step_count = saltatorial_step(anim_s, 0.68);
+                    let (in_burst, active_t) = intermittent_cycle(anim_s, 32.0, 0.24, 11.0);
+                    let step_count = saltatorial_step(active_t, 0.68);
+                    let clip = if !is_midday && in_burst { "active" } else { "rest" };
+                    pending_clips.push(("wallaby_root", clip));
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        if is_midday {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let off = (i as f64) * 2.11;
                         let r = 3.8 + ((i % 2) as f64) * 0.9;
                         let theta = step_count * 0.34 + off;
@@ -779,12 +887,22 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 4. Bare-nosed Wombats: slow, relaxed amble inside long grass & riverbank burrow patches (SKL1 4-leg stride)
+            // 4. Bare-nosed Wombats: Dawn/Evening/Dusk grazers in long grass & riverbank burrows.
+            //    Hidden inside burrows at Midday; when out, pause to sniff/graze (~68%) with slow 12 s ambles (~32%).
             "cotter-vombatus-ursinus" => {
                 if let Some(homes) = homes_map.get("cotter-vombatus-ursinus") {
+                    let (in_burst, active_t) = intermittent_cycle(anim_s, 38.0, 0.32, 6.0);
+                    let clip = if !is_midday && in_burst { "active" } else { "rest" };
+                    pending_clips.push(("wombat_root", clip));
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        // In burrow during midday heat, or periodically tucked inside riverbank burrow
+                        let burrow_phase = ((anim_s + (i as f64) * 19.0) % 72.0) / 72.0;
+                        if is_midday || burrow_phase > 0.78 {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let off = (i as f64) * 1.63;
-                        let theta = anim_s * 0.16 + off;
+                        let theta = active_t * 0.18 + off;
                         let r = 1.75 + ((i % 2) as f64) * 0.45;
                         let (x, z) = avoid_vehicle_xz(
                             home[0] + r * theta.cos(),
@@ -802,23 +920,29 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 5. Sulphur-crested Cockatoo Flock: cohesive wheeling flock over eucalypt canopy (SKL1 wingbeat + glide)
+            // 5. Sulphur-crested Cockatoo Flock: diurnal periodic flyby passes across valley (18 s pass, 22 s away in gums)
             "cotter-cacatua-galerita" => {
                 if let Some(homes) = homes_map.get("cotter-cacatua-galerita") {
+                    let pass_phase = (anim_s % 40.0) / 40.0;
+                    let visible = !is_dusk && pass_phase < 0.48;
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        if !visible {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let flock_dir = if i < 5 { 1.0 } else { -1.0 };
-                        let omega = 0.36 * flock_dir;
+                        let omega = 0.34 * flock_dir;
                         let formation_lag = ((i % 5) as f64) * 0.14;
                         let theta = anim_s * omega - formation_lag * flock_dir;
-                        let rx = 13.5 + ((i % 3) as f64) * 1.4;
-                        let rz = 10.5 + (((i + 1) % 3) as f64) * 1.2;
+                        let rx = 14.5 + ((i % 3) as f64) * 1.4;
+                        let rz = 11.0 + (((i + 1) % 3) as f64) * 1.2;
                         let x = home[0] + rx * theta.cos();
                         let z = home[2] + rz * theta.sin();
                         let dx = -rx * theta.sin() * omega;
                         let dz = rz * theta.cos() * omega;
                         let yaw = dx.atan2(dz);
                         let gy = sample_ground(x, z, home[1] - 8.0);
-                        let alt = 7.0 + ((i % 5) as f64) * 0.65 + 0.75 * (anim_s * 0.65 + (i as f64) * 0.8).sin();
+                        let alt = 7.4 + ((i % 5) as f64) * 0.65 + 0.70 * (anim_s * 0.65 + (i as f64) * 0.8).sin();
                         let pitch = 0.08 * (anim_s * 0.65 + (i as f64) * 0.8).cos();
                         let bank_roll = -0.22 * flock_dir;
                         p.translation = [x, gy + alt, z];
@@ -828,23 +952,29 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 6. Laughing Kookaburras: soaring & banking arcs with SKL1 wingbeat + glide
+            // 6. Laughing Kookaburras: periodic soaring passes (~16 s pass, ~24 s perched/away)
             "cotter-dacelo-novaeguineae" => {
                 if let Some(homes) = homes_map.get("cotter-dacelo-novaeguineae") {
+                    let pass_phase = ((anim_s + 17.0) % 42.0) / 42.0;
+                    let visible = !is_dusk && pass_phase < 0.42;
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        if !visible {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let off = (i as f64) * 2.09;
                         let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
-                        let omega = 0.40 * dir;
+                        let omega = 0.36 * dir;
                         let theta = anim_s * omega + off;
-                        let rx = 10.5 + ((i % 3) as f64) * 2.4;
-                        let rz = 8.0 + (((i + 1) % 3) as f64) * 2.0;
+                        let rx = 11.0 + ((i % 3) as f64) * 2.4;
+                        let rz = 8.4 + (((i + 1) % 3) as f64) * 2.0;
                         let x = home[0] + rx * theta.cos();
                         let z = home[2] + rz * theta.sin();
                         let dx = -rx * theta.sin() * omega;
                         let dz = rz * theta.cos() * omega;
                         let yaw = dx.atan2(dz);
                         let gy = sample_ground(x, z, home[1] - 6.0);
-                        let alt = 5.6 + ((i % 3) as f64) * 1.0 + 0.70 * (anim_s * 0.70 + off).sin();
+                        let alt = 5.8 + ((i % 3) as f64) * 1.0 + 0.65 * (anim_s * 0.70 + off).sin();
                         let pitch = 0.22 + 0.06 * (anim_s * 0.70 + off).cos();
                         let bank_roll = -0.24 * dir;
                         p.translation = [x, gy + alt, z];
@@ -854,19 +984,28 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 7. Australian Magpie Families & Australian Ravens: stride during 0.00..0.42 of 2.60 s SKL1 clip,
-            //    plant feet dead-still during head-tilt listening, ground peck & carolling lift (0.42..1.00)!
+            // 7. Australian Magpie Families & Australian Ravens: diurnal bush regulars!
+            //    Stand alert & listen (~65% "rest") between brief ground-foraging walks (~35% "active").
             "cotter-gymnorhina-tibicen" | "cotter-corvus-coronoides" => {
                 let id_key = asset.id.as_str();
+                let is_magpie = id_key == "cotter-gymnorhina-tibicen";
+                let root_name = if is_magpie { "magpie_root" } else { "raven_root" };
+                let (in_burst, active_t) =
+                    intermittent_cycle(anim_s, 20.0, 0.36, if is_magpie { 1.0 } else { 9.0 });
+                let clip = if !is_dusk && in_burst { "active" } else { "rest" };
+                pending_clips.push((root_name, clip));
                 if let Some(homes) = homes_map.get(id_key) {
-                    let cycles = anim_s / 2.60;
+                    let cycles = active_t / 2.60;
                     let c_idx = cycles.floor();
                     let frac = cycles - c_idx;
                     let stride_u = (frac / 0.42).clamp(0.0, 1.0);
                     let stride_smooth = stride_u * stride_u * (3.0 - 2.0 * stride_u);
                     let prog = c_idx + stride_smooth;
-                    let is_magpie = id_key == "cotter-gymnorhina-tibicen";
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        if is_dusk && i >= 4 {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let off = (i as f64) * 1.37;
                         let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
                         let rx = if is_magpie { 2.6 } else { 2.2 } + ((i % 3) as f64) * 0.45;
@@ -888,23 +1027,30 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 8. Superb Fairywren Bush Families (blue males + brown females): brisk double-hop orbits
-            //    tightly around their host Acacia wattle bushes, synchronized to 1.40 s SKL1 bush-hop peaks!
+            // 8. Superb Fairywren Bush Families: diurnal around big Acacia wattle bushes.
+            //    Pause perched with cocked tail (~60% "rest"), then do brief sprightly bush flits (~40% "active").
             "cotter-malurus-cyaneus-male" | "cotter-malurus-cyaneus-female" => {
                 let id_key = asset.id.as_str();
+                let is_male = id_key == "cotter-malurus-cyaneus-male";
+                let root_name = if is_male { "wren_male_root" } else { "wren_female_root" };
+                let (in_burst, active_t) =
+                    intermittent_cycle(anim_s, 14.0, 0.40, if is_male { 2.0 } else { 5.0 });
+                let clip = if !is_dusk && in_burst { "active" } else { "rest" };
+                pending_clips.push((root_name, clip));
                 if let Some(homes) = homes_map.get(id_key) {
-                    let cycles = anim_s / 1.40;
+                    let cycles = active_t / 1.40;
                     let c_idx = cycles.floor();
                     let frac = cycles - c_idx;
-                    // Advance smoothly only during hop 1 (0.16..0.44) and hop 2 (0.52..0.78)
                     let hop1 = ((frac - 0.16) / 0.28).clamp(0.0, 1.0);
                     let hop2 = ((frac - 0.52) / 0.26).clamp(0.0, 1.0);
                     let prog = c_idx + 0.5 * (hop1 * hop1 * (3.0 - 2.0 * hop1)) + 0.5 * (hop2 * hop2 * (3.0 - 2.0 * hop2));
-                    let is_male = id_key == "cotter-malurus-cyaneus-male";
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        if is_dusk {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let off = (i as f64) * 1.91 + if is_male { 0.0 } else { 0.65 };
                         let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
-                        // Tight perky foraging loop around the bush edge (r = 0.85..1.35 m from perimeter anchor)
                         let r = 0.90 + ((i % 3) as f64) * 0.22;
                         let theta = prog * 0.42 * dir + off;
                         let (x, z) = avoid_vehicle_xz(
@@ -923,12 +1069,17 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     changed = true;
                 }
             }
-            // 9. Platypus: calm river swimming loops along Cotter River banks (SKL1 forelimb paddle + tail)
+            // 9. Platypus: crepuscular Cotter River swimmer — surfaces for ~14 s then dives for ~14 s; tucked away at Midday.
             "cotter-ornithorhynchus-anatinus" => {
                 if let Some(homes) = homes_map.get("cotter-ornithorhynchus-anatinus") {
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+                        let dive_phase = ((anim_s + (i as f64) * 9.3) % 28.0) / 28.0;
+                        if is_midday || dive_phase > 0.52 {
+                            hide_placement(p, home);
+                            continue;
+                        }
                         let off = (i as f64) * 1.83;
-                        let theta = anim_s * 0.24 + off;
+                        let theta = anim_s * 0.22 + off;
                         let rx = 3.6;
                         let rz = 2.0;
                         let x = home[0] + rx * theta.cos();
@@ -947,6 +1098,148 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
             }
             _ => {}
         }
+    }
+    for (root_name, clip_name) in pending_clips {
+        switch_species_clip(&mut w.portal, root_name, clip_name);
+    }
+    changed
+}
+
+/// Update the visible Male/Female playable `SKL1` Explorer placement & clip crossfade
+/// (`idle`, `walk`, `run`, `interact`, `wave`, `seated`).
+fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
+    if w.upload.is_null() {
+        return false;
+    }
+    let has_explorer = w
+        .scene
+        .assets
+        .iter()
+        .any(|a| a.id == "player-explorer-male" || a.id == "player-explorer-female");
+    if !has_explorer {
+        return false;
+    }
+
+    let mode = current_mode();
+    let (walk_pos, walk_yaw, walk_speed, sprinting) = super::locomotion::walker_pose();
+    let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+
+    let (sex, scale_h, desired_clip, root_name, target_pos, target_yaw, hide_in_cockpit) =
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            // Clear expired action overrides (wave / interact)
+            if let Some((_, until_s)) = br.player_explorer.action_override {
+                if anim_s >= until_s {
+                    br.player_explorer.action_override = None;
+                }
+            }
+            let sex = br.player_explorer.sex.clone();
+            let root = if sex == "female" {
+                "explorer_female_root"
+            } else {
+                "explorer_male_root"
+            };
+            let h_scale = br.player_explorer.height_scale.clamp(0.88, 1.12);
+
+            if rig.active {
+                // Seated inside the VW Passat driver seat (Australian right-hand drive: right offset +0.36 m)
+                let fwd_x = -rig.yaw.sin();
+                let fwd_z = -rig.yaw.cos();
+                let right_x = rig.yaw.cos();
+                let right_z = -rig.yaw.sin();
+                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.12;
+                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.12;
+                let seat_y = rig.y + 0.42;
+                let hide = matches!(rig.camera_mode, DriveCameraMode::CockpitDriver);
+                br.player_explorer.facing_yaw = rig.yaw + std::f64::consts::PI;
+                (
+                    sex,
+                    h_scale,
+                    "seated".to_string(),
+                    root,
+                    [seat_x, seat_y, seat_z],
+                    br.player_explorer.facing_yaw,
+                    hide,
+                )
+            } else if mode == MovementMode::WalkExplore {
+                // Standing / walking / running / interacting / waving on foot
+                let gy = if let Some(ref r) = region {
+                    r.height(walk_pos[0], walk_pos[2])
+                } else {
+                    walk_pos[1]
+                };
+                // Explorer model faces +Z; camera forward is [-sin(yaw), -cos(yaw)] -> model yaw = walk_yaw + PI
+                let facing = (walk_yaw as f64) + std::f64::consts::PI;
+                br.player_explorer.facing_yaw = facing;
+                let clip = if let Some((ref act, _)) = br.player_explorer.action_override {
+                    act.clone()
+                } else if walk_speed > 5.2 || (walk_speed > 0.4 && sprinting) {
+                    "run".to_string()
+                } else if walk_speed > 0.25 {
+                    "walk".to_string()
+                } else {
+                    "idle".to_string()
+                };
+                let hide_fp = !super::locomotion::third_person_active();
+                (sex, h_scale, clip, root, [walk_pos[0], gy, walk_pos[2]], facing, hide_fp)
+            } else {
+                // ObserveOrbit while parked: stand visibly beside the driver door!
+                let right_x = rig.yaw.cos();
+                let right_z = -rig.yaw.sin();
+                let stand_x = rig.x + right_x * 1.85;
+                let stand_z = rig.z + right_z * 1.85;
+                let gy = if let Some(ref r) = region {
+                    r.height(stand_x, stand_z)
+                } else {
+                    rig.y
+                };
+                let clip = br
+                    .player_explorer
+                    .action_override
+                    .as_ref()
+                    .map(|(a, _)| a.clone())
+                    .unwrap_or_else(|| "idle".to_string());
+                (sex, h_scale, clip, root, [stand_x, gy, stand_z], br.player_explorer.facing_yaw, false)
+            }
+        });
+
+    let active_asset_id = if sex == "female" {
+        "player-explorer-female"
+    } else {
+        "player-explorer-male"
+    };
+
+    let mut changed = false;
+    for asset in &mut w.scene.assets {
+        if asset.id == "player-explorer-male" || asset.id == "player-explorer-female" {
+            let show = asset.id == active_asset_id && !hide_in_cockpit;
+            if let Some(p) = asset.placements.first_mut() {
+                if show {
+                    p.translation = target_pos;
+                    p.rotation = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
+                    p.scale = [scale_h, scale_h, scale_h];
+                } else {
+                    p.translation = [target_pos[0], target_pos[1] - 60.0, target_pos[2]];
+                    p.scale = [0.001, 0.001, 0.001];
+                }
+                changed = true;
+            }
+        }
+    }
+
+    let need_clip_switch = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        if br.player_explorer.active_clip != desired_clip {
+            br.player_explorer.active_clip = desired_clip.clone();
+            true
+        } else {
+            false
+        }
+    });
+    if need_clip_switch {
+        let _ = w
+            .portal
+            .select_scene_animation_clip(q_hash(root_name), q_hash(&desired_clip), 0.22);
     }
     changed
 }
@@ -1067,14 +1360,38 @@ fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
                 let _ = super::locomotion::set_mode(&mut w, MovementMode::ObserveOrbit);
             }
             apply_vehicle_camera(&mut w, &rig_snapshot);
+            let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+            if apply_player_explorer_placement(&mut w, &rig_snapshot, anim_s) {
+                flush_resident_instances(&mut w);
+            }
             text(
                 "native-world-status",
-                "Driving VW Passat B7. WASD/Arrows drive, Space handbrake, H/T hitch Jayco camper, L lights, C camera, F exit.",
+                "Driving VW Passat B7. WASD/Arrows drive, Space handbrake, H hitch camper, K deploy camp, C camera, F step out.",
             );
         } else {
+            // Step out right beside the driver-side door into 3rd-person walk mode!
+            let right_x = rig_snapshot.yaw.cos();
+            let right_z = -rig_snapshot.yaw.sin();
+            let exit_x = rig_snapshot.x + right_x * 1.95;
+            let exit_z = rig_snapshot.z + right_z * 1.95;
+            let exit_y = drive_region_terrain_at(exit_x, exit_z)
+                .map(|(h, ..)| h)
+                .unwrap_or(rig_snapshot.y);
+            super::locomotion::place_walker_at(
+                &mut w,
+                exit_x,
+                exit_y,
+                exit_z,
+                rig_snapshot.yaw as f32,
+                true,
+            );
+            let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+            if apply_player_explorer_placement(&mut w, &rig_snapshot, anim_s) {
+                flush_resident_instances(&mut w);
+            }
             text(
                 "native-world-status",
-                "Exited VW Passat B7. Press F to re-enter or 2 to walk.",
+                "Stepped out on foot. WASD walk, Shift run, E interact/inspect, Q wave, V 1st/3rd person, F re-enter car.",
             );
         }
         publish_vehicle_state(&rig_snapshot);
@@ -1141,6 +1458,28 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         if code == "KeyF" || matches!(key.as_str(), "f" | "F") {
             k.prevent_default();
             set_vehicle_active(&s, None);
+            return;
+        }
+        if !is_vehicle_active() && (code == "KeyQ" || matches!(key.as_str(), "q" | "Q")) {
+            k.prevent_default();
+            PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                let until = br.wildlife_clock_s + 2.0;
+                br.player_explorer.action_override = Some(("wave".into(), until));
+            });
+            text("native-world-status", "Waving hello.");
+            return;
+        }
+        if !is_vehicle_active() && (code == "KeyE" || matches!(key.as_str(), "e" | "E")) {
+            k.prevent_default();
+            PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                let until = br.wildlife_clock_s + 2.2;
+                br.player_explorer.action_override = Some(("interact".into(), until));
+            });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                let _ = interact_nearest(&mut w);
+            }
             return;
         }
         if code == "KeyH" || matches!(key.as_str(), "h" | "H") {
@@ -1432,7 +1771,8 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         };
         let stop_coords = if let (Some(x), Some(z)) = (detail_f64(&detail, "x"), detail_f64(&detail, "z")) {
             let yaw = detail_f64(&detail, "yaw").unwrap_or(CAMPSITE_SPAWN_YAW_RAD);
-            Some((x, z, yaw, "Tour stop"))
+            let custom_lbl = detail_str(&detail, "label").unwrap_or_else(|| "Selected station".into());
+            Some((x, z, yaw, custom_lbl))
         } else {
             let key = detail_str(&detail, "stop")
                 .or_else(|| detail_str(&detail, "id"))
@@ -1441,14 +1781,23 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 .trim()
                 .to_ascii_lowercase();
             match key.as_str() {
+                "cotter-field-studio" | "field-studio" => {
+                    Some((1524.23, 461.83, -0.60, "Field Studio Gateway".into()))
+                }
                 "campsite" | "forest" | "forestcampsite" | "forest-campsite" => {
-                    Some((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z, CAMPSITE_SPAWN_YAW_RAD, "Forest Campsite"))
+                    Some((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z, CAMPSITE_SPAWN_YAW_RAD, "Forest Campsite".into()))
                 }
                 "road" | "corridor" | "roadcorridor" | "road-corridor" => {
-                    Some((180.0, 50.0, CAMPSITE_SPAWN_YAW_RAD, "Road Corridor"))
+                    Some((180.0, 50.0, CAMPSITE_SPAWN_YAW_RAD, "Road Corridor".into()))
                 }
                 "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds" => {
-                    Some((330.0, 54.0, CAMPSITE_SPAWN_YAW_RAD, "Town-Outskirts Community Grounds"))
+                    Some((330.0, 55.1, -1.25, "Community Grounds".into()))
+                }
+                "cotter-campground" | "cotter-bend-campground" => {
+                    Some((-185.96, -77.41, 1.0, "Cotter Campground".into()))
+                }
+                "cotter" | "cotter-bend" | "cotter-bend-picnic" => {
+                    Some((-1014.71, 187.27, 0.78, "Cotter Bend".into()))
                 }
                 _ => None,
             }
@@ -1456,25 +1805,40 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         let Some((x, z, yaw, label)) = stop_coords else {
             return;
         };
-        let rig = PLAY_BRIDGE.with(|b| {
+        let (rig, ground_y) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            br.vehicle.teleport_to(x, z, yaw, corridor_height_at);
+            let region = br.drive_region.clone();
+            let gy = if let Some(region) = region {
+                let h = region.height(x, z);
+                br.vehicle.teleport_to(x, z, yaw, |px, pz| region.height(px, pz));
+                h
+            } else {
+                let h = corridor_height_at(x, z);
+                br.vehicle.teleport_to(x, z, yaw, corridor_height_at);
+                h
+            };
             let rig = br.vehicle.clone();
             br.vehicle_camera.snap_to_rig(&rig);
-            rig
+            (rig, gy)
         });
         if let Ok(mut w) = s.try_borrow_mut() {
             if rig.active {
+                apply_vehicle_scene_placements(&mut w, &rig);
                 apply_vehicle_camera(&mut w, &rig);
+            } else if current_mode() == MovementMode::WalkExplore {
+                super::locomotion::place_walker_at(&mut w, x + 2.0, ground_y, z + 1.5, yaw as f32, true);
             } else {
-                w.camera.target = [x as f32, corridor_height_at(x, z) as f32 + 1.5, z as f32];
+                w.camera.target = [x as f32, ground_y as f32 + 1.5, z as f32];
                 w.goal.target = w.camera.target;
                 let _ = set_camera(&mut w);
             }
+            let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+            let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+            flush_resident_instances(&mut w);
             publish_ewm_state(&mut w);
         }
         publish_vehicle_state(&rig);
-        text("native-world-status", &format!("Moved to {label}."));
+        text("native-world-status", &format!("Arrived at {label}."));
     })?;
 
     // CustomEvent: webizen:pedal-input (mobile touch pedals & steering buttons)
@@ -1821,6 +2185,122 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         }
     })?;
 
+    // CustomEvent: webizen:character-config (select Male/Female SKL1 explorer, name, height scale)
+    let s_char = state.clone();
+    event(win.unchecked_ref(), "webizen:character-config", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let (rig, anim_s, summary) = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if let Some(sex_raw) = detail_str(&detail, "sex") {
+                let next_sex = if sex_raw.eq_ignore_ascii_case("female") {
+                    "female"
+                } else {
+                    "male"
+                };
+                if br.player_explorer.sex != next_sex {
+                    br.player_explorer.sex = next_sex.into();
+                    br.player_explorer.active_clip.clear(); // force clip re-sync on newly active SKL1 rig
+                }
+            }
+            if let Some(name) = detail_str(&detail, "name") {
+                if !name.trim().is_empty() {
+                    br.player_explorer.name = name.trim().to_string();
+                }
+            }
+            if let Some(hs) = detail_f64(&detail, "height_scale") {
+                br.player_explorer.height_scale = hs.clamp(0.88, 1.12);
+            }
+            let summary = format!(
+                "Explorer updated: {} ({}).",
+                br.player_explorer.name,
+                if br.player_explorer.sex == "female" { "Female" } else { "Male" }
+            );
+            (br.vehicle.clone(), br.wildlife_clock_s, summary)
+        });
+        if let Ok(mut w) = s_char.try_borrow_mut() {
+            if apply_player_explorer_placement(&mut w, &rig, anim_s) {
+                flush_resident_instances(&mut w);
+            }
+        }
+        text("native-world-status", &summary);
+    })?;
+
+    // CustomEvent: webizen:character-action (wave, interact, toggle-perspective)
+    let s_act = state.clone();
+    event(win.unchecked_ref(), "webizen:character-action", move |e| {
+        let Some(action) = event_detail(&e).and_then(|d| detail_str(&d, "action")) else {
+            return;
+        };
+        match action.as_str() {
+            "toggle-perspective" => {
+                if let Ok(mut w) = s_act.try_borrow_mut() {
+                    super::locomotion::toggle_perspective(&mut w);
+                }
+            }
+            "wave" => {
+                PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    let until = br.wildlife_clock_s + 2.0;
+                    br.player_explorer.action_override = Some(("wave".into(), until));
+                });
+                text("native-world-status", "Waving hello.");
+            }
+            "interact" => {
+                PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    let until = br.wildlife_clock_s + 2.2;
+                    br.player_explorer.action_override = Some(("interact".into(), until));
+                });
+                if let Ok(mut w) = s_act.try_borrow_mut() {
+                    let _ = interact_nearest(&mut w);
+                }
+            }
+            _ => {}
+        }
+    })?;
+
+    // CustomEvent: webizen:time-of-day-set (sync bush atmosphere & crepuscular wildlife presence)
+    let s_tod = state.clone();
+    event(win.unchecked_ref(), "webizen:time-of-day-set", move |e| {
+        let Some(raw) = event_detail(&e).and_then(|d| detail_str(&d, "preset")) else {
+            return;
+        };
+        let mapped = match raw.trim().to_ascii_lowercase().as_str() {
+            "dawn" | "morning" => super::instruments::species::TimeOfDayPreset::Dawn,
+            "midday" | "day" | "noon" => super::instruments::species::TimeOfDayPreset::Midday,
+            "golden" | "golden-hour" | "golden_hour" | "afternoon" => {
+                super::instruments::species::TimeOfDayPreset::GoldenHour
+            }
+            "dusk" | "evening" | "night" | "twilight" => {
+                super::instruments::species::TimeOfDayPreset::Dusk
+            }
+            _ => super::instruments::species::TimeOfDayPreset::GoldenHour,
+        };
+        if let Ok(mut w) = s_tod.try_borrow_mut() {
+            super::ui::apply_time_of_day(&mut w, mapped);
+            let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                (br.vehicle.clone(), br.wildlife_clock_s)
+            });
+            if apply_wildlife_scene_placements(&mut w, &rig, anim_s) {
+                flush_resident_instances(&mut w);
+            }
+        }
+    })?;
+
+    // Default Cotter Drive lighting to Golden Hour (warm late-afternoon sun where both bush birds
+    // and crepuscular kangaroos/wombats/platypus are visible; switch to Midday to see midday shade rest!)
+    if PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_some()) {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            super::ui::apply_time_of_day(
+                &mut w,
+                super::instruments::species::TimeOfDayPreset::GoldenHour,
+            );
+        }
+    }
+
     Ok(())
 }
 
@@ -1892,7 +2372,7 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             (pub_now, anim_now)
         });
 
-        if vehicle_active || should_publish || should_animate_wildlife {
+        if vehicle_active || mode == MovementMode::WalkExplore || should_publish || should_animate_wildlife {
             if let Ok(mut w) = s.try_borrow_mut() {
                 let mut instances_dirty = false;
                 if vehicle_active {
@@ -1909,6 +2389,12 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                     });
                     instances_dirty |=
                         apply_wildlife_scene_placements(&mut w, &vehicle_snapshot, anim_s);
+                    instances_dirty |=
+                        apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
+                } else if mode == MovementMode::WalkExplore {
+                    let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+                    instances_dirty |=
+                        apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
                 }
                 if instances_dirty {
                     flush_resident_instances(&mut w);

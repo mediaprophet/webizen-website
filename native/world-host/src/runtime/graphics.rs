@@ -4,6 +4,10 @@
 
 pub(crate) const READING_FALLBACK_URL: &str = "/publication/reading.html";
 pub(crate) const DEFAULT_WEBGPU_TIMEOUT_MS: u32 = 3_500;
+/// Cold WebGPU shader/pipeline compilation budget once `navigator.gpu.requestAdapter()` has
+/// already succeeded (prevents false timeout aborts on first-visit cold browser GPU caches).
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) const WEBGPU_INIT_COLD_BUDGET_MS: u32 = 10_000;
 pub(crate) const MIN_WEBGPU_TIMEOUT_MS: u32 = 500;
 pub(crate) const MAX_WEBGPU_TIMEOUT_MS: u32 = 10_000;
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
@@ -488,6 +492,7 @@ use wasm_bindgen_futures::future_to_promise;
 
 #[cfg(target_arch = "wasm32")]
 pub(super) struct GraphicsInit {
+    pub canvas: HtmlCanvasElement,
     pub report: Value,
     pub selected_backend: Option<String>,
     pub requested_backend: &'static str,
@@ -498,6 +503,29 @@ pub(super) struct GraphicsInit {
     pub webgpu_probe_ms: Option<f64>,
     #[allow(dead_code)]
     pub webgpu_fallback_reason: Option<String>,
+}
+
+/// Replace a `<canvas>` whose context slot was already claimed by a timed-out or failed
+/// WebGPU surface attempt with a fresh shallow clone preserving all attributes and dimensions.
+/// Per HTML Canvas specification, once `getContext("webgpu")` is invoked on a canvas,
+/// `getContext("webgl2")` on that same element always returns `null`.
+#[cfg(target_arch = "wasm32")]
+fn replace_canvas_for_webgl2_fallback(old: &HtmlCanvasElement) -> HtmlCanvasElement {
+    let cloned = old
+        .clone_node_with_deep(false)
+        .ok()
+        .and_then(|n| n.dyn_into::<HtmlCanvasElement>().ok());
+    let Some(fresh) = cloned else {
+        return old.clone();
+    };
+    fresh.set_width(old.width());
+    fresh.set_height(old.height());
+    if let Some(parent) = old.parent_node() {
+        if parent.replace_child(&fresh, old).is_ok() {
+            return fresh;
+        }
+    }
+    old.clone()
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1013,17 +1041,23 @@ pub(super) async fn initialise_with_query(
     });
     publish(&report)?;
 
+    let mut active_canvas = canvas;
+    let has_explicit_timeout = query
+        .trim_start_matches('?')
+        .split('&')
+        .any(|p| p.starts_with("webgpu-timeout="));
     let mut webgpu_probe_ms: Option<f64> = None;
     let mut webgpu_fallback_reason: Option<String> = None;
 
     // When `?backend=webgl2` or `data-backend="webgl2"` is set, force `Backends::GL` (WebGL2)
-    // directly in `qualia-core-db`. Otherwise run the bounded WebGPU probe + init race
-    // (default 3500ms, clamped 500..=10000ms) and fall back immediately to WebGL2 on stall.
+    // directly in `qualia-core-db`. Otherwise run the bounded WebGPU probe (default 3500ms),
+    // allow up to 10s for cold WebGPU shader/device init once the adapter is confirmed ready,
+    // and replace any WebGPU-claimed canvas with a fresh element before falling back to WebGL2.
     let outcome: Result<bool, JsValue> = if !policy.should_probe_webgpu() {
         webgpu_fallback_reason = Some("forced-webgl2".to_string());
         record_boot_phase("graphics-backend-select", Some("forced-webgl2"));
         sync_boot_phase_summary(None, None, webgpu_fallback_reason.as_deref());
-        portal_init_with_backend(canvas, true).await
+        portal_init_with_backend(active_canvas.clone(), true).await
     } else {
         let (probe_outcome, probe_ms, probe_detail) =
             probe_webgpu_adapter_bounded(policy.webgpu_timeout_ms).await;
@@ -1031,9 +1065,13 @@ pub(super) async fn initialise_with_query(
         match decide_fallback(&policy, probe_outcome) {
             FallbackDecision::AttemptWebGpu => {
                 record_boot_phase("webgpu-probe-ok", Some(&format!("probe_ms={probe_ms}")));
-                let init_timeout_ms =
-                    remaining_init_timeout_ms(policy.webgpu_timeout_ms, probe_ms);
-                match race_portal_webgpu_init(canvas.clone(), init_timeout_ms).await {
+                let init_budget_ms = if has_explicit_timeout {
+                    policy.webgpu_timeout_ms
+                } else {
+                    policy.webgpu_timeout_ms.max(WEBGPU_INIT_COLD_BUDGET_MS)
+                };
+                let init_timeout_ms = remaining_init_timeout_ms(init_budget_ms, probe_ms);
+                match race_portal_webgpu_init(active_canvas.clone(), init_timeout_ms).await {
                     BoundedPortalInit::Completed(Ok(true)) => {
                         if selected_backend_from_gpu().as_deref() == Some("webgl2") {
                             webgpu_fallback_reason =
@@ -1042,7 +1080,7 @@ pub(super) async fn initialise_with_query(
                         Ok(true)
                     }
                     BoundedPortalInit::TimedOut => {
-                        let detail = format!("webgpu-init-timeout-{}ms", policy.webgpu_timeout_ms);
+                        let detail = format!("webgpu-init-timeout-{init_budget_ms}ms");
                         record_boot_phase("webgpu-init-timeout", Some(&detail));
                         match decide_fallback(&policy, WebGpuProbeOutcome::TimedOut) {
                             FallbackDecision::UseWebGl2 { .. } => {
@@ -1056,7 +1094,8 @@ pub(super) async fn initialise_with_query(
                                     "webgl2-fallback-start",
                                     webgpu_fallback_reason.as_deref(),
                                 );
-                                portal_init_with_backend(canvas, true).await
+                                active_canvas = replace_canvas_for_webgl2_fallback(&active_canvas);
+                                portal_init_with_backend(active_canvas.clone(), true).await
                             }
                             FallbackDecision::Refuse { reason } => {
                                 webgpu_fallback_reason = Some(detail);
@@ -1077,7 +1116,8 @@ pub(super) async fn initialise_with_query(
                                     webgpu_fallback_reason.as_deref(),
                                 );
                                 record_boot_phase("webgl2-fallback-start", Some(reason));
-                                portal_init_with_backend(canvas, true).await
+                                active_canvas = replace_canvas_for_webgl2_fallback(&active_canvas);
+                                portal_init_with_backend(active_canvas.clone(), true).await
                             }
                             FallbackDecision::Refuse { reason } => {
                                 webgpu_fallback_reason = Some(reason.to_string());
@@ -1103,7 +1143,7 @@ pub(super) async fn initialise_with_query(
                     webgpu_fallback_reason.as_deref(),
                 );
                 record_boot_phase("webgl2-fallback-start", webgpu_fallback_reason.as_deref());
-                portal_init_with_backend(canvas, true).await
+                portal_init_with_backend(active_canvas.clone(), true).await
             }
             FallbackDecision::Refuse { reason } => {
                 let effective_reason = probe_detail.unwrap_or_else(|| reason.to_string());
@@ -1156,6 +1196,7 @@ pub(super) async fn initialise_with_query(
             );
             publish(&report)?;
             Ok(GraphicsInit {
+                canvas: active_canvas,
                 report,
                 selected_backend,
                 requested_backend,

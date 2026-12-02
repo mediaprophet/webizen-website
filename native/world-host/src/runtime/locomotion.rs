@@ -331,6 +331,7 @@ pub struct LocomotionCore {
     pub joystick: [f64; 2],
     pub walk_goal: Option<[f64; 2]>,
     pub last_slope_deg: f64,
+    pub last_speed_mps: f64,
     pub regime: ScaleRegime,
     pub rhizosphere_xray: bool,
     pub anatomy_xray: bool,
@@ -344,6 +345,32 @@ impl Default for LocomotionCore {
     fn default() -> Self {
         Self::new()
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
+    if let Some((h, min_x, max_x, min_z, max_z)) = super::play::drive_region_terrain_at(x, z) {
+        (h, min_x, max_x, min_z, max_z)
+    } else {
+        (
+            catchment_height_at(x, z),
+            -CATCHMENT_HALF_SPAN_M,
+            CATCHMENT_HALF_SPAN_M,
+            -CATCHMENT_HALF_SPAN_M,
+            CATCHMENT_HALF_SPAN_M,
+        )
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
+    (
+        catchment_height_at(x, z),
+        -CATCHMENT_HALF_SPAN_M,
+        CATCHMENT_HALF_SPAN_M,
+        -CATCHMENT_HALF_SPAN_M,
+        CATCHMENT_HALF_SPAN_M,
+    )
 }
 
 impl LocomotionCore {
@@ -373,6 +400,7 @@ impl LocomotionCore {
             joystick: [0.0, 0.0],
             walk_goal: None,
             last_slope_deg: 0.0,
+            last_speed_mps: 0.0,
             regime: ScaleRegime::LocalEnu,
             rhizosphere_xray: false,
             anatomy_xray: false,
@@ -455,9 +483,11 @@ impl LocomotionCore {
             ]);
             self.yaw = cam_yaw;
             self.pitch = cam_pitch.clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);
-            let x = (cam_target[0] as f64).clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-            let z = (cam_target[2] as f64).clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-            let ground = catchment_height_at(x, z);
+            let (_, min_x, max_x, min_z, max_z) =
+                active_walk_bounds_and_height(cam_target[0] as f64, cam_target[2] as f64);
+            let x = (cam_target[0] as f64).clamp(min_x, max_x);
+            let z = (cam_target[2] as f64).clamp(min_z, max_z);
+            let (ground, _, _, _, _) = active_walk_bounds_and_height(x, z);
             if next == MovementMode::FlyGlide {
                 let start_y = (cam_target[1] as f64).max(ground + 4.0);
                 self.pos = [x, start_y, z];
@@ -467,13 +497,16 @@ impl LocomotionCore {
                 self.eye_y = ground + EYE_HEIGHT_M;
             }
         } else if next == MovementMode::WalkExplore {
-            let x = self.pos[0].clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-            let z = self.pos[2].clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-            let ground = catchment_height_at(x, z);
+            let (_, min_x, max_x, min_z, max_z) =
+                active_walk_bounds_and_height(self.pos[0], self.pos[2]);
+            let x = self.pos[0].clamp(min_x, max_x);
+            let z = self.pos[2].clamp(min_z, max_z);
+            let (ground, _, _, _, _) = active_walk_bounds_and_height(x, z);
             self.pos = [x, ground, z];
             self.eye_y = ground + EYE_HEIGHT_M;
         } else if next == MovementMode::FlyGlide {
-            self.pos[1] = self.eye_y.max(terrain_datum_at(self.pos[0], self.pos[2]) + EYE_HEIGHT_M);
+            let (ground, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
+            self.pos[1] = self.eye_y.max(ground + EYE_HEIGHT_M);
             self.eye_y = self.pos[1];
         }
         self.vel_y = 0.0;
@@ -737,21 +770,32 @@ impl LocomotionCore {
         };
 
         let speed = WALK_BASE_MPS * if self.keys_sprint { SPRINT_MULT } else { 1.0 };
-        let h0 = catchment_height_at(self.pos[0], self.pos[2]);
-        let probe_x = (self.pos[0] + dir_x * speed * dt)
-            .clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-        let probe_z = (self.pos[2] + dir_z * speed * dt)
-            .clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-        let slope_deg = catchment_slope_deg(self.pos[0], self.pos[2], probe_x, probe_z);
+        let (h0, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
+        let probe_x = (self.pos[0] + dir_x * speed * dt).clamp(min_x, max_x);
+        let probe_z = (self.pos[2] + dir_z * speed * dt).clamp(min_z, max_z);
+        let (h1, _, _, _, _) = active_walk_bounds_and_height(probe_x, probe_z);
+        let horiz = (probe_x - self.pos[0]).hypot(probe_z - self.pos[2]);
+        let slope_deg = if horiz > 1e-4 {
+            ((h1 - h0).abs() / horiz).atan().to_degrees()
+        } else {
+            0.0
+        };
         self.last_slope_deg = slope_deg;
-        let factor = slope_speed_factor(slope_deg) * creek_wade_factor(h0);
+        // Apply creek wade slowdown only on the low woodland catchment (y < 4 m), not on GIS tablelands (y > 20 m)
+        let wade = if h0 < 4.0 { creek_wade_factor(h0) } else { 1.0 };
+        let factor = slope_speed_factor(slope_deg) * wade;
 
-        self.pos[0] = (self.pos[0] + dir_x * speed * factor * dt)
-            .clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-        self.pos[2] = (self.pos[2] + dir_z * speed * factor * dt)
-            .clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
+        let prev_x = self.pos[0];
+        let prev_z = self.pos[2];
+        self.pos[0] = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
+        self.pos[2] = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
+        self.last_speed_mps = if dt > 1e-5 {
+            (self.pos[0] - prev_x).hypot(self.pos[2] - prev_z) / dt
+        } else {
+            0.0
+        };
 
-        let ground_y = catchment_height_at(self.pos[0], self.pos[2]);
+        let (ground_y, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
         if !self.grounded {
             self.vel_y -= GRAVITY_MPS2 * dt;
             self.pos[1] += self.vel_y * dt;
@@ -831,6 +875,41 @@ pub fn third_person_active() -> bool {
 
 pub fn perspective_str() -> &'static str {
     ENGINE.with(|e| e.borrow().perspective_str())
+}
+
+/// Place the on-foot explorer at an exact world coordinate (e.g. beside the car door on exit).
+pub fn place_walker_at(w: &mut super::World, x: f64, y: f64, z: f64, yaw: f32, third_person: bool) {
+    ENGINE.with(|e| {
+        let mut core = e.borrow_mut();
+        core.pos = [x, y, z];
+        core.eye_y = y + EYE_HEIGHT_M;
+        core.vel_y = 0.0;
+        core.grounded = true;
+        core.yaw = yaw;
+        core.pitch = 0.16;
+        core.last_speed_mps = 0.0;
+        core.walk_goal = None;
+        core.clear_inputs();
+        core.set_third_person(third_person);
+        core.mode = MovementMode::WalkExplore;
+        w.camera.yaw = core.yaw;
+        w.camera.pitch = core.pitch;
+        w.camera.zoom = core.active_zoom();
+        w.camera.target = core.eye_target();
+        w.goal = w.camera.clone();
+        core.last_camera_target = w.camera.target;
+    });
+    let _ = super::set_camera(w);
+    sync_locomotion_receipt(w);
+    super::ui::sync_mode_ui(MovementMode::WalkExplore, rhizosphere_xray_active());
+}
+
+/// Snapshot current walker position `[x, y, z]`, camera yaw, horizontal speed (m/s), and sprinting flag.
+pub fn walker_pose() -> ([f64; 3], f32, f64, bool) {
+    ENGINE.with(|e| {
+        let core = e.borrow();
+        (core.pos, core.yaw, core.last_speed_mps, core.keys_sprint)
+    })
 }
 
 pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValue> {
