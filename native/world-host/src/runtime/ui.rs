@@ -291,36 +291,8 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     ui.append_child(&journey)?;
     routes(state, "learn")?;
     initialise_selection(state)?;
-    let canvas = state.borrow().canvas.clone();
-    let s = state.clone();
-    event(canvas.unchecked_ref(), "keydown", move |e| {
-        if super::play::is_vehicle_active() {
-            return;
-        }
-        if let Ok(e) = e.dyn_into::<KeyboardEvent>() {
-            if super::locomotion::keydown_mods(
-                &mut s.borrow_mut(),
-                &e.key(),
-                e.shift_key(),
-                e.ctrl_key(),
-            ) {
-                e.prevent_default();
-                e.stop_immediate_propagation();
-            }
-        }
-    })?;
-    let s = state.clone();
-    event(canvas.unchecked_ref(), "keyup", move |e| {
-        if super::play::is_vehicle_active() {
-            return;
-        }
-        if let Ok(e) = e.dyn_into::<KeyboardEvent>() {
-            if super::locomotion::keyup(&mut s.borrow_mut(), &e.key()) {
-                e.prevent_default();
-                e.stop_immediate_propagation();
-            }
-        }
-    })?;
+    // On-foot keyboard locomotion & posture keys are handled centrally in capture-phase
+    // by `play.rs` + `input.rs` on `window` so toggle keys (`V`/`C`/`X`) never double-fire.
     install_compass_scale()?;
     install_mode_bar(state)?;
     install_touch_joystick()?;

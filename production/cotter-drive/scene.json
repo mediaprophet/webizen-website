@@ -18155,8 +18155,8 @@
     },
     {
       "id": "player-explorer-male",
-      "url": "/production/cotter-drive/assets/explorer-male-v1-skl1-a2290b034515.10d",
-      "sha256": "a2290b034515637f42c8de4485450f0cfbd8815246cc26649adbb6378b28b12e",
+      "url": "/production/cotter-drive/assets/explorer-male-v2-skl1-e81f91d0036a.10d",
+      "sha256": "e81f91d0036aec57c420f374d9e9a33e8fb06fead80faaa4c8c8c85883c1a112",
       "colour": [
         1.0,
         1.0,
@@ -18187,8 +18187,8 @@
     },
     {
       "id": "player-explorer-female",
-      "url": "/production/cotter-drive/assets/explorer-female-v1-skl1-5d027a973448.10d",
-      "sha256": "5d027a973448e458b3e941d728d621fea7ccf7b70e77bcd9bdffa26446c56985",
+      "url": "/production/cotter-drive/assets/explorer-female-v2-skl1-4591dc5ef359.10d",
+      "sha256": "4591dc5ef359c1e90ee18c6b08e2fa95f87f72117d631876f27be95c953bd013",
       "colour": [
         1.0,
         1.0,
@@ -18238,5 +18238,5 @@
       "role": 0
     }
   ],
-  "expanded_triangle_count": 2769768
+  "expanded_triangle_count": 2778492
 }

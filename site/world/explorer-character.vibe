@@ -168,3 +168,14 @@ pure fn bush_time_presets() -> List {
         }
     ];
 }
+
+pure fn explorer_postures() -> List {
+    return [
+        { action: "stand",    label: "Stand Ready" },
+        { action: "crouch",   label: "Crouch (C)" },
+        { action: "sit",      label: "Sit Down (X)" },
+        { action: "jump",     label: "Jump (Space)" },
+        { action: "interact", label: "Inspect / Work (E)" },
+        { action: "wave",     label: "Wave / Greet (Q)" }
+    ];
+}

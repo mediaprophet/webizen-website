@@ -248,7 +248,19 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
                     return;
                 }
             }
-            if !is_interactive_control_target(k.target())
+            // On-foot movement/posture keys (`WASD`, Arrows, Space, Shift, C, X, V) are captured
+            // authoritatively on `window` in `play.rs` (regardless of button focus). Only forward
+            // auxiliary look keys (`I`/`J`/`K`/`L`) or FlyGlide keys here when not already handled.
+            let code = k.code();
+            let handled_by_play = matches!(
+                code.as_str(),
+                "KeyW" | "KeyA" | "KeyS" | "KeyD"
+                    | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight"
+                    | "Space" | "ShiftLeft" | "ShiftRight"
+                    | "KeyC" | "KeyX" | "KeyV" | "ControlLeft" | "ControlRight"
+            );
+            if !handled_by_play
+                && !is_interactive_control_target(k.target())
                 && super::locomotion::keydown_mods(
                     &mut s.borrow_mut(),
                     &key,
@@ -263,6 +275,7 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
         event(win.unchecked_ref(), "keyup", move |e| {
             if let Ok(k) = e.dyn_into::<KeyboardEvent>() {
                 if !is_editable_target(k.target()) {
+                    let _ = super::locomotion::keyup(&mut s.borrow_mut(), &k.code());
                     let _ = super::locomotion::keyup(&mut s.borrow_mut(), &k.key());
                 }
             }

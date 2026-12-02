@@ -13,7 +13,10 @@ use wasm_bindgen::JsValue;
 const CLIP_FADE_S: f64 = 0.15;
 
 pub const EYE_HEIGHT_M: f64 = 1.65;
+pub const CROUCH_EYE_HEIGHT_M: f64 = 1.08;
+pub const SIT_EYE_HEIGHT_M: f64 = 1.00;
 pub const WALK_BASE_MPS: f64 = 4.6;
+pub const CROUCH_SPEED_MULT: f64 = 0.48;
 pub const SPRINT_MULT: f64 = 1.8;
 pub const CREEK_WATER_LEVEL_M: f64 = 0.24;
 pub const CREEK_WADE_FACTOR: f64 = 0.58;
@@ -305,10 +308,30 @@ pub fn apply_portrait_observe_offset(
     (yaw + dyaw, [target[0] + dtx, target[1], target[2]])
 }
 
+/// On-foot explorer posture (standing, crouching, or sitting).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum ExplorerPosture {
+    #[default]
+    Standing,
+    Crouching,
+    Sitting,
+}
+
+impl ExplorerPosture {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            ExplorerPosture::Standing => "standing",
+            ExplorerPosture::Crouching => "crouching",
+            ExplorerPosture::Sitting => "sitting",
+        }
+    }
+}
+
 /// Pure-Rust kinematic state for WalkExplore and FlyGlide modes.
 #[derive(Clone, Debug)]
 pub struct LocomotionCore {
     pub mode: MovementMode,
+    pub posture: ExplorerPosture,
     pub pos: [f64; 3],
     pub vel_y: f64,
     pub grounded: bool,
@@ -330,6 +353,7 @@ pub struct LocomotionCore {
     pub look_down: bool,
     pub joystick: [f64; 2],
     pub walk_goal: Option<[f64; 2]>,
+    pub last_move_dir: [f64; 2],
     pub last_slope_deg: f64,
     pub last_speed_mps: f64,
     pub regime: ScaleRegime,
@@ -378,6 +402,7 @@ impl LocomotionCore {
         let ground = catchment_height_at(-22.0, 28.0);
         Self {
             mode: MovementMode::ObserveOrbit,
+            posture: ExplorerPosture::Standing,
             pos: [-22.0, ground, 28.0],
             vel_y: 0.0,
             grounded: true,
@@ -399,6 +424,7 @@ impl LocomotionCore {
             look_down: false,
             joystick: [0.0, 0.0],
             walk_goal: None,
+            last_move_dir: [0.0, 0.0],
             last_slope_deg: 0.0,
             last_speed_mps: 0.0,
             regime: ScaleRegime::LocalEnu,
@@ -519,9 +545,39 @@ impl LocomotionCore {
 
     pub fn trigger_hop(&mut self) {
         if self.mode == MovementMode::WalkExplore && self.grounded {
+            self.posture = ExplorerPosture::Standing;
             self.vel_y = JUMP_IMPULSE_MPS;
             self.grounded = false;
         }
+    }
+
+    pub fn set_posture(&mut self, posture: ExplorerPosture) {
+        self.posture = posture;
+        if posture == ExplorerPosture::Sitting {
+            self.walk_goal = None;
+            self.keys_sprint = false;
+        }
+    }
+
+    pub fn toggle_crouch(&mut self) -> ExplorerPosture {
+        self.posture = if self.posture == ExplorerPosture::Crouching {
+            ExplorerPosture::Standing
+        } else {
+            self.keys_sprint = false;
+            ExplorerPosture::Crouching
+        };
+        self.posture
+    }
+
+    pub fn toggle_sit(&mut self) -> ExplorerPosture {
+        self.posture = if self.posture == ExplorerPosture::Sitting {
+            ExplorerPosture::Standing
+        } else {
+            self.walk_goal = None;
+            self.keys_sprint = false;
+            ExplorerPosture::Sitting
+        };
+        self.posture
     }
 
     pub fn apply_look_delta(&mut self, dx: f32, dy: f32) {
@@ -576,11 +632,14 @@ impl LocomotionCore {
     pub fn keydown(&mut self, key: &str, shift: bool, ctrl: bool) -> bool {
         if shift {
             self.keys_sprint = true;
+            if self.posture != ExplorerPosture::Standing {
+                self.posture = ExplorerPosture::Standing;
+            }
         }
         if ctrl {
             self.keys_down = true;
         }
-        if matches!(key, "v" | "V") && self.mode != MovementMode::ObserveOrbit {
+        if matches!(key, "v" | "V" | "KeyV") && self.mode != MovementMode::ObserveOrbit {
             self.toggle_perspective();
             return true;
         }
@@ -588,43 +647,80 @@ impl LocomotionCore {
             return false;
         }
         match key {
-            "w" | "W" | "ArrowUp" => {
+            "w" | "W" | "KeyW" | "ArrowUp" => {
                 self.keys_forward = true;
                 self.walk_goal = None;
+                if self.posture == ExplorerPosture::Sitting {
+                    self.posture = ExplorerPosture::Standing;
+                }
                 true
             }
-            "s" | "S" | "ArrowDown" => {
+            "s" | "S" | "KeyS" | "ArrowDown" => {
                 self.keys_back = true;
                 self.walk_goal = None;
+                if self.posture == ExplorerPosture::Sitting {
+                    self.posture = ExplorerPosture::Standing;
+                }
                 true
             }
-            "a" | "A" | "ArrowLeft" => {
+            "a" | "A" | "KeyA" | "ArrowLeft" => {
                 self.keys_left = true;
                 self.walk_goal = None;
+                if self.posture == ExplorerPosture::Sitting {
+                    self.posture = ExplorerPosture::Standing;
+                }
                 true
             }
-            "d" | "D" | "ArrowRight" => {
+            "d" | "D" | "KeyD" | "ArrowRight" => {
                 self.keys_right = true;
                 self.walk_goal = None;
+                if self.posture == ExplorerPosture::Sitting {
+                    self.posture = ExplorerPosture::Standing;
+                }
                 true
             }
-            " " | "Spacebar" => {
+            " " | "Space" | "Spacebar" => {
                 self.keys_up = true;
                 if self.mode == MovementMode::WalkExplore {
                     self.trigger_hop();
                 }
                 true
             }
-            "c" | "C" | "Control" => {
+            "c" | "C" | "KeyC" => {
                 if self.mode == MovementMode::FlyGlide {
                     self.keys_down = true;
+                    true
+                } else if self.mode == MovementMode::WalkExplore {
+                    self.toggle_crouch();
                     true
                 } else {
                     false
                 }
             }
-            "Shift" => {
+            "Control" | "ControlLeft" | "ControlRight" => {
+                if self.mode == MovementMode::FlyGlide {
+                    self.keys_down = true;
+                    true
+                } else if self.mode == MovementMode::WalkExplore {
+                    self.toggle_crouch();
+                    true
+                } else {
+                    false
+                }
+            }
+            "x" | "X" | "KeyX" => {
+                if self.mode == MovementMode::WalkExplore {
+                    self.toggle_sit();
+                    true
+                } else {
+                    false
+                }
+            }
+            "Shift" | "ShiftLeft" | "ShiftRight" => {
                 self.keys_sprint = true;
+                if self.posture != ExplorerPosture::Standing {
+                    self.posture = ExplorerPosture::Standing;
+                }
                 true
             }
             "j" | "J" => {
@@ -650,31 +746,31 @@ impl LocomotionCore {
     pub fn keyup(&mut self, key: &str) -> bool {
         let mut used = false;
         match key {
-            "w" | "W" | "ArrowUp" => {
+            "w" | "W" | "KeyW" | "ArrowUp" => {
                 self.keys_forward = false;
                 used = true;
             }
-            "s" | "S" | "ArrowDown" => {
+            "s" | "S" | "KeyS" | "ArrowDown" => {
                 self.keys_back = false;
                 used = true;
             }
-            "a" | "A" | "ArrowLeft" => {
+            "a" | "A" | "KeyA" | "ArrowLeft" => {
                 self.keys_left = false;
                 used = true;
             }
-            "d" | "D" | "ArrowRight" => {
+            "d" | "D" | "KeyD" | "ArrowRight" => {
                 self.keys_right = false;
                 used = true;
             }
-            " " | "Spacebar" => {
+            " " | "Space" | "Spacebar" => {
                 self.keys_up = false;
                 used = true;
             }
-            "c" | "C" | "Control" => {
+            "c" | "C" | "KeyC" | "Control" | "ControlLeft" | "ControlRight" => {
                 self.keys_down = false;
-                used = self.mode == MovementMode::FlyGlide;
+                used = matches!(self.mode, MovementMode::FlyGlide | MovementMode::WalkExplore);
             }
-            "Shift" => {
+            "Shift" | "ShiftLeft" | "ShiftRight" => {
                 self.keys_sprint = false;
                 used = true;
             }
@@ -769,7 +865,20 @@ impl LocomotionCore {
             (0.0, 0.0)
         };
 
-        let speed = WALK_BASE_MPS * if self.keys_sprint { SPRINT_MULT } else { 1.0 };
+        let (dir_x, dir_z) = if self.posture == ExplorerPosture::Sitting {
+            (0.0, 0.0)
+        } else {
+            (dir_x, dir_z)
+        };
+        if dir_x * dir_x + dir_z * dir_z > 1e-4 {
+            self.last_move_dir = [dir_x, dir_z];
+        }
+
+        let speed = match self.posture {
+            ExplorerPosture::Sitting => 0.0,
+            ExplorerPosture::Crouching => WALK_BASE_MPS * CROUCH_SPEED_MULT,
+            ExplorerPosture::Standing => WALK_BASE_MPS * if self.keys_sprint { SPRINT_MULT } else { 1.0 },
+        };
         let (h0, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
         let probe_x = (self.pos[0] + dir_x * speed * dt).clamp(min_x, max_x);
         let probe_z = (self.pos[2] + dir_z * speed * dt).clamp(min_z, max_z);
@@ -808,7 +917,12 @@ impl LocomotionCore {
             self.pos[1] = ground_y;
         }
 
-        let target_eye = self.pos[1] + EYE_HEIGHT_M;
+        let eye_offset = match self.posture {
+            ExplorerPosture::Standing => EYE_HEIGHT_M,
+            ExplorerPosture::Crouching => CROUCH_EYE_HEIGHT_M,
+            ExplorerPosture::Sitting => SIT_EYE_HEIGHT_M,
+        };
+        let target_eye = self.pos[1] + eye_offset;
         if reduced || (target_eye - self.eye_y).abs() > 25.0 {
             self.eye_y = target_eye;
         } else {
@@ -910,6 +1024,44 @@ pub fn walker_pose() -> ([f64; 3], f32, f64, bool) {
         let core = e.borrow();
         (core.pos, core.yaw, core.last_speed_mps, core.keys_sprint)
     })
+}
+
+/// Full on-foot explorer kinematic snapshot: `(pos, camera_yaw, speed_mps, sprinting, grounded, posture, last_move_dir)`.
+pub fn walker_full_state() -> ([f64; 3], f32, f64, bool, bool, ExplorerPosture, [f64; 2]) {
+    ENGINE.with(|e| {
+        let core = e.borrow();
+        (
+            core.pos,
+            core.yaw,
+            core.last_speed_mps,
+            core.keys_sprint,
+            core.grounded,
+            core.posture,
+            core.last_move_dir,
+        )
+    })
+}
+
+pub fn set_posture(posture: ExplorerPosture) {
+    ENGINE.with(|e| e.borrow_mut().set_posture(posture));
+}
+
+pub fn toggle_crouch() -> ExplorerPosture {
+    ENGINE.with(|e| e.borrow_mut().toggle_crouch())
+}
+
+pub fn toggle_sit() -> ExplorerPosture {
+    ENGINE.with(|e| e.borrow_mut().toggle_sit())
+}
+
+pub fn trigger_jump() {
+    ENGINE.with(|e| e.borrow_mut().trigger_hop());
+}
+
+pub fn ensure_walk_mode(w: &mut super::World) {
+    if current_mode() != MovementMode::WalkExplore {
+        let _ = set_mode(w, MovementMode::WalkExplore);
+    }
 }
 
 pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValue> {
@@ -1285,9 +1437,11 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
                 + (w.goal.target[2] - core.last_camera_target[2]).abs()
                 > 0.05
             {
-                let x = (w.goal.target[0] as f64).clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-                let z = (w.goal.target[2] as f64).clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-                let ground = catchment_height_at(x, z);
+                let (_, min_x, max_x, min_z, max_z) =
+                    active_walk_bounds_and_height(w.goal.target[0] as f64, w.goal.target[2] as f64);
+                let x = (w.goal.target[0] as f64).clamp(min_x, max_x);
+                let z = (w.goal.target[2] as f64).clamp(min_z, max_z);
+                let (ground, _, _, _, _) = active_walk_bounds_and_height(x, z);
                 core.pos[0] = x;
                 core.pos[2] = z;
                 core.pos[1] = if core.mode == MovementMode::FlyGlide {
@@ -1295,10 +1449,15 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
                 } else {
                     ground
                 };
+                let eye_offset = match core.posture {
+                    ExplorerPosture::Standing => EYE_HEIGHT_M,
+                    ExplorerPosture::Crouching => CROUCH_EYE_HEIGHT_M,
+                    ExplorerPosture::Sitting => SIT_EYE_HEIGHT_M,
+                };
                 core.eye_y = if core.mode == MovementMode::FlyGlide {
                     core.pos[1]
                 } else {
-                    ground + EYE_HEIGHT_M
+                    ground + eye_offset
                 };
                 core.yaw = w.goal.yaw;
                 core.pitch = w.goal.pitch.clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);

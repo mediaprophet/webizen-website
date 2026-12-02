@@ -28,6 +28,7 @@ struct ExplorerUiState {
     kits: Vec<String>,
     milestones: Vec<Value>,
     time_presets: Vec<Value>,
+    postures: Vec<Value>,
     completed_milestones: BTreeSet<String>,
     drawer_open: bool,
     active_tab: String,
@@ -58,6 +59,7 @@ impl Default for ExplorerUiState {
             ],
             milestones: Vec::new(),
             time_presets: Vec::new(),
+            postures: Vec::new(),
             completed_milestones: BTreeSet::new(),
             drawer_open: false,
             active_tab: "character".into(),
@@ -277,6 +279,32 @@ fn render_drawer() {
                     })
                     .collect();
                 let pct = (s.height_scale * 100.0).round() as i32;
+                let mut posture_btns = String::new();
+                if s.postures.is_empty() {
+                    for (act, lbl) in [
+                        ("stand", "Stand Ready"),
+                        ("crouch", "Crouch (C)"),
+                        ("sit", "Sit Down (X)"),
+                        ("jump", "Jump (Space)"),
+                        ("interact", "Inspect / Work (E)"),
+                        ("wave", "Wave / Greet (Q)"),
+                    ] {
+                        posture_btns.push_str(&format!(
+                            r#"<button type="button" data-posture="{}">{}</button>"#,
+                            act, lbl
+                        ));
+                    }
+                } else {
+                    for p in &s.postures {
+                        let act = p["action"].as_str().unwrap_or("stand");
+                        let lbl = p["label"].as_str().unwrap_or(act);
+                        posture_btns.push_str(&format!(
+                            r#"<button type="button" data-posture="{}">{}</button>"#,
+                            esc_html(act),
+                            esc_html(lbl)
+                        ));
+                    }
+                }
                 format!(
                     concat!(
                         r#"<div class="wex-field"><label>Character Body / Frame (SKL1 Articulated Rig)</label>"#,
@@ -292,15 +320,14 @@ fn render_drawer() {
                         r#"<select id="wex-kit">{}</select></div>"#,
                         r#"<div class="wex-field"><label for="wex-height">Build / Stature Scale: {}%</label>"#,
                         r#"<input id="wex-height" type="range" min="0.92" max="1.08" step="0.02" value="{:.2}" style="width:100%"></div>"#,
+                        r#"<div class="wex-field"><label>Movement &amp; Postures</label><div class="wex-actions" style="margin-top:0;">{}</div></div>"#,
                         r#"<div class="wex-actions">"#,
                         r#"<button type="button" data-act="focus-character">Focus Character (On Foot)</button>"#,
                         r#"<button type="button" data-act="focus-car">Focus Car (Drive)</button>"#,
                         r#"<button type="button" data-act="toggle-view">1st / 3rd Person (V)</button>"#,
-                        r#"<button type="button" data-act="char-interact">Inspect / Work (E)</button>"#,
-                        r#"<button type="button" data-act="char-wave">Wave / Greet (Q)</button>"#,
                         r#"<button type="button" data-act="goto-grounds">Go to Community Grounds</button>"#,
                         r#"</div>"#,
-                        r#"<p class="wex-note">Powered by <code>explorer-character.vibe</code> in Rust/WASM. Switch freely between <strong>Character</strong> (WASD walk, Shift run, E interact, Q wave) and <strong>Car</strong> (F) at any time.</p>"#
+                        r#"<p class="wex-note">Powered by <code>explorer-character.vibe</code> in Rust/WASM. Controls: <strong>WASD / Arrows</strong> walk, <strong>Shift</strong> run, <strong>C</strong> crouch, <strong>X</strong> sit, <strong>Space</strong> jump, <strong>E</strong> interact, <strong>Q</strong> wave, <strong>V</strong> camera, <strong>F</strong> Car.</p>"#
                     ),
                     if s.sex == "male" { "true" } else { "false" },
                     if s.sex == "female" { "true" } else { "false" },
@@ -309,6 +336,7 @@ fn render_drawer() {
                     kit_opts,
                     pct,
                     s.height_scale,
+                    posture_btns,
                 )
             }
             "grounds" => {
@@ -475,6 +503,9 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
         let Ok(Some(btn)) = target.closest("button") else {
             return;
         };
+        if let Ok(he) = btn.clone().dyn_into::<web_sys::HtmlElement>() {
+            let _ = he.blur();
+        }
         if let Some(act) = btn.get_attribute("data-act") {
             dispatch_action(&s_bar, &act, btn.get_attribute("data-tab"));
         }
@@ -488,6 +519,16 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
         let Ok(Some(btn)) = target.closest("button") else {
             return;
         };
+        if let Ok(he) = btn.clone().dyn_into::<web_sys::HtmlElement>() {
+            let _ = he.blur();
+        }
+        if let Some(posture_act) = btn.get_attribute("data-posture") {
+            super::ui::emit_custom_event(
+                "webizen:character-action",
+                &json!({ "action": posture_act }),
+            );
+            return;
+        }
         if let Some(tab) = btn.get_attribute("data-tab") {
             UI_STATE.with(|u| u.borrow_mut().active_tab = tab);
             render_drawer();
@@ -613,18 +654,19 @@ pub(super) fn spawn_mount(state: Shared) {
         };
 
         // Evaluate VibeScript definitions inside PoetSnapshot
-        let (defaults, options, milestones, presets) = if !vibe_source.is_empty() {
+        let (defaults, options, milestones, presets, postures) = if !vibe_source.is_empty() {
             if let Ok(mut w) = state.try_borrow_mut() {
                 let d = crate::policy::evaluate(&mut w.host, &vibe_source, "character_defaults", &[]).ok();
                 let o = crate::policy::evaluate(&mut w.host, &vibe_source, "character_options", &[]).ok();
                 let m = crate::policy::evaluate(&mut w.host, &vibe_source, "community_grounds_milestones", &[]).ok();
                 let t = crate::policy::evaluate(&mut w.host, &vibe_source, "bush_time_presets", &[]).ok();
-                (d, o, m, t)
+                let p = crate::policy::evaluate(&mut w.host, &vibe_source, "explorer_postures", &[]).ok();
+                (d, o, m, t, p)
             } else {
-                (None, None, None, None)
+                (None, None, None, None, None)
             }
         } else {
-            (None, None, None, None)
+            (None, None, None, None, None)
         };
 
         UI_STATE.with(|u| {
@@ -652,6 +694,9 @@ pub(super) fn spawn_mount(state: Shared) {
             }
             if let Some(Value::Array(arr)) = presets {
                 s.time_presets = arr;
+            }
+            if let Some(Value::Array(arr)) = postures {
+                s.postures = arr;
             }
             // Hydrate saved local profile & milestones
             if let Some(raw) = storage_get(PROFILE_STORAGE_KEY) {

@@ -140,6 +140,7 @@ struct LivePlayBridge {
     wildlife_clips: BTreeMap<String, String>,
     wildlife_last_tod: String,
     player_explorer: PlayerExplorerState,
+    last_explorer_sig: (i64, i64, i64, i32, u8, String),
     last_wildlife_sync_ms: f64,
     wildlife_clock_s: f64,
 }
@@ -184,6 +185,7 @@ impl LivePlayBridge {
             wildlife_clips: BTreeMap::new(),
             wildlife_last_tod: String::new(),
             player_explorer: PlayerExplorerState::default(),
+            last_explorer_sig: (0, 0, 0, 0, 0, String::new()),
             last_wildlife_sync_ms: 0.0,
             wildlife_clock_s: 0.0,
         }
@@ -1129,8 +1131,17 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
     changed
 }
 
+/// Shortest-angle wrap into `[-PI, PI]` for smooth character facing rotation.
+fn wrap_angle_pi(a: f64) -> f64 {
+    let mut r = (a + std::f64::consts::PI) % std::f64::consts::TAU;
+    if r < 0.0 {
+        r += std::f64::consts::TAU;
+    }
+    r - std::f64::consts::PI
+}
+
 /// Update the visible Male/Female playable `SKL1` Explorer placement & clip crossfade
-/// (`idle`, `walk`, `run`, `interact`, `wave`, `seated`).
+/// (`idle`, `walk`, `run`, `crouch`, `crouch_walk`, `sit`, `jump`, `interact`, `wave`, `seated`).
 fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
     if w.upload.is_null() {
         return false;
@@ -1145,7 +1156,8 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
     }
 
     let mode = current_mode();
-    let (walk_pos, walk_yaw, walk_speed, sprinting) = super::locomotion::walker_pose();
+    let (walk_pos, walk_yaw, walk_speed, sprinting, grounded, posture, move_dir) =
+        super::locomotion::walker_full_state();
     let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
 
     let (sex, scale_h, desired_clip, root_name, target_pos, target_yaw, hide_in_cockpit) =
@@ -1186,26 +1198,47 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     hide,
                 )
             } else if mode == MovementMode::WalkExplore {
-                // Standing / walking / running / interacting / waving on foot
+                // Standing / walking / running / crouching / sitting / jumping / interacting / waving on foot
                 let gy = if let Some(ref r) = region {
                     r.height(walk_pos[0], walk_pos[2])
                 } else {
                     walk_pos[1]
                 };
-                // Explorer model faces +Z; camera forward is [-sin(yaw), -cos(yaw)] -> model yaw = walk_yaw + PI
-                let facing = (walk_yaw as f64) + std::f64::consts::PI;
-                br.player_explorer.facing_yaw = facing;
+                // Preserve airborne jump elevation cleanly above terrain surface `gy`
+                let world_y = if !grounded { walk_pos[1].max(gy) } else { gy };
+                // Explorer model faces +Z; when walking/running turn smoothly toward actual travel vector
+                let desired_facing = if walk_speed > 0.18
+                    && (move_dir[0] * move_dir[0] + move_dir[1] * move_dir[1]) > 1e-4
+                {
+                    move_dir[0].atan2(move_dir[1])
+                } else {
+                    (walk_yaw as f64) + std::f64::consts::PI
+                };
+                let delta = wrap_angle_pi(desired_facing - br.player_explorer.facing_yaw);
+                br.player_explorer.facing_yaw += delta * 0.32;
+                let facing = br.player_explorer.facing_yaw;
+
                 let clip = if let Some((ref act, _)) = br.player_explorer.action_override {
                     act.clone()
-                } else if walk_speed > 5.2 || (walk_speed > 0.4 && sprinting) {
+                } else if !grounded {
+                    "jump".to_string()
+                } else if posture == super::locomotion::ExplorerPosture::Sitting {
+                    "sit".to_string()
+                } else if posture == super::locomotion::ExplorerPosture::Crouching {
+                    if walk_speed > 0.20 {
+                        "crouch_walk".to_string()
+                    } else {
+                        "crouch".to_string()
+                    }
+                } else if walk_speed > 5.2 || (walk_speed > 0.35 && sprinting) {
                     "run".to_string()
-                } else if walk_speed > 0.25 {
+                } else if walk_speed > 0.20 {
                     "walk".to_string()
                 } else {
                     "idle".to_string()
                 };
                 let hide_fp = !super::locomotion::third_person_active();
-                (sex, h_scale, clip, root, [walk_pos[0], gy, walk_pos[2]], facing, hide_fp)
+                (sex, h_scale, clip, root, [walk_pos[0], world_y, walk_pos[2]], facing, hide_fp)
             } else {
                 // ObserveOrbit while parked: stand visibly beside the driver door!
                 let right_x = rig.yaw.cos();
@@ -1568,6 +1601,48 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         }
 
         if !is_vehicle_active() {
+            // Authoritative capture-phase on-foot Explorer controls (works even if a HUD button has focus!).
+            let is_move_key = matches!(
+                code.as_str(),
+                "KeyW" | "KeyA" | "KeyS" | "KeyD" | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight"
+            );
+            let is_posture_key = matches!(
+                code.as_str(),
+                "Space" | "ShiftLeft" | "ShiftRight" | "KeyC" | "KeyX" | "KeyV" | "ControlLeft" | "ControlRight"
+            );
+            if is_move_key || is_posture_key {
+                if let Ok(mut w) = s.try_borrow_mut() {
+                    if is_move_key && current_mode() == MovementMode::ObserveOrbit {
+                        super::locomotion::ensure_walk_mode(&mut w);
+                    }
+                    let token = if !code.is_empty() { code.as_str() } else { key.as_str() };
+                    if super::locomotion::keydown_mods(&mut w, token, k.shift_key(), k.ctrl_key()) {
+                        k.prevent_default();
+                        // Status line feedback for posture & perspective toggles
+                        if code == "KeyC" || code == "ControlLeft" || code == "ControlRight" {
+                            let (_, _, _, _, _, posture, _) = super::locomotion::walker_full_state();
+                            text(
+                                "native-world-status",
+                                if posture == super::locomotion::ExplorerPosture::Crouching {
+                                    "Crouching. WASD to crouch-walk, C to stand, Shift to run."
+                                } else {
+                                    "Standing up."
+                                },
+                            );
+                        } else if code == "KeyX" {
+                            let (_, _, _, _, _, posture, _) = super::locomotion::walker_full_state();
+                            text(
+                                "native-world-status",
+                                if posture == super::locomotion::ExplorerPosture::Sitting {
+                                    "Sitting down. Press X or WASD to stand back up."
+                                } else {
+                                    "Standing up."
+                                },
+                            );
+                        }
+                    }
+                }
+            }
             return;
         }
 
@@ -1645,17 +1720,26 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     )?;
     win_keydown.forget();
 
+    let s_up = state.clone();
     let win_keyup = Closure::<dyn FnMut(Event)>::new(move |e: Event| {
         let Ok(k) = e.dyn_into::<KeyboardEvent>() else {
             return;
         };
-        if k.code() == "KeyG" || matches!(k.key().as_str(), "g" | "G") {
+        let code = k.code();
+        let key = k.key();
+        if code == "KeyG" || matches!(key.as_str(), "g" | "G") {
             PLAY_BRIDGE.with(|b| b.borrow_mut().vehicle.set_horn(false));
             super::ui::emit_custom_event("webizen:vehicle-horn", &json!({ "active": false }));
             return;
         }
-        if let Some(action) = match_drive_pedal_key(&k.code(), &k.key()) {
+        if let Some(action) = match_drive_pedal_key(&code, &key) {
             set_drive_pedal_flag(action, false);
+        }
+        if !is_vehicle_active() {
+            if let Ok(mut w) = s_up.try_borrow_mut() {
+                let _ = super::locomotion::keyup(&mut w, &code);
+                let _ = super::locomotion::keyup(&mut w, &key);
+            }
         }
     });
     win_target.add_event_listener_with_callback_and_bool(
@@ -2260,7 +2344,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         text("native-world-status", &summary);
     })?;
 
-    // CustomEvent: webizen:character-action (wave, interact, toggle-perspective)
+    // CustomEvent: webizen:character-action (stand, crouch, sit, jump, wave, interact, toggle-perspective)
     let s_act = state.clone();
     event(win.unchecked_ref(), "webizen:character-action", move |e| {
         let Some(action) = event_detail(&e).and_then(|d| detail_str(&d, "action")) else {
@@ -2271,6 +2355,60 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 if let Ok(mut w) = s_act.try_borrow_mut() {
                     super::locomotion::toggle_perspective(&mut w);
                 }
+            }
+            "stand" => {
+                if is_vehicle_active() {
+                    set_vehicle_active(&s_act, Some(false));
+                }
+                super::locomotion::set_posture(super::locomotion::ExplorerPosture::Standing);
+                PLAY_BRIDGE.with(|b| b.borrow_mut().player_explorer.action_override = None);
+                text("native-world-status", "Standing ready. WASD walk, Shift run, C crouch, X sit, Space jump.");
+            }
+            "crouch" => {
+                if is_vehicle_active() {
+                    set_vehicle_active(&s_act, Some(false));
+                }
+                if let Ok(mut w) = s_act.try_borrow_mut() {
+                    super::locomotion::ensure_walk_mode(&mut w);
+                }
+                let p = super::locomotion::toggle_crouch();
+                PLAY_BRIDGE.with(|b| b.borrow_mut().player_explorer.action_override = None);
+                text(
+                    "native-world-status",
+                    if p == super::locomotion::ExplorerPosture::Crouching {
+                        "Crouching. WASD to crouch-walk, C to stand."
+                    } else {
+                        "Standing up."
+                    },
+                );
+            }
+            "sit" => {
+                if is_vehicle_active() {
+                    set_vehicle_active(&s_act, Some(false));
+                }
+                if let Ok(mut w) = s_act.try_borrow_mut() {
+                    super::locomotion::ensure_walk_mode(&mut w);
+                }
+                let p = super::locomotion::toggle_sit();
+                PLAY_BRIDGE.with(|b| b.borrow_mut().player_explorer.action_override = None);
+                text(
+                    "native-world-status",
+                    if p == super::locomotion::ExplorerPosture::Sitting {
+                        "Sitting down. Press X or WASD to stand back up."
+                    } else {
+                        "Standing up."
+                    },
+                );
+            }
+            "jump" => {
+                if is_vehicle_active() {
+                    set_vehicle_active(&s_act, Some(false));
+                }
+                if let Ok(mut w) = s_act.try_borrow_mut() {
+                    super::locomotion::ensure_walk_mode(&mut w);
+                }
+                super::locomotion::trigger_jump();
+                PLAY_BRIDGE.with(|b| b.borrow_mut().player_explorer.action_override = None);
             }
             "wave" => {
                 PLAY_BRIDGE.with(|b| {
@@ -2393,8 +2531,40 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
 
         let mode = current_mode();
         let rhizo = rhizosphere_xray_active();
-        let (_, _, walk_speed, _) = super::locomotion::walker_pose();
-        let actively_walking = mode == MovementMode::WalkExplore && walk_speed > 0.05;
+        let (w_pos, w_yaw, walk_speed, _w_sprint, w_grounded, w_posture, _) =
+            super::locomotion::walker_full_state();
+        let explorer_sig = PLAY_BRIDGE.with(|b| {
+            let br = b.borrow();
+            let act_tag = br
+                .player_explorer
+                .action_override
+                .as_ref()
+                .map(|(a, _)| a.clone())
+                .unwrap_or_default();
+            let p_code = match w_posture {
+                super::locomotion::ExplorerPosture::Standing => 0u8,
+                super::locomotion::ExplorerPosture::Crouching => 1u8,
+                super::locomotion::ExplorerPosture::Sitting => 2u8,
+            } | if !w_grounded { 4u8 } else { 0u8 };
+            (
+                (w_pos[0] * 100.0).round() as i64,
+                (w_pos[1] * 100.0).round() as i64,
+                (w_pos[2] * 100.0).round() as i64,
+                (w_yaw * 100.0).round() as i32,
+                p_code,
+                act_tag,
+            )
+        });
+        let explorer_moved_or_posed = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let changed = br.last_explorer_sig != explorer_sig;
+            if changed {
+                br.last_explorer_sig = explorer_sig;
+            }
+            changed
+        });
+        let actively_walking = mode == MovementMode::WalkExplore
+            && (walk_speed > 0.02 || !w_grounded || explorer_moved_or_posed);
         let (should_publish, should_animate_wildlife, should_publish_vehicle) = PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
             let pub_now = mode != br.last_mode
