@@ -318,11 +318,23 @@ fn is_driving_now() -> bool {
         || read_vehicle_active_js()
 }
 
-fn set_clean_view(active: bool) {
+pub(super) fn is_clean_view() -> bool {
+    HUD_UI.with(|h| h.borrow().clean_view)
+}
+
+pub(super) fn toggle_clean_view() -> bool {
+    let next = !is_clean_view();
+    set_clean_view(next);
+    next
+}
+
+pub(super) fn set_clean_view(active: bool) {
     HUD_UI.with(|h| {
         h.borrow_mut().clean_view = active;
     });
     super::play::html_class(active, "clean-view");
+    #[cfg(target_arch = "wasm32")]
+    super::explorer_ui::sync_clean_view(active);
     if active {
         set_active_top_drawer(None, false);
     }

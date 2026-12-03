@@ -29,11 +29,16 @@ struct ExplorerUiState {
     milestones: Vec<Value>,
     time_presets: Vec<Value>,
     postures: Vec<Value>,
+    nav_routes: Vec<Value>,
     completed_milestones: BTreeSet<String>,
     drawer_open: bool,
     active_tab: String,
     active_time: String,
     in_car: bool,
+    clean_view: bool,
+    show_radar: bool,
+    show_tools: bool,
+    show_lenses: bool,
 }
 
 impl Default for ExplorerUiState {
@@ -60,11 +65,16 @@ impl Default for ExplorerUiState {
             milestones: Vec::new(),
             time_presets: Vec::new(),
             postures: Vec::new(),
+            nav_routes: Vec::new(),
             completed_milestones: BTreeSet::new(),
             drawer_open: false,
             active_tab: "character".into(),
             active_time: "golden-hour".into(),
             in_car: false,
+            clean_view: false,
+            show_radar: false,
+            show_tools: false,
+            show_lenses: false,
         }
     }
 }
@@ -210,6 +220,43 @@ pub(super) fn sync_time_preset(preset_id: &str) {
     }
 }
 
+pub(super) fn sync_clean_view(active: bool) {
+    let changed = UI_STATE.with(|u| {
+        let mut s = u.borrow_mut();
+        let prev = s.clean_view;
+        s.clean_view = active;
+        if active {
+            s.drawer_open = false;
+        }
+        prev != active || active
+    });
+    if changed {
+        render_bar();
+        render_drawer();
+    }
+}
+
+fn is_narrow_viewport() -> bool {
+    web_sys::window()
+        .and_then(|w| w.inner_width().ok())
+        .and_then(|v| v.as_f64())
+        .map(|w| w <= 820.0)
+        .unwrap_or(false)
+}
+
+fn sync_panel_visibility_classes() {
+    let (radar, tools, lenses) = UI_STATE.with(|u| {
+        let s = u.borrow();
+        (s.show_radar, s.show_tools, s.show_lenses)
+    });
+    super::play::html_class(radar, "webizen-show-radar");
+    super::play::html_class(!radar, "webizen-hide-radar");
+    super::play::html_class(tools, "webizen-show-tools");
+    super::play::html_class(!tools, "webizen-hide-tools");
+    super::play::html_class(lenses, "webizen-show-lenses");
+    super::play::html_class(!lenses, "webizen-hide-lenses");
+}
+
 fn render_bar() {
     let Some(bar) = doc().get_element_by_id("webizen-explorer-bar") else {
         return;
@@ -225,15 +272,18 @@ fn render_bar() {
             .find(|t| t["id"].as_str() == Some(s.active_time.as_str()))
             .and_then(|t| t["label"].as_str())
             .unwrap_or("Golden Hr");
+        let hide_label = if s.clean_view { "Show UI" } else { "Hide UI" };
         format!(
             concat!(
                 r#"<span class="wex-focus-switch" role="group" aria-label="Active interactive focus">"#,
                 r#"<button type="button" data-act="focus-character" aria-pressed="{}">Character</button>"#,
-                r#"<button type="button" data-act="focus-car" aria-pressed="{}">Car (F)</button>"#,
+                r#"<button type="button" data-act="focus-car" aria-pressed="{}">Car<span class="wex-kbd-hint"> (F)</span></button>"#,
                 r#"</span>"#,
-                r#"<button type="button" data-act="toggle-drawer" data-tab="character">{} ({})</button>"#,
-                r#"<button type="button" data-act="toggle-drawer" data-tab="grounds">Community Grounds ({}/{})</button>"#,
-                r#"<button type="button" data-act="toggle-drawer" data-tab="time">Bush Time: {}</button>"#
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="character">{} ({})</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds">Community Grounds ({}/{})</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="time">World: {}</button>"#,
+                r#"<button type="button" class="wex-menu-btn" data-act="toggle-menu" aria-expanded="{}">Menu</button>"#,
+                r#"<button type="button" class="wex-clean-btn" data-act="toggle-clean-view" aria-pressed="{}">{}</button>"#
             ),
             if !s.in_car { "true" } else { "false" },
             if s.in_car { "true" } else { "false" },
@@ -242,6 +292,9 @@ fn render_bar() {
             done_count,
             total_cg,
             esc_html(time_lbl),
+            if s.drawer_open { "true" } else { "false" },
+            if s.clean_view { "true" } else { "false" },
+            hide_label,
         )
     });
     bar.set_inner_html(&html);
@@ -376,6 +429,46 @@ fn render_drawer() {
                     cards,
                 )
             }
+            "nav" => {
+                let mut links = String::new();
+                if s.nav_routes.is_empty() {
+                    for (href, label, desc) in [
+                        ("/publication/reading.html", "Read the world", "Accessible text & diagrams"),
+                        ("/?stop=community-grounds", "Community Grounds", "Establish the shared precinct"),
+                        ("/cotter/", "Cotter drive", "Cotter Valley open-world corridor"),
+                        ("/atlas/", "The ecosystem", "Species, habitat & commons atlas"),
+                        ("/lab/", "Tests & benchmarks", "Live WebGPU & Q42 verification"),
+                        ("/journey/", "The journey", "Overland stages & story"),
+                    ] {
+                        links.push_str(&format!(
+                            r#"<a class="wex-nav-link" href="{}"><strong>{}</strong><span>{}</span></a>"#,
+                            href, label, desc
+                        ));
+                    }
+                } else {
+                    for r in &s.nav_routes {
+                        let href = r["href"].as_str().unwrap_or("/");
+                        let label = r["label"].as_str().unwrap_or(href);
+                        let desc = r["desc"].as_str().unwrap_or("");
+                        links.push_str(&format!(
+                            r#"<a class="wex-nav-link" href="{}"><strong>{}</strong><span>{}</span></a>"#,
+                            esc_html(href),
+                            esc_html(label),
+                            esc_html(desc)
+                        ));
+                    }
+                }
+                format!(
+                    concat!(
+                        r#"<div class="wex-nav-list">{}</div>"#,
+                        r#"<div class="wex-actions" style="margin-top:12px;">"#,
+                        r#"<button type="button" data-act="toggle-clean-view">Hide All UI (Clean View)</button>"#,
+                        r#"<button type="button" data-act="toggle-touch">Toggle Touch Controls</button>"#,
+                        r#"</div>"#
+                    ),
+                    links
+                )
+            }
             _ => {
                 let mut btns = String::new();
                 let mut active_note = String::new();
@@ -403,10 +496,25 @@ fn render_drawer() {
                 }
                 format!(
                     concat!(
-                        r#"<div class="wex-time-grid">{}</div>"#,
+                        r#"<div class="wex-field"><label>Screen Overlays (Show / Hide Boxes)</label>"#,
+                        r#"<div class="wex-actions" style="margin-top:0;">"#,
+                        r#"<button type="button" data-act="toggle-radar" aria-pressed="{}">Radar &amp; Speed: {}</button>"#,
+                        r#"<button type="button" data-act="toggle-tools" aria-pressed="{}">Tools &amp; Sound: {}</button>"#,
+                        r#"<button type="button" data-act="toggle-lenses" aria-pressed="{}">X-Ray Lenses: {}</button>"#,
+                        r#"<button type="button" data-act="toggle-clean-view" aria-pressed="{}">Hide All UI</button>"#,
+                        r#"</div></div>"#,
+                        r#"<div class="wex-field"><label>Bush Time of Day</label>"#,
+                        r#"<div class="wex-time-grid">{}</div></div>"#,
                         r#"<p class="wex-note">{}</p>"#,
-                        r#"<p class="wex-note">In the Australian bush, birds appear intermittently through the day while kangaroos, wallabies, wombats &amp; platypus emerge mainly at <strong>Dawn</strong>, <strong>Golden Hour</strong>, and <strong>Dusk</strong> — resting calmly between brief natural movements.</p>"#
+                        r#"<p class="wex-note">In the Australian bush, birds appear intermittently through the day while kangaroos, wallabies, wombats &amp; platypus emerge mainly at <strong>Dawn</strong>, <strong>Golden Hour</strong>, and <strong>Dusk</strong>.</p>"#
                     ),
+                    if s.show_radar { "true" } else { "false" },
+                    if s.show_radar { "Shown" } else { "Hidden" },
+                    if s.show_tools { "true" } else { "false" },
+                    if s.show_tools { "Shown" } else { "Hidden" },
+                    if s.show_lenses { "true" } else { "false" },
+                    if s.show_lenses { "Shown" } else { "Hidden" },
+                    if s.clean_view { "true" } else { "false" },
                     btns,
                     active_note,
                 )
@@ -415,17 +523,19 @@ fn render_drawer() {
 
         format!(
             concat!(
-                r#"<div class="wex-head"><h2>Webizen Explorer &amp; Community Grounds</h2>"#,
-                r#"<button type="button" class="wex-close" data-act="close">Close</button></div>"#,
-                r#"<div class="wex-tabs" role="tablist">"#,
+                r#"<div class="wex-head"><h2>Webizen Menu</h2>"#,
+                r#"<button type="button" class="wex-close" data-act="close">× Close</button></div>"#,
+                r#"<div class="wex-tabs wex-tabs-4" role="tablist">"#,
                 r#"<button type="button" role="tab" data-tab="character" aria-selected="{}">Character</button>"#,
-                r#"<button type="button" role="tab" data-tab="grounds" aria-selected="{}">Community Grounds</button>"#,
-                r#"<button type="button" role="tab" data-tab="time" aria-selected="{}">Bush Time</button>"#,
+                r#"<button type="button" role="tab" data-tab="grounds" aria-selected="{}">Grounds</button>"#,
+                r#"<button type="button" role="tab" data-tab="time" aria-selected="{}">World</button>"#,
+                r#"<button type="button" role="tab" data-tab="nav" aria-selected="{}">Pages</button>"#,
                 r#"</div>{}"#
             ),
             if s.active_tab == "character" { "true" } else { "false" },
             if s.active_tab == "grounds" { "true" } else { "false" },
             if s.active_tab == "time" { "true" } else { "false" },
+            if s.active_tab == "nav" { "true" } else { "false" },
             body,
         )
     });
@@ -445,11 +555,56 @@ fn dispatch_action(state: &Shared, act: &str, tab: Option<String>) {
                     s.drawer_open = true;
                 }
             });
+            render_bar();
+            render_drawer();
+        }
+        "toggle-menu" => {
+            UI_STATE.with(|u| {
+                let mut s = u.borrow_mut();
+                s.drawer_open = !s.drawer_open;
+            });
+            render_bar();
             render_drawer();
         }
         "close" => {
             UI_STATE.with(|u| u.borrow_mut().drawer_open = false);
+            render_bar();
             render_drawer();
+        }
+        "toggle-clean-view" => {
+            let _ = super::ui::toggle_clean_view();
+        }
+        "toggle-radar" => {
+            UI_STATE.with(|u| {
+                let mut s = u.borrow_mut();
+                s.show_radar = !s.show_radar;
+            });
+            sync_panel_visibility_classes();
+            render_drawer();
+        }
+        "toggle-tools" => {
+            UI_STATE.with(|u| {
+                let mut s = u.borrow_mut();
+                s.show_tools = !s.show_tools;
+            });
+            sync_panel_visibility_classes();
+            render_drawer();
+        }
+        "toggle-lenses" => {
+            UI_STATE.with(|u| {
+                let mut s = u.borrow_mut();
+                s.show_lenses = !s.show_lenses;
+            });
+            sync_panel_visibility_classes();
+            render_drawer();
+        }
+        "toggle-touch" => {
+            if let Some(btn) = doc()
+                .get_element_by_id("webizen-touch-optin-btn")
+                .and_then(|el| el.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                btn.click();
+            }
         }
         "focus-character" => {
             super::ui::emit_custom_event("webizen:drive-toggle", &json!({ "active": false }));
@@ -654,24 +809,32 @@ pub(super) fn spawn_mount(state: Shared) {
         };
 
         // Evaluate VibeScript definitions inside PoetSnapshot
-        let (defaults, options, milestones, presets, postures) = if !vibe_source.is_empty() {
+        let (defaults, options, milestones, presets, postures, nav_routes) = if !vibe_source.is_empty() {
             if let Ok(mut w) = state.try_borrow_mut() {
                 let d = crate::policy::evaluate(&mut w.host, &vibe_source, "character_defaults", &[]).ok();
                 let o = crate::policy::evaluate(&mut w.host, &vibe_source, "character_options", &[]).ok();
                 let m = crate::policy::evaluate(&mut w.host, &vibe_source, "community_grounds_milestones", &[]).ok();
                 let t = crate::policy::evaluate(&mut w.host, &vibe_source, "bush_time_presets", &[]).ok();
                 let p = crate::policy::evaluate(&mut w.host, &vibe_source, "explorer_postures", &[]).ok();
-                (d, o, m, t, p)
+                let n = crate::policy::evaluate(&mut w.host, &vibe_source, "site_nav_routes", &[]).ok();
+                (d, o, m, t, p, n)
             } else {
-                (None, None, None, None, None)
+                (None, None, None, None, None, None)
             }
         } else {
-            (None, None, None, None, None)
+            (None, None, None, None, None, None)
         };
 
+        let narrow = is_narrow_viewport();
         UI_STATE.with(|u| {
             let mut s = u.borrow_mut();
             s.vibe_source = vibe_source;
+            // On mobile (<= 820px), start with a clean unobstructed 3D viewport!
+            // Users can opt-in any box (Radar, Tools, Lenses) from Menu -> World.
+            s.show_radar = !narrow;
+            s.show_tools = !narrow;
+            s.show_lenses = !narrow;
+            s.clean_view = super::ui::is_clean_view();
             if let Some(d) = defaults {
                 if let Some(v) = d["sex"].as_str() { s.sex = v.into(); }
                 if let Some(v) = d["name"].as_str() { s.name = v.into(); }
@@ -697,6 +860,9 @@ pub(super) fn spawn_mount(state: Shared) {
             }
             if let Some(Value::Array(arr)) = postures {
                 s.postures = arr;
+            }
+            if let Some(Value::Array(arr)) = nav_routes {
+                s.nav_routes = arr;
             }
             // Hydrate saved local profile & milestones
             if let Some(raw) = storage_get(PROFILE_STORAGE_KEY) {
@@ -734,6 +900,7 @@ pub(super) fn spawn_mount(state: Shared) {
         let _ = drawer.set_attribute("hidden", "");
 
         let _ = wire_dom_events(&state, &bar, &drawer);
+        sync_panel_visibility_classes();
         save_profile_and_sync(&state);
         render_bar();
 

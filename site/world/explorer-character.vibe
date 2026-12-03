@@ -179,3 +179,14 @@ pure fn explorer_postures() -> List {
         { action: "wave",     label: "Wave / Greet (Q)" }
     ];
 }
+
+pure fn site_nav_routes() -> List {
+    return [
+        { href: "/publication/reading.html", label: "Read the world", desc: "Accessible text & diagrams" },
+        { href: "/?stop=community-grounds",  label: "Community Grounds", desc: "Establish the shared precinct" },
+        { href: "/cotter/",                  label: "Cotter drive", desc: "Cotter Valley open-world corridor" },
+        { href: "/atlas/",                   label: "The ecosystem", desc: "Species, habitat & commons atlas" },
+        { href: "/lab/",                     label: "Tests & benchmarks", desc: "Live WebGPU & Q42 verification" },
+        { href: "/journey/",                 label: "The journey", desc: "Overland stages & story" }
+    ];
+}
