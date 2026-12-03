@@ -10,35 +10,91 @@
     },
     {
       "path": "native\\world-host\\src\\lib.rs",
-      "sha256": "ba5ddb7dde532b68c9eb82ae19e701d7cad58f3ac8ee6ed30bd955b63f6a137d"
+      "sha256": "e3baa126a66d15a9cb221da0d8cd0bdd084b745696e0f4a71324fa2c6dd55b6e"
+    },
+    {
+      "path": "native\\world-host\\src\\native_accelerator.rs",
+      "sha256": "30b0a3e2cadcfca0524dab0df3e026d07906cd01d31ec22d8bd496b6a27b5ccc"
+    },
+    {
+      "path": "native\\world-host\\src\\native_accelerator_probe.rs",
+      "sha256": "f318d24751b9ff14eed1b33526e443effc1300e93ade0d199d9d96314b30d632"
+    },
+    {
+      "path": "native\\world-host\\src\\native_accelerator_tests.rs",
+      "sha256": "6a6816710b220dfa248a65e7f2ea485838c64372010aa8be7cee6e6d19c02e20"
     },
     {
       "path": "native\\world-host\\src\\policy.rs",
       "sha256": "6bdf56db85a5aea4eb7b4364db9591924766e238c0e490bed91c0d94ef65b317"
     },
     {
+      "path": "native\\world-host\\src\\port_4242_bridge.rs",
+      "sha256": "8e55eed0f0cb9bbe6cb0f092b80a4d6fd7d2407d4dd2f010daad676aea9a1602"
+    },
+    {
+      "path": "native\\world-host\\src\\port_4242_bridge_tests.rs",
+      "sha256": "ed49abdcdefcc55db72a5ac4a3f549841aeed58e24150d1dd651f155d4cb11cd"
+    },
+    {
+      "path": "native\\world-host\\src\\port_4242_native_client.rs",
+      "sha256": "11331ab3b3fedb8c4f90b7fffb993f46ca92dc9bbaab3543604fcecb7e29ca92"
+    },
+    {
       "path": "native\\world-host\\src\\proof.rs",
       "sha256": "c35f827b5998130f2817f918bc9cd10462cd0aad5c93082a7054618987fc9cca"
     },
     {
+      "path": "native\\world-host\\src\\qecp_signatures.rs",
+      "sha256": "5bb9818be7e728691c1de25fa75716c900d052748bf02a29a3f209698cefe6ed"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\activity.rs",
+      "sha256": "ad230edc4cddd10447344642c7302c12468efdf4a90e8265fce3c36fbf943460"
+    },
+    {
       "path": "native\\world-host\\src\\runtime\\admission.rs",
-      "sha256": "5470a4a2933828b5448ac41e20a1027088860ac95311da8aba3254c19b59bb21"
+      "sha256": "3d32b214e401e2be737ba60b79cb6d2a6a1bacd02c52e913df5ea2ec8e470e26"
     },
     {
       "path": "native\\world-host\\src\\runtime\\boot.rs",
-      "sha256": "63886704b8991cb62e997962e9112506f805af4b438099a1fe5bc18b5c02b3af"
+      "sha256": "22d0bf8dfc6af2ba9b0675b90b50b8acf874f2acf94a37a6456906cd3caf73e2"
     },
     {
       "path": "native\\world-host\\src\\runtime\\catalog.rs",
       "sha256": "43bb0000960d37ea1602b665a7ac3f1861444712bc53e154cbc4b0eb3a2050b0"
     },
     {
+      "path": "native\\world-host\\src\\runtime\\celestial_bodies.rs",
+      "sha256": "03c1ab2a44d062b4b973f3cb1e2deed748c3e9e42452d6022c7b6ff9533842e9"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\celestial_sky.rs",
+      "sha256": "877c178ed0e828a812cc612a806286265051ddbece5134df164dd084fa32dfc3"
+    },
+    {
       "path": "native\\world-host\\src\\runtime\\character.rs",
       "sha256": "8847984deedf0866321ffcd5cca6ebebf8adbbebfada800149a59085eeccdd70"
     },
     {
+      "path": "native\\world-host\\src\\runtime\\civics_sim.rs",
+      "sha256": "b779258259fee737460e4f910abdf0b178984322ed092406f1cdc45e901b4342"
+    },
+    {
       "path": "native\\world-host\\src\\runtime\\consent.rs",
-      "sha256": "9685a5f3acc62106bde1ebae169143044650beea7963c53f70a3f812d3bb7b78"
+      "sha256": "92e934ef94828b4b9b3fc2b174a434f091ca1c0c3a2c1f71d63175531425ffb3"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\drive_region.rs",
+      "sha256": "335377e13dca5daa76b46cea16940ef2b47f77914d6396fa7f33f077d5eec470"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\dynamic_world.rs",
+      "sha256": "6e270340298582849a19d45152e61fe592dcbce3d15a3e4d8e64729bad7e0bed"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\explorer_ui.rs",
+      "sha256": "ee82c91ae363c35e013f90be5078e47fe77f8c7998c97e485e6eea259acc58f7"
     },
     {
       "path": "native\\world-host\\src\\runtime\\frame_telemetry.rs",
@@ -54,15 +110,31 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\graphics.rs",
-      "sha256": "62377c4436dacc1961d1cce109bb09965b81dc08810dbaa9ac136aacf6ec553a"
+      "sha256": "9c2ae783edbc67f849f6a3198b8a64424db310c7590f49e662d69bbb24b69dd2"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\hmc_physics.rs",
+      "sha256": "816898a327193d1d7ccae3352701408ff65e46d90af3b4ff44988a16b0349a70"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\hmc_zone_loader.rs",
+      "sha256": "c9fd98147c89291263e3e33209a50968c7c43a059ac4ff62d425ff75e0818d54"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\hyg_star_dome.rs",
+      "sha256": "460ce65a251e721135d5ed4f8494154ecbef64e4a38f5c773a0133cef8e5b6cf"
     },
     {
       "path": "native\\world-host\\src\\runtime\\input.rs",
-      "sha256": "038dcfa91373fafd7d8653538fe354eb46232dae0d91b0a1badd72c990fba062"
+      "sha256": "a25f7b71983a9038712613975d71e1c56c262d6913bf7679d419e50325d55fdb"
     },
     {
       "path": "native\\world-host\\src\\runtime\\instances.rs",
-      "sha256": "25ff22adf899402b2dafd54223673bfdbcf306ca98ee4ea059c2a364b23b52f2"
+      "sha256": "4660c99a508adb4378612c289d584280a4c22f147825b3f7d41513a645adea6f"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\instruments\\civics_kit_hud.rs",
+      "sha256": "ed4e9c2bd5a4c97ad0391f2ecfb8147169f7bc0149cce3c9a55937e27ec73873"
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\data.rs",
@@ -78,7 +150,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\mod.rs",
-      "sha256": "3db9889a6e9e3233ab5e379dd0b32dc1359d6691483bd020cb18af87fac7f4d5"
+      "sha256": "774eda142a376bc7140d72784fa7687fb8c766b84f6cddb68abe29d3dda0a522"
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\production.rs",
@@ -93,8 +165,20 @@
       "sha256": "279f716aa8d4e790c23ed85bcdc120085f43a313cb347f01ba0c1df0f6de854b"
     },
     {
+      "path": "native\\world-host\\src\\runtime\\instruments\\space_weather_hud.rs",
+      "sha256": "56c0ecf1359de5c8b76894385659d89cb8eecf20831e754fe23b72a35882e0f5"
+    },
+    {
       "path": "native\\world-host\\src\\runtime\\instruments\\species.rs",
       "sha256": "2a30f433f59900b2767b519acc8404240ed7bf03a2a1557ef896691248572b3d"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\instruments\\star_taxi_hud.rs",
+      "sha256": "4d3e46857cce6d702a086a1fc14f0115e7d38b6f29f8a2e9c71115a9fb20c934"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\journal.rs",
+      "sha256": "7675fc724d86237c6b0d20a214fb3d0fe82224a6f4473c698397fb8fad37692d"
     },
     {
       "path": "native\\world-host\\src\\runtime\\knowledge.rs",
@@ -102,7 +186,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\locomotion.rs",
-      "sha256": "778698d802af6c00f868c3d23f3d947214d07e33aaae189a09db53e6b9a937ce"
+      "sha256": "ffc91e2a6fe9bd2ae09e389a48b4d9f329e626c1798c23fa7d0c69fd556c69ba"
     },
     {
       "path": "native\\world-host\\src\\runtime\\macros.rs",
@@ -110,15 +194,23 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\ocs_frames.rs",
-      "sha256": "e0f69a9b2c4af0078759dda4f541885dc6b83e9313125e81596f3898d285bfaa"
+      "sha256": "6b8ae9eb05a31467f1aa83f457bb51cf312bcf6a267a3069248ef5da6730b685"
     },
     {
       "path": "native\\world-host\\src\\runtime\\play.rs",
-      "sha256": "9d440876c9f20a94742fdfdc8f1bc22df2fadf2f70e7e4fdbefb10d2385d60db"
+      "sha256": "5845a607758eab133c29294bb223d6d8bd9891b553b1fa770cecd90ab13dc565"
     },
     {
       "path": "native\\world-host\\src\\runtime\\scene_q42.rs",
       "sha256": "1a5ffd0249335110b1a0d95abfb19b09e5ce52ae75f6172ce07563262441838f"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\space_paths.rs",
+      "sha256": "9fb389a8408558f355a7781c50db02e9244af45f72d219218d0ef46fa7f8608a"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\space_taxi.rs",
+      "sha256": "2d6575ee34e9490565c1d1bb9dc7f2da6bb6109b874778245229e4f6cf9332aa"
     },
     {
       "path": "native\\world-host\\src\\runtime\\stream\\flag.rs",
@@ -126,11 +218,15 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\stream\\mod.rs",
-      "sha256": "2b148c13751bc41daa9671c6b9f0268ed6a192d46cb0193093500b78d26f91c9"
+      "sha256": "6516af0259c0fb033b63dee6a4764da1a61acb4ef472bd511f6d6e99f3d4fb7c"
     },
     {
       "path": "native\\world-host\\src\\runtime\\stream\\selection.rs",
       "sha256": "e113b36f0ce5bbd8aaac3b5ad7dcffa43e4cdf466f0621ac06abc36123b15b7d"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\stream\\tiles.rs",
+      "sha256": "f751e8c1f22bea594a5d4d4dc9fe929289ddbbb1b3d11e91f6bcd6ec2d67bd65"
     },
     {
       "path": "native\\world-host\\src\\runtime\\stream\\unload.rs",
@@ -139,6 +235,10 @@
     {
       "path": "native\\world-host\\src\\runtime\\textures.rs",
       "sha256": "f255bef965d4d23b6e5b0d95c3866d38d59f7cbb40845aab730d0543d921bbe9"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\tile_region.rs",
+      "sha256": "86814842c8f0e7359f5e9d64719f641a4b8d6ceacac1a36e5de16e748cec5051"
     },
     {
       "path": "native\\world-host\\src\\runtime\\ui\\download.rs",
@@ -150,18 +250,30 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\ui.rs",
-      "sha256": "819a73da6663dec90c35b519787757abc770190b1c31461ea600df92556bf113"
+      "sha256": "939f9be79e18b43800ae857d57f02b3d09774e0e466ccce6770d07da8081a2f8"
     },
     {
       "path": "native\\world-host\\src\\runtime\\vehicle.rs",
-      "sha256": "162bc9ddb7691ef1cc21c0b0cbfe21c121511721d2901ad6795c91fabbc4d7dd"
+      "sha256": "be03446aa144085ebb11feaae8f3fe22f3415a54217143ab126a70ead396c20f"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\vehicle_camera.rs",
+      "sha256": "04513da1184da1c30244cfda017141ea5d76345d9744568aa1416b74b5545c7f"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\wildlife_yield.rs",
+      "sha256": "74605de8d959c59cd5cbebc1716e4d039a41bf4a0f523d8d3f692484bf9d9bc4"
+    },
+    {
+      "path": "native\\world-host\\src\\runtime\\world_grid.rs",
+      "sha256": "4c80f80e92de7967322712e31859eedfd6810b255603eb076d28936251a99a93"
     },
     {
       "path": "native\\world-host\\src\\runtime.rs",
-      "sha256": "b8edddc1e07e081ccb0d7fbc07def3d777e2812e83e4ee347686f44ac06b8cbb"
+      "sha256": "68fd8677cb89fba6a209b78a4caa3f1b46d07cefd719c37aa9a2f9e9cd7316c5"
     }
   ],
-  "cargo_lock_sha256": "6d86d8d6496eaba507d6928b92d5a90222407cc30c9c84f11ca7e3080490f6cb",
+  "cargo_lock_sha256": "2fad4012df4225ece2e80cd60e29012269583000b7d75a08e466384fe5b62f3a",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
   "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -169,24 +281,24 @@
   "authored_javascript_world_logic": false,
   "outputs": [
     {
-      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world.js",
-      "bytes": 393759,
-      "sha256": "121f0730300f2c7091b9db3c627b36eed7177947794cba7c87a31c55edf6688b"
+      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world.js",
+      "bytes": 404618,
+      "sha256": "8607f6cb348e7614208edc25c38b5152370e97e8d0ebbd99d2aa32c8c9ce3538"
     },
     {
-      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world_bg.wasm",
-      "bytes": 23692367,
-      "sha256": "1b84f7fcb38b830e2cfc3587b96bb5828d5e180050df4c03175a520d937aa60e"
+      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+      "bytes": 25781819,
+      "sha256": "e1f7aac625acd3285ef9baa714c678fded5781dba7578640f2f83459d942765a"
     },
     {
-      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world.d.ts",
-      "bytes": 141214,
-      "sha256": "679146bf489f7202c54fd3f1676b3adf2b737d84b528e55fb5721f921ac28adf"
+      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world.d.ts",
+      "bytes": 142802,
+      "sha256": "3aed7b3395e3568771237f76d6aa1bf0dd0b780f6fe300ec89daf78fe1bd9b69"
     },
     {
-      "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\webizen_world_bg.wasm.d.ts",
-      "bytes": 43252,
-      "sha256": "380c4c432d60afd4b6946161aeec1de59fc27cdaa2573ad7bf892c36c086a1e4"
+      "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm.d.ts",
+      "bytes": 43931,
+      "sha256": "4890fdac6f0489d8a0dc106564296d06eabdc54ecab45486fb38b6b48ac735d5"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -195,18 +307,18 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 23692367,
-      "sha256": "1b84f7fcb38b830e2cfc3587b96bb5828d5e180050df4c03175a520d937aa60e"
+      "bytes": 25781819,
+      "sha256": "e1f7aac625acd3285ef9baa714c678fded5781dba7578640f2f83459d942765a"
     },
-    "generated_loader_sha256": "121f0730300f2c7091b9db3c627b36eed7177947794cba7c87a31c55edf6688b",
-    "host_source_fingerprint": "e29a4eb876e93e27237711d3816526963f2fcdd8df29eab86c70c0f5a023825a",
-    "cargo_lock_sha256": "6d86d8d6496eaba507d6928b92d5a90222407cc30c9c84f11ca7e3080490f6cb",
+    "generated_loader_sha256": "8607f6cb348e7614208edc25c38b5152370e97e8d0ebbd99d2aa32c8c9ce3538",
+    "host_source_fingerprint": "70959709c123e2478a9c94fe90c6e0de61e3c927c059f2c90bf0b07d69af4917",
+    "cargo_lock_sha256": "2fad4012df4225ece2e80cd60e29012269583000b7d75a08e466384fe5b62f3a",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
-      "revision": "2663d53a14e2105bda36714fc0af87f0304719ab",
-      "source_kind": "local path patches of C:/github/etalon at git revision 2663d53a14e2105bda36714fc0af87f0304719ab",
+      "revision": "fbc48a3f9d6d183dbff5b727f866136ae37ed507",
+      "source_kind": "local path patches of C:/github/etalon at git revision fbc48a3f9d6d183dbff5b727f866136ae37ed507",
       "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
-      "emf_cpu_reference_sha256": "924ec1a65fb81de0302e8d588bdf005307d852af745f351f43dab4ccd34903d9",
+      "emf_cpu_reference_sha256": "f3049cd3cd6d742310db96c7534c312b17f8771e6755b815aef4c5a2fef15a90",
       "resolved_crates": [
         {
           "name": "etalon",
@@ -358,19 +470,17 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "8995a0f5b3f7bc05a4281df48e0f27a75bc5115e",
-      "tracked_dirty": [
-        " M crates/qualia-core-db/src/render/portal/mod.rs"
-      ],
+      "revision": "d12d43b18760ccbd317b2a886e26b6532aca7790",
+      "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "1d82ea9acbb615217c7b8a873286bbdc6a7417018d506ac34fc9948673ce9213",
-      "source_file_count": 3914
+      "source_fingerprint": "e759cf75b1e026ff22e189684d92699139dd32c091ea709a8e7e42d9caae69d7",
+      "source_file_count": 3932
     },
     "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "qualified_bundle": {
-    "path": "C:\\github\\synth\\target-prod\\runs\\webizen-asset-upgrade-20261123\\native-rebuilt\\qualified\\b64a90a7268f60e0a778de87897c420e570a7c02e0dd7526e110c3bb0d4472e1",
-    "identity_sha256": "b64a90a7268f60e0a778de87897c420e570a7c02e0dd7526e110c3bb0d4472e1",
+    "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\qualified\\dbd146df25fe13145d00ac39dde21d0e20f3ffd14bf5f37db50013d68802ffdd",
+    "identity_sha256": "dbd146df25fe13145d00ac39dde21d0e20f3ffd14bf5f37db50013d68802ffdd",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

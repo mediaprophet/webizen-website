@@ -1,5 +1,8 @@
 #[cfg(not(test))]
 use super::*;
+use crate::qecp_signatures::{
+    verify_qecp_detached_hex, QecpSignatureAlg, QecpSigningKeypair, QECP_CTX_ASSET_ADMISSION,
+};
 
 pub const MAGIC_10D_BYTES: [u8; 4] = *b"10d\0";
 pub const MAGIC_Q42_PREFIX: [u8; 3] = *b"Q42";
@@ -366,6 +369,50 @@ pub fn verify_sha256_and_magic(
     Ok(format)
 }
 
+/// Canonical QECP signing preimage binding asset `id`, `url_or_path`, container `AssetFormat`, and SHA-256 digest.
+pub fn build_asset_qecp_payload(id: &str, url_or_path: &str, sha256_lower: &str) -> Vec<u8> {
+    format!("QECP-ASSET-V1\0{id}\0{url_or_path}\0{sha256_lower}").into_bytes()
+}
+
+/// Sign verified container bytes (`10d`, `q42`, `emf`, `m64`, `qac`) with a QECP hybrid keypair
+/// (`ed25519+ml-dsa-87` or `ed25519+ml-dsa-65`), returning `(sha256_hex, signature_hex)`.
+pub fn sign_qecp_asset_admission(
+    id: &str,
+    url_or_path: &str,
+    bytes: &[u8],
+    keypair: &QecpSigningKeypair,
+) -> Result<(String, String), String> {
+    let digest = sha256_hex(bytes);
+    let _ = verify_sha256_and_magic(id, url_or_path, bytes, &digest)?;
+    let preimage = build_asset_qecp_payload(id, url_or_path, &digest);
+    let sig_hex = keypair.sign_detached_hex(QECP_CTX_ASSET_ADMISSION, &preimage)?;
+    Ok((digest, sig_hex))
+}
+
+/// Mandatory SHA-256 + container magic + strict QECP hybrid (`ed25519+ml-dsa-87` or `ed25519+ml-dsa-65`)
+/// dual-signature verification gate for asset/pack payload admission.
+pub fn verify_qecp_asset_admission(
+    id: &str,
+    url_or_path: &str,
+    bytes: &[u8],
+    expected_sha256: &str,
+    signature_alg: &str,
+    public_key_hex: &str,
+    signature_hex: &str,
+) -> Result<(AssetFormat, QecpSignatureAlg), String> {
+    let format = verify_sha256_and_magic(id, url_or_path, bytes, expected_sha256)?;
+    let preimage = build_asset_qecp_payload(id, url_or_path, &expected_sha256.to_ascii_lowercase());
+    let alg = verify_qecp_detached_hex(
+        signature_alg,
+        QECP_CTX_ASSET_ADMISSION,
+        &preimage,
+        public_key_hex,
+        signature_hex,
+    )
+    .map_err(|e| format!("Asset {id} QECP admission refused: {e}"))?;
+    Ok((format, alg))
+}
+
 #[cfg(not(test))]
 #[allow(dead_code)]
 pub fn parse_allowlist_json(raw: &str) -> Result<Vec<String>, String> {
@@ -591,6 +638,62 @@ mod tests {
             let bad_bytes = b"BAD!magic1234567";
             let bad_magic_sha = sha256_hex(bad_bytes);
             assert!(verify_sha256_and_magic("test", path, bad_bytes, &bad_magic_sha).is_err());
+        }
+    }
+
+    #[test]
+    fn verifies_qecp_hybrid_asset_admission_and_rejects_classical_or_tampered() {
+        let payload = b"Q42\0\x04\x00\x1b\x00pack-ontology-volume";
+        for alg in [
+            QecpSignatureAlg::Ed25519MlDsa87,
+            QecpSignatureAlg::Ed25519MlDsa65,
+        ] {
+            let kp = QecpSigningKeypair::from_domain_label(alg, "did:webizen:asset-publisher")
+                .expect("keygen");
+            let (digest, sig_hex) = sign_qecp_asset_admission(
+                "pack-q42",
+                "/data/ewm/packs/civics-welfare/civics-welfare.q42",
+                payload,
+                &kp,
+            )
+            .expect("sign asset");
+
+            let (fmt, verified_alg) = verify_qecp_asset_admission(
+                "pack-q42",
+                "/data/ewm/packs/civics-welfare/civics-welfare.q42",
+                payload,
+                &digest,
+                alg.as_str(),
+                &kp.public_key_hex(),
+                &sig_hex,
+            )
+            .expect("valid QECP asset signature must pass");
+            assert_eq!(fmt, AssetFormat::Q42);
+            assert_eq!(verified_alg, alg);
+
+            // Classical-only "ed25519" is refused.
+            assert!(verify_qecp_asset_admission(
+                "pack-q42",
+                "/data/ewm/packs/civics-welfare/civics-welfare.q42",
+                payload,
+                &digest,
+                "ed25519",
+                &kp.public_key_hex(),
+                &sig_hex,
+            )
+            .is_err());
+
+            // Different asset URL with same bytes/digest is refused by QECP preimage binding.
+            assert!(verify_qecp_asset_admission(
+                "pack-q42",
+                "/data/ewm/packs/other/civics-welfare.q42",
+                payload,
+                &digest,
+                alg.as_str(),
+                &kp.public_key_hex(),
+                &sig_hex,
+            )
+            .is_err());
         }
     }
 }

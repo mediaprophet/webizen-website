@@ -1,0 +1,204 @@
+# SPACE-12 headed camp-to-space walkthrough. Visitors never read this N3.
+# Sealed facts live in closeout.q42. Native review stills stand in when the
+# automation browser cannot open a WebGPU world. GPU occupancy was not the cause.
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+@prefix rel:  <https://webizen.au/relation/> .
+@prefix ev:   <https://webizen.au/space-camp/evidence/> .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough>
+    a ocs:HeadedWalkthrough ;
+    rel:kind ocs:HeadedWalkthrough ;
+    rel:schema "webizen.space-camp-closeout/v1" ;
+    rel:packet "SPACE-12" ;
+    ocs:playableCraft <did:q42:design:ocs_star_taxi> ;
+    rel:playableCraft "did:q42:design:ocs_star_taxi" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:nav04Option "A" ;
+    rel:nav04OptionBRejected true ;
+    rel:streamingDefault false ;
+    rel:innerRanges false ;
+    rel:firstPaintLen 24 ;
+    rel:gpuOccupancyPercent 0 ;
+    rel:browserSubstitute "native-review-stills-plus-source-walkthrough" ;
+    rel:browserSubstituteReason "nvidia-smi GPU util 0 percent so occupancy was not the blocker; Playwright MCP chrome was already in use; celestial Enhancement .10d are not in production/space-camp; Range handler served 127.0.0.1:8800 without spawning a second Synth MCP" ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/camp-park> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/board-e> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/flyglide-climb> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/earth-globe> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/moon-look> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/sun-look> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/starman-look> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/charted-path-camp-to-moon> ;
+    rel:hasStep <https://webizen.au/space-camp/evidence/headed-walkthrough/step/alight> .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/camp-park>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "camp-park" ;
+    rel:mode "WalkExplore" ;
+    rel:scaleRegime "LocalEnu" ;
+    rel:boardedCraft "" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:altitudeM 4.49 ;
+    rel:hudVisible false ;
+    rel:instances "" ;
+    rel:pathId "" ;
+    rel:note "Parked Enhancement ocs-star-taxi beside Passat at (-18, 31)" ;
+    rel:still "/evidence/space-camp/headed/01-camp-park.jpg" ;
+    rel:stillSha256 "d3d7981e03da46c972c00fd7f744a421f73f4f95972ccef2f1ebecda925c3199" .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/board-e>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "board-e" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "LocalEnu" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:altitudeM 5.49 ;
+    rel:hudVisible true ;
+    rel:instances "" ;
+    rel:pathId "" ;
+    rel:note "KeyE near taxi; MovementMode FlyGlide; boarded_craft ocs-star-taxi" ;
+    rel:hudRegime "REGIME LocalEnu" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:hudPath "PATH [camp] -> LEO -> Moon" ;
+    rel:copilotLine "GROK G'day. LocalEnu over the Canberra public catchment. Charted path is optional; free-fly stays yours." ;
+    rel:still "/evidence/space-camp/headed/02-board-hud.jpg" ;
+    rel:stillSha256 "2359c2cbf3bb552a19ee1be956e4b28608039b8dceca69348dd11eec07adcacc" .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/flyglide-climb>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "flyglide-climb" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "PlanetaryWgs84" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:altitudeM 50000.0 ;
+    rel:hudVisible true ;
+    rel:instances "earth,earth-atmosphere" ;
+    rel:pathId "" ;
+    rel:note "Cross 10 km into PlanetaryWgs84; Earth globe + atmosphere Enhancement" ;
+    rel:hudRegime "REGIME PlanetaryWgs84" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:hudPath "PATH camp -> [LEO] -> Moon" ;
+    rel:copilotLine "GROK PlanetaryWgs84. Earth globe should be in the window. Keep climbing for heliocentric." .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/earth-globe>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "earth-globe" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    rel:altitudeM 12500000.0 ;
+    rel:hudVisible true ;
+    rel:instances "earth,earth-atmosphere,moon,sun,starman-roadster" ;
+    rel:pathId "" ;
+    rel:note "earth-solar-orbit y=12500000; NAV-04 Option A globe+rebase; Option B 420 m rejected" ;
+    rel:hudRegime "REGIME HeliocentricIcrf" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    rel:hudPath "PATH camp -> LEO -> [Moon]" ;
+    rel:copilotLine "GROK HeliocentricIcrf. Sun is the nav frame of truth. Moon and Starman are exhibits, not the cabin." ;
+    rel:still "/evidence/space-camp/headed/03-earth-globe.png" ;
+    rel:stillSha256 "566156fe7d97390f82b7844481b8da01a9edc768ad1d6335213ba710e59085f7" .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/moon-look>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "moon-look" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    rel:altitudeM 12500000.0 ;
+    rel:hudVisible true ;
+    rel:instances "moon" ;
+    rel:pathId "" ;
+    rel:note "Look-at Moon instance; host catalog USRI moon:icrf" ;
+    rel:hudRegime "REGIME HeliocentricIcrf" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    rel:hudPath "PATH camp -> LEO -> [Moon]" ;
+    rel:copilotLine "GROK HeliocentricIcrf. Sun is the nav frame of truth. Moon and Starman are exhibits, not the cabin." ;
+    rel:still "/evidence/space-camp/headed/04-moon-look.png" ;
+    rel:stillSha256 "ac5c35d09be7fb1e34d18f621bc6985dba0c90fd0a3648d69431ff757d8363f6" .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/sun-look>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "sun-look" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    rel:altitudeM 12500000.0 ;
+    rel:hudVisible true ;
+    rel:instances "sun" ;
+    rel:pathId "" ;
+    rel:note "Look-at Sun emissive photosphere; host catalog USRI sun:icrf" ;
+    rel:hudRegime "REGIME HeliocentricIcrf" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    rel:hudPath "PATH camp -> LEO -> [Moon]" ;
+    rel:copilotLine "GROK HeliocentricIcrf. Sun is the nav frame of truth. Moon and Starman are exhibits, not the cabin." ;
+    rel:still "/evidence/space-camp/headed/05-sun-look.png" ;
+    rel:stillSha256 "d41fd89029210de252bb08de93f5874def8d40519c867c3cc9c03d48207a6d98" .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/starman-look>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "starman-look" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    rel:altitudeM 12500000.0 ;
+    rel:hudVisible true ;
+    rel:instances "starman-roadster" ;
+    rel:pathId "" ;
+    rel:note "Look-at Starman exhibit; not the playable cabin" ;
+    rel:hudRegime "REGIME HeliocentricIcrf" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    rel:hudPath "PATH camp -> LEO -> [Moon]" ;
+    rel:copilotLine "GROK HeliocentricIcrf. Sun is the nav frame of truth. Moon and Starman are exhibits, not the cabin." ;
+    rel:still "/evidence/space-camp/headed/06-starman-look.png" ;
+    rel:stillSha256 "628c04822397f266375b60bc66b459ff2ec231eb1256e60dcd82a0c58e53de31" .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/charted-path-camp-to-moon>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "charted-path-camp-to-moon" ;
+    rel:mode "FlyGlide" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    rel:altitudeM 12500000.0 ;
+    rel:hudVisible true ;
+    rel:instances "earth,earth-atmosphere,moon,sun,starman-roadster" ;
+    rel:pathId "camp-to-moon" ;
+    rel:note "space_paths generic player; free-fly remains available; no if path == moon" ;
+    rel:hudRegime "REGIME HeliocentricIcrf" ;
+    rel:hudUsri "USRI urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    rel:hudPath "PATH camp -> LEO -> [Moon]" ;
+    rel:copilotLine "GROK Charted. LocalEnu camp, PlanetaryWgs84 climb, then HeliocentricIcrf to the Moon." .
+
+<https://webizen.au/space-camp/evidence/headed-walkthrough/step/alight>
+    a ocs:WalkthroughStep ;
+    rel:kind ocs:WalkthroughStep ;
+    rel:id "alight" ;
+    rel:mode "WalkExplore" ;
+    rel:scaleRegime "LocalEnu" ;
+    rel:boardedCraft "" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:altitudeM 4.49 ;
+    rel:hudVisible false ;
+    rel:instances "" ;
+    rel:pathId "" ;
+    rel:note "KeyF alight WalkExplore LocalEnu at last camp pose; Passat/Jayco unmoved" ;
+    rel:still "/evidence/space-camp/headed/07-alight-camp.jpg" ;
+    rel:stillSha256 "670adb44ffbc9bf44d52247e7a8c81ec20966e1bccd4273fba3210ad839548c7" .

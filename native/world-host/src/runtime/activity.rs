@@ -8,6 +8,10 @@
 
 #![allow(dead_code)]
 
+use crate::qecp_signatures::{
+    canonical_json_bytes, verify_manifest_envelope, QecpManifestEnvelope, QecpSignatureAlg,
+    QecpSigningKeypair, QECP_CTX_WORLD_PACK,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -290,10 +294,12 @@ pub struct WorldPack {
     pub stations: Vec<PackStation>,
     pub scenarios: Vec<PackScenario>,
     pub provenance: PackProvenance,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature: Option<QecpManifestEnvelope>,
 }
 
 impl WorldPack {
-    /// Parse a `webizen.world-pack/v1` JSON document and validate its structural invariants.
+    /// Parse a `webizen.world-pack/v1` JSON document and validate its structural and QECP invariants.
     pub fn from_json(raw: &str) -> Result<Self, String> {
         let pack: Self =
             serde_json::from_str(raw).map_err(|e| format!("Invalid world-pack JSON: {e}"))?;
@@ -301,7 +307,48 @@ impl WorldPack {
         Ok(pack)
     }
 
-    /// Structural and non-violent contract check matching `world-pack.schema.json`.
+    /// Canonical UTF-8 JSON preimage for QECP hybrid signing (`signature` field stripped).
+    pub fn canonical_signing_bytes(&self) -> Result<Vec<u8>, String> {
+        let mut unsigned = self.clone();
+        unsigned.signature = None;
+        let val = serde_json::to_value(&unsigned)
+            .map_err(|e| format!("Failed serializing WorldPack for QECP signing: {e}"))?;
+        canonical_json_bytes(&val)
+    }
+
+    /// Dual-sign this `WorldPack` using a real QECP hybrid (`ed25519+ml-dsa-87` or `ed25519+ml-dsa-65`) keypair.
+    pub fn sign_qecp(
+        &mut self,
+        signer_identifier: &str,
+        keypair: &QecpSigningKeypair,
+    ) -> Result<(), String> {
+        let payload = self.canonical_signing_bytes()?;
+        let envelope =
+            keypair.sign_manifest_envelope(signer_identifier, QECP_CTX_WORLD_PACK, &payload)?;
+        self.signature = Some(envelope);
+        Ok(())
+    }
+
+    /// Verify the attached QECP hybrid (`ed25519+ml-dsa-87` or `ed25519+ml-dsa-65`) signature envelope.
+    pub fn verify_qecp_signature(&self) -> Result<QecpSignatureAlg, String> {
+        let envelope = self.signature.as_ref().ok_or_else(|| {
+            format!(
+                "World-pack '{}' carries no QECP hybrid signature envelope",
+                self.id
+            )
+        })?;
+        let payload = self.canonical_signing_bytes()?;
+        verify_manifest_envelope(envelope, QECP_CTX_WORLD_PACK, &payload)
+            .map_err(|e| format!("World-pack '{}' QECP verification failed: {e}", self.id))
+    }
+
+    /// Strict validation requiring both structural validity AND a verified QECP hybrid signature.
+    pub fn validate_signed(&self) -> Result<QecpSignatureAlg, String> {
+        self.validate()?;
+        self.verify_qecp_signature()
+    }
+
+    /// Structural, non-violent, and QECP signature contract check matching `world-pack.schema.json`.
     pub fn validate(&self) -> Result<(), String> {
         if self.schema != WORLD_PACK_SCHEMA {
             return Err(format!(
@@ -353,6 +400,9 @@ impl WorldPack {
                     }
                 }
             }
+        }
+        if self.signature.is_some() {
+            self.verify_qecp_signature()?;
         }
         Ok(())
     }
@@ -471,6 +521,14 @@ impl WorldPackRegistry {
         pack.validate()?;
         self.packs.insert(pack.id.clone(), pack);
         Ok(())
+    }
+
+    /// Validate structural invariants + mandatory QECP hybrid (`ed25519+ml-dsa-87` / `ed25519+ml-dsa-65`)
+    /// dual signature and register a `WorldPack`.
+    pub fn register_signed_pack(&mut self, pack: WorldPack) -> Result<QecpSignatureAlg, String> {
+        let alg = pack.validate_signed()?;
+        self.packs.insert(pack.id.clone(), pack);
+        Ok(alg)
     }
 
     /// Parse, validate, and register a `WorldPack` from raw JSON, returning its `id`.
@@ -966,5 +1024,39 @@ mod tests {
         assert_eq!(v["distance_m"], 4.5);
         assert_eq!(v["station_id"], "station-sparql-kiosk");
         assert_eq!(v["toast"], "Arrived");
+    }
+
+    #[test]
+    fn world_pack_qecp_hybrid_signing_and_verification_enforces_both_suites() {
+        for alg in [
+            QecpSignatureAlg::Ed25519MlDsa87,
+            QecpSignatureAlg::Ed25519MlDsa65,
+        ] {
+            let mut pack = load_real_pack("civics-welfare");
+            assert!(pack.validate_signed().is_err());
+
+            let kp =
+                QecpSigningKeypair::from_domain_label(alg, "did:webizen:steward:pack-authority")
+                    .unwrap();
+            pack.sign_qecp("did:webizen:steward:pack-authority", &kp)
+                .unwrap();
+
+            let serialized = serde_json::to_string(&pack).unwrap();
+            let reparsed = WorldPack::from_json(&serialized).unwrap();
+            assert_eq!(reparsed.validate_signed().unwrap(), alg);
+
+            let mut reg = WorldPackRegistry::new();
+            assert_eq!(reg.register_signed_pack(reparsed.clone()).unwrap(), alg);
+
+            // Tampering with pack title after signing must fail WorldPack::validate() and from_json().
+            let mut tampered = reparsed.clone();
+            tampered.title.push_str(" (tampered)");
+            assert!(tampered.validate().is_err());
+
+            // Downgrading signature_alg to classical-only "ed25519" must fail closed.
+            let mut classical = reparsed;
+            classical.signature.as_mut().unwrap().signature_alg = "ed25519".to_string();
+            assert!(classical.validate().is_err());
+        }
     }
 }

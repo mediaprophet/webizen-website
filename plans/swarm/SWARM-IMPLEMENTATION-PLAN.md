@@ -179,3 +179,13 @@ P14 may prepare the migration ledger early, but final acceptance waits for P10/P
 - **Approval scope:** this plan prepares swarm implementation. It does not reinterpret “ok” as acceptance of every scene, completion of tests or permission to publish.
 
 Implementation completion means the complete experience, preserved/improved technical functions and their evidence pass these gates together. Finishing only the scenery or only the data pipeline is insufficient.
+
+## 11. Dual-Mode Port `:4242` Runtime, Thoughtware Galaxy & Cross-Ecosystem Alignment (3 December 2026)
+
+Cross-repository architecture and build sequencing are coordinated in [`C:/github/WIP/docs/NATIVE-PRODUCT-ONTOLOGY-COMMONS-AND-DIRECTORY-SPEC.md`](../../../WIP/docs/NATIVE-PRODUCT-ONTOLOGY-COMMONS-AND-DIRECTORY-SPEC.md) and [`C:/github/WIP/docs/NATIVE-PRODUCT-BUILD-KICKOFF-PLAN.md`](../../../WIP/docs/NATIVE-PRODUCT-BUILD-KICKOFF-PLAN.md) (`WP-NP-01` – `WP-NP-11`):
+
+1. **Port `:4242` Native-First Execution & Anvil Backend Selection (`WP-NP-03`, `WP-NP-06`, `WP-NP-08`):**
+   - `native/world-host` must decouple its core `QualiaPortal` + `etalon-render` + `.q42`/`.hmc`/`.10d`/`.m64` runtime from `#![cfg(target_arch = "wasm32")]` / `web-sys` so the exact same scene and observer-path logic compiles natively (`x86_64` / `aarch64`) as well as to the browser fallback target.
+   - Whenever `127.0.0.1:4242` (`qualia daemon` / `webizen-os-shell`) is running and paired under scoped origin/session authority (`REQ-HOST-008`), **the experience does not run in WASM**: **Anvil** (`NodeProfile64` `.np64`, `anvil-gpu`, `anvil-npu`) and **Etalon** (`etalon-wgsl-forge` roofline & `bandit.rs` selector) run it natively on whichever accelerator is fastest on that device (**`Vulkan`**, **`CUDA`** `cuda_lane`, **`Metal`**, or **`DX12`**), alongside live `QDNF` networking and 5-meter resource accounting. Browser **WASM + WebGPU/WebGL2** is used **only** when no local native runtime is available.
+2. **Top-Level Ontology (`Entity · Agent · GuardianshipRelation`), Civics Inquiries & Thoughtware Galaxy (`WP-NP-01`, `WP-NP-02`, `WP-NP-10`):**
+   - Website publication graphs (`.q42`), Commons exhibits, and Infosphere Lab knowledge bays align with the RDFS + SHACL Non-`owl:Thing` top-level triad (`Entity`, `Agent`, `GuardianshipRelation`), the 6 Ontological Currency classes, `TopicOrServicePatternInquiry` **civics** scenarios (e.g., illustrating policy vs. lived reality in homelessness and welfare), and the **Thoughtware Galaxy** (`VirtualEntity`, `VirtualProperty`, full UTF-8/UTF-16 script shaping, and `Q42LEX` v4 semantic definition of unrecorded words/terms).

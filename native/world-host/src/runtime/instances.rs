@@ -311,6 +311,45 @@ impl SlopeRootPlacement {
     }
 }
 
+/// Lateral root-plate radius from an individual's world scale (metres).
+pub fn root_plate_radius_m(scale: [f64; 3]) -> f32 {
+    let radial = scale[0].abs().max(scale[2].abs());
+    let radius = if radial.is_finite() { radial * 2.4 } else { 2.4 };
+    radius.clamp(0.8, 6.0) as f32
+}
+
+/// Sit a geotropic trunk on soil `ground_y` without pitching it to the slope.
+pub fn snap_trunk_to_soil(trunk: &Placement, ground_y: f64) -> Placement {
+    let mut out = trunk.clone();
+    out.translation[1] = if ground_y.is_finite() {
+        ground_y
+    } else {
+        trunk.translation[1]
+    };
+    out
+}
+
+/// Pitch and bury a rhizosphere plate so its disc stays under angulating soil.
+/// Trunks stay vertical; only the subterranean layer takes the slope.
+pub fn bury_rhizosphere_placement(
+    trunk: &Placement,
+    terrain_normal: [f32; 3],
+    slope_rad: f32,
+) -> Placement {
+    let pos = [
+        trunk.translation[0] as f32,
+        trunk.translation[1] as f32,
+        trunk.translation[2] as f32,
+    ];
+    let root = compute_slope_conforming_root_transform(
+        pos,
+        terrain_normal,
+        root_plate_radius_m(trunk.scale),
+        slope_rad,
+    );
+    root.to_placement(format!("{}-rhizo", trunk.id), trunk.scale)
+}
+
 #[cfg(target_arch = "wasm32")]
 pub(super) fn bind(
     portal: &mut QualiaPortal,
@@ -890,5 +929,52 @@ mod tests {
             "above-ground trunk must stay nearly vertical (geotropic), got up.y={}",
             trunk_up[1]
         );
+    }
+
+    #[test]
+    fn bury_rhizosphere_keeps_plate_under_slope_and_trunk_vertical() {
+        let slope_rad = 25.0_f64.to_radians();
+        let normal = [slope_rad.sin() as f32, slope_rad.cos() as f32, 0.0_f32];
+        let trunk = Placement {
+            id: "eucalyptus-blakelyi-42".into(),
+            translation: [12.0, 8.5, -4.0],
+            rotation: [0.0, 0.0, 0.0, 1.0],
+            scale: [1.1, 1.2, 1.0],
+        };
+        let snapped = snap_trunk_to_soil(&trunk, 8.5);
+        assert!((snapped.translation[1] - 8.5).abs() < 1e-12);
+        let trunk_up = rotate_vec_by_quat(snapped.rotation, [0.0, 1.0, 0.0]);
+        assert!(trunk_up[1] > 0.99, "trunk stays geotropic");
+
+        let root = bury_rhizosphere_placement(&snapped, normal, slope_rad as f32);
+        assert!(root.id.ends_with("-rhizo"));
+        assert!(
+            root.translation[1] < snapped.translation[1] - 0.05,
+            "root plate must sink below stem base"
+        );
+        let radius = root_plate_radius_m(snapped.scale) as f64;
+        let [nx, ny, nz] = compute_slope_conforming_root_transform(
+            [
+                snapped.translation[0] as f32,
+                snapped.translation[1] as f32,
+                snapped.translation[2] as f32,
+            ],
+            normal,
+            radius as f32,
+            slope_rad as f32,
+        )
+        .terrain_normal;
+        for step in 0..16 {
+            let theta = (step as f64) * std::f64::consts::TAU / 16.0;
+            let local_pt = [radius * theta.cos(), 0.0, radius * theta.sin()];
+            let offset = rotate_vec_by_quat(root.rotation, local_pt);
+            let root_top_y = root.translation[1] + offset[1];
+            let local_ground_y =
+                snapped.translation[1] - (nx * offset[0] + nz * offset[2]) / ny;
+            assert!(
+                root_top_y <= local_ground_y - DEFAULT_ROOT_SOIL_COVER_M + 1e-5,
+                "root rim poked above soil at step {step}"
+            );
+        }
     }
 }

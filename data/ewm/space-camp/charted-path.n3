@@ -1,0 +1,278 @@
+# SPACE-09 producer RDF: charted USRI paths for the OCS Star Taxi.
+# Visitors never read this N3. tooling/ewm_space_paths_q42.py seals space-paths.q42.
+# Host catalog USRIs are the navigation source of truth. Path ids are N3 facts;
+# the generic player must not branch on path == "moon".
+# Playable craft remains did:q42:design:ocs_star_taxi. Starman is the exhibit.
+# Free-fly WASD remains available; a selected path is an option, not a lock.
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+@prefix rel:  <https://webizen.au/relation/> .
+@prefix path: <https://webizen.au/space-camp/path/> .
+
+<https://webizen.au/space-camp/space-paths>
+    a ocs:ChartedPathIndex ;
+    rel:kind ocs:ChartedPathIndex ;
+    rel:schema "webizen.charted-path/v1" ;
+    ocs:schema "webizen.charted-path/v1" ;
+    rel:id "space-paths" ;
+    rdfs:label "Camp-to-space charted paths" ;
+    ocs:playableCraft <did:q42:design:ocs_star_taxi> ;
+    rel:playableCraft "did:q42:design:ocs_star_taxi" ;
+    ocs:volumeUrl "/data/ewm/space-camp/space-paths.q42" ;
+    rel:volumeUrl "/data/ewm/space-camp/space-paths.q42" ;
+    ocs:freeFlyRemainsAvailable true ;
+    rel:freeFlyRemainsAvailable true ;
+    ocs:notLock true ;
+    rel:notLock true ;
+    ocs:hasPath path:camp-to-moon , path:camp-to-sun , path:camp-to-starman , path:camp-to-mars , path:camp-to-jupiter , path:camp-to-saturn ;
+    rel:hasPath path:camp-to-moon ;
+    rel:hasPath path:camp-to-sun ;
+    rel:hasPath path:camp-to-starman ;
+    rel:hasPath path:camp-to-mars ;
+    rel:hasPath path:camp-to-jupiter ;
+    rel:hasPath path:camp-to-saturn .
+
+path:camp-to-moon a ocs:ChartedPath ;
+    rel:kind ocs:ChartedPath ;
+    rel:id "camp-to-moon" ;
+    rel:index 0 ;
+    rdfs:label "Camp to lunar approach" ;
+    rel:label "Camp to lunar approach" ;
+    ocs:copilotLine "Charted. LocalEnu camp, PlanetaryWgs84 climb, then HeliocentricIcrf to the Moon." ;
+    rel:copilotLine "Charted. LocalEnu camp, PlanetaryWgs84 climb, then HeliocentricIcrf to the Moon." ;
+    ocs:hasWaypoint path:wp-camp , path:wp-leo , path:wp-moon ;
+    rel:hasWaypoint path:wp-camp ;
+    rel:hasWaypoint path:wp-leo ;
+    rel:hasWaypoint path:wp-moon .
+
+path:camp-to-sun a ocs:ChartedPath ;
+    rel:kind ocs:ChartedPath ;
+    rel:id "camp-to-sun" ;
+    rel:index 1 ;
+    rdfs:label "Camp to solar look" ;
+    rel:label "Camp to solar look" ;
+    ocs:copilotLine "Heat-tile belly toward Sol. We will hold a safe standoff and look at the photosphere." ;
+    rel:copilotLine "Heat-tile belly toward Sol. We will hold a safe standoff and look at the photosphere." ;
+    ocs:hasWaypoint path:wp-camp , path:wp-leo , path:wp-sun ;
+    rel:hasWaypoint path:wp-camp ;
+    rel:hasWaypoint path:wp-leo ;
+    rel:hasWaypoint path:wp-sun .
+
+path:camp-to-starman a ocs:ChartedPath ;
+    rel:kind ocs:ChartedPath ;
+    rel:id "camp-to-starman" ;
+    rel:index 2 ;
+    rdfs:label "Camp to Starman exhibit" ;
+    rel:label "Camp to Starman exhibit" ;
+    ocs:copilotLine "Starman is still out there on the heliocentric ellipse. Climb through Earth, then rendezvous with the exhibit." ;
+    rel:copilotLine "Starman is still out there on the heliocentric ellipse. Climb through Earth, then rendezvous with the exhibit." ;
+    ocs:hasWaypoint path:wp-camp , path:wp-leo , path:wp-starman ;
+    rel:hasWaypoint path:wp-camp ;
+    rel:hasWaypoint path:wp-leo ;
+    rel:hasWaypoint path:wp-starman .
+
+path:camp-to-mars a ocs:ChartedPath ;
+    rel:kind ocs:ChartedPath ;
+    rel:id "camp-to-mars" ;
+    rel:index 3 ;
+    rdfs:label "Camp to Mars orbit" ;
+    rel:label "Camp to Mars orbit" ;
+    ocs:copilotLine "Transferring to Mars ICRF. Climb through LEO, then match heliocentric arc to the red world." ;
+    rel:copilotLine "Transferring to Mars ICRF. Climb through LEO, then match heliocentric arc to the red world." ;
+    ocs:hasWaypoint path:wp-camp , path:wp-leo , path:wp-mars ;
+    rel:hasWaypoint path:wp-camp ;
+    rel:hasWaypoint path:wp-leo ;
+    rel:hasWaypoint path:wp-mars .
+
+path:camp-to-jupiter a ocs:ChartedPath ;
+    rel:kind ocs:ChartedPath ;
+    rel:id "camp-to-jupiter" ;
+    rel:index 4 ;
+    rdfs:label "Camp to Jupiter system" ;
+    rel:label "Camp to Jupiter system" ;
+    ocs:copilotLine "Deep solar transfer to Jupiter. Climbing past Earth orbit toward the Jovian cloud belts." ;
+    rel:copilotLine "Deep solar transfer to Jupiter. Climbing past Earth orbit toward the Jovian cloud belts." ;
+    ocs:hasWaypoint path:wp-camp , path:wp-leo , path:wp-jupiter ;
+    rel:hasWaypoint path:wp-camp ;
+    rel:hasWaypoint path:wp-leo ;
+    rel:hasWaypoint path:wp-jupiter .
+
+path:camp-to-saturn a ocs:ChartedPath ;
+    rel:kind ocs:ChartedPath ;
+    rel:id "camp-to-saturn" ;
+    rel:index 5 ;
+    rdfs:label "Camp to Saturn rings" ;
+    rel:label "Camp to Saturn rings" ;
+    ocs:copilotLine "Outer system arc to Saturn. Clearing LEO for standoff approach above the icy ring plane." ;
+    rel:copilotLine "Outer system arc to Saturn. Clearing LEO for standoff approach above the icy ring plane." ;
+    ocs:hasWaypoint path:wp-camp , path:wp-leo , path:wp-saturn ;
+    rel:hasWaypoint path:wp-camp ;
+    rel:hasWaypoint path:wp-leo ;
+    rel:hasWaypoint path:wp-saturn .
+
+path:wp-camp a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-camp" ;
+    ocs:seq 1 ;
+    rel:seq 1 ;
+    rel:index 1 ;
+    ocs:cardToken "camp" ;
+    rel:cardToken "camp" ;
+    ocs:frame <did:q42:place:canberra-public-reference> ;
+    rel:frame "did:q42:place:canberra-public-reference" ;
+    ocs:frameId "canberra-public-reference" ;
+    rel:frameId "canberra-public-reference" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    ocs:scaleRegime "LocalEnu" ;
+    rel:scaleRegime "LocalEnu" ;
+    ocs:altitudeM "4.4909216892549235"^^xsd:double ;
+    rel:altitudeM 4.4909216892549235 ;
+    ocs:enuX "-18.0"^^xsd:double ;
+    rel:enuX -18.0 ;
+    ocs:enuY "4.4909216892549235"^^xsd:double ;
+    rel:enuY 4.4909216892549235 ;
+    ocs:enuZ "31.0"^^xsd:double ;
+    rel:enuZ 31.0 .
+
+path:wp-leo a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-leo" ;
+    ocs:seq 2 ;
+    rel:seq 2 ;
+    rel:index 2 ;
+    ocs:cardToken "LEO" ;
+    rel:cardToken "LEO" ;
+    ocs:frame <did:q42:cosmos:earth> ;
+    rel:frame "did:q42:cosmos:earth" ;
+    ocs:frameId "did:q42:cosmos:earth" ;
+    rel:frameId "did:q42:cosmos:earth" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    ocs:scaleRegime "PlanetaryWgs84" ;
+    rel:scaleRegime "PlanetaryWgs84" ;
+    ocs:altitudeM "400000.0"^^xsd:double ;
+    rel:altitudeM 400000.0 .
+
+path:wp-moon a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-moon" ;
+    ocs:seq 3 ;
+    rel:seq 3 ;
+    rel:index 3 ;
+    ocs:cardToken "Moon" ;
+    rel:cardToken "Moon" ;
+    ocs:frame <did:q42:cosmos:moon> ;
+    rel:frame "did:q42:cosmos:moon" ;
+    ocs:frameId "did:q42:cosmos:moon" ;
+    rel:frameId "did:q42:cosmos:moon" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    ocs:altitudeM "100000.0"^^xsd:double ;
+    rel:altitudeM 100000.0 .
+
+path:wp-sun a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-sun" ;
+    ocs:seq 3 ;
+    rel:seq 3 ;
+    rel:index 3 ;
+    ocs:cardToken "Sun" ;
+    rel:cardToken "Sun" ;
+    ocs:frame <did:q42:cosmos:sun> ;
+    rel:frame "did:q42:cosmos:sun" ;
+    ocs:frameId "did:q42:cosmos:sun" ;
+    rel:frameId "did:q42:cosmos:sun" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    ocs:altitudeM "20000000.0"^^xsd:double ;
+    rel:altitudeM 20000000.0 .
+
+path:wp-starman a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-starman" ;
+    ocs:seq 3 ;
+    rel:seq 3 ;
+    rel:index 3 ;
+    ocs:cardToken "Starman" ;
+    rel:cardToken "Starman" ;
+    ocs:frame <did:q42:cosmos:starman-roadster> ;
+    rel:frame "did:q42:cosmos:starman-roadster" ;
+    ocs:frameId "did:q42:cosmos:starman-roadster" ;
+    rel:frameId "did:q42:cosmos:starman-roadster" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    ocs:altitudeM "1000.0"^^xsd:double ;
+    rel:altitudeM 1000.0 .
+
+path:wp-mars a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-mars" ;
+    ocs:seq 3 ;
+    rel:seq 3 ;
+    rel:index 3 ;
+    ocs:cardToken "Mars" ;
+    rel:cardToken "Mars" ;
+    ocs:frame <did:q42:cosmos:mars> ;
+    rel:frame "did:q42:cosmos:mars" ;
+    ocs:frameId "mars" ;
+    rel:frameId "mars" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:mars:icrf" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:mars:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    ocs:altitudeM "18000000.0"^^xsd:double ;
+    rel:altitudeM 18000000.0 .
+
+path:wp-jupiter a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-jupiter" ;
+    ocs:seq 3 ;
+    rel:seq 3 ;
+    rel:index 3 ;
+    ocs:cardToken "Jupiter" ;
+    rel:cardToken "Jupiter" ;
+    ocs:frame <did:q42:cosmos:jupiter> ;
+    rel:frame "did:q42:cosmos:jupiter" ;
+    ocs:frameId "jupiter" ;
+    rel:frameId "jupiter" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:jupiter:icrf" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:jupiter:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    ocs:altitudeM "250000000.0"^^xsd:double ;
+    rel:altitudeM 250000000.0 .
+
+path:wp-saturn a ocs:Waypoint ;
+    rel:kind ocs:Waypoint ;
+    rel:id "wp-saturn" ;
+    ocs:seq 3 ;
+    rel:seq 3 ;
+    rel:index 3 ;
+    ocs:cardToken "Saturn" ;
+    rel:cardToken "Saturn" ;
+    ocs:frame <did:q42:cosmos:saturn> ;
+    rel:frame "did:q42:cosmos:saturn" ;
+    ocs:frameId "saturn" ;
+    rel:frameId "saturn" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:saturn:icrf" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:saturn:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    rel:scaleRegime "HeliocentricIcrf" ;
+    ocs:altitudeM "220000000.0"^^xsd:double ;
+    rel:altitudeM 220000000.0 .
+
+<did:q42:design:ocs_star_taxi>
+    a ocs:PlayableCraft ;
+    rel:kind ocs:PlayableCraft ;
+    rdfs:label "OCS Star Taxi" ;
+    ocs:notTheExhibit <did:q42:cosmos:starman-roadster> .

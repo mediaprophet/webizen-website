@@ -1,0 +1,1079 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix made:   <urn:qualia:made:> .
+@prefix civics: <https://civics.au/ns/grounds#> .
+@prefix kit:    <urn:qualia:design:community-grounds-kit:> .
+@prefix ocs:    <https://webizen.au/ontology/ocs#> .
+@prefix rel:    <https://webizen.au/relation/> .
+@prefix zone:   <https://webizen.au/zones/community-grounds#> .
+
+<qualia://construct/webizen/cotter-corridor/community-grounds>
+    a ocs:ConstructZone, made:CivicsFacility ;
+    rdfs:label "Community Grounds & Cotter River Reach" ;
+    dct:title "Cotter Corridor — Community Grounds Compositional Zone" ;
+    ocs:httpsRoute "/p/cotter-corridor/community-grounds/" ;
+    ocs:manifoldId "M1" ;
+    ocs:scaleRegime "LocalEnu" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    ocs:centerX "330.0"^^xsd:double ;
+    ocs:centerY "0.0"^^xsd:double ;
+    ocs:centerZ "55.1"^^xsd:double ;
+    ocs:waterlineY "0.22"^^xsd:double ;
+    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" ;
+    ocs:zoneVibeKey "logic/zone.vibe" ;
+    ocs:zoneEmfKey "fields/water-and-grade.emf" ;
+    ocs:kitBundleKey "ontology/community-grounds-kit.q42" ;
+    ocs:kitSealedSha256 "79ffab9a3eb0168b79365513d68236e80cae0229247d4f0b1cfcf348cce15ca2" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean ;
+    ocs:hasPlacement zone:tree-melliodora-1 ;
+    ocs:hasPlacement zone:tree-melliodora-2 ;
+    ocs:hasPlacement zone:tree-camaldulensis-1 ;
+    ocs:hasPlacement zone:tree-camaldulensis-2 ;
+    ocs:hasPlacement zone:tree-acacia-1 ;
+    ocs:hasPlacement zone:tree-banksia-1 ;
+    ocs:hasPlacement zone:riparian-lomandra-1 ;
+    ocs:hasPlacement zone:riparian-lomandra-2 ;
+    ocs:hasPlacement zone:riparian-poa-1 ;
+    ocs:hasPlacement zone:pastoral-stockyard-rail ;
+    ocs:hasPlacement zone:pastoral-rainwater-tank ;
+    ocs:hasPlacement zone:recent-diesel-genset ;
+    ocs:hasPlacement zone:recent-potable-standpipe ;
+    ocs:hasPlacement zone:recent-ablution-block ;
+    ocs:hasPlacement zone:present-noticeboard ;
+    ocs:hasPlacement zone:present-powered-bay-1 ;
+    ocs:hasPlacement zone:present-powered-bay-2 ;
+    ocs:hasPlacement zone:present-potable-standpipe ;
+    ocs:hasPlacement zone:present-ablution-block ;
+    ocs:hasPlacement zone:present-rainwater-tank ;
+    ocs:hasPlacement zone:present-river-pontoon ;
+    ocs:hasPlacement zone:nf-powered-bay-1 ;
+    ocs:hasPlacement zone:nf-powered-bay-2 ;
+    ocs:hasPlacement zone:nf-solar-shade-canopy ;
+    ocs:hasPlacement zone:nf-ablution-block ;
+    ocs:hasPlacement zone:nf-laundry-block ;
+    ocs:hasPlacement zone:nf-kitchen-block ;
+    ocs:hasPlacement zone:nf-potable-standpipe ;
+    ocs:hasPlacement zone:nf-noticeboard ;
+    ocs:hasPlacement zone:nf-project-connect ;
+    ocs:hasPlacement zone:nf-edge-databox ;
+    ocs:hasPlacement zone:nf-pv-farm-row ;
+    ocs:hasPlacement zone:nf-battery-bank ;
+    ocs:hasPlacement zone:nf-microgrid-switchgear ;
+    ocs:hasPlacement zone:nf-skid-plant ;
+    ocs:hasPlacement zone:nf-skid-rack-2 ;
+    ocs:hasPlacement zone:nf-mod-pyrolysis ;
+    ocs:hasPlacement zone:nf-mod-water ;
+    ocs:hasPlacement zone:nf-mod-urea ;
+    ocs:hasPlacement zone:nf-skid-materials ;
+    ocs:hasPlacement zone:nf-rainwater-tank ;
+    ocs:hasPlacement zone:nf-skid-synfuel ;
+    ocs:hasPlacement zone:nf-mod-oil-press ;
+    ocs:hasPlacement zone:nf-mod-oil-blend ;
+    ocs:hasPlacement zone:nf-jatropha-stand ;
+    ocs:hasPlacement zone:nf-pongamia-tree ;
+    ocs:hasPlacement zone:nf-camelina-plot ;
+    ocs:hasPlacement zone:nf-sunflower-phyto ;
+    ocs:hasPlacement zone:nf-compost-bay ;
+    ocs:hasPlacement zone:nf-worm-farm ;
+    ocs:hasPlacement zone:nf-market-garden ;
+    ocs:hasPlacement zone:nf-tomato-trellis ;
+    ocs:hasPlacement zone:nf-orchard-tree ;
+    ocs:hasPlacement zone:nf-citrus-tree ;
+    ocs:hasPlacement zone:nf-poultry-house ;
+    ocs:hasPlacement zone:nf-livestock-shelter ;
+    ocs:hasPlacement zone:nf-reed-bed-wetland ;
+    ocs:hasPlacement zone:nf-natural-pool ;
+    ocs:hasPlacement zone:nf-river-pontoon .
+
+zone:tree-melliodora-1
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "eucalyptus-melliodora" ;
+    ocs:placementId "tree-melliodora-1" ;
+    ocs:assetSlug "eucalyptus-melliodora" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.hmc" ;
+    ocs:posX "297.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "40.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:tree-melliodora-2
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "eucalyptus-melliodora" ;
+    ocs:placementId "tree-melliodora-2" ;
+    ocs:assetSlug "eucalyptus-melliodora" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.hmc" ;
+    ocs:posX "366.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "42.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:tree-camaldulensis-1
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "eucalyptus-camaldulensis" ;
+    ocs:placementId "tree-camaldulensis-1" ;
+    ocs:assetSlug "eucalyptus-camaldulensis" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc" ;
+    ocs:posX "312.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "70.5000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:tree-camaldulensis-2
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "eucalyptus-camaldulensis" ;
+    ocs:placementId "tree-camaldulensis-2" ;
+    ocs:assetSlug "eucalyptus-camaldulensis" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc" ;
+    ocs:posX "342.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "70.5000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:tree-acacia-1
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "acacia-pycnantha" ;
+    ocs:placementId "tree-acacia-1" ;
+    ocs:assetSlug "acacia-pycnantha" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc" ;
+    ocs:posX "302.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "62.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:tree-banksia-1
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "banksia-integrifolia" ;
+    ocs:placementId "tree-banksia-1" ;
+    ocs:assetSlug "banksia-integrifolia" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/banksia-integrifolia/dist/banksia-integrifolia.hmc" ;
+    ocs:posX "366.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:riparian-lomandra-1
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "lomandra-longifolia" ;
+    ocs:placementId "riparian-lomandra-1" ;
+    ocs:assetSlug "lomandra-longifolia" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.hmc" ;
+    ocs:posX "324.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "71.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:riparian-lomandra-2
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "lomandra-longifolia" ;
+    ocs:placementId "riparian-lomandra-2" ;
+    ocs:assetSlug "lomandra-longifolia" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.hmc" ;
+    ocs:posX "332.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "71.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:riparian-poa-1
+    a ocs:BiosphereFloraPlacement ;
+    rdfs:label "poa-labillardierei" ;
+    ocs:placementId "riparian-poa-1" ;
+    ocs:assetSlug "poa-labillardierei" ;
+    ocs:assetKind "biosphere" ;
+    ocs:epochViewport "all" ;
+    ocs:hmcUrl "/intenteco/poa-labillardierei/dist/poa-labillardierei.hmc" ;
+    ocs:posX "328.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "71.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" .
+
+zone:pastoral-stockyard-rail
+    a made:CivicsFacility ;
+    rdfs:label "pastoral-stockyard-rail" ;
+    ocs:placementId "pastoral-stockyard-rail" ;
+    ocs:assetSlug "pastoral-stockyard-rail" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "pastoral" ;
+    ocs:hmcUrl "/production/civics-kit/pastoral-stockyard-rail.hmc" ;
+    ocs:posX "318.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "breakable" .
+
+zone:pastoral-rainwater-tank
+    a made:CivicsFacility ;
+    rdfs:label "rainwater-tank-stand" ;
+    ocs:placementId "pastoral-rainwater-tank" ;
+    ocs:assetSlug "rainwater-tank-stand" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "pastoral" ;
+    ocs:hmcUrl "/production/civics-kit/rainwater-tank-stand.hmc" ;
+    ocs:posX "329.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:recent-diesel-genset
+    a made:CivicsFacility ;
+    rdfs:label "showground-diesel-genset" ;
+    ocs:placementId "recent-diesel-genset" ;
+    ocs:assetSlug "showground-diesel-genset" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "recent" ;
+    ocs:hmcUrl "/production/civics-kit/showground-diesel-genset.hmc" ;
+    ocs:posX "315.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "46.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:recent-potable-standpipe
+    a made:CivicsFacility ;
+    rdfs:label "community-potable-standpipe" ;
+    ocs:placementId "recent-potable-standpipe" ;
+    ocs:assetSlug "community-potable-standpipe" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "recent" ;
+    ocs:hmcUrl "/production/civics-kit/community-potable-standpipe.hmc" ;
+    ocs:posX "325.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "54.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:recent-ablution-block
+    a made:CivicsFacility ;
+    rdfs:label "community-ablution-block" ;
+    ocs:placementId "recent-ablution-block" ;
+    ocs:assetSlug "community-ablution-block" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "recent" ;
+    ocs:hmcUrl "/production/civics-kit/community-ablution-block.hmc" ;
+    ocs:posX "315.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-noticeboard
+    a made:CivicsFacility ;
+    rdfs:label "community-noticeboard" ;
+    ocs:placementId "present-noticeboard" ;
+    ocs:assetSlug "community-noticeboard" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/community-noticeboard.hmc" ;
+    ocs:posX "330.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "52.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-powered-bay-1
+    a made:CivicsFacility ;
+    rdfs:label "community-powered-site-bay" ;
+    ocs:placementId "present-powered-bay-1" ;
+    ocs:assetSlug "community-powered-site-bay" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:posX "303.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-powered-bay-2
+    a made:CivicsFacility ;
+    rdfs:label "community-powered-site-bay" ;
+    ocs:placementId "present-powered-bay-2" ;
+    ocs:assetSlug "community-powered-site-bay" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:posX "303.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-potable-standpipe
+    a made:CivicsFacility ;
+    rdfs:label "community-potable-standpipe" ;
+    ocs:placementId "present-potable-standpipe" ;
+    ocs:assetSlug "community-potable-standpipe" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/community-potable-standpipe.hmc" ;
+    ocs:posX "311.5000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "52.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-ablution-block
+    a made:CivicsFacility ;
+    rdfs:label "community-ablution-block" ;
+    ocs:placementId "present-ablution-block" ;
+    ocs:assetSlug "community-ablution-block" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/community-ablution-block.hmc" ;
+    ocs:posX "318.5000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-rainwater-tank
+    a made:CivicsFacility ;
+    rdfs:label "rainwater-tank-stand" ;
+    ocs:placementId "present-rainwater-tank" ;
+    ocs:assetSlug "rainwater-tank-stand" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/rainwater-tank-stand.hmc" ;
+    ocs:posX "325.5000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" .
+
+zone:present-river-pontoon
+    a made:CivicsFacility ;
+    rdfs:label "river-pontoon" ;
+    ocs:placementId "present-river-pontoon" ;
+    ocs:assetSlug "river-pontoon" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "present" ;
+    ocs:hmcUrl "/production/civics-kit/river-pontoon.hmc" ;
+    ocs:posX "336.0000"^^xsd:double ;
+    ocs:posY "0.2200"^^xsd:double ;
+    ocs:posZ "80.0000"^^xsd:double ;
+    ocs:yawRad "1.5700"^^xsd:double ;
+    made:substrate "water_surface" ;
+    made:waterRelation "afloat" ;
+    made:collisionResponse "yield_then_stop" .
+
+zone:nf-powered-bay-1
+    a made:CivicsFacility ;
+    rdfs:label "community-powered-site-bay" ;
+    ocs:placementId "nf-powered-bay-1" ;
+    ocs:assetSlug "community-powered-site-bay" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:posX "302.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-powered-bay-2
+    a made:CivicsFacility ;
+    rdfs:label "community-powered-site-bay" ;
+    ocs:placementId "nf-powered-bay-2" ;
+    ocs:assetSlug "community-powered-site-bay" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:posX "302.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-solar-shade-canopy
+    a made:CivicsFacility ;
+    rdfs:label "community-solar-shade-canopy" ;
+    ocs:placementId "nf-solar-shade-canopy" ;
+    ocs:assetSlug "community-solar-shade-canopy" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-solar-shade-canopy.hmc" ;
+    ocs:posX "313.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-ablution-block
+    a made:CivicsFacility ;
+    rdfs:label "community-ablution-block" ;
+    ocs:placementId "nf-ablution-block" ;
+    ocs:assetSlug "community-ablution-block" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-ablution-block.hmc" ;
+    ocs:posX "323.5000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-laundry-block
+    a made:CivicsFacility ;
+    rdfs:label "community-laundry-block" ;
+    ocs:placementId "nf-laundry-block" ;
+    ocs:assetSlug "community-laundry-block" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-laundry-block.hmc" ;
+    ocs:posX "334.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-kitchen-block
+    a made:CivicsFacility ;
+    rdfs:label "community-kitchen-block" ;
+    ocs:placementId "nf-kitchen-block" ;
+    ocs:assetSlug "community-kitchen-block" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-kitchen-block.hmc" ;
+    ocs:posX "344.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-potable-standpipe
+    a made:CivicsFacility ;
+    rdfs:label "community-potable-standpipe" ;
+    ocs:placementId "nf-potable-standpipe" ;
+    ocs:assetSlug "community-potable-standpipe" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-potable-standpipe.hmc" ;
+    ocs:posX "312.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "49.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-noticeboard
+    a made:CivicsFacility ;
+    rdfs:label "community-noticeboard" ;
+    ocs:placementId "nf-noticeboard" ;
+    ocs:assetSlug "community-noticeboard" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-noticeboard.hmc" ;
+    ocs:posX "320.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "49.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-project-connect
+    a made:CivicsFacility ;
+    rdfs:label "project-connect-node" ;
+    ocs:placementId "nf-project-connect" ;
+    ocs:assetSlug "project-connect-node" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/project-connect-node.hmc" ;
+    ocs:posX "327.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-edge-databox
+    a made:CivicsFacility ;
+    rdfs:label "community-edge-databox" ;
+    ocs:placementId "nf-edge-databox" ;
+    ocs:assetSlug "community-edge-databox" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-edge-databox.hmc" ;
+    ocs:posX "332.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-pv-farm-row
+    a made:CivicsFacility ;
+    rdfs:label "community-pv-farm-row" ;
+    ocs:placementId "nf-pv-farm-row" ;
+    ocs:assetSlug "community-pv-farm-row" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-pv-farm-row.hmc" ;
+    ocs:posX "307.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-battery-bank
+    a made:CivicsFacility ;
+    rdfs:label "community-battery-bank" ;
+    ocs:placementId "nf-battery-bank" ;
+    ocs:assetSlug "community-battery-bank" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-battery-bank.hmc" ;
+    ocs:posX "319.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-microgrid-switchgear
+    a made:CivicsFacility ;
+    rdfs:label "community-microgrid-switchgear" ;
+    ocs:placementId "nf-microgrid-switchgear" ;
+    ocs:assetSlug "community-microgrid-switchgear" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/community-microgrid-switchgear.hmc" ;
+    ocs:posX "326.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-skid-plant
+    a made:CivicsFacility ;
+    rdfs:label "skid-iso-20-plant" ;
+    ocs:placementId "nf-skid-plant" ;
+    ocs:assetSlug "skid-iso-20-plant" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-iso-20-plant.hmc" ;
+    ocs:posX "333.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-skid-rack-2
+    a made:CivicsFacility ;
+    rdfs:label "skid-iso-20" ;
+    ocs:placementId "nf-skid-rack-2" ;
+    ocs:assetSlug "skid-iso-20" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-iso-20.hmc" ;
+    ocs:posX "341.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-mod-pyrolysis
+    a made:CivicsFacility ;
+    rdfs:label "skid-mod-pyrolysis" ;
+    ocs:placementId "nf-mod-pyrolysis" ;
+    ocs:assetSlug "skid-mod-pyrolysis" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-mod-pyrolysis.hmc" ;
+    ocs:posX "339.2000"^^xsd:double ;
+    ocs:posY "0.3000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean ;
+    ocs:seatedIn zone:nf-skid-rack-2 ;
+    made:bayStart "0"^^xsd:integer ;
+    made:baySpan "2"^^xsd:integer .
+
+zone:nf-mod-water
+    a made:CivicsFacility ;
+    rdfs:label "skid-mod-water" ;
+    ocs:placementId "nf-mod-water" ;
+    ocs:assetSlug "skid-mod-water" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-mod-water.hmc" ;
+    ocs:posX "341.0000"^^xsd:double ;
+    ocs:posY "0.3000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean ;
+    ocs:seatedIn zone:nf-skid-rack-2 ;
+    made:bayStart "2"^^xsd:integer ;
+    made:baySpan "2"^^xsd:integer .
+
+zone:nf-mod-urea
+    a made:CivicsFacility ;
+    rdfs:label "skid-mod-urea-recovery" ;
+    ocs:placementId "nf-mod-urea" ;
+    ocs:assetSlug "skid-mod-urea-recovery" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-mod-urea-recovery.hmc" ;
+    ocs:posX "342.8000"^^xsd:double ;
+    ocs:posY "0.3000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean ;
+    ocs:seatedIn zone:nf-skid-rack-2 ;
+    made:bayStart "4"^^xsd:integer ;
+    made:baySpan "2"^^xsd:integer .
+
+zone:nf-skid-materials
+    a made:CivicsFacility ;
+    rdfs:label "skid-iso-20-materials" ;
+    ocs:placementId "nf-skid-materials" ;
+    ocs:assetSlug "skid-iso-20-materials" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-iso-20-materials.hmc" ;
+    ocs:posX "349.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-rainwater-tank
+    a made:CivicsFacility ;
+    rdfs:label "rainwater-tank-stand" ;
+    ocs:placementId "nf-rainwater-tank" ;
+    ocs:assetSlug "rainwater-tank-stand" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/rainwater-tank-stand.hmc" ;
+    ocs:posX "356.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "39.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "engineered_pad" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-skid-synfuel
+    a made:CivicsFacility ;
+    rdfs:label "skid-iso-20-synfuel" ;
+    ocs:placementId "nf-skid-synfuel" ;
+    ocs:assetSlug "skid-iso-20-synfuel" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-iso-20-synfuel.hmc" ;
+    ocs:posX "306.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-mod-oil-press
+    a made:CivicsFacility ;
+    rdfs:label "skid-mod-oil-press" ;
+    ocs:placementId "nf-mod-oil-press" ;
+    ocs:assetSlug "skid-mod-oil-press" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-mod-oil-press.hmc" ;
+    ocs:posX "312.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-mod-oil-blend
+    a made:CivicsFacility ;
+    rdfs:label "skid-mod-oil-blend" ;
+    ocs:placementId "nf-mod-oil-blend" ;
+    ocs:assetSlug "skid-mod-oil-blend" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/skid-mod-oil-blend.hmc" ;
+    ocs:posX "315.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "compacted_grade" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-jatropha-stand
+    a made:CivicsFacility ;
+    rdfs:label "jatropha-stand" ;
+    ocs:placementId "nf-jatropha-stand" ;
+    ocs:assetSlug "jatropha-stand" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/jatropha-stand.hmc" ;
+    ocs:posX "319.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-pongamia-tree
+    a made:CivicsFacility ;
+    rdfs:label "pongamia-tree" ;
+    ocs:placementId "nf-pongamia-tree" ;
+    ocs:assetSlug "pongamia-tree" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/pongamia-tree.hmc" ;
+    ocs:posX "323.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-camelina-plot
+    a made:CivicsFacility ;
+    rdfs:label "camelina-plot" ;
+    ocs:placementId "nf-camelina-plot" ;
+    ocs:assetSlug "camelina-plot" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/camelina-plot.hmc" ;
+    ocs:posX "328.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "breakable" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-sunflower-phyto
+    a made:CivicsFacility ;
+    rdfs:label "sunflower-phytoremediation" ;
+    ocs:placementId "nf-sunflower-phyto" ;
+    ocs:assetSlug "sunflower-phytoremediation" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/sunflower-phytoremediation.hmc" ;
+    ocs:posX "334.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "breakable" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-compost-bay
+    a made:CivicsFacility ;
+    rdfs:label "compost-bay" ;
+    ocs:placementId "nf-compost-bay" ;
+    ocs:assetSlug "compost-bay" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/compost-bay.hmc" ;
+    ocs:posX "341.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-worm-farm
+    a made:CivicsFacility ;
+    rdfs:label "worm-farm" ;
+    ocs:placementId "nf-worm-farm" ;
+    ocs:assetSlug "worm-farm" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/worm-farm.hmc" ;
+    ocs:posX "346.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "breakable" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-market-garden
+    a made:CivicsFacility ;
+    rdfs:label "market-garden-bed" ;
+    ocs:placementId "nf-market-garden" ;
+    ocs:assetSlug "market-garden-bed" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/market-garden-bed.hmc" ;
+    ocs:posX "351.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-tomato-trellis
+    a made:CivicsFacility ;
+    rdfs:label "tomato-trellis-bed" ;
+    ocs:placementId "nf-tomato-trellis" ;
+    ocs:assetSlug "tomato-trellis-bed" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/tomato-trellis-bed.hmc" ;
+    ocs:posX "356.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "breakable" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-orchard-tree
+    a made:CivicsFacility ;
+    rdfs:label "orchard-fruit-tree" ;
+    ocs:placementId "nf-orchard-tree" ;
+    ocs:assetSlug "orchard-fruit-tree" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/orchard-fruit-tree.hmc" ;
+    ocs:posX "361.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-citrus-tree
+    a made:CivicsFacility ;
+    rdfs:label "citrus-tree" ;
+    ocs:placementId "nf-citrus-tree" ;
+    ocs:assetSlug "citrus-tree" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/citrus-tree.hmc" ;
+    ocs:posX "365.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "29.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_rooted" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "rooted_sway" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-poultry-house
+    a made:CivicsFacility ;
+    rdfs:label "poultry-house-and-run" ;
+    ocs:placementId "nf-poultry-house" ;
+    ocs:assetSlug "poultry-house-and-run" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/poultry-house-and-run.hmc" ;
+    ocs:posX "357.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "48.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-livestock-shelter
+    a made:CivicsFacility ;
+    rdfs:label "small-livestock-shelter" ;
+    ocs:placementId "nf-livestock-shelter" ;
+    ocs:assetSlug "small-livestock-shelter" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/small-livestock-shelter.hmc" ;
+    ocs:posX "357.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "56.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_footings" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "static_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-reed-bed-wetland
+    a made:CivicsFacility ;
+    rdfs:label "reed-bed-wetland" ;
+    ocs:placementId "nf-reed-bed-wetland" ;
+    ocs:assetSlug "reed-bed-wetland" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/reed-bed-wetland.hmc" ;
+    ocs:posX "351.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "66.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "breakable" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-natural-pool
+    a made:CivicsFacility ;
+    rdfs:label "natural-pool" ;
+    ocs:placementId "nf-natural-pool" ;
+    ocs:assetSlug "natural-pool" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/natural-pool.hmc" ;
+    ocs:posX "358.0000"^^xsd:double ;
+    ocs:posY "0.0000"^^xsd:double ;
+    ocs:posZ "66.0000"^^xsd:double ;
+    ocs:yawRad "0.0000"^^xsd:double ;
+    made:substrate "soil_bed" ;
+    made:waterRelation "above_grade" ;
+    made:collisionResponse "yield_then_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .
+
+zone:nf-river-pontoon
+    a made:CivicsFacility ;
+    rdfs:label "river-pontoon" ;
+    ocs:placementId "nf-river-pontoon" ;
+    ocs:assetSlug "river-pontoon" ;
+    ocs:assetKind "kit" ;
+    ocs:epochViewport "nearFuture" ;
+    ocs:hmcUrl "/production/civics-kit/river-pontoon.hmc" ;
+    ocs:posX "336.0000"^^xsd:double ;
+    ocs:posY "0.2200"^^xsd:double ;
+    ocs:posZ "80.0000"^^xsd:double ;
+    ocs:yawRad "1.5700"^^xsd:double ;
+    made:substrate "water_surface" ;
+    made:waterRelation "afloat" ;
+    made:collisionResponse "yield_then_stop" ;
+    made:notAPlaceUpgradeClaim "true"^^xsd:boolean .

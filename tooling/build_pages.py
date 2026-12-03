@@ -138,6 +138,9 @@ def ignore_filter(directory: str, contents: list[str]) -> set[str]:
         if rel_dir == "evidence" and name == "prior-local-files":
             ignored.add(name)
             continue
+        if rel_dir == "site/pkg/native-world" and name == "qualified":
+            ignored.add(name)
+            continue
         if ("/artifacts" in f"/{rel_dir}") and name.endswith((".hmc", ".dxf", ".10d", ".html")):
             ignored.add(name)
             continue

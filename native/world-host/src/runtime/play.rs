@@ -103,7 +103,7 @@ impl Default for PlayerExplorerState {
     fn default() -> Self {
         Self {
             sex: "male".into(),
-            name: "Alex".into(),
+            name: "Tim".into(),
             height_scale: 1.0,
             active_clip: "idle".into(),
             action_override: None,
@@ -143,6 +143,12 @@ struct LivePlayBridge {
     last_explorer_sig: (i64, i64, i64, i32, u8, String),
     last_wildlife_sync_ms: f64,
     wildlife_clock_s: f64,
+    path_player: Option<super::space_paths::PathPlayer>,
+    celestial_stream_inflight: bool,
+    local_pilot_stream_inflight: bool,
+    local_plume_stream_inflight: bool,
+    space_clock_s: f64,
+    star_dome: super::hyg_star_dome::HygStarDome,
 }
 
 impl LivePlayBridge {
@@ -188,6 +194,12 @@ impl LivePlayBridge {
             last_explorer_sig: (0, 0, 0, 0, 0, String::new()),
             last_wildlife_sync_ms: 0.0,
             wildlife_clock_s: 0.0,
+            path_player: None,
+            celestial_stream_inflight: false,
+            local_pilot_stream_inflight: false,
+            local_plume_stream_inflight: false,
+            space_clock_s: 0.0,
+            star_dome: super::hyg_star_dome::HygStarDome::fallback_seed(),
         }
     }
 }
@@ -255,6 +267,11 @@ pub(super) fn init_ewm_bridge(
         br.telemetry.budget_max_bytes = max_bytes;
     });
     if let Ok(mut w) = state.try_borrow_mut() {
+        if let Ok(index) = super::knowledge::QuinIndex::from_host(&w.host) {
+            PLAY_BRIDGE.with(|b| {
+                b.borrow_mut().ocs_tree.merge_from_quin_index(&index);
+            });
+        }
         publish_ewm_state(&mut w);
     }
 }
@@ -526,6 +543,20 @@ fn baked_mesh_placement_3d(
     (translation, q, scale)
 }
 
+fn live_ground_at(
+    x: f64,
+    z: f64,
+    region: Option<&super::drive_region::DriveRegion>,
+) -> f64 {
+    if let Some(r) = region {
+        r.height(x, z)
+    } else if x.abs() <= 300.0 && z.abs() <= 300.0 {
+        super::locomotion::catchment_height_at(x, z)
+    } else {
+        corridor_height_at(x, z)
+    }
+}
+
 fn sample_footprint_plane(
     cx: f64,
     cz: f64,
@@ -535,26 +566,26 @@ fn sample_footprint_plane(
     fallback_y: f64,
     region: Option<&super::drive_region::DriveRegion>,
 ) -> (f64, f64, f64) {
-    let Some(r) = region else {
-        return (fallback_y, 0.0, 0.0);
+    let height = |x: f64, z: f64| -> f64 {
+        if let Some(r) = region {
+            r.height(x, z)
+        } else {
+            super::locomotion::catchment_height_at(x, z)
+        }
     };
-    let fx = -yaw_rad.sin();
-    let fz = -yaw_rad.cos();
-    let lx = -yaw_rad.cos();
-    let lz = yaw_rad.sin();
-    let h_c = r.height(cx, cz);
-    let h_fl = r.height(cx + fx * half_wheelbase + lx * half_track, cz + fz * half_wheelbase + lz * half_track);
-    let h_fr = r.height(cx + fx * half_wheelbase - lx * half_track, cz + fz * half_wheelbase - lz * half_track);
-    let h_rl = r.height(cx - fx * half_wheelbase + lx * half_track, cz - fz * half_wheelbase + lz * half_track);
-    let h_rr = r.height(cx - fx * half_wheelbase - lx * half_track, cz - fz * half_wheelbase - lz * half_track);
-    let h_front = 0.5 * (h_fl + h_fr);
-    let h_rear = 0.5 * (h_rl + h_rr);
-    let h_left = 0.5 * (h_fl + h_rl);
-    let h_right = 0.5 * (h_fr + h_rr);
-    let avg_y = 0.25 * (h_fl + h_fr + h_rl + h_rr);
-    let pitch = (h_rear - h_front).atan2(2.0 * half_wheelbase).clamp(-0.35, 0.35);
-    let roll = (h_left - h_right).atan2(2.0 * half_track).clamp(-0.28, 0.28);
-    (avg_y.max(h_c), pitch, roll)
+    let (avg_y, pitch, roll) = super::locomotion::sample_contact_plane(
+        cx,
+        cz,
+        yaw_rad,
+        half_wheelbase,
+        half_track,
+        height,
+    );
+    if avg_y.is_finite() {
+        (avg_y, pitch, roll)
+    } else {
+        (fallback_y, 0.0, 0.0)
+    }
 }
 
 fn quat_mul(a: [f64; 4], b: [f64; 4]) -> [f64; 4] {
@@ -1269,7 +1300,9 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
     let mut changed = false;
     for asset in &mut w.scene.assets {
         if asset.id == "player-explorer-male" || asset.id == "player-explorer-female" {
-            let show = asset.id == active_asset_id && !hide_in_cockpit;
+            let show = asset.id == active_asset_id
+                && !hide_in_cockpit
+                && !super::space_taxi::walk_avatar_hidden();
             if let Some(p) = asset.placements.first_mut() {
                 if show {
                     p.translation = target_pos;
@@ -1335,7 +1368,7 @@ fn apply_vehicle_camera(w: &mut World, rig: &VehicleRig) {
                 .pose
         } else {
             br.vehicle_camera
-                .step_for_rig(rig, throttle, 1.0 / 60.0, corridor_height_at)
+                .step_for_rig(rig, throttle, 1.0 / 60.0, |x, z| live_ground_at(x, z, None))
                 .pose
         }
     });
@@ -1523,6 +1556,16 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
 
         if code == "KeyF" || matches!(key.as_str(), "f" | "F") {
             k.prevent_default();
+            if let Ok(mut w) = s.try_borrow_mut() {
+                match super::space_taxi::handle_world_key(&mut w, &key, &code) {
+                    Ok(true) => {
+                        k.stop_propagation();
+                        return;
+                    }
+                    Err(err) => show_error(err),
+                    Ok(false) => {}
+                }
+            }
             set_vehicle_active(&s, None);
             return;
         }
@@ -1538,6 +1581,16 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         }
         if !is_vehicle_active() && (code == "KeyE" || matches!(key.as_str(), "e" | "E")) {
             k.prevent_default();
+            if let Ok(mut w) = s.try_borrow_mut() {
+                match super::space_taxi::handle_world_key(&mut w, &key, &code) {
+                    Ok(true) => {
+                        k.stop_propagation();
+                        return;
+                    }
+                    Err(err) => show_error(err),
+                    Ok(false) => {}
+                }
+            }
             PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
                 let until = br.wildlife_clock_s + 2.2;
@@ -1650,11 +1703,11 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             k.prevent_default();
             let rig = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
-                let ground_y = if let Some(region) = br.drive_region.as_ref() {
-                    region.height(br.vehicle.x, br.vehicle.z)
-                } else {
-                    corridor_height_at(br.vehicle.x, br.vehicle.z)
-                };
+                let ground_y = live_ground_at(
+                    br.vehicle.x,
+                    br.vehicle.z,
+                    br.drive_region.as_deref(),
+                );
                 br.vehicle.recover_upright(ground_y);
                 let rig = br.vehicle.clone();
                 br.vehicle_camera.snap_to_rig(&rig);
@@ -1930,8 +1983,8 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 br.vehicle.teleport_to(x, z, yaw, |px, pz| region.height(px, pz));
                 h
             } else {
-                let h = corridor_height_at(x, z);
-                br.vehicle.teleport_to(x, z, yaw, corridor_height_at);
+                let h = live_ground_at(x, z, None);
+                br.vehicle.teleport_to(x, z, yaw, |px, pz| live_ground_at(px, pz, None));
                 h
             };
             let rig = br.vehicle.clone();
@@ -2013,11 +2066,11 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     event(win.unchecked_ref(), "webizen:vehicle-recover", move |_| {
         let rig = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            let ground_y = if let Some(region) = br.drive_region.as_ref() {
-                region.height(br.vehicle.x, br.vehicle.z)
-            } else {
-                corridor_height_at(br.vehicle.x, br.vehicle.z)
-            };
+            let ground_y = live_ground_at(
+                br.vehicle.x,
+                br.vehicle.z,
+                br.drive_region.as_deref(),
+            );
             br.vehicle.recover_upright(ground_y);
             let rig = br.vehicle.clone();
             br.vehicle_camera.snap_to_rig(&rig);
@@ -2216,7 +2269,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                                 .drive_region
                                 .as_ref()
                                 .map(|r| r.height(ax, az))
-                                .unwrap_or_else(|| corridor_height_at(ax, az))
+                                .unwrap_or_else(|| live_ground_at(ax, az, None))
                         });
                         for m in meshes {
                             let off = m.offset_enu_m.unwrap_or([0.0, 0.0, 0.0]);
@@ -2461,6 +2514,26 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         }
     })?;
 
+    // CustomEvent: webizen:select-space-path (one-click planetary route from Construct Launch Deck)
+    event(win.unchecked_ref(), "webizen:select-space-path", move |e| {
+        let Some(path_id) = event_detail(&e).and_then(|d| detail_str(&d, "path_id")) else {
+            return;
+        };
+        let clean = path_id.trim();
+        if clean.is_empty() {
+            return;
+        }
+        super::locomotion::with_core_mut(|core| {
+            super::space_taxi::ensure_boarded_chase(core);
+        });
+        if select_charted_path(clean) {
+            text(
+                "native-world-status",
+                &format!("OCS Star Taxi charted route engaged: {clean}. WASD/Arrows yield to free-fly."),
+            );
+        }
+    })?;
+
     // Default Cotter Drive lighting to Golden Hour (warm late-afternoon sun where both bush birds
     // and crepuscular kangaroos/wombats/platypus are visible; switch to Midday to see midday shade rest!)
     if PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_some()) {
@@ -2480,6 +2553,7 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
     let keep = closure.clone();
     let s = state.clone();
     *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
+        let in_local_enu = super::locomotion::current_regime() == ScaleRegime::LocalEnu;
         // Step vehicle dynamics & publish window.__webizenVehicleState at frame rate
         let (vehicle_snapshot, vehicle_active) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
@@ -2489,82 +2563,96 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                 0.0
             };
             br.last_vehicle_stamp_ms = stamp;
-            br.wildlife_clock_s += dt_s;
-            if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
-                let input = if br.vehicle.active {
-                    combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
-                } else {
-                    VehicleInput::default()
-                };
-                if let Some(region) = br.drive_region.clone() {
-                    let (x, z) = (br.vehicle.x, br.vehicle.z);
-                    let surface = region.surface(x, z);
-                    let mut input = input;
-                    if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
-                        // Arrest rollback before engaging forward drive on the measured slope.
-                        input.throttle = 0.;
-                        input.handbrake = true;
-                    } else if br.vehicle.speed_mps.abs() < 0.18 && input.throttle < 0.02 && input.brake < 0.02 {
-                        input.handbrake = true;
+            if in_local_enu {
+                br.wildlife_clock_s += dt_s;
+                if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
+                    let input = if br.vehicle.active {
+                        combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
+                    } else {
+                        VehicleInput::default()
+                    };
+                    if let Some(region) = br.drive_region.clone() {
+                        let (x, z) = (br.vehicle.x, br.vehicle.z);
+                        let surface = region.surface(x, z);
+                        let mut input = input;
+                        if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
+                            // Arrest rollback before engaging forward drive on the measured slope.
+                            input.throttle = 0.;
+                            input.handbrake = true;
+                        } else if br.vehicle.speed_mps.abs() < 0.18 && input.throttle < 0.02 && input.brake < 0.02 {
+                            input.handbrake = true;
+                        }
+                        br.vehicle.step_with_terrain(input, dt_s, |x, z| region.height(x, z),
+                            Some(surface), &[]);
+                        if !region.contains(br.vehicle.x, br.vehicle.z) {
+                            let yaw = br.vehicle.yaw;
+                            br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
+                            br.vehicle.enter();
+                        }
+                    } else {
+                        let obstacles = br.vehicle_obstacles.clone();
+                        br.vehicle.step_with_terrain(
+                            input,
+                            dt_s,
+                            |x, z| live_ground_at(x, z, None),
+                            None,
+                            &obstacles,
+                        );
                     }
-                    br.vehicle.step_with_terrain(input, dt_s, |x, z| region.height(x, z),
-                        Some(surface), &[]);
-                    if !region.contains(br.vehicle.x, br.vehicle.z) {
-                        let yaw = br.vehicle.yaw;
-                        br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
-                        br.vehicle.enter();
-                    }
-                } else {
-                    let obstacles = br.vehicle_obstacles.clone();
-                    br.vehicle.step_with_terrain(input, dt_s, corridor_height_at, None, &obstacles);
+                    let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
+                    br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
+                    let pos_enu = [br.vehicle.x, br.vehicle.z];
+                    let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
+                    let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
+                    let _ = br.floating_origin.maybe_rebase(pos_enu);
+                    let _ = br.wildlife.step(dt_s, pos_enu, [vx, vz], 2.4);
                 }
-                let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
-                br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
-                let pos_enu = [br.vehicle.x, br.vehicle.z];
-                let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
-                let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
-                let _ = br.floating_origin.maybe_rebase(pos_enu);
-                let _ = br.wildlife.step(dt_s, pos_enu, [vx, vz], 2.4);
             }
             (br.vehicle.clone(), br.vehicle.active)
         });
 
         let mode = current_mode();
         let rhizo = rhizosphere_xray_active();
-        let (w_pos, w_yaw, walk_speed, _w_sprint, w_grounded, w_posture, _) =
-            super::locomotion::walker_full_state();
-        let explorer_sig = PLAY_BRIDGE.with(|b| {
-            let br = b.borrow();
-            let act_tag = br
-                .player_explorer
-                .action_override
-                .as_ref()
-                .map(|(a, _)| a.clone())
-                .unwrap_or_default();
-            let p_code = match w_posture {
-                super::locomotion::ExplorerPosture::Standing => 0u8,
-                super::locomotion::ExplorerPosture::Crouching => 1u8,
-                super::locomotion::ExplorerPosture::Sitting => 2u8,
-            } | if !w_grounded { 4u8 } else { 0u8 };
-            (
-                (w_pos[0] * 100.0).round() as i64,
-                (w_pos[1] * 100.0).round() as i64,
-                (w_pos[2] * 100.0).round() as i64,
-                (w_yaw * 100.0).round() as i32,
-                p_code,
-                act_tag,
-            )
-        });
-        let explorer_moved_or_posed = PLAY_BRIDGE.with(|b| {
-            let mut br = b.borrow_mut();
-            let changed = br.last_explorer_sig != explorer_sig;
-            if changed {
-                br.last_explorer_sig = explorer_sig;
-            }
-            changed
-        });
-        let actively_walking = mode == MovementMode::WalkExplore
-            && (walk_speed > 0.02 || !w_grounded || explorer_moved_or_posed);
+        let (actively_walking, explorer_moved_or_posed) = if in_local_enu {
+            let (w_pos, w_yaw, walk_speed, _w_sprint, w_grounded, w_posture, _) =
+                super::locomotion::walker_full_state();
+            let explorer_sig = PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                let act_tag = br
+                    .player_explorer
+                    .action_override
+                    .as_ref()
+                    .map(|(a, _)| a.clone())
+                    .unwrap_or_default();
+                let p_code = match w_posture {
+                    super::locomotion::ExplorerPosture::Standing => 0u8,
+                    super::locomotion::ExplorerPosture::Crouching => 1u8,
+                    super::locomotion::ExplorerPosture::Sitting => 2u8,
+                } | if !w_grounded { 4u8 } else { 0u8 };
+                (
+                    (w_pos[0] * 100.0).round() as i64,
+                    (w_pos[1] * 100.0).round() as i64,
+                    (w_pos[2] * 100.0).round() as i64,
+                    (w_yaw * 100.0).round() as i32,
+                    p_code,
+                    act_tag,
+                )
+            });
+            let changed = PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                let changed = br.last_explorer_sig != explorer_sig;
+                if changed {
+                    br.last_explorer_sig = explorer_sig;
+                }
+                changed
+            });
+            let walking = mode == MovementMode::WalkExplore
+                && (walk_speed > 0.02 || !w_grounded || changed);
+            (walking, changed)
+        } else {
+            (false, false)
+        };
+        let _ = explorer_moved_or_posed;
         let (should_publish, should_animate_wildlife, should_publish_vehicle) = PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
             let pub_now = mode != br.last_mode
@@ -2573,8 +2661,8 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                 || (stamp - br.last_publish_ms) >= 350.0;
             // Throttle idle wildlife/instance re-pack to 150 ms (~6.6 Hz); run smooth 33 ms when moving
             let anim_interval = if vehicle_active || actively_walking { 33.0 } else { 150.0 };
-            let anim_now = (stamp - br.last_wildlife_sync_ms) >= anim_interval;
-            let veh_pub = vehicle_active || pub_now;
+            let anim_now = in_local_enu && (stamp - br.last_wildlife_sync_ms) >= anim_interval;
+            let veh_pub = in_local_enu && (vehicle_active || pub_now);
             (pub_now, anim_now, veh_pub)
         });
 
@@ -2582,32 +2670,36 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             publish_vehicle_state(&vehicle_snapshot);
         }
 
-        if vehicle_active || actively_walking || should_publish || should_animate_wildlife {
+        if (in_local_enu && (vehicle_active || actively_walking || should_animate_wildlife))
+            || should_publish
+        {
             if let Ok(mut w) = s.try_borrow_mut() {
                 let mut instances_dirty = false;
-                if vehicle_active {
-                    instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
-                    apply_vehicle_camera(&mut w, &vehicle_snapshot);
-                } else if should_publish {
-                    instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
-                }
-                if should_animate_wildlife {
-                    let anim_s = PLAY_BRIDGE.with(|b| {
-                        let mut br = b.borrow_mut();
-                        br.last_wildlife_sync_ms = stamp;
-                        br.wildlife_clock_s
-                    });
-                    instances_dirty |=
-                        apply_wildlife_scene_placements(&mut w, &vehicle_snapshot, anim_s);
-                    instances_dirty |=
-                        apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
-                } else if actively_walking {
-                    let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
-                    instances_dirty |=
-                        apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
-                }
-                if instances_dirty {
-                    flush_resident_instances(&mut w);
+                if in_local_enu {
+                    if vehicle_active {
+                        instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
+                        apply_vehicle_camera(&mut w, &vehicle_snapshot);
+                    } else if should_publish {
+                        instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
+                    }
+                    if should_animate_wildlife {
+                        let anim_s = PLAY_BRIDGE.with(|b| {
+                            let mut br = b.borrow_mut();
+                            br.last_wildlife_sync_ms = stamp;
+                            br.wildlife_clock_s
+                        });
+                        instances_dirty |=
+                            apply_wildlife_scene_placements(&mut w, &vehicle_snapshot, anim_s);
+                        instances_dirty |=
+                            apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
+                    } else if actively_walking {
+                        let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+                        instances_dirty |=
+                            apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
+                    }
+                    if instances_dirty {
+                        flush_resident_instances(&mut w);
+                    }
                 }
                 if should_publish {
                     PLAY_BRIDGE.with(|b| {
@@ -2640,12 +2732,1126 @@ const PICK_SLOP_FRAC: f32 = 0.12;
 const PICK_SLOP_MIN: f32 = 48.0;
 const PICK_SLOP_MAX: f32 = 160.0;
 
+pub(super) struct CabinHudLive {
+    pub boarded_craft: Option<&'static str>,
+    pub regime: &'static str,
+    pub active_ocs_frame: String,
+    pub frame_usri: Option<String>,
+    pub path_id: Option<String>,
+    pub copilot_line: Option<String>,
+}
+
+pub(super) fn cabin_hud_live() -> CabinHudLive {
+    let boarded_craft = super::space_taxi::boarded_craft();
+    let regime = super::locomotion::current_regime().as_str();
+    PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        let frame_usri = br
+            .ocs_tree
+            .get(&br.active_ocs_frame)
+            .map(|n| n.usri.clone());
+        let (path_id, copilot_line) = match br.path_player.as_ref() {
+            Some(p) => (
+                p.selected_id().map(str::to_string),
+                p.copilot_line().map(str::to_string),
+            ),
+            None => (None, None),
+        };
+        CabinHudLive {
+            boarded_craft,
+            regime,
+            active_ocs_frame: br.active_ocs_frame.clone(),
+            frame_usri,
+            path_id,
+            copilot_line,
+        }
+    })
+}
+
+pub(super) fn charted_path_picker_entries() -> Vec<(String, String)> {
+    PLAY_BRIDGE.with(|b| {
+        b.borrow()
+            .path_player
+            .as_ref()
+            .map(|p| {
+                p.picker_entries()
+                    .into_iter()
+                    .map(|e| (e.id, e.label))
+                    .collect()
+            })
+            .unwrap_or_default()
+    })
+}
+
+pub(super) fn select_charted_path(id: &str) -> bool {
+    PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let Some(player) = br.path_player.as_mut() else {
+            return id.is_empty();
+        };
+        if id.is_empty() {
+            player.clear();
+            true
+        } else {
+            player.select(id).is_ok()
+        }
+    })
+}
+
+/// SPACE-10: GPU-instance Earth/Moon/Sun/Starman when `ScaleRegime != LocalEnu`.
+/// LocalEnu stows those Enhancement placements; first-paint identities are untouched.
+fn apply_celestial_scene_placements(w: &mut World, space_clock_s: f64) -> bool {
+    if w.upload.is_null() {
+        return false;
+    }
+    if !w
+        .scene
+        .assets
+        .iter()
+        .any(|a| super::celestial_bodies::is_celestial_mesh_id(&a.id))
+    {
+        return false;
+    }
+    let regime = super::locomotion::current_regime();
+    let (core_pos, altitude_m) = if current_mode() == MovementMode::ObserveOrbit {
+        let alt = w
+            .receipt
+            .get("locomotion")
+            .and_then(|l| l.get("altitude_m"))
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| (w.camera.target[1] as f64).max(0.0));
+        ([0.0, alt, 0.0], alt)
+    } else {
+        super::locomotion::with_core_mut(|core| (core.pos, core.altitude_m()))
+    };
+    let instances = PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        if regime == ScaleRegime::LocalEnu {
+            Vec::new()
+        } else {
+            let (camera_world, _) = super::celestial_bodies::chase_space_camera_world(
+                &br.ocs_tree,
+                core_pos,
+                altitude_m,
+            );
+            super::celestial_bodies::instance_celestial_bodies(&br.ocs_tree, camera_world, regime)
+        }
+    });
+    let mut changed = false;
+    for asset in &mut w.scene.assets {
+        if !super::celestial_bodies::is_celestial_mesh_id(&asset.id) {
+            continue;
+        }
+        let next = instances.iter().find(|inst| inst.mesh_id == asset.id).map(|inst| {
+            super::celestial_bodies::horizon_gpu_placement_with_spin(
+                inst,
+                altitude_m,
+                regime,
+                space_clock_s,
+            )
+        });
+        let (id, translation, rotation, scale) = match next {
+            Some(p) => (p.id, p.translation, p.rotation, p.scale),
+            None => (
+                format!("stowed-{}", asset.id),
+                [0.0, -500.0, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+                [0.01, 0.01, 0.01],
+            ),
+        };
+        if asset.placements.is_empty() {
+            asset.placements.push(super::instances::Placement {
+                id,
+                translation,
+                rotation,
+                scale,
+            });
+            changed = true;
+        } else {
+            let p = &mut asset.placements[0];
+            if p.translation != translation || p.rotation != rotation || p.scale != scale {
+                p.id = id;
+                p.translation = translation;
+                p.rotation = rotation;
+                p.scale = scale;
+                changed = true;
+            }
+        }
+    }
+    w.receipt["celestial_instances"] = json!(instances
+        .iter()
+        .map(|inst| inst.id)
+        .collect::<Vec<_>>());
+    w.receipt["celestial_regime"] = json!(regime.as_str());
+    changed
+}
+
+#[cfg(target_arch = "wasm32")]
+fn celestial_has_id(w: &World, id: &str) -> bool {
+    let Some(arr) = w.celestial_js_assets.as_ref() else {
+        return false;
+    };
+    for idx in 0..arr.length() {
+        let item = arr.get(idx);
+        if let Ok(val) = js_sys::Reflect::get(&item, &JsValue::from_str("id")) {
+            if val.as_string().as_deref() == Some(id) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Range-in celestial Enhancement `.10d` + live `ocs-star-taxi` when the visitor leaves LocalEnu.
+/// Meshes are not part of the wasm compile and are not fetched at woodland boot.
+fn request_celestial_stream(state: &Shared, w: &World) {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = (state, w);
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let regime = super::locomotion::current_regime();
+        if regime == ScaleRegime::LocalEnu {
+            return;
+        }
+        let mut missing: Vec<Asset> = Vec::new();
+        if !celestial_has_id(w, super::space_taxi::PLAYABLE_SLUG) {
+            let existing = w
+                .scene
+                .assets
+                .iter()
+                .find(|a| a.id == super::space_taxi::PLAYABLE_SLUG);
+            let sha256 = existing.map(|a| a.sha256.clone()).unwrap_or_default();
+            let url = existing
+                .map(|a| a.url.clone())
+                .unwrap_or_else(|| "/production/space-camp/ocs-star-taxi.10d".to_string());
+            missing.push(Asset {
+                id: super::space_taxi::PLAYABLE_SLUG.to_string(),
+                url,
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256,
+                placements: Vec::new(),
+            });
+        }
+        if !celestial_has_id(w, super::space_taxi::EVA_PILOT_SLUG) {
+            let existing = w
+                .scene
+                .assets
+                .iter()
+                .find(|a| a.id == super::space_taxi::EVA_PILOT_SLUG);
+            let sha256 = existing.map(|a| a.sha256.clone()).unwrap_or_default();
+            let url = existing
+                .map(|a| a.url.clone())
+                .unwrap_or_else(|| super::space_taxi::EVA_PILOT_URL.to_string());
+            missing.push(Asset {
+                id: super::space_taxi::EVA_PILOT_SLUG.to_string(),
+                url,
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256,
+                placements: Vec::new(),
+            });
+        }
+        if !celestial_has_id(w, super::space_taxi::BOOSTER_PLUME_SLUG) {
+            let existing = w
+                .scene
+                .assets
+                .iter()
+                .find(|a| a.id == super::space_taxi::BOOSTER_PLUME_SLUG);
+            let sha256 = existing.map(|a| a.sha256.clone()).unwrap_or_default();
+            let url = existing
+                .map(|a| a.url.clone())
+                .unwrap_or_else(|| super::space_taxi::BOOSTER_PLUME_URL.to_string());
+            missing.push(Asset {
+                id: super::space_taxi::BOOSTER_PLUME_SLUG.to_string(),
+                url,
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256,
+                placements: Vec::new(),
+            });
+        }
+        for spec in super::celestial_bodies::bodies_for_regime(regime) {
+            if spec.mesh_id != super::celestial_bodies::MESH_EARTH_ATMOSPHERE
+                && !celestial_has_id(w, spec.mesh_id)
+            {
+                missing.push(spec.to_scene_asset());
+            }
+        }
+        if missing.is_empty() {
+            return;
+        }
+        let inflight = PLAY_BRIDGE.with(|b| b.borrow().celestial_stream_inflight);
+        if inflight {
+            return;
+        }
+        PLAY_BRIDGE.with(|b| b.borrow_mut().celestial_stream_inflight = true);
+        let s = state.clone();
+        let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+        wasm_bindgen_futures::spawn_local(async move {
+            for asset in missing {
+                match super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                    "space-camp-celestial",
+                    asset,
+                    0,
+                    &s,
+                    &dw,
+                )
+                .await
+                {
+                    Ok(rec) => {
+                        web_sys::console::log_1(&super::err(format!(
+                            "celestial {} uploaded_to_portal={} bytes={}",
+                            rec.id, rec.uploaded_to_portal, rec.bytes
+                        )));
+                    }
+                    Err(error) => web_sys::console::warn_1(&error),
+                }
+            }
+            PLAY_BRIDGE.with(|b| b.borrow_mut().celestial_stream_inflight = false);
+        });
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn request_local_pilot_stream(_state: &Shared, _w: &World) {}
+
+#[cfg(target_arch = "wasm32")]
+fn request_local_pilot_stream(state: &Shared, w: &World) {
+    let has_scene_asset = w
+        .scene
+        .assets
+        .iter()
+        .any(|a| a.id == super::space_taxi::EVA_PILOT_SLUG);
+    let mounted = if w.resident_js_assets.is_some() {
+        has_scene_asset && super::dynamic_world::resident_has_id(w, super::space_taxi::EVA_PILOT_SLUG)
+    } else if has_scene_asset {
+        let in_upload = w
+            .upload
+            .get("parts")
+            .and_then(Value::as_array)
+            .map(|parts| {
+                parts.iter().any(|p| {
+                    p.get("id").and_then(Value::as_str) == Some(super::space_taxi::EVA_PILOT_SLUG)
+                })
+            })
+            .unwrap_or(false);
+        let queued_for_ewm = w.ewm.is_some()
+            && w.scene.assets.iter().any(|a| {
+                a.id == super::space_taxi::EVA_PILOT_SLUG && !a.sha256.is_empty()
+            });
+        in_upload || queued_for_ewm
+    } else {
+        false
+    };
+    if mounted {
+        return;
+    }
+    let inflight = PLAY_BRIDGE.with(|b| b.borrow().local_pilot_stream_inflight);
+    if inflight {
+        return;
+    }
+    PLAY_BRIDGE.with(|b| b.borrow_mut().local_pilot_stream_inflight = true);
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    let asset = Asset {
+        id: super::space_taxi::EVA_PILOT_SLUG.to_string(),
+        url: super::space_taxi::EVA_PILOT_URL.to_string(),
+        colour: [1.0, 1.0, 1.0, 1.0],
+        sha256: String::new(),
+        placements: Vec::new(),
+    };
+    wasm_bindgen_futures::spawn_local(async move {
+        match super::dynamic_world::fetch_and_mount_dynamic_mesh(
+            "space-camp-local",
+            asset,
+            0,
+            &s,
+            &dw,
+        )
+        .await
+        {
+            Ok(rec) => {
+                web_sys::console::log_1(&super::err(format!(
+                    "local pilot {} uploaded_to_portal={} bytes={}",
+                    rec.id, rec.uploaded_to_portal, rec.bytes
+                )));
+            }
+            Err(error) => web_sys::console::warn_1(&error),
+        }
+        PLAY_BRIDGE.with(|b| b.borrow_mut().local_pilot_stream_inflight = false);
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn request_local_plume_stream(_state: &Shared, _w: &World) {}
+
+#[cfg(target_arch = "wasm32")]
+fn request_local_plume_stream(state: &Shared, w: &World) {
+    let has_scene_asset = w
+        .scene
+        .assets
+        .iter()
+        .any(|a| a.id == super::space_taxi::BOOSTER_PLUME_SLUG);
+    let mounted = if w.resident_js_assets.is_some() {
+        has_scene_asset && super::dynamic_world::resident_has_id(w, super::space_taxi::BOOSTER_PLUME_SLUG)
+    } else if has_scene_asset {
+        let in_upload = w
+            .upload
+            .get("parts")
+            .and_then(Value::as_array)
+            .map(|parts| {
+                parts.iter().any(|p| {
+                    p.get("id").and_then(Value::as_str) == Some(super::space_taxi::BOOSTER_PLUME_SLUG)
+                })
+            })
+            .unwrap_or(false);
+        let queued_for_ewm = w.ewm.is_some()
+            && w.scene.assets.iter().any(|a| {
+                a.id == super::space_taxi::BOOSTER_PLUME_SLUG && !a.sha256.is_empty()
+            });
+        in_upload || queued_for_ewm
+    } else {
+        false
+    };
+    if mounted {
+        return;
+    }
+    let inflight = PLAY_BRIDGE.with(|b| b.borrow().local_plume_stream_inflight);
+    if inflight {
+        return;
+    }
+    PLAY_BRIDGE.with(|b| b.borrow_mut().local_plume_stream_inflight = true);
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    let asset = Asset {
+        id: super::space_taxi::BOOSTER_PLUME_SLUG.to_string(),
+        url: super::space_taxi::BOOSTER_PLUME_URL.to_string(),
+        colour: [1.0, 1.0, 1.0, 1.0],
+        sha256: String::new(),
+        placements: Vec::new(),
+    };
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+            "space-camp-local",
+            asset,
+            0,
+            &s,
+            &dw,
+        )
+        .await;
+        PLAY_BRIDGE.with(|b| b.borrow_mut().local_plume_stream_inflight = false);
+    });
+}
+
+fn upsert_single_placement(
+    asset: &mut Asset,
+    placement_id: &str,
+    translation: [f64; 3],
+    rotation: [f64; 4],
+    scale: [f64; 3],
+) -> bool {
+    if asset.placements.is_empty() {
+        asset.placements.push(super::instances::Placement {
+            id: placement_id.to_string(),
+            translation,
+            rotation,
+            scale,
+        });
+        return true;
+    }
+    let p = &mut asset.placements[0];
+    if p.translation != translation || p.rotation != rotation || p.scale != scale {
+        p.id = placement_id.to_string();
+        p.translation = translation;
+        p.rotation = rotation;
+        p.scale = scale;
+        return true;
+    }
+    false
+}
+
+fn space_taxi_flight_rotation(
+    core_yaw: f32,
+    core_pitch: f32,
+    keys_up: bool,
+    keys_down: bool,
+) -> [f64; 4] {
+    let rot_y = core_yaw as f64 + std::f64::consts::PI;
+    let key_climb = if keys_up { 0.24 } else { 0.0 } - if keys_down { 0.24 } else { 0.0 };
+    let look_climb = -(core_pitch as f64 - super::space_taxi::CHASE_PITCH as f64);
+    let pitch_x = -(look_climb * 0.45 + key_climb).clamp(-0.38, 0.38);
+    quat_yaw_pitch_roll(rot_y, pitch_x, 0.0)
+}
+
+fn apply_space_taxi_placement(
+    w: &mut World,
+    in_local_enu: bool,
+    boarded: bool,
+    third_person: bool,
+    core_pos: [f64; 3],
+    core_yaw: f32,
+    core_pitch: f32,
+    keys_up: bool,
+    keys_down: bool,
+) -> bool {
+    let Some(asset) = w
+        .scene
+        .assets
+        .iter_mut()
+        .find(|a| a.id == super::space_taxi::PLAYABLE_SLUG)
+    else {
+        return false;
+    };
+    let (translation, rotation, scale) = if !in_local_enu {
+        if third_person {
+            (
+                [0.0, -0.50, 0.0],
+                space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
+                [1.0, 1.0, 1.0],
+            )
+        } else {
+            (
+                [0.0, -500.0, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+                [0.01, 0.01, 0.01],
+            )
+        }
+    } else if boarded {
+        if third_person {
+            (
+                [core_pos[0], core_pos[1] - 0.55, core_pos[2]],
+                space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
+                [1.0, 1.0, 1.0],
+            )
+        } else {
+            (
+                [core_pos[0], core_pos[1] - 500.0, core_pos[2]],
+                [0.0, 0.0, 0.0, 1.0],
+                [0.01, 0.01, 0.01],
+            )
+        }
+    } else {
+        (
+            [
+                super::space_taxi::TAXI_PARK_X,
+                super::space_taxi::taxi_park_y(),
+                super::space_taxi::TAXI_PARK_Z,
+            ],
+            [0.0, -0.7071067811865476, 0.0, 0.7071067811865476],
+            [1.0, 1.0, 1.0],
+        )
+    };
+    upsert_single_placement(asset, super::space_taxi::PLAYABLE_SLUG, translation, rotation, scale)
+}
+
+fn apply_eva_pilot_placement(
+    w: &mut World,
+    in_local_enu: bool,
+    boarded: bool,
+    third_person: bool,
+    core_pos: [f64; 3],
+    core_yaw: f32,
+    core_pitch: f32,
+    keys_up: bool,
+    keys_down: bool,
+) -> bool {
+    let Some(asset) = w
+        .scene
+        .assets
+        .iter_mut()
+        .find(|a| a.id == super::space_taxi::EVA_PILOT_SLUG)
+    else {
+        return false;
+    };
+    let (translation, rotation, scale) = if !in_local_enu {
+        if third_person {
+            (
+                [0.0, -0.50, 0.0],
+                space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
+                [1.0, 1.0, 1.0],
+            )
+        } else {
+            (
+                [0.0, -500.0, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+                [0.01, 0.01, 0.01],
+            )
+        }
+    } else if boarded && third_person {
+        (
+            [core_pos[0], core_pos[1] - 0.55, core_pos[2]],
+            space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
+            [1.0, 1.0, 1.0],
+        )
+    } else {
+        (
+            [core_pos[0], core_pos[1] - 500.0, core_pos[2]],
+            [0.0, 0.0, 0.0, 1.0],
+            [0.01, 0.01, 0.01],
+        )
+    };
+    upsert_single_placement(asset, super::space_taxi::EVA_PILOT_SLUG, translation, rotation, scale)
+}
+
+fn apply_booster_plume_placement(
+    w: &mut World,
+    in_local_enu: bool,
+    boarded: bool,
+    third_person: bool,
+    core_pos: [f64; 3],
+    core_yaw: f32,
+    core_pitch: f32,
+    keys_fwd: bool,
+    keys_back: bool,
+    keys_up: bool,
+    keys_down: bool,
+    keys_sprint: bool,
+    space_clock_s: f64,
+) -> bool {
+    let Some(asset) = w
+        .scene
+        .assets
+        .iter_mut()
+        .find(|a| a.id == super::space_taxi::BOOSTER_PLUME_SLUG)
+    else {
+        return false;
+    };
+    let stow_pos = if in_local_enu {
+        [core_pos[0], core_pos[1] - 500.0, core_pos[2]]
+    } else {
+        [0.0, -500.0, 0.0]
+    };
+    let Some(scale) = super::space_taxi::booster_plume_scale(
+        boarded,
+        third_person,
+        keys_fwd,
+        keys_back,
+        keys_up,
+        keys_down,
+        keys_sprint,
+        space_clock_s,
+    ) else {
+        return upsert_single_placement(
+            asset,
+            super::space_taxi::BOOSTER_PLUME_SLUG,
+            stow_pos,
+            [0.0, 0.0, 0.0, 1.0],
+            [0.01, 0.01, 0.01],
+        );
+    };
+    let base = if in_local_enu {
+        [core_pos[0], core_pos[1] - 0.55, core_pos[2]]
+    } else {
+        [0.0, -0.50, 0.0]
+    };
+    let rotation = space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down);
+    // Keep nozzle base anchored at local z = -2.05 m inside the twin aft rocket bells under Z scaling.
+    let nozzle_shift = quat_rotate(rotation, [0.0, 0.0, -2.05 * (1.0 - scale[2])]);
+    let translation = [
+        base[0] + nozzle_shift[0],
+        base[1] + nozzle_shift[1],
+        base[2] + nozzle_shift[2],
+    ];
+    upsert_single_placement(
+        asset,
+        super::space_taxi::BOOSTER_PLUME_SLUG,
+        translation,
+        rotation,
+        scale,
+    )
+}
+
+pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Result<(), JsValue> {
+    if super::locomotion::current_regime() != ScaleRegime::LocalEnu
+        && current_mode() != MovementMode::ObserveOrbit
+        && !super::space_taxi::is_boarded()
+    {
+        super::locomotion::with_core_mut(|core| {
+            super::space_taxi::ensure_boarded_chase(core);
+        });
+    }
+    super::space_taxi::note_world_pose();
+    let boarded = super::space_taxi::is_boarded();
+    w.receipt["pilot_spacesuit"] = json!(boarded);
+    super::space_taxi::with_session(|session| {
+        w.receipt["boarded_craft"] = json!(session.boarded_craft());
+        w.receipt["boarded_craft_did"] = json!(session.boarded_craft_did());
+        w.receipt["walk_avatar_hidden"] = json!(session.walk_avatar_hidden());
+        w.receipt["camera_parented_to_cabin"] = json!(session.camera_parented_to_cabin());
+        w.receipt["camera_flourish_skipped"] = json!(session.camera_flourish_skipped());
+    });
+
+    // Step PathPlayer::step_flyglide BEFORE computing celestial placements/camera
+    // so LocomotionCore updates true f64 OCS coordinates, regime, altitude, and USRI first.
+    let dt_s = (dt_ms as f64 / 1000.0).clamp(0.0, 0.05);
+    let (selected_path, active_frame_id, moved, space_clock_s) = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        br.space_clock_s += dt_s;
+        let space_clock_s = br.space_clock_s;
+        let tree = br.ocs_tree.clone();
+        let moved = if boarded {
+            match br.path_player.as_mut() {
+                Some(player) if player.is_guiding() => {
+                    super::locomotion::with_core_mut(|core| {
+                        player.step_flyglide(core, &tree, dt_s)
+                    })
+                }
+                _ => false,
+            }
+        } else {
+            false
+        };
+        let selected_path = br
+            .path_player
+            .as_ref()
+            .and_then(|p| p.selected_id().map(str::to_string));
+        let active_frame_id = br
+            .path_player
+            .as_ref()
+            .and_then(|p| p.current_waypoint())
+            .map(|wp| wp.frame_id.clone());
+        (selected_path, active_frame_id, moved, space_clock_s)
+    });
+    w.receipt["charted_path"] = json!(selected_path);
+
+    let (
+        regime_now,
+        alt_now,
+        core_pos,
+        mut core_yaw,
+        mut core_pitch,
+        third_person,
+        keys_fwd,
+        keys_back,
+        keys_up,
+        keys_down,
+        keys_sprint,
+    ) = super::locomotion::with_core_mut(|core| {
+        (
+            core.regime,
+            core.altitude_m(),
+            core.pos,
+            core.yaw,
+            core.pitch,
+            core.third_person,
+            core.keys_forward,
+            core.keys_back,
+            core.keys_up,
+            core.keys_down,
+            core.keys_sprint,
+        )
+    });
+    if moved {
+        let regime_str = regime_now.as_str();
+        w.receipt["ocs_regime"] = json!(regime_str);
+        if let Some(loc) = w.receipt.get_mut("locomotion").and_then(Value::as_object_mut) {
+            loc.insert("altitude_m".into(), json!(alt_now));
+            loc.insert("ocs_regime".into(), json!(regime_str));
+        }
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    super::explorer_ui::sync_atmospheric_transition_veil(alt_now);
+
+    let is_dusk_or_night = w
+        .receipt
+        .get("time_of_day")
+        .and_then(Value::as_str)
+        .is_some_and(|s| {
+            let l = s.to_ascii_lowercase();
+            l.contains("dusk") || l.contains("night")
+        });
+
+    if regime_now == ScaleRegime::LocalEnu {
+        let was_celestial = w.celestial_js_assets.is_some();
+        if was_celestial
+            || w.scene
+                .assets
+                .iter()
+                .any(|a| super::celestial_bodies::is_celestial_mesh_id(&a.id))
+        {
+            w.celestial_js_assets = None;
+            let has_resident_js = w.resident_js_assets.is_some();
+            let pilot_in_resident =
+                super::dynamic_world::resident_has_id(w, super::space_taxi::EVA_PILOT_SLUG);
+            let plume_in_resident =
+                super::dynamic_world::resident_has_id(w, super::space_taxi::BOOSTER_PLUME_SLUG);
+            let taxi_in_resident =
+                super::dynamic_world::resident_has_id(w, super::space_taxi::PLAYABLE_SLUG);
+            w.scene.assets.retain(|a| {
+                if super::celestial_bodies::is_celestial_mesh_id(&a.id) {
+                    return false;
+                }
+                if was_celestial {
+                    if a.id == super::space_taxi::EVA_PILOT_SLUG {
+                        return pilot_in_resident;
+                    }
+                    if a.id == super::space_taxi::BOOSTER_PLUME_SLUG {
+                        return plume_in_resident;
+                    }
+                    if has_resident_js && a.id == super::space_taxi::PLAYABLE_SLUG {
+                        return taxi_in_resident;
+                    }
+                }
+                true
+            });
+        }
+        if boarded {
+            request_local_pilot_stream(state, w);
+            request_local_plume_stream(state, w);
+        }
+        let mut local_dirty = apply_space_taxi_placement(
+            w,
+            true,
+            boarded,
+            third_person,
+            core_pos,
+            core_yaw,
+            core_pitch,
+            keys_up,
+            keys_down,
+        );
+        local_dirty |= apply_eva_pilot_placement(
+            w,
+            true,
+            boarded,
+            third_person,
+            core_pos,
+            core_yaw,
+            core_pitch,
+            keys_up,
+            keys_down,
+        );
+        local_dirty |= apply_booster_plume_placement(
+            w,
+            true,
+            boarded,
+            third_person,
+            core_pos,
+            core_yaw,
+            core_pitch,
+            keys_fwd,
+            keys_back,
+            keys_up,
+            keys_down,
+            keys_sprint,
+            space_clock_s,
+        );
+        if !w.upload.is_null() && local_dirty {
+            flush_resident_instances(w);
+        }
+        if boarded && current_mode() == MovementMode::FlyGlide {
+            let chase_zoom = if third_person {
+                super::space_taxi::CHASE_ZOOM
+            } else {
+                super::space_taxi::COCKPIT_FIRST_PERSON_ZOOM
+            };
+            w.camera.target = [
+                core_pos[0] as f32,
+                (core_pos[1] + 0.15) as f32,
+                core_pos[2] as f32,
+            ];
+            w.camera.yaw = core_yaw;
+            w.camera.pitch = core_pitch;
+            w.camera.zoom = chase_zoom;
+            w.goal = w.camera.clone();
+            super::locomotion::with_core_mut(|core| {
+                core.fly_zoom = chase_zoom;
+                core.last_camera_target = w.goal.target;
+            });
+            set_camera(w)?;
+        } else if moved {
+            super::locomotion::with_core_mut(|core| {
+                w.camera.yaw = core.yaw;
+                w.camera.pitch = core.pitch;
+                w.camera.zoom = core.active_zoom();
+                w.camera.target = core.eye_target();
+                w.goal = w.camera.clone();
+                core.last_camera_target = w.camera.target;
+            });
+            set_camera(w)?;
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let dome_opacity =
+                super::celestial_sky::star_dome_opacity(regime_now, alt_now, is_dusk_or_night);
+            let show_labels = super::instruments::space_weather_hud::star_labels_visible();
+            PLAY_BRIDGE.with(|b| {
+                b.borrow_mut().star_dome.render_overlay_dom(
+                    dome_opacity > 0.01,
+                    dome_opacity,
+                    w.camera.yaw,
+                    w.camera.pitch,
+                    show_labels,
+                );
+            });
+            let swx = super::instruments::space_weather_hud::current_snapshot();
+            super::instruments::space_weather_hud::sync_aurora_veil(
+                swx.aurora_australis_active() && is_dusk_or_night,
+                swx.kp_index,
+                false,
+            );
+        }
+        return Ok(());
+    }
+
+    request_celestial_stream(state, w);
+    let mut dirty = apply_celestial_scene_placements(w, space_clock_s);
+
+    // Gentle chase-view orientation assist toward the active waypoint's celestial body
+    // when a charted path is actively guiding in space (yields immediately to WASD/drag/Free-fly).
+    if moved && w.drag.is_none() {
+        let target_mesh_id = active_frame_id.as_deref().and_then(|fid| {
+            super::celestial_bodies::CELESTIAL_ASSETS
+                .iter()
+                .find(|spec| spec.frame_id == fid)
+                .map(|spec| spec.mesh_id)
+        });
+        if let Some(mesh_id) = target_mesh_id {
+            if let Some(p) = w
+                .scene
+                .assets
+                .iter()
+                .find(|a| a.id == mesh_id)
+                .and_then(|a| a.placements.first())
+                .filter(|p| !p.id.starts_with("stowed-"))
+            {
+                let [tx, ty, tz] = p.translation;
+                let horiz = tx.hypot(tz);
+                if horiz > 1.0 {
+                    let desired_yaw = (-tx).atan2(-tz) as f32;
+                    let body_pitch = -(ty / horiz).atan() as f32;
+                    let desired_pitch = (body_pitch + 0.12).clamp(-0.85, 0.85);
+                    let mut dyaw = desired_yaw - core_yaw;
+                    while dyaw > std::f32::consts::PI {
+                        dyaw -= std::f32::consts::TAU;
+                    }
+                    while dyaw < -std::f32::consts::PI {
+                        dyaw += std::f32::consts::TAU;
+                    }
+                    let turn_t = (dt_s * 3.2).clamp(0.0, 1.0) as f32;
+                    core_yaw += dyaw * turn_t;
+                    core_pitch += (desired_pitch - core_pitch) * turn_t;
+                    super::locomotion::with_core_mut(|core| {
+                        core.yaw = core_yaw;
+                        core.pitch = core_pitch;
+                    });
+                }
+            }
+        }
+    }
+
+    dirty |= apply_space_taxi_placement(
+        w,
+        false,
+        boarded,
+        third_person,
+        core_pos,
+        core_yaw,
+        core_pitch,
+        keys_up,
+        keys_down,
+    );
+    dirty |= apply_eva_pilot_placement(
+        w,
+        false,
+        boarded,
+        third_person,
+        core_pos,
+        core_yaw,
+        core_pitch,
+        keys_up,
+        keys_down,
+    );
+    dirty |= apply_booster_plume_placement(
+        w,
+        false,
+        boarded,
+        third_person,
+        core_pos,
+        core_yaw,
+        core_pitch,
+        keys_fwd,
+        keys_back,
+        keys_up,
+        keys_down,
+        keys_sprint,
+        space_clock_s,
+    );
+    if dirty && !w.upload.is_null() {
+        flush_resident_instances(w);
+    }
+
+    // Free 3rd-person Chase Camera behind ocs-star-taxi at [0, -0.50, 0] (NEVER lock onto Earth).
+    let chase_zoom = if third_person {
+        super::space_taxi::CHASE_ZOOM
+    } else {
+        super::space_taxi::COCKPIT_FIRST_PERSON_ZOOM
+    };
+    w.camera.target = [0.0, 0.20, 0.0];
+    if current_mode() != MovementMode::ObserveOrbit {
+        w.camera.yaw = core_yaw;
+        w.camera.pitch = core_pitch;
+    }
+    w.camera.zoom = chase_zoom;
+    w.goal = w.camera.clone();
+    super::locomotion::with_core_mut(|core| {
+        core.fly_zoom = chase_zoom;
+        core.last_camera_target = w.goal.target;
+    });
+    set_camera(w)?;
+    #[cfg(target_arch = "wasm32")]
+    {
+        let dome_opacity = super::celestial_sky::star_dome_opacity(regime_now, alt_now, true);
+        let show_labels = super::instruments::space_weather_hud::star_labels_visible();
+        PLAY_BRIDGE.with(|b| {
+            b.borrow_mut().star_dome.render_overlay_dom(
+                dome_opacity > 0.01,
+                dome_opacity,
+                w.camera.yaw,
+                w.camera.pitch,
+                show_labels,
+            );
+        });
+        let swx = super::instruments::space_weather_hud::current_snapshot();
+        super::instruments::space_weather_hud::sync_aurora_veil(
+            swx.aurora_australis_active(),
+            swx.kp_index,
+            true,
+        );
+    }
+    Ok(())
+}
+
+fn load_charted_paths(state: &Shared) {
+    let s = state.clone();
+    wasm_bindgen_futures::spawn_local(async move {
+        let Ok(raw) = super::bytes(super::space_paths::VOLUME_URL, 1024 * 1024).await else {
+            return;
+        };
+        let Ok(mut w) = s.try_borrow_mut() else {
+            return;
+        };
+        if super::knowledge::admit(&mut w.host, &raw, "space-paths", "space-paths.q42").is_err() {
+            return;
+        }
+        let Ok(index) = super::knowledge::QuinIndex::from_host(&w.host) else {
+            return;
+        };
+        let Ok(player) = super::space_paths::PathPlayer::from_index(&index) else {
+            return;
+        };
+        for path in player.paths() {
+            super::instruments::star_taxi_hud::ingest_copilot_line(&path.id, &path.copilot_line);
+        }
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            br.ocs_tree.merge_from_quin_index(&index);
+            br.path_player = Some(player);
+        });
+        #[cfg(target_arch = "wasm32")]
+        if let Some(win) = web_sys::window() {
+            if let Ok(Some(ss)) = win.session_storage() {
+                if let Ok(Some(pending)) = ss.get_item("webizen.pending-space-path.v1") {
+                    let _ = ss.remove_item("webizen.pending-space-path.v1");
+                    let clean = pending.trim();
+                    if !clean.is_empty() {
+                        super::locomotion::with_core_mut(|core| {
+                            super::space_taxi::ensure_boarded_chase(core);
+                        });
+                        let _ = select_charted_path(clean);
+                    }
+                }
+            }
+        }
+    });
+}
+
+fn load_space_datasets(state: &Shared) {
+    // 1. Hydrate full 8-planet + Europa + Titan + Starman JPL Horizons DE441 frame tree from cosmos-catalog.q42
+    let s_cos = state.clone();
+    wasm_bindgen_futures::spawn_local(async move {
+        let Ok(raw) = super::bytes("/data/ewm/cosmos-catalog.q42", 1024 * 1024).await else {
+            return;
+        };
+        let Ok(mut w) = s_cos.try_borrow_mut() else {
+            return;
+        };
+        if super::knowledge::admit(&mut w.host, &raw, "cosmos-catalog", "cosmos-catalog.q42")
+            .is_err()
+        {
+            return;
+        }
+        let Ok(index) = super::knowledge::QuinIndex::from_host(&w.host) else {
+            return;
+        };
+        PLAY_BRIDGE.with(|b| {
+            b.borrow_mut().ocs_tree.merge_from_quin_index(&index);
+        });
+    });
+
+    // 2. Hydrate 79 Hipparcos/HYG v4.2 navigational stars into the 3D star dome
+    wasm_bindgen_futures::spawn_local(async move {
+        let Ok(raw) = super::bytes(super::hyg_star_dome::HYG_VOLUME_URL, 2 * 1024 * 1024).await
+        else {
+            return;
+        };
+        if let Ok(dome) = super::hyg_star_dome::HygStarDome::from_q42_bytes(&raw) {
+            PLAY_BRIDGE.with(|b| {
+                b.borrow_mut().star_dome = dome;
+            });
+        }
+    });
+
+    // 3. Hydrate 5-stage Sun -> L1 -> Canberra space-weather coupling & verify Q42EMF64 header
+    let s_swx = state.clone();
+    wasm_bindgen_futures::spawn_local(async move {
+        if let Ok(raw) = super::bytes(
+            super::instruments::space_weather_hud::VOLUME_URL,
+            1024 * 1024,
+        )
+        .await
+        {
+            if let Ok(mut w) = s_swx.try_borrow_mut() {
+                if super::knowledge::admit(
+                    &mut w.host,
+                    &raw,
+                    "space-weather-coupling",
+                    "space-weather-coupling.q42",
+                )
+                .is_ok()
+                {
+                    if let Ok(index) = super::knowledge::QuinIndex::from_host(&w.host) {
+                        let _ = super::instruments::space_weather_hud::hydrate_from_quin_index(
+                            &index,
+                        );
+                    }
+                }
+            }
+        }
+        if let Ok(emf_raw) = super::bytes(
+            super::instruments::space_weather_hud::EMF_URL,
+            8 * 1024 * 1024,
+        )
+        .await
+        {
+            if let Some(summary) =
+                super::instruments::space_weather_hud::verify_emf_header(&emf_raw)
+            {
+                super::instruments::space_weather_hud::mark_emf_verified(summary);
+            }
+        }
+    });
+}
+
 pub(super) fn install(state: &Shared) -> Result<(), JsValue> {
     install_toggle(state)?;
     install_toolbox(state)?;
     install_escape(state)?;
     install_vehicle_controls(state)?;
     start_ewm_state_loop(state)?;
+    load_charted_paths(state);
+    load_space_datasets(state);
     #[cfg(target_arch = "wasm32")]
     super::explorer_ui::spawn_mount(state.clone());
     Ok(())
@@ -2667,11 +3873,13 @@ pub(super) fn consume_pick(w: &mut World) -> Result<bool, JsValue> {
 
 /// Click-to-toolbox: CPU screen pick opens actions immediately; GPU pick may refine.
 pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) -> Result<(), JsValue> {
-    if let Err(e) = w.portal.select_node_at(x, y, width, height) {
-        show_error(e);
+    if !w.pending_pick {
+        if let Err(e) = w.portal.select_node_at(x, y, width, height) {
+            show_error(e);
+        }
+        w.pending_pick = true;
+        w.pending_pick_age = 0;
     }
-    w.pending_pick = true;
-    w.pending_pick_age = 0;
     if let Some((placement_id, asset_id)) = nearest_asset(w, x, y, width, height) {
         fill_toolbox(w, &placement_id, &asset_id)?;
         w.receipt["play_pick"] = json!("cpu");
@@ -2835,6 +4043,7 @@ pub(super) fn follow_camera(w: &mut World) -> Result<(), JsValue> {
     if is_vehicle_active()
         || !w.play_mode
         || super::locomotion::current_mode() != super::locomotion::MovementMode::ObserveOrbit
+        || super::locomotion::current_regime() != ScaleRegime::LocalEnu
     {
         return Ok(());
     }

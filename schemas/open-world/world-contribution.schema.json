@@ -35,7 +35,8 @@
         "display_name": { "type": "string", "minLength": 1, "maxLength": 64 },
         "role": { "enum": ["participant", "community-steward", "council-officer", "researcher", "commons-maintainer"] },
         "pod_uri": { "type": "string", "format": "uri" },
-        "signature_alg": { "enum": ["ed25519", "qecp-ed25519-mldsa87", "unsigned-local-draft"] },
+        "public_key_hex": { "type": "string" },
+        "signature_alg": { "enum": ["ed25519+ml-dsa-87", "ed25519+ml-dsa-65", "qecp-ed25519-mldsa87", "qecp-ed25519-mldsa65", "unsigned-local-draft"] },
         "signature_hex": { "type": "string" }
       }
     },

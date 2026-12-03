@@ -997,11 +997,13 @@ impl VehicleRig {
     /// facing east along the corridor, with the 1980s Jayco Wind-Up Camper positioned
     /// directly behind the rear hitch ball ready to hitch and drive.
     pub fn spawn_campsite() -> Self {
+        // Visual camp soil is the living-world catchment (~4.49 m), not the
+        // 2.85 m corridor pad. Wheels use the same datum as walkers and the taxi.
         Self::spawn_at(
             CAMPSITE_SPAWN_X,
             CAMPSITE_SPAWN_Z,
             CAMPSITE_SPAWN_YAW_RAD,
-            corridor_height_at,
+            super::locomotion::catchment_height_at,
         )
     }
 
@@ -2457,6 +2459,39 @@ mod tests {
             }
         }
         assert!(collided, "expected collision response with tree trunk obstacle");
+    }
+
+    #[test]
+    fn campsite_wheels_sit_on_catchment_soil_not_corridor_pad() {
+        let rig = VehicleRig::spawn_campsite();
+        let gy = super::locomotion::catchment_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
+        let corridor = corridor_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
+        assert!(
+            (gy - 4.4909216892549235).abs() < 1e-6,
+            "catchment camp soil {gy}"
+        );
+        assert!(
+            (corridor - gy).abs() > 1.0,
+            "corridor pad {corridor} must not be the camp soil datum"
+        );
+        for cy in rig.wheels.contact_y {
+            assert!(
+                (cy - gy).abs() < 1e-6,
+                "wheel contact {cy} must match catchment soil {gy}"
+            );
+        }
+        assert!(
+            rig.y > gy,
+            "chassis {rig_y} must sit above soil {gy}",
+            rig_y = rig.y
+        );
+        let trailer_soil = super::locomotion::catchment_height_at(rig.trailer.x, rig.trailer.z);
+        assert!(
+            rig.trailer.y >= trailer_soil + JAYCO_WHEEL_RADIUS_M - 0.02,
+            "Jayco axle {} must sit on soil {} + wheel radius",
+            rig.trailer.y,
+            trailer_soil
+        );
     }
 
     #[test]

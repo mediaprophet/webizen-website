@@ -23,6 +23,13 @@ mod macros;
 mod ocs_frames;
 mod play;
 mod scene_q42;
+mod celestial_bodies;
+mod celestial_sky;
+mod hmc_physics;
+mod hmc_zone_loader;
+mod hyg_star_dome;
+mod space_paths;
+mod space_taxi;
 mod stream;
 mod textures;
 pub mod tile_region;
@@ -85,6 +92,9 @@ struct World {
     play_purpose: String,
     play_focus_group: Option<String>,
     resident_js_assets: Option<js_sys::Array>,
+    /// Space-camp celestial globes. EWM catchment does not retain `resident_js_assets`,
+    /// so these Range in as their own GPU scene once `ScaleRegime != LocalEnu`.
+    celestial_js_assets: Option<js_sys::Array>,
 }
 struct EwmLive {
     catalog: catalog::Catalog,
@@ -240,17 +250,71 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
         a.set_attribute("href", route)?;
     }
     w.receipt["selected_place"] = json!(id);
+    let is_orbital = id == "earth-solar-orbit"
+        || w.goal.target[1] as f64 >= ocs_frames::LOCAL_TO_PLANETARY_M;
     if let Some(ewm) = w.ewm.as_mut() {
         let prev = ewm.abort.borrow_mut().take();
         stream::selection::abort_in_flight(prev.as_deref());
         ewm.selection.place_id = id.to_string();
-        ewm.enhancement_pending = true;
-        ewm.place_volume_pending = true;
+        if is_orbital {
+            ewm.enhancement_pending = false;
+            ewm.place_volume_pending = false;
+        } else {
+            ewm.enhancement_pending = true;
+            ewm.place_volume_pending = true;
+        }
         w.receipt["ewm_live_place"] = json!(id);
         w.receipt["ewm_live_place_base"] = json!(ewm.catalog.live_place_base(id));
         w.receipt["ewm_unload"] = json!(stream::selection::V1_UNLOAD);
     }
-    if let Some(pos) = chosen["position"].as_array() {
+    if is_orbital {
+        let orbit_alt = celestial_bodies::EARTH_SOLAR_ORBIT_ALTITUDE_M;
+        let _ = locomotion::set_mode(w, locomotion::MovementMode::FlyGlide)?;
+        let perspective = locomotion::with_core_mut(|core| {
+            core.pos = [0.0, orbit_alt, 0.0];
+            core.eye_y = orbit_alt;
+            core.yaw = 0.0;
+            core.pitch = 0.18;
+            core.regime = ocs_frames::select_regime_for_altitude_m(orbit_alt);
+            space_taxi::ensure_boarded_chase(core);
+            w.camera.yaw = core.yaw;
+            w.camera.pitch = core.pitch;
+            w.camera.zoom = if core.third_person {
+                space_taxi::CHASE_ZOOM
+            } else {
+                space_taxi::COCKPIT_FIRST_PERSON_ZOOM
+            };
+            w.camera.target = [0.0, 0.20, 0.0];
+            w.goal = w.camera.clone();
+            core.last_camera_target = w.goal.target;
+            core.perspective_str()
+        });
+        set_camera(w)?;
+        let regime_str = locomotion::current_regime().as_str();
+        w.receipt["movement_mode"] = json!(locomotion::MovementMode::FlyGlide.as_str());
+        w.receipt["camera_perspective"] = json!(perspective);
+        w.receipt["ocs_regime"] = json!(regime_str);
+        space_taxi::with_session(|session| {
+            w.receipt["boarded_craft"] = json!(session.boarded_craft());
+            w.receipt["boarded_craft_did"] = json!(session.boarded_craft_did());
+            w.receipt["walk_avatar_hidden"] = json!(session.walk_avatar_hidden());
+            w.receipt["camera_parented_to_cabin"] = json!(session.camera_parented_to_cabin());
+            w.receipt["camera_flourish_skipped"] = json!(session.camera_flourish_skipped());
+        });
+        if let Some(loc) = w.receipt.get_mut("locomotion").and_then(Value::as_object_mut) {
+            loc.insert("mode".into(), json!(locomotion::MovementMode::FlyGlide.as_str()));
+            loc.insert("altitude_m".into(), json!(orbit_alt));
+            loc.insert("ocs_regime".into(), json!(regime_str));
+            loc.insert("camera_perspective".into(), json!(perspective));
+        } else {
+            w.receipt["locomotion"] = json!({
+                "mode": locomotion::MovementMode::FlyGlide.as_str(),
+                "altitude_m": orbit_alt,
+                "ocs_regime": regime_str,
+                "camera_perspective": perspective,
+            });
+        }
+    } else if let Some(pos) = chosen["position"].as_array() {
         if pos.len() >= 3 {
             let x = pos[0].as_f64().unwrap_or(0.) as f32;
             let z = pos[2].as_f64().unwrap_or(0.) as f32;
@@ -290,6 +354,11 @@ fn show_error(e: JsValue) {
     );
 }
 fn take_ewm_tile_job(w: &mut World) -> Result<Option<EwmTileJob>, JsValue> {
+    if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu
+        || w.celestial_js_assets.is_some()
+    {
+        return Ok(None);
+    }
     let target = w.camera.target;
     let yaw = w.camera.yaw;
     let pitch = w.camera.pitch;
@@ -302,6 +371,9 @@ fn take_ewm_tile_job(w: &mut World) -> Result<Option<EwmTileJob>, JsValue> {
     } else {
         ewm.selection.place_id.clone()
     };
+    if place_id == "earth-solar-orbit" {
+        return Ok(None);
+    }
     // The live catchment assembles this window from the same catalog after first paint.
     if ewm.catchment_owns_window && place_id == "field-studio" {
         return Ok(None);
@@ -397,6 +469,12 @@ async fn run_ewm_tile_job(state: Shared, job: EwmTileJob) {
     for _ in 0..16 {
         match state.try_borrow_mut() {
             Ok(mut w) => {
+                if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu
+                    || w.celestial_js_assets.is_some()
+                {
+                    job.busy.store(false, Ordering::SeqCst);
+                    return;
+                }
                 if let Some((url, raw)) = place_volume.take() {
                     let name = url.rsplit('/').next().unwrap_or("place.q42");
                     match knowledge::admit(&mut w.host, &raw, "place", name).map_err(err) {
@@ -510,6 +588,7 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     let canvas = w.canvas.clone();
     let submission_start = now();
     locomotion::tick(&mut w, dt)?;
+    play::tick_space_camp(state, &mut w, dt)?;
     macros::tick(&mut w, dt)?;
     if w.play_mode {
         play::follow_camera(&mut w)?;

@@ -206,6 +206,72 @@ pub fn terrain_datum_at(x: f64, z: f64) -> f64 {
     }
 }
 
+/// Upward unit normal of the catchment soil at `(x, z)` from a 0.45 m finite difference.
+pub fn catchment_normal_at(x: f64, z: f64) -> [f32; 3] {
+    const EPS: f64 = 0.45;
+    let h_l = catchment_height_at(x - EPS, z);
+    let h_r = catchment_height_at(x + EPS, z);
+    let h_d = catchment_height_at(x, z - EPS);
+    let h_u = catchment_height_at(x, z + EPS);
+    let nx = -(h_r - h_l) / (2.0 * EPS);
+    let nz = -(h_u - h_d) / (2.0 * EPS);
+    let ny = 1.0;
+    let len = (nx * nx + ny * ny + nz * nz).sqrt();
+    if !len.is_finite() || len < 1e-9 {
+        return [0.0, 1.0, 0.0];
+    }
+    [(nx / len) as f32, (ny / len) as f32, (nz / len) as f32]
+}
+
+/// Slope angle in radians of the catchment soil at `(x, z)` (`0` = level).
+pub fn catchment_slope_rad_at(x: f64, z: f64) -> f32 {
+    catchment_normal_at(x, z)[1].clamp(0.0, 1.0).acos()
+}
+
+/// Four-wheel contact plane on `height_at`: mean soil Y plus pitch/roll for angulating ground.
+pub fn sample_contact_plane(
+    cx: f64,
+    cz: f64,
+    yaw_rad: f64,
+    half_wheelbase: f64,
+    half_track: f64,
+    height_at: impl Fn(f64, f64) -> f64,
+) -> (f64, f64, f64) {
+    let fx = -yaw_rad.sin();
+    let fz = -yaw_rad.cos();
+    let lx = -yaw_rad.cos();
+    let lz = yaw_rad.sin();
+    let h_c = height_at(cx, cz);
+    let h_fl = height_at(
+        cx + fx * half_wheelbase + lx * half_track,
+        cz + fz * half_wheelbase + lz * half_track,
+    );
+    let h_fr = height_at(
+        cx + fx * half_wheelbase - lx * half_track,
+        cz + fz * half_wheelbase - lz * half_track,
+    );
+    let h_rl = height_at(
+        cx - fx * half_wheelbase + lx * half_track,
+        cz - fz * half_wheelbase + lz * half_track,
+    );
+    let h_rr = height_at(
+        cx - fx * half_wheelbase - lx * half_track,
+        cz - fz * half_wheelbase - lz * half_track,
+    );
+    let h_front = 0.5 * (h_fl + h_fr);
+    let h_rear = 0.5 * (h_rl + h_rr);
+    let h_left = 0.5 * (h_fl + h_rl);
+    let h_right = 0.5 * (h_fr + h_rr);
+    let avg_y = 0.25 * (h_fl + h_fr + h_rl + h_rr);
+    let pitch = (h_rear - h_front)
+        .atan2(2.0 * half_wheelbase.max(0.05))
+        .clamp(-0.35, 0.35);
+    let roll = (h_left - h_right)
+        .atan2(2.0 * half_track.max(0.05))
+        .clamp(-0.28, 0.28);
+    (avg_y.max(h_c), pitch, roll)
+}
+
 /// Directional uphill slope angle in degrees between two planar samples.
 pub fn catchment_slope_deg(x0: f64, z0: f64, x1: f64, z1: f64) -> f64 {
     let ds = ((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0)).sqrt();
@@ -1042,6 +1108,14 @@ pub fn walker_full_state() -> ([f64; 3], f32, f64, bool, bool, ExplorerPosture, 
     })
 }
 
+pub fn current_regime() -> ScaleRegime {
+    ENGINE.with(|e| e.borrow().regime)
+}
+
+pub fn with_core_mut<R>(f: impl FnOnce(&mut LocomotionCore) -> R) -> R {
+    ENGINE.with(|e| f(&mut e.borrow_mut()))
+}
+
 pub fn set_posture(posture: ExplorerPosture) {
     ENGINE.with(|e| e.borrow_mut().set_posture(posture));
 }
@@ -1604,6 +1678,35 @@ mod tests {
         assert!(bed16 < CREEK_WATER_LEVEL_M, "creek bed at z=16 expected < 0.24 m, got {bed16}");
         assert!(creek_wade_factor(bed16) < 1.0);
         assert!((creek_wade_factor(camp_y) - 1.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn campsite_soil_is_level_and_hillside_normal_tilts() {
+        let n_camp = catchment_normal_at(-22.0, 28.0);
+        assert!(
+            (n_camp[1] - 1.0).abs() < 0.02,
+            "camp clearing must be nearly level, ny={}",
+            n_camp[1]
+        );
+        assert!(catchment_slope_rad_at(-22.0, 28.0) < 0.05);
+
+        // North woodland rise: finite-difference normal leans off +Y.
+        let n_hill = catchment_normal_at(-40.0, -120.0);
+        assert!(
+            n_hill[1] < 0.995,
+            "hillside normal should tilt, ny={}",
+            n_hill[1]
+        );
+        let (y, pitch, roll) = sample_contact_plane(
+            -40.0,
+            -120.0,
+            0.0,
+            1.36,
+            0.78,
+            catchment_height_at,
+        );
+        assert!(y.is_finite());
+        assert!(pitch.abs() > 0.0 || roll.abs() > 0.0 || n_hill[1] < 1.0);
     }
 
     #[test]

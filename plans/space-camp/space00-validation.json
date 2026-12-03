@@ -1,0 +1,7 @@
+{
+  "schema": "webizen.space-camp-space00-validation/v1",
+  "pass": false,
+  "errors": [
+    "SPACE-06: file-ownership owned_paths drifted from work-packets"
+  ]
+}

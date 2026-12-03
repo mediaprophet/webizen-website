@@ -1,0 +1,1917 @@
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:      <http://purl.org/dc/terms/> .
+@prefix prov:     <http://www.w3.org/ns/prov#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix uat:      <http://www.ivoa.net/rdf/uat#> .
+@prefix refframe: <http://www.ivoa.net/rdf/refframe#> .
+@prefix ocs:      <https://webizen.au/ontology/ocs#> .
+
+<https://webizen.au/space-camp/hyg-bright-stars>
+    a ocs:StarCatalogIndex, prov:Entity ;
+    rdfs:label "HYG v4.2 Navigational Bright Stars Catalog" ;
+    dct:title "HYG v4.2 & Hipparcos Navigational Bright Stars (GalacticCosmos)" ;
+    dct:source <https://www.astronexus.com/projects/hyg> ;
+    dct:license <https://creativecommons.org/licenses/by-sa/4.0/> ;
+    prov:wasDerivedFrom <https://www.astronexus.com/downloads/catalogs/hygdata_v42.csv.gz> ;
+    ocs:starCount "79"^^xsd:integer ;
+    ocs:epochAstropy "J2000.0" ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-32349>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Sirius" ;
+    ocs:iauName "Sirius" ;
+    ocs:slug "sirius" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-32349" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "32349"^^xsd:integer ;
+    ocs:hdId "48915"^^xsd:integer ;
+    ocs:constellation "CMa" ;
+    ocs:spectralType "A0m..." ;
+    ocs:raDeg "101.287215"^^xsd:double ;
+    ocs:decDeg "-16.716116"^^xsd:double ;
+    ocs:distancePc "2.6371"^^xsd:double ;
+    ocs:hygX_pc "-0.494323"^^xsd:double ;
+    ocs:hygY_pc "2.476731"^^xsd:double ;
+    ocs:hygZ_pc "-0.758485"^^xsd:double ;
+    ocs:visualMagnitude "-1.44"^^xsd:double ;
+    ocs:bvColorIndex "0.009"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-30438>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Canopus" ;
+    ocs:iauName "Canopus" ;
+    ocs:slug "canopus" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-30438" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "30438"^^xsd:integer ;
+    ocs:hdId "45348"^^xsd:integer ;
+    ocs:constellation "Car" ;
+    ocs:spectralType "F0Ib" ;
+    ocs:raDeg "95.987925"^^xsd:double ;
+    ocs:decDeg "-52.69566"^^xsd:double ;
+    ocs:distancePc "94.7867"^^xsd:double ;
+    ocs:hygX_pc "-5.992679"^^xsd:double ;
+    ocs:hygY_pc "57.132034"^^xsd:double ;
+    ocs:hygZ_pc "-75.396105"^^xsd:double ;
+    ocs:visualMagnitude "-0.62"^^xsd:double ;
+    ocs:bvColorIndex "0.164"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-69673>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Arcturus" ;
+    ocs:iauName "Arcturus" ;
+    ocs:slug "arcturus" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-69673" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "69673"^^xsd:integer ;
+    ocs:hdId "124897"^^xsd:integer ;
+    ocs:constellation "Boo" ;
+    ocs:spectralType "K2IIIp" ;
+    ocs:raDeg "213.91545"^^xsd:double ;
+    ocs:decDeg "19.18241"^^xsd:double ;
+    ocs:distancePc "11.2575"^^xsd:double ;
+    ocs:hygX_pc "-8.823448"^^xsd:double ;
+    ocs:hygY_pc "-5.932531"^^xsd:double ;
+    ocs:hygZ_pc "3.698938"^^xsd:double ;
+    ocs:visualMagnitude "-0.05"^^xsd:double ;
+    ocs:bvColorIndex "1.239"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-71683>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Rigil Kentaurus (Alpha Centauri A)" ;
+    ocs:iauName "Rigil Kentaurus" ;
+    ocs:slug "rigil-kentaurus" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-71683" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "71683"^^xsd:integer ;
+    ocs:hdId "128620"^^xsd:integer ;
+    ocs:constellation "Cen" ;
+    ocs:spectralType "G2V" ;
+    ocs:raDeg "219.911475"^^xsd:double ;
+    ocs:decDeg "-60.833976"^^xsd:double ;
+    ocs:distancePc "1.3248"^^xsd:double ;
+    ocs:hygX_pc "-0.495203"^^xsd:double ;
+    ocs:hygY_pc "-0.414084"^^xsd:double ;
+    ocs:hygZ_pc "-1.156625"^^xsd:double ;
+    ocs:visualMagnitude "-0.01"^^xsd:double ;
+    ocs:bvColorIndex "0.71"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-91262>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Vega" ;
+    ocs:iauName "Vega" ;
+    ocs:slug "vega" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-91262" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "91262"^^xsd:integer ;
+    ocs:hdId "172167"^^xsd:integer ;
+    ocs:constellation "Lyr" ;
+    ocs:spectralType "A0Vvar" ;
+    ocs:raDeg "279.2346"^^xsd:double ;
+    ocs:decDeg "38.783692"^^xsd:double ;
+    ocs:distancePc "7.6787"^^xsd:double ;
+    ocs:hygX_pc "0.960565"^^xsd:double ;
+    ocs:hygY_pc "-5.908009"^^xsd:double ;
+    ocs:hygZ_pc "4.809731"^^xsd:double ;
+    ocs:visualMagnitude "0.03"^^xsd:double ;
+    ocs:bvColorIndex "-0.001"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-24608>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Capella" ;
+    ocs:iauName "Capella" ;
+    ocs:slug "capella" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-24608" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "24608"^^xsd:integer ;
+    ocs:hdId "34029"^^xsd:integer ;
+    ocs:constellation "Aur" ;
+    ocs:spectralType "M1: comp" ;
+    ocs:raDeg "79.17225"^^xsd:double ;
+    ocs:decDeg "45.997991"^^xsd:double ;
+    ocs:distancePc "13.1234"^^xsd:double ;
+    ocs:hygX_pc "1.712633"^^xsd:double ;
+    ocs:hygY_pc "8.954439"^^xsd:double ;
+    ocs:hygZ_pc "9.440007"^^xsd:double ;
+    ocs:visualMagnitude "0.08"^^xsd:double ;
+    ocs:bvColorIndex "0.795"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-24436>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Rigel" ;
+    ocs:iauName "Rigel" ;
+    ocs:slug "rigel" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-24436" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "24436"^^xsd:integer ;
+    ocs:hdId "34085"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "B8Ia" ;
+    ocs:raDeg "78.63447"^^xsd:double ;
+    ocs:decDeg "-8.20164"^^xsd:double ;
+    ocs:distancePc "264.5503"^^xsd:double ;
+    ocs:hygX_pc "51.601106"^^xsd:double ;
+    ocs:hygY_pc "256.709905"^^xsd:double ;
+    ocs:hygZ_pc "-37.740051"^^xsd:double ;
+    ocs:visualMagnitude "0.18"^^xsd:double ;
+    ocs:bvColorIndex "-0.03"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-37279>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Procyon" ;
+    ocs:iauName "Procyon" ;
+    ocs:slug "procyon" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-37279" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "37279"^^xsd:integer ;
+    ocs:hdId "61421"^^xsd:integer ;
+    ocs:constellation "CMi" ;
+    ocs:spectralType "F5IV-V" ;
+    ocs:raDeg "114.825495"^^xsd:double ;
+    ocs:decDeg "5.224993"^^xsd:double ;
+    ocs:distancePc "3.5142"^^xsd:double ;
+    ocs:hygX_pc "-1.469312"^^xsd:double ;
+    ocs:hygY_pc "3.17617"^^xsd:double ;
+    ocs:hygZ_pc "0.320024"^^xsd:double ;
+    ocs:visualMagnitude "0.4"^^xsd:double ;
+    ocs:bvColorIndex "0.432"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-7588>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Achernar" ;
+    ocs:iauName "Achernar" ;
+    ocs:slug "achernar" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-7588" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "7588"^^xsd:integer ;
+    ocs:hdId "10144"^^xsd:integer ;
+    ocs:constellation "Eri" ;
+    ocs:spectralType "B3Vp" ;
+    ocs:raDeg "24.42834"^^xsd:double ;
+    ocs:decDeg "-57.236757"^^xsd:double ;
+    ocs:distancePc "42.7533"^^xsd:double ;
+    ocs:hygX_pc "21.065573"^^xsd:double ;
+    ocs:hygY_pc "9.568417"^^xsd:double ;
+    ocs:hygZ_pc "-35.951967"^^xsd:double ;
+    ocs:visualMagnitude "0.45"^^xsd:double ;
+    ocs:bvColorIndex "-0.158"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-27989>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Betelgeuse" ;
+    ocs:iauName "Betelgeuse" ;
+    ocs:slug "betelgeuse" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-27989" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "27989"^^xsd:integer ;
+    ocs:hdId "39801"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "M2Ib" ;
+    ocs:raDeg "88.792935"^^xsd:double ;
+    ocs:decDeg "7.407063"^^xsd:double ;
+    ocs:distancePc "152.6718"^^xsd:double ;
+    ocs:hygX_pc "3.189296"^^xsd:double ;
+    ocs:hygY_pc "151.364387"^^xsd:double ;
+    ocs:hygZ_pc "19.682142"^^xsd:double ;
+    ocs:visualMagnitude "0.45"^^xsd:double ;
+    ocs:bvColorIndex "1.5"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-68702>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Hadar (Beta Centauri)" ;
+    ocs:iauName "Hadar" ;
+    ocs:slug "hadar" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-68702" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "68702"^^xsd:integer ;
+    ocs:hdId "122451"^^xsd:integer ;
+    ocs:constellation "Cen" ;
+    ocs:spectralType "B1III" ;
+    ocs:raDeg "210.955935"^^xsd:double ;
+    ocs:decDeg "-60.373039"^^xsd:double ;
+    ocs:distancePc "120.1923"^^xsd:double ;
+    ocs:hygX_pc "-50.954051"^^xsd:double ;
+    ocs:hygY_pc "-30.56287"^^xsd:double ;
+    ocs:hygZ_pc "-104.478695"^^xsd:double ;
+    ocs:visualMagnitude "0.61"^^xsd:double ;
+    ocs:bvColorIndex "-0.231"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-97649>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Altair" ;
+    ocs:iauName "Altair" ;
+    ocs:slug "altair" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-97649" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "97649"^^xsd:integer ;
+    ocs:hdId "187642"^^xsd:integer ;
+    ocs:constellation "Aql" ;
+    ocs:spectralType "A7IV-V" ;
+    ocs:raDeg "297.69582"^^xsd:double ;
+    ocs:decDeg "8.868322"^^xsd:double ;
+    ocs:distancePc "5.1295"^^xsd:double ;
+    ocs:hygX_pc "2.355468"^^xsd:double ;
+    ocs:hygY_pc "-4.4873"^^xsd:double ;
+    ocs:hygZ_pc "0.790749"^^xsd:double ;
+    ocs:visualMagnitude "0.76"^^xsd:double ;
+    ocs:bvColorIndex "0.221"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-60718>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Acrux" ;
+    ocs:iauName "Acrux" ;
+    ocs:slug "acrux" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-60718" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "60718"^^xsd:integer ;
+    ocs:hdId "108248"^^xsd:integer ;
+    ocs:constellation "Cru" ;
+    ocs:spectralType "B0.5IV" ;
+    ocs:raDeg "186.649665"^^xsd:double ;
+    ocs:decDeg "-63.099092"^^xsd:double ;
+    ocs:distancePc "98.7167"^^xsd:double ;
+    ocs:hygX_pc "-44.363755"^^xsd:double ;
+    ocs:hygY_pc "-5.171957"^^xsd:double ;
+    ocs:hygZ_pc "-88.034513"^^xsd:double ;
+    ocs:visualMagnitude "0.77"^^xsd:double ;
+    ocs:bvColorIndex "-0.243"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-21421>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Aldebaran" ;
+    ocs:iauName "Aldebaran" ;
+    ocs:slug "aldebaran" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-21421" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "21421"^^xsd:integer ;
+    ocs:hdId "29139"^^xsd:integer ;
+    ocs:constellation "Tau" ;
+    ocs:spectralType "K5III" ;
+    ocs:raDeg "68.980155"^^xsd:double ;
+    ocs:decDeg "16.509301"^^xsd:double ;
+    ocs:distancePc "20.4332"^^xsd:double ;
+    ocs:hygX_pc "7.02722"^^xsd:double ;
+    ocs:hygY_pc "18.287604"^^xsd:double ;
+    ocs:hygZ_pc "5.806661"^^xsd:double ;
+    ocs:visualMagnitude "0.87"^^xsd:double ;
+    ocs:bvColorIndex "1.538"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-65474>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Spica" ;
+    ocs:iauName "Spica" ;
+    ocs:slug "spica" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-65474" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "65474"^^xsd:integer ;
+    ocs:hdId "116658"^^xsd:integer ;
+    ocs:constellation "Vir" ;
+    ocs:spectralType "B1V" ;
+    ocs:raDeg "201.298245"^^xsd:double ;
+    ocs:decDeg "-11.161322"^^xsd:double ;
+    ocs:distancePc "76.5697"^^xsd:double ;
+    ocs:hygX_pc "-69.990853"^^xsd:double ;
+    ocs:hygY_pc "-27.285826"^^xsd:double ;
+    ocs:hygZ_pc "-14.82176"^^xsd:double ;
+    ocs:visualMagnitude "0.98"^^xsd:double ;
+    ocs:bvColorIndex "-0.235"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-80763>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Antares" ;
+    ocs:iauName "Antares" ;
+    ocs:slug "antares" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-80763" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "80763"^^xsd:integer ;
+    ocs:hdId "148478"^^xsd:integer ;
+    ocs:constellation "Sco" ;
+    ocs:spectralType "M1Ib + B2.5V" ;
+    ocs:raDeg "247.35192"^^xsd:double ;
+    ocs:decDeg "-26.432002"^^xsd:double ;
+    ocs:distancePc "169.7793"^^xsd:double ;
+    ocs:hygX_pc "-58.542602"^^xsd:double ;
+    ocs:hygY_pc "-140.307591"^^xsd:double ;
+    ocs:hygZ_pc "-75.574766"^^xsd:double ;
+    ocs:visualMagnitude "1.06"^^xsd:double ;
+    ocs:bvColorIndex "1.865"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-37826>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Pollux" ;
+    ocs:iauName "Pollux" ;
+    ocs:slug "pollux" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-37826" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "37826"^^xsd:integer ;
+    ocs:hdId "62509"^^xsd:integer ;
+    ocs:constellation "Gem" ;
+    ocs:spectralType "K0IIIvar" ;
+    ocs:raDeg "116.329155"^^xsd:double ;
+    ocs:decDeg "28.026199"^^xsd:double ;
+    ocs:distancePc "10.3584"^^xsd:double ;
+    ocs:hygX_pc "-4.055465"^^xsd:double ;
+    ocs:hygY_pc "8.19518"^^xsd:double ;
+    ocs:hygZ_pc "4.867171"^^xsd:double ;
+    ocs:visualMagnitude "1.16"^^xsd:double ;
+    ocs:bvColorIndex "0.991"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-113368>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Fomalhaut" ;
+    ocs:iauName "Fomalhaut" ;
+    ocs:slug "fomalhaut" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-113368" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "113368"^^xsd:integer ;
+    ocs:hdId "216956"^^xsd:integer ;
+    ocs:constellation "PsA" ;
+    ocs:spectralType "A3V" ;
+    ocs:raDeg "344.41257"^^xsd:double ;
+    ocs:decDeg "-29.622236"^^xsd:double ;
+    ocs:distancePc "7.7036"^^xsd:double ;
+    ocs:hygX_pc "6.450517"^^xsd:double ;
+    ocs:hygY_pc "-1.799476"^^xsd:double ;
+    ocs:hygZ_pc "-3.807757"^^xsd:double ;
+    ocs:visualMagnitude "1.17"^^xsd:double ;
+    ocs:bvColorIndex "0.145"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-62434>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Mimosa" ;
+    ocs:iauName "Mimosa" ;
+    ocs:slug "mimosa" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-62434" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "62434"^^xsd:integer ;
+    ocs:hdId "111123"^^xsd:integer ;
+    ocs:constellation "Cru" ;
+    ocs:spectralType "B0.5III" ;
+    ocs:raDeg "191.930385"^^xsd:double ;
+    ocs:decDeg "-59.688764"^^xsd:double ;
+    ocs:distancePc "85.3971"^^xsd:double ;
+    ocs:hygX_pc "-42.168771"^^xsd:double ;
+    ocs:hygY_pc "-8.909619"^^xsd:double ;
+    ocs:hygZ_pc "-73.723149"^^xsd:double ;
+    ocs:visualMagnitude "1.25"^^xsd:double ;
+    ocs:bvColorIndex "-0.238"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-102098>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Deneb" ;
+    ocs:iauName "Deneb" ;
+    ocs:slug "deneb" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-102098" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "102098"^^xsd:integer ;
+    ocs:hdId "197345"^^xsd:integer ;
+    ocs:constellation "Cyg" ;
+    ocs:spectralType "A2Ia" ;
+    ocs:raDeg "310.35798"^^xsd:double ;
+    ocs:decDeg "45.280338"^^xsd:double ;
+    ocs:distancePc "432.9004"^^xsd:double ;
+    ocs:hygX_pc "197.250632"^^xsd:double ;
+    ocs:hygY_pc "-232.113407"^^xsd:double ;
+    ocs:hygZ_pc "307.600832"^^xsd:double ;
+    ocs:visualMagnitude "1.25"^^xsd:double ;
+    ocs:bvColorIndex "0.092"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-71681>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Toliman" ;
+    ocs:iauName "Toliman" ;
+    ocs:slug "toliman" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-71681" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "71681"^^xsd:integer ;
+    ocs:hdId "128621"^^xsd:integer ;
+    ocs:constellation "Cen" ;
+    ocs:spectralType "K1V" ;
+    ocs:raDeg "219.90519"^^xsd:double ;
+    ocs:decDeg "-60.8383"^^xsd:double ;
+    ocs:distancePc "1.3248"^^xsd:double ;
+    ocs:hygX_pc "-0.495181"^^xsd:double ;
+    ocs:hygY_pc "-0.413973"^^xsd:double ;
+    ocs:hygZ_pc "-1.156674"^^xsd:double ;
+    ocs:visualMagnitude "1.35"^^xsd:double ;
+    ocs:bvColorIndex "0.9"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-49669>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Regulus" ;
+    ocs:iauName "Regulus" ;
+    ocs:slug "regulus" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-49669" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "49669"^^xsd:integer ;
+    ocs:hdId "87901"^^xsd:integer ;
+    ocs:constellation "Leo" ;
+    ocs:spectralType "B7V" ;
+    ocs:raDeg "152.09298"^^xsd:double ;
+    ocs:decDeg "11.967207"^^xsd:double ;
+    ocs:distancePc "24.3132"^^xsd:double ;
+    ocs:hygX_pc "-21.018857"^^xsd:double ;
+    ocs:hygY_pc "11.132218"^^xsd:double ;
+    ocs:hygZ_pc "5.041397"^^xsd:double ;
+    ocs:visualMagnitude "1.36"^^xsd:double ;
+    ocs:bvColorIndex "-0.087"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-33579>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Adhara" ;
+    ocs:iauName "Adhara" ;
+    ocs:slug "adhara" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-33579" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "33579"^^xsd:integer ;
+    ocs:hdId "52089"^^xsd:integer ;
+    ocs:constellation "CMa" ;
+    ocs:spectralType "B2II" ;
+    ocs:raDeg "104.656455"^^xsd:double ;
+    ocs:decDeg "-28.972084"^^xsd:double ;
+    ocs:distancePc "124.2236"^^xsd:double ;
+    ocs:hygX_pc "-27.497987"^^xsd:double ;
+    ocs:hygY_pc "105.141608"^^xsd:double ;
+    ocs:hygZ_pc "-60.171969"^^xsd:double ;
+    ocs:visualMagnitude "1.5"^^xsd:double ;
+    ocs:bvColorIndex "-0.211"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-36850>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Castor" ;
+    ocs:iauName "Castor" ;
+    ocs:slug "castor" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-36850" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "36850"^^xsd:integer ;
+    ocs:hdId "60179"^^xsd:integer ;
+    ocs:constellation "Gem" ;
+    ocs:spectralType "A2Vm" ;
+    ocs:raDeg "113.64951"^^xsd:double ;
+    ocs:decDeg "31.888276"^^xsd:double ;
+    ocs:distancePc "15.5958"^^xsd:double ;
+    ocs:hygX_pc "-5.311938"^^xsd:double ;
+    ocs:hygY_pc "12.130011"^^xsd:double ;
+    ocs:hygZ_pc "8.238737"^^xsd:double ;
+    ocs:visualMagnitude "1.58"^^xsd:double ;
+    ocs:bvColorIndex "0.034"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-61084>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Gacrux" ;
+    ocs:iauName "Gacrux" ;
+    ocs:slug "gacrux" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-61084" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "61084"^^xsd:integer ;
+    ocs:hdId "108903"^^xsd:integer ;
+    ocs:constellation "Cru" ;
+    ocs:spectralType "M4III" ;
+    ocs:raDeg "187.791435"^^xsd:double ;
+    ocs:decDeg "-57.113212"^^xsd:double ;
+    ocs:distancePc "27.1518"^^xsd:double ;
+    ocs:hygX_pc "-14.606901"^^xsd:double ;
+    ocs:hygY_pc "-1.998688"^^xsd:double ;
+    ocs:hygZ_pc "-22.800748"^^xsd:double ;
+    ocs:visualMagnitude "1.59"^^xsd:double ;
+    ocs:bvColorIndex "1.6"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-85927>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Shaula" ;
+    ocs:iauName "Shaula" ;
+    ocs:slug "shaula" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-85927" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "85927"^^xsd:integer ;
+    ocs:hdId "158926"^^xsd:integer ;
+    ocs:constellation "Sco" ;
+    ocs:spectralType "B1.5IV+..." ;
+    ocs:raDeg "263.402175"^^xsd:double ;
+    ocs:decDeg "-37.103821"^^xsd:double ;
+    ocs:distancePc "175.1313"^^xsd:double ;
+    ocs:hygX_pc "-16.048583"^^xsd:double ;
+    ocs:hygY_pc "-138.749793"^^xsd:double ;
+    ocs:hygZ_pc "-105.649898"^^xsd:double ;
+    ocs:visualMagnitude "1.62"^^xsd:double ;
+    ocs:bvColorIndex "-0.231"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-25336>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Bellatrix" ;
+    ocs:iauName "Bellatrix" ;
+    ocs:slug "bellatrix" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-25336" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "25336"^^xsd:integer ;
+    ocs:hdId "35468"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "B2III" ;
+    ocs:raDeg "81.282765"^^xsd:double ;
+    ocs:decDeg "6.349702"^^xsd:double ;
+    ocs:distancePc "77.3994"^^xsd:double ;
+    ocs:hygX_pc "11.658576"^^xsd:double ;
+    ocs:hygY_pc "76.036136"^^xsd:double ;
+    ocs:hygZ_pc "8.56012"^^xsd:double ;
+    ocs:visualMagnitude "1.64"^^xsd:double ;
+    ocs:bvColorIndex "-0.224"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-25428>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Elnath" ;
+    ocs:iauName "Elnath" ;
+    ocs:slug "elnath" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-25428" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "25428"^^xsd:integer ;
+    ocs:hdId "35497"^^xsd:integer ;
+    ocs:constellation "Tau" ;
+    ocs:spectralType "B7III" ;
+    ocs:raDeg "81.57297"^^xsd:double ;
+    ocs:decDeg "28.60745"^^xsd:double ;
+    ocs:distancePc "41.0509"^^xsd:double ;
+    ocs:hygX_pc "5.281578"^^xsd:double ;
+    ocs:hygY_pc "35.6504"^^xsd:double ;
+    ocs:hygZ_pc "19.655456"^^xsd:double ;
+    ocs:visualMagnitude "1.65"^^xsd:double ;
+    ocs:bvColorIndex "-0.13"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-45238>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Miaplacidus" ;
+    ocs:iauName "Miaplacidus" ;
+    ocs:slug "miaplacidus" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-45238" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "45238"^^xsd:integer ;
+    ocs:hdId "80007"^^xsd:integer ;
+    ocs:constellation "Car" ;
+    ocs:spectralType "A2IV" ;
+    ocs:raDeg "138.300615"^^xsd:double ;
+    ocs:decDeg "-69.717208"^^xsd:double ;
+    ocs:distancePc "34.6981"^^xsd:double ;
+    ocs:hygX_pc "-8.980712"^^xsd:double ;
+    ocs:hygY_pc "8.001552"^^xsd:double ;
+    ocs:hygZ_pc "-32.546536"^^xsd:double ;
+    ocs:visualMagnitude "1.67"^^xsd:double ;
+    ocs:bvColorIndex "0.07"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-26311>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alnilam" ;
+    ocs:iauName "Alnilam" ;
+    ocs:slug "alnilam" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-26311" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "26311"^^xsd:integer ;
+    ocs:hdId "37128"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "B0Ia" ;
+    ocs:raDeg "84.053385"^^xsd:double ;
+    ocs:decDeg "-1.20192"^^xsd:double ;
+    ocs:distancePc "606.0606"^^xsd:double ;
+    ocs:hygX_pc "62.775122"^^xsd:double ;
+    ocs:hygY_pc "602.66691"^^xsd:double ;
+    ocs:hygZ_pc "-12.712683"^^xsd:double ;
+    ocs:visualMagnitude "1.69"^^xsd:double ;
+    ocs:bvColorIndex "-0.184"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-109268>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alnair" ;
+    ocs:iauName "Alnair" ;
+    ocs:slug "alnair" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-109268" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "109268"^^xsd:integer ;
+    ocs:hdId "209952"^^xsd:integer ;
+    ocs:constellation "Gru" ;
+    ocs:spectralType "B7IV" ;
+    ocs:raDeg "332.058135"^^xsd:double ;
+    ocs:decDeg "-46.960975"^^xsd:double ;
+    ocs:distancePc "30.9693"^^xsd:double ;
+    ocs:hygX_pc "18.672505"^^xsd:double ;
+    ocs:hygY_pc "-9.904001"^^xsd:double ;
+    ocs:hygZ_pc "-22.635193"^^xsd:double ;
+    ocs:visualMagnitude "1.73"^^xsd:double ;
+    ocs:bvColorIndex "-0.07"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-26727>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alnitak" ;
+    ocs:iauName "Alnitak" ;
+    ocs:slug "alnitak" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-26727" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "26727"^^xsd:integer ;
+    ocs:hdId "37742"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "O9.5Ib SB" ;
+    ocs:raDeg "85.189695"^^xsd:double ;
+    ocs:decDeg "-1.942572"^^xsd:double ;
+    ocs:distancePc "225.7336"^^xsd:double ;
+    ocs:hygX_pc "18.918488"^^xsd:double ;
+    ocs:hygY_pc "224.809409"^^xsd:double ;
+    ocs:hygZ_pc "-7.651875"^^xsd:double ;
+    ocs:visualMagnitude "1.74"^^xsd:double ;
+    ocs:bvColorIndex "-0.199"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-62956>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alioth" ;
+    ocs:iauName "Alioth" ;
+    ocs:slug "alioth" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-62956" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "62956"^^xsd:integer ;
+    ocs:hdId "112185"^^xsd:integer ;
+    ocs:constellation "UMa" ;
+    ocs:spectralType "A0p" ;
+    ocs:raDeg "193.50708"^^xsd:double ;
+    ocs:decDeg "55.959821"^^xsd:double ;
+    ocs:distancePc "25.31"^^xsd:double ;
+    ocs:hygX_pc "-13.775959"^^xsd:double ;
+    ocs:hygY_pc "-3.309169"^^xsd:double ;
+    ocs:hygZ_pc "20.972944"^^xsd:double ;
+    ocs:visualMagnitude "1.76"^^xsd:double ;
+    ocs:bvColorIndex "-0.022"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-15863>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Mirfak" ;
+    ocs:iauName "Mirfak" ;
+    ocs:slug "mirfak" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-15863" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "15863"^^xsd:integer ;
+    ocs:hdId "20902"^^xsd:integer ;
+    ocs:constellation "Per" ;
+    ocs:spectralType "F5Ib" ;
+    ocs:raDeg "51.08067"^^xsd:double ;
+    ocs:decDeg "49.86118"^^xsd:double ;
+    ocs:distancePc "155.2795"^^xsd:double ;
+    ocs:hygX_pc "62.885098"^^xsd:double ;
+    ocs:hygY_pc "77.880689"^^xsd:double ;
+    ocs:hygZ_pc "118.708804"^^xsd:double ;
+    ocs:visualMagnitude "1.79"^^xsd:double ;
+    ocs:bvColorIndex "0.481"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-90185>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Kaus Australis" ;
+    ocs:iauName "Kaus Australis" ;
+    ocs:slug "kaus-australis" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-90185" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "90185"^^xsd:integer ;
+    ocs:hdId "169022"^^xsd:integer ;
+    ocs:constellation "Sgr" ;
+    ocs:spectralType "B9.5III" ;
+    ocs:raDeg "276.04302"^^xsd:double ;
+    ocs:decDeg "-34.384616"^^xsd:double ;
+    ocs:distancePc "43.9367"^^xsd:double ;
+    ocs:hygX_pc "3.817188"^^xsd:double ;
+    ocs:hygY_pc "-36.057831"^^xsd:double ;
+    ocs:hygZ_pc "-24.812975"^^xsd:double ;
+    ocs:visualMagnitude "1.79"^^xsd:double ;
+    ocs:bvColorIndex "-0.031"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-54061>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Dubhe" ;
+    ocs:iauName "Dubhe" ;
+    ocs:slug "dubhe" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-54061" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "54061"^^xsd:integer ;
+    ocs:hdId "95689"^^xsd:integer ;
+    ocs:constellation "UMa" ;
+    ocs:spectralType "F7V comp" ;
+    ocs:raDeg "165.932325"^^xsd:double ;
+    ocs:decDeg "61.751033"^^xsd:double ;
+    ocs:distancePc "37.679"^^xsd:double ;
+    ocs:hygX_pc "-17.298705"^^xsd:double ;
+    ocs:hygY_pc "4.33488"^^xsd:double ;
+    ocs:hygZ_pc "33.191332"^^xsd:double ;
+    ocs:visualMagnitude "1.81"^^xsd:double ;
+    ocs:bvColorIndex "1.061"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-34444>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Wezen" ;
+    ocs:iauName "Wezen" ;
+    ocs:slug "wezen" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-34444" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "34444"^^xsd:integer ;
+    ocs:hdId "54605"^^xsd:integer ;
+    ocs:constellation "CMa" ;
+    ocs:spectralType "F8Ia" ;
+    ocs:raDeg "107.097855"^^xsd:double ;
+    ocs:decDeg "-26.3932"^^xsd:double ;
+    ocs:distancePc "492.6108"^^xsd:double ;
+    ocs:hygX_pc "-129.733458"^^xsd:double ;
+    ocs:hygY_pc "421.761488"^^xsd:double ;
+    ocs:hygZ_pc "-218.979855"^^xsd:double ;
+    ocs:visualMagnitude "1.83"^^xsd:double ;
+    ocs:bvColorIndex "0.671"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-67301>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alkaid" ;
+    ocs:iauName "Alkaid" ;
+    ocs:slug "alkaid" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-67301" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "67301"^^xsd:integer ;
+    ocs:hdId "120315"^^xsd:integer ;
+    ocs:constellation "UMa" ;
+    ocs:spectralType "B3V SB" ;
+    ocs:raDeg "206.88531"^^xsd:double ;
+    ocs:decDeg "49.313265"^^xsd:double ;
+    ocs:distancePc "31.8674"^^xsd:double ;
+    ocs:hygX_pc "-18.529548"^^xsd:double ;
+    ocs:hygY_pc "-9.394541"^^xsd:double ;
+    ocs:hygZ_pc "24.164506"^^xsd:double ;
+    ocs:visualMagnitude "1.85"^^xsd:double ;
+    ocs:bvColorIndex "-0.099"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-41037>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Avior" ;
+    ocs:iauName "Avior" ;
+    ocs:slug "avior" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-41037" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "41037"^^xsd:integer ;
+    ocs:hdId "71129"^^xsd:integer ;
+    ocs:constellation "Car" ;
+    ocs:spectralType "K3III+B2V" ;
+    ocs:raDeg "125.62854"^^xsd:double ;
+    ocs:decDeg "-59.509483"^^xsd:double ;
+    ocs:distancePc "185.5288"^^xsd:double ;
+    ocs:hygX_pc "-54.83708"^^xsd:double ;
+    ocs:hygY_pc "76.515238"^^xsd:double ;
+    ocs:hygZ_pc "-159.872623"^^xsd:double ;
+    ocs:visualMagnitude "1.86"^^xsd:double ;
+    ocs:bvColorIndex "1.196"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-86228>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Sargas" ;
+    ocs:iauName "Sargas" ;
+    ocs:slug "sargas" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-86228" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "86228"^^xsd:integer ;
+    ocs:hdId "159532"^^xsd:integer ;
+    ocs:constellation "Sco" ;
+    ocs:spectralType "F1II" ;
+    ocs:raDeg "264.3297"^^xsd:double ;
+    ocs:decDeg "-42.997824"^^xsd:double ;
+    ocs:distancePc "92.081"^^xsd:double ;
+    ocs:hygX_pc "-6.654055"^^xsd:double ;
+    ocs:hygY_pc "-67.016643"^^xsd:double ;
+    ocs:hygZ_pc "-62.796539"^^xsd:double ;
+    ocs:visualMagnitude "1.86"^^xsd:double ;
+    ocs:bvColorIndex "0.406"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-28360>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Menkalinan" ;
+    ocs:iauName "Menkalinan" ;
+    ocs:slug "menkalinan" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-28360" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "28360"^^xsd:integer ;
+    ocs:hdId "40183"^^xsd:integer ;
+    ocs:constellation "Aur" ;
+    ocs:spectralType "A2V" ;
+    ocs:raDeg "89.882235"^^xsd:double ;
+    ocs:decDeg "44.947433"^^xsd:double ;
+    ocs:distancePc "24.8694"^^xsd:double ;
+    ocs:hygX_pc "0.036195"^^xsd:double ;
+    ocs:hygY_pc "17.601288"^^xsd:double ;
+    ocs:hygZ_pc "17.569058"^^xsd:double ;
+    ocs:visualMagnitude "1.9"^^xsd:double ;
+    ocs:bvColorIndex "0.077"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-82273>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Atria" ;
+    ocs:iauName "Atria" ;
+    ocs:slug "atria" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-82273" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "82273"^^xsd:integer ;
+    ocs:hdId "150798"^^xsd:integer ;
+    ocs:constellation "TrA" ;
+    ocs:spectralType "K2IIb-IIIa" ;
+    ocs:raDeg "252.166155"^^xsd:double ;
+    ocs:decDeg "-69.027715"^^xsd:double ;
+    ocs:distancePc "119.7605"^^xsd:double ;
+    ocs:hygX_pc "-13.127447"^^xsd:double ;
+    ocs:hygY_pc "-40.804561"^^xsd:double ;
+    ocs:hygZ_pc "-111.826781"^^xsd:double ;
+    ocs:visualMagnitude "1.91"^^xsd:double ;
+    ocs:bvColorIndex "1.447"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-31681>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alhena" ;
+    ocs:iauName "Alhena" ;
+    ocs:slug "alhena" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-31681" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "31681"^^xsd:integer ;
+    ocs:hdId "47105"^^xsd:integer ;
+    ocs:constellation "Gem" ;
+    ocs:spectralType "A0IV" ;
+    ocs:raDeg "99.42792"^^xsd:double ;
+    ocs:decDeg "16.399252"^^xsd:double ;
+    ocs:distancePc "33.5121"^^xsd:double ;
+    ocs:hygX_pc "-5.266162"^^xsd:double ;
+    ocs:hygY_pc "31.714389"^^xsd:double ;
+    ocs:hygZ_pc "9.461403"^^xsd:double ;
+    ocs:visualMagnitude "1.93"^^xsd:double ;
+    ocs:bvColorIndex "0.001"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-42913>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alsephina" ;
+    ocs:iauName "Alsephina" ;
+    ocs:slug "alsephina" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-42913" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "42913"^^xsd:integer ;
+    ocs:hdId "74956"^^xsd:integer ;
+    ocs:constellation "Vel" ;
+    ocs:spectralType "A1V" ;
+    ocs:raDeg "131.175885"^^xsd:double ;
+    ocs:decDeg "-54.708821"^^xsd:double ;
+    ocs:distancePc "24.6975"^^xsd:double ;
+    ocs:hygX_pc "-9.394033"^^xsd:double ;
+    ocs:hygY_pc "10.739813"^^xsd:double ;
+    ocs:hygZ_pc "-20.158771"^^xsd:double ;
+    ocs:visualMagnitude "1.93"^^xsd:double ;
+    ocs:bvColorIndex "0.043"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-100751>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Peacock" ;
+    ocs:iauName "Peacock" ;
+    ocs:slug "peacock" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-100751" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "100751"^^xsd:integer ;
+    ocs:hdId "193924"^^xsd:integer ;
+    ocs:constellation "Pav" ;
+    ocs:spectralType "B2IV" ;
+    ocs:raDeg "306.411885"^^xsd:double ;
+    ocs:decDeg "-56.73509"^^xsd:double ;
+    ocs:distancePc "54.8246"^^xsd:double ;
+    ocs:hygX_pc "17.850262"^^xsd:double ;
+    ocs:hygY_pc "-24.200974"^^xsd:double ;
+    ocs:hygZ_pc "-45.841245"^^xsd:double ;
+    ocs:visualMagnitude "1.94"^^xsd:double ;
+    ocs:bvColorIndex "-0.118"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-11767>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Polaris" ;
+    ocs:iauName "Polaris" ;
+    ocs:slug "polaris" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-11767" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "11767"^^xsd:integer ;
+    ocs:hdId "8890"^^xsd:integer ;
+    ocs:constellation "UMi" ;
+    ocs:spectralType "F7:Ib-IIv SB" ;
+    ocs:raDeg "37.94625"^^xsd:double ;
+    ocs:decDeg "89.264109"^^xsd:double ;
+    ocs:distancePc "132.626"^^xsd:double ;
+    ocs:hygX_pc "1.3431"^^xsd:double ;
+    ocs:hygY_pc "1.047629"^^xsd:double ;
+    ocs:hygZ_pc "132.614909"^^xsd:double ;
+    ocs:visualMagnitude "1.97"^^xsd:double ;
+    ocs:bvColorIndex "0.636"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-30324>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Mirzam" ;
+    ocs:iauName "Mirzam" ;
+    ocs:slug "mirzam" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-30324" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "30324"^^xsd:integer ;
+    ocs:hdId "44743"^^xsd:integer ;
+    ocs:constellation "CMa" ;
+    ocs:spectralType "B1II/III" ;
+    ocs:raDeg "95.674935"^^xsd:double ;
+    ocs:decDeg "-17.955918"^^xsd:double ;
+    ocs:distancePc "151.0574"^^xsd:double ;
+    ocs:hygX_pc "-14.209731"^^xsd:double ;
+    ocs:hygY_pc "142.995999"^^xsd:double ;
+    ocs:hygZ_pc "-46.568852"^^xsd:double ;
+    ocs:visualMagnitude "1.98"^^xsd:double ;
+    ocs:bvColorIndex "-0.24"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-46390>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alphard" ;
+    ocs:iauName "Alphard" ;
+    ocs:slug "alphard" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-46390" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "46390"^^xsd:integer ;
+    ocs:hdId "81797"^^xsd:integer ;
+    ocs:constellation "Hya" ;
+    ocs:spectralType "K3III" ;
+    ocs:raDeg "141.89685"^^xsd:double ;
+    ocs:decDeg "-8.658603"^^xsd:double ;
+    ocs:distancePc "55.2792"^^xsd:double ;
+    ocs:hygX_pc "-43.003468"^^xsd:double ;
+    ocs:hygY_pc "33.722848"^^xsd:double ;
+    ocs:hygZ_pc "-8.322089"^^xsd:double ;
+    ocs:visualMagnitude "1.99"^^xsd:double ;
+    ocs:bvColorIndex "1.44"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-9884>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Hamal" ;
+    ocs:iauName "Hamal" ;
+    ocs:slug "hamal" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-9884" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "9884"^^xsd:integer ;
+    ocs:hdId "12929"^^xsd:integer ;
+    ocs:constellation "Ari" ;
+    ocs:spectralType "K2III" ;
+    ocs:raDeg "31.793325"^^xsd:double ;
+    ocs:decDeg "23.462423"^^xsd:double ;
+    ocs:distancePc "20.1776"^^xsd:double ;
+    ocs:hygX_pc "15.731986"^^xsd:double ;
+    ocs:hygY_pc "9.751722"^^xsd:double ;
+    ocs:hygZ_pc "8.03361"^^xsd:double ;
+    ocs:visualMagnitude "2.01"^^xsd:double ;
+    ocs:bvColorIndex "1.151"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-50583>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Algieba" ;
+    ocs:iauName "Algieba" ;
+    ocs:slug "algieba" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-50583" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "50583"^^xsd:integer ;
+    ocs:hdId "89484"^^xsd:integer ;
+    ocs:constellation "Leo" ;
+    ocs:spectralType "K0III" ;
+    ocs:raDeg "154.993095"^^xsd:double ;
+    ocs:decDeg "19.841489"^^xsd:double ;
+    ocs:distancePc "39.8883"^^xsd:double ;
+    ocs:hygX_pc "-34.002797"^^xsd:double ;
+    ocs:hygY_pc "15.860719"^^xsd:double ;
+    ocs:hygZ_pc "13.53874"^^xsd:double ;
+    ocs:visualMagnitude "2.01"^^xsd:double ;
+    ocs:bvColorIndex "1.128"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-3419>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Diphda" ;
+    ocs:iauName "Diphda" ;
+    ocs:slug "diphda" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-3419" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "3419"^^xsd:integer ;
+    ocs:hdId "4128"^^xsd:integer ;
+    ocs:constellation "Cet" ;
+    ocs:spectralType "K0III" ;
+    ocs:raDeg "10.89735"^^xsd:double ;
+    ocs:decDeg "-17.986605"^^xsd:double ;
+    ocs:distancePc "29.5334"^^xsd:double ;
+    ocs:hygX_pc "27.583638"^^xsd:double ;
+    ocs:hygY_pc "5.310463"^^xsd:double ;
+    ocs:hygZ_pc "-9.119792"^^xsd:double ;
+    ocs:visualMagnitude "2.04"^^xsd:double ;
+    ocs:bvColorIndex "1.019"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-92855>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Nunki" ;
+    ocs:iauName "Nunki" ;
+    ocs:slug "nunki" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-92855" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "92855"^^xsd:integer ;
+    ocs:hdId "175191"^^xsd:integer ;
+    ocs:constellation "Sgr" ;
+    ocs:spectralType "B2.5V" ;
+    ocs:raDeg "283.81635"^^xsd:double ;
+    ocs:decDeg "-26.296722"^^xsd:double ;
+    ocs:distancePc "69.8324"^^xsd:double ;
+    ocs:hygX_pc "14.950858"^^xsd:double ;
+    ocs:hygY_pc "-60.794062"^^xsd:double ;
+    ocs:hygZ_pc "-30.937099"^^xsd:double ;
+    ocs:visualMagnitude "2.05"^^xsd:double ;
+    ocs:bvColorIndex "-0.134"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-68933>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Menkent" ;
+    ocs:iauName "Menkent" ;
+    ocs:slug "menkent" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-68933" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "68933"^^xsd:integer ;
+    ocs:hdId "123139"^^xsd:integer ;
+    ocs:constellation "Cen" ;
+    ocs:spectralType "K0IIIb" ;
+    ocs:raDeg "211.670925"^^xsd:double ;
+    ocs:decDeg "-36.369954"^^xsd:double ;
+    ocs:distancePc "18.0343"^^xsd:double ;
+    ocs:hygX_pc "-12.358808"^^xsd:double ;
+    ocs:hygY_pc "-7.624204"^^xsd:double ;
+    ocs:hygZ_pc "-10.694288"^^xsd:double ;
+    ocs:visualMagnitude "2.06"^^xsd:double ;
+    ocs:bvColorIndex "1.011"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-677>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Alpheratz" ;
+    ocs:iauName "Alpheratz" ;
+    ocs:slug "alpheratz" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-677" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "677"^^xsd:integer ;
+    ocs:hdId "358"^^xsd:integer ;
+    ocs:constellation "And" ;
+    ocs:spectralType "B9p" ;
+    ocs:raDeg "2.096865"^^xsd:double ;
+    ocs:decDeg "29.090432"^^xsd:double ;
+    ocs:distancePc "29.7442"^^xsd:double ;
+    ocs:hygX_pc "25.974572"^^xsd:double ;
+    ocs:hygY_pc "0.951042"^^xsd:double ;
+    ocs:hygZ_pc "14.461264"^^xsd:double ;
+    ocs:visualMagnitude "2.07"^^xsd:double ;
+    ocs:bvColorIndex "-0.038"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-5447>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Mirach" ;
+    ocs:iauName "Mirach" ;
+    ocs:slug "mirach" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-5447" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "5447"^^xsd:integer ;
+    ocs:hdId "6860"^^xsd:integer ;
+    ocs:constellation "And" ;
+    ocs:spectralType "M0IIIvar" ;
+    ocs:raDeg "17.43291"^^xsd:double ;
+    ocs:decDeg "35.620558"^^xsd:double ;
+    ocs:distancePc "60.5327"^^xsd:double ;
+    ocs:hygX_pc "46.946371"^^xsd:double ;
+    ocs:hygY_pc "14.741814"^^xsd:double ;
+    ocs:hygZ_pc "35.255129"^^xsd:double ;
+    ocs:visualMagnitude "2.07"^^xsd:double ;
+    ocs:bvColorIndex "1.576"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-27366>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Saiph" ;
+    ocs:iauName "Saiph" ;
+    ocs:slug "saiph" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-27366" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "27366"^^xsd:integer ;
+    ocs:hdId "38771"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "B0.5Iavar" ;
+    ocs:raDeg "86.939115"^^xsd:double ;
+    ocs:decDeg "-9.669605"^^xsd:double ;
+    ocs:distancePc "198.4127"^^xsd:double ;
+    ocs:hygX_pc "10.444137"^^xsd:double ;
+    ocs:hygY_pc "195.314937"^^xsd:double ;
+    ocs:hygZ_pc "-33.326707"^^xsd:double ;
+    ocs:visualMagnitude "2.07"^^xsd:double ;
+    ocs:bvColorIndex "-0.168"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-72607>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Kochab" ;
+    ocs:iauName "Kochab" ;
+    ocs:slug "kochab" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-72607" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "72607"^^xsd:integer ;
+    ocs:hdId "131873"^^xsd:integer ;
+    ocs:constellation "UMi" ;
+    ocs:spectralType "K4IIIvar" ;
+    ocs:raDeg "222.676575"^^xsd:double ;
+    ocs:decDeg "74.155505"^^xsd:double ;
+    ocs:distancePc "40.1445"^^xsd:double ;
+    ocs:hygX_pc "-8.058164"^^xsd:double ;
+    ocs:hygY_pc "-7.429707"^^xsd:double ;
+    ocs:hygZ_pc "38.619407"^^xsd:double ;
+    ocs:visualMagnitude "2.07"^^xsd:double ;
+    ocs:bvColorIndex "1.465"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-112122>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Tiaki" ;
+    ocs:iauName "Tiaki" ;
+    ocs:slug "tiaki" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-112122" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "112122"^^xsd:integer ;
+    ocs:hdId "214952"^^xsd:integer ;
+    ocs:constellation "Gru" ;
+    ocs:spectralType "M5III" ;
+    ocs:raDeg "340.666725"^^xsd:double ;
+    ocs:decDeg "-46.884577"^^xsd:double ;
+    ocs:distancePc "54.2594"^^xsd:double ;
+    ocs:hygX_pc "34.993484"^^xsd:double ;
+    ocs:hygY_pc "-12.277259"^^xsd:double ;
+    ocs:hygZ_pc "-39.608199"^^xsd:double ;
+    ocs:visualMagnitude "2.07"^^xsd:double ;
+    ocs:bvColorIndex "1.61"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-86032>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Rasalhague" ;
+    ocs:iauName "Rasalhague" ;
+    ocs:slug "rasalhague" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-86032" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "86032"^^xsd:integer ;
+    ocs:hdId "159561"^^xsd:integer ;
+    ocs:constellation "Oph" ;
+    ocs:spectralType "A5III" ;
+    ocs:raDeg "263.733615"^^xsd:double ;
+    ocs:decDeg "12.560035"^^xsd:double ;
+    ocs:distancePc "14.8965"^^xsd:double ;
+    ocs:hygX_pc "-1.587067"^^xsd:double ;
+    ocs:hygY_pc "-14.453242"^^xsd:double ;
+    ocs:hygZ_pc "3.239454"^^xsd:double ;
+    ocs:visualMagnitude "2.08"^^xsd:double ;
+    ocs:bvColorIndex "0.155"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-14576>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Algol" ;
+    ocs:iauName "Algol" ;
+    ocs:slug "algol" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-14576" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "14576"^^xsd:integer ;
+    ocs:hdId "19356"^^xsd:integer ;
+    ocs:constellation "Per" ;
+    ocs:spectralType "B8V" ;
+    ocs:raDeg "47.04222"^^xsd:double ;
+    ocs:decDeg "40.955648"^^xsd:double ;
+    ocs:distancePc "27.571"^^xsd:double ;
+    ocs:hygX_pc "14.189428"^^xsd:double ;
+    ocs:hygY_pc "15.238793"^^xsd:double ;
+    ocs:hygZ_pc "18.072114"^^xsd:double ;
+    ocs:visualMagnitude "2.09"^^xsd:double ;
+    ocs:bvColorIndex "-0.003"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-9640>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Almach" ;
+    ocs:iauName "Almach" ;
+    ocs:slug "almach" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-9640" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "9640"^^xsd:integer ;
+    ocs:hdId "12533"^^xsd:integer ;
+    ocs:constellation "And" ;
+    ocs:spectralType "B8V" ;
+    ocs:raDeg "30.97476"^^xsd:double ;
+    ocs:decDeg "42.329725"^^xsd:double ;
+    ocs:distancePc "120.4819"^^xsd:double ;
+    ocs:hygX_pc "76.368059"^^xsd:double ;
+    ocs:hygY_pc "45.840864"^^xsd:double ;
+    ocs:hygZ_pc "81.131974"^^xsd:double ;
+    ocs:visualMagnitude "2.1"^^xsd:double ;
+    ocs:bvColorIndex "1.37"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-57632>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Denebola" ;
+    ocs:iauName "Denebola" ;
+    ocs:slug "denebola" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-57632" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "57632"^^xsd:integer ;
+    ocs:hdId "102647"^^xsd:integer ;
+    ocs:constellation "Leo" ;
+    ocs:spectralType "A3Vvar" ;
+    ocs:raDeg "177.264945"^^xsd:double ;
+    ocs:decDeg "14.57206"^^xsd:double ;
+    ocs:distancePc "10.9999"^^xsd:double ;
+    ocs:hygX_pc "-10.633926"^^xsd:double ;
+    ocs:hygY_pc "0.508011"^^xsd:double ;
+    ocs:hygZ_pc "2.767546"^^xsd:double ;
+    ocs:visualMagnitude "2.14"^^xsd:double ;
+    ocs:bvColorIndex "0.09"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-44816>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Suhail" ;
+    ocs:iauName "Suhail" ;
+    ocs:slug "suhail" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-44816" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "44816"^^xsd:integer ;
+    ocs:hdId "78647"^^xsd:integer ;
+    ocs:constellation "Vel" ;
+    ocs:spectralType "K4Ib-II" ;
+    ocs:raDeg "136.99902"^^xsd:double ;
+    ocs:decDeg "-43.432589"^^xsd:double ;
+    ocs:distancePc "166.9449"^^xsd:double ;
+    ocs:hygX_pc "-88.662596"^^xsd:double ;
+    ocs:hygY_pc "82.682121"^^xsd:double ;
+    ocs:hygZ_pc "-114.774841"^^xsd:double ;
+    ocs:visualMagnitude "2.23"^^xsd:double ;
+    ocs:bvColorIndex "1.665"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-65378>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Mizar" ;
+    ocs:iauName "Mizar" ;
+    ocs:slug "mizar" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-65378" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "65378"^^xsd:integer ;
+    ocs:hdId "116656"^^xsd:integer ;
+    ocs:constellation "UMa" ;
+    ocs:spectralType "A2V" ;
+    ocs:raDeg "200.981205"^^xsd:double ;
+    ocs:decDeg "54.925362"^^xsd:double ;
+    ocs:distancePc "26.3089"^^xsd:double ;
+    ocs:hygX_pc "-14.115808"^^xsd:double ;
+    ocs:hygY_pc "-5.413302"^^xsd:double ;
+    ocs:hygZ_pc "21.531272"^^xsd:double ;
+    ocs:visualMagnitude "2.23"^^xsd:double ;
+    ocs:bvColorIndex "0.057"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-100453>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Sadr" ;
+    ocs:iauName "Sadr" ;
+    ocs:slug "sadr" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-100453" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "100453"^^xsd:integer ;
+    ocs:hdId "194093"^^xsd:integer ;
+    ocs:constellation "Cyg" ;
+    ocs:spectralType "F8Ib" ;
+    ocs:raDeg "305.557095"^^xsd:double ;
+    ocs:decDeg "40.256679"^^xsd:double ;
+    ocs:distancePc "561.7978"^^xsd:double ;
+    ocs:hygX_pc "249.318228"^^xsd:double ;
+    ocs:hygY_pc "-348.795593"^^xsd:double ;
+    ocs:hygZ_pc "363.040966"^^xsd:double ;
+    ocs:visualMagnitude "2.23"^^xsd:double ;
+    ocs:bvColorIndex "0.673"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-3179>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Schedar" ;
+    ocs:iauName "Schedar" ;
+    ocs:slug "schedar" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-3179" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "3179"^^xsd:integer ;
+    ocs:hdId "3712"^^xsd:integer ;
+    ocs:constellation "Cas" ;
+    ocs:spectralType "K0II-IIIvar" ;
+    ocs:raDeg "10.12674"^^xsd:double ;
+    ocs:decDeg "56.537331"^^xsd:double ;
+    ocs:distancePc "69.979"^^xsd:double ;
+    ocs:hygX_pc "37.984817"^^xsd:double ;
+    ocs:hygY_pc "6.784483"^^xsd:double ;
+    ocs:hygZ_pc "58.379619"^^xsd:double ;
+    ocs:visualMagnitude "2.24"^^xsd:double ;
+    ocs:bvColorIndex "1.17"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-87833>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Eltanin" ;
+    ocs:iauName "Eltanin" ;
+    ocs:slug "eltanin" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-87833" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "87833"^^xsd:integer ;
+    ocs:hdId "164058"^^xsd:integer ;
+    ocs:constellation "Dra" ;
+    ocs:spectralType "K5III" ;
+    ocs:raDeg "269.151555"^^xsd:double ;
+    ocs:decDeg "51.488895"^^xsd:double ;
+    ocs:distancePc "47.3037"^^xsd:double ;
+    ocs:hygX_pc "-0.436154"^^xsd:double ;
+    ocs:hygY_pc "-29.451035"^^xsd:double ;
+    ocs:hygZ_pc "37.014357"^^xsd:double ;
+    ocs:visualMagnitude "2.24"^^xsd:double ;
+    ocs:bvColorIndex "1.521"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-25930>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Mintaka" ;
+    ocs:iauName "Mintaka" ;
+    ocs:slug "mintaka" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-25930" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "25930"^^xsd:integer ;
+    ocs:hdId "36486"^^xsd:integer ;
+    ocs:constellation "Ori" ;
+    ocs:spectralType "O9.5II" ;
+    ocs:raDeg "83.001675"^^xsd:double ;
+    ocs:decDeg "-0.299092"^^xsd:double ;
+    ocs:distancePc "212.3142"^^xsd:double ;
+    ocs:hygX_pc "25.868117"^^xsd:double ;
+    ocs:hygY_pc "210.729667"^^xsd:double ;
+    ocs:hygZ_pc "-1.108306"^^xsd:double ;
+    ocs:visualMagnitude "2.25"^^xsd:double ;
+    ocs:bvColorIndex "-0.175"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-107315>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Enif" ;
+    ocs:iauName "Enif" ;
+    ocs:slug "enif" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-107315" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "107315"^^xsd:integer ;
+    ocs:hdId "206778"^^xsd:integer ;
+    ocs:constellation "Peg" ;
+    ocs:spectralType "K2Ibvar" ;
+    ocs:raDeg "326.046495"^^xsd:double ;
+    ocs:decDeg "9.875011"^^xsd:double ;
+    ocs:distancePc "211.4165"^^xsd:double ;
+    ocs:hygX_pc "172.769915"^^xsd:double ;
+    ocs:hygY_pc "-116.330918"^^xsd:double ;
+    ocs:hygZ_pc "36.25782"^^xsd:double ;
+    ocs:visualMagnitude "2.38"^^xsd:double ;
+    ocs:bvColorIndex "1.52"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-2081>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Ankaa" ;
+    ocs:iauName "Ankaa" ;
+    ocs:slug "ankaa" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-2081" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "2081"^^xsd:integer ;
+    ocs:hdId "2261"^^xsd:integer ;
+    ocs:constellation "Phe" ;
+    ocs:spectralType "K0III..." ;
+    ocs:raDeg "6.57084"^^xsd:double ;
+    ocs:decDeg "-42.305981"^^xsd:double ;
+    ocs:distancePc "25.974"^^xsd:double ;
+    ocs:hygX_pc "19.083654"^^xsd:double ;
+    ocs:hygY_pc "2.198282"^^xsd:double ;
+    ocs:hygZ_pc "-17.483284"^^xsd:double ;
+    ocs:visualMagnitude "2.4"^^xsd:double ;
+    ocs:bvColorIndex "1.083"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-84012>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Sabik" ;
+    ocs:iauName "Sabik" ;
+    ocs:slug "sabik" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-84012" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "84012"^^xsd:integer ;
+    ocs:hdId "155125"^^xsd:integer ;
+    ocs:constellation "Oph" ;
+    ocs:spectralType "A2.5Va" ;
+    ocs:raDeg "257.59452"^^xsd:double ;
+    ocs:decDeg "-15.72491"^^xsd:double ;
+    ocs:distancePc "27.0929"^^xsd:double ;
+    ocs:hygX_pc "-5.602493"^^xsd:double ;
+    ocs:hygY_pc "-25.470005"^^xsd:double ;
+    ocs:hygZ_pc "-7.342684"^^xsd:double ;
+    ocs:visualMagnitude "2.43"^^xsd:double ;
+    ocs:bvColorIndex "0.059"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-35904>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Aludra" ;
+    ocs:iauName "Aludra" ;
+    ocs:slug "aludra" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-35904" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "35904"^^xsd:integer ;
+    ocs:hdId "58350"^^xsd:integer ;
+    ocs:constellation "CMa" ;
+    ocs:spectralType "B5Ia" ;
+    ocs:raDeg "111.02376"^^xsd:double ;
+    ocs:decDeg "-29.303104"^^xsd:double ;
+    ocs:distancePc "609.7561"^^xsd:double ;
+    ocs:hygX_pc "-190.762166"^^xsd:double ;
+    ocs:hygY_pc "496.337122"^^xsd:double ;
+    ocs:hygZ_pc "-298.432917"^^xsd:double ;
+    ocs:visualMagnitude "2.45"^^xsd:double ;
+    ocs:bvColorIndex "-0.083"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-113963>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Markab" ;
+    ocs:iauName "Markab" ;
+    ocs:slug "markab" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-113963" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "113963"^^xsd:integer ;
+    ocs:hdId "218045"^^xsd:integer ;
+    ocs:constellation "Peg" ;
+    ocs:spectralType "B9.5III" ;
+    ocs:raDeg "346.19022"^^xsd:double ;
+    ocs:decDeg "15.205264"^^xsd:double ;
+    ocs:distancePc "40.8831"^^xsd:double ;
+    ocs:hygX_pc "38.311434"^^xsd:double ;
+    ocs:hygY_pc "-9.417123"^^xsd:double ;
+    ocs:hygZ_pc "10.722722"^^xsd:double ;
+    ocs:visualMagnitude "2.49"^^xsd:double ;
+    ocs:bvColorIndex "-0.002"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-14135>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Menkar" ;
+    ocs:iauName "Menkar" ;
+    ocs:slug "menkar" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-14135" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "14135"^^xsd:integer ;
+    ocs:hdId "18884"^^xsd:integer ;
+    ocs:constellation "Cet" ;
+    ocs:spectralType "M2III" ;
+    ocs:raDeg "45.56988"^^xsd:double ;
+    ocs:decDeg "4.089734"^^xsd:double ;
+    ocs:distancePc "76.3942"^^xsd:double ;
+    ocs:hygX_pc "53.342561"^^xsd:double ;
+    ocs:hygY_pc "54.414384"^^xsd:double ;
+    ocs:hygZ_pc "5.448321"^^xsd:double ;
+    ocs:visualMagnitude "2.54"^^xsd:double ;
+    ocs:bvColorIndex "1.63"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-72622>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Zubenelgenubi" ;
+    ocs:iauName "Zubenelgenubi" ;
+    ocs:slug "zubenelgenubi" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-72622" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "72622"^^xsd:integer ;
+    ocs:hdId "130841"^^xsd:integer ;
+    ocs:constellation "Lib" ;
+    ocs:spectralType "A3IV" ;
+    ocs:raDeg "222.719655"^^xsd:double ;
+    ocs:decDeg "-16.041778"^^xsd:double ;
+    ocs:distancePc "23.2396"^^xsd:double ;
+    ocs:hygX_pc "-16.408581"^^xsd:double ;
+    ocs:hygY_pc "-15.151818"^^xsd:double ;
+    ocs:hygZ_pc "-6.421874"^^xsd:double ;
+    ocs:visualMagnitude "2.75"^^xsd:double ;
+    ocs:bvColorIndex "0.147"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-1067>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Algenib" ;
+    ocs:iauName "Algenib" ;
+    ocs:slug "algenib" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-1067" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "1067"^^xsd:integer ;
+    ocs:hdId "886"^^xsd:integer ;
+    ocs:constellation "Peg" ;
+    ocs:spectralType "B2IV" ;
+    ocs:raDeg "3.30897"^^xsd:double ;
+    ocs:decDeg "15.183596"^^xsd:double ;
+    ocs:distancePc "120.048"^^xsd:double ;
+    ocs:hygX_pc "115.664183"^^xsd:double ;
+    ocs:hygY_pc "6.687324"^^xsd:double ;
+    ocs:hygZ_pc "31.442127"^^xsd:double ;
+    ocs:visualMagnitude "2.83"^^xsd:double ;
+    ocs:bvColorIndex "-0.19"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-106278>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Sadalsuud" ;
+    ocs:iauName "Sadalsuud" ;
+    ocs:slug "sadalsuud" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-106278" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "106278"^^xsd:integer ;
+    ocs:hdId "204867"^^xsd:integer ;
+    ocs:constellation "Aqr" ;
+    ocs:spectralType "G0Ib" ;
+    ocs:raDeg "322.88973"^^xsd:double ;
+    ocs:decDeg "-5.571172"^^xsd:double ;
+    ocs:distancePc "164.7446"^^xsd:double ;
+    ocs:hygX_pc "130.759282"^^xsd:double ;
+    ocs:hygY_pc "-98.929336"^^xsd:double ;
+    ocs:hygZ_pc "-15.993766"^^xsd:double ;
+    ocs:visualMagnitude "2.9"^^xsd:double ;
+    ocs:bvColorIndex "0.828"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-109074>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Sadalmelik" ;
+    ocs:iauName "Sadalmelik" ;
+    ocs:slug "sadalmelik" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-109074" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "109074"^^xsd:integer ;
+    ocs:hdId "209750"^^xsd:integer ;
+    ocs:constellation "Aqr" ;
+    ocs:spectralType "G2Ib" ;
+    ocs:raDeg "331.445985"^^xsd:double ;
+    ocs:decDeg "-0.319851"^^xsd:double ;
+    ocs:distancePc "160.5136"^^xsd:double ;
+    ocs:hygX_pc "140.987693"^^xsd:double ;
+    ocs:hygY_pc "-76.722268"^^xsd:double ;
+    ocs:hygZ_pc "-0.896054"^^xsd:double ;
+    ocs:visualMagnitude "2.95"^^xsd:double ;
+    ocs:bvColorIndex "0.969"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .
+
+<did:q42:star:hip-18543>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:NavigationalStar ;
+    rdfs:label "Zaurak" ;
+    ocs:iauName "Zaurak" ;
+    ocs:slug "zaurak" ;
+    ocs:scaleRegime "GalacticCosmos" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:star:hip-18543" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:catalogIndex <https://webizen.au/space-camp/hyg-bright-stars> ;
+    ocs:hipId "18543"^^xsd:integer ;
+    ocs:hdId "25025"^^xsd:integer ;
+    ocs:constellation "Eri" ;
+    ocs:spectralType "M1IIIb Ca-1" ;
+    ocs:raDeg "59.507355"^^xsd:double ;
+    ocs:decDeg "-13.508515"^^xsd:double ;
+    ocs:distancePc "62.3441"^^xsd:double ;
+    ocs:hygX_pc "30.760217"^^xsd:double ;
+    ocs:hygY_pc "52.235828"^^xsd:double ;
+    ocs:hygZ_pc "-14.56308"^^xsd:double ;
+    ocs:visualMagnitude "2.97"^^xsd:double ;
+    ocs:bvColorIndex "1.588"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:broader uat:stars .

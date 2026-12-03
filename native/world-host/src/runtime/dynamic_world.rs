@@ -11,6 +11,10 @@
 
 #![allow(dead_code)]
 
+use crate::qecp_signatures::{
+    canonical_json_bytes, verify_qecp_detached_hex, QecpSignatureAlg, QecpSigningKeypair,
+    QECP_CTX_WORLD_CONTRIBUTION,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -99,11 +103,13 @@ pub struct ContributorIdentity {
     pub identifier: String,
     pub display_name: String,
     pub role: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pod_uri: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_key_hex: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature_alg: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature_hex: Option<String>,
 }
 
@@ -256,7 +262,93 @@ impl WorldContribution {
         if !is_valid_sha256_hex(&self.artifacts.graph_q42.sha256) {
             return Err("Refused contribution: invalid graph_q42 sha256".into());
         }
+        self.verify_qecp_signature()?;
         Ok(())
+    }
+
+    /// Canonical UTF-8 JSON preimage for QECP hybrid signing (`contributor.signature_hex` stripped,
+    /// while binding `contributor.identifier`, `contributor.signature_alg`, `contributor.public_key_hex`,
+    /// `stewardship`, `budget_claim`, `artifacts`, and `provenance`).
+    pub fn canonical_signing_bytes(&self) -> Result<Vec<u8>, String> {
+        let mut unsigned = self.clone();
+        unsigned.contributor.signature_hex = None;
+        let val = serde_json::to_value(&unsigned)
+            .map_err(|e| format!("Failed serializing WorldContribution for QECP signing: {e}"))?;
+        canonical_json_bytes(&val)
+    }
+
+    /// Dual-sign this `WorldContribution` with a real QECP hybrid (`ed25519+ml-dsa-87` or `ed25519+ml-dsa-65`) keypair.
+    pub fn sign_qecp(&mut self, keypair: &QecpSigningKeypair) -> Result<(), String> {
+        self.contributor.signature_alg = Some(keypair.alg().as_str().to_string());
+        self.contributor.public_key_hex = Some(keypair.public_key_hex());
+        self.contributor.signature_hex = None;
+        let payload = self.canonical_signing_bytes()?;
+        let sig_hex = keypair.sign_detached_hex(QECP_CTX_WORLD_CONTRIBUTION, &payload)?;
+        self.contributor.signature_hex = Some(sig_hex);
+        Ok(())
+    }
+
+    /// Strictly verify the QECP hybrid (`ed25519+ml-dsa-87` or `ed25519+ml-dsa-65`) dual signature.
+    /// Classical-only `"ed25519"` is unconditionally rejected; `"unsigned-local-draft"` is permitted
+    /// exclusively for `scope == "local-private"` + `proposal_status == "draft"` with no `signature_hex`.
+    pub fn verify_qecp_signature(&self) -> Result<Option<QecpSignatureAlg>, String> {
+        if self.contributor.signature_alg.as_deref() == Some("unsigned-local-draft") {
+            if self.scope != "local-private" || self.stewardship.proposal_status != "draft" {
+                return Err(format!(
+                    "Refused contribution '{}': 'unsigned-local-draft' is only permitted for local-private draft fragments",
+                    self.id
+                ));
+            }
+            if self.contributor.signature_hex.is_some() {
+                return Err(format!(
+                    "Refused contribution '{}': 'unsigned-local-draft' must not carry signature_hex",
+                    self.id
+                ));
+            }
+            return Ok(None);
+        }
+
+        let alg_str = self
+            .contributor
+            .signature_alg
+            .as_deref()
+            .ok_or_else(|| {
+                format!(
+                    "Refused contribution '{}': missing QECP signature_alg ('ed25519+ml-dsa-87' or 'ed25519+ml-dsa-65')",
+                    self.id
+                )
+            })?;
+        let pk_hex = self
+            .contributor
+            .public_key_hex
+            .as_deref()
+            .ok_or_else(|| {
+                format!(
+                    "Refused contribution '{}': missing contributor.public_key_hex for QECP verification",
+                    self.id
+                )
+            })?;
+        let sig_hex = self
+            .contributor
+            .signature_hex
+            .as_deref()
+            .ok_or_else(|| {
+                format!(
+                    "Refused contribution '{}': missing contributor.signature_hex for QECP verification",
+                    self.id
+                )
+            })?;
+
+        let payload = self.canonical_signing_bytes()?;
+        let alg = verify_qecp_detached_hex(
+            alg_str,
+            QECP_CTX_WORLD_CONTRIBUTION,
+            &payload,
+            pk_hex,
+            sig_hex,
+        )
+        .map_err(|e| format!("Refused contribution '{}': {e}", self.id))?;
+        Ok(Some(alg))
     }
 }
 
@@ -328,6 +420,7 @@ pub fn verify_container_bytes(
 #[derive(Clone, Debug, Default)]
 pub struct SocialContributionRegistry {
     consented_identifiers: BTreeSet<String>,
+    pinned_public_keys: BTreeMap<String, String>,
     contributions: BTreeMap<String, WorldContribution>,
     visible: BTreeMap<String, bool>,
     paraconsistent_pairs: BTreeSet<(String, String)>,
@@ -344,8 +437,18 @@ impl SocialContributionRegistry {
         }
     }
 
+    pub fn grant_consent_with_public_key(&mut self, contributor_id: &str, public_key_hex: &str) {
+        let cid = contributor_id.trim();
+        let pk = public_key_hex.trim().to_ascii_lowercase();
+        if !cid.is_empty() && !pk.is_empty() {
+            self.consented_identifiers.insert(cid.to_string());
+            self.pinned_public_keys.insert(cid.to_string(), pk);
+        }
+    }
+
     pub fn revoke_consent(&mut self, contributor_id: &str) -> Vec<String> {
         self.consented_identifiers.remove(contributor_id.trim());
+        self.pinned_public_keys.remove(contributor_id.trim());
         let to_remove: Vec<String> = self
             .contributions
             .iter()
@@ -387,6 +490,23 @@ impl SocialContributionRegistry {
                 "Consent gate refused '{}': contributor '{}' has not been explicitly subscribed",
                 contribution.id, contribution.contributor.identifier
             ));
+        }
+        if let Some(pk_hex) = contribution.contributor.public_key_hex.as_deref() {
+            let normalized_pk = pk_hex.trim().to_ascii_lowercase();
+            if let Some(pinned) = self
+                .pinned_public_keys
+                .get(contribution.contributor.identifier.as_str())
+            {
+                if pinned != &normalized_pk {
+                    return Err(format!(
+                        "QECP key-pinning gate refused '{}': public key mismatch for contributor '{}'",
+                        contribution.id, contribution.contributor.identifier
+                    ));
+                }
+            } else {
+                self.pinned_public_keys
+                    .insert(contribution.contributor.identifier.clone(), normalized_pk);
+            }
         }
 
         let existing_tris = self
@@ -631,7 +751,7 @@ impl DynamicWorldHost {
 // WASM Async Loaders (`PoetSnapshot` VibeScript + `WasmSliceQ42Reader` + `.10d`/`.hmc`)
 // ---------------------------------------------------------------------------
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) async fn fetch_and_mount_pack(
     pack_url: &str,
     state: &super::Shared,
@@ -726,7 +846,7 @@ pub(super) async fn fetch_and_mount_pack(
     Ok(dw.receipt_json())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) fn extract_10d_payload_from_bytes(raw: &[u8]) -> Result<Vec<u8>, String> {
     if raw.len() < 4 {
         return Err("dynamic container is too short".into());
@@ -750,7 +870,203 @@ pub(super) fn extract_10d_payload_from_bytes(raw: &[u8]) -> Result<Vec<u8>, Stri
     Err("expected .10d or .hmc (QBDL) container bytes".into())
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) fn js_assets_contains_id(assets: &js_sys::Array, id: &str) -> bool {
+    for idx in 0..assets.length() {
+        let item = assets.get(idx);
+        if let Ok(val) = js_sys::Reflect::get(&item, &wasm_bindgen::JsValue::from_str("id")) {
+            if val.as_string().as_deref() == Some(id) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) fn resident_has_id(w: &super::World, id: &str) -> bool {
+    w.resident_js_assets
+        .as_ref()
+        .is_some_and(|arr| js_assets_contains_id(arr, id))
+}
+
+#[cfg(all(not(target_arch = "wasm32"), feature = "qualia-runtime", not(test)))]
+pub(super) fn resident_has_id(_w: &super::World, _id: &str) -> bool {
+    false
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) fn mount_10d_into_world(
+    owner_id: &str,
+    asset: super::Asset,
+    payload_10d: &[u8],
+    state: &super::Shared,
+) -> Result<bool, wasm_bindgen::JsValue> {
+    super::admission::check(&asset.id, payload_10d)?;
+    let packed = super::boot::scene_asset_object(&asset, payload_10d)?;
+
+    let mut scene_asset = asset.clone();
+    if scene_asset.sha256.is_empty() {
+        scene_asset.sha256 = super::hash(payload_10d);
+    }
+
+    let mut uploaded_to_portal = false;
+    let mut world = state.borrow_mut();
+    let celestial = owner_id == "space-camp-celestial";
+    let assets = if celestial {
+        world
+            .celestial_js_assets
+            .get_or_insert_with(js_sys::Array::new)
+            .clone()
+    } else {
+        match world.resident_js_assets.clone() {
+            Some(assets) => assets,
+            None if world.ewm.is_some() => {
+                if let Some(existing) = world
+                    .scene
+                    .assets
+                    .iter_mut()
+                    .find(|a| a.id == scene_asset.id)
+                {
+                    if existing.sha256.is_empty() {
+                        existing.sha256 = scene_asset.sha256.clone();
+                    }
+                    for p in &scene_asset.placements {
+                        if !existing.placements.iter().any(|ep| ep.id == p.id) {
+                            existing.placements.push(p.clone());
+                        }
+                    }
+                } else {
+                    world.scene.assets.push(scene_asset);
+                }
+                if let Some(win) = web_sys::window() {
+                    let _ = js_sys::Reflect::set(
+                        &win,
+                        &wasm_bindgen::JsValue::from_str("__webizenStreamCmd"),
+                        &wasm_bindgen::JsValue::from_str("force_tick"),
+                    );
+                }
+                return Ok(false);
+            }
+            None => {
+                web_sys::console::warn_1(&super::err(format!(
+                    "Dynamic asset {} skipped: EWM resident GPU array is empty",
+                    asset.id
+                )));
+                return Ok(false);
+            }
+        }
+    };
+
+    let already_mounted = js_assets_contains_id(&assets, &asset.id);
+    if !already_mounted {
+        let old_js_len = assets.length();
+        let old_len = world.scene.assets.len();
+        assets.push(&packed);
+        let pushed_scene_asset = !world.scene.assets.iter().any(|a| a.id == scene_asset.id);
+        if pushed_scene_asset {
+            world.scene.assets.push(scene_asset);
+        } else if let Some(existing) = world
+            .scene
+            .assets
+            .iter_mut()
+            .find(|a| a.id == scene_asset.id)
+        {
+            if existing.sha256.is_empty() {
+                existing.sha256 = scene_asset.sha256.clone();
+            }
+            for p in &scene_asset.placements {
+                if !existing.placements.iter().any(|ep| ep.id == p.id) {
+                    existing.placements.push(p.clone());
+                }
+            }
+        }
+        let uploaded = world.portal.load_scene_assets(&assets)?;
+        let receipt: Value = serde_json::from_str(
+            &js_sys::JSON::stringify(&uploaded)?
+                .as_string()
+                .ok_or_else(|| super::err("Could not read dynamic upload receipt"))?,
+        )
+        .map_err(super::err)?;
+        let organs_loaded = receipt["organs_loaded"]
+            .as_u64()
+            .or_else(|| receipt["organs_loaded"].as_f64().map(|n| n as u64));
+        let organs_refused = receipt["organs_refused"]
+            .as_u64()
+            .or_else(|| receipt["organs_refused"].as_f64().map(|n| n as u64))
+            .unwrap_or(0);
+        let loaded_ok = organs_loaded == Some(u64::from(assets.length())) && organs_refused == 0;
+        if loaded_ok {
+            let scene = world.scene.clone();
+            match super::instances::bind_resident(&mut world.portal, &scene, &receipt, None) {
+                Ok(instances) => {
+                    if celestial {
+                        world.celestial_js_assets = Some(assets);
+                    } else {
+                        world.resident_js_assets = Some(assets);
+                    }
+                    world.receipt["instances"] = instances;
+                    world.receipt["upload"] = receipt.clone();
+                    world.upload = receipt;
+                    uploaded_to_portal = true;
+                }
+                Err(error) => {
+                    web_sys::console::warn_1(&error);
+                    assets.set_length(old_js_len);
+                    if pushed_scene_asset {
+                        world.scene.assets.truncate(old_len);
+                    }
+                }
+            }
+        } else {
+            web_sys::console::warn_1(&super::err(format!(
+                "Dynamic asset {} GPU admit refused organs_loaded={} organs_refused={} js_len={}",
+                asset.id,
+                receipt["organs_loaded"],
+                receipt["organs_refused"],
+                assets.length()
+            )));
+            assets.set_length(old_js_len);
+            if pushed_scene_asset {
+                world.scene.assets.truncate(old_len);
+            }
+        }
+    } else {
+        if !scene_asset.placements.is_empty() {
+            let mut placements_updated = false;
+            if let Some(existing) = world
+                .scene
+                .assets
+                .iter_mut()
+                .find(|a| a.id == scene_asset.id)
+            {
+                for p in &scene_asset.placements {
+                    if !existing.placements.iter().any(|ep| ep.id == p.id) {
+                        existing.placements.push(p.clone());
+                        placements_updated = true;
+                    }
+                }
+            }
+            if placements_updated && !world.upload.is_null() {
+                let scene = world.scene.clone();
+                let upload_receipt = world.upload.clone();
+                if let Ok(instances) = super::instances::bind_resident(
+                    &mut world.portal,
+                    &scene,
+                    &upload_receipt,
+                    None,
+                ) {
+                    world.receipt["instances"] = instances;
+                }
+            }
+        }
+        uploaded_to_portal = true;
+    }
+
+    Ok(uploaded_to_portal)
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) async fn fetch_and_mount_dynamic_mesh(
     owner_id: &str,
     asset: super::Asset,
@@ -787,50 +1103,11 @@ pub(super) async fn fetch_and_mount_dynamic_mesh(
         }
     }
     let payload_10d = extract_10d_payload_from_bytes(&raw).map_err(super::err)?;
-    super::admission::check(&asset.id, &payload_10d)?;
-    let packed = super::boot::scene_asset_object(&asset, &payload_10d)?;
-
-    let mut uploaded_to_portal = false;
-    {
-        let mut world = state.borrow_mut();
-        if let Some(assets) = world.resident_js_assets.clone() {
-            if !world.scene.assets.iter().any(|a| a.id == asset.id) {
-                let old_js_len = assets.length();
-                let old_len = world.scene.assets.len();
-                assets.push(&packed);
-                world.scene.assets.push(asset.clone());
-                let uploaded = world.portal.load_scene_assets(&assets)?;
-                let receipt: Value = serde_json::from_str(
-                    &js_sys::JSON::stringify(&uploaded)?
-                        .as_string()
-                        .ok_or_else(|| super::err("Could not read dynamic upload receipt"))?,
-                )
-                .map_err(super::err)?;
-                if receipt["organs_loaded"].as_u64() == Some(u64::from(assets.length()))
-                    && receipt["organs_refused"].as_u64().unwrap_or(0) == 0
-                {
-                    let scene = world.scene.clone();
-                    if let Ok(instances) =
-                        super::instances::bind_resident(&mut world.portal, &scene, &receipt, None)
-                    {
-                        world.resident_js_assets = Some(assets);
-                        world.receipt["instances"] = instances;
-                        world.receipt["upload"] = receipt.clone();
-                        world.upload = receipt;
-                        uploaded_to_portal = true;
-                    } else {
-                        assets.set_length(old_js_len);
-                        world.scene.assets.truncate(old_len);
-                    }
-                } else {
-                    assets.set_length(old_js_len);
-                    world.scene.assets.truncate(old_len);
-                }
-            } else {
-                uploaded_to_portal = true;
-            }
-        }
+    let mut mount_asset = asset.clone();
+    if mount_asset.sha256.is_empty() {
+        mount_asset.sha256 = digest.clone();
     }
+    let uploaded_to_portal = mount_10d_into_world(owner_id, mount_asset, &payload_10d, state)?;
 
     let rec = DynamicAssetRecord {
         id: asset.id,
@@ -851,7 +1128,7 @@ pub(super) async fn fetch_and_mount_dynamic_mesh(
     Ok(rec)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) fn publish_dynamic_world_receipt(receipt: &Value) {
     if let Some(win) = web_sys::window() {
         if let Ok(parsed) = js_sys::JSON::parse(&receipt.to_string()) {
@@ -864,8 +1141,37 @@ pub(super) fn publish_dynamic_world_receipt(receipt: &Value) {
 mod tests {
     use super::*;
 
-    fn sample_contribution(id: &str, contributor: &str, scope: &str, tris: u64, competes: Vec<&str>) -> WorldContribution {
-        WorldContribution {
+    fn contributor_keypair(contributor: &str, alg: QecpSignatureAlg) -> QecpSigningKeypair {
+        QecpSigningKeypair::from_domain_label(alg, contributor)
+            .expect("deterministic QECP keygen must succeed")
+    }
+
+    fn sample_contribution(
+        id: &str,
+        contributor: &str,
+        scope: &str,
+        tris: u64,
+        competes: Vec<&str>,
+    ) -> WorldContribution {
+        sample_contribution_with_alg(
+            id,
+            contributor,
+            scope,
+            tris,
+            competes,
+            QecpSignatureAlg::Ed25519MlDsa87,
+        )
+    }
+
+    fn sample_contribution_with_alg(
+        id: &str,
+        contributor: &str,
+        scope: &str,
+        tris: u64,
+        competes: Vec<&str>,
+        alg: QecpSignatureAlg,
+    ) -> WorldContribution {
+        let mut c = WorldContribution {
             schema: WORLD_CONTRIBUTION_SCHEMA.into(),
             id: id.into(),
             version: "1.0.0".into(),
@@ -877,7 +1183,8 @@ mod tests {
                 display_name: "Ada".into(),
                 role: "participant".into(),
                 pod_uri: None,
-                signature_alg: Some("ed25519".into()),
+                public_key_hex: None,
+                signature_alg: None,
                 signature_hex: None,
             },
             scope: scope.into(),
@@ -913,7 +1220,11 @@ mod tests {
                 attribution: Some("Ada".into()),
                 sources: vec!["local-opfs".into()],
             },
-        }
+        };
+        let kp = contributor_keypair(contributor, alg);
+        c.sign_qecp(&kp)
+            .expect("QECP dual signing of WorldContribution must succeed");
+        c
     }
 
     #[test]
@@ -979,12 +1290,82 @@ mod tests {
 
     #[test]
     fn host_agreed_installation_requires_deontic_agreement_iri() {
-        let mut c = sample_contribution("contrib-bay-7", "did:webizen:steward", "community-ground", 5_000, vec![]);
+        let kp = contributor_keypair("did:webizen:steward", QecpSignatureAlg::Ed25519MlDsa87);
+        let mut c =
+            sample_contribution("contrib-bay-7", "did:webizen:steward", "community-ground", 5_000, vec![]);
         c.stewardship.kind = "host-agreed-installation".into();
         c.stewardship.host_agreement_iri = None;
+        c.sign_qecp(&kp).unwrap();
         assert!(c.validate().is_err());
 
         c.stewardship.host_agreement_iri = Some("https://civics.au/agreements/cotter-bay-7".into());
+        // Without re-signing after mutating stewardship, QECP verification MUST reject tampering!
+        assert!(c.validate().is_err());
+
+        c.sign_qecp(&kp).unwrap();
         assert!(c.validate().is_ok());
+    }
+
+    #[test]
+    fn qecp_hybrid_world_contribution_verifies_mldsa87_and_mldsa65_and_rejects_ed25519_only() {
+        let mut reg = SocialContributionRegistry::new();
+        reg.grant_consent("did:webizen:ada87");
+        reg.grant_consent("did:webizen:mira65");
+
+        let c87 = sample_contribution_with_alg(
+            "contrib-qecp-87",
+            "did:webizen:ada87",
+            "peer-shared",
+            4_000,
+            vec![],
+            QecpSignatureAlg::Ed25519MlDsa87,
+        );
+        assert_eq!(
+            c87.contributor.signature_alg.as_deref(),
+            Some("ed25519+ml-dsa-87")
+        );
+        let json87 = serde_json::to_string(&c87).unwrap();
+        let parsed87 = WorldContribution::from_json(&json87).unwrap();
+        assert!(reg.mount(parsed87).is_ok());
+
+        let c65 = sample_contribution_with_alg(
+            "contrib-qecp-65",
+            "did:webizen:mira65",
+            "community-ground",
+            6_000,
+            vec![],
+            QecpSignatureAlg::Ed25519MlDsa65,
+        );
+        assert_eq!(
+            c65.contributor.signature_alg.as_deref(),
+            Some("ed25519+ml-dsa-65")
+        );
+        let json65 = serde_json::to_string(&c65).unwrap();
+        let parsed65 = WorldContribution::from_json(&json65).unwrap();
+        assert!(reg.mount(parsed65).is_ok());
+
+        // Classical-only "ed25519" is strictly refused.
+        let mut classical = c87.clone();
+        classical.contributor.signature_alg = Some("ed25519".into());
+        assert!(classical.validate().is_err());
+
+        // Missing signature_hex is strictly refused.
+        let mut unsigned = c87.clone();
+        unsigned.contributor.signature_hex = None;
+        assert!(unsigned.validate().is_err());
+
+        // Impersonation attempt with a different valid QECP keypair for an already-pinned contributor is refused.
+        let attacker_kp =
+            contributor_keypair("did:webizen:attacker", QecpSignatureAlg::Ed25519MlDsa87);
+        let mut forged = sample_contribution(
+            "contrib-forged",
+            "did:webizen:ada87",
+            "peer-shared",
+            2_000,
+            vec![],
+        );
+        forged.sign_qecp(&attacker_kp).unwrap();
+        assert!(forged.validate().is_ok());
+        assert!(reg.mount(forged).is_err());
     }
 }

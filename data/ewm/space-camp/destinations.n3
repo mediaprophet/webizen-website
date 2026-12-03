@@ -1,0 +1,125 @@
+# SPACE-04 producer RDF: chart targets the Star Taxi can fly.
+# Host catalog USRIs are the navigation source of truth.
+# Starman is a visitable heliocentric exhibit (dummy IVA mannequin), not the cabin.
+# Playable craft remains did:q42:design:ocs_star_taxi.
+# Origin remains originApproximate until SPACE-05 packs Horizons for JPL -143205.
+# Visitors never read this N3; the integrator seals cosmos-catalog.q42 from Turtle.
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+
+<https://webizen.au/space-camp/destinations>
+    a ocs:DestinationIndex ;
+    rdfs:label "Camp-to-space chart targets" ;
+    ocs:hasTarget <did:q42:place:canberra-public-reference> ,
+                  <did:q42:cosmos:earth> ,
+                  <did:q42:cosmos:moon> ,
+                  <did:q42:cosmos:sun> ,
+                  <did:q42:cosmos:venus> ,
+                  <did:q42:cosmos:mars> ,
+                  <did:q42:cosmos:jupiter> ,
+                  <did:q42:cosmos:saturn> ,
+                  <did:q42:cosmos:starman-roadster> ;
+    ocs:playableCraft <did:q42:design:ocs_star_taxi> ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double .
+
+<did:q42:place:canberra-public-reference>
+    a ocs:ChartTarget , ocs:LocalEnuAnchor ;
+    rdfs:label "Canberra public reference catchment" ;
+    ocs:slug "canberra-public-reference" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    ocs:scaleRegime "LocalEnu" ;
+    ocs:parentFrame <did:q42:bioregion:snowy-mountains-alpine> .
+
+<did:q42:cosmos:sun>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Sun (Sol)" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sun:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:milky-way> ;
+    ocs:jplTargetId "10" ;
+    ocs:radiusM "695700000.0"^^xsd:double .
+
+<did:q42:cosmos:earth>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Earth" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "399" ;
+    ocs:radiusM "6371010.0"^^xsd:double .
+
+<did:q42:cosmos:moon>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Moon (Luna)" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:earth> ;
+    ocs:jplTargetId "301" ;
+    ocs:radiusM "1737400.0"^^xsd:double .
+
+<did:q42:cosmos:venus>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Venus" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:venus:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "299" ;
+    ocs:radiusM "6051840.0"^^xsd:double .
+
+<did:q42:cosmos:mars>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Mars" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:mars:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "499" ;
+    ocs:radiusM "3389920.0"^^xsd:double .
+
+<did:q42:cosmos:jupiter>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Jupiter" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:jupiter:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "599" ;
+    ocs:radiusM "69911000.0"^^xsd:double .
+
+<did:q42:cosmos:saturn>
+    a ocs:CelestialBody , ocs:ChartTarget ;
+    rdfs:label "Saturn" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:saturn:icrf" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "699" ;
+    ocs:radiusM "58232000.0"^^xsd:double .
+
+<did:q42:cosmos:starman-roadster>
+    a ocs:OcsFrameNode , ocs:ChartTarget , ocs:HistoricalExhibit ;
+    rdfs:label "Starman Roadster exhibit (heliocentric dummy-payload homage)" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:jplTargetId "-143205" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:perihelionAu "0.99"^^xsd:double ;
+    ocs:aphelionAu "1.66"^^xsd:double ;
+    ocs:placeholderAu "1.39"^^xsd:double ;
+    ocs:periodDays "557"^^xsd:double ;
+    ocs:radiusM "4.0"^^xsd:double ;
+    ocs:originApproximate "true"^^xsd:boolean ;
+    ocs:playableCraft "false"^^xsd:boolean ;
+    ocs:designDid <did:q42:design:starman_roadster_exhibit> ;
+    dct:description "Heliocentric ellipse tracked by JPL Horizons target -143205. Position is a coarse 1.39 AU placeholder until SPACE-05 packs a Horizons vector. Playable cabin is did:q42:design:ocs_star_taxi; this node is a pilgrimage destination, not the cabin you fly." ;
+    prov:wasDerivedFrom <https://ssd.jpl.nasa.gov/horizons/> .
+
+<did:q42:design:ocs_star_taxi>
+    a ocs:PlayableCraft ;
+    rdfs:label "OCS Star Taxi" ;
+    ocs:notTheExhibit <did:q42:cosmos:starman-roadster> .

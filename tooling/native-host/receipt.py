@@ -22,7 +22,7 @@ core_dirty=subprocess.check_output(['git','-C',str(core),'status','--porcelain',
 core_untracked=subprocess.check_output(['git','-C',str(core),'ls-files','--others','--exclude-standard','--','src','Cargo.toml'],text=True).splitlines()
 metadata=json.loads(subprocess.check_output(['cargo','metadata','--offline','--locked','--format-version','1','--filter-platform','wasm32-unknown-unknown'],cwd=ROOT/'native/world-host'))
 resolved=[{k:p[k] for k in ['name','version','source','manifest_path']} for p in metadata['packages'] if p['name'].startswith('etalon') or p['name'] in ['naga','naga-types']]
-expected='2663d53a14e2105bda36714fc0af87f0304719ab'
+expected='fbc48a3f9d6d183dbff5b727f866136ae37ed507'
 etalon_root=Path('C:/github/etalon')
 etalon_head=subprocess.check_output(['git','-C',str(etalon_root),'rev-parse','HEAD'],text=True).strip()
 if not a.local_preview:

@@ -11,16 +11,31 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["qualia-runtime"]
+qualia-runtime = ["dep:qualia-core-db", "dep:vibe"]
+native-accelerator = []
+
 [dependencies]
-qualia-core-db = { path = "C:/github/qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal"] }
-vibe = { path = "C:/github/qualiaDB/crates/vibe" }
+qualia-core-db = { path = "C:/github/qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal"], optional = true }
+vibe = { path = "C:/github/qualiaDB/crates/vibe", optional = true }
+ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
+fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+qualia-core-db = { path = "C:/github/qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal", "sanctuary-crypto"], optional = true }
+anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "10a0d68b6da66c6caa2eb1c4bc107f11034bf67c", default-features = false, features = ["vault-security"] }
+anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "10a0d68b6da66c6caa2eb1c4bc107f11034bf67c" }
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3.106"
 web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-sha2 = "0.10"
 
 [patch.crates-io]
 imap-proto = { path = "C:/github/qualiaDB/vendor/imap-proto" }
@@ -63,3 +78,9 @@ etalon-sense-core = { path = "C:/github/etalon/crates/etalon-sense-core" }
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false
+
+[profile.release.package.fips204]
+opt-level = "z"
+
+[profile.release.package.webizen-world-host]
+opt-level = "z"

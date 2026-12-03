@@ -14,8 +14,12 @@
   "first_paint_len": 24,
   "catalog_may_gain_enhancement_rows": true,
   "nav04_option": "A",
+  "nav04_option_b": "rejected",
   "playable_craft_did": "did:q42:design:ocs_star_taxi",
+  "playable_slug": "ocs-star-taxi",
   "exhibit_did": "did:q42:cosmos:starman-roadster",
+  "exhibit_usri": "urn:omni:v1:physical:observable:standard:sol:starman-roadster",
+  "trademark_policy": "No Tesla/SpaceX/Elon in DIDs, slugs, or mesh ids. Starman is a mannequin.",
   "single_file_owners": {
     "webizen-website/native/world-host/src/runtime/macros.rs": "LW-01",
     "webizen-website/tooling/ewm_camp_q42.py": "LW-02",
@@ -33,7 +37,10 @@
     "webizen-website/native/world-host/src/runtime/celestial_bodies.rs": "SPACE-10",
     "webizen-website/native/world-host/src/runtime/celestial_sky.rs": "SPACE-11",
     "poiesis/ocs-star-taxi": "SPACE-01",
-    "poiesis/starman-roadster-exhibit": "SPACE-02"
+    "poiesis/starman-roadster-exhibit": "SPACE-02",
+    "poiesis/celestial-earth": "SPACE-03",
+    "poiesis/celestial-moon": "SPACE-03",
+    "poiesis/celestial-sun": "SPACE-03"
   },
   "integrator_exclusive_paths": [
     "webizen-website/native/world-host/src/runtime.rs",
@@ -65,6 +72,221 @@
     "vehicle": "vehicle.rs road bounds untouched. Taxi is not a VehicleDescriptor.",
     "wrangler_flag_current": "wrangler.jsonc EWM-05; flag.rs EWM-09; packages/current.json EWM-10; not SPACE-owned.",
     "timeline": "Timeline.json never stored. No exact campsite coordinates. No published personal-place identifiers. No inferred-work locality markers.",
-    "trademarks": "No Tesla/SpaceX/Elon in DIDs, slugs, or mesh ids. Starman is a mannequin."
-  }
+    "trademarks": "No Tesla/SpaceX/Elon in DIDs, slugs, or mesh ids. Starman is a mannequin.",
+    "space_camp_data": "SPACE-04 owns destinations.n3; SPACE-09 owns charted-path.n3 and space-paths.q42; SPACE-06 glob excludes those. SPACE-12 evidence glob is wave-5 after specialists."
+  },
+  "packets": [
+    {
+      "id": "SPACE-00",
+      "owned_paths": [
+        "webizen-website/plans/space-camp/**",
+        "C:/github/.grok/workflows/space-camp-swarm.rhai"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/plans/ewm/**",
+        "webizen-website/plans/living-world/**",
+        "webizen-website/plans/aaa-overhaul/**"
+      ]
+    },
+    {
+      "id": "SPACE-01",
+      "owned_paths": [
+        "poiesis/ocs-star-taxi/**"
+      ],
+      "owned_paths_exclude": [
+        "poiesis/starman-roadster-exhibit/**",
+        "poiesis/celestial-earth/**",
+        "poiesis/celestial-moon/**",
+        "poiesis/celestial-sun/**",
+        "webizen-website/**",
+        "synth/target*/**"
+      ]
+    },
+    {
+      "id": "SPACE-02",
+      "owned_paths": [
+        "poiesis/starman-roadster-exhibit/**"
+      ],
+      "owned_paths_exclude": [
+        "poiesis/ocs-star-taxi/**",
+        "webizen-website/**"
+      ]
+    },
+    {
+      "id": "SPACE-03",
+      "owned_paths": [
+        "poiesis/celestial-earth/**",
+        "poiesis/celestial-moon/**",
+        "poiesis/celestial-sun/**"
+      ],
+      "owned_paths_exclude": [
+        "poiesis/ocs-star-taxi/**",
+        "poiesis/starman-roadster-exhibit/**",
+        "webizen-website/**"
+      ]
+    },
+    {
+      "id": "SPACE-04",
+      "owned_paths": [
+        "webizen-website/data/ewm/cosmos-catalog.ttl",
+        "webizen-website/data/ewm/space-camp/destinations.n3",
+        "webizen-website/tests/ewm/space-camp/test_cosmos_starman.py"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs",
+        "webizen-website/data/ewm/first-paint.json",
+        "webizen-website/data/publications/**"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs",
+        "webizen-website/data/ewm/cosmos-catalog.q42"
+      ]
+    },
+    {
+      "id": "SPACE-05",
+      "owned_paths": [
+        "webizen-website/tooling/ewm_horizons_space.py",
+        "webizen-website/data/ewm/frames/moon-horizons.n3",
+        "webizen-website/data/ewm/frames/starman-horizons.n3",
+        "webizen-website/data/ewm/frames/moon-horizons.q42",
+        "webizen-website/data/ewm/frames/starman-horizons.q42"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/data/publications/aaa/space/vectors.json",
+        "webizen-website/native/data-pack-builder/acquire_jpl.py"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs"
+      ]
+    },
+    {
+      "id": "SPACE-06",
+      "owned_paths": [
+        "webizen-website/data/ewm/space-camp/**",
+        "webizen-website/production/space-camp/**",
+        "webizen-website/tooling/ewm_space_taxi_catalog.py",
+        "webizen-website/tests/ewm/space-camp/test_taxi_park.py"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/data/ewm/first-paint.json",
+        "webizen-website/site/world/living-world.vibe",
+        "webizen-website/native/world-host/src/runtime/catalog.rs",
+        "webizen-website/packages/current.json",
+        "webizen-website/data/ewm/cosmos-catalog.ttl",
+        "webizen-website/data/ewm/space-camp/destinations.n3",
+        "webizen-website/data/ewm/space-camp/charted-path.n3",
+        "webizen-website/data/ewm/space-camp/space-paths.q42"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/boot.rs"
+      ]
+    },
+    {
+      "id": "SPACE-07",
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/space_taxi.rs",
+        "webizen-website/tests/ewm/space-camp/test_board.py"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/vehicle.rs",
+        "webizen-website/native/world-host/src/runtime/macros.rs",
+        "webizen-website/native/world-host/src/runtime.rs",
+        "webizen-website/native/world-host/src/runtime/boot.rs",
+        "webizen-website/native/world-host/src/lib.rs",
+        "webizen-website/native/world-host/Cargo.toml"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/play.rs",
+        "webizen-website/native/world-host/src/runtime/input.rs",
+        "webizen-website/native/world-host/src/lib.rs",
+        "webizen-website/native/world-host/src/runtime.rs"
+      ]
+    },
+    {
+      "id": "SPACE-08",
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/instruments/star_taxi_hud.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/ui.rs",
+        "webizen-website/native/world-host/src/runtime/instruments/species.rs"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ui.rs"
+      ]
+    },
+    {
+      "id": "SPACE-09",
+      "owned_paths": [
+        "webizen-website/data/ewm/space-camp/charted-path.n3",
+        "webizen-website/tooling/ewm_space_paths_q42.py",
+        "webizen-website/data/ewm/space-camp/space-paths.q42",
+        "webizen-website/native/world-host/src/runtime/space_paths.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/macros.rs",
+        "webizen-website/data/ewm/camp-sequence.n3",
+        "webizen-website/tooling/ewm_camp_q42.py"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/play.rs",
+        "webizen-website/native/world-host/src/runtime/ui.rs"
+      ]
+    },
+    {
+      "id": "SPACE-10",
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/celestial_bodies.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs",
+        "webizen-website/native/world-host/src/runtime/gis_join.rs"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/boot.rs",
+        "webizen-website/native/world-host/src/runtime/play.rs"
+      ]
+    },
+    {
+      "id": "SPACE-11",
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/celestial_sky.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/instruments/species.rs"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ui.rs"
+      ]
+    },
+    {
+      "id": "SPACE-12",
+      "owned_paths": [
+        "webizen-website/evidence/space-camp/**",
+        "webizen-website/tests/ewm/space-camp/**"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/tests/ewm/qualification/**",
+        "webizen-website/packages/current.json",
+        "webizen-website/native/world-host/src/runtime/stream/flag.rs",
+        "webizen-website/wrangler.jsonc"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime.rs",
+        "webizen-website/native/world-host/src/runtime/boot.rs",
+        "webizen-website/native/world-host/src/lib.rs",
+        "webizen-website/native/world-host/Cargo.toml"
+      ]
+    },
+    {
+      "id": "SPACE-13",
+      "owned_paths": [
+        "webizen-website/plans/space-camp/LATER-TRACK.md"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/**",
+        "poiesis/**"
+      ]
+    }
+  ]
 }

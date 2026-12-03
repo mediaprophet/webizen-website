@@ -1,0 +1,246 @@
+{
+  "schema": "grok.swarm-pulse-snapshot/v1",
+  "name": "space-camp-swarm",
+  "now": "2026-12-02T15:34:51.223953+00:00",
+  "now_ts": 1796225691.223953,
+  "stall_seconds": 900,
+  "parent": null,
+  "workers": [
+    {
+      "id": "SPACE-00",
+      "role": "space-integrator",
+      "expected_ok": true,
+      "expected_size": 2290,
+      "expected_path": "C:\\github\\webizen-website\\plans\\space-camp\\space00-validation.json",
+      "live_processes": [],
+      "last_progress": "2026-12-02T12:20:08.200464+00:00",
+      "last_progress_ts": 1796214008.200464,
+      "sources": {
+        "expected": "2026-12-02T11:28:50.984151+00:00",
+        "heartbeat": "2026-12-02T11:25:54.096557+00:00",
+        "write_root": "2026-12-02T12:20:08.200464+00:00"
+      },
+      "started_ts": 1796210332.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-01",
+      "role": "poiesis-cad",
+      "expected_ok": true,
+      "expected_size": 204352,
+      "expected_path": "C:\\github\\poiesis\\ocs-star-taxi\\dist\\ocs-star-taxi.10d",
+      "live_processes": [],
+      "last_progress": "2026-12-02T11:56:15.489084+00:00",
+      "last_progress_ts": 1796212575.4890845,
+      "sources": {
+        "expected": "2026-12-02T11:54:25.286554+00:00",
+        "heartbeat": "2026-12-02T11:56:15.489084+00:00",
+        "write_root": "2026-12-02T11:55:41.059239+00:00"
+      },
+      "started_ts": 1796211180.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-02",
+      "role": "poiesis-cad",
+      "expected_ok": true,
+      "expected_size": 360,
+      "expected_path": "C:\\github\\poiesis\\starman-roadster-exhibit\\synth.project.json",
+      "live_processes": [],
+      "last_progress": "2026-12-02T11:52:41.422942+00:00",
+      "last_progress_ts": 1796212361.4229424,
+      "sources": {
+        "expected": "2026-12-02T11:40:36.166297+00:00",
+        "heartbeat": "2026-12-02T11:52:41.422942+00:00",
+        "write_root": "2026-12-02T11:52:18.040267+00:00"
+      },
+      "started_ts": 1796211180.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-03",
+      "role": "poiesis-cad",
+      "expected_ok": true,
+      "expected_size": 335,
+      "expected_path": "C:\\github\\poiesis\\celestial-earth\\synth.project.json",
+      "live_processes": [],
+      "last_progress": "2026-12-02T11:57:35.730906+00:00",
+      "last_progress_ts": 1796212655.7309055,
+      "sources": {
+        "expected": "2026-12-02T11:39:37.708762+00:00",
+        "heartbeat": "2026-12-02T11:57:35.730906+00:00",
+        "write_root": "2026-12-02T11:54:54.433174+00:00"
+      },
+      "started_ts": 1796211180.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-04",
+      "role": "catalog-rdf",
+      "expected_ok": true,
+      "expected_size": 4209,
+      "expected_path": "C:\\github\\webizen-website\\data\\ewm\\space-camp\\destinations.n3",
+      "live_processes": [],
+      "last_progress": "2026-12-02T14:36:22.400280+00:00",
+      "last_progress_ts": 1796222182.40028,
+      "sources": {
+        "expected": "2026-12-02T12:11:59.808871+00:00",
+        "heartbeat": "2026-12-02T12:22:46.378743+00:00",
+        "write_root": "2026-12-02T14:36:22.400280+00:00"
+      },
+      "started_ts": null,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-05",
+      "role": "ephemeris",
+      "expected_ok": true,
+      "expected_size": 6267,
+      "expected_path": "C:\\github\\webizen-website\\data\\ewm\\frames\\starman-horizons.q42",
+      "live_processes": [],
+      "last_progress": "2026-12-02T12:26:55.500399+00:00",
+      "last_progress_ts": 1796214415.5003986,
+      "sources": {
+        "expected": "2026-12-02T12:26:14.927724+00:00",
+        "heartbeat": "2026-12-02T12:26:55.500399+00:00",
+        "write_root": "2026-12-02T12:26:14.927724+00:00"
+      },
+      "started_ts": null,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-06",
+      "role": "scene-catalog",
+      "expected_ok": true,
+      "expected_size": 204352,
+      "expected_path": "C:\\github\\webizen-website\\production\\space-camp\\ocs-star-taxi.10d",
+      "live_processes": [],
+      "last_progress": "2026-12-02T12:22:43.228612+00:00",
+      "last_progress_ts": 1796214163.2286117,
+      "sources": {
+        "expected": "2026-12-02T12:12:42.597318+00:00",
+        "heartbeat": "2026-12-02T12:22:43.228612+00:00",
+        "write_root": "2026-12-02T12:12:42.904506+00:00"
+      },
+      "started_ts": null,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-07",
+      "role": "play-logic",
+      "expected_ok": true,
+      "expected_size": 26519,
+      "expected_path": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\space_taxi.rs",
+      "live_processes": [],
+      "last_progress": "2026-12-02T15:14:14.790602+00:00",
+      "last_progress_ts": 1796224454.7906022,
+      "sources": {
+        "expected": "2026-12-02T14:36:08.091068+00:00",
+        "heartbeat": "2026-12-02T14:36:32.073124+00:00",
+        "write_root": "2026-12-02T15:14:14.790602+00:00"
+      },
+      "started_ts": 1796221800.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-08",
+      "role": "hud",
+      "expected_ok": true,
+      "expected_size": 26749,
+      "expected_path": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\instruments\\star_taxi_hud.rs",
+      "live_processes": [],
+      "last_progress": "2026-12-02T14:47:26.734869+00:00",
+      "last_progress_ts": 1796222846.7348685,
+      "sources": {
+        "expected": "2026-12-02T14:33:52.089013+00:00",
+        "heartbeat": "2026-12-02T14:34:48.714298+00:00",
+        "write_root": "2026-12-02T14:47:26.734869+00:00"
+      },
+      "started_ts": 1796221800.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-09",
+      "role": "logic-player",
+      "expected_ok": true,
+      "expected_size": 21698,
+      "expected_path": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\space_paths.rs",
+      "live_processes": [],
+      "last_progress": "2026-12-02T15:14:14.790602+00:00",
+      "last_progress_ts": 1796224454.7906022,
+      "sources": {
+        "expected": "2026-12-02T14:37:55.403782+00:00",
+        "heartbeat": "2026-12-02T14:37:58.616059+00:00",
+        "write_root": "2026-12-02T15:14:14.790602+00:00"
+      },
+      "started_ts": 1796221800.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-10",
+      "role": "cosmos-render",
+      "expected_ok": true,
+      "expected_size": 21168,
+      "expected_path": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\celestial_bodies.rs",
+      "live_processes": [],
+      "last_progress": "2026-12-02T15:14:14.790602+00:00",
+      "last_progress_ts": 1796224454.7906022,
+      "sources": {
+        "expected": "2026-12-02T15:05:20.715705+00:00",
+        "heartbeat": "2026-12-02T15:05:39.219263+00:00",
+        "write_root": "2026-12-02T15:14:14.790602+00:00"
+      },
+      "started_ts": 1796223000.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-11",
+      "role": "sky",
+      "expected_ok": true,
+      "expected_size": 25721,
+      "expected_path": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\celestial_sky.rs",
+      "live_processes": [],
+      "last_progress": "2026-12-02T15:14:14.790602+00:00",
+      "last_progress_ts": 1796224454.7906022,
+      "sources": {
+        "expected": "2026-12-02T15:02:36.118362+00:00",
+        "heartbeat": "2026-12-02T15:02:57.057020+00:00",
+        "write_root": "2026-12-02T15:14:14.790602+00:00"
+      },
+      "started_ts": 1796223000.0,
+      "subagent_id": null,
+      "session_dir": null
+    },
+    {
+      "id": "SPACE-12",
+      "role": "space-integrator",
+      "expected_ok": true,
+      "expected_size": 14492,
+      "expected_path": "C:\\github\\webizen-website\\evidence\\space-camp\\closeout.q42",
+      "live_processes": [],
+      "last_progress": "2026-12-02T15:34:49.025513+00:00",
+      "last_progress_ts": 1796225689.0255127,
+      "sources": {
+        "expected": "2026-12-02T15:34:10.684297+00:00",
+        "heartbeat": "2026-12-02T15:34:19.907752+00:00",
+        "write_root": "2026-12-02T15:34:49.025513+00:00"
+      },
+      "started_ts": 1796224800.0,
+      "subagent_id": null,
+      "session_dir": null
+    }
+  ],
+  "class": "complete",
+  "which": "all expected outputs present"
+}

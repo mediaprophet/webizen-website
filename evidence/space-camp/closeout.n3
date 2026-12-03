@@ -1,0 +1,44 @@
+# SPACE-12 closeout. Visitors never read this N3. Sealed to closeout.q42.
+# Wasm sha/bytes, catalog ids, boarded_craft, and active USRI are RDF.
+
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+@prefix rel:  <https://webizen.au/relation/> .
+
+<https://webizen.au/space-camp/evidence/closeout>
+    a ocs:Closeout ;
+    rel:kind ocs:Closeout ;
+    rel:schema "webizen.space-camp-closeout/v1" ;
+    rel:packet "SPACE-12" ;
+    rel:id "space-camp-closeout" ;
+    rdfs:label "SPACE-12 wasm evidence closeout" ;
+    ocs:playableCraft <did:q42:design:ocs_star_taxi> ;
+    rel:playableCraft "did:q42:design:ocs_star_taxi" ;
+    rel:boardedCraft "ocs-star-taxi" ;
+    rel:exhibitDid "did:q42:cosmos:starman-roadster" ;
+    rel:activeUsri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
+    rel:wasmSha256 "7720ea9e550c368bcf285aba012f89d27ffd80e6bb7e1f3f758754e3976ba6f2" ;
+    rel:wasmBytes 25356670 ;
+    rel:wasmBudgetBytes 26214400 ;
+    rel:wasmWithinBudget true ;
+    rel:wasmUrl "/evidence/space-camp/wasm/webizen_world_bg.wasm" ;
+    rel:bindgenVersion "wasm-bindgen 0.2.129" ;
+    rel:commandCargo "CARGO_TARGET_DIR=C:\\github\\webizen-website\\target-production-core-wasm RUSTFLAGS=--cfg getrandom_backend=\"wasm_js\" RUSTUP_TOOLCHAIN=1.99.1 cargo build --manifest-path C:\\github\\webizen-website\\native\\world-host\\Cargo.toml --target wasm32-unknown-unknown --release --offline --locked -j 1" ;
+    rel:commandBindgen "wasm-bindgen 0.2.129 --target web --out-dir C:\\github\\webizen-website\\evidence\\space-camp\\wasm --out-name webizen_world C:\\github\\webizen-website\\target-production-core-wasm\\wasm32-unknown-unknown\\release\\webizen_world_host.wasm" ;
+    rel:streamingDefault false ;
+    rel:innerRanges false ;
+    rel:firstPaintLen 24 ;
+    rel:nav04Option "A" ;
+    rel:nav04OptionBRejected true ;
+    rel:timelineJsonPresent false ;
+    rel:worldServerKilled false ;
+    rel:synthMcpKilled false ;
+    rel:commitPerformed false ;
+    rel:walkthrough <https://webizen.au/space-camp/evidence/headed-walkthrough> ;
+    rel:catalogId "sun" ;
+    rel:catalogId "earth" ;
+    rel:catalogId "moon" ;
+    rel:catalogId "starman-roadster" ;
+    rel:catalogId "ocs-star-taxi" .

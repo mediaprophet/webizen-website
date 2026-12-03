@@ -1,7 +1,10 @@
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix uat:      <http://www.ivoa.net/rdf/uat#> .
+@prefix refframe: <http://www.ivoa.net/rdf/refframe#> .
+@prefix ocs:      <https://webizen.au/ontology/ocs#> .
 
 <did:q42:cosmos:milky-way>
     a ocs:OcsFrameNode, ocs:GalacticCatalogRoot ;
@@ -9,7 +12,9 @@
     ocs:scaleRegime "GalacticCosmos" ;
     ocs:usri "urn:omni:v1:physical:observable:standard:cosmos:galactic" ;
     ocs:radiusM "5.0e20"^^xsd:double ;
-    ocs:minAltitudeM "1.0e12"^^xsd:double .
+    ocs:minAltitudeM "1.0e12"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:GALACTIC ;
+    skos:exactMatch uat:milky-way-galaxy .
 
 <did:q42:cosmos:sun>
     a ocs:OcsFrameNode, ocs:CelestialBody ;
@@ -26,7 +31,61 @@
     ocs:icrfVx_m_s "0.0"^^xsd:double ;
     ocs:icrfVy_m_s "0.0"^^xsd:double ;
     ocs:icrfVz_m_s "0.0"^^xsd:double ;
-    ocs:radiusM "695700000.0"^^xsd:double .
+    ocs:radiusM "695700000.0"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:the-sun .
+
+<did:q42:cosmos:mercury>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Mercury (JPL 199)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:mercury:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "199" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplSourceSha256 "ebfb3176f775ff084e952c2e4fe4b2336136290f025f582b37f229ef257ac112" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "-17988900480.759632"^^xsd:double ;
+    ocs:icrfY_m "37946872999.70237"^^xsd:double ;
+    ocs:icrfZ_m "22135732540.00021"^^xsd:double ;
+    ocs:icrfVx_m_s "-54821.682055910016"^^xsd:double ;
+    ocs:icrfVy_m_s "-16826.598744472802"^^xsd:double ;
+    ocs:icrfVz_m_s "-3307.2913379009183"^^xsd:double ;
+    ocs:radiusM "2439400"^^xsd:double ;
+    ocs:semiMajorAxisM "57908982088.226639"^^xsd:double ;
+    ocs:eccentricity "0.2056374636808716"^^xsd:double ;
+    ocs:inclinationDeg "7.0033691024003577"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:mercury-planet ;
+    skos:broader uat:solar-system-planets .
+
+<did:q42:cosmos:venus>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Venus (JPL 299)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:venus:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "299" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplSourceSha256 "160c7c7e6fc95567cc2a4c6eb12d68b67240488604710b09822f1361e93a50f8" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "42140161709.041039"^^xsd:double ;
+    ocs:icrfY_m "91545952591.343628"^^xsd:double ;
+    ocs:icrfZ_m "38527514475.195206"^^xsd:double ;
+    ocs:icrfVx_m_s "-32352.89365497632"^^xsd:double ;
+    ocs:icrfVy_m_s "11585.704817178301"^^xsd:double ;
+    ocs:icrfVz_m_s "7260.1445308595157"^^xsd:double ;
+    ocs:radiusM "6051840"^^xsd:double ;
+    ocs:semiMajorAxisM "108209653721.4455"^^xsd:double ;
+    ocs:eccentricity "0.006743238695703202"^^xsd:double ;
+    ocs:inclinationDeg "3.394453475809915"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:venus ;
+    skos:broader uat:solar-system-planets .
 
 <did:q42:cosmos:earth>
     a ocs:OcsFrameNode, ocs:CelestialBody ;
@@ -35,33 +94,50 @@
     ocs:usri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
     ocs:parentFrame <did:q42:cosmos:sun> ;
     ocs:jplTargetId "399" ;
+    ocs:jplCentre "500@10" ;
     ocs:jplSourceSha256 "7ceb3ecd61475b9626ad8e9457d55d9ab923f2dbb777baefbbee02373642d1b7" ;
     ocs:epochTdb "2026-11-16T00:00:00Z" ;
     ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
     ocs:icrfX_m "88500030005.58998"^^xsd:double ;
     ocs:icrfY_m "108798923991.0766"^^xsd:double ;
     ocs:icrfZ_m "47161666865.26002"^^xsd:double ;
     ocs:icrfVx_m_s "-24365.72794155198"^^xsd:double ;
     ocs:icrfVy_m_s "16238.3864436891"^^xsd:double ;
     ocs:icrfVz_m_s "7038.046127295474"^^xsd:double ;
-    ocs:radiusM "6371010.0"^^xsd:double .
+    ocs:radiusM "6371010.0"^^xsd:double ;
+    ocs:semiMajorAxisM "149631488543.7898"^^xsd:double ;
+    ocs:eccentricity "0.01708227736182026"^^xsd:double ;
+    ocs:inclinationDeg "0.004842542303772293"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:earth-planet ;
+    skos:broader uat:solar-system-planets .
 
 <did:q42:cosmos:moon>
-    a ocs:OcsFrameNode, ocs:CelestialBody ;
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
     rdfs:label "Moon (Luna / JPL 301)" ;
     ocs:scaleRegime "HeliocentricIcrf" ;
     ocs:usri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
     ocs:parentFrame <did:q42:cosmos:earth> ;
     ocs:jplTargetId "301" ;
+    ocs:jplCentre "500@399" ;
+    ocs:jplCsvSha256 "559e3adf5459254f3e0f9051e5ce06484b2dc099fb40d42a88c6553ce36082ee" ;
     ocs:epochTdb "2026-11-16T00:00:00Z" ;
     ocs:jdTdb "2461360.5"^^xsd:double ;
-    ocs:icrfX_m "384400000.0"^^xsd:double ;
-    ocs:icrfY_m "0.0"^^xsd:double ;
-    ocs:icrfZ_m "0.0"^^xsd:double ;
-    ocs:icrfVx_m_s "0.0"^^xsd:double ;
-    ocs:icrfVy_m_s "1022.0"^^xsd:double ;
-    ocs:icrfVz_m_s "0.0"^^xsd:double ;
-    ocs:radiusM "1737400.0"^^xsd:double .
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "241295645.7567245"^^xsd:double ;
+    ocs:icrfY_m "-291327786.4751452"^^xsd:double ;
+    ocs:icrfZ_m "-138211424.1698164"^^xsd:double ;
+    ocs:icrfVx_m_s "757.2652359938181"^^xsd:double ;
+    ocs:icrfVy_m_s "519.8409591766411"^^xsd:double ;
+    ocs:icrfVz_m_s "314.5704392126354"^^xsd:double ;
+    ocs:radiusM "1737400.0"^^xsd:double ;
+    ocs:semiMajorAxisM "380247118.0672004"^^xsd:double ;
+    ocs:eccentricity "0.06684317323451945"^^xsd:double ;
+    ocs:inclinationDeg "5.035606959518416"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:the-moon ;
+    skos:broader uat:natural-satellites .
 
 <did:q42:cosmos:mars>
     a ocs:OcsFrameNode, ocs:CelestialBody ;
@@ -70,16 +146,203 @@
     ocs:usri "urn:omni:v1:physical:observable:standard:mars:icrf" ;
     ocs:parentFrame <did:q42:cosmos:sun> ;
     ocs:jplTargetId "499" ;
+    ocs:jplCentre "500@10" ;
     ocs:jplSourceSha256 "8afe9824efcfb2b96d5bcca71f270a1ffda3e52a9947143e582029a6aa810966" ;
     ocs:epochTdb "2026-11-16T00:00:00Z" ;
     ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
     ocs:icrfX_m "-72391939208.30978"^^xsd:double ;
     ocs:icrfY_m "208026428048.8652"^^xsd:double ;
     ocs:icrfZ_m "97369318095.56712"^^xsd:double ;
     ocs:icrfVx_m_s "-22190.85039662503"^^xsd:double ;
     ocs:icrfVy_m_s "-4969.05040433935"^^xsd:double ;
     ocs:icrfVz_m_s "-1680.704404674567"^^xsd:double ;
-    ocs:radiusM "3389920.0"^^xsd:double .
+    ocs:radiusM "3389920.0"^^xsd:double ;
+    ocs:semiMajorAxisM "227949366979.3699"^^xsd:double ;
+    ocs:eccentricity "0.09339390260128046"^^xsd:double ;
+    ocs:inclinationDeg "1.847430467725392"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:mars ;
+    skos:broader uat:solar-system-planets .
+
+<did:q42:cosmos:starman-roadster>
+    a ocs:OcsFrameNode, ocs:HistoricalExhibit, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Starman Roadster exhibit (heliocentric dummy-payload homage)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "-143205" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplCsvSha256 "c4e42a2feab2d5575c00b35112324b2a577bc5eea5896e4ed84dbafa6e32abb2" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:playableCraft "false"^^xsd:boolean ;
+    ocs:designDid <did:q42:design:starman_roadster_exhibit> ;
+    ocs:icrfX_m "198522702615.1525"^^xsd:double ;
+    ocs:icrfY_m "58694433521.33897"^^xsd:double ;
+    ocs:icrfZ_m "29199239553.38843"^^xsd:double ;
+    ocs:icrfVx_m_s "-13257.19098376239"^^xsd:double ;
+    ocs:icrfVy_m_s "18856.61578206588"^^xsd:double ;
+    ocs:icrfVz_m_s "8297.467650146531"^^xsd:double ;
+    ocs:radiusM "4.0"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS .
+
+<did:q42:cosmos:jupiter>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Jupiter (JPL 599)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:jupiter:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "599" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplSourceSha256 "1ed9dcf128140d91dbca8811f8e45ecb7078ba4283e918dd7c923d20492a3fa9" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "-560795605487.63574"^^xsd:double ;
+    ocs:icrfY_m "514290106885.71899"^^xsd:double ;
+    ocs:icrfZ_m "234089644457.48718"^^xsd:double ;
+    ocs:icrfVx_m_s "-9432.1207447384113"^^xsd:double ;
+    ocs:icrfVy_m_s "-7989.8128127794107"^^xsd:double ;
+    ocs:icrfVz_m_s "-3194.9599870992711"^^xsd:double ;
+    ocs:radiusM "69911000"^^xsd:double ;
+    ocs:semiMajorAxisM "778144672563.3783"^^xsd:double ;
+    ocs:eccentricity "0.048398357870570778"^^xsd:double ;
+    ocs:inclinationDeg "1.3039160439698929"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:jupiter ;
+    skos:broader uat:solar-system-planets .
+
+<did:q42:cosmos:europa>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Europa (Jupiter II / JPL 502)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:europa:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:jupiter> ;
+    ocs:jplTargetId "502" ;
+    ocs:jplCentre "500@599" ;
+    ocs:jplSourceSha256 "0ee90a66dba01de08015c12e3ea9f6d9842ef1e27d3746d4e550a415947739b8" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "-531784788.12314105"^^xsd:double ;
+    ocs:icrfY_m "-359658996.80395168"^^xsd:double ;
+    ocs:icrfZ_m "-180706332.28308621"^^xsd:double ;
+    ocs:icrfVx_m_s "8262.9828610135501"^^xsd:double ;
+    ocs:icrfVy_m_s "-10103.35445343094"^^xsd:double ;
+    ocs:icrfVz_m_s "-4562.1521860646999"^^xsd:double ;
+    ocs:radiusM "1560800"^^xsd:double ;
+    ocs:semiMajorAxisM "671212837.56366551"^^xsd:double ;
+    ocs:eccentricity "0.0094245394248385992"^^xsd:double ;
+    ocs:inclinationDeg "2.0674718488601149"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:europa ;
+    skos:broader uat:natural-satellites .
+
+<did:q42:cosmos:saturn>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Saturn (JPL 699)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:saturn:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "699" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplSourceSha256 "96c5d24855b1f9aff8ea570c05a694b5240bd7b6da714049d6c7349708166ad8" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "1375309264216.0791"^^xsd:double ;
+    ocs:icrfY_m "300767025613.40588"^^xsd:double ;
+    ocs:icrfZ_m "65000023618.902939"^^xsd:double ;
+    ocs:icrfVx_m_s "-2605.8938202663107"^^xsd:double ;
+    ocs:icrfVy_m_s "8656.2007740391473"^^xsd:double ;
+    ocs:icrfVz_m_s "3687.992349920888"^^xsd:double ;
+    ocs:radiusM "58232000"^^xsd:double ;
+    ocs:semiMajorAxisM "1426372889594.1912"^^xsd:double ;
+    ocs:eccentricity "0.055140144507860547"^^xsd:double ;
+    ocs:inclinationDeg "2.4872542747132251"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:saturn ;
+    skos:broader uat:solar-system-planets .
+
+<did:q42:cosmos:titan>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Titan (Saturn VI / JPL 606)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:titan:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:saturn> ;
+    ocs:jplTargetId "606" ;
+    ocs:jplCentre "500@699" ;
+    ocs:jplSourceSha256 "07c80c0f9afdc63a15357b288490cf459bdb3b49db432aa8e2742bd9891db3a1" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "1126034677.7679172"^^xsd:double ;
+    ocs:icrfY_m "-367833299.8397994"^^xsd:double ;
+    ocs:icrfZ_m "-75104281.183945522"^^xsd:double ;
+    ocs:icrfVx_m_s "1724.5296793509351"^^xsd:double ;
+    ocs:icrfVy_m_s "5443.9365567522782"^^xsd:double ;
+    ocs:icrfVz_m_s "-517.93360145815393"^^xsd:double ;
+    ocs:radiusM "2574730"^^xsd:double ;
+    ocs:semiMajorAxisM "1221940522.6093409"^^xsd:double ;
+    ocs:eccentricity "0.02879603682389998"^^xsd:double ;
+    ocs:inclinationDeg "27.705031867496469"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:titan ;
+    skos:broader uat:natural-satellites .
+
+<did:q42:cosmos:uranus>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Uranus (JPL 799)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:uranus:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "799" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplSourceSha256 "5c949ceeb9a8e6de069d9f08dde1f6343e81696d6d8d2e42796d932e8e1b6561" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "1311681196042.697"^^xsd:double ;
+    ocs:icrfY_m "2383230136861.0439"^^xsd:double ;
+    ocs:icrfZ_m "1025221629379.835"^^xsd:double ;
+    ocs:icrfVx_m_s "-6137.8036263072227"^^xsd:double ;
+    ocs:icrfVy_m_s "2488.0403327315007"^^xsd:double ;
+    ocs:icrfVz_m_s "1176.34393095565"^^xsd:double ;
+    ocs:radiusM "25362000"^^xsd:double ;
+    ocs:semiMajorAxisM "2881499378811.498"^^xsd:double ;
+    ocs:eccentricity "0.047639763624560252"^^xsd:double ;
+    ocs:inclinationDeg "0.77097000616604205"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:uranus ;
+    skos:broader uat:solar-system-planets .
+
+<did:q42:cosmos:neptune>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Neptune (JPL 899)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:neptune:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:sun> ;
+    ocs:jplTargetId "899" ;
+    ocs:jplCentre "500@10" ;
+    ocs:jplSourceSha256 "c53ddac8b365ae4acabd11902dc5a591b3c809a48fea4c7a9a30e06947070140" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:originApproximate "false"^^xsd:boolean ;
+    ocs:icrfX_m "4462406781641.4746"^^xsd:double ;
+    ocs:icrfY_m "252101572764.0842"^^xsd:double ;
+    ocs:icrfZ_m "-7905788493.2583656"^^xsd:double ;
+    ocs:icrfVx_m_s "-323.2193584915409"^^xsd:double ;
+    ocs:icrfVy_m_s "5046.8518050632574"^^xsd:double ;
+    ocs:icrfVz_m_s "2074.2826664567579"^^xsd:double ;
+    ocs:radiusM "24622000"^^xsd:double ;
+    ocs:semiMajorAxisM "4497335242719.8271"^^xsd:double ;
+    ocs:eccentricity "0.0098207492126223209"^^xsd:double ;
+    ocs:inclinationDeg "1.766952924615053"^^xsd:double ;
+    ocs:ivoaRefFrame refframe:ICRS ;
+    skos:exactMatch uat:neptune ;
+    skos:broader uat:solar-system-planets .
 
 <did:q42:bioregion:northern-rivers-coastal>
     a ocs:OcsFrameNode, ocs:BioregionAnchor ;

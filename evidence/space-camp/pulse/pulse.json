@@ -1,0 +1,126 @@
+{
+  "schema": "grok.swarm-pulse/v1",
+  "name": "space-camp-swarm",
+  "stall_seconds": 900,
+  "poll_seconds": 30,
+  "parent_session_id": "01a23659-e182-7e82-ada0-f5b172776497",
+  "started_at": "2026-12-02T11:18:52Z",
+  "pulse_dir": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse",
+  "workflow_display": "space-camp-swarm",
+  "workers": [
+    {
+      "id": "SPACE-00",
+      "role": "space-integrator",
+      "write_root": "C:\\github\\webizen-website\\plans\\space-camp",
+      "expected": "C:\\github\\webizen-website\\plans\\space-camp\\space00-validation.json",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-00",
+      "min_bytes": 200,
+      "started_at": "2026-12-02T11:18:52Z"
+    },
+    {
+      "id": "SPACE-01",
+      "role": "poiesis-cad",
+      "write_root": "C:\\github\\poiesis\\ocs-star-taxi",
+      "expected": "C:\\github\\poiesis\\ocs-star-taxi\\dist\\ocs-star-taxi.10d",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-01",
+      "min_bytes": 1000,
+      "started_at": "2026-12-02T11:33:00Z"
+    },
+    {
+      "id": "SPACE-02",
+      "role": "poiesis-cad",
+      "write_root": "C:\\github\\poiesis\\starman-roadster-exhibit",
+      "expected": "C:\\github\\poiesis\\starman-roadster-exhibit\\synth.project.json",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-02",
+      "min_bytes": 200,
+      "started_at": "2026-12-02T11:33:00Z"
+    },
+    {
+      "id": "SPACE-03",
+      "role": "poiesis-cad",
+      "write_root": "C:\\github\\poiesis\\celestial-earth",
+      "expected": "C:\\github\\poiesis\\celestial-earth\\synth.project.json",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-03",
+      "min_bytes": 200,
+      "started_at": "2026-12-02T11:33:00Z"
+    },
+    {
+      "id": "SPACE-04",
+      "role": "catalog-rdf",
+      "write_root": "C:\\github\\webizen-website\\data\\ewm\\space-camp",
+      "expected": "C:\\github\\webizen-website\\data\\ewm\\space-camp\\destinations.n3",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-04",
+      "min_bytes": 200
+    },
+    {
+      "id": "SPACE-05",
+      "role": "ephemeris",
+      "write_root": "C:\\github\\webizen-website\\data\\ewm\\frames",
+      "expected": "C:\\github\\webizen-website\\data\\ewm\\frames\\starman-horizons.q42",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-05",
+      "min_bytes": 200
+    },
+    {
+      "id": "SPACE-06",
+      "role": "scene-catalog",
+      "write_root": "C:\\github\\webizen-website\\production\\space-camp",
+      "expected": "C:\\github\\webizen-website\\production\\space-camp\\ocs-star-taxi.10d",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-06",
+      "min_bytes": 1000
+    },
+    {
+      "id": "SPACE-07",
+      "role": "play-logic",
+      "write_root": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime",
+      "expected": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\space_taxi.rs",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-07",
+      "min_bytes": 400,
+      "started_at": "2026-12-02T14:30:00Z"
+    },
+    {
+      "id": "SPACE-08",
+      "role": "hud",
+      "write_root": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\instruments",
+      "expected": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\instruments\\star_taxi_hud.rs",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-08",
+      "min_bytes": 400,
+      "started_at": "2026-12-02T14:30:00Z"
+    },
+    {
+      "id": "SPACE-09",
+      "role": "logic-player",
+      "write_root": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime",
+      "expected": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\space_paths.rs",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-09",
+      "min_bytes": 400,
+      "started_at": "2026-12-02T14:30:00Z"
+    },
+    {
+      "id": "SPACE-10",
+      "role": "cosmos-render",
+      "write_root": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime",
+      "expected": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\celestial_bodies.rs",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-10",
+      "min_bytes": 400,
+      "started_at": "2026-12-02T14:50:00Z"
+    },
+    {
+      "id": "SPACE-11",
+      "role": "sky",
+      "write_root": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime",
+      "expected": "C:\\github\\webizen-website\\native\\world-host\\src\\runtime\\celestial_sky.rs",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-11",
+      "min_bytes": 400,
+      "started_at": "2026-12-02T14:50:00Z"
+    },
+    {
+      "id": "SPACE-12",
+      "role": "space-integrator",
+      "write_root": "C:\\github\\webizen-website\\evidence\\space-camp",
+      "expected": "C:\\github\\webizen-website\\evidence\\space-camp\\closeout.q42",
+      "heartbeat": "C:\\github\\webizen-website\\evidence\\space-camp\\pulse\\heartbeats\\SPACE-12",
+      "min_bytes": 200,
+      "started_at": "2026-12-02T15:20:00Z"
+    }
+  ]
+}

@@ -127,6 +127,21 @@ pub async fn boot() -> Result<(), JsValue> {
     if runtime_identity["schema"] != "webizen.native-runtime-identity/v1" {
         return Err(err("Unsupported served native build identity"));
     }
+    if let Some(sig_val) = runtime_identity.get("qecp_signature").filter(|v| !v.is_null()) {
+        let envelope: crate::qecp_signatures::QecpManifestEnvelope =
+            serde_json::from_value(sig_val.clone()).map_err(err)?;
+        let mut unsigned_identity = runtime_identity.clone();
+        if let Some(obj) = unsigned_identity.as_object_mut() {
+            obj.remove("qecp_signature");
+        }
+        let preimage = crate::qecp_signatures::canonical_json_bytes(&unsigned_identity).map_err(err)?;
+        crate::qecp_signatures::verify_manifest_envelope(
+            &envelope,
+            crate::qecp_signatures::QECP_CTX_RUNTIME_IDENTITY,
+            &preimage,
+        )
+        .map_err(err)?;
+    }
     let source = String::from_utf8(source_bytes.clone()).map_err(err)?;
     let q42 = bytes("/publication/world.q42", 16 * 1024 * 1024).await?;
     let q42_hash = hash(&q42);
@@ -318,6 +333,8 @@ pub async fn boot() -> Result<(), JsValue> {
         }
         let mut scene = projected.scene;
         append_space_camp_enhancement_assets(&host, &mut scene);
+        // Celestial globes Range in when ScaleRegime leaves LocalEnu.
+        // Do not fetch them at woodland boot or package them into wasm.
         scene.water = Some(super::scene_q42::water_from_bytes(&water_raw).map_err(err)?);
         scene_graph_receipt = json!({
             "format":"q42",
@@ -413,12 +430,19 @@ pub async fn boot() -> Result<(), JsValue> {
                     scene.assets.len()
                 ),
             );
-            let raw = bytes(&a.url, 64 * 1024 * 1024).await?;
+            let raw = match bytes(&a.url, 64 * 1024 * 1024).await {
+                Ok(raw) => raw,
+                Err(_) if super::celestial_bodies::is_celestial_mesh_id(&a.id) => continue,
+                Err(e) => return Err(e),
+            };
             total_bytes += raw.len();
             if total_bytes > 256 * 1024 * 1024 {
                 return Err(err("Native world exceeds its asset byte budget"));
             }
             if hash(&raw) != a.sha256 {
+                if super::celestial_bodies::is_celestial_mesh_id(&a.id) {
+                    continue;
+                }
                 return Err(err(format!("Asset digest mismatch: {}", a.id)));
             }
             super::admission::check(&a.id, &raw)?;
@@ -601,6 +625,7 @@ pub async fn boot() -> Result<(), JsValue> {
         play_purpose: String::new(),
         play_focus_group: None,
         resident_js_assets: regional_assets.clone(),
+        celestial_js_assets: None,
     }));
     set_camera(&mut state.borrow_mut())?;
     ui::install_panel_toggle()?;

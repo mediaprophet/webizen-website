@@ -38,7 +38,14 @@ def _resolve_intenteco(raw_path):
 sys.path.insert(0,str(ROOT/'adapters/qualiadb'))
 from graph_paths import GraphPaths
 public_graph=GraphPaths(ROOT/'publication/generated')
-bridge=None;busy=threading.Semaphore(1)
+bridge=None;_bridge_lock=threading.Lock();busy=threading.Semaphore(1)
+def _get_bridge():
+ global bridge
+ if bridge is None:
+  with _bridge_lock:
+   if bridge is None:
+    bridge=SynthBridge(ROOT)
+ return bridge
 def literal(value):
  if isinstance(value,dict):return '{'+','.join(k+':'+literal(v) for k,v in value.items())+'}'
  if isinstance(value,list):return '['+','.join(literal(v) for v in value)+']'
@@ -84,7 +91,12 @@ class Handler(SimpleHTTPRequestHandler):
  def json_response(self,data,status=200):
   raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
  def do_GET(self):
-  if self.path=='/api/status':return self.json_response({'catalog_count':bridge.catalog.get('count'),'binary':'synth/target-prod/debug/synth.exe','execution':'local native MCP','arbitrary_source_api':False})
+  if urlsplit(self.path).path=='/api/status':
+   try:
+    b=_get_bridge()
+    return self.json_response({'catalog_count':b.catalog.get('count'),'binary':'synth/target-prod/debug/synth.exe','execution':'local native MCP','arbitrary_source_api':False})
+   except Exception as e:
+    return self.json_response({'error':str(e)},503)
   rng=self.headers.get('Range')
   if rng and rng.startswith('bytes='):
    path=self.translate_path(urlsplit(self.path).path)
@@ -113,7 +125,7 @@ class Handler(SimpleHTTPRequestHandler):
    if kind in ('terrain','light','sound'):
     lo,hi={'terrain':(2,30),'light':(1,20),'sound':(110,880)}[kind]
     if not isinstance(value,(int,float)) or not lo<=value<=hi:raise ValueError('Parameter outside the supported range')
-    source=recipe(kind,value);result=bridge.produce(source,kind);result['source']=source;return self.json_response(result)
+    source=recipe(kind,value);result=_get_bridge().produce(source,kind);result['source']=source;return self.json_response(result)
    if kind=='query':
     if value not in ('all','information','knowledge','socioeconomic'):raise ValueError('Unknown public relationship')
     result=public_graph.relationships(value)
@@ -122,7 +134,7 @@ class Handler(SimpleHTTPRequestHandler):
     if value not in ('community_summary','individual_records'):raise ValueError('Unknown synthetic request')
     # Two authored norms. The actual QualiaDB evaluator determines whether each is active.
     norms=[{'subject':101,'predicate':17,'object':201,'context':301,'metadata':2000000000,'parity':0},{'subject':101,'predicate':18,'object':202,'context':301,'metadata':2000000000,'parity':0}]
-    result=bridge.call('evaluate_modality',{'modality':'deontic','now_unix':1794787200,'quins':norms})
+    result=_get_bridge().call('evaluate_modality',{'modality':'deontic','now_unix':1794787200,'quins':norms})
     index=0 if value=='community_summary' else 1;verdict=result['verdicts'][index]
     permitted=verdict.get('status')=='Active' and verdict.get('opcode')==17
     return self.json_response({'request':value,'permitted':permitted,'result':result,'norms':norms,'output':{'observation_count':12,'dataset':'synthetic community observations'} if permitted else None,'execution':'QualiaDB deontic evaluator via current Synth MCP; server applies selected active norm','scope':'Authored synthetic purpose-specific example, not general rights compliance or authentication'})
@@ -131,19 +143,19 @@ class Handler(SimpleHTTPRequestHandler):
     selected=public_graph.select(value,locale=body.get('locale','en-AU'),support_preferences=body.get('support_preferences',[]))
     payload=json.dumps({'purpose':value,'places':selected['places'],'graph_sha256':selected['selection_receipt']['graph_sha256']},separators=(',',':'))
     source='let mut asset={files:[{key:"path.json",kind:"json",text:'+json.dumps(payload)+'}]};'
-    selected['production']=bridge.produce(source,'path');return self.json_response(selected)
+    selected['production']=_get_bridge().produce(source,'path');return self.json_response(selected)
    raise ValueError('Unknown demonstration')
   except (ValueError,KeyError) as e:self.json_response({'error':str(e)},400)
   except Exception as e:self.json_response({'error':str(e)},503)
   finally:busy.release()
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8800);args=parser.parse_args()
- bridge=SynthBridge(ROOT)
- print('Synth operations:',bridge.catalog.get('count'),flush=True)
+ b=_get_bridge()
+ print('Synth operations:',b.catalog.get('count'),flush=True)
  pointer=json.loads((ROOT/'publication/generated/current.json').read_text(encoding='utf-8'))
  graph=ROOT/'publication/generated'/pointer['q42']
- if graph.exists():print('Graph:',bridge.call('ingest_ontology',{'path':str(graph),'context_hash':75001}),flush=True)
+ if graph.exists():print('Graph:',b.call('ingest_ontology',{'path':str(graph),'context_hash':75001}),flush=True)
  server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
  print(f'World preview http://127.0.0.1:{args.port}/',flush=True)
  try:server.serve_forever()
- finally:bridge.close()
+ finally:b.close()

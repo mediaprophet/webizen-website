@@ -6,8 +6,11 @@
 
 use super::catalog::{ColocatedLayer, Place};
 use serde::{Deserialize, Serialize};
+use vibe::cosmic::atmosphere::{AtmosphericLayer, AtmosphericProfile};
+use vibe::cosmic::cb_usri::HierarchyLevel;
 use vibe::cosmic::colocated::{CoLocatedLayer, CoLocatedStack};
 use vibe::cosmic::grounding::GroundingStatus;
+use vibe::cosmic::nested::compute_healpix_index;
 use vibe::cosmic::transforms::Geodetic;
 use vibe::cosmic::usri::RealmClass;
 use wasm_bindgen::JsValue;
@@ -508,14 +511,23 @@ impl OcsFrameTree {
             max_altitude_m: HELIOCENTRIC_TO_GALACTIC_M,
         });
 
+        // Packed Horizons 301 @ 500@399, epoch 2026-11-16T00:00:00Z JD 2461360.5 (km→m ICRF).
         tree.add_node(OcsFrameNode {
             id: "did:q42:cosmos:moon".into(),
             label: "Moon (Luna / JPL 301)".into(),
             usri: "urn:omni:v1:physical:observable:standard:moon:icrf".into(),
             regime: ScaleRegime::HeliocentricIcrf,
             parent_id: Some("did:q42:cosmos:earth".into()),
-            origin_world: WorldPos64::new(384_400_000.0, 0.0, 0.0),
-            velocity_m_s: Some([0.0, 1_022.0, 0.0]),
+            origin_world: WorldPos64::new(
+                241_295_645.756_724_5,
+                -291_327_786.475_145_2,
+                -138_211_424.169_816_4,
+            ),
+            velocity_m_s: Some([
+                757.265_235_993_818_1,
+                519.840_959_176_641_1,
+                314.570_439_212_635_4,
+            ]),
             geodetic_deg: None,
             radius_m: 1_737_400.0,
             min_altitude_m: PLANETARY_TO_HELIOCENTRIC_M,
@@ -540,6 +552,29 @@ impl OcsFrameTree {
             ]),
             geodetic_deg: None,
             radius_m: 3_389_920.0,
+            min_altitude_m: PLANETARY_TO_HELIOCENTRIC_M,
+            max_altitude_m: HELIOCENTRIC_TO_GALACTIC_M,
+        });
+
+        // Packed Horizons -143205 @ 500@10, epoch 2026-11-16T00:00:00Z JD 2461360.5 (km→m ICRF).
+        tree.add_node(OcsFrameNode {
+            id: "did:q42:cosmos:starman-roadster".into(),
+            label: "Starman Roadster exhibit (heliocentric dummy-payload homage)".into(),
+            usri: "urn:omni:v1:physical:observable:standard:sol:starman-roadster".into(),
+            regime: ScaleRegime::HeliocentricIcrf,
+            parent_id: Some("did:q42:cosmos:sun".into()),
+            origin_world: WorldPos64::new(
+                198_522_702_615.152_5,
+                58_694_433_521.338_97,
+                29_199_239_553.388_43,
+            ),
+            velocity_m_s: Some([
+                -13_257.190_983_762_39,
+                18_856.615_782_065_88,
+                8_297.467_650_146_531,
+            ]),
+            geodetic_deg: None,
+            radius_m: 4.0,
             min_altitude_m: PLANETARY_TO_HELIOCENTRIC_M,
             max_altitude_m: HELIOCENTRIC_TO_GALACTIC_M,
         });
@@ -611,6 +646,224 @@ impl OcsFrameTree {
         });
 
         tree
+    }
+
+    /// Merge `ocs:OcsFrameNode` subjects from an admitted Q42 [`QuinIndex`]
+    /// (`cosmos-catalog.q42` etc.), updating existing nodes or inserting new bodies.
+    pub fn merge_from_quin_index(&mut self, index: &super::knowledge::QuinIndex) -> usize {
+        const OCS_NS: &str = "https://webizen.au/ontology/ocs#";
+        const RDF_TYPE_IRI: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+        const RDFS_LABEL_IRI: &str = "http://www.w3.org/2000/01/rdf-schema#label";
+        const OCS_FRAME_NODE_CLASS: &str = "https://webizen.au/ontology/ocs#OcsFrameNode";
+
+        let mut subjects: Vec<String> = Vec::new();
+        for ((s, p), objs) in &index.index {
+            if strip_angle_brackets(p) == RDF_TYPE_IRI
+                && objs
+                    .iter()
+                    .any(|o| strip_angle_brackets(o) == OCS_FRAME_NODE_CLASS)
+            {
+                let bare = strip_angle_brackets(s).to_string();
+                if !bare.is_empty() && !subjects.iter().any(|existing| existing == &bare) {
+                    subjects.push(bare);
+                }
+            }
+        }
+        subjects.sort();
+
+        let mut merged = 0usize;
+        for subj in subjects {
+            let slug = quin_text(index, &subj, &format!("{OCS_NS}slug"));
+            let label = quin_text(index, &subj, RDFS_LABEL_IRI);
+            let usri = quin_text(index, &subj, &format!("{OCS_NS}usri"));
+            let regime = quin_text(index, &subj, &format!("{OCS_NS}scaleRegime"))
+                .as_deref()
+                .and_then(parse_scale_regime);
+            let parent_id = quin_iri(index, &subj, &format!("{OCS_NS}parentFrame"));
+            let radius_m = quin_f64(index, &subj, &format!("{OCS_NS}radiusM"));
+            let min_alt_m = quin_f64(index, &subj, &format!("{OCS_NS}minAltitudeM"));
+            let max_alt_m = quin_f64(index, &subj, &format!("{OCS_NS}maxAltitudeM"));
+
+            let icrf = match (
+                quin_f64(index, &subj, &format!("{OCS_NS}icrfX_m")),
+                quin_f64(index, &subj, &format!("{OCS_NS}icrfY_m")),
+                quin_f64(index, &subj, &format!("{OCS_NS}icrfZ_m")),
+            ) {
+                (Some(x), Some(y), Some(z)) => Some(WorldPos64::new(x, y, z)),
+                _ => None,
+            };
+            let ecef = match (
+                quin_f64(index, &subj, &format!("{OCS_NS}ecefX_m")),
+                quin_f64(index, &subj, &format!("{OCS_NS}ecefY_m")),
+                quin_f64(index, &subj, &format!("{OCS_NS}ecefZ_m")),
+            ) {
+                (Some(x), Some(y), Some(z)) => Some(WorldPos64::new(x, y, z)),
+                _ => None,
+            };
+            let velocity = match (
+                quin_f64(index, &subj, &format!("{OCS_NS}icrfVx_m_s")),
+                quin_f64(index, &subj, &format!("{OCS_NS}icrfVy_m_s")),
+                quin_f64(index, &subj, &format!("{OCS_NS}icrfVz_m_s")),
+            ) {
+                (Some(vx), Some(vy), Some(vz)) => Some([vx, vy, vz]),
+                _ => None,
+            };
+            let geodetic = match (
+                quin_f64(index, &subj, &format!("{OCS_NS}wgs84LatDeg")),
+                quin_f64(index, &subj, &format!("{OCS_NS}wgs84LonDeg")),
+                quin_f64(index, &subj, &format!("{OCS_NS}wgs84AltM")),
+            ) {
+                (Some(lat), Some(lon), Some(alt)) => Some([lat, lon, alt]),
+                _ => None,
+            };
+
+            let existing_idx = self
+                .nodes
+                .iter()
+                .position(|n| n.id == subj)
+                .or_else(|| {
+                    slug.as_ref()
+                        .and_then(|sl| self.nodes.iter().position(|n| n.id == *sl))
+                });
+
+            if let Some(idx) = existing_idx {
+                let node = &mut self.nodes[idx];
+                if let Some(l) = label {
+                    if !l.is_empty() {
+                        node.label = l;
+                    }
+                }
+                if let Some(u) = usri {
+                    if !u.is_empty() {
+                        node.usri = u;
+                    }
+                }
+                if let Some(r) = regime {
+                    node.regime = r;
+                }
+                if let Some(p) = parent_id {
+                    if !p.is_empty() {
+                        node.parent_id = Some(p);
+                    }
+                }
+                if let Some(pos) = icrf.or(ecef) {
+                    node.origin_world = pos;
+                }
+                if let Some(v) = velocity {
+                    node.velocity_m_s = Some(v);
+                }
+                if let Some(g) = geodetic {
+                    node.geodetic_deg = Some(g);
+                }
+                if let Some(r) = radius_m.filter(|v| *v > 0.0) {
+                    node.radius_m = r;
+                }
+                if let Some(min_a) = min_alt_m {
+                    node.min_altitude_m = min_a;
+                }
+                if let Some(max_a) = max_alt_m {
+                    node.max_altitude_m = max_a;
+                }
+                merged += 1;
+            } else {
+                let active_regime = regime.unwrap_or_else(|| {
+                    if icrf.is_some() {
+                        ScaleRegime::HeliocentricIcrf
+                    } else {
+                        ScaleRegime::PlanetaryWgs84
+                    }
+                });
+                let Some(usri_val) = usri.filter(|u| !u.is_empty()) else {
+                    continue;
+                };
+                self.nodes.push(OcsFrameNode {
+                    id: subj.clone(),
+                    label: label.filter(|l| !l.is_empty()).unwrap_or(subj),
+                    usri: usri_val,
+                    regime: active_regime,
+                    parent_id: parent_id.filter(|p| !p.is_empty()),
+                    origin_world: icrf.or(ecef).unwrap_or_else(WorldPos64::zero),
+                    velocity_m_s: velocity,
+                    geodetic_deg: geodetic,
+                    radius_m: radius_m.filter(|v| *v > 0.0).unwrap_or(1_000.0),
+                    min_altitude_m: min_alt_m.unwrap_or_else(|| active_regime.min_altitude_m()),
+                    max_altitude_m: max_alt_m.unwrap_or_else(|| active_regime.max_altitude_m()),
+                });
+                merged += 1;
+            }
+        }
+        merged
+    }
+}
+
+fn strip_angle_brackets(s: &str) -> &str {
+    s.trim()
+        .strip_prefix('<')
+        .and_then(|rest| rest.strip_suffix('>'))
+        .unwrap_or(s.trim())
+}
+
+fn unquote_rdf_literal(raw: &str) -> String {
+    let trimmed = raw.trim();
+    let core = if let Some(rest) = trimmed.strip_prefix('"') {
+        if let Some(end_quote) = rest.rfind('"') {
+            &rest[..end_quote]
+        } else {
+            rest
+        }
+    } else {
+        strip_angle_brackets(trimmed)
+    };
+    core.replace("\\\"", "\"").replace("\\\\", "\\")
+}
+
+fn quin_values(index: &super::knowledge::QuinIndex, subject: &str, pred_iri: &str) -> Vec<String> {
+    let bare_s = strip_angle_brackets(subject);
+    let ang_s = format!("<{bare_s}>");
+    let bare_p = strip_angle_brackets(pred_iri);
+    let ang_p = format!("<{bare_p}>");
+    let mut out = Vec::new();
+    for s_key in [bare_s, ang_s.as_str()] {
+        for p_key in [bare_p, ang_p.as_str()] {
+            if let Some(vals) = index.index.get(&(s_key.to_string(), p_key.to_string())) {
+                for v in vals {
+                    if !out.iter().any(|existing| existing == v) {
+                        out.push(v.clone());
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+fn quin_text(index: &super::knowledge::QuinIndex, subject: &str, pred_iri: &str) -> Option<String> {
+    quin_values(index, subject, pred_iri)
+        .into_iter()
+        .next()
+        .map(|v| unquote_rdf_literal(&v))
+}
+
+fn quin_iri(index: &super::knowledge::QuinIndex, subject: &str, pred_iri: &str) -> Option<String> {
+    quin_values(index, subject, pred_iri)
+        .into_iter()
+        .next()
+        .map(|v| strip_angle_brackets(&v).to_string())
+}
+
+fn quin_f64(index: &super::knowledge::QuinIndex, subject: &str, pred_iri: &str) -> Option<f64> {
+    quin_text(index, subject, pred_iri)
+        .and_then(|s| s.parse::<f64>().ok())
+        .filter(|n| n.is_finite())
+}
+
+fn parse_scale_regime(s: &str) -> Option<ScaleRegime> {
+    match s.trim() {
+        "LocalEnu" => Some(ScaleRegime::LocalEnu),
+        "PlanetaryWgs84" => Some(ScaleRegime::PlanetaryWgs84),
+        "HeliocentricIcrf" => Some(ScaleRegime::HeliocentricIcrf),
+        "GalacticCosmos" => Some(ScaleRegime::GalacticCosmos),
+        _ => None,
     }
 }
 
@@ -692,6 +945,243 @@ pub fn colocated_stack(place: &Place) -> Result<CoLocatedStack, JsValue> {
         return Err(JsValue::from_str("Infosphere layer was not co-located on the physical base"));
     }
     Ok(stack)
+}
+
+/// Canonical OCS v2.2.0 hierarchy level for a [`ScaleRegime`].
+pub const fn ocs_hierarchy_level(regime: ScaleRegime) -> HierarchyLevel {
+    match regime {
+        ScaleRegime::LocalEnu => HierarchyLevel::L6,
+        ScaleRegime::PlanetaryWgs84 => HierarchyLevel::L5,
+        ScaleRegime::HeliocentricIcrf => HierarchyLevel::L7,
+        ScaleRegime::GalacticCosmos => HierarchyLevel::L9,
+    }
+}
+
+/// Short human-readable OCS hierarchy badge for a [`ScaleRegime`].
+pub const fn ocs_hierarchy_label(regime: ScaleRegime) -> &'static str {
+    match ocs_hierarchy_level(regime) {
+        HierarchyLevel::L5 => "OCS L5",
+        HierarchyLevel::L6 => "OCS L6",
+        HierarchyLevel::L7 => "OCS L7",
+        HierarchyLevel::L9 => "OCS L9",
+        _ => "OCS",
+    }
+}
+
+/// Camera look direction unit vector `[fx, fy, fz]` in scene space for orbit `(yaw_rad, pitch_rad)`.
+///
+/// Matches `etalon_render::spatial_math::camera::orbit_forward`:
+/// horizontal forward is `[-sin(yaw), 0, -cos(yaw)]` and vertical look elevation is `-sin(pitch)`.
+pub fn camera_scene_forward_unit_vec(yaw_rad: f32, pitch_rad: f32) -> [f64; 3] {
+    let yaw = if yaw_rad.is_finite() {
+        yaw_rad as f64
+    } else {
+        0.0
+    };
+    let pitch = if pitch_rad.is_finite() {
+        (pitch_rad as f64).clamp(-1.45, 1.45)
+    } else {
+        0.0
+    };
+    let cp = pitch.cos();
+    let raw = [-cp * yaw.sin(), -pitch.sin(), -cp * yaw.cos()];
+    normalize_unit3(raw, [0.0, 0.0, -1.0])
+}
+
+/// Proper `SO(3)` rotation from scene look vector `[fx, fy, fz]` to ICRF `[X_icrf, Y_icrf, Z_icrf]`.
+///
+/// Maps `yaw = 0, pitch = 0` (`[0, 0, -1]`) to `RA 00h00m, Dec +00.0°` (`[1, 0, 0]`),
+/// pitching up (`fy > 0`) toward `+Z_icrf` (Dec `+90°`), pitching down (`fy < 0`) toward `-Z_icrf`
+/// (Southern sky, e.g. Crux `-63°`), with `det = +1` so constellations are never mirrored.
+#[inline]
+pub const fn scene_vec_to_icrf_vec(v: [f64; 3]) -> [f64; 3] {
+    [-v[2], -v[0], v[1]]
+}
+
+/// Inverse `SO(3)` rotation from ICRF `[X_icrf, Y_icrf, Z_icrf]` back to scene space `[fx, fy, fz]`.
+#[inline]
+pub const fn icrf_vec_to_scene_vec(icrf: [f64; 3]) -> [f64; 3] {
+    [-icrf[1], icrf[2], -icrf[0]]
+}
+
+/// Canonical camera-to-ICRF unit direction vector shared by `#native-compass-scale` and `hyg_star_dome`.
+pub fn camera_icrf_unit_vec(yaw_rad: f32, pitch_rad: f32) -> [f64; 3] {
+    let fwd = camera_scene_forward_unit_vec(yaw_rad, pitch_rad);
+    normalize_unit3(scene_vec_to_icrf_vec(fwd), [1.0, 0.0, 0.0])
+}
+
+/// Convert an ICRF unit direction `[x, y, z]` into equatorial `(ra_deg, dec_deg)` with
+/// `ra_deg in [0, 360)` and `dec_deg in [-90, +90]`.
+pub fn icrf_unit_to_ra_dec_deg(icrf: [f64; 3]) -> (f64, f64) {
+    let u = normalize_unit3(icrf, [1.0, 0.0, 0.0]);
+    let ra_deg = u[1].atan2(u[0]).to_degrees().rem_euclid(360.0);
+    let dec_deg = u[2].clamp(-1.0, 1.0).asin().to_degrees();
+    (ra_deg, dec_deg)
+}
+
+/// Convert equatorial `(ra_deg, dec_deg)` into an ICRF J2000 unit direction `[x, y, z]`.
+pub fn ra_dec_deg_to_icrf_unit(ra_deg: f64, dec_deg: f64) -> [f64; 3] {
+    let ra = ra_deg.to_radians();
+    let dec = dec_deg.clamp(-90.0, 90.0).to_radians();
+    let cos_dec = dec.cos();
+    [cos_dec * ra.cos(), cos_dec * ra.sin(), dec.sin()]
+}
+
+/// Format equatorial coordinates as `RA HHhMMm · Dec ±DD.D°`.
+pub fn format_icrf_ra_dec(ra_deg: f64, dec_deg: f64) -> String {
+    let ra_norm = if ra_deg.is_finite() {
+        ra_deg.rem_euclid(360.0)
+    } else {
+        0.0
+    };
+    let total_min = ((ra_norm / 15.0) * 60.0).round() as i32;
+    let wrapped_min = total_min.rem_euclid(24 * 60);
+    let hh = wrapped_min / 60;
+    let mm = wrapped_min % 60;
+
+    let dec = if dec_deg.is_finite() {
+        dec_deg.clamp(-90.0, 90.0)
+    } else {
+        0.0
+    };
+    let dec_clean = if dec.abs() < 0.05 { 0.0 } else { dec };
+    format!("RA {hh:02}h{mm:02}m · Dec {dec_clean:+05.1}°")
+}
+
+/// Standard J2000 ICRF-to-Galactic 3x3 rotation matrix
+/// (NGP `RA = 192.85948°`, `Dec = +27.12825°`, `l_NCP = 122.93192°`).
+const ICRF_TO_GALACTIC_J2000: [[f64; 3]; 3] = [
+    [-0.054_875_560_4, -0.873_437_090_2, -0.483_835_015_5],
+    [0.494_109_427_9, -0.444_829_630_0, 0.746_982_244_5],
+    [-0.867_666_149_0, -0.198_076_373_4, 0.455_983_776_2],
+];
+
+/// Rotate an ICRF J2000 unit direction into the IAU Galactic frame.
+pub fn icrf_unit_to_galactic_vec(icrf: [f64; 3]) -> [f64; 3] {
+    let u = normalize_unit3(icrf, [1.0, 0.0, 0.0]);
+    let m = &ICRF_TO_GALACTIC_J2000;
+    let g = [
+        m[0][0] * u[0] + m[0][1] * u[1] + m[0][2] * u[2],
+        m[1][0] * u[0] + m[1][1] * u[1] + m[1][2] * u[2],
+        m[2][0] * u[0] + m[2][1] * u[1] + m[2][2] * u[2],
+    ];
+    normalize_unit3(g, [1.0, 0.0, 0.0])
+}
+
+/// Convert an ICRF J2000 unit direction into IAU Galactic `(l_deg, b_deg)` with
+/// `l_deg in [0, 360)` and `b_deg in [-90, +90]`.
+pub fn icrf_unit_to_galactic_deg(icrf: [f64; 3]) -> (f64, f64) {
+    let g = icrf_unit_to_galactic_vec(icrf);
+    let l_deg = g[1].atan2(g[0]).to_degrees().rem_euclid(360.0);
+    let b_deg = g[2].clamp(-1.0, 1.0).asin().to_degrees();
+    (l_deg, b_deg)
+}
+
+/// Format IAU Galactic coordinates as `Gal l DDD.D° · b ±DD.D°`.
+pub fn format_galactic_coords(l_deg: f64, b_deg: f64) -> String {
+    let l_norm = if l_deg.is_finite() {
+        l_deg.rem_euclid(360.0)
+    } else {
+        0.0
+    };
+    let l_clean = if (l_norm - 360.0).abs() < 0.05 {
+        0.0
+    } else {
+        l_norm
+    };
+    let b = if b_deg.is_finite() {
+        b_deg.clamp(-90.0, 90.0)
+    } else {
+        0.0
+    };
+    let b_clean = if b.abs() < 0.05 { 0.0 } else { b };
+    format!("Gal l {l_clean:05.1}° · b {b_clean:+05.1}°")
+}
+
+/// Compute the deterministic OCS `HEALPix` sector index (`nside = 64`) for an ICRF unit direction.
+pub fn icrf_healpix_sector(icrf_unit: [f64; 3]) -> u64 {
+    let u = normalize_unit3(icrf_unit, [1.0, 0.0, 0.0]);
+    let vec_i64 = [
+        (u[0] * 1_000_000.0).round() as i64,
+        (u[1] * 1_000_000.0).round() as i64,
+        (u[2] * 1_000_000.0).round() as i64,
+    ];
+    compute_healpix_index(vec_i64, 64)
+}
+
+/// Classify a `PlanetaryWgs84` altitude (`10 km .. 10,000 km`) using `vibe::cosmic::atmosphere::AtmosphericLayer`.
+pub fn planetary_atmospheric_layer(altitude_m: f64) -> AtmosphericLayer {
+    let alt = if altitude_m.is_finite() {
+        altitude_m.max(12_000.0)
+    } else {
+        12_000.0
+    };
+    AtmosphericProfile::earth().layer_at_altitude(alt)
+}
+
+/// Title-case atmospheric layer label for the `PlanetaryWgs84` HUD readout.
+pub fn planetary_atmospheric_layer_label(altitude_m: f64) -> &'static str {
+    match planetary_atmospheric_layer(altitude_m) {
+        AtmosphericLayer::Troposphere | AtmosphericLayer::Stratosphere => "Stratosphere",
+        AtmosphericLayer::Mesosphere => "Mesosphere",
+        AtmosphericLayer::Thermosphere => "Thermosphere",
+        AtmosphericLayer::Exosphere => "Exosphere",
+    }
+}
+
+/// Format the OCS v2.2.0 cosmic heading & sector zone strings for space regimes (`ScaleRegime != LocalEnu`).
+pub fn format_cosmic_compass(
+    regime: ScaleRegime,
+    yaw_rad: f32,
+    pitch_rad: f32,
+    altitude_m: f64,
+) -> (String, String) {
+    let icrf = camera_icrf_unit_vec(yaw_rad, pitch_rad);
+    let pix = icrf_healpix_sector(icrf);
+    let level = ocs_hierarchy_label(regime);
+    match regime {
+        ScaleRegime::PlanetaryWgs84 => {
+            let (ra_deg, dec_deg) = icrf_unit_to_ra_dec_deg(icrf);
+            let layer = planetary_atmospheric_layer_label(altitude_m);
+            (
+                format_icrf_ra_dec(ra_deg, dec_deg),
+                format!("{level} · HPX #{pix} · {layer}"),
+            )
+        }
+        ScaleRegime::HeliocentricIcrf => {
+            let (ra_deg, dec_deg) = icrf_unit_to_ra_dec_deg(icrf);
+            (
+                format_icrf_ra_dec(ra_deg, dec_deg),
+                format!("{level} · HPX #{pix} · Sol Sector"),
+            )
+        }
+        ScaleRegime::GalacticCosmos => {
+            let (l_deg, b_deg) = icrf_unit_to_galactic_deg(icrf);
+            (
+                format_galactic_coords(l_deg, b_deg),
+                format!("{level} · HPX #{pix} · Galactic"),
+            )
+        }
+        ScaleRegime::LocalEnu => {
+            let (ra_deg, dec_deg) = icrf_unit_to_ra_dec_deg(icrf);
+            (
+                format_icrf_ra_dec(ra_deg, dec_deg),
+                format!("{level} · HPX #{pix} · Local ENU"),
+            )
+        }
+    }
+}
+
+fn normalize_unit3(v: [f64; 3], fallback: [f64; 3]) -> [f64; 3] {
+    if !v.iter().all(|c| c.is_finite()) {
+        return fallback;
+    }
+    let len = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+    if len > 1e-12 && len.is_finite() {
+        [v[0] / len, v[1] / len, v[2] / len]
+    } else {
+        fallback
+    }
 }
 
 #[cfg(test)]
@@ -829,7 +1319,7 @@ mod tests {
     fn default_webizen_cosmos_tree_spans_all_four_regimes() {
         let tree = OcsFrameTree::default_webizen_cosmos();
         assert_eq!(tree.nodes_in_regime(ScaleRegime::GalacticCosmos).len(), 1);
-        assert_eq!(tree.nodes_in_regime(ScaleRegime::HeliocentricIcrf).len(), 4);
+        assert_eq!(tree.nodes_in_regime(ScaleRegime::HeliocentricIcrf).len(), 5);
         assert_eq!(tree.nodes_in_regime(ScaleRegime::PlanetaryWgs84).len(), 4);
         assert_eq!(tree.nodes_in_regime(ScaleRegime::LocalEnu).len(), 1);
         let chain = tree.ancestors("canberra-public-reference");
@@ -839,6 +1329,19 @@ mod tests {
         assert_eq!(chain[2].id, "did:q42:cosmos:earth");
         assert_eq!(chain[3].id, "did:q42:cosmos:sun");
         assert_eq!(chain[4].id, "did:q42:cosmos:milky-way");
+        let starman = tree
+            .get("did:q42:cosmos:starman-roadster")
+            .expect("SPACE-04 Starman node");
+        assert_eq!(starman.parent_id.as_deref(), Some("did:q42:cosmos:sun"));
+        assert_eq!(
+            starman.usri,
+            "urn:omni:v1:physical:observable:standard:sol:starman-roadster"
+        );
+        let earth = tree.get("did:q42:cosmos:earth").expect("earth");
+        assert!((earth.origin_world.x - 88_500_030_005.589_98).abs() < 1e-6);
+        let moon = tree.get("did:q42:cosmos:moon").expect("moon");
+        assert!((moon.origin_world.x - 241_295_645.756_724_5).abs() < 1e-6);
+        assert!((starman.origin_world.x - 198_522_702_615.152_5).abs() < 1e-4);
     }
 
     #[test]
@@ -934,5 +1437,144 @@ mod tests {
         assert!((back[0] - (pos[0] + 123.456)).abs() < 1e-4);
         assert!((back[1] - y).abs() < 1e-4);
         assert!((back[2] - (pos[1] - 234.567)).abs() < 1e-4);
+    }
+
+    #[test]
+    fn merge_from_quin_index_updates_and_inserts_nodes() {
+        use std::collections::BTreeMap;
+        let mut tree = OcsFrameTree::default_webizen_cosmos();
+        let mut idx: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+        let rdf_type = "<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>";
+        let rdfs_label = "<http://www.w3.org/2000/01/rdf-schema#label>";
+        let ocs_node = "<https://webizen.au/ontology/ocs#OcsFrameNode>";
+        let ocs = "https://webizen.au/ontology/ocs#";
+
+        // Insert a new Jupiter node using Turtle <...> and ^^<xsd:double> encoding
+        let jupiter = "<did:q42:cosmos:jupiter>";
+        idx.insert((jupiter.into(), rdf_type.into()), vec![ocs_node.into()]);
+        idx.insert((jupiter.into(), rdfs_label.into()), vec!["\"Jupiter (JPL 599)\"".into()]);
+        idx.insert((jupiter.into(), format!("<{ocs}scaleRegime>")), vec!["\"HeliocentricIcrf\"".into()]);
+        idx.insert(
+            (jupiter.into(), format!("<{ocs}usri>")),
+            vec!["\"urn:omni:v1:physical:observable:standard:jupiter:icrf\"".into()],
+        );
+        idx.insert(
+            (jupiter.into(), format!("<{ocs}parentFrame>")),
+            vec!["<did:q42:cosmos:sun>".into()],
+        );
+        idx.insert(
+            (jupiter.into(), format!("<{ocs}icrfX_m>")),
+            vec!["\"-500000000000.0\"^^<http://www.w3.org/2001/XMLSchema#double>".into()],
+        );
+        idx.insert(
+            (jupiter.into(), format!("<{ocs}icrfY_m>")),
+            vec!["\"600000000000.0\"^^<http://www.w3.org/2001/XMLSchema#double>".into()],
+        );
+        idx.insert(
+            (jupiter.into(), format!("<{ocs}icrfZ_m>")),
+            vec!["\"10000000000.0\"^^<http://www.w3.org/2001/XMLSchema#double>".into()],
+        );
+        idx.insert(
+            (jupiter.into(), format!("<{ocs}radiusM>")),
+            vec!["\"69911000.0\"^^<http://www.w3.org/2001/XMLSchema#double>".into()],
+        );
+
+        let qi = super::super::knowledge::QuinIndex {
+            index: idx,
+            rows: 9,
+        };
+        let merged = tree.merge_from_quin_index(&qi);
+        assert_eq!(merged, 1);
+        let jup = tree.get("did:q42:cosmos:jupiter").expect("Jupiter inserted");
+        assert_eq!(jup.regime, ScaleRegime::HeliocentricIcrf);
+        assert_eq!(jup.parent_id.as_deref(), Some("did:q42:cosmos:sun"));
+        assert!((jup.origin_world.x + 500_000_000_000.0).abs() < 1e-3);
+        assert!((jup.radius_m - 69_911_000.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn ocs_hierarchy_levels_map_canonically() {
+        assert_eq!(ocs_hierarchy_level(ScaleRegime::LocalEnu), HierarchyLevel::L6);
+        assert_eq!(ocs_hierarchy_level(ScaleRegime::PlanetaryWgs84), HierarchyLevel::L5);
+        assert_eq!(ocs_hierarchy_level(ScaleRegime::HeliocentricIcrf), HierarchyLevel::L7);
+        assert_eq!(ocs_hierarchy_level(ScaleRegime::GalacticCosmos), HierarchyLevel::L9);
+        assert_eq!(ocs_hierarchy_label(ScaleRegime::LocalEnu), "OCS L6");
+        assert_eq!(ocs_hierarchy_label(ScaleRegime::PlanetaryWgs84), "OCS L5");
+        assert_eq!(ocs_hierarchy_label(ScaleRegime::HeliocentricIcrf), "OCS L7");
+        assert_eq!(ocs_hierarchy_label(ScaleRegime::GalacticCosmos), "OCS L9");
+    }
+
+    #[test]
+    fn camera_icrf_unit_vec_origin_pitch_and_so3_roundtrip() {
+        let origin = camera_icrf_unit_vec(0.0, 0.0);
+        assert!((origin[0] - 1.0).abs() < 1e-12);
+        assert!(origin[1].abs() < 1e-12);
+        assert!(origin[2].abs() < 1e-12);
+        let (ra0, dec0) = icrf_unit_to_ra_dec_deg(origin);
+        assert_eq!(format_icrf_ra_dec(ra0, dec0), "RA 00h00m · Dec +00.0°");
+
+        // Pitching up (pitch < 0) increases Declination toward +90°
+        let north_up = camera_icrf_unit_vec(0.0, -1.1);
+        let (_, dec_up) = icrf_unit_to_ra_dec_deg(north_up);
+        assert!(dec_up > 60.0);
+
+        // Pitching down (pitch > 0) looks into the Southern sky (Dec < 0°, e.g. Crux -63°)
+        let south_down = camera_icrf_unit_vec(std::f32::consts::PI, 1.101287);
+        let (ra_south, dec_south) = icrf_unit_to_ra_dec_deg(south_down);
+        assert!((ra_south - 180.0).abs() < 1e-3);
+        assert!((dec_south + 63.1).abs() < 0.1);
+
+        // Exact SO(3) round-trip for Acrux
+        let acrux = ra_dec_deg_to_icrf_unit(186.649665, -63.099092);
+        let back = scene_vec_to_icrf_vec(icrf_vec_to_scene_vec(acrux));
+        for i in 0..3 {
+            assert!((acrux[i] - back[i]).abs() < 1e-12);
+        }
+        let (ra_a, dec_a) = icrf_unit_to_ra_dec_deg(acrux);
+        assert!((ra_a - 186.649665).abs() < 1e-6);
+        assert!((dec_a + 63.099092).abs() < 1e-6);
+        assert_eq!(format_icrf_ra_dec(ra_a, dec_a), "RA 12h27m · Dec -63.1°");
+    }
+
+    #[test]
+    fn galactic_j2000_matrix_maps_sgr_a_and_ngp_accurately() {
+        let ngp = ra_dec_deg_to_icrf_unit(192.85948, 27.12825);
+        let (_, b_ngp) = icrf_unit_to_galactic_deg(ngp);
+        assert!((b_ngp - 90.0).abs() < 1e-3, "NGP b={b_ngp}");
+
+        let sgr_a = ra_dec_deg_to_icrf_unit(266.4168, -29.0078);
+        let (l_sgr, b_sgr) = icrf_unit_to_galactic_deg(sgr_a);
+        assert!(l_sgr > 359.8 || l_sgr < 0.2, "Sgr A* l={l_sgr}");
+        assert!(b_sgr.abs() < 0.15, "Sgr A* b={b_sgr}");
+        let formatted = format_galactic_coords(96.4, -60.2);
+        assert_eq!(formatted, "Gal l 096.4° · b -60.2°");
+    }
+
+    #[test]
+    fn healpix_and_planetary_atmospheric_layers_match_ocs_v220() {
+        let acrux = ra_dec_deg_to_icrf_unit(186.649665, -63.099092);
+        let pix = icrf_healpix_sector(acrux);
+        assert!(pix < 12 * 64 * 64);
+        assert_eq!(pix, icrf_healpix_sector(acrux));
+
+        assert_eq!(planetary_atmospheric_layer_label(25_000.0), "Stratosphere");
+        assert_eq!(planetary_atmospheric_layer_label(65_000.0), "Mesosphere");
+        assert_eq!(planetary_atmospheric_layer_label(400_000.0), "Thermosphere");
+        assert_eq!(planetary_atmospheric_layer_label(1_200_000.0), "Exosphere");
+
+        let (h_p, z_p) = format_cosmic_compass(ScaleRegime::PlanetaryWgs84, 0.0, 0.0, 400_000.0);
+        assert!(h_p.starts_with("RA "));
+        assert!(z_p.starts_with("OCS L5 · HPX #"));
+        assert!(z_p.ends_with(" · Thermosphere"));
+
+        let (h_h, z_h) = format_cosmic_compass(ScaleRegime::HeliocentricIcrf, 0.0, 0.0, 12_500_000.0);
+        assert!(h_h.starts_with("RA "));
+        assert!(z_h.starts_with("OCS L7 · HPX #"));
+        assert!(z_h.ends_with(" · Sol Sector"));
+
+        let (h_g, z_g) = format_cosmic_compass(ScaleRegime::GalacticCosmos, 0.0, 0.0, 2.0e12);
+        assert!(h_g.starts_with("Gal l "));
+        assert!(z_g.starts_with("OCS L9 · HPX #"));
+        assert!(z_g.ends_with(" · Galactic"));
     }
 }

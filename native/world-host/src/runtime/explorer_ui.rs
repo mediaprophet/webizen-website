@@ -10,11 +10,14 @@
 #![cfg(target_arch = "wasm32")]
 
 use super::*;
+use super::instruments::civics_kit_hud::{self, TimeViewport};
 use std::collections::BTreeSet;
 
 const VIBE_URL: &str = "/world/explorer-character.vibe";
 const PROFILE_STORAGE_KEY: &str = "webizen.character-profile.v1";
 const CG_STORAGE_KEY: &str = "webizen.community-grounds-progress.v1";
+const SHARED_CONSTRUCT_RULES: &str =
+    "OCS v2.2.0 Cosmic Coordinates · 30 cm world-grid-suite.q42 · Q42VOL v4";
 
 #[derive(Clone, Debug)]
 struct ExplorerUiState {
@@ -30,10 +33,17 @@ struct ExplorerUiState {
     time_presets: Vec<Value>,
     postures: Vec<Value>,
     nav_routes: Vec<Value>,
+    construct_uri: String,
+    shared_rules: String,
+    manifolds: Vec<Value>,
+    chart_routes: Vec<Value>,
     completed_milestones: BTreeSet<String>,
     drawer_open: bool,
     active_tab: String,
     active_time: String,
+    active_zone: String,
+    embed_mode: bool,
+    copied_uri_feedback: bool,
     in_car: bool,
     clean_view: bool,
     show_radar: bool,
@@ -46,7 +56,7 @@ impl Default for ExplorerUiState {
         Self {
             vibe_source: String::new(),
             sex: "male".into(),
-            name: "Alex".into(),
+            name: "Tim".into(),
             role: "Community Builder".into(),
             height_scale: 1.0,
             field_kit: "Field Notebook & Survey Kit".into(),
@@ -66,10 +76,17 @@ impl Default for ExplorerUiState {
             time_presets: Vec::new(),
             postures: Vec::new(),
             nav_routes: Vec::new(),
+            construct_uri: "qualia://construct/webizen".into(),
+            shared_rules: SHARED_CONSTRUCT_RULES.into(),
+            manifolds: Vec::new(),
+            chart_routes: Vec::new(),
             completed_milestones: BTreeSet::new(),
             drawer_open: false,
             active_tab: "character".into(),
             active_time: "golden-hour".into(),
+            active_zone: "community-grounds".into(),
+            embed_mode: false,
+            copied_uri_feedback: false,
             in_car: false,
             clean_view: false,
             show_radar: false,
@@ -81,6 +98,7 @@ impl Default for ExplorerUiState {
 
 thread_local! {
     static UI_STATE: RefCell<ExplorerUiState> = RefCell::new(ExplorerUiState::default());
+    static LAST_VEIL_OPACITY: std::cell::Cell<f64> = const { std::cell::Cell::new(-1.0) };
 }
 
 fn storage_get(key: &str) -> Option<String> {
@@ -188,6 +206,166 @@ fn esc_html(input: &str) -> String {
         .replace('"', "&quot;")
 }
 
+fn default_manifolds() -> Vec<Value> {
+    vec![
+        json!({
+            "id": "M0",
+            "label": "M0 · Heliosphere & Solar System",
+            "short_label": "M0 · Heliosphere",
+            "href": "/native.html?ewm=1#earth-solar-orbit",
+            "desc": "Solar ICRF, Earth/Moon/Sun/Starman, Space Weather .emf"
+        }),
+        json!({
+            "id": "M1",
+            "label": "M1 · Cotter Valley & Stromlo Corridor",
+            "short_label": "M1 · Cotter Corridor",
+            "href": "/",
+            "desc": "4.2 km ACT GIS corridor, Community Grounds, Mount Stromlo Observatory Ridge, 30 cm world-grid-suite.q42"
+        }),
+        json!({
+            "id": "M2",
+            "label": "M2 · Bushland Field Studio & Space Camp",
+            "short_label": "M2 · Field Studio",
+            "href": "/native.html?ewm=1#field-studio",
+            "desc": "600 m biosphere catchment, 30 intenteco species, OCS Star Taxi pad"
+        }),
+    ]
+}
+
+fn default_chart_routes() -> Vec<Value> {
+    vec![
+        json!({ "id": "camp-to-moon",    "label": "Moon",    "desc": "LocalEnu -> LEO -> Lunar ICRF" }),
+        json!({ "id": "camp-to-mars",    "label": "Mars",    "desc": "Heliocentric Mars transfer" }),
+        json!({ "id": "camp-to-jupiter", "label": "Jupiter", "desc": "Outer Jovian transfer" }),
+        json!({ "id": "camp-to-saturn",  "label": "Saturn",  "desc": "Ringed system transfer" }),
+        json!({ "id": "camp-to-sun",     "label": "Sun",     "desc": "Photosphere & magnetics" }),
+        json!({ "id": "camp-to-starman", "label": "Starman", "desc": "Heliocentric ellipse rendezvous" }),
+    ]
+}
+
+fn select_chart_route(route_id: &str) {
+    super::ui::emit_custom_event(
+        "webizen:select-space-path",
+        &json!({ "path_id": route_id }),
+    );
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let loc = win.location();
+    let path = loc.pathname().unwrap_or_default();
+    if !path.ends_with("native.html")
+        && !path.contains("/p/heliosphere/")
+        && !path.contains("/p/field-studio/")
+    {
+        if let Ok(Some(ss)) = win.session_storage() {
+            let _ = ss.set_item("webizen.pending-space-path.v1", route_id);
+        }
+        let _ = loc.assign("/native.html?ewm=1#earth-solar-orbit");
+    }
+}
+
+fn atmospheric_veil_opacity(altitude_m: f64) -> f64 {
+    if !altitude_m.is_finite() || altitude_m <= 7_500.0 || altitude_m >= 13_500.0 {
+        return 0.0;
+    }
+    let t = if altitude_m <= 10_000.0 {
+        (altitude_m - 7_500.0) / 2_500.0
+    } else {
+        (13_500.0 - altitude_m) / 3_500.0
+    };
+    let smooth = t * t * (3.0 - 2.0 * t);
+    (0.72 * smooth).clamp(0.0, 0.72)
+}
+
+/// Smoothly updates the `8.5–11.5 km` (7.5–13.5 km envelope) Rayleigh atmospheric scatter
+/// and upper-stratosphere horizon veil during ascent and re-entry across `10,000 m`.
+pub(super) fn sync_atmospheric_transition_veil(altitude_m: f64) {
+    let raw = atmospheric_veil_opacity(altitude_m);
+    let rounded = if raw <= 0.005 {
+        0.0
+    } else {
+        (raw * 50.0).round() / 50.0
+    };
+    let prev = LAST_VEIL_OPACITY.with(|c| c.get());
+    if prev >= 0.0 && (rounded - prev).abs() < 0.02 && !(rounded == 0.0 && prev > 0.0) {
+        return;
+    }
+    if prev < 0.0 && rounded == 0.0 && doc().get_element_by_id("webizen-atmo-veil").is_none() {
+        LAST_VEIL_OPACITY.with(|c| c.set(0.0));
+        return;
+    }
+    LAST_VEIL_OPACITY.with(|c| c.set(rounded));
+
+    let Ok(veil) = super::element("webizen-atmo-veil", "div") else {
+        return;
+    };
+    let _ = veil.set_attribute("aria-hidden", "true");
+    if rounded <= 0.0 {
+        let _ = veil.set_attribute("hidden", "");
+        let _ = veil.set_attribute("style", "opacity:0;");
+    } else {
+        let _ = veil.remove_attribute("hidden");
+        let _ = veil.set_attribute("style", &format!("opacity:{rounded:.2};"));
+    }
+}
+
+pub(super) fn current_manifold_id() -> &'static str {
+    let Some(win) = web_sys::window() else {
+        return "M1";
+    };
+    let loc = win.location();
+    let path = loc.pathname().unwrap_or_default();
+    if path.contains("/p/heliosphere/") {
+        "M0"
+    } else if path.contains("/p/field-studio/") {
+        "M2"
+    } else if path.ends_with("native.html") {
+        let hash = loc.hash().unwrap_or_default();
+        if hash == "#earth-solar-orbit" {
+            "M0"
+        } else {
+            "M2"
+        }
+    } else {
+        "M1"
+    }
+}
+
+fn route_zone_slug_from_pathname() -> Option<String> {
+    let win = web_sys::window()?;
+    let path = win.location().pathname().ok()?;
+    let rest = path.strip_prefix("/p/")?;
+    let mut parts = rest.split('/').filter(|s| !s.is_empty());
+    let _manifold = parts.next()?;
+    let zone = parts.next()?;
+    Some(zone.to_string())
+}
+
+pub(super) fn refresh_epoch_chrome() {
+    render_bar();
+    render_drawer();
+}
+
+pub(super) fn navigate_to_manifold(href: &str) {
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let loc = win.location();
+    let path = loc.pathname().unwrap_or_default();
+    if path.ends_with("native.html") && href.starts_with("/native.html") {
+        if let Some((_, hash)) = href.split_once('#') {
+            let target_hash = format!("#{hash}");
+            let cur_hash = loc.hash().unwrap_or_default();
+            if cur_hash != target_hash {
+                let _ = loc.set_hash(&target_hash);
+            }
+            super::ui::emit_custom_event("webizen:manifold-select", &json!({ "hash": hash }));
+            return;
+        }
+    }
+    let _ = loc.assign(href);
+}
+
 pub(super) fn sync_focus_state(in_car: bool) {
     let changed = UI_STATE.with(|u| {
         let mut s = u.borrow_mut();
@@ -236,6 +414,129 @@ pub(super) fn sync_clean_view(active: bool) {
     }
 }
 
+pub(super) fn refresh_manifolds() {
+    let should_render = UI_STATE.with(|u| {
+        let s = u.borrow();
+        s.drawer_open && s.active_tab == "nav"
+    });
+    if should_render {
+        render_drawer();
+    }
+}
+
+pub(super) fn is_embed_mode() -> bool {
+    let Some(win) = web_sys::window() else {
+        return false;
+    };
+    let Ok(search) = win.location().search() else {
+        return false;
+    };
+    civics_kit_hud::parse_query_param(&search, "embed")
+        .map(|v| {
+            let trimmed = v.trim();
+            trimmed == "1" || trimmed.eq_ignore_ascii_case("true")
+        })
+        .unwrap_or(false)
+}
+
+fn current_origin() -> String {
+    web_sys::window()
+        .and_then(|w| w.location().origin().ok())
+        .filter(|s| !s.is_empty() && s != "null")
+        .unwrap_or_else(|| "https://webizen.au".into())
+}
+
+fn manifold_route_slug(manifold_id: &str) -> &'static str {
+    match manifold_id {
+        "M0" => "heliosphere",
+        "M2" => "field-studio",
+        _ => "cotter-corridor",
+    }
+}
+
+fn default_zone_for_manifold(manifold_id: &str) -> &'static str {
+    match manifold_id {
+        "M0" => "earth-orbit",
+        "M2" => "riparian-creek",
+        _ => "community-grounds",
+    }
+}
+
+fn current_place_title(manifold_id: &str) -> &'static str {
+    match manifold_id {
+        "M0" => "M0 · Heliosphere & Solar System",
+        "M2" => "M2 · Bushland Field Studio",
+        _ => "M1 · Cotter Valley & Community Grounds",
+    }
+}
+
+fn open_construct_href(manifold_id: &str, epoch: TimeViewport) -> String {
+    match manifold_id {
+        "M0" => format!("/native.html?ewm=1&epoch={}#earth-solar-orbit", epoch.as_slug()),
+        "M2" => format!("/native.html?ewm=1&epoch={}#field-studio", epoch.as_slug()),
+        _ => format!("/?stop=community-grounds&epoch={}", epoch.as_slug()),
+    }
+}
+
+fn render_epoch_and_embed_block(
+    manifold_id: &str,
+    zone_slug: &str,
+    copied_feedback: bool,
+) -> String {
+    let epoch = civics_kit_hud::current_epoch();
+    let origin = current_origin();
+    let route_manifold = manifold_route_slug(manifold_id);
+    let zone = if zone_slug.trim().is_empty() {
+        default_zone_for_manifold(manifold_id)
+    } else {
+        zone_slug
+    };
+    let place_uri = civics_kit_hud::build_place_uri(route_manifold, zone, epoch);
+    let embed_iframe =
+        civics_kit_hud::build_embed_iframe_html(&origin, route_manifold, zone, epoch);
+    let mut epoch_btns = String::new();
+    for vp in TimeViewport::ALL {
+        let pressed = vp == epoch;
+        epoch_btns.push_str(&format!(
+            r#"<button type="button" class="wex-epoch-pill" data-epoch="{}" aria-pressed="{}" title="{}" style="flex:1 1 auto;min-width:68px;border:1px solid {};background:{};color:#f4f7f2;border-radius:8px;padding:6px 7px;font-size:11px;font-weight:600;cursor:pointer;">{}</button>"#,
+            vp.as_slug(),
+            if pressed { "true" } else { "false" },
+            esc_html(vp.epistemic_note()),
+            if pressed { "rgba(154, 232, 179, 0.85)" } else { "rgba(255, 255, 255, 0.18)" },
+            if pressed { "rgba(74, 154, 102, 0.45)" } else { "rgba(255, 255, 255, 0.06)" },
+            esc_html(vp.short_label()),
+        ));
+    }
+    let copy_status = if copied_feedback {
+        r#"<span style="font-size:11px;color:#9edfb3;font-weight:600;">Copied URI &amp; iframe (or select below)</span>"#
+    } else {
+        ""
+    };
+    format!(
+        concat!(
+            r#"<div class="wex-field" style="border:1px solid rgba(164,219,173,0.24);background:rgba(255,255,255,0.03);border-radius:10px;padding:9px 10px;">"#,
+            r#"<label>5-Epoch Time Viewport</label>"#,
+            r#"<div class="wex-epoch-bar" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">{}</div>"#,
+            r#"<p class="wex-note" style="margin:0 0 8px 0;"><strong>{}:</strong> {}</p>"#,
+            r#"<div class="civics-uri-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;">"#,
+            r#"<button type="button" data-act="copy-place-uri" style="border:1px solid rgba(154,232,179,0.55);background:rgba(74,154,102,0.34);color:#ffffff;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:600;cursor:pointer;">Copy Place URI / dev.civics.au Embed</button>"#,
+            r#"{}"#,
+            r#"</div>"#,
+            r#"<label for="wex-place-uri" style="margin-top:4px;">Place URI</label>"#,
+            r#"<input id="wex-place-uri" type="text" readonly value="{}" style="font-size:11px;padding:5px 8px;margin-bottom:6px;">"#,
+            r#"<label for="wex-place-embed">dev.civics.au Embed</label>"#,
+            r#"<input id="wex-place-embed" type="text" readonly value="{}" style="font-size:11px;padding:5px 8px;">"#,
+            r#"</div>"#
+        ),
+        epoch_btns,
+        esc_html(epoch.short_label()),
+        esc_html(epoch.epistemic_note()),
+        copy_status,
+        esc_html(&place_uri),
+        esc_html(&embed_iframe),
+    )
+}
+
 fn is_narrow_viewport() -> bool {
     web_sys::window()
         .and_then(|w| w.inner_width().ok())
@@ -245,9 +546,9 @@ fn is_narrow_viewport() -> bool {
 }
 
 fn sync_panel_visibility_classes() {
-    let (radar, tools, lenses) = UI_STATE.with(|u| {
+    let (radar, tools, lenses, embed) = UI_STATE.with(|u| {
         let s = u.borrow();
-        (s.show_radar, s.show_tools, s.show_lenses)
+        (s.show_radar, s.show_tools, s.show_lenses, s.embed_mode)
     });
     super::play::html_class(radar, "webizen-show-radar");
     super::play::html_class(!radar, "webizen-hide-radar");
@@ -255,14 +556,49 @@ fn sync_panel_visibility_classes() {
     super::play::html_class(!tools, "webizen-hide-tools");
     super::play::html_class(lenses, "webizen-show-lenses");
     super::play::html_class(!lenses, "webizen-hide-lenses");
+    super::play::html_class(embed, "webizen-embed-mode");
 }
 
 fn render_bar() {
     let Some(bar) = doc().get_element_by_id("webizen-explorer-bar") else {
         return;
     };
+    let manifold_id = current_manifold_id();
+    let epoch = civics_kit_hud::current_epoch();
     let html = UI_STATE.with(|u| {
         let s = u.borrow();
+        if s.embed_mode {
+            let mut pills = String::new();
+            for vp in TimeViewport::ALL {
+                let pressed = vp == epoch;
+                pills.push_str(&format!(
+                    r#"<button type="button" class="wex-epoch-pill" data-epoch="{}" aria-pressed="{}" style="padding:4px 8px;font-size:11px;{};">{}</button>"#,
+                    vp.as_slug(),
+                    if pressed { "true" } else { "false" },
+                    if pressed {
+                        "background:#4fa96e;color:#08140d;border-color:rgba(154,232,179,0.9);font-weight:700"
+                    } else {
+                        "background:rgba(14,21,18,0.86);color:#f4f7f2"
+                    },
+                    esc_html(vp.embed_pill_label()),
+                ));
+            }
+            let copy_lbl = if s.copied_uri_feedback { "Copied ✓" } else { "Copy URI" };
+            let open_href = open_construct_href(manifold_id, epoch);
+            return format!(
+                concat!(
+                    r#"<span class="wex-embed-title" style="padding:4px 10px;border-radius:999px;background:rgba(10,16,13,0.9);border:1px solid rgba(164,219,173,0.36);color:#f4f7f2;font-size:11.5px;font-weight:600;">{}</span>"#,
+                    r#"<span class="wex-embed-epochs wex-epoch-bar" role="group" aria-label="Time Viewport Epochs" style="display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;">{}</span>"#,
+                    r#"<button type="button" data-act="copy-place-uri">{}</button>"#,
+                    r#"<a href="{}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(14,21,18,0.88);border:1px solid rgba(164,219,173,0.45);color:#cfead6;font-size:11.5px;font-weight:600;text-decoration:none;">Open Construct ↗</a>"#
+                ),
+                esc_html(current_place_title(manifold_id)),
+                pills,
+                copy_lbl,
+                esc_html(&open_href),
+            );
+        }
+
         let sex_lbl = if s.sex == "female" { "Female" } else { "Male" };
         let done_count = s.completed_milestones.len();
         let total_cg = s.milestones.len().max(6);
@@ -273,6 +609,15 @@ fn render_bar() {
             .and_then(|t| t["label"].as_str())
             .unwrap_or("Golden Hr");
         let hide_label = if s.clean_view { "Show UI" } else { "Hide UI" };
+        let epoch_chip = if manifold_id == "M1" {
+            format!(
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds" title="Time Viewport Epoch ({})">{}</button>"#,
+                esc_html(epoch.short_label()),
+                esc_html(epoch.bar_chip_label()),
+            )
+        } else {
+            String::new()
+        };
         format!(
             concat!(
                 r#"<span class="wex-focus-switch" role="group" aria-label="Active interactive focus">"#,
@@ -281,7 +626,9 @@ fn render_bar() {
                 r#"</span>"#,
                 r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="character">{} ({})</button>"#,
                 r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds">Community Grounds ({}/{})</button>"#,
+                r#"{}"#,
                 r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="time">World: {}</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="nav">Manifolds</button>"#,
                 r#"<button type="button" class="wex-menu-btn" data-act="toggle-menu" aria-expanded="{}">Menu</button>"#,
                 r#"<button type="button" class="wex-clean-btn" data-act="toggle-clean-view" aria-pressed="{}">{}</button>"#
             ),
@@ -291,6 +638,7 @@ fn render_bar() {
             sex_lbl,
             done_count,
             total_cg,
+            epoch_chip,
             esc_html(time_lbl),
             if s.drawer_open { "true" } else { "false" },
             if s.clean_view { "true" } else { "false" },
@@ -393,6 +741,9 @@ fn render_drawer() {
                 )
             }
             "grounds" => {
+                let active_manifold = current_manifold_id();
+                let epoch_embed =
+                    render_epoch_and_embed_block(active_manifold, &s.active_zone, s.copied_uri_feedback);
                 let mut cards = String::new();
                 for m in &s.milestones {
                     let id = m["id"].as_str().unwrap_or("");
@@ -421,15 +772,70 @@ fn render_drawer() {
                         r#"<div class="wex-actions" style="margin-top:0;margin-bottom:10px;">"#,
                         r#"<button type="button" data-act="goto-grounds">Go to Community Grounds</button>"#,
                         r#"<button type="button" data-act="goto-field-studio">Return to Field Studio</button>"#,
+                        r#"<button type="button" data-act="inspect-kit">Inspect Kit</button>"#,
+                        r#"<button type="button" data-act="open-noticeboard">Noticeboard</button>"#,
                         r#"</div>"#,
+                        r#"{}"#,
                         r#"<p class="wex-note" style="margin-top:0;margin-bottom:10px;"><strong>Establishing the Community Grounds</strong> ({}/{} established) — walk or drive to each station and press <strong>E</strong> or mark it established below.</p>{}"#
                     ),
+                    epoch_embed,
                     s.completed_milestones.len(),
                     s.milestones.len().max(6),
                     cards,
                 )
             }
             "nav" => {
+                let active_manifold = current_manifold_id();
+                let epoch_embed =
+                    render_epoch_and_embed_block(active_manifold, &s.active_zone, s.copied_uri_feedback);
+                let sex_lbl = if s.sex == "female" { "Female" } else { "Male" };
+                let manifolds = if s.manifolds.is_empty() {
+                    default_manifolds()
+                } else {
+                    s.manifolds.clone()
+                };
+                let mut manifold_cards = String::new();
+                for m in &manifolds {
+                    let id = m["id"].as_str().unwrap_or("");
+                    let label = m["label"].as_str().unwrap_or(id);
+                    let href = m["href"].as_str().unwrap_or("/");
+                    let desc = m["desc"].as_str().unwrap_or("");
+                    let is_cur = id == active_manifold;
+                    let pill_lbl = if is_cur { "Active" } else { "Launch Manifold" };
+                    manifold_cards.push_str(&format!(
+                        concat!(
+                            r#"<button type="button" class="wex-nav-link wex-manifold-card" data-manifold-href="{}"{} aria-current="{}">"#,
+                            r#"<span class="wex-manifold-card-head"><strong>{}</strong><span class="wex-manifold-pill-cta">{}</span></span>"#,
+                            r#"<span>{}</span></button>"#
+                        ),
+                        esc_html(href),
+                        if is_cur { r#" data-active="true""# } else { "" },
+                        if is_cur { "page" } else { "false" },
+                        esc_html(label),
+                        pill_lbl,
+                        esc_html(desc)
+                    ));
+                }
+                let chart_routes = if s.chart_routes.is_empty() {
+                    default_chart_routes()
+                } else {
+                    s.chart_routes.clone()
+                };
+                let mut chart_btns = String::new();
+                for cr in &chart_routes {
+                    let id = cr["id"].as_str().unwrap_or("");
+                    let label = cr["label"].as_str().unwrap_or(id);
+                    let desc = cr["desc"].as_str().unwrap_or("");
+                    chart_btns.push_str(&format!(
+                        r#"<button type="button" class="wex-chart-btn" data-chart-route="{}" title="{}">{}</button>"#,
+                        esc_html(id),
+                        esc_html(desc),
+                        esc_html(label)
+                    ));
+                }
+                chart_btns.push_str(
+                    r#"<button type="button" class="wex-chart-btn wex-chart-btn-orbit" data-manifold-href="/native.html?ewm=1#earth-solar-orbit" title="Jump directly to Earth & Solar Orbit manifold">Earth Orbit</button>"#,
+                );
                 let mut links = String::new();
                 if s.nav_routes.is_empty() {
                     for (href, label, desc) in [
@@ -460,12 +866,31 @@ fn render_drawer() {
                 }
                 format!(
                     concat!(
-                        r#"<div class="wex-nav-list">{}</div>"#,
+                        r#"<div class="wex-construct-header">"#,
+                        r#"<div class="wex-construct-top"><code>{}</code><span class="wex-manifold-badge">{} Active</span></div>"#,
+                        r#"<div class="wex-construct-explorer">Explorer: <strong>{} ({})</strong></div>"#,
+                        r#"<p class="wex-construct-rules">{}</p>"#,
+                        r#"</div>"#,
+                        r#"<div class="wex-field"><label>Construct Manifolds</label>"#,
+                        r#"<div class="wex-nav-list">{}</div></div>"#,
+                        r#"{}"#,
+                        r#"<div class="wex-field wex-chart-bar"><label>Solar System Quick-Chart Jump Bar</label>"#,
+                        r#"<div class="wex-chart-grid">{}</div></div>"#,
+                        r#"<div class="wex-field"><label>Pages &amp; Routes</label>"#,
+                        r#"<div class="wex-nav-list">{}</div></div>"#,
                         r#"<div class="wex-actions" style="margin-top:12px;">"#,
                         r#"<button type="button" data-act="toggle-clean-view">Hide All UI (Clean View)</button>"#,
                         r#"<button type="button" data-act="toggle-touch">Toggle Touch Controls</button>"#,
                         r#"</div>"#
                     ),
+                    esc_html(&s.construct_uri),
+                    active_manifold,
+                    esc_html(&s.name),
+                    sex_lbl,
+                    esc_html(&s.shared_rules),
+                    manifold_cards,
+                    epoch_embed,
+                    chart_btns,
                     links
                 )
             }
@@ -529,7 +954,7 @@ fn render_drawer() {
                 r#"<button type="button" role="tab" data-tab="character" aria-selected="{}">Character</button>"#,
                 r#"<button type="button" role="tab" data-tab="grounds" aria-selected="{}">Grounds</button>"#,
                 r#"<button type="button" role="tab" data-tab="time" aria-selected="{}">World</button>"#,
-                r#"<button type="button" role="tab" data-tab="nav" aria-selected="{}">Pages</button>"#,
+                r#"<button type="button" role="tab" data-tab="nav" aria-selected="{}">Manifolds</button>"#,
                 r#"</div>{}"#
             ),
             if s.active_tab == "character" { "true" } else { "false" },
@@ -633,16 +1058,48 @@ fn dispatch_action(state: &Shared, act: &str, tab: Option<String>) {
             );
         }
         "goto-grounds" => {
+            UI_STATE.with(|u| {
+                u.borrow_mut().active_zone = "community-grounds".into();
+            });
             super::ui::emit_custom_event(
                 "webizen:tour-stop",
                 &json!({ "stop": "community-grounds" }),
             );
+            render_drawer();
         }
         "goto-field-studio" => {
+            UI_STATE.with(|u| {
+                u.borrow_mut().active_zone = "field-studio".into();
+            });
             super::ui::emit_custom_event(
                 "webizen:tour-stop",
                 &json!({ "stop": "cotter-field-studio" }),
             );
+            render_drawer();
+        }
+        "inspect-kit" => {
+            civics_kit_hud::open_default_kit_inspector();
+        }
+        "open-noticeboard" => {
+            civics_kit_hud::open_noticeboard();
+        }
+        "copy-place-uri" => {
+            let origin = current_origin();
+            let manifold = manifold_route_slug(current_manifold_id());
+            let zone = UI_STATE.with(|u| {
+                let mut s = u.borrow_mut();
+                s.copied_uri_feedback = true;
+                s.active_zone.clone()
+            });
+            let _ = civics_kit_hud::trigger_copy_place_uri_and_embed(
+                &origin,
+                manifold,
+                &zone,
+                civics_kit_hud::current_epoch(),
+                None,
+            );
+            render_bar();
+            render_drawer();
         }
         _ => {}
     }
@@ -661,6 +1118,29 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
         if let Ok(he) = btn.clone().dyn_into::<web_sys::HtmlElement>() {
             let _ = he.blur();
         }
+        if let Some(epoch_slug) = btn.get_attribute("data-epoch") {
+            if let Some(vp) = TimeViewport::from_slug(&epoch_slug) {
+                UI_STATE.with(|u| u.borrow_mut().copied_uri_feedback = false);
+                civics_kit_hud::set_epoch(vp);
+                render_bar();
+                render_drawer();
+            }
+            return;
+        }
+        if let Some(route_id) = btn.get_attribute("data-chart-route") {
+            UI_STATE.with(|u| u.borrow_mut().drawer_open = false);
+            render_bar();
+            render_drawer();
+            select_chart_route(&route_id);
+            return;
+        }
+        if let Some(manifold_href) = btn.get_attribute("data-manifold-href") {
+            UI_STATE.with(|u| u.borrow_mut().drawer_open = false);
+            render_bar();
+            render_drawer();
+            navigate_to_manifold(&manifold_href);
+            return;
+        }
         if let Some(act) = btn.get_attribute("data-act") {
             dispatch_action(&s_bar, &act, btn.get_attribute("data-tab"));
         }
@@ -671,11 +1151,26 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
             return;
         };
+        if let Ok(Some(inp)) = target.closest("input[readonly]") {
+            if let Ok(hi) = inp.dyn_into::<HtmlInputElement>() {
+                hi.select();
+            }
+            return;
+        }
         let Ok(Some(btn)) = target.closest("button") else {
             return;
         };
         if let Ok(he) = btn.clone().dyn_into::<web_sys::HtmlElement>() {
             let _ = he.blur();
+        }
+        if let Some(epoch_slug) = btn.get_attribute("data-epoch") {
+            if let Some(vp) = TimeViewport::from_slug(&epoch_slug) {
+                UI_STATE.with(|u| u.borrow_mut().copied_uri_feedback = false);
+                civics_kit_hud::set_epoch(vp);
+                render_bar();
+                render_drawer();
+            }
+            return;
         }
         if let Some(posture_act) = btn.get_attribute("data-posture") {
             super::ui::emit_custom_event(
@@ -747,6 +1242,29 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
             render_drawer();
             return;
         }
+        if let Some(epoch_slug) = btn.get_attribute("data-epoch") {
+            if let Some(vp) = TimeViewport::from_slug(&epoch_slug) {
+                UI_STATE.with(|u| u.borrow_mut().copied_uri_feedback = false);
+                civics_kit_hud::set_epoch(vp);
+                render_bar();
+                render_drawer();
+            }
+            return;
+        }
+        if let Some(route_id) = btn.get_attribute("data-chart-route") {
+            UI_STATE.with(|u| u.borrow_mut().drawer_open = false);
+            render_bar();
+            render_drawer();
+            select_chart_route(&route_id);
+            return;
+        }
+        if let Some(manifold_href) = btn.get_attribute("data-manifold-href") {
+            UI_STATE.with(|u| u.borrow_mut().drawer_open = false);
+            render_bar();
+            render_drawer();
+            navigate_to_manifold(&manifold_href);
+            return;
+        }
         if let Some(act) = btn.get_attribute("data-act") {
             dispatch_action(&s_drw, &act, btn.get_attribute("data-tab"));
         }
@@ -760,7 +1278,7 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
         let id = el.id();
         if id == "wex-name" {
             let val = el.value().trim().to_string();
-            UI_STATE.with(|u| u.borrow_mut().name = if val.is_empty() { "Alex".into() } else { val });
+            UI_STATE.with(|u| u.borrow_mut().name = if val.is_empty() { "Tim".into() } else { val });
             save_profile_and_sync(&s_inp);
             render_bar();
         } else if id == "wex-height" {
@@ -796,6 +1314,71 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
         }
     })?;
 
+    if let Some(win) = web_sys::window() {
+        super::event(win.unchecked_ref(), "message", move |e| {
+            let Ok(data) = js_sys::Reflect::get(e.as_ref(), &"data".into()) else {
+                return;
+            };
+            let parsed: Option<Value> = if let Some(raw_str) = data.as_string() {
+                serde_json::from_str::<Value>(&raw_str).ok()
+            } else if data.is_object() {
+                js_sys::JSON::stringify(&data)
+                    .ok()
+                    .and_then(|s| s.as_string())
+                    .and_then(|raw| serde_json::from_str::<Value>(&raw).ok())
+            } else {
+                None
+            };
+            let Some(msg) = parsed else {
+                return;
+            };
+            if msg["type"].as_str() != Some("webizen:place-intent") {
+                return;
+            }
+            if let Some(epoch_raw) = msg["epoch"].as_str() {
+                if let Some(vp) = TimeViewport::from_slug(epoch_raw) {
+                    UI_STATE.with(|u| u.borrow_mut().copied_uri_feedback = false);
+                    civics_kit_hud::set_epoch(vp);
+                    render_bar();
+                    render_drawer();
+                }
+            }
+            if let Some(focus_slug) = msg["focusSlug"]
+                .as_str()
+                .or_else(|| msg["focus_slug"].as_str())
+            {
+                let trimmed = focus_slug.trim();
+                if !trimmed.is_empty() {
+                    UI_STATE.with(|u| u.borrow_mut().active_zone = trimmed.to_string());
+                    super::ui::emit_custom_event(
+                        civics_kit_hud::EVENT_FOCUS_HMC_SLUG,
+                        &json!({ "slug": trimmed }),
+                    );
+                    if trimmed == "noticeboard" || trimmed == "community-noticeboard" {
+                        civics_kit_hud::open_noticeboard();
+                    } else if let Some(card) = civics_kit_hud::CivicsArtefactCard::preset(trimmed) {
+                        civics_kit_hud::open_inspector(card);
+                    }
+                    render_drawer();
+                }
+            }
+        })?;
+
+        super::event(win.unchecked_ref(), civics_kit_hud::EVENT_EPOCH_SELECT, move |e| {
+            if let Ok(detail) = js_sys::Reflect::get(e.as_ref(), &"detail".into()) {
+                if let Ok(epoch_val) = js_sys::Reflect::get(&detail, &"epoch".into()) {
+                    if let Some(slug) = epoch_val.as_string() {
+                        if let Some(vp) = TimeViewport::from_slug(&slug) {
+                            civics_kit_hud::set_epoch_silent(vp);
+                        }
+                    }
+                }
+            }
+            render_bar();
+            render_drawer();
+        })?;
+    }
+
     Ok(())
 }
 
@@ -809,7 +1392,7 @@ pub(super) fn spawn_mount(state: Shared) {
         };
 
         // Evaluate VibeScript definitions inside PoetSnapshot
-        let (defaults, options, milestones, presets, postures, nav_routes) = if !vibe_source.is_empty() {
+        let (defaults, options, milestones, presets, postures, nav_routes, construct_meta) = if !vibe_source.is_empty() {
             if let Ok(mut w) = state.try_borrow_mut() {
                 let d = crate::policy::evaluate(&mut w.host, &vibe_source, "character_defaults", &[]).ok();
                 let o = crate::policy::evaluate(&mut w.host, &vibe_source, "character_options", &[]).ok();
@@ -817,23 +1400,42 @@ pub(super) fn spawn_mount(state: Shared) {
                 let t = crate::policy::evaluate(&mut w.host, &vibe_source, "bush_time_presets", &[]).ok();
                 let p = crate::policy::evaluate(&mut w.host, &vibe_source, "explorer_postures", &[]).ok();
                 let n = crate::policy::evaluate(&mut w.host, &vibe_source, "site_nav_routes", &[]).ok();
-                (d, o, m, t, p, n)
+                let c = crate::policy::evaluate(&mut w.host, &vibe_source, "construct_manifolds", &[]).ok();
+                (d, o, m, t, p, n, c)
             } else {
-                (None, None, None, None, None, None)
+                (None, None, None, None, None, None, None)
             }
         } else {
-            (None, None, None, None, None, None)
+            (None, None, None, None, None, None, None)
         };
 
         let narrow = is_narrow_viewport();
+        let embed = is_embed_mode();
+        let canvas_default_epoch = doc()
+            .get_element_by_id("native-world")
+            .and_then(|el| el.get_attribute("data-default-epoch"))
+            .and_then(|slug| TimeViewport::from_slug(&slug));
+        let initial_epoch = web_sys::window()
+            .and_then(|w| w.location().search().ok())
+            .and_then(|search| civics_kit_hud::parse_query_param(&search, "epoch"))
+            .and_then(|slug| TimeViewport::from_slug(&slug))
+            .or(canvas_default_epoch);
+        if let Some(vp) = initial_epoch {
+            civics_kit_hud::set_epoch_silent(vp);
+        }
+        let route_zone = route_zone_slug_from_pathname();
         UI_STATE.with(|u| {
             let mut s = u.borrow_mut();
             s.vibe_source = vibe_source;
-            // On mobile (<= 820px), start with a clean unobstructed 3D viewport!
+            s.embed_mode = embed;
+            if let Some(z) = route_zone {
+                s.active_zone = z;
+            }
+            // On mobile (<= 820px) or ?embed=1, start with a clean unobstructed 3D viewport!
             // Users can opt-in any box (Radar, Tools, Lenses) from Menu -> World.
-            s.show_radar = !narrow;
-            s.show_tools = !narrow;
-            s.show_lenses = !narrow;
+            s.show_radar = !narrow && !embed;
+            s.show_tools = !narrow && !embed;
+            s.show_lenses = !narrow && !embed;
             s.clean_view = super::ui::is_clean_view();
             if let Some(d) = defaults {
                 if let Some(v) = d["sex"].as_str() { s.sex = v.into(); }
@@ -864,11 +1466,37 @@ pub(super) fn spawn_mount(state: Shared) {
             if let Some(Value::Array(arr)) = nav_routes {
                 s.nav_routes = arr;
             }
-            // Hydrate saved local profile & milestones
+            if let Some(c) = construct_meta {
+                if let Some(uri) = c["construct_uri"].as_str() {
+                    if !uri.trim().is_empty() {
+                        s.construct_uri = uri.to_string();
+                    }
+                }
+                if let Some(rules) = c["shared_rules"].as_str() {
+                    if !rules.trim().is_empty() {
+                        s.shared_rules = rules.to_string();
+                    }
+                }
+                if let Some(Value::Array(arr)) = c.get("manifolds").cloned() {
+                    if !arr.is_empty() {
+                        s.manifolds = arr;
+                    }
+                }
+                if let Some(Value::Array(arr)) = c.get("chart_routes").cloned() {
+                    if !arr.is_empty() {
+                        s.chart_routes = arr;
+                    }
+                }
+            }
+            // Hydrate saved local profile & milestones (migrating legacy "Alex" default to "Tim")
             if let Some(raw) = storage_get(PROFILE_STORAGE_KEY) {
                 if let Ok(v) = serde_json::from_str::<Value>(&raw) {
                     if let Some(x) = v["sex"].as_str() { s.sex = x.into(); }
-                    if let Some(x) = v["name"].as_str() { s.name = x.into(); }
+                    if let Some(x) = v["name"].as_str() {
+                        if !x.trim().is_empty() && x != "Alex" {
+                            s.name = x.into();
+                        }
+                    }
                     if let Some(x) = v["role"].as_str() { s.role = x.into(); }
                     if let Some(x) = v["height_scale"].as_f64().or_else(|| v["heightScale"].as_f64()) {
                         s.height_scale = x.clamp(0.92, 1.08);
@@ -903,6 +1531,9 @@ pub(super) fn spawn_mount(state: Shared) {
         sync_panel_visibility_classes();
         save_profile_and_sync(&state);
         render_bar();
+        if let Some(vp) = initial_epoch {
+            civics_kit_hud::set_epoch(vp);
+        }
 
         // Deep-link support: `/?stop=community-grounds`
         if let Some(win) = web_sys::window() {

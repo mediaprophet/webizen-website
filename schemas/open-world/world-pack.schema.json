@@ -68,9 +68,21 @@
         "sources": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "note": { "type": "string" }
       }
-    }
+    },
+    "signature": { "$ref": "#/$defs/qecp_signature" }
   },
   "$defs": {
+    "qecp_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["signer_identifier", "signature_alg", "public_key_hex", "signature_hex"],
+      "properties": {
+        "signer_identifier": { "type": "string", "minLength": 4 },
+        "signature_alg": { "enum": ["ed25519+ml-dsa-87", "ed25519+ml-dsa-65", "qecp-ed25519-mldsa87", "qecp-ed25519-mldsa65"] },
+        "public_key_hex": { "type": "string", "minLength": 64 },
+        "signature_hex": { "type": "string", "minLength": 128 }
+      }
+    },
     "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "vec2": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
     "artifact_ref": {

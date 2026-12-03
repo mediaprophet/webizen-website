@@ -1,0 +1,799 @@
+{
+  "schema": "webizen.space-camp-work-packets/v1",
+  "revision": 1,
+  "date": "2026-12-02",
+  "default_locale": "en-AU",
+  "status": "revision 1; camp-to-space playable on existing OCS; EWM v1, LW, and WEB-WP-06 tree are baseline",
+  "id_series": "SPACE",
+  "id_collision_policy": "SPACE-00+ must not reuse A00-A27, N01-N09, EWM-00+, LW-00+, WR-00+, OW-*, or WEB-WP-*",
+  "related_programmes": [
+    "EWM-00",
+    "EWM-11",
+    "WEB-WP-06",
+    "WEB-WP-07",
+    "LW-00",
+    "NAV-04"
+  ],
+  "baseline": {
+    "ewm_v1": "HTTP Range whole-entry, Q42VOL v4 scene, four-tuple 24, streaming.default false",
+    "ocs_tree": "default_webizen_cosmos milky-way -> sun -> earth/mars, earth -> moon, earth -> alpine -> canberra-public-reference; Moon origin placeholder 384400 km X; Starman absent",
+    "flyglide": "locomotion.rs climb tests LocalEnu -> PlanetaryWgs84 -> HeliocentricIcrf",
+    "nav04": "earth-solar-orbit at y=12500000 is a blank navy screen; Option A globe+rebase is this programme",
+    "star_taxi": "poiesis/ocs-star-taxi produced 2026-12-02 ocs-star-taxi-20261202-215909 944 tris production16 made_world fiction"
+  },
+  "repositories": {
+    "webizen-website": "C:/github/webizen-website",
+    "poiesis": "C:/github/poiesis",
+    "qualiaDB": "C:/github/qualiaDB",
+    "synth": "C:/github/synth"
+  },
+  "max_active_specialists": 3,
+  "integrator_slots": 1,
+  "shared_file_owner": "space-integrator",
+  "integrator_exclusive_paths": [
+    "webizen-website/native/world-host/src/runtime.rs",
+    "webizen-website/native/world-host/src/runtime/boot.rs",
+    "webizen-website/native/world-host/src/lib.rs",
+    "webizen-website/native/world-host/Cargo.toml"
+  ],
+  "single_file_owners": {
+    "webizen-website/native/world-host/src/runtime/macros.rs": "LW-01",
+    "webizen-website/tooling/ewm_camp_q42.py": "LW-02",
+    "webizen-website/site/world/living-world.vibe": "LW-03",
+    "webizen-website/native/world-host/src/runtime/catalog.rs": "LW-04",
+    "webizen-website/native/world-host/src/runtime/stream/selection.rs": "LW-05",
+    "webizen-website/native/world-host/src/runtime/stream/flag.rs": "EWM-09",
+    "webizen-website/wrangler.jsonc": "EWM-05",
+    "webizen-website/packages/current.json": "EWM-10",
+    "webizen-website/data/ewm/first-paint.json": "EWM-00",
+    "webizen-website/native/world-host/src/runtime/ocs_frames.rs": "EWM-11",
+    "webizen-website/native/world-host/src/runtime/space_taxi.rs": "SPACE-07",
+    "webizen-website/native/world-host/src/runtime/instruments/star_taxi_hud.rs": "SPACE-08",
+    "webizen-website/native/world-host/src/runtime/space_paths.rs": "SPACE-09",
+    "webizen-website/native/world-host/src/runtime/celestial_bodies.rs": "SPACE-10",
+    "webizen-website/native/world-host/src/runtime/celestial_sky.rs": "SPACE-11",
+    "poiesis/ocs-star-taxi": "SPACE-01",
+    "poiesis/starman-roadster-exhibit": "SPACE-02",
+    "poiesis/celestial-earth": "SPACE-03",
+    "poiesis/celestial-moon": "SPACE-03",
+    "poiesis/celestial-sun": "SPACE-03"
+  },
+  "ewm_handoff": {
+    "ocs_frames": "EWM-11 owns ocs_frames.rs. SPACE-04/SPACE-05 integrator_routes add Starman node and packed Moon/Starman origins only.",
+    "first_paint_json": "EWM-00 keeps data/ewm/first-paint.json length 24. SPACE-06 adds Enhancement beside it.",
+    "qualification_tests": "EWM-08 keeps tests/ewm/qualification/**. SPACE tests live under tests/ewm/space-camp/**.",
+    "packages_qbdl": "EWM-10 owns packages/current.json. SPACE-06 adds production/space-camp/ static files.",
+    "flag_wrangler": "flag.rs EWM-09; wrangler.jsonc EWM-05; not SPACE-owned."
+  },
+  "lw_handoff": {
+    "macros": "LW-01 keeps macros.rs. SPACE-09 is space_paths.rs.",
+    "vibe": "LW-03 keeps living-world.vibe.",
+    "catalog": "LW-04 keeps catalog.rs. SPACE-06 sidecar catalog fragment; integrator hook only if required."
+  },
+  "glob_collision_audit": {
+    "tests_ewm": "EWM-08 keeps tests/ewm/qualification/**; EWM-09 keeps tests/ewm/rollback/**; LW keeps tests/ewm/living-world/**; SPACE owns tests/ewm/space-camp/**.",
+    "first_paint": "EWM-00 keeps data/ewm/first-paint.json length 24. SPACE-06 adds Enhancement rows beside it.",
+    "packages": "EWM-10 owns packages/current.json. SPACE-06 adds production/space-camp/ static files.",
+    "ocs_frames": "EWM-11 owns ocs_frames.rs. SPACE-04 and SPACE-05 integrator_routes add Starman node and packed origins only.",
+    "vehicle": "vehicle.rs road bounds untouched. Taxi is not a VehicleDescriptor.",
+    "wrangler_flag_current": "wrangler.jsonc EWM-05; flag.rs EWM-09; packages/current.json EWM-10; not SPACE-owned.",
+    "timeline": "Timeline.json never stored. No exact campsite coordinates. No published personal-place identifiers. No inferred-work locality markers.",
+    "trademarks": "No Tesla/SpaceX/Elon in DIDs, slugs, or mesh ids. Starman is a mannequin.",
+    "space_camp_data": "SPACE-04 owns destinations.n3; SPACE-09 owns charted-path.n3 and space-paths.q42; SPACE-06 glob excludes those. SPACE-12 evidence glob is wave-5 after specialists."
+  },
+  "scheduling": "Wave graph is authoritative. At most three specialists plus one integrator live. SPACE-13 is sequential after SPACE-12 on the same integrator, not a live specialist. Specialists write owned_paths only. Integrator routes parent files then compiles wasm. Production streaming.default stays false. Do not kill world_server 8800 or Synth MCP. Do not rebuild synth target or target-studio. Do not mint camp.rs. Do not call compile_vertebrate_anatomy_10d. Do not commit unless the user asks.",
+  "execution_rules": [
+    "Native Rust/WASM only; generated wasm-bindgen loader; no authored JS scene, camera, scheduler or GIS query",
+    "Visitor output is QualiaDB stack only: VibeScript, N3, Turtle, Q42, HMC, .10d, .emf. Do not mint JSON or JS scene/catalog/ephemeris/path/HUD/placement files. Synth MCP/project/produce JSON is tooling only. Swarm work-packet JSON is coordinator only.",
+    "Generic logic-sequence player only; no per-scene Rust such as camp.rs; no if id == \"car\"",
+    "N3 is producer RDF; seal to Q42 for the host; visitors never read N3/Turtle",
+    "Synth is the development tool; QualiaPortal + world-host is the visitor runtime",
+    "Produce through Synth MCP synth_produce_present; quality_profile production16; SYNTH_INPUT_ROOT=C:\\github; SYNTH_OUTPUT_ROOT=C:\\github\\synth\\production",
+    "Operator/craft CAD: loft/extrude/revolve/sweep_assembly_profile/compile_10d_pbr; seal with attest.exe; no compile_vertebrate_anatomy_10d",
+    "inner_ranges stays false; HTTP Range whole-entry on static /packages/ and /production/ and /data/ewm/; no streaming server; no QDNF ProtectedSession",
+    "Four-tuple first-paint stays 24; catalog may add Enhancement rows; taxi and celestial meshes are Enhancement",
+    "Assets stream in via HTTP Range whole-entry Enhancement .10d/.q42/.hmc. They are not packaged into the wasm compile. Wasm is the generic player only. Taxi and celestial globes live under /production/space-camp/ and admit when needed (camp / ScaleRegime != LocalEnu). Do not include_bytes meshes. Do not fetch every celestial .10d at woodland boot.",
+    "Wasm is the player binary (Cloudflare static-asset cap 25 MiB). SPACE does not grow wasm to hold globes. Website wasm CARGO_TARGET_DIR=C:\\github\\webizen-website\\target-production-core-wasm; RUSTFLAGS --cfg getrandom_backend=\"wasm_js\"; offline locked -j 1; integrator compiles, specialists do not parallel cargo the host",
+    "Do not kill Synth MCP or python tooling/world_server.py --port 8800",
+    "Do not rebuild synth target or target-studio",
+    "streaming.default stays false; wrangler.jsonc and flag.rs and packages/current.json are not SPACE-owned",
+    "Timeline.json never copied; no exact campsite coordinates, placeIds, or INFERRED_WORK; public OCS home remains canberra-public-reference",
+    "File-disjoint specialists; max 3 live; one rustc into default website wasm target at a time",
+    "No Tesla/SpaceX trademarks in DIDs, slugs, or mesh ids; Starman is a mannequin; host catalog USRI is the nav source of truth",
+    "Do not commit unless the user asks",
+    "Work in the shared workspace (no private worktree). Idempotent: if deliverables already exist and meet acceptance, verify and pass",
+    "bind_theme_scope runtime fields are scope/mode/accent/corner_radius only; accent RGBA bytes 0-255; no surface arg; box roles panel|header|sidebar|toolbar|footer|card|button|input|badge|canvas; ASCII UI labels unless a retained font is present; project_diegetic viewport_width/height integers; render_ui_sheet max 1024"
+  ],
+  "later_track": [
+    "Q42EMF64 magnetic / non-visual HUD prosthetics from datasets",
+    "Falcon Heavy / Starship story beats as visitable exhibits",
+    "Live Grok API copilot behind explicit opt-in",
+    "Mars globe if skipped in SPACE-03",
+    "Horizons refresh cadence beyond packed 2026-11-16 TDB",
+    "Flipping production streaming.default to true"
+  ],
+  "waves": [
+    {
+      "id": "wave-0",
+      "title": "Programme contract",
+      "live_specialists": 0,
+      "integrator": true,
+      "packets": ["SPACE-00"]
+    },
+    {
+      "id": "wave-1",
+      "title": "Made-world assets: taxi densify, Starman exhibit, celestial globes",
+      "live_specialists": 3,
+      "integrator": true,
+      "packets": ["SPACE-01", "SPACE-02", "SPACE-03"]
+    },
+    {
+      "id": "wave-2",
+      "title": "Catalog, Horizons pack, camp park",
+      "live_specialists": 3,
+      "integrator": true,
+      "packets": ["SPACE-04", "SPACE-05", "SPACE-06"]
+    },
+    {
+      "id": "wave-3",
+      "title": "Board, live HUD, charted paths",
+      "live_specialists": 3,
+      "integrator": true,
+      "packets": ["SPACE-07", "SPACE-08", "SPACE-09"]
+    },
+    {
+      "id": "wave-4",
+      "title": "NAV-04 cosmos render and sky continuity",
+      "live_specialists": 2,
+      "integrator": true,
+      "packets": ["SPACE-10", "SPACE-11"]
+    },
+    {
+      "id": "wave-5",
+      "title": "Closeout wasm evidence then later-track spec",
+      "live_specialists": 0,
+      "integrator": true,
+      "packets": ["SPACE-12", "SPACE-13"],
+      "note": "SPACE-13 is sequential after SPACE-12 on the integrator. Live specialist count remains 0."
+    }
+  ],
+  "packets": [
+    {
+      "id": "SPACE-00",
+      "title": "Camp-to-space playable contract and file ownership",
+      "role": "space-integrator",
+      "status": "verified 2026-12-02; no runtime change",
+      "dependencies": [],
+      "estimated_sequencing": {
+        "wave": "wave-0",
+        "order": 0,
+        "parallel_with": []
+      },
+      "owned_paths": [
+        "webizen-website/plans/space-camp/**",
+        "C:/github/.grok/workflows/space-camp-swarm.rhai"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/plans/ewm/**",
+        "webizen-website/plans/living-world/**",
+        "webizen-website/plans/aaa-overhaul/**"
+      ],
+      "integrator_routes": [],
+      "deliverables": [
+        "plans/space-camp/SPACE-CAMP-TO-SPACE.md",
+        "plans/space-camp/work-packets.json schema webizen.space-camp-work-packets/v1",
+        "plans/space-camp/file-ownership.json",
+        "plans/space-camp/LATER-TRACK.md named list",
+        "Wave graph, owned_paths, EWM/LW handoff, later-track",
+        "C:/github/.grok/workflows/space-camp-swarm.rhai smoke-checked"
+      ],
+      "acceptance": [
+        "Design names visitor goal camp -> board taxi -> climb OCS -> see Earth/Moon/Sun/Starman with HUD and charted paths",
+        "Dual-asset lock (taxi playable, Starman exhibit) and trademark rules written",
+        "Id series SPACE does not collide with A/N/EWM/LW/WR/OW/WEB-WP",
+        "streaming.default remains false in the contract",
+        "Four-tuple first-paint stays 24; taxi is Enhancement",
+        "NAV-04 Option A chosen; Option B rejected",
+        "No Timeline.json, placeIds, or INFERRED_WORK",
+        "No runtime behaviour change required for this packet"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-00",
+      "handoff": [
+        "packet JSON path",
+        "design path",
+        "wave graph",
+        "workflow path"
+      ]
+    },
+    {
+      "id": "SPACE-01",
+      "title": "Densify OCS Star Taxi CAD toward concept stills",
+      "role": "poiesis-cad",
+      "status": "planned",
+      "dependencies": ["SPACE-00"],
+      "estimated_sequencing": {
+        "wave": "wave-1",
+        "order": 1,
+        "parallel_with": ["SPACE-02", "SPACE-03"]
+      },
+      "owned_paths": [
+        "poiesis/ocs-star-taxi/**"
+      ],
+      "owned_paths_exclude": [
+        "poiesis/starman-roadster-exhibit/**",
+        "poiesis/celestial-earth/**",
+        "poiesis/celestial-moon/**",
+        "poiesis/celestial-sun/**",
+        "webizen-website/**",
+        "synth/target*/**"
+      ],
+      "integrator_routes": [],
+      "deliverables": [
+        "Denser source/ocs-star-taxi.vibe matching refs/generated-camp-parked.jpg and refs/generated-cockpit-hud.jpg",
+        "synth_produce_present quality_profile production16 domain made_world fiction true",
+        "Copy into previews/ and dist/; native reviews of assembly and pbr .10d"
+      ],
+      "acceptance": [
+        "Produce receipt pass; overall_technical_status pass",
+        "Triangle count above 944 and at most 25000 for the cabin",
+        "bind_theme_scope uses only scope/mode/accent/corner_radius; accent RGBA bytes; no surface arg",
+        "Box roles from the allowed set; ASCII HUD labels; project_diegetic integer viewport max dim 1024",
+        "DID remains did:q42:design:ocs_star_taxi; no Tesla/SpaceX strings",
+        "Dist copies: ocs-star-taxi.10d, ocs-star-taxi-pbr.10d, ocs-star-taxi-field.emf"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-01",
+      "handoff": [
+        "produce export_dir",
+        "dist sha256",
+        "triangle count"
+      ]
+    },
+    {
+      "id": "SPACE-02",
+      "title": "Starman exhibit mesh (homage convertible, dummy IVA, stage remnant)",
+      "role": "poiesis-cad",
+      "status": "planned",
+      "dependencies": ["SPACE-00"],
+      "estimated_sequencing": {
+        "wave": "wave-1",
+        "order": 1,
+        "parallel_with": ["SPACE-01", "SPACE-03"]
+      },
+      "owned_paths": [
+        "poiesis/starman-roadster-exhibit/**"
+      ],
+      "owned_paths_exclude": [
+        "poiesis/ocs-star-taxi/**",
+        "webizen-website/**"
+      ],
+      "integrator_routes": [],
+      "deliverables": [
+        "New slug vibe + N3 + produce of cherry-red convertible homage, dummy IVA mannequin, simplified second-stage remnant",
+        "DID did:q42:design:starman_roadster_exhibit",
+        "Concept still in refs/ optional"
+      ],
+      "acceptance": [
+        "Fiction made_world; no Tesla/SpaceX/Elon in DID, slug, or mesh names",
+        "Mannequin is generic IVA, not a likeness",
+        "Produce pass + native review of the assembly .10d",
+        "Dimensions read as a roadster-scale exhibit (~4 m), not a flyable cabin",
+        "Ontology states parent did:q42:cosmos:sun, JPL -143205, originApproximate until SPACE-05 packs Horizons"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-02",
+      "handoff": [
+        "slug path",
+        "DID",
+        "produce export_dir"
+      ]
+    },
+    {
+      "id": "SPACE-03",
+      "title": "Celestial body meshes: Earth globe + atmosphere, Moon, Sun",
+      "role": "poiesis-cad",
+      "status": "planned",
+      "dependencies": ["SPACE-00"],
+      "estimated_sequencing": {
+        "wave": "wave-1",
+        "order": 1,
+        "parallel_with": ["SPACE-01", "SPACE-02"]
+      },
+      "owned_paths": [
+        "poiesis/celestial-earth/**",
+        "poiesis/celestial-moon/**",
+        "poiesis/celestial-sun/**"
+      ],
+      "owned_paths_exclude": [
+        "poiesis/ocs-star-taxi/**",
+        "poiesis/starman-roadster-exhibit/**",
+        "webizen-website/**"
+      ],
+      "integrator_routes": [],
+      "deliverables": [
+        "Unit-sphere or WGS84 ellipsoid .10d with PBR; Earth atmosphere shell as a second mesh; Sun emissive; Moon albedo",
+        "Author at radius 1; host scales from OcsFrameNode.radius_m",
+        "DIDs did:q42:design:celestial_{earth,moon,sun}"
+      ],
+      "acceptance": [
+        "Each body produces a .10d under dist/",
+        "Earth includes a separate atmosphere-shell mesh",
+        "Origin at mesh centre; +Y up; no baked AU-scale transforms",
+        "Triangle budget: Earth <= 8192, Moon <= 4096, Sun <= 2048, atmosphere <= 2048",
+        "Native reviews readable as globe / lunar / photosphere at orbit distances",
+        "Mars globe is later-track unless it fits the same produce with zero extra host wiring"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-03",
+      "handoff": [
+        "earth dist",
+        "moon dist",
+        "sun dist",
+        "atmosphere dist"
+      ]
+    },
+    {
+      "id": "SPACE-04",
+      "title": "Merge Starman and destinations into the host cosmos catalog",
+      "role": "catalog-rdf",
+      "status": "planned",
+      "dependencies": ["SPACE-00", "SPACE-02"],
+      "estimated_sequencing": {
+        "wave": "wave-2",
+        "order": 1,
+        "parallel_with": ["SPACE-05", "SPACE-06"]
+      },
+      "owned_paths": [
+        "webizen-website/data/ewm/cosmos-catalog.ttl",
+        "webizen-website/data/ewm/space-camp/destinations.n3",
+        "webizen-website/tests/ewm/space-camp/test_cosmos_starman.py"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs",
+        "webizen-website/data/ewm/first-paint.json",
+        "webizen-website/data/publications/**"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs",
+        "webizen-website/data/ewm/cosmos-catalog.q42"
+      ],
+      "integrator_route_scope": "Add did:q42:cosmos:starman-roadster child of sun in default_webizen_cosmos(); recompile cosmos-catalog.q42 from ttl if that is the existing producer path; do not rewrite Earth/Mars packed origins.",
+      "deliverables": [
+        "Starman node in Turtle with USRI sol:starman-roadster, JPL -143205, parent sun, epoch TDB 2026-11-16",
+        "Recompiled cosmos-catalog.q42",
+        "Unit test that catalog parse finds the node"
+      ],
+      "acceptance": [
+        "Host catalog USRIs unchanged for sun/earth/moon/mars",
+        "Starman present in cosmos-catalog.ttl and destinations.n3 with USRI sol:starman-roadster, JPL -143205, parent sun",
+        "Specialist tests parse the Turtle/N3; resealing data/ewm/cosmos-catalog.q42 and adding the OcsFrameTree node are integrator_routes this wave",
+        "Boot still loads /data/ewm/cosmos-catalog.q42",
+        "No Timeline.json, placeIds, or INFERRED_WORK",
+        "No JSON visitor catalog file"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-04",
+      "handoff": [
+        "ttl path",
+        "q42 sha256",
+        "Starman DID"
+      ]
+    },
+    {
+      "id": "SPACE-05",
+      "title": "Pack JPL Horizons Moon 301 and Starman -143205",
+      "role": "ephemeris",
+      "status": "planned",
+      "dependencies": ["SPACE-00"],
+      "estimated_sequencing": {
+        "wave": "wave-2",
+        "order": 1,
+        "parallel_with": ["SPACE-04", "SPACE-06"]
+      },
+      "owned_paths": [
+        "webizen-website/tooling/ewm_horizons_space.py",
+        "webizen-website/data/ewm/frames/moon-horizons.n3",
+        "webizen-website/data/ewm/frames/starman-horizons.n3",
+        "webizen-website/data/ewm/frames/moon-horizons.q42",
+        "webizen-website/data/ewm/frames/starman-horizons.q42"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/data/publications/aaa/space/vectors.json",
+        "webizen-website/native/data-pack-builder/acquire_jpl.py"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs"
+      ],
+      "integrator_route_scope": "Moon and Starman origin_world / velocity_m_s from packed km to m ICRF in the sealed Q42, epoch 2026-11-16T00:00:00Z JD 2461360.5. If pack files missing, keep approximate and leave originApproximate true.",
+      "deliverables": [
+        "Horizons VECTOR table ICRF authored as N3 and sealed to Q42; Starman centre 500@10; Moon relative to Earth 500@399 or Sun-consistent with tree parent",
+        "SHA-256 of raw Horizons CSV as an N3 provenance triple; no JSON ephemeris file",
+        "originApproximate flipped false in catalog after pack"
+      ],
+      "acceptance": [
+        "Bounded download, official CSV parse only, no orbital solver in Python",
+        "Starman heliocentric distance at epoch in 0.99-1.66 AU band",
+        "Moon distance about 384400 km plus or minus 20000 km",
+        "Offline tests read the packed N3/Q42, not a live Horizons call and not a JSON vector file",
+        "Licence/source URL recorded ssd.jpl.nasa.gov as RDF",
+        "Do not rewrite Earth/Mars records in data/publications/aaa/space/vectors.json",
+        "No moon-horizons.json or starman-horizons.json"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-05",
+      "handoff": [
+        "moon-horizons.q42",
+        "starman-horizons.q42",
+        "source sha256"
+      ]
+    },
+    {
+      "id": "SPACE-06",
+      "title": "Park the Star Taxi at camp as catalog Enhancement",
+      "role": "scene-catalog",
+      "status": "planned",
+      "dependencies": ["SPACE-00", "SPACE-01"],
+      "estimated_sequencing": {
+        "wave": "wave-2",
+        "order": 1,
+        "parallel_with": ["SPACE-04", "SPACE-05"]
+      },
+      "owned_paths": [
+        "webizen-website/data/ewm/space-camp/taxi-park.n3",
+        "webizen-website/data/ewm/space-camp/taxi-park.q42",
+        "webizen-website/production/space-camp/**",
+        "webizen-website/tooling/ewm_space_taxi_catalog.py",
+        "webizen-website/tests/ewm/space-camp/test_taxi_park.py"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/data/ewm/first-paint.json",
+        "webizen-website/site/world/living-world.vibe",
+        "webizen-website/native/world-host/src/runtime/catalog.rs",
+        "webizen-website/packages/current.json",
+        "webizen-website/data/ewm/cosmos-catalog.ttl",
+        "webizen-website/data/ewm/space-camp/destinations.n3",
+        "webizen-website/data/ewm/space-camp/charted-path.n3",
+        "webizen-website/data/ewm/space-camp/space-paths.q42"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/boot.rs"
+      ],
+      "integrator_route_scope": "Range-load taxi Enhancement members from taxi-park.q42 as extra static files at camp. Do not compile the cabin into wasm. Do not change first_paint length 24. Copy attested .10d after sha match into production/space-camp/.",
+      "deliverables": [
+        "Taxi parked beside Passat at a non-colliding offset on catchment_height_at; CAMPSITE_SPAWN is -22, 28",
+        "Placement and Enhancement membership authored in N3 and sealed to taxi-park.q42; HTTP Range whole-entry static .10d",
+        "Scene fragment placement id ocs-star-taxi DID did:q42:design:ocs_star_taxi"
+      ],
+      "acceptance": [
+        "data/ewm/first-paint.json untouched and still length 24",
+        "Taxi is not in the woodland four-tuple",
+        "Attest with production/native-world/provenance/attest.exe; hash-compare before copy",
+        "No rewrite of Passat/Jayco VehicleDescriptor",
+        "streaming.default untouched",
+        "No JSON or JS under data/ewm/space-camp or production/space-camp; taxi-park.n3 and taxi-park.q42 exist"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-06",
+      "handoff": [
+        "production/space-camp path",
+        "placement id",
+        "attested sha256"
+      ]
+    },
+    {
+      "id": "SPACE-07",
+      "title": "Board and alight: parked prop to FlyGlide cabin",
+      "role": "play-logic",
+      "status": "planned",
+      "dependencies": ["SPACE-06"],
+      "estimated_sequencing": {
+        "wave": "wave-3",
+        "order": 1,
+        "parallel_with": ["SPACE-08", "SPACE-09"]
+      },
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/space_taxi.rs",
+        "webizen-website/tests/ewm/space-camp/test_board.py"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/vehicle.rs",
+        "webizen-website/native/world-host/src/runtime/macros.rs",
+        "webizen-website/native/world-host/src/runtime.rs",
+        "webizen-website/native/world-host/src/runtime/boot.rs",
+        "webizen-website/native/world-host/src/lib.rs",
+        "webizen-website/native/world-host/Cargo.toml"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/play.rs",
+        "webizen-website/native/world-host/src/runtime/input.rs",
+        "webizen-website/native/world-host/src/lib.rs",
+        "webizen-website/native/world-host/src/runtime.rs"
+      ],
+      "integrator_route_scope": "mod space_taxi; E when near taxi and on foot boards; F or E again alights at last LocalEnu pose. Do not extend VehicleDescriptor.",
+      "deliverables": [
+        "Proximity board (E), switch MovementMode::FlyGlide, hide walk avatar, parent camera to cabin, receipt boarded_craft=ocs-star-taxi",
+        "Alight restores WalkExplore at camp"
+      ],
+      "acceptance": [
+        "No new rig_class on webizen.vehicle-descriptor/v1",
+        "No if id == \"car\" and no camp.rs",
+        "Boarding does not move the Passat/Jayco",
+        "Unit test: near taxi + board => mode FlyGlide; alight => WalkExplore, regime LocalEnu",
+        "Keyboard-only; reduced-motion still boards (skip camera flourish)"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-07",
+      "handoff": [
+        "space_taxi.rs",
+        "board API"
+      ]
+    },
+    {
+      "id": "SPACE-08",
+      "title": "Live diegetic HUD: regime, USRI, path, Grok lines",
+      "role": "hud",
+      "status": "planned",
+      "dependencies": ["SPACE-07"],
+      "estimated_sequencing": {
+        "wave": "wave-3",
+        "order": 1,
+        "parallel_with": ["SPACE-07", "SPACE-09"],
+        "note": "Can land in parallel with SPACE-07; HUD no-ops until boarded."
+      },
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/instruments/star_taxi_hud.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/ui.rs",
+        "webizen-website/native/world-host/src/runtime/instruments/species.rs"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ui.rs"
+      ],
+      "integrator_route_scope": "Overlay star_taxi_hud when boarded_craft is set. Live strings, not the produce PNG as the only source.",
+      "deliverables": [
+        "Four panels: regime badge, USRI header from resolve_active_ocs_frame, path card ASCII camp -> LEO -> Moon, Grok copilot lines from SPACE-09 N3 ocs:copilotLine with fallback from poiesis/ocs-star-taxi/ontology/charted-path.n3"
+      ],
+      "acceptance": [
+        "HUD visible only while boarded",
+        "Labels ASCII or a retained font if non-ASCII is required",
+        "Strings update on regime change without a produce rebuild",
+        "Grok is local (no network); copy is Australian English",
+        "Cabin overlay is additive and minimizable; does not fight the existing native HUD bar"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-08",
+      "handoff": [
+        "star_taxi_hud.rs",
+        "panel ids"
+      ]
+    },
+    {
+      "id": "SPACE-09",
+      "title": "Charted USRI path player on generic logic-sequence",
+      "role": "logic-player",
+      "status": "planned",
+      "dependencies": ["SPACE-04", "SPACE-07"],
+      "estimated_sequencing": {
+        "wave": "wave-3",
+        "order": 1,
+        "parallel_with": ["SPACE-07", "SPACE-08"]
+      },
+      "owned_paths": [
+        "webizen-website/data/ewm/space-camp/charted-path.n3",
+        "webizen-website/tooling/ewm_space_paths_q42.py",
+        "webizen-website/data/ewm/space-camp/space-paths.q42",
+        "webizen-website/native/world-host/src/runtime/space_paths.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/macros.rs",
+        "webizen-website/data/ewm/camp-sequence.n3",
+        "webizen-website/tooling/ewm_camp_q42.py"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/play.rs",
+        "webizen-website/native/world-host/src/runtime/ui.rs"
+      ],
+      "integrator_route_scope": "If boarded and a path id is selected, space_paths steps FlyGlide toward the next USRI waypoint using OcsFrameTree origins. Path picker hook in ui.rs. Free-fly remains available.",
+      "deliverables": [
+        "Three paths camp-to-moon, camp-to-sun, camp-to-starman; waypoints camp LocalEnu -> LEO 400 km PlanetaryWgs84 -> destination",
+        "N3 facts sealed to space-paths.q42; visitor never reads N3; no JSON path file"
+      ],
+      "acceptance": [
+        "No space_scene.rs / if path == \"moon\" in host",
+        "Changing the N3 and resealing q42 changes the path without a host rebuild of the sequence facts",
+        "Selecting a path flies the camera through regime boundaries already tested in locomotion.rs",
+        "Free-fly WASD/arrows in FlyGlide remains available; path is an option, not a lock",
+        "Copilot lines from ocs:copilotLine feed SPACE-08",
+        "No JSON or JS path/catalog files in data/ewm/space-camp"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-09",
+      "handoff": [
+        "space-paths.q42 sha256",
+        "path ids"
+      ]
+    },
+    {
+      "id": "SPACE-10",
+      "title": "Celestial GPU instances and floating-origin rebase (NAV-04 Option A)",
+      "role": "cosmos-render",
+      "status": "planned",
+      "dependencies": ["SPACE-03", "SPACE-04", "SPACE-05", "SPACE-06"],
+      "estimated_sequencing": {
+        "wave": "wave-4",
+        "order": 1,
+        "parallel_with": ["SPACE-11"]
+      },
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/celestial_bodies.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/ocs_frames.rs",
+        "webizen-website/native/world-host/src/runtime/gis_join.rs"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/boot.rs",
+        "webizen-website/native/world-host/src/runtime/play.rs"
+      ],
+      "integrator_route_scope": "Do not fetch celestial .10d at woodland boot. Range them in via dynamic_world when ScaleRegime != LocalEnu. Instance at rebase_to_camera_f32(node.origin_world) scaled by radius_m. Do not unload first-paint identities. Do not compile meshes into wasm.",
+      "deliverables": [
+        "Earth globe + atmosphere at PlanetaryWgs84 and HeliocentricIcrf",
+        "Moon, Sun, Starman exhibit at HeliocentricIcrf",
+        "f64 world / f32 render; 500 m ENU rebase unchanged for LocalEnu"
+      ],
+      "acceptance": [
+        "Unit test: camera at y=12500000 => Earth instance present, f32 translation finite, no NaN",
+        "Unit test: heliocentric look-at Moon/Sun/Starman => three instances with distinct rebased positions",
+        "earth-solar-orbit tour stop is no longer a blank navy screen (paired with SPACE-11)",
+        "Four-tuple first-paint still 24; celestial meshes are Enhancement / space-camp static files",
+        "Zero jitter claim backed by a test across LocalEnu -> Planetary -> Heliocentric"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-10",
+      "handoff": [
+        "celestial_bodies.rs",
+        "instance ids"
+      ]
+    },
+    {
+      "id": "SPACE-11",
+      "title": "Atmosphere and starfield continuity so orbit is never blank",
+      "role": "sky",
+      "status": "planned",
+      "dependencies": ["SPACE-10"],
+      "estimated_sequencing": {
+        "wave": "wave-4",
+        "order": 1,
+        "parallel_with": ["SPACE-10"],
+        "note": "Parallel land allowed; sky can ship first, render needs both."
+      },
+      "owned_paths": [
+        "webizen-website/native/world-host/src/runtime/celestial_sky.rs"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/world-host/src/runtime/instruments/species.rs"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime/ui.rs"
+      ],
+      "integrator_route_scope": "Apply celestial_sky when boarded or regime != LocalEnu: starfield / dark clear_color AND celestial instances from SPACE-10. Do not teleport earth-solar-orbit down to 420 m.",
+      "deliverables": [
+        "Dusk-to-space ramp; starfield visible; Sun disk from SPACE-03 emissive mesh; billboard fallback only if mesh load fails"
+      ],
+      "acceptance": [
+        "sky_preset = 0 is accompanied by starfield + at least one celestial mesh",
+        "Catchment still has its ground atmosphere below 10 km",
+        "15% hysteresis on regime switch does not strobe the sky every frame",
+        "Reduced-motion: skip star twinkle",
+        "NAV-04 Option B is rejected"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-11",
+      "handoff": [
+        "celestial_sky.rs"
+      ]
+    },
+    {
+      "id": "SPACE-12",
+      "title": "Player-wasm evidence gate for the playable camp-to-space demo",
+      "role": "space-integrator",
+      "status": "planned",
+      "dependencies": [
+        "SPACE-01",
+        "SPACE-02",
+        "SPACE-03",
+        "SPACE-04",
+        "SPACE-05",
+        "SPACE-06",
+        "SPACE-07",
+        "SPACE-08",
+        "SPACE-09",
+        "SPACE-10",
+        "SPACE-11"
+      ],
+      "estimated_sequencing": {
+        "wave": "wave-5",
+        "order": 1,
+        "parallel_with": [],
+        "then_same_specialist": "SPACE-13"
+      },
+      "owned_paths": [
+        "webizen-website/evidence/space-camp/**",
+        "webizen-website/tests/ewm/space-camp/**"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/tests/ewm/qualification/**",
+        "webizen-website/packages/current.json",
+        "webizen-website/native/world-host/src/runtime/stream/flag.rs",
+        "webizen-website/wrangler.jsonc",
+        "webizen-website/evidence/space-camp/pulse/**"
+      ],
+      "integrator_routes": [
+        "webizen-website/native/world-host/src/runtime.rs",
+        "webizen-website/native/world-host/src/runtime/boot.rs",
+        "webizen-website/native/world-host/src/lib.rs",
+        "webizen-website/native/world-host/Cargo.toml"
+      ],
+      "integrator_route_scope": "Compile the player wasm (not the world): CARGO_TARGET_DIR=C:\\github\\webizen-website\\target-production-core-wasm, RUSTFLAGS --cfg getrandom_backend=wasm_js, cargo build --target wasm32-unknown-unknown --release --offline --locked -j 1, wasm-bindgen 0.2.129, python tooling/native-host/receipt.py. Budget 25 MiB (Cloudflare cap). Do not package taxi/celestial .10d into the compile. Do not flip streaming.default. Do not rewrite first-paint.json wasm_budget (EWM-00).",
+      "deliverables": [
+        "Headed evidence of camp park -> E board -> FlyGlide climb -> Earth globe (Range-in) -> Moon look -> Sun look -> Starman look -> charted path camp-to-moon -> alight",
+        "Closeout N3 sealed to evidence/space-camp/closeout.q42 with wasm sha/bytes, catalog ids, boarded_craft, active USRI as RDF",
+        "Browser verification of boarded HUD and a non-blank orbit, or documented substitute if GPU is occupied"
+      ],
+      "acceptance": [
+        "Wasm <= 25 MiB (26214400 bytes); 23.5 MiB was too low. Wasm is the player; taxi/celestial .10d stream in as Enhancement",
+        "Host has no include_bytes of .10d; boot does not fetch celestial globes at woodland first-paint",
+        "streaming.default still false",
+        "Four-tuple still 24",
+        "No Timeline.json",
+        "Do not kill world_server 8800 or Synth MCP",
+        "Do not commit",
+        "Supervisor cites files and commands, not memory"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-12",
+      "handoff": [
+        "wasm sha256",
+        "wasm bytes",
+        "evidence dir"
+      ]
+    },
+    {
+      "id": "SPACE-13",
+      "title": "Later-track spec only (no runtime)",
+      "role": "space-integrator",
+      "status": "planned",
+      "dependencies": ["SPACE-12"],
+      "estimated_sequencing": {
+        "wave": "wave-5",
+        "order": 2,
+        "parallel_with": [],
+        "same_specialist_as": "SPACE-12",
+        "note": "Sequential after SPACE-12. Not a live specialist."
+      },
+      "owned_paths": [
+        "webizen-website/plans/space-camp/LATER-TRACK.md"
+      ],
+      "owned_paths_exclude": [
+        "webizen-website/native/**",
+        "poiesis/**"
+      ],
+      "integrator_routes": [],
+      "deliverables": [
+        "Expanded later-track spec: EMF prosthetic HUD, Falcon Heavy/Starship exhibits, live Grok API opt-in, Mars globe if skipped, Horizons refresh cadence"
+      ],
+      "acceptance": [
+        "Named as later-track",
+        "No host or poiesis runtime change in this packet",
+        "Does not flip streaming.default"
+      ],
+      "reviewer": "Independent specialist",
+      "branch": "space/space-13",
+      "handoff": [
+        "LATER-TRACK.md"
+      ]
+    }
+  ]
+}

@@ -39,19 +39,21 @@ Dual-asset, original Webizen craft:
 
 ## Playability blocker
 
-Regime switch is real. Celestial geometry is not. Boarding, live HUD, charted USRI paths, Starman in the tree, and packed Moon/Starman Horizons states are also missing.
+Regime switch is real. Celestial geometry lives as Enhancement `.10d` under `/production/space-camp/` and Ranges in when `ScaleRegime != LocalEnu`. Taxi parks at camp the same way. Wasm is the player, not a packaged world.
 
 ## Architecture (do not fork)
 
-- **Synth** is the development tool (produce/preview/compile). **QualiaPortal + world-host** is the visitor runtime.
+- **Synth** is the development tool (produce/preview/compile). **QualiaPortal + world-host** is the visitor runtime. Synth MCP / `synth.project.json` / produce receipts may be JSON; that is tooling, not visitor output.
+- **Visitor output is the QualiaDB stack only:** VibeScript, N3, Turtle, Q42, HMC, `.10d`, `.emf`. Do not mint authored JavaScript or JSON scene, catalog, ephemeris, path, HUD, or placement files under `data/ewm`, `production/space-camp`, or poiesis ontology. Host reads Q42/HMC/`.10d`.
 - Made-world assets live as slugs under `C:\github\poiesis`. Produce through Synth MCP `synth_produce_present` (`quality_profile=production16`). `SYNTH_INPUT_ROOT=C:\github`, `SYNTH_OUTPUT_ROOT=C:\github\synth\production`.
 - Craft CAD: loft/extrude/revolve/`sweep_assembly_profile`/`compile_10d_pbr`. Do **not** call `compile_vertebrate_anatomy_10d`. Seal with `attest.exe`.
-- Scenes, environments, animations: HMC / Q42 / Vibe. One generic player (`macros.rs`). No `camp.rs`. No `if id == "car"`. Charted paths are `webizen.logic-sequence/v1` in a new module `space_paths.rs`.
+- Scenes, environments, animations: HMC / Q42 / Vibe. One generic player (`macros.rs`). No `camp.rs`. No `if id == "car"`. Charted paths are N3 facts sealed to `space-paths.q42`, played by `space_paths.rs`.
 - Author logic as **N3**. Visitors never read N3/Turtle.
-- Add assets as **external HMC** without a host rebuild: catalog Enhancement row + static file + Range. Four-tuple first-paint stays **24**. Taxi and celestial meshes are Enhancement.
-- Specialists add **new modules** (`space_taxi.rs`, `star_taxi_hud.rs`, `space_paths.rs`, `celestial_bodies.rs`, `celestial_sky.rs`). Integrator routes parent files (`play.rs`, `ui.rs`, `boot.rs`, `ocs_frames.rs`) then compiles wasm.
-- `streaming.default` stays **false**. `inner_ranges` stays **false**. HTTP Range is whole-entry on static `/packages/`, `/production/`, and `/data/ewm/`.
-- Wasm budget **23.5 MiB**. Website wasm `CARGO_TARGET_DIR=C:\github\webizen-website\target-production-core-wasm`. `RUSTFLAGS --cfg getrandom_backend="wasm_js"`. Offline locked `-j 1`. Integrator compiles; specialists do not parallel cargo the host.
+- **Assets stream in. They are not packaged into the wasm compile.** The wasm is the generic player (OCS, FlyGlide, HUD, logic-sequence). Taxi, Earth, Moon, Sun, and Starman are Enhancement `.10d` under `/production/space-camp/`, admitted by HTTP Range whole-entry when the visitor needs them (camp for the taxi, `ScaleRegime != LocalEnu` for celestial globes). Do not `include_bytes` meshes. Do not fetch every celestial `.10d` at woodland boot.
+- Add assets as **external HMC/.10d/.q42** without a host rebuild: catalog Enhancement row + static file + Range. Four-tuple first-paint stays **24** (the woodland four-tuple is untouched).
+- Specialists add **new modules** (`space_taxi.rs`, `star_taxi_hud.rs`, `space_paths.rs`, `celestial_bodies.rs`, `celestial_sky.rs`). Integrator routes parent files (`play.rs`, `ui.rs`, `boot.rs`, `ocs_frames.rs`) then compiles the player wasm.
+- `streaming.default` stays **false** (no QDNF ProtectedSession). `inner_ranges` stays **false**. HTTP Range is whole-entry on static `/packages/`, `/production/`, and `/data/ewm/`.
+- Wasm is the player binary, not the world. Cloudflare static-asset cap is **25 MiB**. EWM CI still lists 23.5 MiB on EWM-00 files. SPACE does not grow wasm to hold globes. Website wasm `CARGO_TARGET_DIR=C:\github\webizen-website\target-production-core-wasm`. `RUSTFLAGS --cfg getrandom_backend="wasm_js"`. Offline locked `-j 1`. Integrator compiles; specialists do not parallel cargo the host. Do not flip `data/ewm/first-paint.json` (EWM-00).
 - Do not kill Synth MCP or world_server `:8800`. Do not rebuild synth `target` / `target-studio`. Do not commit unless the user asks.
 - Timeline.json never enters git, `_site`, HMC, or Q42. No exact private campsite pins, Timeline `placeId`s, or `INFERRED_WORK`/home. Public OCS home remains `canberra-public-reference`.
 
@@ -85,4 +87,4 @@ Q42EMF64 magnetic / non-visual HUD prosthetics from datasets; Falcon Heavy / Sta
 
 ## Workflow
 
-`C:\github\.grok\workflows\space-camp-swarm.rhai`. Launch `mode=run`, `start_wave=0`, `stop_wave=5`, `agent_budget=80`. Attach swarm-pulse before the live run. Max 3 specialists plus integrator. Production `streaming.default` stays false.
+`C:\github\.grok\workflows\space-camp-swarm.rhai`. Smoke-check `mode=validate` before a live run. Launch `mode=run`, `start_wave=0`, `stop_wave=5`, `agent_budget=80`. Attach swarm-pulse before the live run. Max 3 specialists plus integrator. Production `streaming.default` stays false. SPACE-00 does not change runtime behaviour.

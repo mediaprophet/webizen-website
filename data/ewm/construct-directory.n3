@@ -1,0 +1,198 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+@prefix rel:  <https://webizen.au/relation/> .
+
+<qualia://construct/webizen>
+    a ocs:ConstructDirectory ;
+    rdfs:label "The Construct · Webizen Zone Directory" ;
+    dct:title "Canonical qualia://construct/webizen Place & Zone Directory" ;
+    ocs:zoneCount "13"^^xsd:integer ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/community-grounds> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/skid-plant> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/living-water> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/river-pontoon> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/stromlo-ridge> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/riparian-creek> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/star-taxi-pad> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/earth-orbit> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/moon> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/mars> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/jupiter> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/saturn> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/starman> .
+
+<qualia://construct/webizen/cotter-corridor/community-grounds>
+    a ocs:ConstructZone ;
+    rdfs:label "Community Grounds" ;
+    ocs:zoneSlug "cotter-corridor/community-grounds" ;
+    ocs:httpsRoute "/p/cotter-corridor/community-grounds/" ;
+    ocs:manifoldId "M1" ;
+    ocs:spawnX "330.00"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "55.10"^^xsd:double ;
+    ocs:yawRad "-1.25"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/skid-plant>
+    a ocs:ConstructZone ;
+    rdfs:label "ISO-Skid Plant & Microgrid Row" ;
+    ocs:zoneSlug "cotter-corridor/skid-plant" ;
+    ocs:httpsRoute "/p/cotter-corridor/skid-plant/" ;
+    ocs:manifoldId "M1" ;
+    ocs:spawnX "335.00"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "36.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "nearFuture" ;
+    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/living-water>
+    a ocs:ConstructZone ;
+    rdfs:label "Living Water & Reed-Bed Loop" ;
+    ocs:zoneSlug "cotter-corridor/living-water" ;
+    ocs:httpsRoute "/p/cotter-corridor/living-water/" ;
+    ocs:manifoldId "M1" ;
+    ocs:spawnX "355.00"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "62.00"^^xsd:double ;
+    ocs:yawRad "0.40"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "nearFuture" ;
+    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/river-pontoon>
+    a ocs:ConstructZone ;
+    rdfs:label "Cotter River Pontoon" ;
+    ocs:zoneSlug "cotter-corridor/river-pontoon" ;
+    ocs:httpsRoute "/p/cotter-corridor/river-pontoon/" ;
+    ocs:manifoldId "M1" ;
+    ocs:spawnX "336.00"^^xsd:double ;
+    ocs:spawnY "0.22"^^xsd:double ;
+    ocs:spawnZ "80.00"^^xsd:double ;
+    ocs:yawRad "1.57"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/stromlo-ridge>
+    a ocs:ConstructZone ;
+    rdfs:label "Mount Stromlo Observatory Ridge" ;
+    ocs:zoneSlug "cotter-corridor/stromlo-ridge" ;
+    ocs:httpsRoute "/p/cotter-corridor/stromlo-ridge/" ;
+    ocs:manifoldId "M1" ;
+    ocs:spawnX "-1014.71"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "187.27"^^xsd:double ;
+    ocs:yawRad "0.78"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/field-studio/riparian-creek>
+    a ocs:ConstructZone ;
+    rdfs:label "Field Studio Riparian Creek" ;
+    ocs:zoneSlug "field-studio/riparian-creek" ;
+    ocs:httpsRoute "/p/field-studio/riparian-creek/" ;
+    ocs:manifoldId "M2" ;
+    ocs:spawnX "0.00"^^xsd:double ;
+    ocs:spawnY "2.00"^^xsd:double ;
+    ocs:spawnZ "16.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/field-studio/star-taxi-pad>
+    a ocs:ConstructZone ;
+    rdfs:label "OCS Star Taxi Pad" ;
+    ocs:zoneSlug "field-studio/star-taxi-pad" ;
+    ocs:httpsRoute "/p/field-studio/star-taxi-pad/" ;
+    ocs:manifoldId "M2" ;
+    ocs:spawnX "-18.00"^^xsd:double ;
+    ocs:spawnY "4.49"^^xsd:double ;
+    ocs:spawnZ "31.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/heliosphere/earth-orbit>
+    a ocs:ConstructZone ;
+    rdfs:label "Earth Orbit (12,500 km)" ;
+    ocs:zoneSlug "heliosphere/earth-orbit" ;
+    ocs:httpsRoute "/p/heliosphere/earth-orbit/" ;
+    ocs:manifoldId "M0" ;
+    ocs:spawnX "0.00"^^xsd:double ;
+    ocs:spawnY "12500000.00"^^xsd:double ;
+    ocs:spawnZ "0.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "PlanetaryWgs84" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/heliosphere/moon>
+    a ocs:ConstructZone ;
+    rdfs:label "Moon (Luna / JPL 301)" ;
+    ocs:zoneSlug "heliosphere/moon" ;
+    ocs:httpsRoute "/p/heliosphere/moon/" ;
+    ocs:manifoldId "M0" ;
+    ocs:spawnX "241295645.76"^^xsd:double ;
+    ocs:spawnY "-291327786.48"^^xsd:double ;
+    ocs:spawnZ "-138211424.17"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/heliosphere/mars>
+    a ocs:ConstructZone ;
+    rdfs:label "Mars (JPL 499)" ;
+    ocs:zoneSlug "heliosphere/mars" ;
+    ocs:httpsRoute "/p/heliosphere/mars/" ;
+    ocs:manifoldId "M0" ;
+    ocs:spawnX "-72391939208.31"^^xsd:double ;
+    ocs:spawnY "208026428048.87"^^xsd:double ;
+    ocs:spawnZ "97369318095.57"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/heliosphere/jupiter>
+    a ocs:ConstructZone ;
+    rdfs:label "Jupiter (JPL 599)" ;
+    ocs:zoneSlug "heliosphere/jupiter" ;
+    ocs:httpsRoute "/p/heliosphere/jupiter/" ;
+    ocs:manifoldId "M0" ;
+    ocs:spawnX "-560795605487.64"^^xsd:double ;
+    ocs:spawnY "514290106885.72"^^xsd:double ;
+    ocs:spawnZ "234089644457.49"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/heliosphere/saturn>
+    a ocs:ConstructZone ;
+    rdfs:label "Saturn (JPL 699)" ;
+    ocs:zoneSlug "heliosphere/saturn" ;
+    ocs:httpsRoute "/p/heliosphere/saturn/" ;
+    ocs:manifoldId "M0" ;
+    ocs:spawnX "1375309264216.08"^^xsd:double ;
+    ocs:spawnY "300767025613.41"^^xsd:double ;
+    ocs:spawnZ "65000023618.90"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" .
+
+<qualia://construct/webizen/heliosphere/starman>
+    a ocs:ConstructZone ;
+    rdfs:label "Starman Roadster Exhibit (JPL -143205)" ;
+    ocs:zoneSlug "heliosphere/starman" ;
+    ocs:httpsRoute "/p/heliosphere/starman/" ;
+    ocs:manifoldId "M0" ;
+    ocs:spawnX "198522702615.15"^^xsd:double ;
+    ocs:spawnY "58694433521.34"^^xsd:double ;
+    ocs:spawnZ "29199239553.39"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" .

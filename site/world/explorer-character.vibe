@@ -24,7 +24,7 @@ pure fn normalize_sex(raw: String) -> String {
 pure fn character_defaults() -> Record {
     return {
         sex: "male",
-        name: "Alex",
+        name: "Tim",
         role: "Community Builder",
         height_scale: 1.0,
         field_kit: "Field Notebook & Survey Kit",
@@ -54,7 +54,7 @@ pure fn root_joint_for(sex: String) -> String {
 
 pure fn normalize_profile(sex: String, name: String, role: String, height_scale: f64, field_kit: String) -> Record {
     let clean_sex = normalize_sex(sex);
-    let clean_name = fallback_str(name, "Alex");
+    let clean_name = fallback_str(name, "Tim");
     let clean_role = fallback_str(role, "Community Builder");
     let clean_kit = fallback_str(field_kit, "Field Notebook & Survey Kit");
     let scale = clamp_height(height_scale);
@@ -178,6 +178,45 @@ pure fn explorer_postures() -> List {
         { action: "interact", label: "Inspect / Work (E)" },
         { action: "wave",     label: "Wave / Greet (Q)" }
     ];
+}
+
+pure fn construct_manifolds() -> Record {
+    return {
+        construct_uri: "qualia://construct/webizen",
+        title: "The Construct · Webizen",
+        shared_rules: "OCS v2.2.0 Cosmic Coordinates · 30 cm world-grid-suite.q42 · Q42VOL v4",
+        manifolds: [
+            {
+                id: "M0",
+                label: "M0 · Heliosphere & Solar System",
+                short_label: "M0 · Heliosphere",
+                href: "/native.html?ewm=1#earth-solar-orbit",
+                desc: "Solar ICRF, Earth/Moon/Sun/Starman, Space Weather .emf"
+            },
+            {
+                id: "M1",
+                label: "M1 · Cotter Valley & Stromlo Corridor",
+                short_label: "M1 · Cotter Corridor",
+                href: "/",
+                desc: "4.2 km ACT GIS corridor, Community Grounds, Mount Stromlo Observatory Ridge, 30 cm world-grid-suite.q42"
+            },
+            {
+                id: "M2",
+                label: "M2 · Bushland Field Studio & Space Camp",
+                short_label: "M2 · Field Studio",
+                href: "/native.html?ewm=1#field-studio",
+                desc: "600 m biosphere catchment, 30 intenteco species, OCS Star Taxi pad"
+            }
+        ],
+        chart_routes: [
+            { id: "camp-to-moon",    label: "Moon",        desc: "LocalEnu → LEO → Lunar ICRF" },
+            { id: "camp-to-mars",    label: "Mars",        desc: "Heliocentric Mars transfer" },
+            { id: "camp-to-jupiter", label: "Jupiter",     desc: "Outer Jovian transfer" },
+            { id: "camp-to-saturn",  label: "Saturn",      desc: "Ringed system transfer" },
+            { id: "camp-to-sun",     label: "Sun",         desc: "Photosphere & magnetics" },
+            { id: "camp-to-starman", label: "Starman",     desc: "Heliocentric ellipse rendezvous" }
+        ]
+    };
 }
 
 pure fn site_nav_routes() -> List {

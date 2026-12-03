@@ -1,6 +1,6 @@
 // Exact native source excerpts from adapters/mod.rs, not replacement algorithms.
 fn execute_http_request_bytes(request: &AdapterHttpRequest) -> Result<Vec<u8>, String> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let client = reqwest::blocking::Client::new();
     let mut builder = match request.method {
         AdapterHttpMethod::Get => client.get(&request.url),

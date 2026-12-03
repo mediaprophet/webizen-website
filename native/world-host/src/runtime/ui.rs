@@ -18,7 +18,10 @@ struct HudUiState {
     last_zone_text: String,
     last_ocs_text: String,
     last_ocs_regime: String,
+    last_compass_aria_space: Option<bool>,
     last_drive_active: Option<bool>,
+    last_mode_ui_sig: Option<(u8, bool, bool, bool, bool)>,
+    last_taxi_hud_visible: bool,
     last_speed_text: String,
     last_gear_text: String,
     last_pitch_text: String,
@@ -41,6 +44,8 @@ struct TouchDriveState {
 thread_local! {
     static HUD_UI: RefCell<HudUiState> = RefCell::new(HudUiState::default());
     static TOUCH_DRIVE: RefCell<TouchDriveState> = RefCell::new(TouchDriveState::default());
+    static CELESTIAL_SKY: RefCell<super::celestial_sky::SkySession> =
+        RefCell::new(super::celestial_sky::SkySession::new());
 }
 
 pub(super) fn button(parent: &Element, label: &str) -> Result<Element, JsValue> {
@@ -303,6 +308,8 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     install_debug_drawer()?;
     install_window_debug_api()?;
     install_hud_listeners(state)?;
+    install_star_taxi_cabin_overlay()?;
+    apply_initial_hash_tour_stop(state)?;
     sync_mode_ui(
         super::locomotion::current_mode(),
         super::locomotion::rhizosphere_xray_active(),
@@ -359,6 +366,98 @@ pub(super) fn set_clean_view(active: bool) {
         },
     );
     emit_custom_event("webizen:clean-view-toggle", &json!({ "clean_view": active }));
+}
+
+const STAR_TAXI_PATH_PICKER_ID: &str = "star-taxi-path-picker";
+
+fn install_star_taxi_cabin_overlay() -> Result<(), JsValue> {
+    super::instruments::star_taxi_hud::install()?;
+    let Some(root) = doc().get_element_by_id(super::instruments::star_taxi_hud::HUD_ROOT_ID) else {
+        return Ok(());
+    };
+    if doc().get_element_by_id(STAR_TAXI_PATH_PICKER_ID).is_some() {
+        return Ok(());
+    }
+    let row = doc().create_element("label")?;
+    row.set_attribute("style", "display:flex;gap:8px;align-items:center;margin:4px 0 8px;")?;
+    let caption = doc().create_element("span")?;
+    caption.set_text_content(Some("PATH"));
+    row.append_child(&caption)?;
+    let select = doc().create_element("select")?;
+    select.set_id(STAR_TAXI_PATH_PICKER_ID);
+    select.set_attribute("aria-label", "Charted path; free-fly remains available")?;
+    let free = doc().create_element("option")?;
+    free.set_attribute("value", "")?;
+    free.set_text_content(Some("Free-fly"));
+    select.append_child(&free)?;
+    fill_star_taxi_path_picker(&select)?;
+    event(select.unchecked_ref(), "change", move |e| {
+        if let Some(select) = e
+            .target()
+            .and_then(|t| t.dyn_into::<HtmlSelectElement>().ok())
+        {
+            let _ = super::play::select_charted_path(&select.value());
+        }
+    })?;
+    row.append_child(&select)?;
+    if let Some(path_panel) =
+        doc().get_element_by_id(super::instruments::star_taxi_hud::PANEL_PATH_ID)
+    {
+        let _ = root.insert_before(&row, Some(&path_panel));
+    } else {
+        root.append_child(&row)?;
+    }
+    Ok(())
+}
+
+fn fill_star_taxi_path_picker(select: &Element) -> Result<(), JsValue> {
+    if select.get_attribute("data-filled").as_deref() == Some("1") {
+        return Ok(());
+    }
+    let entries = super::play::charted_path_picker_entries();
+    if entries.is_empty() {
+        return Ok(());
+    }
+    for (id, label) in entries {
+        let option = doc().create_element("option")?;
+        option.set_attribute("value", &id)?;
+        option.set_text_content(Some(&label));
+        select.append_child(&option)?;
+    }
+    select.set_attribute("data-filled", "1")?;
+    Ok(())
+}
+
+fn overlay_star_taxi_cabin_hud() {
+    let live = super::play::cabin_hud_live();
+    let chrome_hidden = HUD_UI.with(|h| h.borrow().clean_view);
+    let should_show = live.boarded_craft.is_some() && !chrome_hidden;
+    let was_shown = HUD_UI.with(|h| h.borrow().last_taxi_hud_visible);
+    if !should_show && !was_shown {
+        return;
+    }
+    let input = super::instruments::star_taxi_hud::CabinHudInput {
+        boarded_craft: live.boarded_craft,
+        regime: live.regime,
+        active_ocs_frame: &live.active_ocs_frame,
+        frame_usri: live.frame_usri.as_deref(),
+        path_id: live.path_id.as_deref(),
+        copilot_line: live.copilot_line.as_deref(),
+        chrome_hidden,
+    };
+    let _ = super::instruments::star_taxi_hud::overlay_when_boarded(&input);
+    HUD_UI.with(|h| h.borrow_mut().last_taxi_hud_visible = should_show);
+    if should_show {
+        if let Some(select) = doc().get_element_by_id(STAR_TAXI_PATH_PICKER_ID) {
+            let _ = fill_star_taxi_path_picker(&select);
+            if let Ok(el) = select.dyn_into::<HtmlSelectElement>() {
+                let want = live.path_id.as_deref().unwrap_or("");
+                if el.value() != want {
+                    el.set_value(want);
+                }
+            }
+        }
+    }
 }
 
 fn install_compass_scale() -> Result<(), JsValue> {
@@ -970,6 +1069,18 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
     let is_driving = mode == MovementMode::DriveVehicle || read_vehicle_active_js();
     let anatomy = super::locomotion::anatomy_xray_active();
     let first_person = !super::locomotion::third_person_active();
+    let mode_code = match mode {
+        MovementMode::ObserveOrbit => 0,
+        MovementMode::WalkExplore => 1,
+        MovementMode::FlyGlide => 2,
+        MovementMode::DriveVehicle => 3,
+    };
+    let sig = (mode_code, is_driving, rhizosphere, anatomy, first_person);
+    let d = doc();
+    let dom_ready = d.get_element_by_id("native-mode-bar").is_some();
+    if dom_ready && HUD_UI.with(|h| h.borrow().last_mode_ui_sig == Some(sig)) {
+        return;
+    }
 
     html_class(mode == MovementMode::ObserveOrbit && !is_driving, "mode-observe");
     html_class(mode == MovementMode::WalkExplore && !is_driving, "mode-walk");
@@ -978,7 +1089,6 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
     html_class(rhizosphere, "rhizosphere-xray");
     html_class(anatomy, "anatomy-xray");
 
-    let d = doc();
     for (id, active) in [
         ("native-mode-observe", mode == MovementMode::ObserveOrbit && !is_driving),
         ("native-mode-walk", mode == MovementMode::WalkExplore && !is_driving),
@@ -1032,6 +1142,9 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
             let _ = drive_touch.set_attribute("hidden", "");
             clear_drive_touch_inputs();
         }
+    }
+    if dom_ready {
+        HUD_UI.with(|h| h.borrow_mut().last_mode_ui_sig = Some(sig));
     }
 }
 
@@ -1131,6 +1244,144 @@ fn initialise_selection(state: &Shared) -> Result<(), JsValue> {
         }
     }
     Ok(())
+}
+
+fn apply_initial_hash_tour_stop(state: &Shared) -> Result<(), JsValue> {
+    let Some(win) = web_sys::window() else {
+        return Ok(());
+    };
+    let hash = win.location().hash().unwrap_or_default();
+    let requested = hash.trim_start_matches('#');
+    if let Some(stop) = super::instruments::species::find_tour_stop(requested) {
+        apply_tour_stop(&mut state.borrow_mut(), stop)?;
+    }
+    Ok(())
+}
+
+fn apply_location_hash_manifold(state: &Shared) {
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let hash = win.location().hash().unwrap_or_default();
+    let requested = hash.trim_start_matches('#');
+    if requested.is_empty() {
+        return;
+    }
+    if let Some(stop) = super::instruments::species::find_tour_stop(requested) {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let _ = apply_tour_stop(&mut w, stop);
+        }
+        sync_dynamic_hud(state);
+        return;
+    }
+    let has_place = state
+        .try_borrow()
+        .ok()
+        .and_then(|w| {
+            w.graph
+                .places
+                .as_array()
+                .map(|arr| arr.iter().any(|p| p["id"].as_str() == Some(requested)))
+        })
+        .unwrap_or(false);
+    if has_place {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            if super::space_taxi::is_boarded() {
+                let _ = super::space_taxi::try_alight_world(&mut w);
+            }
+            let _ = super::locomotion::set_mode(
+                &mut w,
+                super::locomotion::MovementMode::ObserveOrbit,
+            );
+            let _ = place(&mut w, requested);
+            apply_time_of_day(&mut w, super::instruments::species::current_time_of_day());
+        }
+        sync_dynamic_hud(state);
+    }
+}
+
+fn sync_construct_manifold_pills() {
+    let active = {
+        #[cfg(target_arch = "wasm32")]
+        {
+            super::explorer_ui::current_manifold_id()
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            "M1"
+        }
+    };
+    let d = doc();
+    for id in ["M0", "M1", "M2"] {
+        if let Some(btn) = d.get_element_by_id(&format!("native-manifold-{id}")) {
+            let is_cur = id == active;
+            let _ = btn.set_attribute("aria-pressed", if is_cur { "true" } else { "false" });
+            let _ = btn.set_attribute("aria-current", if is_cur { "page" } else { "false" });
+        }
+    }
+}
+
+fn navigate_manifold_href(href: &str) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        super::explorer_ui::navigate_to_manifold(href);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        if let Some(win) = web_sys::window() {
+            let _ = win.location().assign(href);
+        }
+    }
+}
+
+fn handle_star_taxi_pad_button(state: &Shared) {
+    if super::space_taxi::is_boarded() {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let _ = super::space_taxi::try_alight_world(&mut w);
+        }
+        set_active_top_drawer(None, false);
+        sync_dynamic_hud(state);
+        return;
+    }
+
+    let (pos, _, _, _) = super::locomotion::walker_pose();
+    let on_foot =
+        super::locomotion::current_mode() == super::locomotion::MovementMode::WalkExplore;
+    if on_foot && super::space_taxi::near_visitor(pos[0], pos[2]) {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let _ = super::space_taxi::try_board_world(&mut w);
+        }
+        set_active_top_drawer(None, false);
+        sync_dynamic_hud(state);
+        return;
+    }
+
+    if is_driving_now() {
+        clear_drive_touch_inputs();
+        emit_custom_event(
+            "webizen:drive-toggle",
+            &json!({ "active": false, "source": "star-taxi-pad" }),
+        );
+    }
+    let pad_x = super::space_taxi::TAXI_PARK_X;
+    let pad_z = super::space_taxi::TAXI_PARK_Z - 2.4;
+    let ground = super::locomotion::catchment_height_at(pad_x, pad_z);
+    if let Ok(mut w) = state.try_borrow_mut() {
+        super::locomotion::place_walker_at(
+            &mut w,
+            pad_x,
+            ground,
+            pad_z,
+            std::f32::consts::PI,
+            true,
+        );
+    }
+    text(
+        "native-world-status",
+        "At the OCS Star Taxi pad — press E to board cabin or 3 / Fly to ascend.",
+    );
+    set_active_top_drawer(None, false);
+    sync_dynamic_hud(state);
 }
 
 fn is_top_drawer_open(drawer: TopDrawer) -> bool {
@@ -1360,6 +1611,73 @@ pub(crate) fn apply_atmosphere_spec(
         "starfield_active": spec.starfield_active,
         "sun": spec.sun,
         "clear_color": spec.clear_color,
+    });
+    overlay_celestial_sky(w);
+}
+
+fn celestial_mesh_availability(w: &World) -> super::celestial_sky::MeshAvailability {
+    let has = |id: &str| w.scene.assets.iter().any(|a| a.id == id);
+    super::celestial_sky::MeshAvailability {
+        earth: has(super::celestial_sky::MESH_EARTH),
+        earth_atmosphere: has(super::celestial_sky::MESH_EARTH_ATMOSPHERE),
+        moon: has(super::celestial_sky::MESH_MOON),
+        sun: has(super::celestial_sky::MESH_SUN),
+        starman: has(super::celestial_sky::MESH_STARMAN),
+    }
+}
+
+/// SPACE-11: starfield / dark clear_color when boarded or regime != LocalEnu.
+/// Does not teleport `earth-solar-orbit` to 420 m.
+fn overlay_celestial_sky(w: &mut World) {
+    use super::celestial_sky::{GroundAtmosphere, SkyAuthority, SkyTickInput};
+    let boarded = super::space_taxi::is_boarded();
+    let regime = super::locomotion::current_regime();
+    let altitude_m = current_altitude_m(w);
+    let preset = super::instruments::species::current_time_of_day();
+    let ground_spec = preset.spec();
+    let input = SkyTickInput {
+        boarded,
+        regime,
+        altitude_m,
+        reduced_motion: w.reduced,
+        meshes: celestial_mesh_availability(w),
+        ground: GroundAtmosphere {
+            sky_preset: ground_spec.sky_preset,
+            clear_color: ground_spec.clear_color,
+            sun: ground_spec.sun,
+            exposure_ev: ground_spec.exposure_ev,
+        },
+    };
+    let frame = CELESTIAL_SKY.with(|s| s.borrow_mut().tick(input));
+    if frame.authority != SkyAuthority::Apply {
+        return;
+    }
+    w.portal.set_sky_preset(frame.sky_preset);
+    w.portal.set_clear_color(
+        frame.clear_color[0],
+        frame.clear_color[1],
+        frame.clear_color[2],
+        frame.clear_color[3],
+    );
+    w.portal.set_lighting(
+        frame.sun[0],
+        frame.sun[1],
+        frame.sun[2],
+        frame.sun[3],
+        frame.sun[4],
+    );
+    w.portal.set_exposure_compensation(frame.exposure_ev);
+    super::play::html_class(frame.html_class_orbital_starfield, "orbital-starfield");
+    w.receipt["celestial_sky"] = json!({
+        "sky_preset": frame.sky_preset,
+        "starfield_active": frame.starfield_active,
+        "star_twinkle": frame.star_twinkle,
+        "clear_color": frame.clear_color,
+        "ground_atmosphere": frame.ground_atmosphere,
+        "celestial_mesh_ids": frame.celestial_mesh_ids,
+        "sun_disk_mesh_id": frame.sun_disk_mesh_id,
+        "earth_solar_orbit_y_m": frame.earth_solar_orbit_y_m,
+        "nav04_option_b_rejected": super::celestial_sky::NAV04_OPTION_B_REJECTED,
     });
 }
 
@@ -1688,9 +2006,104 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     })?;
 
     let tour_drawer = element("native-tour-drawer", "nav")?;
-    tour_drawer.set_attribute("aria-label", "Guided ecological tour stops and lighting")?;
+    tour_drawer.set_attribute("aria-label", "Construct manifolds, guided ecological tour stops, and lighting")?;
     tour_drawer.set_attribute("hidden", "")?;
     tour_drawer.set_text_content(None);
+
+    let construct_box = doc().create_element("section")?;
+    construct_box.set_class_name("construct-manifolds");
+    construct_box.set_attribute("aria-label", "The Construct streaming manifolds")?;
+    let construct_head = doc().create_element("div")?;
+    construct_head.set_class_name("construct-head");
+    let construct_title = doc().create_element("strong")?;
+    construct_title.set_text_content(Some("Construct · Manifolds"));
+    let construct_uri = doc().create_element("code")?;
+    construct_uri.set_class_name("construct-uri");
+    construct_uri.set_text_content(Some("qualia://construct/webizen"));
+    construct_head.append_child(&construct_title)?;
+    construct_head.append_child(&construct_uri)?;
+    construct_box.append_child(&construct_head)?;
+
+    let manifold_pills = doc().create_element("div")?;
+    manifold_pills.set_class_name("construct-pills");
+    for (mid, short_label, sub_label, href, aria) in [
+        (
+            "M0",
+            "M0 · Heliosphere",
+            "Solar ICRF · Earth/Moon/Sun/Starman · .emf",
+            "/native.html?ewm=1#earth-solar-orbit",
+            "Switch to M0 Heliosphere and Solar System manifold",
+        ),
+        (
+            "M1",
+            "M1 · Cotter Corridor",
+            "4.2 km ACT GIS · Community Grounds · Stromlo",
+            "/",
+            "Switch to M1 Cotter Valley and Stromlo Corridor manifold",
+        ),
+        (
+            "M2",
+            "M2 · Field Studio",
+            "600 m catchment · 30 species · Star Taxi pad",
+            "/native.html?ewm=1#field-studio",
+            "Switch to M2 Bushland Field Studio and Space Camp manifold",
+        ),
+    ] {
+        let mb = doc().create_element("button")?;
+        mb.set_attribute("type", "button")?;
+        mb.set_id(&format!("native-manifold-{mid}"));
+        mb.set_class_name("native-pill manifold-pill");
+        mb.set_attribute("data-manifold-id", mid)?;
+        mb.set_attribute("data-manifold-href", href)?;
+        mb.set_attribute("aria-label", aria)?;
+        let lbl_el = doc().create_element("span")?;
+        lbl_el.set_class_name("tour-stop-title");
+        lbl_el.set_text_content(Some(short_label));
+        let sub_el = doc().create_element("small")?;
+        sub_el.set_text_content(Some(sub_label));
+        mb.append_child(&lbl_el)?;
+        mb.append_child(&sub_el)?;
+        let target_href = href.to_string();
+        event(mb.unchecked_ref(), "click", move |_| {
+            set_active_top_drawer(None, false);
+            navigate_manifold_href(&target_href);
+        })?;
+        manifold_pills.append_child(&mb)?;
+    }
+    construct_box.append_child(&manifold_pills)?;
+    tour_drawer.append_child(&construct_box)?;
+    sync_construct_manifold_pills();
+
+    let ewm_streaming = state
+        .borrow()
+        .receipt
+        .get("ewm_streaming")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if ewm_streaming {
+        let taxi_row = doc().create_element("div")?;
+        taxi_row.set_class_name("star-taxi-pad-row");
+        let taxi_btn = button(&taxi_row, "Star Taxi · Pad / Board")?;
+        taxi_btn.set_id("native-star-taxi-pad");
+        taxi_btn.set_class_name("native-pill");
+        taxi_btn.set_attribute(
+            "title",
+            "Move to the OCS Star Taxi pad at (-18.0, 31.0) or board when adjacent (E)",
+        )?;
+        taxi_btn.set_attribute(
+            "aria-label",
+            "Star Taxi: Walk to pad or board craft",
+        )?;
+        let taxi_hint = doc().create_element("span")?;
+        taxi_hint.set_class_name("star-taxi-pad-hint");
+        taxi_hint.set_text_content(Some("Pad (-18.0, 31.0) · Walk / Board (E) · Fly (3 / Space)"));
+        taxi_row.append_child(&taxi_hint)?;
+        let s = state.clone();
+        event(taxi_btn.unchecked_ref(), "click", move |_| {
+            handle_star_taxi_pad_button(&s);
+        })?;
+        tour_drawer.append_child(&taxi_row)?;
+    }
 
     let time_bar = doc().create_element("div")?;
     time_bar.set_id("native-time-bar");
@@ -1974,6 +2387,16 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
                 sync_dynamic_hud(&s);
             })?;
         }
+
+        for ev_name in ["hashchange", "webizen:manifold-select"] {
+            let s = state.clone();
+            event(win.unchecked_ref(), ev_name, move |_| {
+                apply_location_hash_manifold(&s);
+                sync_construct_manifold_pills();
+                #[cfg(target_arch = "wasm32")]
+                super::explorer_ui::refresh_manifolds();
+            })?;
+        }
     }
 
     let d = doc();
@@ -2002,9 +2425,10 @@ fn sync_dynamic_hud(state: &Shared) {
     let ewm = read_window_global("__webizenEwmState");
     let veh = read_window_global("__webizenVehicleState");
 
-    let (yaw_rad, pos_x, pos_z, alt_fallback, regime_fallback) = match state.try_borrow() {
+    let (yaw_rad, pitch_rad, pos_x, pos_z, alt_fallback, regime_fallback) = match state.try_borrow() {
         Ok(w) => (
             w.camera.yaw,
+            w.camera.pitch,
             w.camera.target[0] as f64,
             w.camera.target[2] as f64,
             current_altitude_m(&w),
@@ -2013,7 +2437,7 @@ fn sync_dynamic_hud(state: &Shared) {
                 .and_then(Value::as_str)
                 .map(str::to_string),
         ),
-        Err(_) => (0.0, -22.0, 28.0, 1.7, None),
+        Err(_) => (0.0, 0.0, -22.0, 28.0, 1.7, None),
     };
 
     let mode = super::locomotion::current_mode();
@@ -2032,7 +2456,6 @@ fn sync_dynamic_hud(state: &Shared) {
     } else {
         bearing_deg_from_yaw(yaw_rad)
     };
-    let heading_text = format_compass_heading(bearing_deg);
 
     let veh_x = read_js_f64(&veh, "x").unwrap_or(pos_x);
     let veh_z = read_js_f64(&veh, "z").unwrap_or(pos_z);
@@ -2045,17 +2468,22 @@ fn sync_dynamic_hud(state: &Shared) {
             .or_else(|| read_js_string(&ewm, "zone_label"))
             .or_else(|| read_js_string(&veh, "corridor_zone"))
     };
-    let zone_text = format_corridor_zone_label(
-        raw_zone.as_deref(),
-        if is_driving { veh_x } else { pos_x },
-        if is_driving { veh_z } else { pos_z },
-    )
-    .to_string();
 
     let ocs_regime = read_js_string(&ewm, "ocs_regime").or(regime_fallback);
     let alt_m = read_js_f64(&ewm, "altitude_m").unwrap_or(alt_fallback);
     let ocs_text = format_ocs_scale_label(ocs_regime.as_deref(), alt_m);
     let regime_attr = normalize_ocs_regime_attr(ocs_regime.as_deref(), alt_m).to_string();
+    let (heading_text, zone_text, compass_aria) = resolve_compass_hud_fields(
+        &regime_attr,
+        yaw_rad,
+        pitch_rad,
+        bearing_deg,
+        raw_zone.as_deref(),
+        if is_driving { veh_x } else { pos_x },
+        if is_driving { veh_z } else { pos_z },
+        alt_m,
+    );
+    let is_space = regime_attr != "LocalEnu";
 
     HUD_UI.with(|h| {
         let mut st = h.borrow_mut();
@@ -2071,11 +2499,19 @@ fn sync_dynamic_hud(state: &Shared) {
             text("native-compass-ocs", &ocs_text);
             st.last_ocs_text = ocs_text;
         }
-        if st.last_ocs_regime != regime_attr {
+        let regime_changed = st.last_ocs_regime != regime_attr;
+        let aria_changed = st.last_compass_aria_space != Some(is_space);
+        if regime_changed || aria_changed {
             if let Some(pill) = doc().get_element_by_id("native-compass-scale") {
-                let _ = pill.set_attribute("data-ocs-regime", &regime_attr);
+                if regime_changed {
+                    let _ = pill.set_attribute("data-ocs-regime", &regime_attr);
+                }
+                if aria_changed {
+                    let _ = pill.set_attribute("aria-label", compass_aria);
+                }
             }
             st.last_ocs_regime = regime_attr;
+            st.last_compass_aria_space = Some(is_space);
         }
         st.last_drive_active = Some(is_driving);
 
@@ -2167,9 +2603,12 @@ fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {
     let last_stats_sync = Rc::new(RefCell::new(0.0f64));
     *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
         let drive_changed = HUD_UI.with(|h| h.borrow().last_drive_active != Some(is_driving_now()));
+        let active_motion = is_driving_now()
+            || super::locomotion::current_mode() != super::locomotion::MovementMode::ObserveOrbit;
+        let interval_ms = if active_motion { 80.0 } else { 120.0 };
         let due = {
             let mut prev = last_sync.borrow_mut();
-            if drive_changed || (stamp - *prev) >= 80.0 {
+            if drive_changed || (stamp - *prev) >= interval_ms {
                 *prev = stamp;
                 true
             } else {
@@ -2178,6 +2617,10 @@ fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {
         };
         if due {
             sync_dynamic_hud(&s);
+            overlay_star_taxi_cabin_hud();
+            if let Ok(mut w) = s.try_borrow_mut() {
+                overlay_celestial_sky(&mut w);
+            }
         }
         if is_top_drawer_open(TopDrawer::Stats) {
             let stats_due = {
@@ -3124,6 +3567,46 @@ fn format_ocs_scale_label(regime: Option<&str>, alt_m: f64) -> String {
     format!("{frame} · {alt_text}")
 }
 
+const TERRESTRIAL_COMPASS_ARIA: &str = "Heading compass, corridor zone, and OCS scale frame";
+const COSMIC_COMPASS_ARIA: &str =
+    "OCS v2.2.0 cosmic coordinates, HEALPix sector, and scale frame";
+
+#[allow(clippy::too_many_arguments)]
+fn resolve_compass_hud_fields(
+    regime_attr: &str,
+    yaw_rad: f32,
+    pitch_rad: f32,
+    bearing_deg: f64,
+    raw_zone: Option<&str>,
+    pos_x: f64,
+    pos_z: f64,
+    alt_m: f64,
+) -> (String, String, &'static str) {
+    use super::ocs_frames::{format_cosmic_compass, ScaleRegime};
+    match regime_attr {
+        "PlanetaryWgs84" => {
+            let (heading, zone) =
+                format_cosmic_compass(ScaleRegime::PlanetaryWgs84, yaw_rad, pitch_rad, alt_m);
+            (heading, zone, COSMIC_COMPASS_ARIA)
+        }
+        "HeliocentricIcrf" => {
+            let (heading, zone) =
+                format_cosmic_compass(ScaleRegime::HeliocentricIcrf, yaw_rad, pitch_rad, alt_m);
+            (heading, zone, COSMIC_COMPASS_ARIA)
+        }
+        "GalacticCosmos" => {
+            let (heading, zone) =
+                format_cosmic_compass(ScaleRegime::GalacticCosmos, yaw_rad, pitch_rad, alt_m);
+            (heading, zone, COSMIC_COMPASS_ARIA)
+        }
+        _ => (
+            format_compass_heading(bearing_deg),
+            format_corridor_zone_label(raw_zone, pos_x, pos_z).to_string(),
+            TERRESTRIAL_COMPASS_ARIA,
+        ),
+    }
+}
+
 fn format_surface_traction(raw: Option<&str>) -> &'static str {
     let Some(s) = raw else {
         return "Bitumen";
@@ -3223,5 +3706,72 @@ mod tests {
             format_drive_camera_label(Some("CockpitDriver")),
             "Cam: Cockpit"
         );
+    }
+
+    #[test]
+    fn space_regimes_activate_ocs_v220_cosmic_coordinates_instead_of_cardinal_compass() {
+        let (h_local, z_local, a_local) = resolve_compass_hud_fields(
+            "LocalEnu",
+            0.0,
+            0.0,
+            323.0,
+            Some("ForestCampsite"),
+            -22.0,
+            28.0,
+            4.5,
+        );
+        assert_eq!(h_local, "NW · 323°");
+        assert_eq!(z_local, "Forest Campsite");
+        assert_eq!(a_local, TERRESTRIAL_COMPASS_ARIA);
+
+        let (h_planet, z_planet, a_planet) = resolve_compass_hud_fields(
+            "PlanetaryWgs84",
+            0.0,
+            0.0,
+            323.0,
+            Some("ForestCampsite"),
+            -22.0,
+            28.0,
+            400_000.0,
+        );
+        assert_eq!(h_planet, "RA 00h00m · Dec +00.0°");
+        assert!(z_planet.starts_with("OCS L5 · HPX #"));
+        assert!(z_planet.ends_with(" · Thermosphere"));
+        assert!(!z_planet.contains("Forest Campsite"));
+        assert_eq!(a_planet, COSMIC_COMPASS_ARIA);
+
+        let (h_helio, z_helio, a_helio) = resolve_compass_hud_fields(
+            "HeliocentricIcrf",
+            std::f32::consts::PI,
+            1.101287,
+            180.0,
+            None,
+            0.0,
+            0.0,
+            12_500_000.0,
+        );
+        assert!(h_helio.starts_with("RA 12h"));
+        assert!(h_helio.contains("Dec -63."));
+        assert!(!h_helio.starts_with("S · "));
+        assert!(z_helio.starts_with("OCS L7 · HPX #"));
+        assert!(z_helio.ends_with(" · Sol Sector"));
+        assert!(!z_helio.contains("Forest Campsite"));
+        assert_eq!(a_helio, COSMIC_COMPASS_ARIA);
+
+        let (h_gal, z_gal, a_gal) = resolve_compass_hud_fields(
+            "GalacticCosmos",
+            0.0,
+            0.0,
+            0.0,
+            None,
+            0.0,
+            0.0,
+            2.0e12,
+        );
+        assert!(h_gal.starts_with("Gal l "));
+        assert!(h_gal.contains(" · b "));
+        assert!(z_gal.starts_with("OCS L9 · HPX #"));
+        assert!(z_gal.ends_with(" · Galactic"));
+        assert_eq!(a_gal, COSMIC_COMPASS_ARIA);
     }
 }

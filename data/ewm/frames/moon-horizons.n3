@@ -1,0 +1,56 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+
+<https://webizen.au/data/ewm/frames/moon-horizons>
+    a ocs:HorizonsVectorPack, prov:Entity ;
+    rdfs:label "Moon (Luna / JPL 301) Horizons pack" ;
+    dct:title "Moon (Luna / JPL 301) ICRF VECTOR pack" ;
+    dct:source <https://ssd.jpl.nasa.gov/> ;
+    dct:license <https://ssd.jpl.nasa.gov/faq.html> ;
+    dct:rights "JPL Solar System Dynamics FAQ identifies site data as public domain; credit NASA/JPL Horizons; no endorsement implied." ;
+    prov:wasDerivedFrom <https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%40399%27&START_TIME=%272026-11-16%27&STOP_TIME=%272026-11-17%27&STEP_SIZE=%271+d%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&TIME_TYPE=%27TDB%27&CSV_FORMAT=%27YES%27> ;
+    ocs:packedBy "SPACE-05" ;
+    ocs:jplTargetId "301" ;
+    ocs:jplCentre "500@399" ;
+    ocs:refSystem "ICRF" ;
+    ocs:refPlane "FRAME" ;
+    ocs:timeScale "TDB" ;
+    ocs:outUnits "KM-S" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:jplCsvSha256 "559e3adf5459254f3e0f9051e5ce06484b2dc099fb40d42a88c6553ce36082ee" ;
+    ocs:originApproximate false ;
+    ocs:aboutFrame <did:q42:cosmos:moon> .
+
+<did:q42:cosmos:moon>
+    a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
+    rdfs:label "Moon (Luna / JPL 301)" ;
+    ocs:scaleRegime "HeliocentricIcrf" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:moon:icrf" ;
+    ocs:parentFrame <did:q42:cosmos:earth> ;
+    ocs:jplTargetId "301" ;
+    ocs:jplCentre "500@399" ;
+    ocs:epochTdb "2026-11-16T00:00:00Z" ;
+    ocs:jdTdb "2461360.5"^^xsd:double ;
+    ocs:jplX_km "241295.6457567245"^^xsd:double ;
+    ocs:jplY_km "-291327.7864751452"^^xsd:double ;
+    ocs:jplZ_km "-138211.4241698164"^^xsd:double ;
+    ocs:jplVx_km_s "0.7572652359938181"^^xsd:double ;
+    ocs:jplVy_km_s "0.5198409591766412"^^xsd:double ;
+    ocs:jplVz_km_s "0.3145704392126354"^^xsd:double ;
+    ocs:icrfX_m "241295645.7567245"^^xsd:double ;
+    ocs:icrfY_m "-291327786.4751452"^^xsd:double ;
+    ocs:icrfZ_m "-138211424.1698164"^^xsd:double ;
+    ocs:icrfVx_m_s "757.2652359938181"^^xsd:double ;
+    ocs:icrfVy_m_s "519.8409591766411"^^xsd:double ;
+    ocs:icrfVz_m_s "314.5704392126354"^^xsd:double ;
+    ocs:radiusM "1737400"^^xsd:double ;
+    ocs:originApproximate false ;
+    ocs:jplCsvSha256 "559e3adf5459254f3e0f9051e5ce06484b2dc099fb40d42a88c6553ce36082ee" ;
+    dct:source <https://ssd.jpl.nasa.gov/> ;
+    dct:license <https://ssd.jpl.nasa.gov/faq.html> ;
+    prov:wasDerivedFrom <https://ssd.jpl.nasa.gov/api/horizons.api?format=json&COMMAND=%27301%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27VECTORS%27&CENTER=%27500%40399%27&START_TIME=%272026-11-16%27&STOP_TIME=%272026-11-17%27&STEP_SIZE=%271+d%27&OUT_UNITS=%27KM-S%27&VEC_TABLE=%272%27&REF_SYSTEM=%27ICRF%27&REF_PLANE=%27FRAME%27&TIME_TYPE=%27TDB%27&CSV_FORMAT=%27YES%27> .

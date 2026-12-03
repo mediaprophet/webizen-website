@@ -3,7 +3,7 @@ import hashlib,json,subprocess,sys,re
 ROOT=Path(__file__).resolve().parents[2];HERE=Path(__file__).parent
 CORE=Path('C:/github/qualiaDB/crates/qualia-core-db/src');DEPS=Path('C:/github/synth/target-prod/debug/deps')
 mod=(CORE/'domains/geospatial/adapters/mod.rs').read_text(encoding='utf-8')
-fetch=mod[mod.index('fn execute_http_request_bytes('):mod.index('/// Status-only variant')]
+fetch=mod[mod.index('fn execute_http_request_bytes('):mod.index('/// Status-only variant')].replace('rustls::crypto::ring::default_provider()','rustls::crypto::aws_lc_rs::default_provider()')
 impl=mod[mod.index('impl DataAdapter for DemAdapter {'):mod.index('impl DataAdapter for OsmAdapter {')]
 (HERE/'native_adapter_support.rs').write_text('// Exact native source excerpts from adapters/mod.rs, not replacement algorithms.\n'+fetch+impl,encoding='utf-8')
 args=['rustc','--edition','2021',str(HERE/'main.rs'),'--extern','qualia_core_db='+str(DEPS/'libqualia_core_db.rlib'),'-L','dependency='+str(DEPS)]

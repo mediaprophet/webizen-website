@@ -1,0 +1,117 @@
+// Community Grounds Zone Logic — Water & Grade Hydrology, 5 Time Viewports, and ISO-Skid BayBus Summary.
+// Evaluated natively inside Rust/WASM via `PoetSnapshot`.
+//
+// Copyright (c) 2026 Timothy Charles Holborn
+// License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+
+module <https://webizen.au/zones/community_grounds>;
+
+pure fn water_state_at(x: f64, z: f64, y: f64, time_s: f64) -> Record {
+    let in_reach = x >= 270.0 && x <= 385.0;
+    if in_reach && z >= 72.0 && z <= 92.0 {
+        let wave = 0.018 * math.sin(time_s * 0.8 + x * 0.11);
+        let waterline_y = 0.22 + wave;
+        let depth_m = waterline_y - y;
+        return {
+            in_water: y <= waterline_y,
+            waterline_y: waterline_y,
+            depth_m: if depth_m > 0.0 { depth_m } else { 0.0 },
+            flow_x: 0.42,
+            flow_z: 0.06,
+            mode: "river_channel"
+        };
+    }
+    if x >= 354.0 && x <= 363.0 && z >= 63.0 && z <= 71.0 {
+        let waterline_y = 0.20;
+        let depth_m = waterline_y - y;
+        return {
+            in_water: y <= waterline_y,
+            waterline_y: waterline_y,
+            depth_m: if depth_m > 0.0 { depth_m } else { 0.0 },
+            flow_x: 0.04,
+            flow_z: 0.08,
+            mode: "natural_pool"
+        };
+    }
+    if x >= 347.0 && x <= 354.0 && z >= 63.0 && z <= 71.0 {
+        let waterline_y = 0.16;
+        let depth_m = waterline_y - y;
+        return {
+            in_water: y <= waterline_y,
+            waterline_y: waterline_y,
+            depth_m: if depth_m > 0.0 { depth_m } else { 0.0 },
+            flow_x: 0.05,
+            flow_z: 0.06,
+            mode: "reed_bed_wetland"
+        };
+    }
+    return {
+        in_water: false,
+        waterline_y: 0.0,
+        depth_m: 0.0,
+        flow_x: 0.0,
+        flow_z: 0.0,
+        mode: "dry_grade"
+    };
+}
+
+pure fn epoch_viewports() -> List {
+    return [
+        {
+            id: "palaeo",
+            epoch: "~10kya",
+            label: "Palaeo Country",
+            summary: "Country, watercourse, and native grassland/woodland biosphere.",
+            not_a_place_upgrade_claim: true
+        },
+        {
+            id: "pastoral",
+            epoch: "~1926",
+            label: "Pastoral",
+            summary: "Timber stockyard rails, rainwater tank stand, and unsealed oval.",
+            not_a_place_upgrade_claim: true
+        },
+        {
+            id: "recent",
+            epoch: "~2016",
+            label: "Recent",
+            summary: "Showground diesel genset, potable standpipe, and basic ablutions.",
+            not_a_place_upgrade_claim: true
+        },
+        {
+            id: "present",
+            epoch: "2026",
+            label: "Present",
+            summary: "As-found grounds: noticeboard, powered camp bays, standpipe, ablutions, rainwater tank, and river pontoon.",
+            not_a_place_upgrade_claim: true
+        },
+        {
+            id: "nearFuture",
+            epoch: "~2031",
+            label: "Near Future (Kit)",
+            summary: "Hypothetical people-led civics kit layout with ISO-skid racks, microgrid, synfuel CAD plant, and living-water loop.",
+            not_a_place_upgrade_claim: true
+        }
+    ];
+}
+
+pure fn bay_bus_summary(modules: List) -> Record {
+    let mut total_span = 0;
+    let mut net_thermal_kw = 0.0;
+    let mut module_count = 0;
+    for m in modules {
+        total_span = total_span + m.bay_span;
+        net_thermal_kw = net_thermal_kw + m.thermal_export_kw;
+        module_count = module_count + 1;
+    }
+    return {
+        bay_count: 6,
+        bay_pitch_m: 0.90,
+        total_span: total_span,
+        free_bays: if total_span <= 6 { 6 - total_span } else { 0 },
+        fits_iso_20: total_span <= 6,
+        net_thermal_kw: net_thermal_kw,
+        module_count: module_count,
+        coupled_buses: ["Thermal", "DC", "AC", "Water"]
+    };
+}

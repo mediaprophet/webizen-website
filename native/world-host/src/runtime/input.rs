@@ -237,10 +237,33 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
                     }
                     "e" | "E" => {
                         k.prevent_default();
-                        if let Err(err) = super::play::interact_nearest(&mut s.borrow_mut()) {
-                            show_error(err);
+                        let mut w = s.borrow_mut();
+                        match super::space_taxi::handle_world_key(&mut w, &key, "KeyE") {
+                            Ok(true) => true,
+                            Ok(false) => {
+                                if let Err(err) = super::play::interact_nearest(&mut w) {
+                                    show_error(err);
+                                }
+                                true
+                            }
+                            Err(err) => {
+                                show_error(err);
+                                true
+                            }
                         }
-                        true
+                    }
+                    "f" | "F" => {
+                        if super::space_taxi::is_boarded() {
+                            k.prevent_default();
+                            if let Err(err) =
+                                super::space_taxi::handle_world_key(&mut s.borrow_mut(), &key, "KeyF")
+                            {
+                                show_error(err);
+                            }
+                            true
+                        } else {
+                            false
+                        }
                     }
                     _ => false,
                 };

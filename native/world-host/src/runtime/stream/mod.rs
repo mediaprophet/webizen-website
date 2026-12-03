@@ -13,7 +13,10 @@ pub(super) mod tiles;
 
 use super::*;
 use super::catalog::{Catalog, CatalogEntry, SpeciesCatalogEntry, SpeciesLodAsset};
-use super::instances::{InstanceState64, Placement};
+use super::instances::{
+    bury_rhizosphere_placement, snap_trunk_to_soil, InstanceState64, Placement,
+};
+use super::locomotion::{catchment_height_at, catchment_normal_at, catchment_slope_rad_at};
 use super::instruments::species::SpeciesCatalogEntry as InstrumentSpeciesEntry;
 use super::knowledge::QuinIndex;
 use super::play::{CatchmentPlacementRef, EwmStreamTelemetry};
@@ -1781,8 +1784,10 @@ pub(super) fn spawn_catchment_streaming_loop(
                         };
                         let id = qindex_text(&index, p_iri, "id").unwrap_or_default();
                         let tx = qindex_number(&index, p_iri, "translationX").unwrap_or(0.0);
-                        let ty = qindex_number(&index, p_iri, "translationY").unwrap_or(0.0);
                         let tz = qindex_number(&index, p_iri, "translationZ").unwrap_or(0.0);
+                        let authored_y = qindex_number(&index, p_iri, "translationY").unwrap_or(0.0);
+                        let soil_y = catchment_height_at(tx, tz);
+                        let ty = if soil_y.is_finite() { soil_y } else { authored_y };
                         let rx = qindex_number(&index, p_iri, "rotationX").unwrap_or(0.0);
                         let ry = qindex_number(&index, p_iri, "rotationY").unwrap_or(0.0);
                         let rz = qindex_number(&index, p_iri, "rotationZ").unwrap_or(0.0);
@@ -1862,10 +1867,23 @@ pub(super) fn spawn_catchment_streaming_loop(
                     });
 
                     for sp in &catalog_species {
-                        let placements = placements_by_slug
+                        let is_flora = sp.kingdom.eq_ignore_ascii_case("flora");
+                        let placements: Vec<Placement> = placements_by_slug
                             .get(&sp.slug)
                             .cloned()
-                            .unwrap_or_default();
+                            .unwrap_or_default()
+                            .into_iter()
+                            .map(|p| {
+                                if is_flora {
+                                    snap_trunk_to_soil(
+                                        &p,
+                                        catchment_height_at(p.translation[0], p.translation[2]),
+                                    )
+                                } else {
+                                    p
+                                }
+                            })
+                            .collect();
                         upsert_scene_asset(Asset {
                             id: sp.slug.clone(),
                             url: sp.url.clone(),
@@ -1875,10 +1893,17 @@ pub(super) fn spawn_catchment_streaming_loop(
                         });
                         if let Some(ref rhizo) = sp.rhizosphere {
                             let rhizo_placements: Vec<Placement> = placements
-                                .into_iter()
-                                .map(|mut p| {
-                                    p.id = format!("{}-rhizo", p.id);
-                                    p
+                                .iter()
+                                .map(|p| {
+                                    let n = catchment_normal_at(
+                                        p.translation[0],
+                                        p.translation[2],
+                                    );
+                                    let slope = catchment_slope_rad_at(
+                                        p.translation[0],
+                                        p.translation[2],
+                                    );
+                                    bury_rhizosphere_placement(p, n, slope)
                                 })
                                 .collect();
                             upsert_scene_asset(Asset {
@@ -1928,11 +1953,23 @@ pub(super) fn spawn_catchment_streaming_loop(
         let mut last_rhizo = false;
         let mut last_place = String::new();
         let mut stream_frame: u64 = 1;
+        let mut paused_for_space = false;
 
         loop {
             sleep_ms(if initial_uploaded { 240 } else { 80 }).await;
             stream_frame = stream_frame.saturating_add(1);
-            let (force_tick, evict_lru_pending) = take_pending_stream_commands();
+            let (mut force_tick, evict_lru_pending) = take_pending_stream_commands();
+            if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
+                paused_for_space = true;
+                stats.last_stream_note = "catchment-paused-space".into();
+                stats.streaming_phase = "space".into();
+                publish_stream_stats(&stats);
+                continue;
+            }
+            if paused_for_space {
+                paused_for_space = false;
+                force_tick = true;
+            }
 
             let snapshot = {
                 let Ok(w) = state.try_borrow() else {
@@ -1983,6 +2020,19 @@ pub(super) fn spawn_catchment_streaming_loop(
                     continue;
                 }
                 let required_exhibits = ewm.catalog.live_place_base(&place_id);
+                let space_camp_enhancements: Vec<Asset> = w
+                    .scene
+                    .assets
+                    .iter()
+                    .filter(|a| {
+                        !super::celestial_bodies::is_celestial_mesh_id(&a.id)
+                            && (a.id == super::space_taxi::PLAYABLE_SLUG
+                                || a.url.starts_with(super::celestial_bodies::STATIC_PREFIX))
+                            && !ewm.selection.ids.iter().any(|id| id == &a.id)
+                            && !ewm.catalog.species.iter().any(|sp| sp.slug == a.id)
+                    })
+                    .cloned()
+                    .collect();
                 (
                     cam_target,
                     place_id,
@@ -1994,6 +2044,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                     ewm.catalog.entries.clone(),
                     ewm.catalog.species.clone(),
                     ewm.colours.clone(),
+                    space_camp_enhancements,
                 )
             };
 
@@ -2008,6 +2059,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 catalog_entries,
                 catalog_species,
                 scene_colours,
+                space_camp_enhancements,
             ) = snapshot;
 
             stats.tick_count = stats.tick_count.saturating_add(1);
@@ -2112,6 +2164,41 @@ pub(super) fn spawn_catchment_streaming_loop(
                             colour,
                             bytes: entry.bytes,
                             triangles: entry.triangles,
+                        },
+                    );
+                }
+            }
+
+            // Pin non-celestial space-camp Enhancement assets (such as parked ocs-star-taxi)
+            // when in LocalEnu without altering the 24-asset first-paint four-tuple.
+            if super::locomotion::current_regime() == super::ocs_frames::ScaleRegime::LocalEnu {
+                for asset in &space_camp_enhancements {
+                    if meta_map.contains_key(&asset.id)
+                        || filtered_base.iter().any(|id| id == &asset.id)
+                        || catalog_species.iter().any(|sp| sp.slug == asset.id)
+                    {
+                        continue;
+                    }
+                    let (bytes_est, tris_est) = catalog_entries
+                        .iter()
+                        .find(|e| e.scene_id == asset.id && e.bytes > 0 && e.triangles > 0)
+                        .map(|e| (e.bytes, e.triangles))
+                        .unwrap_or((1_300_000, 16_000));
+                    desired.push(selection::DesiredAsset {
+                        id: asset.id.clone(),
+                        lod_level: selection::LodLevel::Lod0,
+                        bytes: bytes_est,
+                        triangles: tris_est,
+                        pinned: true,
+                    });
+                    meta_map.insert(
+                        asset.id.clone(),
+                        StreamAssetMeta {
+                            url: asset.url.clone(),
+                            sha256: asset.sha256.clone(),
+                            colour: asset.colour,
+                            bytes: bytes_est,
+                            triangles: tris_est,
                         },
                     );
                 }
@@ -2421,6 +2508,15 @@ pub(super) fn spawn_catchment_streaming_loop(
             // Submit the budget-bounded merged scene to QualiaPortal (never borrowing across await).
             for _ in 0..16 {
                 if let Ok(mut w) = state.try_borrow_mut() {
+                    if super::locomotion::current_regime()
+                        != super::ocs_frames::ScaleRegime::LocalEnu
+                        || w.celestial_js_assets.is_some()
+                    {
+                        paused_for_space = true;
+                        stats.last_stream_note = "catchment-paused-space-upload".into();
+                        publish_stream_stats(&stats);
+                        break;
+                    }
                     if let Some(ewm) = w.ewm.as_ref() {
                         if ewm.busy.load(std::sync::atomic::Ordering::SeqCst) {
                             break;
