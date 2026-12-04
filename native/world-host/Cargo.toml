@@ -79,6 +79,12 @@ etalon-sense-core = { path = "C:/github/etalon/crates/etalon-sense-core" }
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false
 
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+
 [profile.release.package.fips204]
 opt-level = "z"
 

@@ -3,19 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="ISO 20-ft Containerized Skid Plant in Community Grounds — Webizen Construct.">
-<title>Skid Plant · Cotter Corridor · Webizen</title>
+<meta name="description" content="Microgrid &amp; Plant Row — Cotter Valley · Webizen — authored in VibeScript and Q42 and rendered by QualiaPortal.">
+<title>Microgrid &amp; Plant Row — Cotter Valley · Webizen</title>
 <link rel="stylesheet" href="/world/native.css">
 </head>
 <body>
 <a class="skip" href="#native-world-ui">Skip to world controls</a>
-<canvas id="native-world" data-construct="qualia://construct/webizen" data-place-uri="qualia://construct/webizen/cotter-corridor/skid-plant" data-hmc-zone="/production/zones/community-grounds.hmc" data-construct-dir="/data/ewm/construct-directory.q42" data-default-epoch="nearFuture" data-focus-slug="skid-iso-20-plant" data-ewm-streaming="0" data-scene="/production/cotter-drive/scene.json" data-drive-region="/production/cotter-drive/region.json" data-world-tiles="/data/ewm/world-tiles.json" data-world-tiles-q42="/data/ewm/world-tiles.q42" data-packs-index="/data/ewm/packs-index.json" data-default-spawn="community-grounds" data-default-pack="civics-welfare" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
-<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Construct manifolds and reading routes"><a class="manifold-nav" href="/" aria-current="page">M1 · Cotter Corridor</a><a class="manifold-nav" href="/native.html#field-studio">M2 · Field Studio &amp; Space Camp</a><a class="manifold-nav" href="/native.html#earth-solar-orbit">M0 · Heliosphere &amp; Solar System</a><a href="/publication/reading.html">Read the world</a><a href="/atlas/">The ecosystem</a><a href="/lab/">Tests &amp; benchmarks</a><a href="/journey/">The journey</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
+<canvas id="native-world" data-scene="/production/lush-woodland/scene.q42" data-construct="qualia://construct/webizen" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/production/zones/community-grounds.hmc" data-default-spawn="skid-plant" data-default-epoch="nearFuture" data-place-uri="qualia://construct/webizen/cotter-corridor/skid-plant" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
+<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Living world regions and reading routes"><a class="manifold-nav" data-region-nav="field-studio" href="/#field-studio" aria-current="page">Field Studio &amp; Camp</a><a class="manifold-nav" data-region-nav="community-grounds" href="/#community-grounds">Cotter &amp; Community Grounds</a><a class="manifold-nav" data-region-nav="earth-solar-orbit" href="/#earth-solar-orbit">Earth &amp; Solar System</a><a href="/publication/reading.html">Read</a><a href="/atlas/">Ecosystem</a><a href="/journey/">Journey</a><a href="/lab/">Laboratory</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
 <main id="native-world-ui" hidden></main>
-<div id="native-world-status" role="status" aria-live="polite">Opening ISO Skid Plant…</div>
+<div id="native-world-status" role="status" aria-live="polite">Opening the living world…</div>
 <noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the world without scripts.</a></p></noscript>
-<script src="/world/gl-debug.js"></script>
-<!-- Loader only. All application behaviour is compiled in native/world-host. -->
+<!-- Generated wasm-bindgen loader only. All world logic is VibeScript, Q42, and Rust/WASM. -->
 <script type="module">import init from '/pkg/native-world/webizen_world.js';await init();</script>
 </body>
 </html>

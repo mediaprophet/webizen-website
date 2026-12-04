@@ -314,6 +314,14 @@ pub async fn boot() -> Result<(), JsValue> {
                 "cosmos-catalog.q42",
             );
         }
+        if let Ok(construct_dir_bytes) = bytes("/data/ewm/construct-directory.q42", 512 * 1024).await {
+            let _ = super::knowledge::admit(
+                &mut host,
+                &construct_dir_bytes,
+                "construct-directory",
+                "construct-directory.q42",
+            );
+        }
         let q42_bytes = bytes(&scene_url, 16 * 1024 * 1024).await?;
         let scene_hash = hash(&q42_bytes);
         super::knowledge::admit(&mut host, &q42_bytes, "scene", "scene.q42").map_err(err)?;
@@ -648,6 +656,7 @@ pub async fn boot() -> Result<(), JsValue> {
             graphics_init.device_tier.as_str().to_string(),
             graphics_init.tier_budget,
         );
+        super::hmc_zone_loader::spawn_community_grounds_hmc_streamer(state.clone());
     }
     let s = state.clone();
     event(

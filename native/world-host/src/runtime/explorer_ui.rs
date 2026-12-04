@@ -17,7 +17,7 @@ const VIBE_URL: &str = "/world/explorer-character.vibe";
 const PROFILE_STORAGE_KEY: &str = "webizen.character-profile.v1";
 const CG_STORAGE_KEY: &str = "webizen.community-grounds-progress.v1";
 const SHARED_CONSTRUCT_RULES: &str =
-    "OCS v2.2.0 Cosmic Coordinates · 30 cm world-grid-suite.q42 · Q42VOL v4";
+    "Seamless multi-scale world · Streamed Q42, VibeScript & HMC";
 
 #[derive(Clone, Debug)]
 struct ExplorerUiState {
@@ -209,37 +209,37 @@ fn esc_html(input: &str) -> String {
 fn default_manifolds() -> Vec<Value> {
     vec![
         json!({
-            "id": "M0",
-            "label": "M0 · Heliosphere & Solar System",
-            "short_label": "M0 · Heliosphere",
-            "href": "/native.html?ewm=1#earth-solar-orbit",
-            "desc": "Solar ICRF, Earth/Moon/Sun/Starman, Space Weather .emf"
+            "id": "M2",
+            "label": "Field Studio & Space Camp",
+            "short_label": "Field Studio & Camp",
+            "href": "#field-studio",
+            "desc": "Bushland riparian clearing, solar camper rig, 30 native SE Australian species, and Star Taxi pad"
         }),
         json!({
             "id": "M1",
-            "label": "M1 · Cotter Valley & Stromlo Corridor",
-            "short_label": "M1 · Cotter Corridor",
-            "href": "/",
-            "desc": "4.2 km ACT GIS corridor, Community Grounds, Mount Stromlo Observatory Ridge, 30 cm world-grid-suite.q42"
+            "label": "Cotter & Community Grounds",
+            "short_label": "Community Grounds",
+            "href": "#community-grounds",
+            "desc": "Downstream river terrace, cooperative camp bays, solar microgrid, living water, and 5-epoch history"
         }),
         json!({
-            "id": "M2",
-            "label": "M2 · Bushland Field Studio & Space Camp",
-            "short_label": "M2 · Field Studio",
-            "href": "/native.html?ewm=1#field-studio",
-            "desc": "600 m biosphere catchment, 30 intenteco species, OCS Star Taxi pad"
+            "id": "M0",
+            "label": "Earth & Solar System",
+            "short_label": "Earth & Solar System",
+            "href": "#earth-solar-orbit",
+            "desc": "Earth globe, Moon, Sun, Mars, Jupiter, Saturn, Starman exhibit, and space weather fields"
         }),
     ]
 }
 
 fn default_chart_routes() -> Vec<Value> {
     vec![
-        json!({ "id": "camp-to-moon",    "label": "Moon",    "desc": "LocalEnu -> LEO -> Lunar ICRF" }),
-        json!({ "id": "camp-to-mars",    "label": "Mars",    "desc": "Heliocentric Mars transfer" }),
-        json!({ "id": "camp-to-jupiter", "label": "Jupiter", "desc": "Outer Jovian transfer" }),
-        json!({ "id": "camp-to-saturn",  "label": "Saturn",  "desc": "Ringed system transfer" }),
-        json!({ "id": "camp-to-sun",     "label": "Sun",     "desc": "Photosphere & magnetics" }),
-        json!({ "id": "camp-to-starman", "label": "Starman", "desc": "Heliocentric ellipse rendezvous" }),
+        json!({ "id": "camp-to-moon",    "label": "Moon",    "desc": "Ascend from camp through low orbit to the Moon" }),
+        json!({ "id": "camp-to-mars",    "label": "Mars",    "desc": "Heliocentric transfer to Mars" }),
+        json!({ "id": "camp-to-jupiter", "label": "Jupiter", "desc": "Outer solar system transfer to Jupiter" }),
+        json!({ "id": "camp-to-saturn",  "label": "Saturn",  "desc": "Ringed system transfer to Saturn" }),
+        json!({ "id": "camp-to-sun",     "label": "Sun",     "desc": "Solar photosphere and magnetic field approach" }),
+        json!({ "id": "camp-to-starman", "label": "Starman", "desc": "Heliocentric ellipse exhibit rendezvous" }),
     ]
 }
 
@@ -248,20 +248,13 @@ fn select_chart_route(route_id: &str) {
         "webizen:select-space-path",
         &json!({ "path_id": route_id }),
     );
-    let Some(win) = web_sys::window() else {
-        return;
-    };
-    let loc = win.location();
-    let path = loc.pathname().unwrap_or_default();
-    if !path.ends_with("native.html")
-        && !path.contains("/p/heliosphere/")
-        && !path.contains("/p/field-studio/")
-    {
-        if let Ok(Some(ss)) = win.session_storage() {
-            let _ = ss.set_item("webizen.pending-space-path.v1", route_id);
-        }
-        let _ = loc.assign("/native.html?ewm=1#earth-solar-orbit");
+    if let Some(win) = web_sys::window() {
+        let _ = win.location().set_hash("#earth-solar-orbit");
     }
+    super::ui::emit_custom_event(
+        "webizen:manifold-select",
+        &json!({ "hash": "earth-solar-orbit", "path_id": route_id }),
+    );
 }
 
 fn atmospheric_veil_opacity(altitude_m: f64) -> f64 {
@@ -311,23 +304,27 @@ pub(super) fn sync_atmospheric_transition_veil(altitude_m: f64) {
 
 pub(super) fn current_manifold_id() -> &'static str {
     let Some(win) = web_sys::window() else {
-        return "M1";
+        return "M2";
     };
     let loc = win.location();
+    let hash = loc.hash().unwrap_or_default();
+    let h = hash.trim_start_matches('#');
+    if h == "earth-solar-orbit" || h == "heliosphere" || h == "saturn" {
+        return "M0";
+    }
+    if h == "community-grounds" || h == "skid-plant" || h == "living-water" {
+        return "M1";
+    }
+    if !h.is_empty() {
+        return "M2";
+    }
     let path = loc.pathname().unwrap_or_default();
     if path.contains("/p/heliosphere/") {
         "M0"
-    } else if path.contains("/p/field-studio/") {
-        "M2"
-    } else if path.ends_with("native.html") {
-        let hash = loc.hash().unwrap_or_default();
-        if hash == "#earth-solar-orbit" {
-            "M0"
-        } else {
-            "M2"
-        }
-    } else {
+    } else if path.contains("/p/cotter-corridor/") || path.contains("/cotter") {
         "M1"
+    } else {
+        "M2"
     }
 }
 
@@ -346,24 +343,43 @@ pub(super) fn refresh_epoch_chrome() {
     render_drawer();
 }
 
+pub(super) fn close_drawer() {
+    let was_open = UI_STATE.with(|u| {
+        let mut s = u.borrow_mut();
+        let prev = s.drawer_open;
+        s.drawer_open = false;
+        prev
+    });
+    if was_open {
+        render_bar();
+        render_drawer();
+    }
+}
+
 pub(super) fn navigate_to_manifold(href: &str) {
     let Some(win) = web_sys::window() else {
         return;
     };
     let loc = win.location();
-    let path = loc.pathname().unwrap_or_default();
-    if path.ends_with("native.html") && href.starts_with("/native.html") {
-        if let Some((_, hash)) = href.split_once('#') {
-            let target_hash = format!("#{hash}");
-            let cur_hash = loc.hash().unwrap_or_default();
-            if cur_hash != target_hash {
-                let _ = loc.set_hash(&target_hash);
-            }
-            super::ui::emit_custom_event("webizen:manifold-select", &json!({ "hash": hash }));
-            return;
+    let trimmed = href.trim();
+    let hash_target = if let Some((_, h)) = trimmed.split_once('#') {
+        Some(h)
+    } else if trimmed == "/" || trimmed.contains("community-grounds") || trimmed == "/cotter/" {
+        Some("community-grounds")
+    } else {
+        None
+    };
+    if let Some(h) = hash_target {
+        let target_hash = format!("#{h}");
+        if loc.hash().unwrap_or_default() != target_hash {
+            let _ = loc.set_hash(&target_hash);
         }
+        super::ui::emit_custom_event("webizen:manifold-select", &json!({ "hash": h }));
+        render_bar();
+        render_drawer();
+        return;
     }
-    let _ = loc.assign(href);
+    let _ = loc.assign(trimmed);
 }
 
 pub(super) fn sync_focus_state(in_car: bool) {
@@ -464,17 +480,17 @@ fn default_zone_for_manifold(manifold_id: &str) -> &'static str {
 
 fn current_place_title(manifold_id: &str) -> &'static str {
     match manifold_id {
-        "M0" => "M0 · Heliosphere & Solar System",
-        "M2" => "M2 · Bushland Field Studio",
-        _ => "M1 · Cotter Valley & Community Grounds",
+        "M0" => "Earth & Solar System",
+        "M1" => "Cotter & Community Grounds",
+        _ => "Field Studio & Space Camp",
     }
 }
 
 fn open_construct_href(manifold_id: &str, epoch: TimeViewport) -> String {
     match manifold_id {
-        "M0" => format!("/native.html?ewm=1&epoch={}#earth-solar-orbit", epoch.as_slug()),
-        "M2" => format!("/native.html?ewm=1&epoch={}#field-studio", epoch.as_slug()),
-        _ => format!("/?stop=community-grounds&epoch={}", epoch.as_slug()),
+        "M0" => format!("/?epoch={}#earth-solar-orbit", epoch.as_slug()),
+        "M1" => format!("/?epoch={}#community-grounds", epoch.as_slug()),
+        _ => format!("/?epoch={}#field-studio", epoch.as_slug()),
     }
 }
 
@@ -599,50 +615,25 @@ fn render_bar() {
             );
         }
 
-        let sex_lbl = if s.sex == "female" { "Female" } else { "Male" };
         let done_count = s.completed_milestones.len();
         let total_cg = s.milestones.len().max(6);
-        let time_lbl = s
-            .time_presets
-            .iter()
-            .find(|t| t["id"].as_str() == Some(s.active_time.as_str()))
-            .and_then(|t| t["label"].as_str())
-            .unwrap_or("Golden Hr");
-        let hide_label = if s.clean_view { "Show UI" } else { "Hide UI" };
-        let epoch_chip = if manifold_id == "M1" {
-            format!(
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds" title="Time Viewport Epoch ({})">{}</button>"#,
-                esc_html(epoch.short_label()),
-                esc_html(epoch.bar_chip_label()),
-            )
-        } else {
-            String::new()
-        };
+        let char_open = s.drawer_open && s.active_tab == "character";
+        let cg_open = s.drawer_open && s.active_tab == "grounds";
+        let nav_open = s.drawer_open && (s.active_tab == "nav" || s.active_tab == "time");
         format!(
             concat!(
-                r#"<span class="wex-focus-switch" role="group" aria-label="Active interactive focus">"#,
-                r#"<button type="button" data-act="focus-character" aria-pressed="{}">Character</button>"#,
-                r#"<button type="button" data-act="focus-car" aria-pressed="{}">Car<span class="wex-kbd-hint"> (F)</span></button>"#,
-                r#"</span>"#,
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="character">{} ({})</button>"#,
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds">Community Grounds ({}/{})</button>"#,
-                r#"{}"#,
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="time">World: {}</button>"#,
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="nav">Manifolds</button>"#,
-                r#"<button type="button" class="wex-menu-btn" data-act="toggle-menu" aria-expanded="{}">Menu</button>"#,
-                r#"<button type="button" class="wex-clean-btn" data-act="toggle-clean-view" aria-pressed="{}">{}</button>"#
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="character" aria-expanded="{}">Explorer · {}</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds" aria-expanded="{}">Community Grounds · {}/{}</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="nav" aria-expanded="{}">Regions &amp; Space</button>"#,
+                r#"<button type="button" class="wex-menu-btn" data-act="toggle-menu" aria-expanded="{}">Menu</button>"#
             ),
-            if !s.in_car { "true" } else { "false" },
-            if s.in_car { "true" } else { "false" },
+            if char_open { "true" } else { "false" },
             esc_html(&s.name),
-            sex_lbl,
+            if cg_open { "true" } else { "false" },
             done_count,
             total_cg,
-            epoch_chip,
-            esc_html(time_lbl),
+            if nav_open { "true" } else { "false" },
             if s.drawer_open { "true" } else { "false" },
-            if s.clean_view { "true" } else { "false" },
-            hide_label,
         )
     });
     bar.set_inner_html(&html);
@@ -708,27 +699,27 @@ fn render_drawer() {
                 }
                 format!(
                     concat!(
-                        r#"<div class="wex-field"><label>Character Body / Frame (SKL1 Articulated Rig)</label>"#,
+                        r#"<div class="wex-field"><label>Explorer Character</label>"#,
                         r#"<div class="wex-seg">"#,
                         r#"<button type="button" data-sex="male" aria-pressed="{}">Male Explorer</button>"#,
                         r#"<button type="button" data-sex="female" aria-pressed="{}">Female Explorer</button>"#,
                         r#"</div></div>"#,
-                        r#"<div class="wex-field"><label for="wex-name">Character Name</label>"#,
+                        r#"<div class="wex-field"><label for="wex-name">Name</label>"#,
                         r#"<input id="wex-name" type="text" maxlength="32" value="{}"></div>"#,
                         r#"<div class="wex-field"><label for="wex-role">Community Role</label>"#,
                         r#"<select id="wex-role">{}</select></div>"#,
                         r#"<div class="wex-field"><label for="wex-kit">Field Kit</label>"#,
                         r#"<select id="wex-kit">{}</select></div>"#,
-                        r#"<div class="wex-field"><label for="wex-height">Build / Stature Scale: {}%</label>"#,
+                        r#"<div class="wex-field"><label for="wex-height">Stature: {}%</label>"#,
                         r#"<input id="wex-height" type="range" min="0.92" max="1.08" step="0.02" value="{:.2}" style="width:100%"></div>"#,
-                        r#"<div class="wex-field"><label>Movement &amp; Postures</label><div class="wex-actions" style="margin-top:0;">{}</div></div>"#,
+                        r#"<div class="wex-field"><label>Postures &amp; Gestures</label><div class="wex-actions" style="margin-top:0;">{}</div></div>"#,
                         r#"<div class="wex-actions">"#,
-                        r#"<button type="button" data-act="focus-character">Focus Character (On Foot)</button>"#,
-                        r#"<button type="button" data-act="focus-car">Focus Car (Drive)</button>"#,
+                        r#"<button type="button" data-act="focus-character">Walk On Foot</button>"#,
+                        r#"<button type="button" data-act="focus-car">Drive Rig (F)</button>"#,
                         r#"<button type="button" data-act="toggle-view">1st / 3rd Person (V)</button>"#,
-                        r#"<button type="button" data-act="goto-grounds">Go to Community Grounds</button>"#,
+                        r#"<button type="button" data-act="goto-grounds">Visit Community Grounds</button>"#,
                         r#"</div>"#,
-                        r#"<p class="wex-note">Powered by <code>explorer-character.vibe</code> in Rust/WASM. Controls: <strong>WASD / Arrows</strong> walk, <strong>Shift</strong> run, <strong>C</strong> crouch, <strong>X</strong> sit, <strong>Space</strong> jump, <strong>E</strong> interact, <strong>Q</strong> wave, <strong>V</strong> camera, <strong>F</strong> Car.</p>"#
+                        r#"<p class="wex-note">Controls: <strong>WASD / Arrows</strong> walk, <strong>Shift</strong> sprint, <strong>C</strong> crouch, <strong>X</strong> sit, <strong>Space</strong> hop, <strong>E</strong> inspect, <strong>Q</strong> wave, <strong>V</strong> camera, <strong>F</strong> drive.</p>"#
                     ),
                     if s.sex == "male" { "true" } else { "false" },
                     if s.sex == "female" { "true" } else { "false" },
@@ -834,17 +825,16 @@ fn render_drawer() {
                     ));
                 }
                 chart_btns.push_str(
-                    r#"<button type="button" class="wex-chart-btn wex-chart-btn-orbit" data-manifold-href="/native.html?ewm=1#earth-solar-orbit" title="Jump directly to Earth & Solar Orbit manifold">Earth Orbit</button>"#,
+                    r##"<button type="button" class="wex-chart-btn wex-chart-btn-orbit" data-manifold-href="#earth-solar-orbit" title="Fly directly to Earth & Solar Orbit">Earth &amp; Solar Orbit</button>"##,
                 );
                 let mut links = String::new();
                 if s.nav_routes.is_empty() {
                     for (href, label, desc) in [
                         ("/publication/reading.html", "Read the world", "Accessible text & diagrams"),
-                        ("/?stop=community-grounds", "Community Grounds", "Establish the shared precinct"),
-                        ("/cotter/", "Cotter drive", "Cotter Valley open-world corridor"),
-                        ("/atlas/", "The ecosystem", "Species, habitat & commons atlas"),
-                        ("/lab/", "Tests & benchmarks", "Live WebGPU & Q42 verification"),
+                        ("#community-grounds", "Community Grounds", "Establish the shared river precinct"),
+                        ("/atlas/", "Ecosystem guide", "Sixteen platform parts, explained"),
                         ("/journey/", "The journey", "Overland stages & story"),
+                        ("/lab/", "Infosphere laboratory", "Native Q42 queries & Synth production"),
                     ] {
                         links.push_str(&format!(
                             r#"<a class="wex-nav-link" href="{}"><strong>{}</strong><span>{}</span></a>"#,
@@ -864,27 +854,23 @@ fn render_drawer() {
                         ));
                     }
                 }
+                let active_place = current_place_title(active_manifold);
                 format!(
                     concat!(
                         r#"<div class="wex-construct-header">"#,
-                        r#"<div class="wex-construct-top"><code>{}</code><span class="wex-manifold-badge">{} Active</span></div>"#,
+                        r#"<div class="wex-construct-top"><strong>{}</strong><span class="wex-manifold-badge">Current Region</span></div>"#,
                         r#"<div class="wex-construct-explorer">Explorer: <strong>{} ({})</strong></div>"#,
                         r#"<p class="wex-construct-rules">{}</p>"#,
                         r#"</div>"#,
-                        r#"<div class="wex-field"><label>Construct Manifolds</label>"#,
+                        r#"<div class="wex-field"><label>World Regions</label>"#,
                         r#"<div class="wex-nav-list">{}</div></div>"#,
                         r#"{}"#,
-                        r#"<div class="wex-field wex-chart-bar"><label>Solar System Quick-Chart Jump Bar</label>"#,
+                        r#"<div class="wex-field wex-chart-bar"><label>Solar System Destinations</label>"#,
                         r#"<div class="wex-chart-grid">{}</div></div>"#,
-                        r#"<div class="wex-field"><label>Pages &amp; Routes</label>"#,
-                        r#"<div class="wex-nav-list">{}</div></div>"#,
-                        r#"<div class="wex-actions" style="margin-top:12px;">"#,
-                        r#"<button type="button" data-act="toggle-clean-view">Hide All UI (Clean View)</button>"#,
-                        r#"<button type="button" data-act="toggle-touch">Toggle Touch Controls</button>"#,
-                        r#"</div>"#
+                        r#"<div class="wex-field"><label>Reading &amp; Reference</label>"#,
+                        r#"<div class="wex-nav-list">{}</div></div>"#
                     ),
-                    esc_html(&s.construct_uri),
-                    active_manifold,
+                    esc_html(active_place),
                     esc_html(&s.name),
                     sex_lbl,
                     esc_html(&s.shared_rules),
@@ -921,25 +907,11 @@ fn render_drawer() {
                 }
                 format!(
                     concat!(
-                        r#"<div class="wex-field"><label>Screen Overlays (Show / Hide Boxes)</label>"#,
-                        r#"<div class="wex-actions" style="margin-top:0;">"#,
-                        r#"<button type="button" data-act="toggle-radar" aria-pressed="{}">Radar &amp; Speed: {}</button>"#,
-                        r#"<button type="button" data-act="toggle-tools" aria-pressed="{}">Tools &amp; Sound: {}</button>"#,
-                        r#"<button type="button" data-act="toggle-lenses" aria-pressed="{}">X-Ray Lenses: {}</button>"#,
-                        r#"<button type="button" data-act="toggle-clean-view" aria-pressed="{}">Hide All UI</button>"#,
-                        r#"</div></div>"#,
                         r#"<div class="wex-field"><label>Bush Time of Day</label>"#,
                         r#"<div class="wex-time-grid">{}</div></div>"#,
                         r#"<p class="wex-note">{}</p>"#,
                         r#"<p class="wex-note">In the Australian bush, birds appear intermittently through the day while kangaroos, wallabies, wombats &amp; platypus emerge mainly at <strong>Dawn</strong>, <strong>Golden Hour</strong>, and <strong>Dusk</strong>.</p>"#
                     ),
-                    if s.show_radar { "true" } else { "false" },
-                    if s.show_radar { "Shown" } else { "Hidden" },
-                    if s.show_tools { "true" } else { "false" },
-                    if s.show_tools { "Shown" } else { "Hidden" },
-                    if s.show_lenses { "true" } else { "false" },
-                    if s.show_lenses { "Shown" } else { "Hidden" },
-                    if s.clean_view { "true" } else { "false" },
                     btns,
                     active_note,
                 )
@@ -948,13 +920,13 @@ fn render_drawer() {
 
         format!(
             concat!(
-                r#"<div class="wex-head"><h2>Webizen Menu</h2>"#,
-                r#"<button type="button" class="wex-close" data-act="close">× Close</button></div>"#,
+                r#"<div class="wex-head"><h2>Explorer &amp; World</h2>"#,
+                r#"<button type="button" class="wex-close" data-act="close">Close</button></div>"#,
                 r#"<div class="wex-tabs wex-tabs-4" role="tablist">"#,
-                r#"<button type="button" role="tab" data-tab="character" aria-selected="{}">Character</button>"#,
+                r#"<button type="button" role="tab" data-tab="character" aria-selected="{}">Explorer</button>"#,
                 r#"<button type="button" role="tab" data-tab="grounds" aria-selected="{}">Grounds</button>"#,
-                r#"<button type="button" role="tab" data-tab="time" aria-selected="{}">World</button>"#,
-                r#"<button type="button" role="tab" data-tab="nav" aria-selected="{}">Manifolds</button>"#,
+                r#"<button type="button" role="tab" data-tab="time" aria-selected="{}">Lighting</button>"#,
+                r#"<button type="button" role="tab" data-tab="nav" aria-selected="{}">Regions</button>"#,
                 r#"</div>{}"#
             ),
             if s.active_tab == "character" { "true" } else { "false" },
@@ -971,23 +943,32 @@ fn dispatch_action(state: &Shared, act: &str, tab: Option<String>) {
     match act {
         "toggle-drawer" => {
             let next_tab = tab.unwrap_or_else(|| "character".into());
-            UI_STATE.with(|u| {
+            let opened = UI_STATE.with(|u| {
                 let mut s = u.borrow_mut();
                 if s.drawer_open && s.active_tab == next_tab {
                     s.drawer_open = false;
+                    false
                 } else {
                     s.active_tab = next_tab;
                     s.drawer_open = true;
+                    true
                 }
             });
+            if opened {
+                super::ui::emit_custom_event("webizen:explorer-drawer-open", &json!({}));
+            }
             render_bar();
             render_drawer();
         }
         "toggle-menu" => {
-            UI_STATE.with(|u| {
+            let opened = UI_STATE.with(|u| {
                 let mut s = u.borrow_mut();
                 s.drawer_open = !s.drawer_open;
+                s.drawer_open
             });
+            if opened {
+                super::ui::emit_custom_event("webizen:explorer-drawer-open", &json!({}));
+            }
             render_bar();
             render_drawer();
         }
@@ -1360,6 +1341,25 @@ fn wire_dom_events(state: &Shared, bar: &Element, drawer: &Element) -> Result<()
                         civics_kit_hud::open_inspector(card);
                     }
                     render_drawer();
+                }
+            }
+        })?;
+
+        super::event(win.unchecked_ref(), "webizen:drawer-change", move |e| {
+            if let Ok(detail) = js_sys::Reflect::get(e.as_ref(), &"detail".into()) {
+                if let Ok(active_val) = js_sys::Reflect::get(&detail, &"active".into()) {
+                    if active_val.as_string().as_deref().is_some_and(|a| a != "none") {
+                        let was_open = UI_STATE.with(|u| {
+                            let mut s = u.borrow_mut();
+                            let prev = s.drawer_open;
+                            s.drawer_open = false;
+                            prev
+                        });
+                        if was_open {
+                            render_bar();
+                            render_drawer();
+                        }
+                    }
                 }
             }
         })?;

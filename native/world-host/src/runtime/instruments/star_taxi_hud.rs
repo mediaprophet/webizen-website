@@ -397,18 +397,14 @@ pub fn install() -> Result<(), JsValue> {
     root.set_attribute("data-star-taxi-hud", "1")?;
     root.set_class_name("star-taxi-hud");
     root.set_attribute("role", "region")?;
-    root.set_attribute("aria-label", "OCS Star Taxi cabin HUD")?;
+    root.set_attribute("aria-label", "Star Taxi cabin instruments")?;
     root.set_attribute("hidden", "")?;
-    root.set_attribute(
-        "style",
-        "position:fixed;right:4%;left:auto;top:254px;z-index:8;max-width:min(21rem,44vw);max-height:calc(100vh - 274px);overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.35;color:#f4f1ea;background:rgba(8,12,18,0.78);border:1px solid rgba(213,216,181,0.35);padding:8px 10px;border-radius:8px;pointer-events:auto;",
-    )?;
     root.set_text_content(None);
 
     let head = doc().create_element("div")?;
-    head.set_attribute("style", "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;")?;
+    head.set_class_name("star-taxi-hud-head");
     let title = doc().create_element("strong")?;
-    title.set_text_content(Some("OCS Star Taxi"));
+    title.set_text_content(Some("Star Taxi Cabin"));
     head.append_child(&title)?;
     let min_btn = doc().create_element("button")?;
     min_btn.set_id(MINIMIZE_BUTTON_ID);
@@ -555,6 +551,57 @@ pub fn sync(input: &CabinHudInput<'_>) -> Result<(), JsValue> {
 }
 
 #[cfg(target_arch = "wasm32")]
+fn friendly_regime_display(raw_badge: &str) -> &'static str {
+    if raw_badge.ends_with("GalacticCosmos") {
+        "Envelope · Milky Way Sector"
+    } else if raw_badge.ends_with("HeliocentricIcrf") {
+        "Envelope · Deep Space (Solar System)"
+    } else if raw_badge.ends_with("PlanetaryWgs84") {
+        "Envelope · Earth Orbit (10–10,000 km)"
+    } else {
+        "Envelope · Canberra Catchment (< 10 km)"
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn friendly_usri_display(raw_usri: &str) -> &'static str {
+    if raw_usri.contains("moon:icrf") {
+        "Reference Body · Moon (Luna)"
+    } else if raw_usri.contains("sun:icrf") {
+        "Reference Body · Sun (Sol)"
+    } else if raw_usri.contains("starman-roadster") {
+        "Reference Body · Starman Exhibit"
+    } else if raw_usri.contains("mars:icrf") {
+        "Reference Body · Mars"
+    } else if raw_usri.contains("cosmos:galactic") {
+        "Reference Body · Milky Way"
+    } else {
+        "Reference Body · Earth"
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn friendly_path_display(raw_path: &str) -> String {
+    let body = raw_path.strip_prefix("PATH ").unwrap_or(raw_path);
+    format!(
+        "Route · {}",
+        body.replace("camp", "Camp")
+            .replace("LEO", "Low Orbit")
+            .replace(" -> ", " → ")
+    )
+}
+
+#[cfg(target_arch = "wasm32")]
+fn friendly_copilot_display(raw_copilot: &str) -> String {
+    let body = raw_copilot.strip_prefix("GROK ").unwrap_or(raw_copilot);
+    body.replace("LocalEnu", "Canberra bushland")
+        .replace("PlanetaryWgs84 climb", "Earth orbital climb")
+        .replace("PlanetaryWgs84", "Earth orbit")
+        .replace("HeliocentricIcrf", "Solar System space")
+        .replace("GalacticCosmos", "Galactic space")
+}
+
+#[cfg(target_arch = "wasm32")]
 fn paint(frame: &CabinHudFrame) -> Result<(), JsValue> {
     let Some(root) = doc().get_element_by_id(HUD_ROOT_ID) else {
         return Ok(());
@@ -566,10 +613,33 @@ fn paint(frame: &CabinHudFrame) -> Result<(), JsValue> {
         return Ok(());
     }
     apply_minimized_dom(&root, frame.minimized);
-    text(PANEL_REGIME_ID, &frame.regime_badge);
-    text(PANEL_USRI_ID, &frame.usri_header);
-    text(PANEL_PATH_ID, &frame.path_card);
-    text(PANEL_COPILOT_ID, &frame.copilot_line);
+    for (id, raw_val, human_val) in [
+        (
+            PANEL_REGIME_ID,
+            frame.regime_badge.as_str(),
+            friendly_regime_display(&frame.regime_badge).to_string(),
+        ),
+        (
+            PANEL_USRI_ID,
+            frame.usri_header.as_str(),
+            friendly_usri_display(&frame.usri_header).to_string(),
+        ),
+        (
+            PANEL_PATH_ID,
+            frame.path_card.as_str(),
+            friendly_path_display(&frame.path_card),
+        ),
+        (
+            PANEL_COPILOT_ID,
+            frame.copilot_line.as_str(),
+            friendly_copilot_display(&frame.copilot_line),
+        ),
+    ] {
+        if let Some(el) = doc().get_element_by_id(id) {
+            let _ = el.set_attribute("data-raw", raw_val);
+            el.set_text_content(Some(&human_val));
+        }
+    }
     let in_space = !frame.regime_badge.ends_with("LocalEnu");
     LAST_IN_SPACE.with(|c| c.set(in_space));
     refresh_space_weather_dom(in_space);

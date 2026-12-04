@@ -154,7 +154,33 @@ async fn yield_browser() -> Result<(), JsValue> {
 pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
     let root = element("native-proof-lab", "details")?;
     root.set_class_name("native-proof-lab");
-    add(&root, "summary", "", "Open the proof laboratory")?;
+    let lab_requested = {
+        let canvas_lab = doc()
+            .get_element_by_id("native-world")
+            .and_then(|c| c.get_attribute("data-lab"))
+            .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+        let (query_lab, hash_lab) = web_sys::window()
+            .map(|w| {
+                let loc = w.location();
+                let q = loc.search().unwrap_or_default();
+                let h = loc.hash().unwrap_or_default();
+                (
+                    q.trim_start_matches('?')
+                        .split('&')
+                        .any(|p| p == "lab=1" || p == "lab=true"),
+                    h == "#native-proof-lab" || h == "#lab",
+                )
+            })
+            .unwrap_or((false, false));
+        canvas_lab || query_lab || hash_lab
+    };
+    if lab_requested {
+        root.remove_attribute("hidden")?;
+        root.set_attribute("open", "")?;
+    } else {
+        root.set_attribute("hidden", "")?;
+    }
+    add(&root, "summary", "", "Infosphere laboratory")?;
     add(&root, "h2", "", "Explore the evidence")?;
     add(&root,"p","","Inspect real public data, change a query, test a permission scenario or calculate Earth and sky coordinates. Data instruments run the native QualiaDB engines in your browser; Make with Synth uses this site's native production service.")?;
     let status = add(

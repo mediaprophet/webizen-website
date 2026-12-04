@@ -3,12 +3,12 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 25781819,
-    "sha256": "e1f7aac625acd3285ef9baa714c678fded5781dba7578640f2f83459d942765a"
+    "bytes": 13578560,
+    "sha256": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d"
   },
-  "generated_loader_sha256": "8607f6cb348e7614208edc25c38b5152370e97e8d0ebbd99d2aa32c8c9ce3538",
-  "host_source_fingerprint": "70959709c123e2478a9c94fe90c6e0de61e3c927c059f2c90bf0b07d69af4917",
-  "cargo_lock_sha256": "2fad4012df4225ece2e80cd60e29012269583000b7d75a08e466384fe5b62f3a",
+  "generated_loader_sha256": "857680be853437b7ddf807729f1f1e55196c8deb2c7fb47ae8c2ca391d593744",
+  "host_source_fingerprint": "c91a7ccdaf9da588ce4894e5f70f5ad64c95f584b2c0a891a67c8b6ac0e1a388",
+  "cargo_lock_sha256": "56eed4571e25539c6860a1b464f40c5d4b34fa12803bf1178aff49ba1c370b94",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
     "revision": "fbc48a3f9d6d183dbff5b727f866136ae37ed507",
@@ -18,145 +18,145 @@
     "resolved_crates": [
       {
         "name": "etalon",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml"
       },
       {
         "name": "etalon-agent",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml"
       },
       {
         "name": "etalon-core",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml"
       },
       {
         "name": "etalon-core-deps-wasm",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml"
       },
       {
         "name": "etalon-hal",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml"
       },
       {
         "name": "etalon-inference",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml"
       },
       {
         "name": "etalon-inference-contract",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml"
       },
       {
         "name": "etalon-inference-kernel",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml"
       },
       {
         "name": "etalon-model",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml"
       },
       {
         "name": "etalon-naga-bridge",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml"
       },
       {
         "name": "etalon-nquin",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml"
       },
       {
         "name": "etalon-render",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml"
       },
       {
         "name": "etalon-resources",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml"
       },
       {
         "name": "etalon-sense-core",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml"
       },
       {
         "name": "etalon-signal",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml"
       },
       {
         "name": "etalon-sim",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml"
       },
       {
         "name": "etalon-sync",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml"
       },
       {
         "name": "etalon-tensor",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml"
       },
       {
         "name": "etalon-types",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml"
       },
       {
         "name": "etalon-vibe",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml"
       },
       {
         "name": "etalon-wasm",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml"
       },
       {
         "name": "etalon-wgsl-forge",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml"
       },
       {
         "name": "naga",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml"
       },
       {
         "name": "naga-types",
-        "version": "0.0.2",
+        "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml"
       }
@@ -167,9 +167,11 @@
   "native_core": {
     "repository": "qualiaDB",
     "revision": "d12d43b18760ccbd317b2a886e26b6532aca7790",
-    "tracked_dirty": [],
+    "tracked_dirty": [
+      " M crates/qualia-core-db/src/gpu_context.rs"
+    ],
     "untracked_source_files": [],
-    "source_fingerprint": "e759cf75b1e026ff22e189684d92699139dd32c091ea709a8e7e42d9caae69d7",
+    "source_fingerprint": "630cc9035b3bd6d7008872fb40751fbfa380624bfa72e6e19c765b2553d71e0d",
     "source_file_count": 3932
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"

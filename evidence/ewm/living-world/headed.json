@@ -17,9 +17,9 @@
     "url": "/pkg/native-world/webizen_world_bg.wasm",
     "path": "site/pkg/native-world/webizen_world_bg.wasm",
     "identity": "site/pkg/native-world/runtime-identity.json",
-    "bytes": 21317822,
-    "mib": 20.33,
-    "sha256": "bc0bc55e1fbee2c8619a97a8736e29f22908cc3921da508836a178996e81376e",
+    "bytes": 13578560,
+    "mib": 12.95,
+    "sha256": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d",
     "ci_budget_mib": 23.5,
     "ci_budget_bytes": 24641536,
     "under_budget": true

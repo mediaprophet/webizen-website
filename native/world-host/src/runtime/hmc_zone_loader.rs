@@ -494,19 +494,20 @@ pub async fn fetch_byte_range(
         return Err(super::err(format!("Refused unsafe range URL: {url}")));
     }
 
+    let resolved_url = super::resolve_fetch_url(url);
     let headers = web_sys::Headers::new()?;
     headers.set("Range", &format!("bytes={start}-{end_inclusive}"))?;
 
     let opts = web_sys::RequestInit::new();
     opts.set_method("GET");
-    if url.starts_with("https://") {
+    if resolved_url.starts_with("https://") {
         opts.set_mode(web_sys::RequestMode::Cors);
     } else {
         opts.set_mode(web_sys::RequestMode::SameOrigin);
     }
     opts.set_headers(headers.unchecked_ref());
 
-    let req = web_sys::Request::new_with_str_and_init(url, &opts)?;
+    let req = web_sys::Request::new_with_str_and_init(&resolved_url, &opts)?;
     let window = web_sys::window().ok_or_else(|| super::err("No browser window"))?;
     let resp: web_sys::Response = JsFuture::from(window.fetch_with_request(&req))
         .await?
@@ -1124,6 +1125,193 @@ fn prop_f64(idx: &QuinIndex, subject: &str, local_name: &str) -> Option<f64> {
     prop_text(idx, subject, local_name)
         .and_then(|s| s.parse::<f64>().ok())
         .filter(|n| n.is_finite())
+}
+
+#[cfg(target_arch = "wasm32")]
+const CG_TERRACE_ANCHOR_X: f64 = 52.0;
+#[cfg(target_arch = "wasm32")]
+const CG_TERRACE_ANCHOR_Z: f64 = 148.0;
+#[cfg(target_arch = "wasm32")]
+const CG_AUTHORED_ORIGIN_X: f64 = 330.0;
+#[cfg(target_arch = "wasm32")]
+const CG_AUTHORED_ORIGIN_Z: f64 = 55.1;
+
+#[cfg(target_arch = "wasm32")]
+fn map_cg_record_to_catchment(rec: &ZonePlacementRecord) -> super::instances::Placement {
+    let px = (CG_TERRACE_ANCHOR_X + (rec.position[0] - CG_AUTHORED_ORIGIN_X) * 0.72).clamp(-260.0, 260.0);
+    let pz = (CG_TERRACE_ANCHOR_Z + (rec.position[2] - CG_AUTHORED_ORIGIN_Z) * 0.72).clamp(-260.0, 260.0);
+    let ground = super::locomotion::catchment_height_at(px, pz);
+    let mut mapped = rec.clone();
+    mapped.position = [px, ground + rec.position[1], pz];
+    placement_from_zone_record(&mapped)
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn sleep_zone_ms(ms: i32) {
+    let p = js_sys::Promise::new(&mut |resolve, _reject| {
+        if let Some(win) = web_sys::window() {
+            let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, ms);
+        } else {
+            let _ = resolve.call0(&wasm_bindgen::JsValue::NULL);
+        }
+    });
+    let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+}
+
+/// Progressively byte-range `/production/zones/community-grounds.hmc` and active-epoch
+/// `/production/civics-kit/*.hmc` leaf bundles onto the downstream Cotter River terrace
+/// inside the unified 600 m world whenever the visitor visits Community Grounds or switches epochs.
+#[cfg(target_arch = "wasm32")]
+pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
+    use std::rc::Rc;
+    use wasm_bindgen::JsCast;
+
+    let host_slot = Rc::new(RefCell::new(super::dynamic_world::DynamicWorldHost::new()));
+    let epoch_dirty = Rc::new(RefCell::new(true));
+
+    if let Some(win) = web_sys::window() {
+        let dirty_flag = epoch_dirty.clone();
+        let _ = super::event(
+            win.unchecked_ref(),
+            super::instruments::civics_kit_hud::EVENT_EPOCH_SELECT,
+            move |_| {
+                *dirty_flag.borrow_mut() = true;
+            },
+        );
+    }
+
+    wasm_bindgen_futures::spawn_local(async move {
+        let zone_url = super::doc()
+            .get_element_by_id("native-world")
+            .and_then(|el| el.get_attribute("data-hmc-zone"))
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| "/production/zones/community-grounds.hmc".to_string());
+
+        let mut loaded_manifest: Option<ZoneManifest> = None;
+        let mut mounted_slugs: Vec<String> = Vec::new();
+        let mut last_applied_epoch = String::new();
+
+        loop {
+            let cam_near = state
+                .try_borrow()
+                .ok()
+                .map(|w| {
+                    let dx = (w.camera.target[0] as f64) - CG_TERRACE_ANCHOR_X;
+                    let dz = (w.camera.target[2] as f64) - CG_TERRACE_ANCHOR_Z;
+                    (dx * dx + dz * dz).sqrt() <= 235.0
+                })
+                .unwrap_or(false);
+
+            if !cam_near && loaded_manifest.is_none() {
+                sleep_zone_ms(500).await;
+                continue;
+            }
+
+            if loaded_manifest.is_none() {
+                match fetch_and_mount_hmc_zone(
+                    "community-grounds-zone",
+                    "community-grounds",
+                    &zone_url,
+                    &state,
+                    &host_slot,
+                )
+                .await
+                {
+                    Ok((_pkg, manifest)) => {
+                        if let Ok(mut w) = state.try_borrow_mut() {
+                            w.receipt["hmc_zone_streamed"] = serde_json::json!({
+                                "id": manifest.id,
+                                "url": zone_url,
+                                "placements": manifest.placements.len(),
+                                "epochs": manifest.epochs,
+                            });
+                        }
+                        loaded_manifest = Some(manifest);
+                        *epoch_dirty.borrow_mut() = true;
+                    }
+                    Err(_) => {
+                        sleep_zone_ms(2000).await;
+                        continue;
+                    }
+                }
+            }
+
+            let cur_epoch = super::instruments::civics_kit_hud::current_epoch()
+                .as_slug()
+                .to_string();
+            let dirty = {
+                let mut d = epoch_dirty.borrow_mut();
+                let v = *d;
+                *d = false;
+                v
+            };
+
+            if (dirty || cur_epoch != last_applied_epoch) && cam_near {
+                if let Some(ref manifest) = loaded_manifest {
+                    let active_recs = manifest.placements_for_epoch(&cur_epoch);
+                    let mut by_slug: BTreeMap<String, (String, Vec<super::instances::Placement>)> =
+                        BTreeMap::new();
+                    for rec in active_recs {
+                        if !rec.hmc_url.starts_with("/production/civics-kit/") {
+                            continue;
+                        }
+                        let entry = by_slug
+                            .entry(rec.slug.clone())
+                            .or_insert_with(|| (rec.hmc_url.clone(), Vec::new()));
+                        entry.1.push(map_cg_record_to_catchment(rec));
+                    }
+
+                    // Clear placements for previously mounted slugs not in the new epoch
+                    if let Ok(mut w) = state.try_borrow_mut() {
+                        for old_slug in &mounted_slugs {
+                            if !by_slug.contains_key(old_slug) {
+                                let asset_id = format!("cg-kit-{old_slug}");
+                                if let Some(a) = w.scene.assets.iter_mut().find(|a| a.id == asset_id) {
+                                    a.placements.clear();
+                                }
+                            }
+                        }
+                    }
+
+                    for (slug, (hmc_url, placements)) in by_slug {
+                        let asset_id = format!("cg-kit-{slug}");
+                        if !mounted_slugs.iter().any(|s| s == &slug) {
+                            mounted_slugs.push(slug.clone());
+                        }
+                        let _ = fetch_and_mount_hmc_entity(
+                            "community-grounds-zone",
+                            &asset_id,
+                            &hmc_url,
+                            placements,
+                            [0.76, 0.72, 0.62, 1.0],
+                            &state,
+                            &host_slot,
+                        )
+                        .await;
+                    }
+                    last_applied_epoch = cur_epoch.clone();
+                    if let Some(win) = web_sys::window() {
+                        let status_json = serde_json::json!({
+                            "active": true,
+                            "zone_url": zone_url,
+                            "epoch": cur_epoch,
+                            "mounted_count": mounted_slugs.len(),
+                        })
+                        .to_string();
+                        if let Ok(js_val) = js_sys::JSON::parse(&status_json) {
+                            let _ = js_sys::Reflect::set(
+                                &win,
+                                &wasm_bindgen::JsValue::from_str("__webizenHmcZoneState"),
+                                &js_val,
+                            );
+                        }
+                    }
+                }
+            }
+
+            sleep_zone_ms(450).await;
+        }
+    });
 }
 
 #[cfg(test)]

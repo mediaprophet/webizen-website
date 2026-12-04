@@ -79,51 +79,6 @@ HEADERS = """\
 
 QUALIADB_DOCS_URL = "https://mediaprophet.github.io/qualiaDB/"
 
-SUBPATH_SHIM = """<script>(function(){
-var m=location.pathname.match(/^(\\/webizen-website)(?:\\/|$)/);
-var base=m?m[1]:"";
-var docsBase="https://mediaprophet.github.io/qualiaDB/";
-function mapPath(u){
-  if(typeof u!=="string")return u;
-  if(u.indexOf("/source/")===0)return docsBase+u.slice(8);
-  if(!base)return u;
-  if(u==="/")return base+"/";
-  if(u.indexOf("/?")===0||u.indexOf("/#")===0)return base+u;
-  if(u.charAt(0)==="/"&&u.charAt(1)!=="/"&&u.indexOf(base+"/")!==0&&u.indexOf("/qualiaDB/")!==0)return base+u;
-  return u;
-}
-var origFetch=window.fetch.bind(window);
-window.fetch=function(input,init){
-  if(typeof input==="string")input=mapPath(input);
-  else if(typeof URL==="function"&&input instanceof URL&&input.origin===location.origin){
-    var mapped=mapPath(input.pathname);
-    input=mapped.indexOf("http")===0?new URL(mapped+input.search+input.hash):new URL(mapped+input.search+input.hash,location.origin);
-  }
-  return origFetch(input,init);
-};
-var origSetAttr=Element.prototype.setAttribute;
-Element.prototype.setAttribute=function(name,value){
-  if((name==="href"||name==="src")&&typeof value==="string")value=mapPath(value);
-  return origSetAttr.call(this,name,value);
-};
-function patchProp(proto,prop){
-  if(!proto)return;
-  var d=Object.getOwnPropertyDescriptor(proto,prop);
-  if(!d||!d.set)return;
-  Object.defineProperty(proto,prop,{
-    configurable:true,
-    enumerable:d.enumerable,
-    get:d.get,
-    set:function(v){return d.set.call(this,typeof v==="string"?mapPath(v):v);}
-  });
-}
-patchProp(window.HTMLAnchorElement&&HTMLAnchorElement.prototype,"href");
-patchProp(window.HTMLImageElement&&HTMLImageElement.prototype,"src");
-patchProp(window.HTMLMediaElement&&HTMLMediaElement.prototype,"src");
-patchProp(window.HTMLScriptElement&&HTMLScriptElement.prototype,"src");
-patchProp(window.HTMLLinkElement&&HTMLLinkElement.prototype,"href");
-})();</script>"""
-
 
 def ignore_filter(directory: str, contents: list[str]) -> set[str]:
     ignored = set()
@@ -133,6 +88,9 @@ def ignore_filter(directory: str, contents: list[str]) -> set[str]:
             ignored.add(name)
             continue
         if name.endswith((".pyc", ".exe", ".pdb", ".o")):
+            ignored.add(name)
+            continue
+        if name.endswith((".js", ".mjs")) and name != "webizen_world.js":
             ignored.add(name)
             continue
         if rel_dir == "evidence" and name == "prior-local-files":
@@ -175,13 +133,6 @@ def rel_url(from_dir_posix: str, target_root_path: str) -> str:
 def rewrite_html(html_path: Path) -> None:
     rel_dir = html_path.parent.relative_to(OUT).as_posix()
     text = html_path.read_text(encoding="utf-8")
-
-    if "<head>" in text:
-        text = text.replace("<head>", "<head>" + SUBPATH_SHIM, 1)
-    elif "<head " in text:
-        text = re.sub(r"(<head\b[^>]*>)", r"\1" + SUBPATH_SHIM, text, count=1)
-    else:
-        text = SUBPATH_SHIM + text
 
     def replace_attr(m: re.Match) -> str:
         attr, quote, val = m.group(1), m.group(2), m.group(3)

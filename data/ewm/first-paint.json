@@ -81,367 +81,427 @@
   "enhancement_not_first_paint": [
     {
       "id": "field-studio-operator-opt",
-      "bytes": 310960,
+      "bytes": 694400,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "field-studio-operator-desk",
-      "bytes": 357544,
+      "bytes": 377472,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "field-studio-operator-laptop",
-      "bytes": 117952,
+      "bytes": 126656,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "field-studio-operator-laptop-lid",
-      "bytes": 117952,
+      "bytes": 126720,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "field-studio-operator-shirt",
-      "bytes": 277904,
+      "bytes": 288768,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "field-studio-operator-shorts",
-      "bytes": 442224,
+      "bytes": 453056,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "field-studio-operator-hair",
-      "bytes": 202384,
+      "bytes": 211136,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--alloy",
-      "bytes": 934120,
+      "bytes": 945216,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--brake",
-      "bytes": 196408,
+      "bytes": 199872,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--lamp",
-      "bytes": 258648,
+      "bytes": 261888,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--lamp-interior",
-      "bytes": 764504,
+      "bytes": 772672,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--plate",
-      "bytes": 226280,
+      "bytes": 229184,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--projector",
-      "bytes": 389176,
+      "bytes": 393408,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--red",
-      "bytes": 403112,
+      "bytes": 414848,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--roofbox",
-      "bytes": 96400,
+      "bytes": 105280,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--roofbox-base",
-      "bytes": 197592,
+      "bytes": 205952,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--rubber",
-      "bytes": 934328,
+      "bytes": 942080,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "car-passat-b7--trim",
-      "bytes": 2099688,
+      "bytes": 2108992,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-three--aluminium",
-      "bytes": 243896,
+      "bytes": 265088,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-three--backing",
-      "bytes": 57976,
+      "bytes": 78464,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-three--cell-line",
-      "bytes": 271992,
+      "bytes": 296064,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-three--rubber",
-      "bytes": 223896,
+      "bytes": 232832,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-two--aluminium",
-      "bytes": 113080,
+      "bytes": 129728,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-two--backing",
-      "bytes": 47544,
+      "bytes": 56832,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-two--cell-line",
-      "bytes": 124856,
+      "bytes": 146368,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-two--panel",
-      "bytes": 47544,
+      "bytes": 61440,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "solar-array-two--rubber",
-      "bytes": 114056,
+      "bytes": 122048,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "starlink-mini--aluminium",
-      "bytes": 62904,
+      "bytes": 69056,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "starlink-mini--backing",
-      "bytes": 44656,
+      "bytes": 47296,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "starlink-mini--dish-back",
-      "bytes": 82576,
+      "bytes": 92160,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "starlink-mini--mount",
-      "bytes": 56712,
+      "bytes": 65728,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "starlink-mini--rubber",
-      "bytes": 66024,
+      "bytes": 75072,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "canopy--bronze",
-      "bytes": 1000184,
+      "bytes": 1008128,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "canopy--limestone",
-      "bytes": 322192,
+      "bytes": 331072,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "canopy--timber",
-      "bytes": 2339256,
+      "bytes": 2362752,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "tidal-vessel--bronze",
-      "bytes": 1479408,
+      "bytes": 1495616,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "tidal-vessel--limestone",
-      "bytes": 289168,
+      "bytes": 298048,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "tidal-vessel--verdigris",
-      "bytes": 2997584,
+      "bytes": 3008576,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "memory-frond--bronze",
-      "bytes": 189664,
+      "bytes": 202560,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "memory-frond--leaf",
-      "bytes": 1928312,
+      "bytes": 1951232,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "memory-frond--limestone",
-      "bytes": 202640,
+      "bytes": 211520,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "footbridge--bridge-heartwood",
-      "bytes": 237400,
+      "bytes": 242368,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "footbridge--bridge-timber",
-      "bytes": 520472,
+      "bytes": 556224,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "footbridge--pale-limestone",
-      "bytes": 53304,
+      "bytes": 61568,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "footbridge--patinated-bronze",
-      "bytes": 799288,
+      "bytes": 809024,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "observatory--pale-limestone",
-      "bytes": 256144,
+      "bytes": 265024,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "observatory--patinated-bronze",
-      "bytes": 1906616,
+      "bytes": 1922176,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "observatory--receiver-ceramic",
-      "bytes": 2397520,
+      "bytes": 2406400,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "observatory--shadow-metal",
-      "bytes": 916712,
+      "bytes": 931584,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "biology--helix-gold",
-      "bytes": 893992,
+      "bytes": 917632,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "biology--helix-teal",
-      "bytes": 893992,
+      "bytes": 917632,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "biology--pale-limestone",
-      "bytes": 256144,
+      "bytes": 265024,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "biology--shadow-metal",
-      "bytes": 55640,
+      "bytes": 59264,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-bank-rock-mid",
-      "bytes": 162384,
+      "bytes": 171264,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-bank-rock-near",
-      "bytes": 319968,
+      "bytes": 328832,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-grass-mid",
-      "bytes": 457288,
+      "bytes": 468416,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-grass-near",
-      "bytes": 1118280,
+      "bytes": 1133376,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-leaf-litter",
-      "bytes": 276704,
+      "bytes": 287744,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-shrub-branches",
-      "bytes": 465952,
+      "bytes": 475456,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-shrub-leaves",
-      "bytes": 1694320,
+      "bytes": 1713920,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     },
     {
       "id": "prototype-eucalyptus-lush-near",
-      "bytes": 11470616,
+      "bytes": 11487424,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "poiesis-community-civic-hall",
+      "bytes": 61760,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "poiesis-community-grounds-growing-station",
+      "bytes": 394304,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "poiesis-timber-storage-barn",
+      "bytes": 51328,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "poiesis-community-mesh-comms-mast",
+      "bytes": 38656,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "riparian-gum-stem",
+      "bytes": 40448,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "riparian-gum-leaf",
+      "bytes": 8896,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "riparian-gum-twig",
+      "bytes": 9216,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "understorey-shrub-stem",
+      "bytes": 43136,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "understorey-shrub-leaf",
+      "bytes": 9152,
+      "epistemic_class": "authored-artwork",
+      "role": "Enhancement after first paint"
+    },
+    {
+      "id": "understorey-shrub-twig",
+      "bytes": 9216,
       "epistemic_class": "authored-artwork",
       "role": "Enhancement after first paint"
     }
@@ -3530,14 +3590,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "747801cac5902363d676b23e7b7dfd29634cc3784d0210c886d9f3edba134032",
       "bytes": 61760,
       "vertices": 1268,
       "triangles": 2400,
       "url": "/production/holographic-v2/747801cac5902363d676b23e7b7dfd29634cc3784d0210c886d9f3edba134032.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -28.59000015258789,
@@ -3565,14 +3625,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "cb71eea773db37d6666d346c0e5ab886e274d4a145ab1e6742bcef5a511d9203",
       "bytes": 394304,
       "vertices": 13828,
       "triangles": 26976,
       "url": "/production/holographic-v2/cb71eea773db37d6666d346c0e5ab886e274d4a145ab1e6742bcef5a511d9203.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -24.000000023841856,
@@ -3600,14 +3660,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "1b89cefacbc62f1355f1e8707dc210e1275c017739d35caeb44d2097b050648d",
       "bytes": 51328,
       "vertices": 946,
       "triangles": 1776,
       "url": "/production/holographic-v2/1b89cefacbc62f1355f1e8707dc210e1275c017739d35caeb44d2097b050648d.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           21.380000114440918,
@@ -3635,14 +3695,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103",
       "bytes": 38656,
       "vertices": 584,
       "triangles": 1092,
       "url": "/production/holographic-v2/9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           22.259999990463257,
@@ -3670,14 +3730,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "a0c3bf66a064d83f22d8d0f488a281d91a7e5673c24961a7d3f84541a8062287",
       "bytes": 40448,
       "vertices": 1448,
       "triangles": 2888,
       "url": "/production/lush-woodland/native-vegetation/riparian-gum-stem-a0c3bf66a064.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -19.664823818206788,
@@ -3705,14 +3765,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "ec14b769c327451766d43f956346f12cea992747ae5e35e5baa2e81e61507469",
       "bytes": 8896,
       "vertices": 34,
       "triangles": 64,
       "url": "/production/lush-woodland/native-vegetation/riparian-gum-leaf-ec14b769c327.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -16.27771600075996,
@@ -3740,14 +3800,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "eec0c435e31243723e39fcdf347f272271052c945a459db0469bd5698caf9c0b",
       "bytes": 9216,
       "vertices": 26,
       "triangles": 48,
       "url": "/production/lush-woodland/native-vegetation/riparian-gum-twig-eec0c435e312.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -15.903367113667734,
@@ -3775,14 +3835,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "23e8cda7b4650c67e4c63851d486877302eeddcaf07b76103a261c93154e9eb8",
       "bytes": 43136,
       "vertices": 1482,
       "triangles": 2936,
       "url": "/production/lush-woodland/native-vegetation/understorey-shrub-stem-23e8cda7b465.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -21.88246946334839,
@@ -3810,14 +3870,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "742e4e985f39e7e4af354389fc8cb3694007f11f5e4ce8acac701d570bb097ab",
       "bytes": 9152,
       "vertices": 34,
       "triangles": 64,
       "url": "/production/lush-woodland/native-vegetation/understorey-shrub-leaf-742e4e985f39.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -20.801897300759958,
@@ -3845,14 +3905,14 @@
       "epistemic_class": "authored-artwork",
       "family": "TenD",
       "family_from": "inner-magic",
-      "role": "Base",
-      "obligation": "Mandatory",
+      "role": "Enhancement",
+      "obligation": "Optional",
       "sha256": "9402b9f545be4ddb4a4d1e9750fc3521a3a2560ea3bcebbdcd210db536ed8d0c",
       "bytes": 9216,
       "vertices": 26,
       "triangles": 48,
       "url": "/production/lush-woodland/native-vegetation/understorey-shrub-twig-9402b9f545be.10d",
-      "shard": "base",
+      "shard": "enhancement",
       "aabb": {
         "min": [
           -20.586236951069655,
@@ -3913,9 +3973,9 @@
     "v1_budget_bytes": 17825792
   },
   "wasm_budget": {
-    "bytes_today": 20325266,
-    "mib_today": 19.38,
-    "sha256": "8319b643a32fb1154dd9db253f4096fd92d8836bee56677256c5d31be82d59d4",
+    "bytes_today": 13578560,
+    "mib_today": 12.95,
+    "sha256": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d",
     "ci_budget_mib": 23.5,
     "ci_budget_bytes": 24641536
   }

@@ -922,18 +922,26 @@ pub(super) fn mount_10d_into_world(
         match world.resident_js_assets.clone() {
             Some(assets) => assets,
             None if world.ewm.is_some() => {
+                drop(world);
+                let base_url = scene_asset.url.split('#').next().unwrap_or(&scene_asset.url);
+                let (attested_sha, _attested_bytes) =
+                    super::stream::admit_and_cache_hmc_10d(&scene_asset.id, base_url, payload_10d)?;
+                scene_asset.sha256 = attested_sha;
+                let mut world = state.borrow_mut();
                 if let Some(existing) = world
                     .scene
                     .assets
                     .iter_mut()
                     .find(|a| a.id == scene_asset.id)
                 {
-                    if existing.sha256.is_empty() {
-                        existing.sha256 = scene_asset.sha256.clone();
-                    }
-                    for p in &scene_asset.placements {
-                        if !existing.placements.iter().any(|ep| ep.id == p.id) {
-                            existing.placements.push(p.clone());
+                    existing.sha256 = scene_asset.sha256.clone();
+                    if owner_id == "community-grounds-zone" {
+                        existing.placements = scene_asset.placements;
+                    } else {
+                        for p in &scene_asset.placements {
+                            if !existing.placements.iter().any(|ep| ep.id == p.id) {
+                                existing.placements.push(p.clone());
+                            }
                         }
                     }
                 } else {
@@ -946,7 +954,7 @@ pub(super) fn mount_10d_into_world(
                         &wasm_bindgen::JsValue::from_str("force_tick"),
                     );
                 }
-                return Ok(false);
+                return Ok(true);
             }
             None => {
                 web_sys::console::warn_1(&super::err(format!(

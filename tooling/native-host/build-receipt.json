@@ -10,7 +10,7 @@
     },
     {
       "path": "native\\world-host\\src\\lib.rs",
-      "sha256": "e3baa126a66d15a9cb221da0d8cd0bdd084b745696e0f4a71324fa2c6dd55b6e"
+      "sha256": "7e380278c20633bc8da8e4840bcbc75124b3feeee80d0d68e8f41f6410411db1"
     },
     {
       "path": "native\\world-host\\src\\native_accelerator.rs",
@@ -58,7 +58,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\boot.rs",
-      "sha256": "22d0bf8dfc6af2ba9b0675b90b50b8acf874f2acf94a37a6456906cd3caf73e2"
+      "sha256": "d93df3af3c42b8471ac39a99843df6eef4becbf2eb6ed1329f11dd8e809f00a7"
     },
     {
       "path": "native\\world-host\\src\\runtime\\catalog.rs",
@@ -90,11 +90,11 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\dynamic_world.rs",
-      "sha256": "6e270340298582849a19d45152e61fe592dcbce3d15a3e4d8e64729bad7e0bed"
+      "sha256": "ae10c06954e8438ef9bac8096e86544a9f754ccb5ddb59554a18048cd49bdfe5"
     },
     {
       "path": "native\\world-host\\src\\runtime\\explorer_ui.rs",
-      "sha256": "ee82c91ae363c35e013f90be5078e47fe77f8c7998c97e485e6eea259acc58f7"
+      "sha256": "2e0cc4ba59ffa0d021600c9aeeb2ce6f50cd7fa1079c78726faf1f433decefb2"
     },
     {
       "path": "native\\world-host\\src\\runtime\\frame_telemetry.rs",
@@ -118,7 +118,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\hmc_zone_loader.rs",
-      "sha256": "c9fd98147c89291263e3e33209a50968c7c43a059ac4ff62d425ff75e0818d54"
+      "sha256": "7431b98eb2b7260ded52f32c72a724d6a9cd214f230c402577c956c42157b286"
     },
     {
       "path": "native\\world-host\\src\\runtime\\hyg_star_dome.rs",
@@ -150,7 +150,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\mod.rs",
-      "sha256": "774eda142a376bc7140d72784fa7687fb8c766b84f6cddb68abe29d3dda0a522"
+      "sha256": "f6596592f45d9ede627afd18113e0389fb009e45b18f5088b9f0da416c3c354e"
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\production.rs",
@@ -170,11 +170,11 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\species.rs",
-      "sha256": "2a30f433f59900b2767b519acc8404240ed7bf03a2a1557ef896691248572b3d"
+      "sha256": "d046302cb3eeb9f0a14fb0ce5e076876f4ddda98b43fe6fc693a767cc9b2f5e3"
     },
     {
       "path": "native\\world-host\\src\\runtime\\instruments\\star_taxi_hud.rs",
-      "sha256": "4d3e46857cce6d702a086a1fc14f0115e7d38b6f29f8a2e9c71115a9fb20c934"
+      "sha256": "0c521373476c7e4d7e12354703770eba1f0190ad7d67299d665eb756c12692e5"
     },
     {
       "path": "native\\world-host\\src\\runtime\\journal.rs",
@@ -198,7 +198,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\play.rs",
-      "sha256": "5845a607758eab133c29294bb223d6d8bd9891b553b1fa770cecd90ab13dc565"
+      "sha256": "040b198f3f26367a49556c2937ac0669fe9feed3468aa643d9958c2ad9a0b0ee"
     },
     {
       "path": "native\\world-host\\src\\runtime\\scene_q42.rs",
@@ -218,7 +218,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\stream\\mod.rs",
-      "sha256": "6516af0259c0fb033b63dee6a4764da1a61acb4ef472bd511f6d6e99f3d4fb7c"
+      "sha256": "3aeae66459d1d64438b05fad7e383efe054d0766378bba3823ee077fdab69633"
     },
     {
       "path": "native\\world-host\\src\\runtime\\stream\\selection.rs",
@@ -250,7 +250,7 @@
     },
     {
       "path": "native\\world-host\\src\\runtime\\ui.rs",
-      "sha256": "939f9be79e18b43800ae857d57f02b3d09774e0e466ccce6770d07da8081a2f8"
+      "sha256": "a51c0433f2ff77ed0ab813fb539c48a7eb1c22db1e3e88e5e0b251aa417a43e6"
     },
     {
       "path": "native\\world-host\\src\\runtime\\vehicle.rs",
@@ -270,10 +270,10 @@
     },
     {
       "path": "native\\world-host\\src\\runtime.rs",
-      "sha256": "68fd8677cb89fba6a209b78a4caa3f1b46d07cefd719c37aa9a2f9e9cd7316c5"
+      "sha256": "d3322448eddac43cc41ac090bcb9541e85beeb3c4f42c74b6d09f13ac935dc92"
     }
   ],
-  "cargo_lock_sha256": "2fad4012df4225ece2e80cd60e29012269583000b7d75a08e466384fe5b62f3a",
+  "cargo_lock_sha256": "56eed4571e25539c6860a1b464f40c5d4b34fa12803bf1178aff49ba1c370b94",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
   "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -282,23 +282,23 @@
   "outputs": [
     {
       "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world.js",
-      "bytes": 404618,
-      "sha256": "8607f6cb348e7614208edc25c38b5152370e97e8d0ebbd99d2aa32c8c9ce3538"
+      "bytes": 406242,
+      "sha256": "857680be853437b7ddf807729f1f1e55196c8deb2c7fb47ae8c2ca391d593744"
     },
     {
       "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
-      "bytes": 25781819,
-      "sha256": "e1f7aac625acd3285ef9baa714c678fded5781dba7578640f2f83459d942765a"
+      "bytes": 13578560,
+      "sha256": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d"
     },
     {
       "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world.d.ts",
-      "bytes": 142802,
-      "sha256": "3aed7b3395e3568771237f76d6aa1bf0dd0b780f6fe300ec89daf78fe1bd9b69"
+      "bytes": 142984,
+      "sha256": "555c0feaffea0774c15389d41b113abb1636852100e98be5c9c58f54109eaeba"
     },
     {
       "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm.d.ts",
-      "bytes": 43931,
-      "sha256": "4890fdac6f0489d8a0dc106564296d06eabdc54ecab45486fb38b6b48ac735d5"
+      "bytes": 44113,
+      "sha256": "0d4b15b5e4cc4e9668c476baa3a426aee7cc462b1cecd850c4a6d3e8184e8b1e"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -307,12 +307,12 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 25781819,
-      "sha256": "e1f7aac625acd3285ef9baa714c678fded5781dba7578640f2f83459d942765a"
+      "bytes": 13578560,
+      "sha256": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d"
     },
-    "generated_loader_sha256": "8607f6cb348e7614208edc25c38b5152370e97e8d0ebbd99d2aa32c8c9ce3538",
-    "host_source_fingerprint": "70959709c123e2478a9c94fe90c6e0de61e3c927c059f2c90bf0b07d69af4917",
-    "cargo_lock_sha256": "2fad4012df4225ece2e80cd60e29012269583000b7d75a08e466384fe5b62f3a",
+    "generated_loader_sha256": "857680be853437b7ddf807729f1f1e55196c8deb2c7fb47ae8c2ca391d593744",
+    "host_source_fingerprint": "c91a7ccdaf9da588ce4894e5f70f5ad64c95f584b2c0a891a67c8b6ac0e1a388",
+    "cargo_lock_sha256": "56eed4571e25539c6860a1b464f40c5d4b34fa12803bf1178aff49ba1c370b94",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
       "revision": "fbc48a3f9d6d183dbff5b727f866136ae37ed507",
@@ -322,145 +322,145 @@
       "resolved_crates": [
         {
           "name": "etalon",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml"
         },
         {
           "name": "etalon-agent",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml"
         },
         {
           "name": "etalon-core",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml"
         },
         {
           "name": "etalon-core-deps-wasm",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml"
         },
         {
           "name": "etalon-hal",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml"
         },
         {
           "name": "etalon-inference",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml"
         },
         {
           "name": "etalon-inference-contract",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml"
         },
         {
           "name": "etalon-inference-kernel",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml"
         },
         {
           "name": "etalon-model",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml"
         },
         {
           "name": "etalon-naga-bridge",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml"
         },
         {
           "name": "etalon-nquin",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml"
         },
         {
           "name": "etalon-render",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml"
         },
         {
           "name": "etalon-resources",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml"
         },
         {
           "name": "etalon-sense-core",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml"
         },
         {
           "name": "etalon-signal",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml"
         },
         {
           "name": "etalon-sim",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml"
         },
         {
           "name": "etalon-sync",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml"
         },
         {
           "name": "etalon-tensor",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml"
         },
         {
           "name": "etalon-types",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml"
         },
         {
           "name": "etalon-vibe",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml"
         },
         {
           "name": "etalon-wasm",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml"
         },
         {
           "name": "etalon-wgsl-forge",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml"
         },
         {
           "name": "naga",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml"
         },
         {
           "name": "naga-types",
-          "version": "0.0.2",
+          "version": "0.0.3",
           "source": null,
           "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml"
         }
@@ -471,16 +471,18 @@
     "native_core": {
       "repository": "qualiaDB",
       "revision": "d12d43b18760ccbd317b2a886e26b6532aca7790",
-      "tracked_dirty": [],
+      "tracked_dirty": [
+        " M crates/qualia-core-db/src/gpu_context.rs"
+      ],
       "untracked_source_files": [],
-      "source_fingerprint": "e759cf75b1e026ff22e189684d92699139dd32c091ea709a8e7e42d9caae69d7",
+      "source_fingerprint": "630cc9035b3bd6d7008872fb40751fbfa380624bfa72e6e19c765b2553d71e0d",
       "source_file_count": 3932
     },
     "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "qualified_bundle": {
-    "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\qualified\\dbd146df25fe13145d00ac39dde21d0e20f3ffd14bf5f37db50013d68802ffdd",
-    "identity_sha256": "dbd146df25fe13145d00ac39dde21d0e20f3ffd14bf5f37db50013d68802ffdd",
+    "path": "C:\\github\\webizen-website\\site\\pkg\\native-world\\qualified\\1843a0b4d30a78a12904de026310c4a82fc66673e34bab30ac3191a6091dd5a3",
+    "identity_sha256": "1843a0b4d30a78a12904de026310c4a82fc66673e34bab30ac3191a6091dd5a3",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

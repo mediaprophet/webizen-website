@@ -179,10 +179,33 @@ fn same_origin(path: &str) -> Result<(), JsValue> {
         Ok(())
     }
 }
+pub(crate) fn resolve_fetch_url(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix("/source/") {
+        return format!("https://mediaprophet.github.io/qualiaDB/{rest}");
+    }
+    if !path.starts_with('/') || path.starts_with("//") || path.starts_with("/webizen-website/") {
+        return path.to_string();
+    }
+    let prefix = web_sys::window()
+        .and_then(|w| w.location().pathname().ok())
+        .and_then(|p| {
+            if p == "/webizen-website" || p.starts_with("/webizen-website/") {
+                Some("/webizen-website")
+            } else {
+                None
+            }
+        });
+    match prefix {
+        Some(base) if path == "/" => format!("{base}/"),
+        Some(base) => format!("{base}{path}"),
+        None => path.to_string(),
+    }
+}
 async fn bytes(path: &str, limit: usize) -> Result<Vec<u8>, JsValue> {
     same_origin(path)?;
+    let fetch_url = resolve_fetch_url(path);
     let response: web_sys::Response =
-        JsFuture::from(web_sys::window().unwrap().fetch_with_str(path))
+        JsFuture::from(web_sys::window().unwrap().fetch_with_str(&fetch_url))
             .await?
             .dyn_into()?;
     if !response.ok() {

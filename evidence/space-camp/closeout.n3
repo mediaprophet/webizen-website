@@ -19,8 +19,8 @@
     rel:boardedCraft "ocs-star-taxi" ;
     rel:exhibitDid "did:q42:cosmos:starman-roadster" ;
     rel:activeUsri "urn:omni:v1:physical:observable:standard:earth:wgs84" ;
-    rel:wasmSha256 "7720ea9e550c368bcf285aba012f89d27ffd80e6bb7e1f3f758754e3976ba6f2" ;
-    rel:wasmBytes 25356670 ;
+    rel:wasmSha256 "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d" ;
+    rel:wasmBytes 13578560 ;
     rel:wasmBudgetBytes 26214400 ;
     rel:wasmWithinBudget true ;
     rel:wasmUrl "/evidence/space-camp/wasm/webizen_world_bg.wasm" ;

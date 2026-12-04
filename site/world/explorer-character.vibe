@@ -1,6 +1,6 @@
-// Webizen Open-World — Playable Explorer Character (Male/Female SKL1),
+// Webizen Living World — Playable Explorer Character (Male/Female SKL1),
 // Active Focus Switch (Character <-> Car), Community Grounds Establishment,
-// and Bush Time-of-Day Ecology Rules.
+// Unified World Regions, and Bush Time-of-Day Ecology Rules.
 //
 // Evaluated natively inside Rust/WASM via `PoetSnapshot` (`native/world-host`).
 // Copyright (c) 2026 Timothy Charles Holborn
@@ -94,48 +94,48 @@ pure fn community_grounds_milestones() -> List {
             title: "1. Survey Site & Open Powered Camp Bays",
             station: "Community Grounds Turnout",
             detail: "Mark level serviced bays with solar power and water bollards for $15/night early-intervention stays.",
-            x: 330.0,
-            z: 55.1
+            x: 52.0,
+            z: 148.0
         },
         {
             id: "power-solar",
             title: "2. Commission Off-Grid Solar Microgrid",
             station: "Solar Battery Station",
             detail: "Bring the shared LiFePO4 battery bank and PV array online for workshop tools and bays.",
-            x: 314.0,
-            z: 60.0
+            x: 40.0,
+            z: 153.0
         },
         {
             id: "power-workshop",
             title: "3. Power the Commons Rig Workshop",
             station: "Spotted Gum Workshop",
             detail: "Open shared mechanical bays so travellers and locals can repair vehicles, trailers, and solar rigs.",
-            x: 320.0,
-            z: 42.0
+            x: 45.0,
+            z: 136.0
         },
         {
             id: "connect-comms",
             title: "4. Reconnect Community Mesh Comms Mast",
             station: "Mesh Comms Mast",
             detail: "Restore local-first mesh networking and cooperative dispatch without surveillance platforms.",
-            x: 346.0,
-            z: 33.0
+            x: 68.0,
+            z: 132.0
         },
         {
             id: "water-garden",
             title: "5. Connect Rainwater Tank & Plant Community Garden",
             station: "Rainwater Tank & Raised Beds",
             detail: "Plumb roof catchment to the corrugated tank and establish herbs, vegetables, and native pollinators.",
-            x: 325.0,
-            z: 62.0
+            x: 48.0,
+            z: 156.0
         },
         {
             id: "open-gathering",
-            title: "6. Open the Commons Pavilion & Gathering Circle",
-            station: "Community Grounds Hall",
-            detail: "Post the cooperative charter on the verandah noticeboard and host the opening community gathering.",
-            x: 335.0,
-            z: 55.0
+            title: "6. Open the Commons Pavilion & River Pontoon",
+            station: "Community Grounds River Reach",
+            detail: "Post the cooperative charter on the noticeboard and open the Cotter River pontoon gathering place.",
+            x: 58.0,
+            z: 168.0
         }
     ];
 }
@@ -152,13 +152,13 @@ pure fn bush_time_presets() -> List {
             id: "midday",
             label: "Midday",
             hour: "13:00",
-            wildlife: "Bright bush midday: magpies, ravens, fairywrens & periodic cockatoos active; macropods & wombats mostly resting in shade."
+            wildlife: "Bright bush midday: magpies, ravens, fairywrens & periodic cockatoos active; macropods & wombats resting in shade."
         },
         {
             id: "golden-hour",
-            label: "Golden Hr",
+            label: "Golden Hour",
             hour: "17:30",
-            wildlife: "Late afternoon golden sun: kangaroo family mobs, wallabies, wombats & platypus emerging to graze between calm rests."
+            wildlife: "Late afternoon golden sun: kangaroo family mobs, wallabies, wombats & platypus emerging to graze."
         },
         {
             id: "dusk",
@@ -183,49 +183,48 @@ pure fn explorer_postures() -> List {
 pure fn construct_manifolds() -> Record {
     return {
         construct_uri: "qualia://construct/webizen",
-        title: "The Construct · Webizen",
-        shared_rules: "OCS v2.2.0 Cosmic Coordinates · 30 cm world-grid-suite.q42 · Q42VOL v4",
+        title: "Webizen Living World",
+        shared_rules: "Seamless multi-scale world · Streamed Q42, VibeScript & HMC",
         manifolds: [
             {
-                id: "M0",
-                label: "M0 · Heliosphere & Solar System",
-                short_label: "M0 · Heliosphere",
-                href: "/native.html?ewm=1#earth-solar-orbit",
-                desc: "Solar ICRF, Earth/Moon/Sun/Starman, Space Weather .emf"
+                id: "M2",
+                label: "Field Studio & Space Camp",
+                short_label: "Field Studio & Camp",
+                href: "#field-studio",
+                desc: "Bushland riparian clearing, solar camper rig, 30 native SE Australian species, and Star Taxi pad"
             },
             {
                 id: "M1",
-                label: "M1 · Cotter Valley & Stromlo Corridor",
-                short_label: "M1 · Cotter Corridor",
-                href: "/",
-                desc: "4.2 km ACT GIS corridor, Community Grounds, Mount Stromlo Observatory Ridge, 30 cm world-grid-suite.q42"
+                label: "Cotter & Community Grounds",
+                short_label: "Community Grounds",
+                href: "#community-grounds",
+                desc: "Downstream river terrace, cooperative camp bays, solar microgrid, living water, and 5-epoch history"
             },
             {
-                id: "M2",
-                label: "M2 · Bushland Field Studio & Space Camp",
-                short_label: "M2 · Field Studio",
-                href: "/native.html?ewm=1#field-studio",
-                desc: "600 m biosphere catchment, 30 intenteco species, OCS Star Taxi pad"
+                id: "M0",
+                label: "Earth & Solar System",
+                short_label: "Earth & Solar System",
+                href: "#earth-solar-orbit",
+                desc: "Earth globe, Moon, Sun, Mars, Jupiter, Saturn, Starman exhibit, and space weather fields"
             }
         ],
         chart_routes: [
-            { id: "camp-to-moon",    label: "Moon",        desc: "LocalEnu → LEO → Lunar ICRF" },
-            { id: "camp-to-mars",    label: "Mars",        desc: "Heliocentric Mars transfer" },
-            { id: "camp-to-jupiter", label: "Jupiter",     desc: "Outer Jovian transfer" },
-            { id: "camp-to-saturn",  label: "Saturn",      desc: "Ringed system transfer" },
-            { id: "camp-to-sun",     label: "Sun",         desc: "Photosphere & magnetics" },
-            { id: "camp-to-starman", label: "Starman",     desc: "Heliocentric ellipse rendezvous" }
+            { id: "camp-to-moon",    label: "Moon",    desc: "Ascend from camp through low Earth orbit to the Moon" },
+            { id: "camp-to-mars",    label: "Mars",    desc: "Heliocentric transfer to Mars" },
+            { id: "camp-to-jupiter", label: "Jupiter", desc: "Outer solar system transfer to Jupiter" },
+            { id: "camp-to-saturn",  label: "Saturn",  desc: "Ringed system transfer to Saturn" },
+            { id: "camp-to-sun",     label: "Sun",     desc: "Solar photosphere and magnetic field approach" },
+            { id: "camp-to-starman", label: "Starman", desc: "Heliocentric ellipse exhibit rendezvous" }
         ]
     };
 }
 
 pure fn site_nav_routes() -> List {
     return [
-        { href: "/publication/reading.html", label: "Read the world", desc: "Accessible text & diagrams" },
-        { href: "/?stop=community-grounds",  label: "Community Grounds", desc: "Establish the shared precinct" },
-        { href: "/cotter/",                  label: "Cotter drive", desc: "Cotter Valley open-world corridor" },
-        { href: "/atlas/",                   label: "The ecosystem", desc: "Species, habitat & commons atlas" },
-        { href: "/lab/",                     label: "Tests & benchmarks", desc: "Live WebGPU & Q42 verification" },
-        { href: "/journey/",                 label: "The journey", desc: "Overland stages & story" }
+        { href: "/publication/reading.html", label: "Read the world", desc: "Accessible text, provenance & diagrams" },
+        { href: "#community-grounds",        label: "Community Grounds", desc: "Visit & establish the cooperative river precinct" },
+        { href: "/atlas/",                   label: "Ecosystem guide", desc: "Sixteen platform parts, explained" },
+        { href: "/journey/",                 label: "The journey", desc: "Overland stages & story" },
+        { href: "/lab/",                     label: "Infosphere laboratory", desc: "Native Q42 queries, permissions & Synth production" }
     ];
 }

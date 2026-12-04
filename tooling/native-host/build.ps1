@@ -10,7 +10,7 @@ $oldTarget = $env:CARGO_TARGET_DIR
 $oldFlags = $env:RUSTFLAGS
 $oldToolchain = $env:RUSTUP_TOOLCHAIN
 try {
-  $env:CARGO_TARGET_DIR = 'C:/github/qualiaDB/target'
+  $env:CARGO_TARGET_DIR = 'C:/github/webizen-website/target-production-core-wasm'
   $env:RUSTUP_TOOLCHAIN = '1.99.1'
   $env:RUSTFLAGS = '-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend="wasm_js"'
   if (-not (Test-Path -LiteralPath $Bindgen)) { throw 'Matching wasm-bindgen CLI required; pass its path using -Bindgen' }
@@ -20,7 +20,7 @@ try {
   try {
     & cargo build --target wasm32-unknown-unknown --release --offline --locked
     if ($LASTEXITCODE -ne 0) { throw 'Native world WASM compilation failed' }
-    & $Bindgen 'C:/github/qualiaDB/target/wasm32-unknown-unknown/release/webizen_world_host.wasm' --target web --out-dir $out --out-name webizen_world
+    & $Bindgen 'C:/github/webizen-website/target-production-core-wasm/wasm32-unknown-unknown/release/webizen_world_host.wasm' --target web --out-dir $out --out-name webizen_world --remove-name-section --remove-producers-section
     if ($LASTEXITCODE -ne 0) { throw 'Native world binding generation failed' }
   } finally { Pop-Location }
   $receiptArgs = @("--output", $out, "--bindgen", $Bindgen)

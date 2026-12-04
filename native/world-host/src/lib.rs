@@ -128,6 +128,81 @@ pub fn reconcile_port_4242_state_json(
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+async fn fetch_loopback_json_text(url: &str, method: &str) -> Option<String> {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen_futures::JsFuture;
+
+    let win = web_sys::window()?;
+    let controller = web_sys::AbortController::new().ok()?;
+    let signal = controller.signal();
+    let ctrl_clone = controller.clone();
+    let timeout_cb = Closure::once(move || {
+        ctrl_clone.abort();
+    });
+    let timer_id = win
+        .set_timeout_with_callback_and_timeout_and_arguments_0(
+            timeout_cb.as_ref().unchecked_ref(),
+            600,
+        )
+        .ok();
+    timeout_cb.forget();
+
+    let init = web_sys::RequestInit::new();
+    init.set_method(method);
+    init.set_mode(web_sys::RequestMode::Cors);
+    init.set_signal(Some(&signal));
+    let req = web_sys::Request::new_with_str_and_init(url, &init).ok()?;
+    let resp_val = JsFuture::from(win.fetch_with_request(&req)).await.ok();
+    if let Some(id) = timer_id {
+        win.clear_timeout_with_handle(id);
+    }
+    let resp: web_sys::Response = resp_val?.dyn_into().ok()?;
+    if !resp.ok() {
+        return None;
+    }
+    let text_val = JsFuture::from(resp.text().ok()?).await.ok()?;
+    text_val.as_string()
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+async fn probe_port_4242_pure_rust() {
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    if let Ok(existing) = js_sys::Reflect::get(&win, &JsValue::from_str("__webizenNative4242")) {
+        if !existing.is_null() && !existing.is_undefined() {
+            return;
+        }
+    }
+    let base = port_4242_bridge::DEFAULT_DAEMON_BASE_URL;
+    let health = fetch_loopback_json_text(&format!("{base}/health"), "GET")
+        .await
+        .and_then(|raw| serde_json::from_str(&raw).ok());
+    let (qdnf, pair) = if health.is_some() {
+        let q = fetch_loopback_json_text(&format!("{base}/qdnf/status"), "GET")
+            .await
+            .and_then(|raw| serde_json::from_str(&raw).ok());
+        let p = fetch_loopback_json_text(&format!("{base}/qdnf/pair-session"), "POST")
+            .await
+            .and_then(|raw| serde_json::from_str(&raw).ok());
+        (q, p)
+    } else {
+        (None, None)
+    };
+    let probe = native_accelerator::AcceleratorProbeInput {
+        webgpu_available: true,
+        webgl2_available: true,
+        ..Default::default()
+    };
+    let state = port_4242_bridge::reconcile_discovery(base, health, qdnf, pair, &probe, None);
+    if let Ok(json_str) = serde_json::to_string(&state) {
+        if let Ok(js_obj) = js_sys::JSON::parse(&json_str) {
+            let _ = js_sys::Reflect::set(&win, &JsValue::from_str("__webizenNative4242"), &js_obj);
+        }
+    }
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 #[wasm_bindgen(start)]
 pub fn start() {
     std::panic::set_hook(Box::new(|info| {
@@ -136,6 +211,9 @@ pub fn start() {
     if native_4242_already_active() {
         return;
     }
+    wasm_bindgen_futures::spawn_local(async {
+        probe_port_4242_pure_rust().await;
+    });
     wasm_bindgen_futures::spawn_local(async {
         if let Err(error) = runtime::boot().await {
             runtime::fail(&error);

@@ -211,9 +211,10 @@ async fn fetch_candidate_bytes(
     max_bytes: usize,
     signal: Option<&web_sys::AbortSignal>,
 ) -> Result<Vec<u8>, JsValue> {
+    let resolved_url = super::resolve_fetch_url(url);
     let opts = web_sys::RequestInit::new();
     opts.set_method("GET");
-    if url.starts_with("https://") {
+    if resolved_url.starts_with("https://") {
         opts.set_mode(web_sys::RequestMode::Cors);
     } else {
         opts.set_mode(web_sys::RequestMode::SameOrigin);
@@ -221,7 +222,7 @@ async fn fetch_candidate_bytes(
     if let Some(sig) = signal {
         opts.set_signal(Some(sig));
     }
-    let req = web_sys::Request::new_with_str_and_init(url, &opts)?;
+    let req = web_sys::Request::new_with_str_and_init(&resolved_url, &opts)?;
     let window = web_sys::window().ok_or_else(|| err("No browser window"))?;
     let resp: web_sys::Response = JsFuture::from(window.fetch_with_request(&req))
         .await?
@@ -235,6 +236,22 @@ async fn fetch_candidate_bytes(
         return Err(err(format!("Asset {url} exceeds byte budget")));
     }
     Ok(raw.to_vec())
+}
+
+pub(super) fn admit_and_cache_hmc_10d(
+    id: &str,
+    url_or_path: &str,
+    bytes: &[u8],
+) -> Result<(String, Vec<u8>), JsValue> {
+    let raw_sha = hash(bytes);
+    let attested = ensure_catalog_attested_10d(id, url_or_path, bytes, &raw_sha)?;
+    let final_sha = hash(&attested);
+    FIRST_PAINT_VERIFIED_CACHE.with(|c| {
+        let mut map = c.borrow_mut();
+        map.insert(raw_sha, attested.clone());
+        map.insert(final_sha.clone(), attested.clone());
+    });
+    Ok((final_sha, attested))
 }
 
 fn detect_stream_asset_format(
@@ -1018,8 +1035,6 @@ fn qindex_u64(index: &QuinIndex, subject: &str, rel_name: &str) -> Option<u64> {
     qindex_text(index, subject, rel_name).and_then(|s| s.parse::<u64>().ok())
 }
 
-pub const ASSET_WORKER_URL: &str = "/world/asset-worker.js";
-
 /// Live streaming & eviction telemetry snapshot published on `window.__webizenStreamStats`.
 #[derive(Clone, Debug, Default)]
 pub struct StreamStatsSnapshot {
@@ -1190,94 +1205,22 @@ fn take_pending_stream_commands() -> (bool, usize) {
     })
 }
 
-/// Dedicated Web Worker pool bridging `/world/asset-worker.js` for off-main-thread
-/// `fetch()` + `crypto.subtle.digest('SHA-256', buf)` with zero-copy `ArrayBuffer` transfer.
-/// Falls back transparently to main-thread `fetch_verified_asset` when `Worker` is unavailable.
+/// Pure-Rust async asset verifier & Cache Storage fetcher (zero authored JavaScript or JS Worker).
 struct WorkerAssetPool {
-    bridge: Option<JsValue>,
     inflight: Rc<RefCell<u64>>,
     completed: Rc<RefCell<u64>>,
 }
 
 impl WorkerAssetPool {
     fn new() -> Self {
-        let factory = js_sys::Function::new_with_args(
-            "workerUrl",
-            r#"
-            if (typeof Worker !== 'function') return null;
-            try {
-              const worker = new Worker(workerUrl);
-              let nextReqId = 1;
-              let alive = true;
-              const pending = new Map();
-              worker.onmessage = function(ev) {
-                const data = ev && ev.data;
-                if (!data || typeof data.reqId === 'undefined') return;
-                const entry = pending.get(data.reqId);
-                if (!entry) return;
-                pending.delete(data.reqId);
-                clearTimeout(entry.timer);
-                entry.resolve(data);
-              };
-              worker.onerror = function(err) {
-                alive = false;
-                const msg = (err && err.message) ? err.message : 'asset-worker error';
-                for (const [, entry] of pending) {
-                  clearTimeout(entry.timer);
-                  entry.resolve({ ok: false, error: msg });
-                }
-                pending.clear();
-              };
-              return {
-                isAlive() { return alive; },
-                fetchAsset(id, logicalUrl, urls, expectedSha256, maxBytes) {
-                  if (!alive) {
-                    return Promise.resolve({ ok: false, error: 'worker inactive' });
-                  }
-                  const reqId = nextReqId++;
-                  return new Promise((resolve) => {
-                    const timer = setTimeout(() => {
-                      pending.delete(reqId);
-                      resolve({ ok: false, error: 'worker fetch timeout for ' + id });
-                    }, 30000);
-                    pending.set(reqId, { resolve, timer });
-                    try {
-                      worker.postMessage({ id, reqId, logicalUrl, urls, expectedSha256, maxBytes });
-                    } catch (e) {
-                      pending.delete(reqId);
-                      clearTimeout(timer);
-                      alive = false;
-                      resolve({ ok: false, error: String(e) });
-                    }
-                  });
-                }
-              };
-            } catch (_) {
-              return null;
-            }
-            "#,
-        );
-        let bridge = factory
-            .call1(&JsValue::NULL, &JsValue::from_str(ASSET_WORKER_URL))
-            .ok()
-            .filter(|v| !v.is_null() && !v.is_undefined());
         Self {
-            bridge,
             inflight: Rc::new(RefCell::new(0)),
             completed: Rc::new(RefCell::new(0)),
         }
     }
 
     fn is_active(&self) -> bool {
-        let Some(ref bridge) = self.bridge else {
-            return false;
-        };
-        js_sys::Reflect::get(bridge, &JsValue::from_str("isAlive"))
-            .ok()
-            .and_then(|f| f.dyn_into::<js_sys::Function>().ok())
-            .and_then(|f| f.call0(bridge).ok())
-            .and_then(|v| v.as_bool())
-            .unwrap_or(false)
+        *self.inflight.borrow() > 0
     }
 
     fn inflight(&self) -> u64 {
@@ -1296,71 +1239,16 @@ impl WorkerAssetPool {
         allowlist: &[String],
         max_bytes: usize,
     ) -> Result<(Vec<u8>, String, bool), JsValue> {
-        let candidates =
-            super::admission::resolve_asset_candidates(logical_url, expected_sha256, allowlist)
-                .map_err(err)?;
-
-        if self.is_active() {
-            if let Some(ref bridge) = self.bridge {
-                if let Ok(fetch_fn) = js_sys::Reflect::get(bridge, &JsValue::from_str("fetchAsset"))
-                    .and_then(|v| v.dyn_into::<js_sys::Function>().map_err(JsValue::from))
-                {
-                    let urls_js = js_sys::Array::new();
-                    for c in &candidates {
-                        urls_js.push(&JsValue::from_str(c));
-                    }
-                    let args = js_sys::Array::new();
-                    args.push(&JsValue::from_str(id));
-                    args.push(&JsValue::from_str(logical_url));
-                    args.push(&urls_js);
-                    args.push(&JsValue::from_str(expected_sha256));
-                    args.push(&JsValue::from_f64(max_bytes as f64));
-
-                    *self.inflight.borrow_mut() += 1;
-                    let worker_outcome = match fetch_fn
-                        .apply(bridge, &args)
-                        .and_then(|v| v.dyn_into::<js_sys::Promise>().map_err(JsValue::from))
-                    {
-                        Ok(promise) => JsFuture::from(promise).await.ok(),
-                        Err(_) => None,
-                    };
-                    {
-                        let mut inf = self.inflight.borrow_mut();
-                        *inf = inf.saturating_sub(1);
-                    }
-
-                    if let Some(res) = worker_outcome {
-                        let ok = js_sys::Reflect::get(&res, &JsValue::from_str("ok"))
-                            .ok()
-                            .and_then(|v| v.as_bool())
-                            .unwrap_or(false);
-                        if ok {
-                            if let Ok(buf) = js_sys::Reflect::get(&res, &JsValue::from_str("buffer"))
-                            {
-                                let source_url = js_sys::Reflect::get(
-                                    &res,
-                                    &JsValue::from_str("sourceUrl"),
-                                )
-                                .ok()
-                                .and_then(|v| v.as_string())
-                                .unwrap_or_else(|| logical_url.to_string());
-                                let bytes = js_sys::Uint8Array::new(&buf).to_vec();
-                                *self.completed.borrow_mut() += 1;
-                                // Worker already verified SHA-256 via WebCrypto; run fast magic + provenance check.
-                                let admitted =
-                                    admit_preverified_bytes(id, &source_url, &bytes, expected_sha256)?;
-                                return Ok((admitted, source_url, true));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Graceful fallback to main-thread verified fetch if Worker is unavailable or errored.
-        let (bytes, source) =
+        *self.inflight.borrow_mut() += 1;
+        let outcome =
             fetch_verified_asset(id, logical_url, expected_sha256, allowlist, max_bytes, None)
-                .await?;
+                .await;
+        {
+            let mut inf = self.inflight.borrow_mut();
+            *inf = inf.saturating_sub(1);
+        }
+        let (bytes, source) = outcome?;
+        *self.completed.borrow_mut() += 1;
         Ok((bytes, source, false))
     }
 }
@@ -2025,9 +1913,14 @@ pub(super) fn spawn_catchment_streaming_loop(
                     .assets
                     .iter()
                     .filter(|a| {
+                        let is_hmc_zone_kit = (a.url.starts_with("/production/civics-kit/")
+                            || a.url.starts_with("/production/zones/"))
+                            && !a.placements.is_empty()
+                            && min_distance_to_placements(cam_target, &a.placements) <= 240.0;
                         !super::celestial_bodies::is_celestial_mesh_id(&a.id)
                             && (a.id == super::space_taxi::PLAYABLE_SLUG
-                                || a.url.starts_with(super::celestial_bodies::STATIC_PREFIX))
+                                || a.url.starts_with(super::celestial_bodies::STATIC_PREFIX)
+                                || is_hmc_zone_kit)
                             && !ewm.selection.ids.iter().any(|id| id == &a.id)
                             && !ewm.catalog.species.iter().any(|sp| sp.slug == a.id)
                     })
@@ -2354,6 +2247,13 @@ pub(super) fn spawn_catchment_streaming_loop(
             let mut seen_shas: BTreeSet<String> = BTreeSet::new();
             for id in &ordered_ids {
                 if let Some(meta) = meta_map.get(id) {
+                    if !verified_cache.contains_key(&meta.sha256) {
+                        if let Some(hit) = FIRST_PAINT_VERIFIED_CACHE
+                            .with(|c| c.borrow().get(&meta.sha256).cloned())
+                        {
+                            verified_cache.insert(meta.sha256.clone(), hit);
+                        }
+                    }
                     if !verified_cache.contains_key(&meta.sha256)
                         && seen_shas.insert(meta.sha256.clone())
                     {

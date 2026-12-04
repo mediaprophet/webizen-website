@@ -1951,23 +1951,20 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 .trim()
                 .to_ascii_lowercase();
             match key.as_str() {
-                "cotter-field-studio" | "field-studio" => {
-                    Some((1524.23, 461.83, -0.60, "Field Studio Gateway".into()))
-                }
-                "campsite" | "forest" | "forestcampsite" | "forest-campsite" => {
-                    Some((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z, CAMPSITE_SPAWN_YAW_RAD, "Forest Campsite".into()))
+                "cotter-field-studio" | "field-studio" | "campsite" | "campsite-clearing"
+                | "forest" | "forestcampsite" | "forest-campsite" => {
+                    Some((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z, CAMPSITE_SPAWN_YAW_RAD, "Field Studio".into()))
                 }
                 "road" | "corridor" | "roadcorridor" | "road-corridor" => {
-                    Some((180.0, 50.0, CAMPSITE_SPAWN_YAW_RAD, "Road Corridor".into()))
+                    Some((16.8, 18.3, 0.45, "Riparian Creek Crossing".into()))
                 }
-                "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds" => {
-                    Some((330.0, 55.1, -1.25, "Community Grounds".into()))
+                "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds"
+                | "cotter" | "cotter-bend" | "cotter-bend-picnic" | "cotter-campground"
+                | "cotter-bend-campground" => {
+                    Some((52.0, 148.0, -0.85, "Community Grounds".into()))
                 }
-                "cotter-campground" | "cotter-bend-campground" => {
-                    Some((-185.96, -77.41, 1.0, "Cotter Campground".into()))
-                }
-                "cotter" | "cotter-bend" | "cotter-bend-picnic" => {
-                    Some((-1014.71, 187.27, 0.78, "Cotter Bend".into()))
+                "star-taxi-pad" | "field-studio/star-taxi-pad" => {
+                    Some((-18.0, 28.6, std::f64::consts::PI, "Star Taxi Pad".into()))
                 }
                 _ => None,
             }

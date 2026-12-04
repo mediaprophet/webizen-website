@@ -1,145 +1,145 @@
 [
   {
     "name": "etalon",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml"
   },
   {
     "name": "etalon-agent",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml"
   },
   {
     "name": "etalon-core",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml"
   },
   {
     "name": "etalon-core-deps-wasm",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml"
   },
   {
     "name": "etalon-hal",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml"
   },
   {
     "name": "etalon-inference",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml"
   },
   {
     "name": "etalon-inference-contract",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml"
   },
   {
     "name": "etalon-inference-kernel",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml"
   },
   {
     "name": "etalon-model",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml"
   },
   {
     "name": "etalon-naga-bridge",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml"
   },
   {
     "name": "etalon-nquin",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml"
   },
   {
     "name": "etalon-render",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml"
   },
   {
     "name": "etalon-resources",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml"
   },
   {
     "name": "etalon-sense-core",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml"
   },
   {
     "name": "etalon-signal",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml"
   },
   {
     "name": "etalon-sim",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml"
   },
   {
     "name": "etalon-sync",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml"
   },
   {
     "name": "etalon-tensor",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml"
   },
   {
     "name": "etalon-types",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml"
   },
   {
     "name": "etalon-vibe",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml"
   },
   {
     "name": "etalon-wasm",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml"
   },
   {
     "name": "etalon-wgsl-forge",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml"
   },
   {
     "name": "naga",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml"
   },
   {
     "name": "naga-types",
-    "version": "0.0.2",
+    "version": "0.0.3",
     "source": null,
     "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml"
   }

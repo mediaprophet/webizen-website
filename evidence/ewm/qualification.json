@@ -37,7 +37,7 @@
       149.08,
       -35.28
     ],
-    "join": "Catalog AABB in the Y-up x/z plane plus non-XOR 100 m tiles, radius 80 m, window \u226464. First-paint Base then overlapping Enhancement (compose_window). Camera-move SelectionIntent is implemented in stream/selection.rs (prepare_window HTTP then admit_prepared GPU) and wired from the frame loop (take_ewm_tile_job, enhancement_pending after first paint). Live shift+drag pan in the headed browser moved the camera target from [-22, 5.49, 28] (inferred tile -1,0) to [6.76, 5.49, 28] and wrote ewm_live_tile {x:0, z:0}. Evidence: evidence/ewm/camera-move.json.",
+    "join": "Catalog AABB in the Y-up x/z plane plus non-XOR 100 m tiles, radius 80 m, window ≤64. First-paint Base then overlapping Enhancement (compose_window). Camera-move SelectionIntent is implemented in stream/selection.rs (prepare_window HTTP then admit_prepared GPU) and wired from the frame loop (take_ewm_tile_job, enhancement_pending after first paint). Live shift+drag pan in the headed browser moved the camera target from [-22, 5.49, 28] (inferred tile -1,0) to [6.76, 5.49, 28] and wrote ewm_live_tile {x:0, z:0}. Evidence: evidence/ewm/camera-move.json.",
     "live_tile_change": {
       "method": "shift+drag pan",
       "before_inferred_tile": {
@@ -137,9 +137,9 @@
   "wasm": {
     "ci_budget_bytes": 24641536,
     "ci_budget_mib": 23.5,
-    "bytes_today": 21317822,
-    "mib_today": 20.33,
-    "sha256_today": "bc0bc55e1fbee2c8619a97a8736e29f22908cc3921da508836a178996e81376e",
+    "bytes_today": 13578560,
+    "mib_today": 12.95,
+    "sha256_today": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d",
     "measured_after_ewm_rebuild": true,
     "next_rebuild": "done 2026-11-18; pack-up sides-fold-stow-lid; four-tuple 24"
   },
@@ -150,13 +150,13 @@
     "local_world_server": "Accept-Ranges plus 206 of the requested window (tooling/world_server.py).",
     "cloudflare_worker_static_assets": "Advertises Accept-Ranges: bytes but returns 200 whole object. DEM /packages/by-sha256/bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de is 1,946,992 bytes; habitat-terrain.hmc is 8,723,745 bytes. Worker Static Assets ignore Range.",
     "github_pages": "Honours Range with exact 206 windows, including the /webizen-website/ subpath.",
-    "fallback": "Whole-entry GET of the published URL is the designed path when Range is ignored. Do not 200-slice 8\u201311 MiB bodies."
+    "fallback": "Whole-entry GET of the published URL is the designed path when Range is ignored. Do not 200-slice 8–11 MiB bodies."
   },
   "python_tests": "python tests/ewm/run.py from C:\\github\\webizen-website",
-  "cargo": "wasm32-unknown-unknown release world-host built into C:\\github\\webizen-website\\target-production-core-wasm; wasm-bindgen 0.2.129; receipt.py wrote site/pkg/native-world (22,114,849 bytes, sha256 04842f73\u2026). Four-tuple stays 24. Pack-up folds 2/3-panel arrays then stows them before the lid comes down.",
+  "cargo": "wasm32-unknown-unknown release world-host built into C:\\github\\webizen-website\\target-production-core-wasm; wasm-bindgen 0.2.129; receipt.py wrote site/pkg/native-world (22,114,849 bytes, sha256 04842f73…). Four-tuple stays 24. Pack-up folds 2/3-panel arrays then stows them before the lid comes down.",
   "honest_gaps": [
     "streaming.default stays false until EWM-08 evidence and user accept",
-    "The InventoryVerifier four-tuple covers the 24 first-paint members including every vintage-windup-camper part; enhancement after base windows remaining woodland identities (\u226464) without expanding that four-tuple; woodland scene, EWM catalog and publication are Q42VOL v4 CBOR-LD SuperBlocks of NQuins with RDF-typed literals; visitors never read those files; SPARQL joins GIS place to scene assets; flag off fails closed to the reading view",
+    "The InventoryVerifier four-tuple covers the 24 first-paint members including every vintage-windup-camper part; enhancement after base windows remaining woodland identities (≤64) without expanding that four-tuple; woodland scene, EWM catalog and publication are Q42VOL v4 CBOR-LD SuperBlocks of NQuins with RDF-typed literals; visitors never read those files; SPARQL joins GIS place to scene assets; flag off fails closed to the reading view",
     "inner_ranges, QDNF, ranged Q42, PR10 unload, live GBIF, and art review are later-track"
   ]
 }

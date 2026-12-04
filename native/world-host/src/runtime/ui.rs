@@ -481,7 +481,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     let zone = doc().create_element("span")?;
     zone.set_id("native-compass-zone");
     zone.set_class_name("compass-chip");
-    zone.set_text_content(Some("Forest Campsite"));
+    zone.set_text_content(Some("Field Studio"));
     pill.append_child(&zone)?;
 
     let sep2 = doc().create_element("span")?;
@@ -493,7 +493,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     let ocs = doc().create_element("span")?;
     ocs.set_id("native-compass-ocs");
     ocs.set_class_name("compass-chip compass-ocs");
-    ocs.set_text_content(Some("Local ENU · 1.7 m"));
+    ocs.set_text_content(Some("5 m"));
     pill.append_child(&ocs)?;
 
     Ok(())
@@ -599,6 +599,17 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             );
         }
         sync_dynamic_hud(&s);
+    })?;
+
+    let taxi_mode_btn = button(&bar, "Star Taxi")?;
+    taxi_mode_btn.set_id("native-mode-taxi");
+    taxi_mode_btn.set_class_name("native-pill");
+    taxi_mode_btn.set_attribute("aria-pressed", "false")?;
+    taxi_mode_btn.set_attribute("title", "Walk to Star Taxi pad or board/alight cabin (E / F)")?;
+    taxi_mode_btn.set_attribute("aria-label", "Star Taxi pad and cabin boarding")?;
+    let s = state.clone();
+    event(taxi_mode_btn.unchecked_ref(), "click", move |_| {
+        handle_star_taxi_pad_button(&s);
     })?;
 
     let view_btn = button(&bar, "1st/3rd")?;
@@ -1250,11 +1261,39 @@ fn apply_initial_hash_tour_stop(state: &Shared) -> Result<(), JsValue> {
     let Some(win) = web_sys::window() else {
         return Ok(());
     };
-    let hash = win.location().hash().unwrap_or_default();
+    let loc = win.location();
+    let hash = loc.hash().unwrap_or_default();
     let requested = hash.trim_start_matches('#');
-    if let Some(stop) = super::instruments::species::find_tour_stop(requested) {
-        apply_tour_stop(&mut state.borrow_mut(), stop)?;
+    let search = loc.search().unwrap_or_default();
+    let query_stop = search
+        .trim_start_matches('?')
+        .split('&')
+        .filter_map(|p| p.split_once('='))
+        .find_map(|(k, v)| if k == "stop" { Some(v) } else { None });
+    let canvas_spawn = doc()
+        .get_element_by_id("native-world")
+        .and_then(|c| {
+            c.get_attribute("data-default-spawn")
+                .filter(|s| !s.trim().is_empty() && s != "field-studio")
+                .or_else(|| c.get_attribute("data-place-uri"))
+        });
+
+    let candidate = if !requested.is_empty() {
+        Some(requested.to_string())
+    } else if let Some(qs) = query_stop {
+        Some(qs.to_string())
+    } else {
+        canvas_spawn
+    };
+
+    if let Some(ref slug) = candidate {
+        if let Some(stop) = super::instruments::species::find_tour_stop(slug) {
+            if stop.id != "campsite-clearing" || !requested.is_empty() {
+                apply_tour_stop(&mut state.borrow_mut(), stop)?;
+            }
+        }
     }
+    sync_construct_manifold_pills();
     Ok(())
 }
 
@@ -1267,10 +1306,23 @@ fn apply_location_hash_manifold(state: &Shared) {
     if requested.is_empty() {
         return;
     }
+    if requested == "native-proof-lab" || requested == "lab" {
+        if let Some(lab) = doc().get_element_by_id("native-proof-lab") {
+            let _ = lab.remove_attribute("hidden");
+            let _ = lab.set_attribute("open", "");
+        }
+        return;
+    }
+    if super::space_taxi::is_boarded() && requested != "earth-solar-orbit" {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let _ = super::space_taxi::try_alight_world(&mut w);
+        }
+    }
     if let Some(stop) = super::instruments::species::find_tour_stop(requested) {
         if let Ok(mut w) = state.try_borrow_mut() {
             let _ = apply_tour_stop(&mut w, stop);
         }
+        sync_construct_manifold_pills();
         sync_dynamic_hud(state);
         return;
     }
@@ -1296,6 +1348,7 @@ fn apply_location_hash_manifold(state: &Shared) {
             let _ = place(&mut w, requested);
             apply_time_of_day(&mut w, super::instruments::species::current_time_of_day());
         }
+        sync_construct_manifold_pills();
         sync_dynamic_hud(state);
     }
 }
@@ -1308,7 +1361,7 @@ fn sync_construct_manifold_pills() {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
-            "M1"
+            "M2"
         }
     };
     let d = doc();
@@ -1317,6 +1370,24 @@ fn sync_construct_manifold_pills() {
             let is_cur = id == active;
             let _ = btn.set_attribute("aria-pressed", if is_cur { "true" } else { "false" });
             let _ = btn.set_attribute("aria-current", if is_cur { "page" } else { "false" });
+        }
+    }
+    let active_region_slug = match active {
+        "M0" => "earth-solar-orbit",
+        "M1" => "community-grounds",
+        _ => "field-studio",
+    };
+    if let Ok(nodes) = d.query_selector_all("header a[data-region-nav]") {
+        for i in 0..nodes.length() {
+            if let Some(el) = nodes.item(i).and_then(|n| n.dyn_into::<Element>().ok()) {
+                let is_cur =
+                    el.get_attribute("data-region-nav").as_deref() == Some(active_region_slug);
+                if is_cur {
+                    let _ = el.set_attribute("aria-current", "page");
+                } else {
+                    let _ = el.remove_attribute("aria-current");
+                }
+            }
         }
     }
 }
@@ -1352,6 +1423,8 @@ fn handle_star_taxi_pad_button(state: &Shared) {
             let _ = super::space_taxi::try_board_world(&mut w);
         }
         set_active_top_drawer(None, false);
+        #[cfg(target_arch = "wasm32")]
+        super::explorer_ui::close_drawer();
         sync_dynamic_hud(state);
         return;
     }
@@ -1516,17 +1589,17 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
     }
     if let Some(panel_btn) = d.get_element_by_id("native-panel-toggle") {
         panel_btn.set_text_content(Some(if panel_open {
-            "Hide panel"
+            "Close Guide"
         } else {
-            "Show panel"
+            "World Guide"
         }));
         let _ = panel_btn.set_attribute("aria-expanded", if panel_open { "true" } else { "false" });
         let _ = panel_btn.set_attribute(
             "aria-label",
             if panel_open {
-                "Hide the reading and path panel"
+                "Hide the reading and path guide"
             } else {
-                "Show the reading and path panel"
+                "Open the reading and path guide"
             },
         );
     }
@@ -1552,10 +1625,11 @@ fn toggle_top_drawer(drawer: TopDrawer) -> bool {
 pub(super) fn install_panel_toggle() -> Result<(), JsValue> {
     let button = element("native-panel-toggle", "button")?;
     button.set_attribute("type", "button")?;
+    button.set_class_name("native-pill");
     button.set_attribute("aria-controls", "native-world-ui")?;
     button.set_attribute("aria-expanded", "false")?;
-    button.set_attribute("aria-label", "Show the reading and path panel")?;
-    button.set_text_content(Some("Show panel"));
+    button.set_attribute("aria-label", "Open the reading and path guide")?;
+    button.set_text_content(Some("World Guide"));
     if let Some(panel) = doc().get_element_by_id("native-world-ui") {
         panel.set_attribute("hidden", "")?;
     }
@@ -1925,11 +1999,12 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     status_pill.set_attribute("role", "status")?;
     status_pill.set_attribute("aria-live", "polite")?;
     status_pill.set_attribute("aria-label", "Graphics tier and progressive streaming status")?;
+    status_pill.set_attribute("hidden", "")?;
 
     let dock = element("native-explore-dock", "nav")?;
     dock.set_attribute(
         "aria-label",
-        "Places, field guide, soundscape, technical stats, diagnostics, and clean view",
+        "Places, field guide, world guide, soundscape, and clean view",
     )?;
     dock.set_text_content(None);
 
@@ -1938,16 +2013,21 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     tour_toggle.set_class_name("native-pill");
     tour_toggle.set_attribute("aria-controls", "native-tour-drawer")?;
     tour_toggle.set_attribute("aria-expanded", "false")?;
-    tour_toggle.set_attribute("title", "Guided ecological tour stops & time of day")?;
-    tour_toggle.set_attribute("aria-label", "Toggle guided ecological tour stops and lighting")?;
+    tour_toggle.set_attribute("title", "Regions, guided stops & time of day")?;
+    tour_toggle.set_attribute("aria-label", "Toggle guided places and lighting")?;
 
-    let fg_toggle = button(&dock, &discovery_badge_text())?;
+    let fg_toggle = button(&dock, "Field Guide")?;
     fg_toggle.set_id("native-field-guide-toggle");
     fg_toggle.set_class_name("native-pill");
     fg_toggle.set_attribute("aria-controls", "native-field-guide-drawer")?;
     fg_toggle.set_attribute("aria-expanded", "false")?;
-    fg_toggle.set_attribute("title", "SE Australian Species Field Guide")?;
+    fg_toggle.set_attribute("title", &discovery_badge_text())?;
     fg_toggle.set_attribute("aria-label", "Open SE Australian species field guide")?;
+
+    if let Some(panel_btn) = doc().get_element_by_id("native-panel-toggle") {
+        panel_btn.set_class_name("native-pill");
+        dock.append_child(&panel_btn)?;
+    }
 
     let sound_btn = button(
         &dock,
@@ -1963,33 +2043,11 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         "aria-pressed",
         if is_audio_opt_in_granted() { "true" } else { "false" },
     )?;
-    sound_btn.set_attribute("title", "Toggle bush soundscape & spatial .qac fauna calls")?;
+    sound_btn.set_attribute("title", "Toggle bush soundscape & spatial fauna calls")?;
     sound_btn.set_attribute(
         "aria-label",
         "Toggle opt-in bush soundscape and spatial fauna vocalisations (muted by default)",
     )?;
-
-    let stats_toggle = button(&dock, "Stats")?;
-    stats_toggle.set_id("native-stats-toggle");
-    stats_toggle.set_class_name("native-pill");
-    stats_toggle.set_attribute("aria-controls", "native-stats-drawer")?;
-    stats_toggle.set_attribute("aria-expanded", "false")?;
-    stats_toggle.set_attribute("title", "Technical Statistics HUD (F3 or `)")?;
-    stats_toggle.set_attribute("aria-label", "Toggle live technical statistics panel (F3 or backtick)")?;
-    event(stats_toggle.unchecked_ref(), "click", move |_| {
-        toggle_top_drawer(TopDrawer::Stats);
-    })?;
-
-    let debug_toggle = button(&dock, "Debug")?;
-    debug_toggle.set_id("native-debug-toggle");
-    debug_toggle.set_class_name("native-pill");
-    debug_toggle.set_attribute("aria-controls", "native-debug-drawer")?;
-    debug_toggle.set_attribute("aria-expanded", "false")?;
-    debug_toggle.set_attribute("title", "Diagnostics drawer & console dump")?;
-    debug_toggle.set_attribute("aria-label", "Open diagnostics drawer and log structured report to console")?;
-    event(debug_toggle.unchecked_ref(), "click", move |_| {
-        toggle_top_drawer(TopDrawer::Debug);
-    })?;
 
     let clean_btn = button(&dock, "Clean View")?;
     clean_btn.set_id("native-clean-view-toggle");
@@ -2006,47 +2064,43 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     })?;
 
     let tour_drawer = element("native-tour-drawer", "nav")?;
-    tour_drawer.set_attribute("aria-label", "Construct manifolds, guided ecological tour stops, and lighting")?;
+    tour_drawer.set_attribute("aria-label", "World regions, guided stops, and time of day lighting")?;
     tour_drawer.set_attribute("hidden", "")?;
     tour_drawer.set_text_content(None);
 
     let construct_box = doc().create_element("section")?;
     construct_box.set_class_name("construct-manifolds");
-    construct_box.set_attribute("aria-label", "The Construct streaming manifolds")?;
+    construct_box.set_attribute("aria-label", "World regions")?;
     let construct_head = doc().create_element("div")?;
     construct_head.set_class_name("construct-head");
     let construct_title = doc().create_element("strong")?;
-    construct_title.set_text_content(Some("Construct · Manifolds"));
-    let construct_uri = doc().create_element("code")?;
-    construct_uri.set_class_name("construct-uri");
-    construct_uri.set_text_content(Some("qualia://construct/webizen"));
+    construct_title.set_text_content(Some("World Regions"));
     construct_head.append_child(&construct_title)?;
-    construct_head.append_child(&construct_uri)?;
     construct_box.append_child(&construct_head)?;
 
     let manifold_pills = doc().create_element("div")?;
     manifold_pills.set_class_name("construct-pills");
     for (mid, short_label, sub_label, href, aria) in [
         (
-            "M0",
-            "M0 · Heliosphere",
-            "Solar ICRF · Earth/Moon/Sun/Starman · .emf",
-            "/native.html?ewm=1#earth-solar-orbit",
-            "Switch to M0 Heliosphere and Solar System manifold",
+            "M2",
+            "Field Studio & Camp",
+            "Bushland clearing · Solar camper · 30 species",
+            "#field-studio",
+            "Move to Field Studio and Space Camp",
         ),
         (
             "M1",
-            "M1 · Cotter Corridor",
-            "4.2 km ACT GIS · Community Grounds · Stromlo",
-            "/",
-            "Switch to M1 Cotter Valley and Stromlo Corridor manifold",
+            "Cotter & Community Grounds",
+            "River terrace · Cooperative bays · 5 epochs",
+            "#community-grounds",
+            "Move to Cotter and Community Grounds",
         ),
         (
-            "M2",
-            "M2 · Field Studio",
-            "600 m catchment · 30 species · Star Taxi pad",
-            "/native.html?ewm=1#field-studio",
-            "Switch to M2 Bushland Field Studio and Space Camp manifold",
+            "M0",
+            "Earth & Solar System",
+            "Earth globe · Moon · Sun · Starman",
+            "#earth-solar-orbit",
+            "Move to Earth and Solar System",
         ),
     ] {
         let mb = doc().create_element("button")?;
@@ -2088,7 +2142,7 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         taxi_btn.set_class_name("native-pill");
         taxi_btn.set_attribute(
             "title",
-            "Move to the OCS Star Taxi pad at (-18.0, 31.0) or board when adjacent (E)",
+            "Walk to the Star Taxi pad or board cabin when adjacent (E)",
         )?;
         taxi_btn.set_attribute(
             "aria-label",
@@ -2096,7 +2150,7 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         )?;
         let taxi_hint = doc().create_element("span")?;
         taxi_hint.set_class_name("star-taxi-pad-hint");
-        taxi_hint.set_text_content(Some("Pad (-18.0, 31.0) · Walk / Board (E) · Fly (3 / Space)"));
+        taxi_hint.set_text_content(Some("Press E beside the craft to board, then Space to ascend to orbit"));
         taxi_row.append_child(&taxi_hint)?;
         let s = state.clone();
         event(taxi_btn.unchecked_ref(), "click", move |_| {
@@ -2380,13 +2434,58 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
             "webizen:headlights-toggle",
             "webizen:drive-camera-toggle",
             "webizen:ewm-state",
-            "webizen:tour-stop",
         ] {
             let s = state.clone();
             event(win.unchecked_ref(), ev_name, move |_| {
                 sync_dynamic_hud(&s);
             })?;
         }
+
+        {
+            let s = state.clone();
+            let cb = wasm_bindgen::closure::Closure::<dyn Fn(Event)>::new(move |e: Event| {
+                if let Ok(detail) = js_sys::Reflect::get(e.as_ref(), &"detail".into()) {
+                    if let Some(stop_slug) = read_js_string(&detail, "stop") {
+                        if let Some(stop) = super::instruments::species::find_tour_stop(&stop_slug) {
+                            if let Ok(mut w) = s.try_borrow_mut() {
+                                let _ = apply_tour_stop(&mut w, stop);
+                            }
+                            if let Some(w) = web_sys::window() {
+                                let _ = w.location().set_hash(&format!("#{}", stop.id));
+                            }
+                        }
+                    } else if let (Some(x), Some(z)) =
+                        (read_js_f64(&detail, "x"), read_js_f64(&detail, "z"))
+                    {
+                        let ground = super::locomotion::catchment_height_at(x, z);
+                        if let Ok(mut w) = s.try_borrow_mut() {
+                            let _ = super::locomotion::set_mode(
+                                &mut w,
+                                super::locomotion::MovementMode::ObserveOrbit,
+                            );
+                            w.goal.target = [x as f32, (ground + 1.8) as f32, z as f32];
+                            w.goal.zoom = 16.0;
+                            if w.reduced {
+                                w.camera = w.goal.clone();
+                                let _ = set_camera(&mut w);
+                            }
+                            if let Some(lbl) = read_js_string(&detail, "label") {
+                                text("native-world-status", &format!("Visiting {lbl}."));
+                            }
+                        }
+                    }
+                }
+                sync_construct_manifold_pills();
+                sync_dynamic_hud(&s);
+            });
+            let target: &web_sys::EventTarget = win.unchecked_ref();
+            target.add_event_listener_with_callback("webizen:tour-stop", cb.as_ref().unchecked_ref())?;
+            cb.forget();
+        }
+
+        event(win.unchecked_ref(), "webizen:explorer-drawer-open", move |_| {
+            set_active_top_drawer(None, false);
+        })?;
 
         for ev_name in ["hashchange", "webizen:manifold-select"] {
             let s = state.clone();
@@ -2400,12 +2499,25 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
     }
 
     let d = doc();
+    let s_doc = state.clone();
     event(d.unchecked_ref(), "click", move |e| {
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
             return;
         };
         let mut cur = Some(target);
         while let Some(el) = cur {
+            if let Some(region_slug) = el.get_attribute("data-region-nav") {
+                e.prevent_default();
+                set_active_top_drawer(None, false);
+                #[cfg(target_arch = "wasm32")]
+                super::explorer_ui::close_drawer();
+                if let Some(win) = web_sys::window() {
+                    let _ = win.location().set_hash(&format!("#{region_slug}"));
+                }
+                apply_location_hash_manifold(&s_doc);
+                sync_construct_manifold_pills();
+                return;
+            }
             if el.tag_name().eq_ignore_ascii_case("SUMMARY") {
                 if let Some(parent) = el.parent_element() {
                     if parent.id() == "native-proof-lab" && !parent.has_attribute("open") {
@@ -2471,9 +2583,9 @@ fn sync_dynamic_hud(state: &Shared) {
 
     let ocs_regime = read_js_string(&ewm, "ocs_regime").or(regime_fallback);
     let alt_m = read_js_f64(&ewm, "altitude_m").unwrap_or(alt_fallback);
-    let ocs_text = format_ocs_scale_label(ocs_regime.as_deref(), alt_m);
+    let _ocs_raw_text = format_ocs_scale_label(ocs_regime.as_deref(), alt_m);
     let regime_attr = normalize_ocs_regime_attr(ocs_regime.as_deref(), alt_m).to_string();
-    let (heading_text, zone_text, compass_aria) = resolve_compass_hud_fields(
+    let (raw_heading, raw_zone_resolved, compass_aria) = resolve_compass_hud_fields(
         &regime_attr,
         yaw_rad,
         pitch_rad,
@@ -2484,6 +2596,47 @@ fn sync_dynamic_hud(state: &Shared) {
         alt_m,
     );
     let is_space = regime_attr != "LocalEnu";
+
+    let cur_x = if is_driving { veh_x } else { pos_x };
+    let cur_z = if is_driving { veh_z } else { pos_z };
+    let heading_text = if is_space {
+        match regime_attr.as_str() {
+            "PlanetaryWgs84" => "Earth Orbit".to_string(),
+            "HeliocentricIcrf" => "Solar System".to_string(),
+            _ => "Deep Space".to_string(),
+        }
+    } else {
+        raw_heading
+    };
+    let zone_text = if is_space {
+        if alt_m < 1_000_000.0 {
+            "Low & Medium Orbit".to_string()
+        } else {
+            "Heliocentric Space".to_string()
+        }
+    } else if (cur_x - 52.0).hypot(cur_z - 148.0) <= 62.0 || cur_x >= 260.0 {
+        "Community Grounds".to_string()
+    } else if raw_zone_resolved == "Forest Campsite" {
+        "Field Studio".to_string()
+    } else {
+        raw_zone_resolved
+    };
+    let safe_alt = if alt_m.is_finite() && alt_m >= 0.0 { alt_m } else { 0.0 };
+    let ocs_text = if safe_alt < 1_000.0 {
+        format!("{:.0} m", safe_alt)
+    } else if safe_alt < 1_000_000.0 {
+        format!("{:.0} km", safe_alt / 1_000.0)
+    } else if safe_alt < 1.0e10 {
+        format!("{:.0}k km", safe_alt / 1_000_000.0)
+    } else {
+        format!("{:.2} AU", safe_alt / 1.495_978_707e11)
+    };
+
+    let taxi_boarded = super::space_taxi::is_boarded();
+    if let Some(taxi_btn) = doc().get_element_by_id("native-mode-taxi") {
+        let _ = taxi_btn.set_attribute("aria-pressed", if taxi_boarded { "true" } else { "false" });
+        taxi_btn.set_text_content(Some(if taxi_boarded { "Alight Taxi" } else { "Star Taxi" }));
+    }
 
     HUD_UI.with(|h| {
         let mut st = h.borrow_mut();

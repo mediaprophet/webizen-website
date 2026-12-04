@@ -1309,9 +1309,39 @@ pub const ECOLOGICAL_TOUR_STOPS: &[EcologicalTourStop] = &[
         summary_en_au: "Grassy box-gum woodland clearing on the eastern slope where Eastern Grey Kangaroos graze.",
     },
     EcologicalTourStop {
+        id: "community-grounds",
+        title: "Cotter & Community Grounds",
+        zone_label: "Downstream river terrace",
+        target: [52.0, 4.2, 148.0],
+        yaw: -0.85,
+        pitch: 0.24,
+        zoom: 22.0,
+        movement_mode: "observe",
+        activate_rhizosphere: false,
+        ocs_regime: "LocalEnu",
+        altitude_m: None,
+        focus_species_slug: None,
+        summary_en_au: "Community Grounds along the Cotter River reach — cooperative camp bays, solar microgrid, living water, and five historical epochs.",
+    },
+    EcologicalTourStop {
+        id: "star-taxi-pad",
+        title: "Star Taxi Pad",
+        zone_label: "Space Camp clearing",
+        target: [-18.0, 5.5, 31.0],
+        yaw: 0.35,
+        pitch: 0.20,
+        zoom: 11.5,
+        movement_mode: "walk",
+        activate_rhizosphere: false,
+        ocs_regime: "LocalEnu",
+        altitude_m: None,
+        focus_species_slug: None,
+        summary_en_au: "Star Taxi pad beside the Field Studio clearing — press E to board the cabin and ascend from bushland to orbit.",
+    },
+    EcologicalTourStop {
         id: "earth-solar-orbit",
         title: "Earth & Solar Orbit",
-        zone_label: "Fly · OcsFrameTree",
+        zone_label: "Solar System · 12,500 km",
         target: [0.0, 12_500_000.0, 0.0],
         yaw: 0.65,
         pitch: 0.42,
@@ -1321,13 +1351,23 @@ pub const ECOLOGICAL_TOUR_STOPS: &[EcologicalTourStop] = &[
         ocs_regime: "HeliocentricIcrf",
         altitude_m: Some(12_500_000.0),
         focus_species_slug: None,
-        summary_en_au: "Orbital altitude in OcsFrameTree (Earth WGS84 / JPL 399 to Sun ICRF J2000) with starfield cue.",
+        summary_en_au: "Earth globe and Solar System vantage — explore Earth, Moon, Sun, Mars, Jupiter, Saturn, and Starman.",
     },
 ];
 
 pub fn find_tour_stop(id: &str) -> Option<&'static EcologicalTourStop> {
-    let needle = id.trim();
-    ECOLOGICAL_TOUR_STOPS.iter().find(|stop| stop.id == needle)
+    let raw = id.trim().trim_matches('/');
+    let canonical = match raw {
+        "field-studio" | "cotter-field-studio" | "field-studio/riparian-creek" => "campsite-clearing",
+        "cotter-corridor/community-grounds" | "skid-plant" | "cotter-corridor/skid-plant"
+        | "living-water" | "cotter-corridor/living-water" => "community-grounds",
+        "river-pontoon" | "cotter-corridor/river-pontoon" => "platypus-creek",
+        "field-studio/star-taxi-pad" => "star-taxi-pad",
+        "earth-orbit" | "heliosphere/earth-orbit" | "heliosphere" | "saturn"
+        | "heliosphere/saturn" => "earth-solar-orbit",
+        other => other,
+    };
+    ECOLOGICAL_TOUR_STOPS.iter().find(|stop| stop.id == canonical)
 }
 
 // ---------------------------------------------------------------------------
