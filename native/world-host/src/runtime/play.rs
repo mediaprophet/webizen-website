@@ -1191,11 +1191,12 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
     };
 
     // Helper: smooth step progress strictly during the airborne flight window of an SKL1 hop clip
+    // Synced to the 20-frame @ 30 fps saltatorial cycle (Takeoff Frame 8 = 0.40 -> Landing Frame 20 = 0.96).
     let saltatorial_step = |active_t: f64, clip_dur: f64| -> f64 {
         let cycles = active_t / clip_dur;
         let idx = cycles.floor();
         let frac = cycles - idx;
-        let u = ((frac - 0.34) / 0.58).clamp(0.0, 1.0);
+        let u = ((frac - 0.36) / 0.60).clamp(0.0, 1.0);
         let smooth = u * u * (3.0 - 2.0 * u);
         idx + smooth
     };
@@ -1234,6 +1235,7 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
             //    At Midday, only 2 shaded individuals remain resting under gums; rest tucked in cover.
             "cotter-macropus-giganteus" => {
                 if let Some(homes) = homes_map.get("cotter-macropus-giganteus") {
+                    let mut any_stepping = false;
                     for (i, (p, &(home, rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
                         if is_midday && i >= 2 {
                             hide_placement(p, home);
@@ -1241,6 +1243,9 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                         }
                         let (x, z) = avoid_vehicle_xz(home[0], home[2], rig, 5.5);
                         let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
+                        if moved {
+                            any_stepping = true;
+                        }
                         let gy = sample_ground(x, z, home[1]);
                         p.translation = [x, gy, z];
                         p.rotation = if moved {
@@ -1250,7 +1255,8 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                         };
                         p.scale = sc;
                     }
-                    pending_clips.push(("roo_graze_root", "rest"));
+                    // Use 5-legged pentapedal "walk" when stepping aside; tripod alert/grazing "rest" when stationary
+                    pending_clips.push(("roo_graze_root", if any_stepping { "walk" } else { "rest" }));
                     changed = true;
                 }
             }
@@ -1260,8 +1266,9 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
             "cotter-macropus-giganteus-bounder" => {
                 if let Some(homes) = homes_map.get("cotter-macropus-giganteus-bounder") {
                     let (in_burst, active_t) = intermittent_cycle(anim_s, 28.0, 0.28, 3.0);
-                    let step_count = saltatorial_step(active_t, 0.84);
+                    let step_count = saltatorial_step(active_t, 0.667);
                     let clip = if !is_midday && in_burst { "active" } else { "rest" };
+                    let bank_roll = if !is_midday && in_burst { -0.22 } else { 0.0 };
                     pending_clips.push(("roo_bound_root", clip));
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
                         if is_midday {
@@ -1282,7 +1289,7 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                         let yaw = dx.atan2(dz);
                         let gy = sample_ground(x, z, home[1]);
                         p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(yaw, 0.0, 0.0);
+                        p.rotation = quat_yaw_pitch_roll(yaw, 0.0, bank_roll);
                         p.scale = sc;
                     }
                     changed = true;
@@ -1292,8 +1299,9 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
             "cotter-wallabia-bicolor" => {
                 if let Some(homes) = homes_map.get("cotter-wallabia-bicolor") {
                     let (in_burst, active_t) = intermittent_cycle(anim_s, 32.0, 0.24, 11.0);
-                    let step_count = saltatorial_step(active_t, 0.68);
+                    let step_count = saltatorial_step(active_t, 0.567);
                     let clip = if !is_midday && in_burst { "active" } else { "rest" };
+                    let bank_roll = if !is_midday && in_burst { -0.18 } else { 0.0 };
                     pending_clips.push(("wallaby_root", clip));
                     for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
                         if is_midday {
@@ -1313,7 +1321,7 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                         let dz = r * 0.8 * theta.cos();
                         let gy = sample_ground(x, z, home[1]);
                         p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
+                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, bank_roll);
                         p.scale = sc;
                     }
                     changed = true;
@@ -1801,13 +1809,15 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
 
 fn flush_resident_instances(w: &mut World) {
     let cam_xz = [w.camera.target[0] as f64, w.camera.target[2] as f64];
-    let _ = super::instances::bind_resident_culled_fast(
+    if let Err(e) = super::instances::bind_resident_culled_fast(
         &mut w.portal,
         &w.scene,
         &w.upload,
         w.macros.as_ref(),
         cam_xz,
-    );
+    ) {
+        web_sys::console::warn_1(&e);
+    }
 }
 
 fn sync_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) {

@@ -1224,6 +1224,21 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                 {
                     Ok((_pkg, manifest)) => {
                         if let Ok(mut w) = state.try_borrow_mut() {
+                            // Merge authored Community Grounds /intenteco/ riparian & avenue flora
+                            // placements directly into the corresponding streamed species assets.
+                            for rec in &manifest.placements {
+                                if !rec.hmc_url.starts_with("/intenteco/") {
+                                    continue;
+                                }
+                                let mapped = map_cg_record_to_catchment(rec);
+                                if let Some(sp_asset) =
+                                    w.scene.assets.iter_mut().find(|a| a.id == rec.slug)
+                                {
+                                    if !sp_asset.placements.iter().any(|p| p.id == mapped.id) {
+                                        sp_asset.placements.push(mapped);
+                                    }
+                                }
+                            }
                             w.receipt["hmc_zone_streamed"] = serde_json::json!({
                                 "id": manifest.id,
                                 "url": zone_url,
@@ -1279,13 +1294,19 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         }
                     }
 
-                    // Clear placements for previously mounted slugs not in the active proximity/epoch set
+                    // Stow previously mounted slugs not in the active proximity/epoch set
+                    // (never leave placements empty, which renders an identity copy at world origin).
                     if let Ok(mut w) = state.try_borrow_mut() {
                         for old_slug in &mounted_slugs {
                             if !by_slug.contains_key(old_slug) {
                                 let asset_id = format!("cg-kit-{old_slug}");
                                 if let Some(a) = w.scene.assets.iter_mut().find(|a| a.id == asset_id) {
-                                    a.placements.clear();
+                                    a.placements = vec![super::instances::Placement {
+                                        id: format!("stowed-cg-{old_slug}"),
+                                        translation: [0.0, -500.0, 0.0],
+                                        rotation: [0.0, 0.0, 0.0, 1.0],
+                                        scale: [0.001, 0.001, 0.001],
+                                    }];
                                 }
                             }
                         }

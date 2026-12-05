@@ -124,12 +124,12 @@ impl Default for ProximityPolicy {
             magpie_sha256: "9ffd34d80c393edf50c867e38cf55f9c493362d7106b366b38c177ce73e15d8e".into(),
 
             kangaroo_graze_slug: "ambient-macropus-graze".into(),
-            kangaroo_graze_url: "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-e0732cf11521.10d".into(),
-            kangaroo_graze_sha256: "e0732cf115212620e3d404a512e165c7a1a20346c5c3b61d666fb9f87469c1a6".into(),
+            kangaroo_graze_url: "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-0319f0e9b72f.10d".into(),
+            kangaroo_graze_sha256: "0319f0e9b72fdbc64caf7810ea55a51078b09fd5950510f152beb0904a10c5ea".into(),
 
             kangaroo_play_slug: "ambient-macropus-play".into(),
-            kangaroo_play_url: "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-539b591b3c03.10d".into(),
-            kangaroo_play_sha256: "539b591b3c035000bed22c1290caf3764e36bf845a9b51187940debf877c9aac".into(),
+            kangaroo_play_url: "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-b40fbf493d83.10d".into(),
+            kangaroo_play_sha256: "b40fbf493d83fe4f179effd8b0d0410c93bf12f1fa454b7cf1ec2b35c9c79af5".into(),
         }
     }
 }
@@ -761,17 +761,32 @@ where
     }
 
     // 2. Grazing Eastern Grey Kangaroos (3 individuals: boomer 1.10x, doe 0.96x, yearling 0.85x)
-    //    Emerge from (-18 m left, +30 m fwd) to (-4.8 m left, +13.5 m fwd) and peacefully eat grass
+    //    Emerge via slow 5-legged pentapedal walk ("walk", 1.333 s tripod-vault) from (-18 m, +30 m)
+    //    to (-4.8 m, +13.5 m), then alternate calm stationary tripod grazing ("rest") with slow pentapedal steps!
     let roo_base_r = -18.0 * (1.0 - e) - 4.8 * e;
     let roo_base_f = 30.0 * (1.0 - e) + 13.5 * e;
+    let graze_walk_frac = ((anim_s + 2.0) % 16.0) / 16.0;
+    let graze_walking = e < 0.96 || graze_walk_frac < 0.34;
+    let roo_graze_clip = if graze_walking { "walk" } else { "rest" };
+    // Sync pentapedal forward step to the Ca3-Ca13 tripod-vault window (Frames 11-28 = frac 0.25..0.68)
+    let walk_active_t = if graze_walking {
+        ((anim_s + 2.0) / 16.0).floor() * (16.0 * 0.34) + (graze_walk_frac * 16.0).min(16.0 * 0.34)
+    } else {
+        ((anim_s + 2.0) / 16.0).floor() * (16.0 * 0.34) + (16.0 * 0.34)
+    };
+    let walk_cycles = walk_active_t / 1.333;
+    let walk_idx = walk_cycles.floor();
+    let walk_u = (((walk_cycles - walk_idx) - 0.25) / 0.43).clamp(0.0, 1.0);
+    let walk_prog = walk_idx + smoothstep01(walk_u);
+
     let mut roo_graze_placements = Vec::with_capacity(3);
     let graze_specs = [
-        (1.10_f64, -1.8, 1.4, 0.9, 0.16, 0.0),  // Adult male boomer
-        (0.96_f64, 0.9, -0.4, 0.8, -0.14, 2.1), // Adult female doe
-        (0.84_f64, -0.3, 2.6, 0.7, 0.19, 4.0),  // Grazing yearling
+        (1.10_f64, -1.8, 1.4, 0.9, 0.22, 0.0),  // Adult male boomer
+        (0.96_f64, 0.9, -0.4, 0.8, -0.20, 2.1), // Adult female doe
+        (0.84_f64, -0.3, 2.6, 0.7, 0.25, 4.0),  // Grazing yearling
     ];
     for (i, &(role_s, or_m, of_m, wander_r, omega, ph)) in graze_specs.iter().enumerate() {
-        let t = anim_s * omega + ph;
+        let t = walk_prog * omega + ph;
         let lx = wander_r * t.cos();
         let lz = wander_r * 0.7 * t.sin();
         let (wx0, wz0) = to_world(roo_base_r + or_m + lx, roo_base_f + of_m + lz);
@@ -795,15 +810,15 @@ where
     let play_cycle_frac = ((anim_s + 1.5) % 14.0) / 14.0;
     let play_hopping = e < 0.95 || play_cycle_frac < 0.58;
     let roo_play_clip = if play_hopping { "active" } else { "rest" };
-    // Smooth saltatorial step synced to 0.84 s hop clip
+    // Smooth saltatorial step synced to 20-frame @ 30 fps (0.667 s) hop clip (Takeoff 0.36 -> Landing 0.96)
     let active_time = if play_hopping {
         ((anim_s + 1.5) / 14.0).floor() * (14.0 * 0.58) + (play_cycle_frac * 14.0).min(14.0 * 0.58)
     } else {
         ((anim_s + 1.5) / 14.0).floor() * (14.0 * 0.58) + (14.0 * 0.58)
     };
-    let hop_cycles = active_time / 0.84;
+    let hop_cycles = active_time / 0.667;
     let hop_idx = hop_cycles.floor();
-    let hop_u = (((hop_cycles - hop_idx) - 0.30) / 0.60).clamp(0.0, 1.0);
+    let hop_u = (((hop_cycles - hop_idx) - 0.36) / 0.60).clamp(0.0, 1.0);
     let step_prog = hop_idx + smoothstep01(hop_u);
 
     let mut roo_play_placements = Vec::with_capacity(2);
@@ -847,7 +862,7 @@ where
         magpie_placements,
         magpie_clip,
         roo_graze_placements,
-        roo_graze_clip: "rest",
+        roo_graze_clip,
         roo_play_placements,
         roo_play_clip,
     }

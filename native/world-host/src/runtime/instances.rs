@@ -394,14 +394,42 @@ pub(super) fn bind_budgeted_resident(
     let mut omitted = 0usize;
     for (idx, asset) in scene.assets.iter().enumerate() {
         let Some(&cost) = triangles.get(asset.id.as_str()) else { continue };
-        if asset.placements.len() < 2 || cost == 0 {
+        if asset.placements.is_empty() || cost == 0 {
             continue;
         }
-        let mut ordered: Vec<_> = asset.placements.iter().map(|place| {
-            let dx = place.translation[0] - f64::from(target[0]);
-            let dz = place.translation[2] - f64::from(target[2]);
-            (dx * dx + dz * dz, place)
-        }).collect();
+        let cull_r2 = runtime_cull_radius_m(&asset.id).map(|r| r * r);
+        let mut ordered: Vec<_> = asset
+            .placements
+            .iter()
+            .filter(|place| {
+                if place.scale[0].abs() < 0.01
+                    || place.scale[1].abs() < 0.01
+                    || place.scale[2].abs() < 0.01
+                {
+                    return false;
+                }
+                let dx = place.translation[0] - f64::from(target[0]);
+                let dz = place.translation[2] - f64::from(target[2]);
+                let d2 = dx * dx + dz * dz;
+                cull_r2.map_or(true, |r2| d2 <= r2)
+            })
+            .map(|place| {
+                let dx = place.translation[0] - f64::from(target[0]);
+                let dz = place.translation[2] - f64::from(target[2]);
+                (dx * dx + dz * dz, place)
+            })
+            .collect();
+        if ordered.is_empty() {
+            // Keep one subterranean stowed sentinel so QualiaPortal's contiguous
+            // [0..indices.len()] partition invariant always holds with zero visual artifact.
+            view.assets[idx].placements = vec![Placement {
+                id: format!("culled-sentinel-{}", asset.id),
+                translation: [0.0, -500.0, 0.0],
+                rotation: [0.0, 0.0, 0.0, 1.0],
+                scale: [0.001, 0.001, 0.001],
+            }];
+            continue;
+        }
         ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
         // Retain one authored transform for each admitted mesh. An empty list
         // renders an identity instance and can put local prototypes at the origin.
@@ -694,10 +722,29 @@ pub(super) fn bind_resident_culled_fast(
             )?;
             first_record += 1;
         }
-        let emitted = first_record - start_rec;
-        if emitted > 0 {
-            groups.extend([first_index, index_count, start_rec, emitted]);
-        }
+        let emitted = if first_record == start_rec {
+            // Preserve QualiaPortal's contiguous [0..indices.len()] partition invariant
+            // when all placements of a resident part are stowed or outside cull_r2.
+            let sentinel = Placement {
+                id: format!("culled-sentinel-{part_id}"),
+                translation: [0.0, -500.0, 0.0],
+                rotation: [0.0, 0.0, 0.0, 1.0],
+                scale: [0.001, 0.001, 0.001],
+            };
+            push_instance(
+                &mut transforms,
+                &mut ids,
+                &mut semantic_ids,
+                &sentinel,
+                [0.; 3],
+                [1.; 3],
+            )?;
+            first_record += 1;
+            1
+        } else {
+            first_record - start_rec
+        };
+        groups.extend([first_index, index_count, start_rec, emitted]);
     }
 
     if let Some(remainder) = suffix_indices(portal, covered_indices)? {

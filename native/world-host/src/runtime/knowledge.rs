@@ -72,6 +72,17 @@ pub fn resolve(host: &PoetSnapshot, hash: u64) -> Option<String> {
         .map(|s| s.to_string())
 }
 
+/// Resolve an `NQuin.object` slot: check the admitted string/IRI lexicon first
+/// (so SPARQL-Star embedded triples and IRI hashes always win), then decode
+/// inline-tagged `xsd:integer`, `xsd:decimal` (×10⁻⁶), `xsd:boolean`, and `xsd:float`
+/// literals via `qualia_core_db::resolver::classify_inline_literal`.
+pub fn resolve_object(host: &PoetSnapshot, object: u64) -> Option<String> {
+    if let Some(lex) = resolve(host, object) {
+        return Some(lex);
+    }
+    qualia_core_db::resolver::classify_inline_literal(object).map(|lit| lit.to_string())
+}
+
 pub fn sparql_iris(host: &PoetSnapshot, result: &Vibe, slot: u64) -> Vec<String> {
     let Vibe::Record(rec) = result else {
         return Vec::new();
@@ -114,13 +125,18 @@ pub struct QuinIndex {
 impl QuinIndex {
     pub fn from_host(host: &PoetSnapshot) -> Result<Self, String> {
         let mut names: BTreeMap<u64, String> = BTreeMap::new();
+        let mut obj_names: BTreeMap<u64, String> = BTreeMap::new();
         for q in &host.committed {
-            for hash in [q.subject, q.predicate, q.object] {
-                if names.contains_key(&hash) {
-                    continue;
+            for hash in [q.subject, q.predicate] {
+                if !names.contains_key(&hash) {
+                    if let Some(term) = resolve(host, hash) {
+                        names.insert(hash, term);
+                    }
                 }
-                if let Some(term) = resolve(host, hash) {
-                    names.insert(hash, term);
+            }
+            if !obj_names.contains_key(&q.object) {
+                if let Some(term) = resolve_object(host, q.object) {
+                    obj_names.insert(q.object, term);
                 }
             }
         }
@@ -133,7 +149,7 @@ impl QuinIndex {
             let Some(p) = names.get(&q.predicate) else {
                 continue;
             };
-            let Some(o) = names.get(&q.object) else {
+            let Some(o) = obj_names.get(&q.object) else {
                 continue;
             };
             index

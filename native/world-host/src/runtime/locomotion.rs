@@ -577,8 +577,15 @@ impl LocomotionCore {
             self.pitch = cam_pitch.clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);
             let (_, min_x, max_x, min_z, max_z) =
                 active_walk_bounds_and_height(cam_target[0] as f64, cam_target[2] as f64);
-            let x = (cam_target[0] as f64).clamp(min_x, max_x);
-            let z = (cam_target[2] as f64).clamp(min_z, max_z);
+            let mut x = (cam_target[0] as f64).clamp(min_x, max_x);
+            let mut z = (cam_target[2] as f64).clamp(min_z, max_z);
+            if next == MovementMode::WalkExplore
+                && (x - (-22.0)).hypot(z - 28.0) < 3.8
+            {
+                // Step clear of the Jayco camper footprint into the open clearing beside the Passat
+                x = -25.6;
+                z = 31.4;
+            }
             let (ground, _, _, _, _) = active_walk_bounds_and_height(x, z);
             if next == MovementMode::FlyGlide {
                 let start_y = (cam_target[1] as f64).max(ground + 4.0);

@@ -902,9 +902,9 @@ pub fn filter_base_ids_for_catchment(base_ids: &[String]) -> Vec<String> {
 pub fn select_species_lod_asset(
     species: &SpeciesCatalogEntry,
     target_lod: selection::LodLevel,
-    rhizosphere_active: bool,
+    _rhizosphere_active: bool,
 ) -> Option<&SpeciesLodAsset> {
-    if species.kingdom.eq_ignore_ascii_case("flora") && rhizosphere_active {
+    if species.kingdom.eq_ignore_ascii_case("flora") {
         if let Some(aboveground) = species.aboveground_lod1.as_ref() {
             return Some(aboveground);
         }
@@ -1827,7 +1827,15 @@ pub(super) fn spawn_catchment_streaming_loop(
             }
         };
 
-        let mut ledger = selection::GpuResidencyLedger::new(selection::TierBudget::from(&tier_budget));
+        let mut ledger_budget = selection::TierBudget::from(&tier_budget);
+        let tier_norm = tier_id.trim().to_ascii_lowercase();
+        let (min_proto_tris, instanced_draw_budget) = match tier_norm.as_str() {
+            "tier-a" | "tiera" | "tier_a" | "a" => (850_000_u64, 8_500_000_u64),
+            "tier-b" | "tierb" | "tier_b" | "b" => (520_000_u64, 5_000_000_u64),
+            _ => (280_000_u64, 2_000_000_u64),
+        };
+        ledger_budget.max_triangles = ledger_budget.max_triangles.max(min_proto_tris);
+        let mut ledger = selection::GpuResidencyLedger::new(ledger_budget);
         let allowlist = super::admission::default_allowlist();
         // Seed in-memory verified cache from first-paint so pinned campsite exhibits are reused in 0 ms.
         let mut verified_cache: HashMap<String, Vec<u8>> =
@@ -2179,7 +2187,6 @@ pub(super) fn spawn_catchment_streaming_loop(
             ranked_species.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.slug.cmp(&b.1.slug)));
 
             let mobile_webgl = tier_id == "tier-c";
-            let compact_startup = !initial_uploaded && tier_id != "tier-a";
             for (dist_m, sp) in ranked_species {
                 // Keep already-resident species within 340 m even while moving so things behind you don't blink out;
                 // gate newly streamed species to the current proximity/stillness horizon_m.
@@ -2197,7 +2204,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                     &tier_id,
                     rhizo_active,
                 );
-                if mobile_webgl || compact_startup {
+                if mobile_webgl {
                     target_lod = selection::LodLevel::Lod2;
                 } else if !initial_uploaded && target_lod == selection::LodLevel::Lod0 {
                     target_lod = selection::LodLevel::Lod1;
@@ -2559,7 +2566,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                                         &upload_receipt,
                                         overlay.as_ref(),
                                         cam_target,
-                                        tier_budget.max_resident_triangles,
+                                        instanced_draw_budget,
                                     ) {
                                         Ok(inst_receipt) => {
                                             let placed_now = inst_receipt["ecology_placements"].as_u64().unwrap_or(0);

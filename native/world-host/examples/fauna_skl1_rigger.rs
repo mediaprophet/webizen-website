@@ -310,63 +310,96 @@ fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, root_name: &
         &fs::read(in_path).unwrap_or_else(|e| panic!("read {}: {e}", in_path.display())),
     );
     let s = scale_factor;
+    // 28-joint anatomical macropod skeleton (Macropus giganteus / Wallabia bicolor):
+    // - Root pivot at Pelvis/CoM (0)
+    // - Axial spine (1..4) + independent rotating pinnae/ears (5..6)
+    // - 3-segment hind legs with 4 joints each: Hip -> Knee (stifle) -> Ankle (hock) -> MTP Ball/Toe (7..14)
+    // - Forelimbs with Shoulder -> Elbow -> Wrist (15..20) for chest tuck, wrist overlap & pentapedal tripod plant
+    // - 7-bone anatomical caudal tail (Ca3 -> Ca5 transitional -> Ca8 -> Ca11 -> Ca13 ground-contact -> Ca16 -> Ca20)
+    //   per Dawson, Milne & Warburton (2014) Australian Journal of Zoology 62:177-185.
     let specs = vec![
-        JointSpec { name: root_name,        parent: None,     world_pos: [ 0.000 * s, 0.640 * s, -0.055 * s] }, // 0
-        JointSpec { name: "spine",          parent: Some(0),  world_pos: [ 0.000 * s, 0.900 * s, -0.020 * s] }, // 1
-        JointSpec { name: "chest",          parent: Some(1),  world_pos: [ 0.000 * s, 1.180 * s,  0.045 * s] }, // 2
-        JointSpec { name: "neck",           parent: Some(2),  world_pos: [ 0.000 * s, 1.380 * s,  0.115 * s] }, // 3
-        JointSpec { name: "head",           parent: Some(3),  world_pos: [ 0.000 * s, 1.500 * s,  0.175 * s] }, // 4
-        JointSpec { name: "left_hip",       parent: Some(0),  world_pos: [-0.125 * s, 0.630 * s, -0.035 * s] }, // 5
-        JointSpec { name: "left_knee",      parent: Some(5),  world_pos: [-0.165 * s, 0.410 * s,  0.060 * s] }, // 6
-        JointSpec { name: "left_ankle",     parent: Some(6),  world_pos: [-0.165 * s, 0.045 * s, -0.135 * s] }, // 7
-        JointSpec { name: "right_hip",      parent: Some(0),  world_pos: [ 0.125 * s, 0.630 * s, -0.035 * s] }, // 8
-        JointSpec { name: "right_knee",     parent: Some(8),  world_pos: [ 0.165 * s, 0.410 * s,  0.060 * s] }, // 9
-        JointSpec { name: "right_ankle",    parent: Some(9),  world_pos: [ 0.165 * s, 0.045 * s, -0.135 * s] }, // 10
-        JointSpec { name: "left_shoulder",  parent: Some(2),  world_pos: [-0.105 * s, 1.155 * s,  0.070 * s] }, // 11
-        JointSpec { name: "left_elbow",     parent: Some(11), world_pos: [-0.120 * s, 0.980 * s,  0.120 * s] }, // 12
-        JointSpec { name: "right_shoulder", parent: Some(2),  world_pos: [ 0.105 * s, 1.155 * s,  0.070 * s] }, // 13
-        JointSpec { name: "right_elbow",    parent: Some(13), world_pos: [ 0.120 * s, 0.980 * s,  0.120 * s] }, // 14
-        JointSpec { name: "tail_base",      parent: Some(0),  world_pos: [ 0.000 * s, 0.580 * s, -0.175 * s] }, // 15
-        JointSpec { name: "tail_mid",       parent: Some(15), world_pos: [ 0.000 * s, 0.280 * s, -0.520 * s] }, // 16
-        JointSpec { name: "tail_tip",       parent: Some(16), world_pos: [ 0.000 * s, 0.060 * s, -0.880 * s] }, // 17
+        JointSpec { name: root_name,        parent: None,     world_pos: [ 0.000 * s, 0.650 * s, -0.110 * s] }, // 0  pelvis / CoM
+        JointSpec { name: "spine",          parent: Some(0),  world_pos: [ 0.000 * s, 0.875 * s, -0.062 * s] }, // 1  lumbar spine
+        JointSpec { name: "chest",          parent: Some(1),  world_pos: [ 0.000 * s, 1.158 * s,  0.062 * s] }, // 2  thoracic chest
+        JointSpec { name: "neck",           parent: Some(2),  world_pos: [ 0.000 * s, 1.366 * s,  0.142 * s] }, // 3  cervical neck
+        JointSpec { name: "head",           parent: Some(3),  world_pos: [ 0.000 * s, 1.508 * s,  0.180 * s] }, // 4  cranium
+        JointSpec { name: "left_ear",       parent: Some(4),  world_pos: [-0.046 * s, 1.545 * s,  0.196 * s] }, // 5  left pinna
+        JointSpec { name: "right_ear",      parent: Some(4),  world_pos: [ 0.046 * s, 1.545 * s,  0.196 * s] }, // 6  right pinna
+        JointSpec { name: "left_hip",       parent: Some(0),  world_pos: [-0.125 * s, 0.630 * s, -0.045 * s] }, // 7  L hip
+        JointSpec { name: "left_knee",      parent: Some(7),  world_pos: [-0.168 * s, 0.428 * s,  0.088 * s] }, // 8  L stifle
+        JointSpec { name: "left_ankle",     parent: Some(8),  world_pos: [-0.168 * s, 0.034 * s, -0.154 * s] }, // 9  L hock
+        JointSpec { name: "left_toe",       parent: Some(9),  world_pos: [-0.162 * s, 0.021 * s,  0.135 * s] }, // 10 L MTP ball/toe
+        JointSpec { name: "right_hip",      parent: Some(0),  world_pos: [ 0.125 * s, 0.630 * s, -0.045 * s] }, // 11 R hip
+        JointSpec { name: "right_knee",     parent: Some(11), world_pos: [ 0.168 * s, 0.428 * s,  0.088 * s] }, // 12 R stifle
+        JointSpec { name: "right_ankle",    parent: Some(12), world_pos: [ 0.168 * s, 0.034 * s, -0.154 * s] }, // 13 R hock
+        JointSpec { name: "right_toe",      parent: Some(13), world_pos: [ 0.162 * s, 0.021 * s,  0.135 * s] }, // 14 R MTP ball/toe
+        JointSpec { name: "left_shoulder",  parent: Some(2),  world_pos: [-0.088 * s, 1.158 * s,  0.068 * s] }, // 15 L shoulder
+        JointSpec { name: "left_elbow",     parent: Some(15), world_pos: [-0.126 * s, 0.988 * s,  0.082 * s] }, // 16 L elbow
+        JointSpec { name: "left_wrist",     parent: Some(16), world_pos: [-0.105 * s, 0.894 * s,  0.214 * s] }, // 17 L wrist/manus
+        JointSpec { name: "right_shoulder", parent: Some(2),  world_pos: [ 0.088 * s, 1.158 * s,  0.068 * s] }, // 18 R shoulder
+        JointSpec { name: "right_elbow",    parent: Some(18), world_pos: [ 0.126 * s, 0.988 * s,  0.082 * s] }, // 19 R elbow
+        JointSpec { name: "right_wrist",    parent: Some(19), world_pos: [ 0.105 * s, 0.894 * s,  0.214 * s] }, // 20 R wrist/manus
+        JointSpec { name: "tail_ca3",       parent: Some(0),  world_pos: [ 0.000 * s, 0.620 * s, -0.184 * s] }, // 21 Ca3 proximal base
+        JointSpec { name: "tail_ca5",       parent: Some(21), world_pos: [ 0.000 * s, 0.506 * s, -0.330 * s] }, // 22 Ca5 transitional
+        JointSpec { name: "tail_ca8",       parent: Some(22), world_pos: [ 0.000 * s, 0.323 * s, -0.477 * s] }, // 23 Ca8 mid-proximal
+        JointSpec { name: "tail_ca11",      parent: Some(23), world_pos: [ 0.000 * s, 0.151 * s, -0.623 * s] }, // 24 Ca11 contact start
+        JointSpec { name: "tail_ca13",      parent: Some(24), world_pos: [ 0.000 * s, 0.067 * s, -0.770 * s] }, // 25 Ca13 primary pad
+        JointSpec { name: "tail_ca16",      parent: Some(25), world_pos: [ 0.000 * s, 0.054 * s, -0.916 * s] }, // 26 Ca16 distal mid
+        JointSpec { name: "tail_ca20",      parent: Some(26), world_pos: [ 0.000 * s, 0.038 * s, -1.062 * s] }, // 27 Ca20 distal tip
     ];
     let (joints, joint_ids, locals) = build_joints(&specs);
     let wp = |i: usize| specs[i].world_pos;
 
+    let left_ear_caps = [
+        (4u16, wp(4), wp(5), 0.045 * s),
+        (5u16, wp(5), [-0.079 * s, 1.690 * s, 0.215 * s], 0.055 * s),
+    ];
+    let right_ear_caps = [
+        (4u16, wp(4), wp(6), 0.045 * s),
+        (6u16, wp(6), [ 0.079 * s, 1.690 * s, 0.215 * s], 0.055 * s),
+    ];
     let tail_caps = [
-        (0u16,  wp(0),  wp(15), 0.14 * s),
-        (15u16, wp(15), wp(16), 0.14 * s),
-        (16u16, wp(16), wp(17), 0.13 * s),
-        (17u16, wp(17), [0.0, 0.0, -1.20 * s], 0.14 * s),
+        (0u16,  wp(0),  wp(21), 0.115 * s),
+        (21u16, wp(21), wp(22), 0.105 * s),
+        (22u16, wp(22), wp(23), 0.100 * s),
+        (23u16, wp(23), wp(24), 0.095 * s),
+        (24u16, wp(24), wp(25), 0.090 * s),
+        (25u16, wp(25), wp(26), 0.088 * s),
+        (26u16, wp(26), wp(27), 0.088 * s),
+        (27u16, wp(27), [0.0, 0.025 * s, -1.200 * s], 0.095 * s),
     ];
     let left_leg_caps = [
-        (0u16, wp(0), wp(5), 0.11 * s),
-        (5u16, wp(5), wp(6), 0.12 * s),
-        (6u16, wp(6), wp(7), 0.10 * s),
-        (7u16, wp(7), [-0.165 * s, 0.02 * s, 0.28 * s], 0.10 * s),
+        (0u16,  wp(0),  wp(7),  0.105 * s),
+        (7u16,  wp(7),  wp(8),  0.115 * s),
+        (8u16,  wp(8),  wp(9),  0.095 * s),
+        (9u16,  wp(9),  wp(10), 0.078 * s),
+        (10u16, wp(10), [-0.162 * s, 0.017 * s, 0.280 * s], 0.072 * s),
     ];
     let right_leg_caps = [
-        (0u16,  wp(0),  wp(8),  0.11 * s),
-        (8u16,  wp(8),  wp(9),  0.12 * s),
-        (9u16,  wp(9),  wp(10), 0.10 * s),
-        (10u16, wp(10), [0.165 * s, 0.02 * s, 0.28 * s], 0.10 * s),
+        (0u16,  wp(0),  wp(11), 0.105 * s),
+        (11u16, wp(11), wp(12), 0.115 * s),
+        (12u16, wp(12), wp(13), 0.095 * s),
+        (13u16, wp(13), wp(14), 0.078 * s),
+        (14u16, wp(14), [ 0.162 * s, 0.017 * s, 0.280 * s], 0.072 * s),
     ];
     let left_arm_caps = [
-        (2u16,  wp(2),  wp(11), 0.09 * s),
-        (11u16, wp(11), wp(12), 0.08 * s),
-        (12u16, wp(12), [-0.120 * s, 0.82 * s, 0.30 * s], 0.09 * s),
+        (2u16,  wp(2),  wp(15), 0.085 * s),
+        (15u16, wp(15), wp(16), 0.075 * s),
+        (16u16, wp(16), wp(17), 0.068 * s),
+        (17u16, wp(17), [-0.092 * s, 0.840 * s, 0.285 * s], 0.065 * s),
     ];
     let right_arm_caps = [
-        (2u16,  wp(2),  wp(13), 0.09 * s),
-        (13u16, wp(13), wp(14), 0.08 * s),
-        (14u16, wp(14), [0.120 * s, 0.82 * s, 0.30 * s], 0.09 * s),
+        (2u16,  wp(2),  wp(18), 0.085 * s),
+        (18u16, wp(18), wp(19), 0.075 * s),
+        (19u16, wp(19), wp(20), 0.068 * s),
+        (20u16, wp(20), [ 0.092 * s, 0.840 * s, 0.285 * s], 0.065 * s),
     ];
     let axial_caps = [
-        (0u16, wp(0), wp(1), 0.17 * s),
-        (1u16, wp(1), wp(2), 0.17 * s),
-        (2u16, wp(2), wp(3), 0.14 * s),
-        (3u16, wp(3), wp(4), 0.11 * s),
-        (4u16, wp(4), [0.0, 1.62 * s, 0.42 * s], 0.14 * s),
+        (0u16, wp(0), wp(1), 0.165 * s),
+        (1u16, wp(1), wp(2), 0.165 * s),
+        (2u16, wp(2), wp(3), 0.135 * s),
+        (3u16, wp(3), wp(4), 0.105 * s),
+        (4u16, wp(4), [0.0, 1.480 * s, 0.420 * s], 0.135 * s),
     ];
 
     let skin: Vec<SkinWeight> = positions
@@ -374,15 +407,25 @@ fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, root_name: &
         .map(|p| {
             let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
             let (x, y, z) = (pf[0], pf[1], pf[2]);
-            if z < -0.14 * s && y < 0.78 * s && x.abs() < 0.14 * s {
+            if y > 1.540 * s && x.abs() > 0.032 * s && z > 0.165 * s && z < 0.245 * s {
+                if x < 0.0 {
+                    capsule_weights(pf, &left_ear_caps)
+                } else {
+                    capsule_weights(pf, &right_ear_caps)
+                }
+            } else if z < -0.165 * s && y < 0.720 * s && x.abs() < 0.125 * s {
                 capsule_weights(pf, &tail_caps)
-            } else if y < 0.78 * s && (x.abs() > 0.092 * s || y < 0.48 * s) {
+            } else if y < 0.760 * s && (x.abs() > 0.095 * s || y < 0.480 * s) {
                 if x < 0.0 {
                     capsule_weights(pf, &left_leg_caps)
                 } else {
                     capsule_weights(pf, &right_leg_caps)
                 }
-            } else if y >= 0.78 * s && y <= 1.24 * s && z > 0.065 * s && (x.abs() > 0.082 * s || z > 0.17 * s) {
+            } else if y >= 0.760 * s
+                && y <= 1.240 * s
+                && z > 0.055 * s
+                && (x.abs() > 0.080 * s || z > 0.175 * s)
+            {
                 if x < 0.0 {
                     capsule_weights(pf, &left_arm_caps)
                 } else {
@@ -394,124 +437,339 @@ fn rig_macropod(in_path: &Path, out_path: &Path, scale_factor: f64, root_name: &
         })
         .collect();
 
-    // Biomechanically accurate saltatorial bounding cycle (0.84 s for Eastern Grey, 0.68 s for Wallaby)
-    let bound_dur = if s > 0.75 { 0.84 } else { 0.68 };
-    let bound_frame = |frac: f64,
-                       p_dy: f64,
-                       p_rx: f64,
-                       sp_rx: f64,
-                       ch_rx: f64,
-                       nk_rx: f64,
-                       hd_rx: f64,
-                       hip_rx: f64,
-                       kn_rx: f64,
-                       an_rx: f64,
-                       sh_rx: f64,
-                       el_rx: f64,
-                       tb_rx: f64,
-                       tm_rx: f64,
-                       tt_rx: f64| {
+    // Helper: full 28-joint macropod pose constructor.
+    // Right-handed +X pitch: +rx pitches upward segments forward (+Z) and raises caudal tail UP (+Y);
+    // -rx swings downward limbs forward (+Z) and flexes proximal tail downward under pelvis.
+    let pose = |t: f64,
+                p_dy: f64,
+                p_rx: f64,
+                sp_rx: f64,
+                ch_rx: f64,
+                nk: [f64; 2],   // [rx, ry]
+                hd: [f64; 2],   // [rx, ry]
+                ear_l: [f64; 2], // [rx, ry]
+                ear_r: [f64; 2], // [rx, ry]
+                leg: [f64; 5],  // [hip_rx, hip_abd_rz, knee_rx, ankle_rx, toe_rx]
+                arm: [f64; 3],  // [sh_rx, el_rx, wr_rx]
+                tail: [f64; 7]| {
         (
-            frac * bound_dur,
+            t,
             vec![
-                (0,  [p_rx,   0.0, 0.0], [0.0, p_dy * s, 0.0]),
-                (1,  [sp_rx,  0.0, 0.0], [0.0; 3]),
-                (2,  [ch_rx,  0.0, 0.0], [0.0; 3]),
-                (3,  [nk_rx,  0.0, 0.0], [0.0; 3]),
-                (4,  [hd_rx,  0.0, 0.0], [0.0; 3]),
-                (5,  [hip_rx, 0.0, 0.0], [0.0; 3]),
-                (6,  [kn_rx,  0.0, 0.0], [0.0; 3]),
-                (7,  [an_rx,  0.0, 0.0], [0.0; 3]),
-                (8,  [hip_rx, 0.0, 0.0], [0.0; 3]),
-                (9,  [kn_rx,  0.0, 0.0], [0.0; 3]),
-                (10, [an_rx,  0.0, 0.0], [0.0; 3]),
-                (11, [sh_rx,  0.0, 0.0], [0.0; 3]),
-                (12, [el_rx,  0.0, 0.0], [0.0; 3]),
-                (13, [sh_rx,  0.0, 0.0], [0.0; 3]),
-                (14, [el_rx,  0.0, 0.0], [0.0; 3]),
-                (15, [tb_rx,  0.0, 0.0], [0.0; 3]),
-                (16, [tm_rx,  0.0, 0.0], [0.0; 3]),
-                (17, [tt_rx,  0.0, 0.0], [0.0; 3]),
+                (0,  [p_rx,    0.0,      0.0], [0.0, p_dy * s, 0.0]),
+                (1,  [sp_rx,   0.0,      0.0], [0.0; 3]),
+                (2,  [ch_rx,   0.0,      0.0], [0.0; 3]),
+                (3,  [nk[0],   nk[1],    0.0], [0.0; 3]),
+                (4,  [hd[0],   hd[1],    0.0], [0.0; 3]),
+                (5,  [ear_l[0], ear_l[1], 0.0], [0.0; 3]),
+                (6,  [ear_r[0], ear_r[1], 0.0], [0.0; 3]),
+                (7,  [leg[0],  0.0,  leg[1]],  [0.0; 3]),
+                (8,  [leg[2],  0.0,      0.0], [0.0; 3]),
+                (9,  [leg[3],  0.0,      0.0], [0.0; 3]),
+                (10, [leg[4],  0.0,      0.0], [0.0; 3]),
+                (11, [leg[0],  0.0, -leg[1]],  [0.0; 3]),
+                (12, [leg[2],  0.0,      0.0], [0.0; 3]),
+                (13, [leg[3],  0.0,      0.0], [0.0; 3]),
+                (14, [leg[4],  0.0,      0.0], [0.0; 3]),
+                (15, [arm[0],  0.0,      0.0], [0.0; 3]),
+                (16, [arm[1],  0.0,      0.0], [0.0; 3]),
+                (17, [arm[2],  0.0,      0.0], [0.0; 3]),
+                (18, [arm[0],  0.0,      0.0], [0.0; 3]),
+                (19, [arm[1],  0.0,      0.0], [0.0; 3]),
+                (20, [arm[2],  0.0,      0.0], [0.0; 3]),
+                (21, [tail[0], 0.0,      0.0], [0.0; 3]),
+                (22, [tail[1], 0.0,      0.0], [0.0; 3]),
+                (23, [tail[2], 0.0,      0.0], [0.0; 3]),
+                (24, [tail[3], 0.0,      0.0], [0.0; 3]),
+                (25, [tail[4], 0.0,      0.0], [0.0; 3]),
+                (26, [tail[5], 0.0,      0.0], [0.0; 3]),
+                (27, [tail[6], 0.0,      0.0], [0.0; 3]),
             ],
         )
     };
-    // Biomechanically matched to Eastern Grey Kangaroo reference sheet:
-    // Strong forward-leaning streamlined spine (~60-68 deg from upright), level counter-stabilized head,
-    // straight horizontal counterbalance tail, tucked forelimbs, and parent-compensated hip/knee/ankle chain!
-    let bound_k0 = bound_frame(0.00, -0.06, 0.56, 0.28, 0.16, -0.48, -0.42, -1.00, 0.58, -0.14, -0.55, -0.45, -0.18,  0.08,  0.18);
+
+    // -------------------------------------------------------------------------
+    // 1. HIGH-SPEED BIPEDAL SALTATION ("active") — 20-frame @ 30 fps (0.667 s)
+    //    Horizontal spring-loaded pendulum:
+    //    - Near-horizontal streamlined spine (~10-18 deg above horizontal)
+    //    - World-space stabilized level head (neck absorbs Frame 4 shock)
+    //    - Shallow vertical bounce (-0.14 m compression to +0.20 m apex)
+    //    - Brief elastic tendon recoil (no wind-up linger) + 4th-toe roll-off
+    //    - Active 7-bone tail scissoring opposite hind legs (lowest at recoil,
+    //      driving up at takeoff, highest U-curve at apex, sweeping down for impact)
+    //    - Secondary overlap: forepaw wrist flop & ear dip 2 frames after impact,
+    //      subtle wrist flick upward right after apex.
+    // -------------------------------------------------------------------------
+    let bound_dur = if s > 0.75 { 0.667 } else { 0.567 };
+    let b = |frame: f64,
+             p_dy: f64,
+             p_rx: f64,
+             sp_rx: f64,
+             ch_rx: f64,
+             nk_rx: f64,
+             hd_rx: f64,
+             ear_rx: f64,
+             leg: [f64; 5],
+             arm: [f64; 3],
+             tail: [f64; 7]| {
+        pose(
+            (frame / 20.0) * bound_dur,
+            p_dy,
+            p_rx,
+            sp_rx,
+            ch_rx,
+            [nk_rx, 0.0],
+            [hd_rx, 0.0],
+            [ear_rx, -0.10],
+            [ear_rx,  0.10],
+            leg,
+            arm,
+            tail,
+        )
+    };
+    // Frame 0/20: Impact (Contact) — long toes strike first ahead of hips, tail sweeping down
+    let bound_k0 = b(
+        0.0, -0.02, 0.58, 0.24, 0.14, -0.46, -0.50, -0.12,
+        [-1.06, 0.0, 0.34, 0.18, -0.22],
+        [-0.58, -0.52, 0.08],
+        [-0.14, -0.08, -0.04, 0.02, 0.04, 0.04, 0.02],
+    );
     let bound_keys = vec![
         bound_k0.clone(),
-        // Phase 1: Deep elastic crouch (feet planted flat, back leaned ~60 deg forward, tail low behind)
-        bound_frame(0.16, -0.16, 0.58, 0.30, 0.16, -0.50, -0.44, -1.14, 0.96, -0.40, -0.60, -0.48, -0.26,  0.14,  0.22),
-        // Pre-launch coil drive (back pitching horizontal, legs beginning powerful extension)
-        bound_frame(0.30, -0.06, 0.64, 0.32, 0.18, -0.56, -0.46, -0.78, 0.56, -0.10, -0.68, -0.52, -0.12,  0.02,  0.04),
-        // Phase 2: Explosive push-off (back ~68 deg nearly horizontal, legs fully extended back, straight horizontal tail!)
-        bound_frame(0.42,  0.12, 0.68, 0.32, 0.18, -0.58, -0.48, -0.34, 0.14,  0.42, -0.76, -0.56, -0.10, -0.04, -0.04),
-        // Ascending ballistic flight (streamlined horizontal torpedo from nose to tail tip!)
-        bound_frame(0.56,  0.38, 0.64, 0.32, 0.18, -0.56, -0.46, -0.62, 0.46,  0.34, -0.78, -0.58, -0.06, -0.06, -0.04),
-        // Phase 3: Ballistic apex (high off ground, horizontal rudder tail, knees drawing forward under belly)
-        bound_frame(0.70,  0.48, 0.62, 0.32, 0.18, -0.56, -0.44, -0.94, 0.72,  0.24, -0.75, -0.55, -0.04, -0.08, -0.06),
-        // Phase 4: Forward-reaching landing (hind legs reaching ahead of body to absorb impact smoothly)
-        bound_frame(0.86,  0.20, 0.58, 0.30, 0.16, -0.50, -0.42, -1.04, 0.52, -0.08, -0.62, -0.48, -0.20,  0.08,  0.18),
+        // Frame 4: Max Compression (Recoil) — lowest Y, brief C-curve, heels hovering, tail lowest
+        b(
+            3.6, -0.14, 0.62, 0.28, 0.16, -0.52, -0.54, -0.14,
+            [-1.20, 0.0, 0.92, -0.36, 0.10],
+            [-0.62, -0.56, 0.14],
+            [-0.28, -0.16, -0.06, 0.04, 0.08, 0.06, 0.04],
+        ),
+        // Frame 6: Secondary Overlap Peak + Recoil Snap-Out — wrists flop down, ears dip ~14 deg
+        b(
+            5.6, -0.05, 0.64, 0.24, 0.12, -0.48, -0.52, 0.24,
+            [-0.78, 0.0, 0.44, 0.16, -0.28],
+            [-0.66, -0.58, 0.42],
+            [-0.04, -0.08, -0.08, -0.04, 0.02, 0.04, 0.04],
+        ),
+        // Frame 8: Takeoff (Propulsion) — violent hip/knee/ankle extension pushing off 4th toe, tail driving UP
+        b(
+            8.0, 0.05, 0.66, 0.18, 0.08, -0.44, -0.48, -0.22,
+            [-0.18, 0.0, -0.22, 0.62, -0.48],
+            [-0.72, -0.60, 0.12],
+            [0.16, 0.10, 0.04, -0.02, -0.04, -0.04, -0.02],
+        ),
+        // Frame 11: Ascending Suspension — legs retracting under belly, tail sweeping upward
+        b(
+            11.0, 0.15, 0.62, 0.20, 0.10, -0.44, -0.48, -0.18,
+            [-0.64, 0.0, 0.66, 0.48, 0.18],
+            [-0.74, -0.62, 0.02],
+            [0.22, 0.18, 0.12, 0.08, 0.06, 0.04, 0.02],
+        ),
+        // Frame 14: Apex (Suspension) — shallow highest Y, horizontal back, toes tucked under CoM, tail highest U-curve
+        b(
+            14.0, 0.20, 0.58, 0.22, 0.12, -0.44, -0.48, -0.12,
+            [-1.16, 0.0, 0.88, 0.42, 0.24],
+            [-0.70, -0.58, -0.14],
+            [0.26, 0.22, 0.18, 0.14, 0.12, 0.10, 0.06],
+        ),
+        // Frame 17: Post-Apex Descent — legs extending forward, wrists flick upward, tail starting down-sweep
+        b(
+            17.0, 0.11, 0.58, 0.23, 0.13, -0.45, -0.49, -0.06,
+            [-1.14, 0.0, 0.44, 0.22, 0.06],
+            [-0.64, -0.56, -0.24],
+            [0.06, 0.12, 0.14, 0.12, 0.10, 0.08, 0.06],
+        ),
+        // Frame 19: Pre-Contact Reach — knees extending ahead of chest, tail sweeping down for impact
+        b(
+            19.0, 0.02, 0.58, 0.24, 0.14, -0.46, -0.50, -0.08,
+            [-1.10, 0.0, 0.30, 0.16, -0.10],
+            [-0.60, -0.54, -0.04],
+            [-0.08, -0.02, 0.02, 0.06, 0.06, 0.06, 0.04],
+        ),
         (bound_dur, bound_k0.1),
     ];
 
-    // Calm natural grazing + alert head-scan cycle (4.80 s looping, feet 100% planted)
-    let graze_dur = 4.80;
-    let graze_frame = |frac: f64,
-                       p_dy: f64,
-                       sp_rx: f64,
-                       ch_rx: f64,
-                       nk_rx: f64,
-                       nk_ry: f64,
-                       hd_rx: f64,
-                       hd_ry: f64,
-                       hip_rx: f64,
-                       kn_rx: f64,
-                       an_rx: f64,
-                       sh_rx: f64,
-                       tb_rx: f64| {
-        (
-            frac * graze_dur,
-            vec![
-                (0,  [0.0,    0.0,   0.0], [0.0, p_dy * s, 0.0]),
-                (1,  [sp_rx,  0.0,   0.0], [0.0; 3]),
-                (2,  [ch_rx,  0.0,   0.0], [0.0; 3]),
-                (3,  [nk_rx,  nk_ry, 0.0], [0.0; 3]),
-                (4,  [hd_rx,  hd_ry, 0.0], [0.0; 3]),
-                (5,  [hip_rx, 0.0,   0.0], [0.0; 3]),
-                (6,  [kn_rx,  0.0,   0.0], [0.0; 3]),
-                (7,  [an_rx,  0.0,   0.0], [0.0; 3]),
-                (8,  [hip_rx, 0.0,   0.0], [0.0; 3]),
-                (9,  [kn_rx,  0.0,   0.0], [0.0; 3]),
-                (10, [an_rx,  0.0,   0.0], [0.0; 3]),
-                (11, [sh_rx,  0.0,   0.0], [0.0; 3]),
-                (13, [sh_rx,  0.0,   0.0], [0.0; 3]),
-                (15, [tb_rx,  0.0,   0.0], [0.0; 3]),
-            ],
+    // -------------------------------------------------------------------------
+    // 2. SLOW PENTAPEDAL WALK ("walk") — 40-frame @ 30 fps (1.333 s)
+    //    5-legged tripod-vault gait (Dawson, Milne & Warburton 2014 Fig. 5):
+    //    - Frames 1-10: Plant forepaws + S-shape tail (Ca3-Ca5 flexed under pelvis
+    //      toward CoM, Ca8-Ca13 extended flat into ground)
+    //    - Frames 11-24: Steep rounded lumbar arch; lift BOTH hind feet simultaneously
+    //      and swing forward outside planted forelimbs while Ca3-Ca13 uncurls to vault CoM
+    //    - Frames 25-32: Plant flat hind soles beside/ahead of hands, transfer weight
+    //    - Frames 33-40: Lift forepaws & tail to establish next tripod.
+    // -------------------------------------------------------------------------
+    let walk_dur = if s > 0.75 { 1.333 } else { 1.100 };
+    let w = |frame: f64,
+             p_dy: f64,
+             p_rx: f64,
+             sp_rx: f64,
+             ch_rx: f64,
+             nk_rx: f64,
+             hd_rx: f64,
+             ear_l: [f64; 2],
+             ear_r: [f64; 2],
+             leg: [f64; 5],
+             arm: [f64; 3],
+             tail: [f64; 7]| {
+        pose(
+            (frame / 40.0) * walk_dur,
+            p_dy,
+            p_rx,
+            sp_rx,
+            ch_rx,
+            [nk_rx, 0.0],
+            [hd_rx, 0.0],
+            ear_l,
+            ear_r,
+            leg,
+            arm,
+            tail,
         )
     };
-    let graze_k0 = graze_frame(0.00, 0.00, 0.04, 0.03, -0.02, 0.00, -0.02, 0.00, -0.04, 0.06, -0.02, 0.00, 0.02);
+    // Frame 0: Tripod Plant — forepaws & Ca11-Ca13 tail pad firmly planted in S-shape
+    let walk_k0 = w(
+        0.0, -0.12, 0.62, 0.28, 0.24, -0.24, -0.30, [0.02, 0.14], [0.02, -0.14],
+        [-0.62, 0.00, 0.28, -0.28, 0.00],
+        [-0.48, 0.28, -0.55],
+        [-0.68, -0.34, 0.34, 0.44, 0.26, 0.08, 0.02],
+    );
+    let walk_keys = vec![
+        walk_k0.clone(),
+        // Frame 9: Weight loaded onto tripod (forepaws + S-shaped tail) ready to lift hind feet
+        w(
+            9.0, -0.11, 0.65, 0.32, 0.25, -0.26, -0.32, [0.04, 0.18], [0.00, -0.10],
+            [-0.56, 0.04, 0.34, -0.22, -0.08],
+            [-0.44, 0.24, -0.52],
+            [-0.72, -0.36, 0.36, 0.46, 0.28, 0.08, 0.02],
+        ),
+        // Frame 17: Mid-Vault — steep lumbar arch, BOTH hind legs lifted & swinging forward outside arms; tail uncurling
+        w(
+            17.0, -0.05, 0.68, 0.36, 0.26, -0.30, -0.34, [-0.04, 0.08], [-0.04, -0.08],
+            [-1.16, 0.12, 0.76, 0.28, 0.15],
+            [-0.32, 0.18, -0.46],
+            [-0.38, -0.16, 0.18, 0.26, 0.16, 0.06, 0.02],
+        ),
+        // Frame 23: Late Vault — hind feet reaching forward beside wrists, tail straightening to shove CoM forward
+        w(
+            23.0, -0.07, 0.64, 0.32, 0.24, -0.28, -0.30, [0.00, -0.06], [0.02, 0.12],
+            [-1.12, 0.10, 0.56, 0.04, -0.04],
+            [-0.18, 0.16, -0.42],
+            [-0.20, -0.06, 0.10, 0.14, 0.08, 0.04, 0.02],
+        ),
+        // Frame 29: Hind Foot Plant — flat hind soles drop onto ground beside/ahead of hands, weight to heels
+        w(
+            29.0, -0.10, 0.56, 0.26, 0.20, -0.22, -0.24, [0.04, 0.10], [0.02, -0.10],
+            [-1.02, 0.04, 0.48, -0.14, 0.00],
+            [-0.22, 0.10, -0.30],
+            [-0.22, -0.08, 0.12, 0.16, 0.10, 0.04, 0.02],
+        ),
+        // Frame 35: Forelimb & Tail Release — hands step forward, proximal tail flexing back into next S-shape
+        w(
+            35.0, -0.11, 0.60, 0.27, 0.22, -0.24, -0.28, [0.02, 0.12], [0.02, -0.12],
+            [-0.80, 0.00, 0.36, -0.22, 0.00],
+            [-0.62, 0.14, 0.10],
+            [-0.52, -0.26, 0.26, 0.34, 0.20, 0.06, 0.02],
+        ),
+        (walk_dur, walk_k0.1),
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. TRIPOD ALERT STANCE + CALM GRAZING ("rest") — 4.80 s looping
+    //    Tall tripod alert stance (flat hind soles + tail base), proud chest,
+    //    independent 180-deg ear swivels, head scan, then smooth bow to graze
+    //    native kangaroo grass and rise back upright.
+    // -------------------------------------------------------------------------
+    let graze_dur = 4.80;
+    let g = |frac: f64,
+             p_dy: f64,
+             sp_rx: f64,
+             ch_rx: f64,
+             nk: [f64; 2],
+             hd: [f64; 2],
+             ear_l: [f64; 2],
+             ear_r: [f64; 2],
+             leg: [f64; 5],
+             arm: [f64; 3],
+             tail: [f64; 7]| {
+        pose(
+            frac * graze_dur,
+            p_dy,
+            0.0,
+            sp_rx,
+            ch_rx,
+            nk,
+            hd,
+            ear_l,
+            ear_r,
+            leg,
+            arm,
+            tail,
+        )
+    };
+    let graze_k0 = g(
+        0.00, 0.00, 0.03, 0.02, [-0.02, 0.00], [-0.02, 0.00],
+        [0.00, 0.15], [0.00, -0.15],
+        [-0.03, 0.0, 0.05, -0.02, 0.0],
+        [-0.08, -0.10, 0.06],
+        [0.02, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+    );
     let graze_keys = vec![
         graze_k0.clone(),
-        // Alert head scan left
-        graze_frame(0.16, 0.00, 0.02, 0.01, -0.04,  0.22, -0.04,  0.30, -0.03, 0.04, -0.01, -0.06, 0.00),
-        // Alert head scan right
-        graze_frame(0.32, 0.00, 0.03, 0.02, -0.03, -0.20, -0.03, -0.28, -0.04, 0.05, -0.01, -0.04, 0.02),
-        // Bow smoothly forward to graze native kangaroo grass
-        graze_frame(0.50, -0.09, 0.34, 0.28, 0.24,  0.04,  0.24,  0.06, -0.24, 0.34, -0.10,  0.22, 0.16),
+        // Alert Tripod Scan Left — left ear swivels forward, right ear swivels back independently!
+        g(
+            0.16, 0.00, 0.01, 0.00, [-0.04, 0.20], [-0.04, 0.28],
+            [-0.06, 0.55], [0.08, -0.85],
+            [-0.02, 0.0, 0.03, -0.01, 0.0],
+            [-0.12, -0.14, 0.08],
+            [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        ),
+        // Alert Tripod Scan Right — ears swap sweep independently!
+        g(
+            0.32, 0.00, 0.02, 0.01, [-0.03, -0.18], [-0.03, -0.26],
+            [0.08, 0.85], [-0.06, -0.55],
+            [-0.03, 0.0, 0.04, -0.01, 0.0],
+            [-0.10, -0.12, 0.06],
+            [0.02, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        ),
+        // Bow smoothly forward to graze native kangaroo grass (subtle S-tail brace)
+        g(
+            0.50, -0.09, 0.34, 0.28, [0.24, 0.04], [0.24, 0.06],
+            [0.10, 0.25], [0.10, -0.35],
+            [-0.24, 0.0, 0.34, -0.10, 0.0],
+            [0.20, 0.14, -0.22],
+            [-0.12, -0.06, 0.08, 0.10, 0.06, 0.02, 0.00],
+        ),
         // Gentle nibble 1
-        graze_frame(0.62, -0.10, 0.36, 0.30, 0.28, -0.06,  0.30, -0.08, -0.26, 0.36, -0.10,  0.26, 0.18),
+        g(
+            0.62, -0.10, 0.36, 0.30, [0.28, -0.06], [0.30, -0.08],
+            [0.12, -0.20], [0.08, 0.30],
+            [-0.26, 0.0, 0.36, -0.10, 0.0],
+            [0.24, 0.16, -0.24],
+            [-0.14, -0.06, 0.08, 0.10, 0.06, 0.02, 0.00],
+        ),
         // Gentle nibble 2
-        graze_frame(0.75, -0.09, 0.32, 0.26, 0.20,  0.10,  0.22,  0.12, -0.22, 0.32, -0.10,  0.20, 0.15),
-        // Rise back upright calmly
-        graze_frame(0.90, -0.02, 0.08, 0.05,  0.00,  0.04,  0.00,  0.04, -0.06, 0.09, -0.03,  0.04, 0.04),
+        g(
+            0.75, -0.09, 0.32, 0.26, [0.20, 0.10], [0.22, 0.12],
+            [0.08, 0.40], [0.12, -0.15],
+            [-0.22, 0.0, 0.32, -0.10, 0.0],
+            [0.18, 0.12, -0.20],
+            [-0.10, -0.04, 0.06, 0.08, 0.04, 0.02, 0.00],
+        ),
+        // Rise back to tall tripod alert stance
+        g(
+            0.90, -0.02, 0.07, 0.04, [0.00, 0.04], [0.00, 0.04],
+            [0.00, 0.20], [0.00, -0.20],
+            [-0.06, 0.0, 0.09, -0.03, 0.0],
+            [-0.04, -0.06, 0.04],
+            [0.02, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00],
+        ),
         (graze_dur, graze_k0.1),
     ];
 
     let mut cb = ClipBuilder::new();
-    // Always start in calm grazing/alert rest; runtime crossfades to "active" only during intermittent hop bursts!
+    // Always start in calm tripod alert / grazing rest; runtime crossfades to "walk" (pentapedal)
+    // during slow grazing travel and "active" (saltatorial hop) during bounding bursts!
     cb.add_clip("rest", graze_dur, true, &locals, &graze_keys);
+    cb.add_clip("walk", walk_dur, true, &locals, &walk_keys);
     cb.add_clip("active", bound_dur, true, &locals, &bound_keys);
     seal_and_verify(in_path, out_path, &joints, &joint_ids, &skin, &cb);
 }

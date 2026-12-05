@@ -43,9 +43,9 @@ let magpie_url = "/production/cotter-drive/assets/gymnorhina-tibicen-v2-skl1-9ff
 let magpie_sha256 = "9ffd34d80c393edf50c867e38cf55f9c493362d7106b366b38c177ce73e15d8e";
 
 let kangaroo_graze_slug = "ambient-macropus-graze";
-let kangaroo_graze_url = "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-e0732cf11521.10d";
-let kangaroo_graze_sha256 = "e0732cf115212620e3d404a512e165c7a1a20346c5c3b61d666fb9f87469c1a6";
+let kangaroo_graze_url = "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-0319f0e9b72f.10d";
+let kangaroo_graze_sha256 = "0319f0e9b72fdbc64caf7810ea55a51078b09fd5950510f152beb0904a10c5ea";
 
 let kangaroo_play_slug = "ambient-macropus-play";
-let kangaroo_play_url = "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-539b591b3c03.10d";
-let kangaroo_play_sha256 = "539b591b3c035000bed22c1290caf3764e36bf845a9b51187940debf877c9aac";
+let kangaroo_play_url = "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-b40fbf493d83.10d";
+let kangaroo_play_sha256 = "b40fbf493d83fe4f179effd8b0d0410c93bf12f1fa454b7cf1ec2b35c9c79af5";
