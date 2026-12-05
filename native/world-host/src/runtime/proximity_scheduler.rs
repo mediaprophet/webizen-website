@@ -96,24 +96,24 @@ impl Default for ProximityPolicy {
             calm_hmc_horizon_m: 175.0,
             idle_hmc_horizon_m: 240.0,
 
-            moving_lod0_radius_m: 14.0,
-            calm_lod0_radius_m: 26.0,
-            idle_lod0_radius_m: 38.0,
+            moving_lod0_radius_m: 0.0,
+            calm_lod0_radius_m: 8.0,
+            idle_lod0_radius_m: 11.5,
 
-            moving_max_fetches_per_tick: 16,
-            calm_max_fetches_per_tick: 24,
+            moving_max_fetches_per_tick: 24,
+            calm_max_fetches_per_tick: 32,
             idle_max_fetches_per_tick: 48,
 
-            moving_optional_exhibit_cap: 6,
-            calm_optional_exhibit_cap: 16,
-            idle_optional_exhibit_cap: 48,
+            moving_optional_exhibit_cap: 24,
+            calm_optional_exhibit_cap: 36,
+            idle_optional_exhibit_cap: 64,
 
             calm_after_s: 2.0,
             idle_after_s: 4.2,
             motion_reset_speed_mps: 0.45,
             camera_pan_reset_rad_s: 0.65,
 
-            prefetch_wildlife_after_s: 1.6,
+            prefetch_wildlife_after_s: 0.0,
             emerge_wildlife_after_s: 4.2,
             emerge_duration_s: 6.2,
             retreat_duration_s: 3.0,
@@ -542,24 +542,32 @@ pub fn adjust_lod_for_activity(
     }
     match phase {
         ActivityPhase::Moving => {
-            // While moving, hold off heavy Lod0 upgrades unless right beside the visitor
-            if base_lod == LodLevel::Lod0 && dist_m > policy.moving_lod0_radius_m {
+            if dist_m > 32.0 {
+                LodLevel::Lod2
+            } else if base_lod == LodLevel::Lod0 && dist_m > policy.moving_lod0_radius_m {
                 LodLevel::Lod1
             } else {
                 base_lod
             }
         }
         ActivityPhase::Calm => {
-            if dist_m <= policy.calm_lod0_radius_m {
+            if dist_m > 42.0 {
+                LodLevel::Lod2
+            } else if dist_m <= policy.calm_lod0_radius_m {
                 LodLevel::Lod0
+            } else if base_lod == LodLevel::Lod0 {
+                LodLevel::Lod1
             } else {
                 base_lod
             }
         }
         ActivityPhase::Idle => {
-            // While settled/idle, upgrade nearby flora within idle_lod0_radius_m (e.g. 38 m) to crisp Lod0
-            if dist_m <= policy.idle_lod0_radius_m {
+            if dist_m > 46.0 {
+                LodLevel::Lod2
+            } else if dist_m <= policy.idle_lod0_radius_m {
                 LodLevel::Lod0
+            } else if base_lod == LodLevel::Lod0 {
+                LodLevel::Lod1
             } else {
                 base_lod
             }
@@ -893,8 +901,12 @@ mod tests {
         assert_eq!(s_idle.phase, ActivityPhase::Idle);
         assert!(s_idle.encounter_emergence > 0.15);
         assert_eq!(
-            adjust_lod_for_activity(LodLevel::Lod1, 32.0, s_idle.phase, &s_idle.policy, "tier-a", false),
+            adjust_lod_for_activity(LodLevel::Lod1, 9.5, s_idle.phase, &s_idle.policy, "tier-a", false),
             LodLevel::Lod0
+        );
+        assert_eq!(
+            adjust_lod_for_activity(LodLevel::Lod1, 55.0, s_idle.phase, &s_idle.policy, "tier-a", false),
+            LodLevel::Lod2
         );
 
         // Sprinting startles wildlife into smooth retreat (not instant pop)

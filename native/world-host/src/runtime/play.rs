@@ -1552,14 +1552,38 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         );
         for asset in &mut w.scene.assets {
             if asset.id == act_snap.policy.magpie_slug {
-                asset.placements = upd.magpie_placements.clone();
-                changed = true;
+                let already_stowed = !upd.active
+                    && asset
+                        .placements
+                        .first()
+                        .map(|p| p.scale[0] <= 0.002)
+                        .unwrap_or(false);
+                if !already_stowed {
+                    asset.placements = upd.magpie_placements.clone();
+                    changed = true;
+                }
             } else if asset.id == act_snap.policy.kangaroo_graze_slug {
-                asset.placements = upd.roo_graze_placements.clone();
-                changed = true;
+                let already_stowed = !upd.active
+                    && asset
+                        .placements
+                        .first()
+                        .map(|p| p.scale[0] <= 0.002)
+                        .unwrap_or(false);
+                if !already_stowed {
+                    asset.placements = upd.roo_graze_placements.clone();
+                    changed = true;
+                }
             } else if asset.id == act_snap.policy.kangaroo_play_slug {
-                asset.placements = upd.roo_play_placements.clone();
-                changed = true;
+                let already_stowed = !upd.active
+                    && asset
+                        .placements
+                        .first()
+                        .map(|p| p.scale[0] <= 0.002)
+                        .unwrap_or(false);
+                if !already_stowed {
+                    asset.placements = upd.roo_play_placements.clone();
+                    changed = true;
+                }
             }
         }
         if upd.active {
@@ -3188,7 +3212,6 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                 explicit_spd,
                 vehicle_active || is_convertible_craft_flying(),
             );
-            super::proximity_scheduler::publish_proximity_telemetry(&snap);
             let announce = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
                 if snap.encounter_emergence >= 0.28 && !br.last_encounter_announced {
@@ -3215,25 +3238,35 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             .as_ref()
             .map(|sn| sn.encounter_emergence > 0.002)
             .unwrap_or(false);
-        let (should_publish, should_animate_wildlife, should_publish_vehicle) = PLAY_BRIDGE.with(|b| {
-            let br = b.borrow();
-            let pub_now = mode != br.last_mode
-                || rhizo != br.last_rhizosphere_active
-                || vehicle_active != br.last_vehicle_active
-                || (stamp - br.last_publish_ms) >= 350.0;
-            // Smooth 45 ms updates when wildlife encounters are emerging/playing; 150 ms when stowed
-            let anim_interval = if vehicle_active || actively_walking {
-                33.0
-            } else if encounter_animating {
-                45.0
-            } else {
-                150.0
-            };
-            let anim_now = in_local_enu && (stamp - br.last_wildlife_sync_ms) >= anim_interval;
-            let veh_pub = in_local_enu && (vehicle_active || pub_now);
-            (pub_now, anim_now, veh_pub)
-        });
+        let (should_publish, should_animate_wildlife, should_publish_vehicle, vehicle_mode_changed) =
+            PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                let veh_changed = vehicle_active != br.last_vehicle_active;
+                let pub_now = mode != br.last_mode
+                    || rhizo != br.last_rhizosphere_active
+                    || veh_changed
+                    || (stamp - br.last_publish_ms) >= 500.0;
+                let has_cotter_fauna = !br.wildlife_homes.is_empty();
+                let anim_now = if !in_local_enu {
+                    false
+                } else if vehicle_active || actively_walking {
+                    (stamp - br.last_wildlife_sync_ms) >= 40.0
+                } else if encounter_animating {
+                    (stamp - br.last_wildlife_sync_ms) >= 75.0
+                } else if has_cotter_fauna {
+                    (stamp - br.last_wildlife_sync_ms) >= 180.0
+                } else {
+                    false
+                };
+                let veh_pub = in_local_enu && (vehicle_active || pub_now);
+                (pub_now, anim_now, veh_pub, veh_changed)
+            });
 
+        if should_publish {
+            if let Some(ref sn) = act_snap {
+                super::proximity_scheduler::publish_proximity_telemetry(sn);
+            }
+        }
         if should_publish_vehicle {
             publish_vehicle_state(&vehicle_snapshot);
         }
@@ -3244,15 +3277,14 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             if let Ok(mut w) = s.try_borrow_mut() {
                 let mut instances_dirty = false;
                 if in_local_enu {
+                    // Coalesce explorer + river rocks + stowed ambient wildlife in a single startup batch
                     request_local_explorer_stream(&s, &w);
+                    request_local_river_habitat_stream(&s, &w);
                     request_local_ambient_wildlife_stream(&s, &w);
-                    if act_snap.as_ref().map(|sn| sn.stillness_s >= 0.8).unwrap_or(false) {
-                        request_local_river_habitat_stream(&s, &w);
-                    }
                     if vehicle_active {
                         instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
                         apply_vehicle_camera(&mut w, &vehicle_snapshot);
-                    } else if should_publish {
+                    } else if vehicle_mode_changed {
                         instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
                     }
                     if should_animate_wildlife {

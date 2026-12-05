@@ -214,7 +214,7 @@ button[data-key][aria-expanded="true"]::after {
   border: 1px solid var(--glass-border);
   box-shadow: 0 10px 30px rgba(3, 12, 10, 0.42);
   backdrop-filter: blur(16px) saturate(140%);
-  max-width: calc(50vw - 136px);
+  max-width: calc(50vw - 108px);
   overflow-x: auto;
   scrollbar-width: none;
   pointer-events: auto;
@@ -284,7 +284,7 @@ button[data-key][aria-expanded="true"]::after {
   border: 1px solid var(--glass-border);
   box-shadow: 0 10px 30px rgba(3, 12, 10, 0.42);
   backdrop-filter: blur(16px) saturate(140%);
-  max-width: calc(50vw - 136px);
+  max-width: calc(50vw - 108px);
   pointer-events: auto;
 }
 #webizen-explorer-bar button {
@@ -337,7 +337,8 @@ button[data-key][aria-expanded="true"]::after {
 #native-explore-dock .native-pill {
   background: transparent;
   border-color: transparent;
-  padding: 5px 9px;
+  padding: 5px 8px;
+  gap: 4px;
   font-size: 11.5px;
 }
 #native-explore-dock .native-pill:hover {

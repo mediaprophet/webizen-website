@@ -904,9 +904,7 @@ pub fn select_species_lod_asset(
     target_lod: selection::LodLevel,
     rhizosphere_active: bool,
 ) -> Option<&SpeciesLodAsset> {
-    if species.kingdom.eq_ignore_ascii_case("flora")
-        && (rhizosphere_active || target_lod != selection::LodLevel::Lod2)
-    {
+    if species.kingdom.eq_ignore_ascii_case("flora") && rhizosphere_active {
         if let Some(aboveground) = species.aboveground_lod1.as_ref() {
             return Some(aboveground);
         }
@@ -1850,7 +1848,9 @@ pub(super) fn spawn_catchment_streaming_loop(
             stream_frame = stream_frame.saturating_add(1);
             let (mut force_tick, evict_lru_pending) = take_pending_stream_commands();
             let activity = super::proximity_scheduler::current_activity_snapshot();
-            let phase_changed = last_activity_phase != Some(activity.phase);
+            // Only wake EWM once upon settling into Idle (skipping intermediate Calm GPU rebuilds)
+            let phase_changed = activity.phase == super::proximity_scheduler::ActivityPhase::Idle
+                && last_activity_phase != Some(super::proximity_scheduler::ActivityPhase::Idle);
             if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
                 paused_for_space = true;
                 stats.last_stream_note = "catchment-paused-space".into();

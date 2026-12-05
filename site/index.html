@@ -1,15 +1,53 @@
 <!doctype html>
-<html lang="en-AU">
+<html lang="en-AU" class="cl-loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A living world of human-centric computing, authored in VibeScript and Q42 and rendered natively by QualiaPortal.">
 <title>Webizen — The living world</title>
 <link rel="stylesheet" href="/world/native.css">
+<link rel="stylesheet" href="/world/loader.css">
 </head>
 <body>
 <a class="skip" href="#native-world-ui">Skip to world controls</a>
 <canvas id="native-world" data-scene="/production/lush-woodland/scene.q42" data-construct="qualia://construct/webizen" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/production/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://construct/webizen/field-studio/riparian-creek" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
+<div id="creation-loader" role="presentation">
+  <div class="cl-sky">
+    <div class="cl-dust">
+      <i style="left:12%;top:74%;animation-delay:-1.2s;opacity:.55;transform:scale(.8)"></i>
+      <i style="left:24%;top:58%;animation-delay:-4.6s;opacity:.45;transform:scale(1.1)"></i>
+      <i style="left:37%;top:82%;animation-delay:-7.8s;opacity:.65;transform:scale(.7)"></i>
+      <i style="left:49%;top:66%;animation-delay:-2.5s;opacity:.50;transform:scale(1.2)"></i>
+      <i style="left:61%;top:79%;animation-delay:-9.1s;opacity:.70;transform:scale(.9)"></i>
+      <i style="left:73%;top:54%;animation-delay:-5.4s;opacity:.40;transform:scale(1.0)"></i>
+      <i style="left:86%;top:71%;animation-delay:-3.3s;opacity:.60;transform:scale(.75)"></i>
+      <i style="left:18%;top:36%;animation-delay:-8.2s;opacity:.35;transform:scale(.85)"></i>
+      <i style="left:44%;top:29%;animation-delay:-6.0s;opacity:.45;transform:scale(1.15)"></i>
+      <i style="left:68%;top:33%;animation-delay:-10.4s;opacity:.50;transform:scale(.95)"></i>
+      <i style="left:81%;top:42%;animation-delay:-1.9s;opacity:.40;transform:scale(.65)"></i>
+      <i style="left:31%;top:46%;animation-delay:-11.1s;opacity:.55;transform:scale(1.05)"></i>
+    </div>
+  </div>
+  <div class="cl-top">
+    <svg class="cl-wordmark" aria-hidden="true"></svg>
+    <p class="cl-kicker">Every mark is a beginning</p>
+  </div>
+  <figure class="cl-stage" aria-hidden="true">
+    <svg class="cl-ring" viewBox="-300 -300 600 600"></svg>
+    <svg class="cl-mark" viewBox="-120 -120 240 240"></svg>
+  </figure>
+  <div class="cl-caption cl-in" aria-live="off">
+    <p class="cl-era">c. 40,000 years ago</p>
+    <h2 class="cl-title">A hand on the wall</h2>
+    <p class="cl-line">Someone pressed a palm to stone and blew ochre around it. I was here.</p>
+  </div>
+  <div class="cl-thread" aria-hidden="true"><span style="transform:scaleX(.06)"></span></div>
+  <p class="cl-state">Opening the living world…</p>
+  <div class="cl-actions">
+    <a href="/publication/reading.html">Read the world</a>
+    <button type="button" class="cl-skip">Show the world</button>
+  </div>
+</div>
 <header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Living world regions and reading routes"><a class="manifold-nav" data-region-nav="field-studio" href="/#field-studio" aria-current="page">Field Studio &amp; Camp</a><a class="manifold-nav" data-region-nav="community-grounds" href="/#community-grounds">Cotter &amp; Community Grounds</a><a class="manifold-nav" data-region-nav="earth-solar-orbit" href="/#earth-solar-orbit">Earth &amp; Solar System</a><a href="/publication/reading.html">Read</a><a href="/atlas/">Ecosystem</a><a href="/journey/">Journey</a><a href="/lab/">Laboratory</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
 <main id="native-world-ui" hidden></main>
 <div id="native-world-status" role="status" aria-live="polite">Opening the living world…</div>

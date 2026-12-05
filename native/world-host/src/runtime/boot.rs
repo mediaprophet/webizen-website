@@ -118,6 +118,7 @@ pub(super) fn scene_asset_object(asset: &Asset, raw: &[u8]) -> Result<JsValue, J
 }
 
 pub async fn boot() -> Result<(), JsValue> {
+    super::creation_loader::install(true);
     element("native-world-status", "p")?.set_attribute("role", "status")?;
     text("native-world-status", "Opening the native living world…");
     let canvas = element("native-world", "canvas")?.dyn_into::<HtmlCanvasElement>()?;
@@ -162,6 +163,7 @@ pub async fn boot() -> Result<(), JsValue> {
         .split('&')
         .any(|p| p == "gpu-timing=1");
     let ewm_streaming = super::stream::ewm_query_enabled(&query, &canvas);
+    super::creation_loader::set_ewm_mode(ewm_streaming);
     let preview_scene = canvas.get_attribute("data-scene").unwrap_or_default();
     let region_url = canvas.get_attribute("data-drive-region");
     let regional_drive = if !ewm_streaming {

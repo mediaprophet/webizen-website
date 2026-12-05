@@ -130,7 +130,11 @@ pub fn reconcile_port_4242_state_json(
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
-async fn fetch_loopback_json_text(url: &str, method: &str) -> Option<String> {
+async fn fetch_loopback_json_text(
+    url: &str,
+    method: &str,
+    json_body: Option<&str>,
+) -> Option<String> {
     use wasm_bindgen::JsCast;
     use wasm_bindgen_futures::JsFuture;
 
@@ -153,6 +157,13 @@ async fn fetch_loopback_json_text(url: &str, method: &str) -> Option<String> {
     init.set_method(method);
     init.set_mode(web_sys::RequestMode::Cors);
     init.set_signal(Some(&signal));
+    if let Some(body) = json_body {
+        if let Ok(headers) = web_sys::Headers::new() {
+            let _ = headers.set("Content-Type", "application/json");
+            init.set_headers(&headers);
+        }
+        init.set_body(&JsValue::from_str(body));
+    }
     let req = web_sys::Request::new_with_str_and_init(url, &init).ok()?;
     let resp_val = JsFuture::from(win.fetch_with_request(&req)).await.ok();
     if let Some(id) = timer_id {
@@ -176,17 +187,37 @@ async fn probe_port_4242_pure_rust() {
             return;
         }
     }
+    let loc = win.location();
+    let host = loc.hostname().unwrap_or_default();
+    let search = loc.search().unwrap_or_default();
+    let is_local_origin = matches!(host.as_str(), "localhost" | "127.0.0.1" | "::1" | "[::1]");
+    let explicit_anvil = search.contains("anvil=1");
     let base = port_4242_bridge::DEFAULT_DAEMON_BASE_URL;
-    let health = fetch_loopback_json_text(&format!("{base}/health"), "GET")
+    let health = if is_local_origin || explicit_anvil {
+        fetch_loopback_json_text(&format!("{base}/health"), "GET", None)
+            .await
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+    } else {
+        None
+    };
+    let (qdnf, pair) = if health.is_some() {
+        let q = fetch_loopback_json_text(&format!("{base}/qdnf/status"), "GET", None)
+            .await
+            .and_then(|raw| serde_json::from_str(&raw).ok());
+        let origin_str = loc.origin().unwrap_or_else(|_| "http://127.0.0.1".into());
+        let req_payload = serde_json::to_string(&port_4242_bridge::PairSessionRequest::for_webizen(
+            origin_str,
+            "webizen-world-host",
+            "boot",
+        ))
+        .unwrap_or_else(|_| "{}".into());
+        let p = fetch_loopback_json_text(
+            &format!("{base}/qdnf/pair-session"),
+            "POST",
+            Some(&req_payload),
+        )
         .await
         .and_then(|raw| serde_json::from_str(&raw).ok());
-    let (qdnf, pair) = if health.is_some() {
-        let q = fetch_loopback_json_text(&format!("{base}/qdnf/status"), "GET")
-            .await
-            .and_then(|raw| serde_json::from_str(&raw).ok());
-        let p = fetch_loopback_json_text(&format!("{base}/qdnf/pair-session"), "POST")
-            .await
-            .and_then(|raw| serde_json::from_str(&raw).ok());
         (q, p)
     } else {
         (None, None)

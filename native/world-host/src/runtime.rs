@@ -5,6 +5,7 @@ mod catalog;
 pub mod character;
 pub mod civics_sim;
 mod consent;
+mod creation_loader;
 mod drive_region;
 pub mod dynamic_world;
 #[cfg(target_arch = "wasm32")]
@@ -170,6 +171,9 @@ fn element(id: &str, tag: &str) -> Result<Element, JsValue> {
 fn text(id: &str, value: &str) {
     if let Some(e) = doc().get_element_by_id(id) {
         e.set_text_content(Some(value));
+    }
+    if id == "native-world-status" {
+        creation_loader::on_status_update(value);
     }
 }
 fn same_origin(path: &str) -> Result<(), JsValue> {
@@ -818,6 +822,7 @@ pub fn fail(error: &JsValue) {
     if let Ok(e) = element("native-world-status", "p") {
         e.set_text_content(Some(&message));
     }
+    creation_loader::on_failed(&message);
     if let Ok(a) = element("native-fallback", "a") {
         let _ = a.set_attribute("href", "/publication/reading.html");
         a.set_text_content(Some("Continue with the accessible reading view"));

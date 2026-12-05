@@ -13,17 +13,17 @@ let moving_hmc_horizon_m = 95.0;
 let calm_hmc_horizon_m = 175.0;
 let idle_hmc_horizon_m = 240.0;
 
-let moving_lod0_radius_m = 14.0;
-let calm_lod0_radius_m = 26.0;
-let idle_lod0_radius_m = 38.0;
+let moving_lod0_radius_m = 0.0;
+let calm_lod0_radius_m = 8.0;
+let idle_lod0_radius_m = 11.5;
 
-let moving_max_fetches_per_tick = 16;
-let calm_max_fetches_per_tick = 24;
+let moving_max_fetches_per_tick = 24;
+let calm_max_fetches_per_tick = 32;
 let idle_max_fetches_per_tick = 48;
 
-let moving_optional_exhibit_cap = 6;
-let calm_optional_exhibit_cap = 16;
-let idle_optional_exhibit_cap = 48;
+let moving_optional_exhibit_cap = 24;
+let calm_optional_exhibit_cap = 36;
+let idle_optional_exhibit_cap = 64;
 
 let calm_after_s = 2.0;
 let idle_after_s = 4.2;
@@ -31,8 +31,8 @@ let motion_reset_speed_mps = 0.45;
 let camera_pan_reset_rad_s = 0.65;
 
 // --- 2. Emergent Idle Wildlife Encounters (Kangaroos & Australian Magpie Family) ---
-// Translational stillness lets wildlife emerge even while the visitor gently pans the camera to watch.
-let prefetch_wildlife_after_s = 1.6;
+// Coalesce prefetch at boot (stowed underground at 0.001 scale) so zero mid-play GPU rebuild stalls occur!
+let prefetch_wildlife_after_s = 0.0;
 let emerge_wildlife_after_s = 4.2;
 let emerge_duration_s = 6.2;
 let retreat_duration_s = 3.0;
