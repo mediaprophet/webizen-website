@@ -370,6 +370,7 @@ pub fn select_primary_10d_entry(entries: &[BundleEntry]) -> Option<&BundleEntry>
         let non_outputs = u8::from(!lower.starts_with("outputs/"));
         let is_aux_lod = u8::from(
             lower.contains("rhizosphere")
+                || lower.contains("/lods/")
                 || lower.contains("-lod0")
                 || lower.contains("-lod1")
                 || lower.contains("-lod2"),
@@ -1190,17 +1191,21 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
         let mut loaded_manifest: Option<ZoneManifest> = None;
         let mut mounted_slugs: Vec<String> = Vec::new();
         let mut last_applied_epoch = String::new();
+        let mut last_hmc_phase: Option<super::proximity_scheduler::ActivityPhase> = None;
+        let mut last_cam_anchor = [f64::MAX; 2];
 
         loop {
-            let cam_near = state
+            let (cam_near, cam_xz) = state
                 .try_borrow()
                 .ok()
                 .map(|w| {
-                    let dx = (w.camera.target[0] as f64) - CG_TERRACE_ANCHOR_X;
-                    let dz = (w.camera.target[2] as f64) - CG_TERRACE_ANCHOR_Z;
-                    (dx * dx + dz * dz).sqrt() <= 235.0
+                    let cx = w.camera.target[0] as f64;
+                    let cz = w.camera.target[2] as f64;
+                    let dx = cx - CG_TERRACE_ANCHOR_X;
+                    let dz = cz - CG_TERRACE_ANCHOR_Z;
+                    ((dx * dx + dz * dz).sqrt() <= 245.0, [cx, cz])
                 })
-                .unwrap_or(false);
+                .unwrap_or((false, [0.0, 0.0]));
 
             if !cam_near && loaded_manifest.is_none() {
                 sleep_zone_ms(500).await;
@@ -1246,7 +1251,14 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                 v
             };
 
-            if (dirty || cur_epoch != last_applied_epoch) && cam_near {
+            let act = super::proximity_scheduler::current_activity_snapshot();
+            let hmc_horizon_m =
+                super::proximity_scheduler::hmc_kit_horizon_m(&act.policy, act.phase);
+            let moved_18m =
+                (cam_xz[0] - last_cam_anchor[0]).hypot(cam_xz[1] - last_cam_anchor[1]) >= 18.0;
+            let phase_woke = last_hmc_phase != Some(act.phase);
+
+            if (dirty || cur_epoch != last_applied_epoch || phase_woke || moved_18m) && cam_near {
                 if let Some(ref manifest) = loaded_manifest {
                     let active_recs = manifest.placements_for_epoch(&cur_epoch);
                     let mut by_slug: BTreeMap<String, (String, Vec<super::instances::Placement>)> =
@@ -1255,13 +1267,19 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         if !rec.hmc_url.starts_with("/production/civics-kit/") {
                             continue;
                         }
-                        let entry = by_slug
-                            .entry(rec.slug.clone())
-                            .or_insert_with(|| (rec.hmc_url.clone(), Vec::new()));
-                        entry.1.push(map_cg_record_to_catchment(rec));
+                        let mapped = map_cg_record_to_catchment(rec);
+                        let d = (mapped.translation[0] - cam_xz[0])
+                            .hypot(mapped.translation[2] - cam_xz[1]);
+                        let already_mounted = mounted_slugs.iter().any(|s| s == &rec.slug);
+                        if d <= hmc_horizon_m || (already_mounted && d <= 245.0) {
+                            let entry = by_slug
+                                .entry(rec.slug.clone())
+                                .or_insert_with(|| (rec.hmc_url.clone(), Vec::new()));
+                            entry.1.push(mapped);
+                        }
                     }
 
-                    // Clear placements for previously mounted slugs not in the new epoch
+                    // Clear placements for previously mounted slugs not in the active proximity/epoch set
                     if let Ok(mut w) = state.try_borrow_mut() {
                         for old_slug in &mounted_slugs {
                             if !by_slug.contains_key(old_slug) {
@@ -1273,8 +1291,27 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         }
                     }
 
-                    for (slug, (hmc_url, placements)) in by_slug {
+                    // Sort leaf .hmc kits nearest-first so immediate proximity mounts first
+                    let mut ordered_kits: Vec<(f64, String, String, Vec<super::instances::Placement>)> =
+                        by_slug
+                            .into_iter()
+                            .map(|(slug, (hmc_url, placements))| {
+                                let min_d = placements
+                                    .iter()
+                                    .map(|p| {
+                                        (p.translation[0] - cam_xz[0])
+                                            .hypot(p.translation[2] - cam_xz[1])
+                                    })
+                                    .fold(f64::INFINITY, f64::min);
+                                (min_d, slug, hmc_url, placements)
+                            })
+                            .collect();
+                    ordered_kits
+                        .sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+
+                    for (_dist, slug, hmc_url, placements) in ordered_kits {
                         let asset_id = format!("cg-kit-{slug}");
+                        let was_cached = cached_hmc_package(&hmc_url).is_some();
                         if !mounted_slugs.iter().any(|s| s == &slug) {
                             mounted_slugs.push(slug.clone());
                         }
@@ -1288,8 +1325,13 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                             &host_slot,
                         )
                         .await;
+                        if !was_cached {
+                            sleep_zone_ms(55).await;
+                        }
                     }
                     last_applied_epoch = cur_epoch.clone();
+                    last_hmc_phase = Some(act.phase);
+                    last_cam_anchor = cam_xz;
                     if let Some(win) = web_sys::window() {
                         let status_json = serde_json::json!({
                             "active": true,

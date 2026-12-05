@@ -904,6 +904,13 @@ pub fn default_corridor_obstacles() -> Vec<CircleObstacle> {
         CircleObstacle { x: 354.0, z: 91.0, radius: 2.0, label: "community-fence-north" },
         CircleObstacle { x: 354.0, z: 21.0, radius: 2.0, label: "community-fence-south" },
         CircleObstacle { x: 390.0, z: 56.0, radius: 2.2, label: "community-fence-east" },
+        // Riparian creek weathered Canberra granite boulder outcrops (clear of creek ford at z ≈ 18..28)
+        CircleObstacle { x: -11.4, z: -48.0, radius: 1.8, label: "river-granite-boulder-n2" },
+        CircleObstacle { x: -10.8, z: -26.0, radius: 1.6, label: "river-granite-boulder-n1" },
+        CircleObstacle { x: -4.8, z: -8.5, radius: 1.5, label: "river-granite-boulder-mid" },
+        CircleObstacle { x: 8.6, z: 46.0, radius: 1.7, label: "river-granite-boulder-s1" },
+        CircleObstacle { x: -1.4, z: 74.0, radius: 1.8, label: "river-granite-boulder-s2" },
+        CircleObstacle { x: -12.6, z: 98.0, radius: 1.9, label: "river-granite-boulder-s3" },
     ]
 }
 

@@ -926,10 +926,12 @@ fn rig_explorer_human(in_path: &Path, out_path: &Path, is_female: bool, root_nam
     let positions = decode_10d_positions(
         &fs::read(in_path).unwrap_or_else(|e| panic!("read {}: {e}", in_path.display())),
     );
-    let stature = if is_female { 1.66 } else { 1.78 };
+    let stature = if is_female { 1.66 } else { 1.85 };
     let s = stature / 1.74;
-    let hip_w = if is_female { 0.104 * s } else { 0.098 * s };
-    let sh_w = if is_female { 0.178 * s } else { 0.206 * s };
+    let hip_w = if is_female { 0.104 * s } else { 0.114 * s };
+    let sh_w = if is_female { 0.178 * s } else { 0.232 * s };
+    let elb_dx = if is_female { 0.048 * s } else { 0.064 * s };
+    let wr_dx = if is_female { 0.068 * s } else { 0.084 * s };
 
     let specs = vec![
         JointSpec { name: root_name,     parent: None,     world_pos: [ 0.0,           0.93 * s,  0.000] }, // 0 pelvis
@@ -939,12 +941,12 @@ fn rig_explorer_human(in_path: &Path, out_path: &Path, is_female: bool, root_nam
         JointSpec { name: "head",        parent: Some(3),  world_pos: [ 0.0,           1.55 * s,  0.010 * s] }, // 4
         // Left arm (+X)
         JointSpec { name: "shoulder_l",  parent: Some(2),  world_pos: [ sh_w,          1.36 * s,  0.000] }, // 5
-        JointSpec { name: "elbow_l",     parent: Some(5),  world_pos: [ sh_w + 0.048 * s, 1.135 * s, -0.010 * s] }, // 6
-        JointSpec { name: "wrist_l",     parent: Some(6),  world_pos: [ sh_w + 0.068 * s, 0.890 * s,  0.034 * s] }, // 7
+        JointSpec { name: "elbow_l",     parent: Some(5),  world_pos: [ sh_w + elb_dx, 1.135 * s, -0.010 * s] }, // 6
+        JointSpec { name: "wrist_l",     parent: Some(6),  world_pos: [ sh_w + wr_dx,  0.890 * s,  0.034 * s] }, // 7
         // Right arm (-X)
         JointSpec { name: "shoulder_r",  parent: Some(2),  world_pos: [-sh_w,          1.36 * s,  0.000] }, // 8
-        JointSpec { name: "elbow_r",     parent: Some(8),  world_pos: [-(sh_w + 0.048 * s), 1.135 * s, -0.010 * s] }, // 9
-        JointSpec { name: "wrist_r",     parent: Some(9),  world_pos: [-(sh_w + 0.068 * s), 0.890 * s,  0.034 * s] }, // 10
+        JointSpec { name: "elbow_r",     parent: Some(8),  world_pos: [-(sh_w + elb_dx), 1.135 * s, -0.010 * s] }, // 9
+        JointSpec { name: "wrist_r",     parent: Some(9),  world_pos: [-(sh_w + wr_dx),  0.890 * s,  0.034 * s] }, // 10
         // Left leg (+X)
         JointSpec { name: "hip_l",       parent: Some(0),  world_pos: [ hip_w,         0.86 * s,  0.000] }, // 11
         JointSpec { name: "knee_l",      parent: Some(11), world_pos: [ hip_w,         0.50 * s,  0.012 * s] }, // 12
@@ -957,51 +959,58 @@ fn rig_explorer_human(in_path: &Path, out_path: &Path, is_female: bool, root_nam
     let (joints, joint_ids, locals) = build_joints(&specs);
     let wp = |i: usize| specs[i].world_pos;
 
+    let torso_r = if is_female { 0.14 * s } else { 0.21 * s };
     let torso_caps = [
-        (0u16, [0.0, 0.80 * s, 0.0], wp(1), 0.14 * s),
-        (1u16, wp(1), wp(2), 0.14 * s),
-        (2u16, wp(2), wp(3), 0.16 * s),
-        (3u16, wp(3), wp(4), 0.07 * s),
-        (4u16, wp(4), [0.0, 1.78 * s, 0.0], 0.12 * s),
+        (0u16, [0.0, 0.80 * s, 0.0], wp(1), torso_r),
+        (1u16, wp(1), wp(2), torso_r),
+        (2u16, wp(2), wp(3), if is_female { 0.16 * s } else { 0.21 * s }),
+        (3u16, wp(3), wp(4), 0.075 * s),
+        (4u16, wp(4), [0.0, 1.78 * s, 0.0], 0.125 * s),
     ];
     let larm_caps = [
-        (2u16, [sh_w * 0.55, 1.35 * s, 0.0], wp(5), 0.075 * s),
-        (5u16, wp(5), wp(6), 0.068 * s),
-        (6u16, wp(6), wp(7), 0.056 * s),
-        (7u16, wp(7), [sh_w + 0.074 * s, 0.74 * s, 0.050 * s], 0.056 * s),
+        (2u16, [sh_w * 0.55, 1.35 * s, 0.0], wp(5), 0.078 * s),
+        (5u16, wp(5), wp(6), 0.072 * s),
+        (6u16, wp(6), wp(7), 0.060 * s),
+        (7u16, wp(7), [sh_w + wr_dx + 0.006 * s, 0.74 * s, 0.050 * s], 0.058 * s),
     ];
     let rarm_caps = [
-        (2u16, [-sh_w * 0.55, 1.35 * s, 0.0], wp(8), 0.075 * s),
-        (8u16, wp(8), wp(9), 0.068 * s),
-        (9u16, wp(9), wp(10), 0.056 * s),
-        (10u16, wp(10), [-(sh_w + 0.074 * s), 0.74 * s, 0.050 * s], 0.056 * s),
+        (2u16, [-sh_w * 0.55, 1.35 * s, 0.0], wp(8), 0.078 * s),
+        (8u16, wp(8), wp(9), 0.072 * s),
+        (9u16, wp(9), wp(10), 0.060 * s),
+        (10u16, wp(10), [-(sh_w + wr_dx + 0.006 * s), 0.74 * s, 0.050 * s], 0.058 * s),
     ];
+    let leg_r = if is_female { 0.095 * s } else { 0.112 * s };
     let lleg_caps = [
-        (0u16, wp(0), wp(11), 0.095 * s),
-        (11u16, wp(11), wp(12), 0.088 * s),
-        (12u16, wp(12), wp(13), 0.078 * s),
-        (13u16, wp(13), [hip_w, 0.02 * s, 0.08 * s], 0.085 * s),
+        (0u16, wp(0), wp(11), leg_r),
+        (11u16, wp(11), wp(12), leg_r * 0.94),
+        (12u16, wp(12), wp(13), 0.082 * s),
+        (13u16, wp(13), [hip_w, 0.02 * s, 0.08 * s], 0.088 * s),
     ];
     let rleg_caps = [
-        (0u16, wp(0), wp(14), 0.095 * s),
-        (14u16, wp(14), wp(15), 0.088 * s),
-        (15u16, wp(15), wp(16), 0.078 * s),
-        (16u16, wp(16), [-hip_w, 0.02 * s, 0.08 * s], 0.085 * s),
+        (0u16, wp(0), wp(14), leg_r),
+        (14u16, wp(14), wp(15), leg_r * 0.94),
+        (15u16, wp(15), wp(16), 0.082 * s),
+        (16u16, wp(16), [-hip_w, 0.02 * s, 0.08 * s], 0.088 * s),
     ];
 
-    let arm_x_thresh = sh_w - 0.014 * s;
     let skin: Vec<SkinWeight> = positions
         .iter()
         .map(|p| {
             let pf = [p[0] as f64, p[1] as f64, p[2] as f64];
             let (x, y) = (pf[0], pf[1]);
-            if y >= 0.70 * s && y <= 1.43 * s && x.abs() > arm_x_thresh {
+            let arm_thresh = if is_female || y >= 1.23 * s {
+                sh_w - 0.014 * s
+            } else {
+                0.243 * s
+            };
+            let leg_y_top = if is_female { 0.84 * s } else { 0.87 * s };
+            if y >= 0.70 * s && y <= 1.43 * s && x.abs() > arm_thresh {
                 if x > 0.0 {
                     capsule_weights(pf, &larm_caps)
                 } else {
                     capsule_weights(pf, &rarm_caps)
                 }
-            } else if y < 0.84 * s {
+            } else if y < leg_y_top {
                 if x >= 0.0 {
                     capsule_weights(pf, &lleg_caps)
                 } else {
@@ -1210,11 +1219,11 @@ fn main() {
     let platy_src = synth.join(r"cotter-v2-lod1-ornithorhynchus\ornithorhynchus-anatinus-v2-lod1.10d");
     rig_platypus(&platy_src, &out.join("ornithorhynchus-anatinus-v2-skl1.10d"));
 
-    let male_src = synth.join(r"webizen-explorer-male-v2b\explorer-male-v2.10d");
-    rig_explorer_human(&male_src, &out.join("explorer-male-v2-skl1.10d"), false, "explorer_male_root");
+    let male_src = synth.join(r"webizen-explorer-male-v4b\explorer-male-v3.10d");
+    rig_explorer_human(&male_src, &out.join("explorer-male-v3-skl1.10d"), false, "explorer_male_root");
 
-    let female_src = synth.join(r"webizen-explorer-female-v2b\explorer-female-v2.10d");
-    rig_explorer_human(&female_src, &out.join("explorer-female-v2-skl1.10d"), true, "explorer_female_root");
+    let female_src = synth.join(r"webizen-explorer-female-v3d\explorer-female-v3.10d");
+    rig_explorer_human(&female_src, &out.join("explorer-female-v3-skl1.10d"), true, "explorer_female_root");
 
     println!("ALL 13 SKL1 SKELETAL RIGS (11 WILDLIFE + 2 PLAYABLE EXPLORERS) SEALED AND VERIFIED!");
 }

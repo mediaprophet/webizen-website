@@ -51,7 +51,9 @@ fn append_space_camp_enhancement_assets(host: &PoetSnapshot, scene: &mut Scene) 
         let Ok(id) = index.text(&uri, "id") else {
             continue;
         };
-        if scene.assets.iter().any(|a| a.id == id) {
+        // Parked ocs-star-taxi is stowed from the active campsite scene (Passat B7 converts to flight);
+        // on-disk .10d/.q42 assets remain preserved.
+        if id == "ocs-star-taxi" || scene.assets.iter().any(|a| a.id == id) {
             continue;
         }
         let Ok(url) = index.text(&uri, "url") else {
@@ -634,6 +636,7 @@ pub async fn boot() -> Result<(), JsValue> {
         play_focus_group: None,
         resident_js_assets: regional_assets.clone(),
         celestial_js_assets: None,
+        water_hidden_for_space: false,
     }));
     set_camera(&mut state.borrow_mut())?;
     ui::install_panel_toggle()?;

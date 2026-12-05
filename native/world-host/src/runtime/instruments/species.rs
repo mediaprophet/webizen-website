@@ -2120,7 +2120,8 @@ pub(crate) fn set_field_guide_filter(kingdom: Option<&str>) {
 
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn sync_field_guide_ui() {
-    let (badge, html, filter_val, total_count, flora_count, fauna_count) = FIELD_GUIDE.with(|fg| {
+    let (badge, dock_badge, html, filter_val, total_count, flora_count, fauna_count) =
+        FIELD_GUIDE.with(|fg| {
         let st = fg.borrow();
         let (total_c, flora_c, fauna_c) = if st.entries.is_empty() {
             (
@@ -2143,6 +2144,11 @@ pub(crate) fn sync_field_guide_ui() {
         };
         (
             st.discovery.badge_label(),
+            format!(
+                "Field Guide · {}/{}",
+                st.discovery.discovered_count(),
+                st.discovery.total_species
+            ),
             render_field_guide_drawer_html(
                 &st.entries,
                 &st.discovery,
@@ -2155,7 +2161,8 @@ pub(crate) fn sync_field_guide_ui() {
         )
     });
     if let Some(btn) = doc().get_element_by_id("native-field-guide-toggle") {
-        btn.set_text_content(Some(&badge));
+        btn.set_text_content(Some(&dock_badge));
+        let _ = btn.set_attribute("title", &badge);
     }
     if let Some(count) = doc().get_element_by_id("native-field-guide-count") {
         count.set_text_content(Some(&badge));

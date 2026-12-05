@@ -1,0 +1,23 @@
+{
+  "river-granite-boulder-cluster": {
+    "slug": "river-granite-boulder-cluster",
+    "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+    "bytes": 341760,
+    "habitat_url": "/production/river-habitat/river-granite-boulder-cluster.10d",
+    "cotter_url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d"
+  },
+  "river-cobble-shingle-bar": {
+    "slug": "river-cobble-shingle-bar",
+    "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+    "bytes": 166528,
+    "habitat_url": "/production/river-habitat/river-cobble-shingle-bar.10d",
+    "cotter_url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d"
+  },
+  "river-riffle-foam-rocks": {
+    "slug": "river-riffle-foam-rocks",
+    "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+    "bytes": 229760,
+    "habitat_url": "/production/river-habitat/river-riffle-foam-rocks.10d",
+    "cotter_url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d"
+  }
+}

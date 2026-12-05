@@ -1,0 +1,68 @@
+// Webizen Living World — Convertible Craft & Multi-Stage Propulsion Specifications
+//
+// Authored in VibeScript and evaluated natively inside Rust/WASM via `PoetSnapshot`
+// (`native/world-host/src/propulsion.rs`). Keeps compiled Rust engine modules generic
+// while allowing vehicle/craft identities, altitude regimes, conversion timings, and
+// `.10d` attachment assets to be hot-reloaded in VibeScript.
+//
+// Copyright (c) 2026 Timothy Charles Holborn
+// License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+
+module <https://webizen.au/world/craft_propulsion>;
+
+pure fn convertible_wagon_spec() -> Record {
+    return {
+        craft_slug: "car-passat-b7-aero",
+        craft_did: "did:q42:design:convertible_aero_wagon",
+        display_name: "Aero-Orbital Touring Wagon",
+        chassis_asset_prefix: "car-passat-b7--",
+        baked_origin: [-25.5, 4.490922, 29.3],
+        baked_yaw_rad: -0.12,
+        conversion_duration_s: 0.85,
+        warp_transition_s: 0.45,
+        hover_clearance_m: 0.62,
+        karman_line_m: 80000.0,
+        min_warp_altitude_m: 2500.0,
+        pods_slug: "passat-mib-pods",
+        pods_url: "/production/space-camp/passat-mib-pods.10d",
+        ion_plume_slug: "passat-ion-plume",
+        ion_plume_url: "/production/space-camp/passat-ion-plume.10d",
+        warp_bubble_slug: "passat-warp-bubble",
+        warp_bubble_url: "/production/space-camp/passat-warp-bubble.10d",
+        nav_guide_slug: "passat-nav-guide",
+        nav_guide_url: "/production/space-camp/passat-nav-guide.10d"
+    };
+}
+
+pure fn propulsion_stage_catalog() -> List {
+    return [
+        {
+            id: "ground-drive",
+            badge: "D",
+            label: "Road Drive",
+            min_altitude_m: 0.0,
+            description: "Four-wheel road and trail suspension with optional camper tow-hitch."
+        },
+        {
+            id: "atmospheric-thrusters",
+            badge: "THR",
+            label: "Atmo Thrusters",
+            min_altitude_m: 0.0,
+            description: "Fold-out flank nacelles and wheel-well hover discs below the 80 km Karman line."
+        },
+        {
+            id: "ion-thrusters",
+            badge: "ION",
+            label: "Xenon Ion Drive",
+            min_altitude_m: 80000.0,
+            description: "Collimated Hall-effect Xenon ion plumes for orbital and planetary approach flight."
+        },
+        {
+            id: "metric-warp",
+            badge: "WRP",
+            label: "Alcubierre Warp",
+            min_altitude_m: 2500.0,
+            description: "Distance-adaptive spacetime metric bubble for rapid interplanetary transit."
+        }
+    ];
+}

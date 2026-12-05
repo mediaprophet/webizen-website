@@ -19,6 +19,7 @@ INTENTECO_SLUGS=frozenset({
  'trifolium-repens','dichondra-repens','wahlenbergia-capillaris','bulbine-bulbosa','chrysocephalum-apiculatum',
  'wallabia-bicolor','phascolarctos-cinereus','vombatus-ursinus','macropus-giganteus',
  'ornithorhynchus-anatinus','dacelo-novaeguineae',
+ 'citrus-sinensis','gallus-gallus-domesticus',
  'homo-sapiens',
 })
 def _resolve_intenteco(raw_path):

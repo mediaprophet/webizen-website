@@ -14,15 +14,20 @@ enum TopDrawer {
 #[derive(Default)]
 struct HudUiState {
     clean_view: bool,
+    help_open: bool,
     last_heading_text: String,
     last_zone_text: String,
     last_ocs_text: String,
     last_ocs_regime: String,
     last_compass_aria_space: Option<bool>,
     last_drive_active: Option<bool>,
-    last_mode_ui_sig: Option<(u8, bool, bool, bool, bool)>,
+    last_mode_ui_sig: Option<(u8, bool, bool, bool, bool, bool)>,
     last_taxi_hud_visible: bool,
     last_speed_text: String,
+    last_speed_unit_text: String,
+    last_speed_pct: u8,
+    last_stage_slug: String,
+    last_stage_label: String,
     last_gear_text: String,
     last_pitch_text: String,
     last_roll_text: String,
@@ -30,6 +35,9 @@ struct HudUiState {
     last_hitch_attached: Option<bool>,
     last_lights_on: Option<bool>,
     last_cam_text: String,
+    last_craft_flight: Option<bool>,
+    last_warp_engaged: Option<bool>,
+    last_prompt_sig: String,
 }
 
 #[derive(Default)]
@@ -300,6 +308,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     // by `play.rs` + `input.rs` on `window` so toggle keys (`V`/`C`/`X`) never double-fire.
     install_compass_scale()?;
     install_mode_bar(state)?;
+    install_interaction_and_help_hud(state)?;
     install_touch_joystick()?;
     install_vehicle_cluster(state)?;
     install_drive_touch()?;
@@ -322,6 +331,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
 
 fn is_driving_now() -> bool {
     super::locomotion::current_mode() == super::locomotion::MovementMode::DriveVehicle
+        || super::play::is_vehicle_active()
         || read_vehicle_active_js()
 }
 
@@ -344,6 +354,7 @@ pub(super) fn set_clean_view(active: bool) {
     super::explorer_ui::sync_clean_view(active);
     if active {
         set_active_top_drawer(None, false);
+        set_help_modal_open(false);
     }
     if let Some(btn) = doc().get_element_by_id("native-clean-view-toggle") {
         btn.set_text_content(Some(if active { "Show HUD" } else { "Clean View" }));
@@ -436,8 +447,18 @@ fn overlay_star_taxi_cabin_hud() {
     if !should_show && !was_shown {
         return;
     }
+    if should_show && !was_shown {
+        let narrow_viewport = web_sys::window()
+            .and_then(|w| w.inner_width().ok())
+            .and_then(|v| v.as_f64())
+            .map(|w| w <= 820.0)
+            .unwrap_or(false);
+        if narrow_viewport {
+            super::instruments::star_taxi_hud::set_minimized(true);
+        }
+    }
     let input = super::instruments::star_taxi_hud::CabinHudInput {
-        boarded_craft: live.boarded_craft,
+        boarded_craft: live.boarded_craft.as_deref(),
         regime: live.regime,
         active_ocs_frame: &live.active_ocs_frame,
         frame_usri: live.frame_usri.as_deref(),
@@ -448,6 +469,16 @@ fn overlay_star_taxi_cabin_hud() {
     let _ = super::instruments::star_taxi_hud::overlay_when_boarded(&input);
     HUD_UI.with(|h| h.borrow_mut().last_taxi_hud_visible = should_show);
     if should_show {
+        if let Ok(Some(title_el)) = doc().query_selector("#star-taxi-hud .star-taxi-hud-head strong") {
+            let want_title = if super::play::is_convertible_craft_flying() {
+                "Aero-Orbital Nav"
+            } else {
+                "Star Taxi Cabin"
+            };
+            if title_el.text_content().as_deref() != Some(want_title) {
+                title_el.set_text_content(Some(want_title));
+            }
+        }
         if let Some(select) = doc().get_element_by_id(STAR_TAXI_PATH_PICKER_ID) {
             let _ = fill_star_taxi_path_picker(&select);
             if let Ok(el) = select.dyn_into::<HtmlSelectElement>() {
@@ -499,6 +530,122 @@ fn install_compass_scale() -> Result<(), JsValue> {
     Ok(())
 }
 
+fn append_dock_sep(parent: &Element) -> Result<(), JsValue> {
+    let sep = doc().create_element("span")?;
+    sep.set_class_name("dock-sep");
+    sep.set_attribute("aria-hidden", "true")?;
+    parent.append_child(&sep)?;
+    Ok(())
+}
+
+fn set_help_modal_open(open: bool) {
+    HUD_UI.with(|h| h.borrow_mut().help_open = open);
+    if open {
+        set_active_top_drawer(None, false);
+        #[cfg(target_arch = "wasm32")]
+        super::explorer_ui::close_drawer();
+    }
+    if let Some(modal) = doc().get_element_by_id("native-help-modal") {
+        let _ = if open {
+            modal.remove_attribute("hidden")
+        } else {
+            modal.set_attribute("hidden", "")
+        };
+    }
+    if let Some(btn) = doc().get_element_by_id("native-help-toggle") {
+        let _ = btn.set_attribute("aria-expanded", if open { "true" } else { "false" });
+        let _ = btn.set_attribute("aria-pressed", if open { "true" } else { "false" });
+    }
+}
+
+fn toggle_help_modal() -> bool {
+    let next = HUD_UI.with(|h| !h.borrow().help_open);
+    set_help_modal_open(next);
+    next
+}
+
+fn install_interaction_and_help_hud(state: &Shared) -> Result<(), JsValue> {
+    let reticle = element("native-reticle", "div")?;
+    reticle.set_attribute("aria-hidden", "true")?;
+    reticle.set_attribute("hidden", "")?;
+
+    let prompt = element("native-context-prompt", "button")?;
+    prompt.set_attribute("type", "button")?;
+    prompt.set_attribute("hidden", "")?;
+    prompt.set_attribute("aria-live", "polite")?;
+    let s = state.clone();
+    event(prompt.unchecked_ref(), "click", move |_| {
+        let action = doc()
+            .get_element_by_id("native-context-prompt")
+            .and_then(|el| el.get_attribute("data-action-kind"))
+            .unwrap_or_default();
+        match action.as_str() {
+            "drive" => {
+                emit_custom_event(
+                    "webizen:drive-toggle",
+                    &json!({ "active": true, "source": "context-prompt" }),
+                );
+            }
+            "board-taxi" => {
+                handle_star_taxi_pad_button(&s);
+            }
+            "camp" => {
+                emit_custom_event("webizen:hitch-toggle", &json!({ "source": "context-prompt" }));
+            }
+            _ => {
+                if let Ok(mut w) = s.try_borrow_mut() {
+                    let _ = super::play::interact_nearest(&mut w);
+                }
+            }
+        }
+        sync_dynamic_hud(&s);
+    })?;
+
+    let modal = element("native-help-modal", "aside")?;
+    modal.set_attribute("role", "dialog")?;
+    modal.set_attribute("aria-modal", "false")?;
+    modal.set_attribute("aria-label", "Controls and keyboard shortcuts")?;
+    modal.set_attribute("hidden", "")?;
+    modal.set_inner_html(concat!(
+        r#"<div class="help-head"><div><h2>Controls &amp; Interactions</h2><p>Seamless ground, creek, road, aero-orbital, and interplanetary controls</p></div><button type="button" id="native-help-close" class="native-pill">Close</button></div>"#,
+        r#"<div class="help-grid">"#,
+        r#"<section class="help-card"><h3>Explore &amp; Camera</h3><ul>"#,
+        r#"<li><span>Modes</span><span><kbd>1</kbd> Observe <kbd>2</kbd> Walk <kbd>3</kbd> Fly</span></li>"#,
+        r#"<li><span>Move &amp; Sprint</span><span><kbd>WASD</kbd> + <kbd>Shift</kbd></span></li>"#,
+        r#"<li><span>Smooth Mouse Look</span><span><kbd>M</kbd> Lock / Right-Drag</span></li>"#,
+        r#"<li><span>1st / 3rd Perspective</span><span><kbd>V</kbd></span></li>"#,
+        r#"<li><span>Hop / Crouch / Sit</span><span><kbd>Space</kbd> / <kbd>C</kbd> / <kbd>X</kbd></span></li>"#,
+        r#"</ul></section>"#,
+        r#"<section class="help-card"><h3>Road &amp; Solar Camp Rig</h3><ul>"#,
+        r#"<li><span>Enter / Exit Wagon</span><span><kbd>F</kbd></span></li>"#,
+        r#"<li><span>Hitch / Unhitch Camper</span><span><kbd>H</kbd> or <kbd>G</kbd></span></li>"#,
+        r#"<li><span>Deploy / Pack Solar Camp</span><span><kbd>K</kbd></span></li>"#,
+        r#"<li><span>Headlights &amp; Chase Cam</span><span><kbd>L</kbd> / <kbd>C</kbd></span></li>"#,
+        r#"<li><span>Handbrake / Recover</span><span><kbd>Space</kbd> / <kbd>R</kbd></span></li>"#,
+        r#"</ul></section>"#,
+        r#"<section class="help-card"><h3>Aero-Orbital &amp; Warp</h3><ul>"#,
+        r#"<li><span>Convert Wagon &harr; Flight</span><span><kbd>T</kbd></span></li>"#,
+        r#"<li><span>Climb / Descend</span><span><kbd>Space</kbd> / <kbd>C</kbd></span></li>"#,
+        r#"<li><span>Xenon Ion Thrusters</span><span>Auto &ge; 80 km</span></li>"#,
+        r#"<li><span>Alcubierre Warp Bubble</span><span><kbd>B</kbd> (&ge; 2.5 km)</span></li>"#,
+        r#"</ul></section>"#,
+        r#"<section class="help-card"><h3>Ecology &amp; HUD</h3><ul>"#,
+        r#"<li><span>Inspect Species / Station</span><span><kbd>E</kbd> or Click</span></li>"#,
+        r#"<li><span>Rhizosphere Root X-Ray</span><span><kbd>R</kbd></span></li>"#,
+        r#"<li><span>Clean View (Hide HUD)</span><span><kbd>H</kbd></span></li>"#,
+        r#"<li><span>Live Telemetry / Stats</span><span><kbd>F3</kbd></span></li>"#,
+        r#"<li><span>Close Drawer / Unlock</span><span><kbd>Esc</kbd></span></li>"#,
+        r#"</ul></section>"#,
+        r#"</div>"#
+    ));
+    if let Some(close_btn) = doc().get_element_by_id("native-help-close") {
+        event(close_btn.unchecked_ref(), "click", move |_| {
+            set_help_modal_open(false);
+        })?;
+    }
+    Ok(())
+}
+
 fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     use super::locomotion::MovementMode;
 
@@ -512,21 +659,24 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             "native-mode-observe",
             MovementMode::ObserveOrbit,
             "Observe",
+            "1",
             "Observe orbit mode (key 1)",
-            "Observe mode: orbit, chapters, and waypoints.",
+            "Observe mode: drag to orbit, scroll to zoom, or select a tour stop.",
         ),
         (
             "native-mode-walk",
             MovementMode::WalkExplore,
             "Walk",
+            "2",
             "Walk explore mode (key 2)",
-            "Walk mode: WASD or thumbstick to walk, V 1st/3rd, Shift sprint, Space hop, E inspect, R Rhizosphere X-Ray.",
+            "Walk mode: WASD walk, M mouse free-look, F drive wagon, E inspect species.",
         ),
     ];
-    for (id, mode, label, aria, status_copy) in modes {
+    for (id, mode, label, kbd, aria, status_copy) in modes {
         let b = button(&bar, label)?;
         b.set_id(id);
         b.set_class_name("native-pill");
+        b.set_attribute("data-key", kbd)?;
         b.set_attribute("aria-label", aria)?;
         b.set_attribute(
             "aria-pressed",
@@ -534,7 +684,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
         )?;
         let s = state.clone();
         event(b.unchecked_ref(), "click", move |_| {
-            let was_driving = is_driving_now();
+            let was_driving = is_driving_now() || super::play::is_convertible_craft_flying();
             if was_driving {
                 clear_drive_touch_inputs();
                 emit_custom_event(
@@ -557,11 +707,12 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     let drive_btn = button(&bar, "Drive")?;
     drive_btn.set_id("native-mode-drive");
     drive_btn.set_class_name("native-pill");
+    drive_btn.set_attribute("data-key", "F")?;
     drive_btn.set_attribute("aria-pressed", "false")?;
-    drive_btn.set_attribute("aria-label", "Drive VW Passat B7 and Jayco camper (key F)")?;
+    drive_btn.set_attribute("aria-label", "Drive touring wagon and camper (key F)")?;
     let s = state.clone();
     event(drive_btn.unchecked_ref(), "click", move |_| {
-        let next_active = !is_driving_now();
+        let next_active = !(is_driving_now() || super::play::is_convertible_craft_flying());
         if !next_active {
             clear_drive_touch_inputs();
         }
@@ -575,6 +726,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     let fly_btn = button(&bar, "Fly")?;
     fly_btn.set_id("native-mode-fly");
     fly_btn.set_class_name("native-pill");
+    fly_btn.set_attribute("data-key", "3")?;
     fly_btn.set_attribute("aria-pressed", "false")?;
     fly_btn.set_attribute("aria-label", "Fly glide mode (key 3)")?;
     let s = state.clone();
@@ -595,26 +747,18 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             }
             text(
                 "native-world-status",
-                "Fly mode: Space ascend, C or Ctrl descend, climb from creek to orbit.",
+                "Fly mode: Space ascend, C/Ctrl descend, climb from creek to orbit.",
             );
         }
         sync_dynamic_hud(&s);
     })?;
 
-    let taxi_mode_btn = button(&bar, "Star Taxi")?;
-    taxi_mode_btn.set_id("native-mode-taxi");
-    taxi_mode_btn.set_class_name("native-pill");
-    taxi_mode_btn.set_attribute("aria-pressed", "false")?;
-    taxi_mode_btn.set_attribute("title", "Walk to Star Taxi pad or board/alight cabin (E / F)")?;
-    taxi_mode_btn.set_attribute("aria-label", "Star Taxi pad and cabin boarding")?;
-    let s = state.clone();
-    event(taxi_mode_btn.unchecked_ref(), "click", move |_| {
-        handle_star_taxi_pad_button(&s);
-    })?;
+    append_dock_sep(&bar)?;
 
     let view_btn = button(&bar, "1st/3rd")?;
     view_btn.set_id("native-view-toggle");
     view_btn.set_class_name("native-pill");
+    view_btn.set_attribute("data-key", "V")?;
     view_btn.set_attribute("aria-pressed", "false")?;
     view_btn.set_attribute("title", "Toggle 1st / 3rd person perspective (V)")?;
     view_btn.set_attribute("aria-label", "Toggle 1st or 3rd person camera perspective (key V)")?;
@@ -634,9 +778,35 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
         sync_dynamic_hud(&s);
     })?;
 
+    let freelook_btn = button(&bar, "Free-Look")?;
+    freelook_btn.set_id("native-freelook-toggle");
+    freelook_btn.set_class_name("native-pill dock-desktop-pill");
+    freelook_btn.set_attribute("data-key", "M")?;
+    freelook_btn.set_attribute("aria-pressed", "false")?;
+    freelook_btn.set_attribute("title", "Lock mouse cursor for smooth mouselook (M, Esc to unlock)")?;
+    freelook_btn.set_attribute("aria-label", "Toggle pointer-locked mouselook (key M)")?;
+    let s = state.clone();
+    event(freelook_btn.unchecked_ref(), "click", move |_| {
+        let locked = {
+            let w = s.borrow();
+            super::input::toggle_pointer_lock(w.canvas.unchecked_ref())
+        };
+        text(
+            "native-world-status",
+            if locked {
+                "Mouse Free-Look locked — move mouse to steer camera; press M or Esc to release."
+            } else {
+                "Mouse cursor released."
+            },
+        );
+    })?;
+
+    append_dock_sep(&bar)?;
+
     let rhizo = button(&bar, "Rhizosphere")?;
     rhizo.set_id("native-rhizosphere-toggle");
     rhizo.set_class_name("native-pill");
+    rhizo.set_attribute("data-key", "R")?;
     rhizo.set_attribute("aria-pressed", "false")?;
     rhizo.set_attribute("title", "Toggle Rhizosphere & Mycelium X-Ray Lens (R)")?;
     rhizo.set_attribute("aria-label", "Toggle Rhizosphere X-Ray Lens (key R)")?;
@@ -652,10 +822,10 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
 
     let anatomy = button(&bar, "Anatomy")?;
     anatomy.set_id("native-anatomy-toggle");
-    anatomy.set_class_name("native-pill");
+    anatomy.set_class_name("native-pill dock-desktop-pill");
     anatomy.set_attribute("aria-pressed", "false")?;
-    anatomy.set_attribute("title", "Toggle Human Anatomy X-Ray Lens")?;
-    anatomy.set_attribute("aria-label", "Toggle Human Anatomy X-Ray Lens")?;
+    anatomy.set_attribute("title", "Toggle Explorer X-Ray Lens")?;
+    anatomy.set_attribute("aria-label", "Toggle Explorer X-Ray Lens")?;
     let s = state.clone();
     event(anatomy.unchecked_ref(), "click", move |_| {
         let active = {
@@ -670,6 +840,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     let inspect = button(&bar, "Inspect")?;
     inspect.set_id("native-inspect-action");
     inspect.set_class_name("native-pill");
+    inspect.set_attribute("data-key", "E")?;
     inspect.set_attribute("title", "Inspect nearest species or exhibit (E)")?;
     inspect.set_attribute("aria-label", "Inspect nearest species or exhibit (key E)")?;
     let s = state.clone();
@@ -679,6 +850,11 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
         }
     })?;
 
+    if let Some(play_btn) = doc().get_element_by_id("native-play-toggle") {
+        play_btn.set_class_name("native-pill native-play-dock-btn");
+        bar.append_child(&play_btn)?;
+    }
+
     let fly_nav = element("native-fly-controls", "nav")?;
     fly_nav.set_attribute("aria-label", "Vertical flight controls")?;
     fly_nav.set_attribute("hidden", "")?;
@@ -687,6 +863,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     let up_btn = button(&fly_nav, "Ascend")?;
     up_btn.set_id("native-fly-up");
     up_btn.set_class_name("native-pill");
+    up_btn.set_attribute("data-key", "Space")?;
     up_btn.set_attribute("aria-label", "Ascend in flight")?;
     event(up_btn.unchecked_ref(), "pointerdown", move |e| {
         e.stop_propagation();
@@ -701,6 +878,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     let down_btn = button(&fly_nav, "Descend")?;
     down_btn.set_id("native-fly-down");
     down_btn.set_class_name("native-pill");
+    down_btn.set_attribute("data-key", "C")?;
     down_btn.set_attribute("aria-label", "Descend in flight")?;
     event(down_btn.unchecked_ref(), "pointerdown", move |e| {
         e.stop_propagation();
@@ -718,9 +896,27 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
 fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     let cluster = element("native-vehicle-cluster", "aside")?;
     cluster.set_attribute("role", "region")?;
-    cluster.set_attribute("aria-label", "VW Passat B7 and Jayco camper instrument cluster")?;
+    cluster.set_attribute("aria-label", "Touring wagon and aero-orbital instrument cluster")?;
     cluster.set_attribute("hidden", "")?;
     cluster.set_text_content(None);
+
+    let head = doc().create_element("div")?;
+    head.set_class_name("veh-cluster-head");
+    let stage_badge = doc().create_element("span")?;
+    stage_badge.set_id("native-veh-stage-badge");
+    stage_badge.set_class_name("veh-stage-badge");
+    stage_badge.set_attribute("data-stage", "ground-drive")?;
+    stage_badge.set_text_content(Some("ROAD DRIVE"));
+    head.append_child(&stage_badge)?;
+    let speed_bar = doc().create_element("div")?;
+    speed_bar.set_class_name("veh-speed-bar");
+    speed_bar.set_attribute("aria-hidden", "true")?;
+    let speed_fill = doc().create_element("span")?;
+    speed_fill.set_id("native-veh-speed-fill");
+    speed_fill.set_class_name("veh-speed-fill");
+    speed_bar.append_child(&speed_fill)?;
+    head.append_child(&speed_bar)?;
+    cluster.append_child(&head)?;
 
     let row = doc().create_element("div")?;
     row.set_class_name("veh-telemetry-row");
@@ -732,6 +928,7 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     speed_val.set_class_name("veh-speed-val");
     speed_val.set_text_content(Some("0"));
     let speed_unit = doc().create_element("span")?;
+    speed_unit.set_id("native-veh-speed-unit");
     speed_unit.set_class_name("veh-speed-unit");
     speed_unit.set_text_content(Some("km/h"));
     speed_box.append_child(&speed_val)?;
@@ -742,7 +939,7 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     gear_box.set_class_name("veh-metric veh-gear-box");
     let gear_lbl = doc().create_element("span")?;
     gear_lbl.set_class_name("veh-label");
-    gear_lbl.set_text_content(Some("GEAR"));
+    gear_lbl.set_text_content(Some("REGIME"));
     let gear_val = doc().create_element("span")?;
     gear_val.set_id("native-veh-gear");
     gear_val.set_class_name("veh-gear-val");
@@ -755,7 +952,7 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     incline_box.set_class_name("veh-metric veh-incline-box");
     let inc_lbl = doc().create_element("span")?;
     inc_lbl.set_class_name("veh-label");
-    inc_lbl.set_text_content(Some("PITCH / ROLL"));
+    inc_lbl.set_text_content(Some("ATTITUDE"));
     let inc_vals = doc().create_element("span")?;
     inc_vals.set_class_name("veh-incline-vals");
     let pitch_el = doc().create_element("span")?;
@@ -777,7 +974,7 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     traction_box.set_class_name("veh-metric veh-traction-box");
     let tr_lbl = doc().create_element("span")?;
     tr_lbl.set_class_name("veh-label");
-    tr_lbl.set_text_content(Some("SURFACE"));
+    tr_lbl.set_text_content(Some("MEDIUM"));
     let tr_val = doc().create_element("span")?;
     tr_val.set_id("native-veh-traction");
     tr_val.set_class_name("veh-traction-val");
@@ -792,24 +989,62 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     let actions = doc().create_element("div")?;
     actions.set_class_name("veh-actions-row");
     actions.set_attribute("role", "group")?;
-    actions.set_attribute("aria-label", "Vehicle and tow-hitch quick actions")?;
+    actions.set_attribute("aria-label", "Vehicle, conversion, and warp quick actions")?;
 
-    let hitch_btn = button(&actions, "Hitch Camper")?;
+    let mib_btn = button(&actions, "Aero-Flight")?;
+    mib_btn.set_id("native-veh-mib");
+    mib_btn.set_class_name("native-pill veh-action-pill veh-convert-pill");
+    mib_btn.set_attribute("data-key", "T")?;
+    mib_btn.set_attribute("aria-pressed", "false")?;
+    mib_btn.set_attribute(
+        "aria-label",
+        "Toggle road-to-aero-orbital flight conversion (key T)",
+    )?;
+    let s = state.clone();
+    event(mib_btn.unchecked_ref(), "click", move |_| {
+        emit_custom_event(
+            "webizen:craft-convert-toggle",
+            &json!({ "source": "vehicle-cluster" }),
+        );
+        sync_dynamic_hud(&s);
+    })?;
+
+    let warp_btn = button(&actions, "Warp")?;
+    warp_btn.set_id("native-veh-warp");
+    warp_btn.set_class_name("native-pill veh-action-pill veh-warp-pill");
+    warp_btn.set_attribute("data-key", "B")?;
+    warp_btn.set_attribute("aria-pressed", "false")?;
+    warp_btn.set_attribute(
+        "aria-label",
+        "Engage or disengage Alcubierre warp bubble above 2.5 km altitude (key B)",
+    )?;
+    let s = state.clone();
+    event(warp_btn.unchecked_ref(), "click", move |_| {
+        emit_custom_event(
+            "webizen:warp-toggle",
+            &json!({ "source": "vehicle-cluster" }),
+        );
+        sync_dynamic_hud(&s);
+    })?;
+
+    let hitch_btn = button(&actions, "Hitch")?;
     hitch_btn.set_id("native-veh-hitch");
     hitch_btn.set_class_name("native-pill veh-action-pill");
+    hitch_btn.set_attribute("data-key", "H")?;
     hitch_btn.set_attribute("aria-pressed", "false")?;
-    hitch_btn.set_attribute("aria-label", "Hitch or unhitch Jayco camper trailer")?;
+    hitch_btn.set_attribute("aria-label", "Hitch or unhitch camper trailer (key H)")?;
     let s = state.clone();
     event(hitch_btn.unchecked_ref(), "click", move |_| {
         emit_custom_event("webizen:hitch-toggle", &json!({ "source": "vehicle-cluster" }));
         sync_dynamic_hud(&s);
     })?;
 
-    let lights_btn = button(&actions, "Lights (L)")?;
+    let lights_btn = button(&actions, "Lights")?;
     lights_btn.set_id("native-veh-lights");
     lights_btn.set_class_name("native-pill veh-action-pill");
+    lights_btn.set_attribute("data-key", "L")?;
     lights_btn.set_attribute("aria-pressed", "false")?;
-    lights_btn.set_attribute("aria-label", "Toggle Passat headlights (key L)")?;
+    lights_btn.set_attribute("aria-label", "Toggle headlights (key L)")?;
     let s = state.clone();
     event(lights_btn.unchecked_ref(), "click", move |_| {
         emit_custom_event(
@@ -822,6 +1057,7 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     let cam_btn = button(&actions, "Cam: Chase")?;
     cam_btn.set_id("native-veh-cam");
     cam_btn.set_class_name("native-pill veh-action-pill");
+    cam_btn.set_attribute("data-key", "C")?;
     cam_btn.set_attribute("aria-label", "Cycle driving camera: Chase, Bonnet, or Cockpit (key C)")?;
     let s = state.clone();
     event(cam_btn.unchecked_ref(), "click", move |_| {
@@ -832,10 +1068,11 @@ fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
         sync_dynamic_hud(&s);
     })?;
 
-    let exit_btn = button(&actions, "Exit Car (F)")?;
+    let exit_btn = button(&actions, "Exit")?;
     exit_btn.set_id("native-veh-exit");
     exit_btn.set_class_name("native-pill veh-action-pill veh-exit-pill");
-    exit_btn.set_attribute("aria-label", "Exit VW Passat B7 (key F)")?;
+    exit_btn.set_attribute("data-key", "F")?;
+    exit_btn.set_attribute("aria-label", "Exit vehicle (key F)")?;
     let s = state.clone();
     event(exit_btn.unchecked_ref(), "click", move |_| {
         clear_drive_touch_inputs();
@@ -1077,7 +1314,10 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
     use super::locomotion::MovementMode;
     use super::play::html_class;
 
-    let is_driving = mode == MovementMode::DriveVehicle || read_vehicle_active_js();
+    let is_driving = mode == MovementMode::DriveVehicle
+        || super::play::is_vehicle_active()
+        || read_vehicle_active_js();
+    let craft_flying = super::play::is_convertible_craft_flying();
     let anatomy = super::locomotion::anatomy_xray_active();
     let first_person = !super::locomotion::third_person_active();
     let mode_code = match mode {
@@ -1086,7 +1326,7 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
         MovementMode::FlyGlide => 2,
         MovementMode::DriveVehicle => 3,
     };
-    let sig = (mode_code, is_driving, rhizosphere, anatomy, first_person);
+    let sig = (mode_code, is_driving, craft_flying, rhizosphere, anatomy, first_person);
     let d = doc();
     let dom_ready = d.get_element_by_id("native-mode-bar").is_some();
     if dom_ready && HUD_UI.with(|h| h.borrow().last_mode_ui_sig == Some(sig)) {
@@ -1096,15 +1336,25 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
     html_class(mode == MovementMode::ObserveOrbit && !is_driving, "mode-observe");
     html_class(mode == MovementMode::WalkExplore && !is_driving, "mode-walk");
     html_class(mode == MovementMode::FlyGlide && !is_driving, "mode-fly");
-    html_class(is_driving, "drive-mode");
+    html_class(is_driving || craft_flying, "drive-mode");
     html_class(rhizosphere, "rhizosphere-xray");
     html_class(anatomy, "anatomy-xray");
 
+    if let Some(reticle) = d.get_element_by_id("native-reticle") {
+        let show_reticle = !is_driving
+            && (mode == MovementMode::WalkExplore || mode == MovementMode::FlyGlide);
+        if show_reticle {
+            let _ = reticle.remove_attribute("hidden");
+        } else {
+            let _ = reticle.set_attribute("hidden", "");
+        }
+    }
+
     for (id, active) in [
-        ("native-mode-observe", mode == MovementMode::ObserveOrbit && !is_driving),
-        ("native-mode-walk", mode == MovementMode::WalkExplore && !is_driving),
-        ("native-mode-drive", is_driving),
-        ("native-mode-fly", mode == MovementMode::FlyGlide && !is_driving),
+        ("native-mode-observe", mode == MovementMode::ObserveOrbit && !is_driving && !craft_flying),
+        ("native-mode-walk", mode == MovementMode::WalkExplore && !is_driving && !craft_flying),
+        ("native-mode-drive", is_driving || craft_flying),
+        ("native-mode-fly", mode == MovementMode::FlyGlide && !is_driving && !craft_flying),
         ("native-view-toggle", first_person),
         ("native-rhizosphere-toggle", rhizosphere),
         ("native-anatomy-toggle", anatomy),
@@ -1140,7 +1390,7 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
         }
     }
     if let Some(cluster) = d.get_element_by_id("native-vehicle-cluster") {
-        if is_driving {
+        if is_driving || craft_flying {
             let _ = cluster.remove_attribute("hidden");
         } else {
             let _ = cluster.set_attribute("hidden", "");
@@ -1498,6 +1748,16 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
     let panel_open = target == Some(TopDrawer::WorldPanel);
 
     if target.is_some() {
+        #[cfg(target_arch = "wasm32")]
+        super::explorer_ui::close_drawer();
+        HUD_UI.with(|h| h.borrow_mut().help_open = false);
+        if let Some(modal) = d.get_element_by_id("native-help-modal") {
+            let _ = modal.set_attribute("hidden", "");
+        }
+        if let Some(btn) = d.get_element_by_id("native-help-toggle") {
+            let _ = btn.set_attribute("aria-expanded", "false");
+            let _ = btn.set_attribute("aria-pressed", "false");
+        }
         if let Some(lab) = d.get_element_by_id("native-proof-lab") {
             let _ = lab.remove_attribute("open");
         }
@@ -1704,7 +1964,7 @@ fn celestial_mesh_availability(w: &World) -> super::celestial_sky::MeshAvailabil
 /// Does not teleport `earth-solar-orbit` to 420 m.
 fn overlay_celestial_sky(w: &mut World) {
     use super::celestial_sky::{GroundAtmosphere, SkyAuthority, SkyTickInput};
-    let boarded = super::space_taxi::is_boarded();
+    let boarded = super::space_taxi::is_boarded() || super::play::is_convertible_craft_flying();
     let regime = super::locomotion::current_regime();
     let altitude_m = current_altitude_m(w);
     let preset = super::instruments::species::current_time_of_day();
@@ -2052,6 +2312,7 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     let clean_btn = button(&dock, "Clean View")?;
     clean_btn.set_id("native-clean-view-toggle");
     clean_btn.set_class_name("native-pill");
+    clean_btn.set_attribute("data-key", "H")?;
     clean_btn.set_attribute("aria-pressed", "false")?;
     clean_btn.set_attribute("title", "Toggle Clean View (H)")?;
     clean_btn.set_attribute(
@@ -2061,6 +2322,19 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     event(clean_btn.unchecked_ref(), "click", move |_| {
         let next = HUD_UI.with(|h| !h.borrow().clean_view);
         set_clean_view(next);
+    })?;
+
+    let help_btn = button(&dock, "Controls")?;
+    help_btn.set_id("native-help-toggle");
+    help_btn.set_class_name("native-pill");
+    help_btn.set_attribute("data-key", "?")?;
+    help_btn.set_attribute("aria-controls", "native-help-modal")?;
+    help_btn.set_attribute("aria-expanded", "false")?;
+    help_btn.set_attribute("aria-pressed", "false")?;
+    help_btn.set_attribute("title", "Controls & keyboard shortcuts (?)")?;
+    help_btn.set_attribute("aria-label", "Open controls and keyboard shortcuts (?)")?;
+    event(help_btn.unchecked_ref(), "click", move |_| {
+        let _ = toggle_help_modal();
     })?;
 
     let tour_drawer = element("native-tour-drawer", "nav")?;
@@ -2127,37 +2401,6 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     construct_box.append_child(&manifold_pills)?;
     tour_drawer.append_child(&construct_box)?;
     sync_construct_manifold_pills();
-
-    let ewm_streaming = state
-        .borrow()
-        .receipt
-        .get("ewm_streaming")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    if ewm_streaming {
-        let taxi_row = doc().create_element("div")?;
-        taxi_row.set_class_name("star-taxi-pad-row");
-        let taxi_btn = button(&taxi_row, "Star Taxi · Pad / Board")?;
-        taxi_btn.set_id("native-star-taxi-pad");
-        taxi_btn.set_class_name("native-pill");
-        taxi_btn.set_attribute(
-            "title",
-            "Walk to the Star Taxi pad or board cabin when adjacent (E)",
-        )?;
-        taxi_btn.set_attribute(
-            "aria-label",
-            "Star Taxi: Walk to pad or board craft",
-        )?;
-        let taxi_hint = doc().create_element("span")?;
-        taxi_hint.set_class_name("star-taxi-pad-hint");
-        taxi_hint.set_text_content(Some("Press E beside the craft to board, then Space to ascend to orbit"));
-        taxi_row.append_child(&taxi_hint)?;
-        let s = state.clone();
-        event(taxi_btn.unchecked_ref(), "click", move |_| {
-            handle_star_taxi_pad_button(&s);
-        })?;
-        tour_drawer.append_child(&taxi_row)?;
-    }
 
     let time_bar = doc().create_element("div")?;
     time_bar.set_id("native-time-bar");
@@ -2367,6 +2610,25 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
             if k.key() != "Escape" {
                 return;
             }
+            if super::input::is_pointer_locked() {
+                doc().exit_pointer_lock();
+                return;
+            }
+            if HUD_UI.with(|h| h.borrow().help_open) {
+                k.prevent_default();
+                k.stop_propagation();
+                k.stop_immediate_propagation();
+                set_help_modal_open(false);
+                return;
+            }
+            #[cfg(target_arch = "wasm32")]
+            if super::explorer_ui::is_drawer_open() {
+                k.prevent_default();
+                k.stop_propagation();
+                k.stop_immediate_propagation();
+                super::explorer_ui::close_drawer();
+                return;
+            }
             if active_top_drawer().is_some() {
                 k.prevent_default();
                 k.stop_propagation();
@@ -2408,9 +2670,18 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
             }
             match k.key().as_str() {
                 "h" | "H" => {
+                    if !super::play::is_vehicle_active() {
+                        k.prevent_default();
+                        let next = HUD_UI.with(|h| !h.borrow().clean_view);
+                        set_clean_view(next);
+                    }
+                }
+                "?" | "/" => {
                     k.prevent_default();
-                    let next = HUD_UI.with(|h| !h.borrow().clean_view);
-                    set_clean_view(next);
+                    if HUD_UI.with(|h| h.borrow().clean_view) {
+                        set_clean_view(false);
+                    }
+                    let _ = toggle_help_modal();
                 }
                 "F3" | "`" => {
                     k.prevent_default();
@@ -2555,6 +2826,7 @@ fn sync_dynamic_hud(state: &Shared) {
     let mode = super::locomotion::current_mode();
     let rhizo = super::locomotion::rhizosphere_xray_active();
     let is_driving = mode == super::locomotion::MovementMode::DriveVehicle
+        || super::play::is_vehicle_active()
         || read_js_bool(&veh, "active")
             .or_else(|| read_js_bool(&veh, "driving"))
             .unwrap_or(false);
@@ -2666,28 +2938,151 @@ fn sync_dynamic_hud(state: &Shared) {
             st.last_ocs_regime = regime_attr;
             st.last_compass_aria_space = Some(is_space);
         }
-        st.last_drive_active = Some(is_driving);
+        let craft_flying = super::play::is_convertible_craft_flying();
+        st.last_drive_active = Some(is_driving || craft_flying);
 
-        if !is_driving {
+        let prox_hint = if !st.clean_view {
+            state
+                .try_borrow()
+                .ok()
+                .and_then(|w| super::play::proximity_interaction_hint(&w))
+        } else {
+            None
+        };
+        let prompt_sig = match &prox_hint {
+            Some(p) => format!("{}|{}|{}|{}", p.key_badge, p.label, p.sub_hint, p.action_kind),
+            None => String::new(),
+        };
+        if st.last_prompt_sig != prompt_sig {
+            let d = doc();
+            if let Some(el) = d.get_element_by_id("native-context-prompt") {
+                if let Some(p) = &prox_hint {
+                    let _ = el.remove_attribute("hidden");
+                    let _ = el.set_attribute("data-action-kind", p.action_kind);
+                    el.set_text_content(None);
+                    if let Ok(kbd) = d.create_element("kbd") {
+                        kbd.set_class_name("ctx-kbd");
+                        kbd.set_text_content(Some(p.key_badge));
+                        let _ = el.append_child(&kbd);
+                    }
+                    if let Ok(body) = d.create_element("span") {
+                        body.set_class_name("ctx-body");
+                        if let Ok(strong) = d.create_element("strong") {
+                            strong.set_text_content(Some(&p.label));
+                            let _ = body.append_child(&strong);
+                        }
+                        if let Ok(small) = d.create_element("small") {
+                            small.set_text_content(Some(&p.sub_hint));
+                            let _ = body.append_child(&small);
+                        }
+                        let _ = el.append_child(&body);
+                    }
+                } else {
+                    let _ = el.set_attribute("hidden", "");
+                }
+            }
+            if let Some(ret) = d.get_element_by_id("native-reticle") {
+                let _ = ret.set_attribute(
+                    "data-active-target",
+                    if prox_hint.is_some() { "true" } else { "false" },
+                );
+            }
+            st.last_prompt_sig = prompt_sig;
+        }
+
+        if !is_driving && !craft_flying {
             return;
         }
 
-        let speed_kmh = read_js_f64(&veh, "speed_kmh")
-            .or_else(|| read_js_f64(&veh, "speed_mps").map(|v| v * 3.6))
-            .unwrap_or(0.0);
-        let speed_text = format!("{:.0}", speed_kmh.abs().round());
+        let (speed_text, speed_unit, speed_pct, stage_slug, stage_lbl, gear_text, traction_text, warp_on) =
+            if craft_flying {
+                let (stage, spd_mps, warp_engaged) = super::play::convertible_craft_hud_telemetry();
+                let (s_txt, s_unit, pct) = if spd_mps >= 2_997_924.58 {
+                    let c_mult = spd_mps / 299_792_458.0;
+                    (
+                        format!("{:.2}", c_mult),
+                        "c",
+                        ((c_mult / 3.0).clamp(0.08, 1.0) * 100.0).round() as u8,
+                    )
+                } else if spd_mps >= 1_000.0 {
+                    let kms = spd_mps / 1_000.0;
+                    (
+                        format!("{:.0}", kms),
+                        "km/s",
+                        ((kms.ln_1p() / 8.5).clamp(0.10, 1.0) * 100.0).round() as u8,
+                    )
+                } else {
+                    let kmh = (spd_mps * 3.6).round();
+                    (
+                        format!("{:.0}", kmh),
+                        "km/h",
+                        ((kmh / 900.0).clamp(0.05, 1.0) * 100.0).round() as u8,
+                    )
+                };
+                (
+                    s_txt,
+                    s_unit.to_string(),
+                    pct,
+                    stage.as_str().to_string(),
+                    stage.hud_label().to_uppercase(),
+                    stage.short_gear_badge().to_string(),
+                    stage.hud_label().to_string(),
+                    warp_engaged,
+                )
+            } else {
+                let speed_kmh = read_js_f64(&veh, "speed_kmh")
+                    .or_else(|| read_js_f64(&veh, "speed_mps").map(|v| v * 3.6))
+                    .unwrap_or(0.0);
+                let raw_surface = read_js_string(&veh, "surface")
+                    .or_else(|| read_js_string(&veh, "surface_traction"));
+                let pct = ((speed_kmh.abs() / 130.0).clamp(0.0, 1.0) * 100.0).round() as u8;
+                (
+                    format!("{:.0}", speed_kmh.abs().round()),
+                    "km/h".to_string(),
+                    pct,
+                    "ground-drive".to_string(),
+                    "ROAD DRIVE".to_string(),
+                    read_js_string(&veh, "gear").unwrap_or_else(|| "P".to_string()),
+                    format_surface_traction(raw_surface.as_deref()).to_string(),
+                    false,
+                )
+            };
+
+        if st.last_stage_slug != stage_slug || st.last_stage_label != stage_lbl {
+            if let Some(badge) = doc().get_element_by_id("native-veh-stage-badge") {
+                badge.set_text_content(Some(&stage_lbl));
+                let _ = badge.set_attribute("data-stage", &stage_slug);
+            }
+            st.last_stage_slug = stage_slug;
+            st.last_stage_label = stage_lbl;
+        }
+
+        if st.last_speed_pct != speed_pct {
+            if let Some(fill) = doc().get_element_by_id("native-veh-speed-fill") {
+                let _ = fill.set_attribute("style", &format!("width:{speed_pct}%"));
+            }
+            st.last_speed_pct = speed_pct;
+        }
+
         if st.last_speed_text != speed_text {
             text("native-veh-speed", &speed_text);
             st.last_speed_text = speed_text;
         }
+        if st.last_speed_unit_text != speed_unit {
+            text("native-veh-speed-unit", &speed_unit);
+            st.last_speed_unit_text = speed_unit;
+        }
 
-        let gear_text = read_js_string(&veh, "gear").unwrap_or_else(|| "P".to_string());
         if st.last_gear_text != gear_text {
             text("native-veh-gear", &gear_text);
             st.last_gear_text = gear_text;
         }
 
-        let pitch_deg = read_js_f64(&veh, "pitch_deg").unwrap_or(0.0);
+        let pitch_deg = if craft_flying {
+            -(pitch_rad as f64).to_degrees()
+        } else {
+            read_js_f64(&veh, "pitch_deg").unwrap_or(0.0)
+        };
         let pitch_text = format!("{pitch_deg:+.1}°");
         if st.last_pitch_text != pitch_text {
             text("native-veh-pitch", &pitch_text);
@@ -2701,9 +3096,6 @@ fn sync_dynamic_hud(state: &Shared) {
             st.last_roll_text = roll_text;
         }
 
-        let raw_surface = read_js_string(&veh, "surface")
-            .or_else(|| read_js_string(&veh, "surface_traction"));
-        let traction_text = format_surface_traction(raw_surface.as_deref()).to_string();
         if st.last_traction_text != traction_text {
             if let Some(el) = doc().get_element_by_id("native-veh-traction") {
                 el.set_text_content(Some(&traction_text));
@@ -2712,12 +3104,39 @@ fn sync_dynamic_hud(state: &Shared) {
             st.last_traction_text = traction_text;
         }
 
+        if st.last_craft_flight != Some(craft_flying) {
+            if let Some(cluster) = doc().get_element_by_id("native-vehicle-cluster") {
+                let _ = cluster.set_attribute("data-flying", if craft_flying { "true" } else { "false" });
+            }
+            if let Some(btn) = doc().get_element_by_id("native-veh-mib") {
+                btn.set_text_content(Some(if craft_flying {
+                    "Road Mode"
+                } else {
+                    "Aero-Flight"
+                }));
+                let _ = btn.set_attribute("aria-pressed", if craft_flying { "true" } else { "false" });
+            }
+            st.last_craft_flight = Some(craft_flying);
+        }
+
+        if st.last_warp_engaged != Some(warp_on) {
+            if let Some(btn) = doc().get_element_by_id("native-veh-warp") {
+                btn.set_text_content(Some(if warp_on {
+                    "Warp: ON"
+                } else {
+                    "Warp"
+                }));
+                let _ = btn.set_attribute("aria-pressed", if warp_on { "true" } else { "false" });
+            }
+            st.last_warp_engaged = Some(warp_on);
+        }
+
         let hitched = read_js_bool(&veh, "hitch_attached")
             .or_else(|| read_js_bool(&veh, "hitched"))
             .unwrap_or(false);
         if st.last_hitch_attached != Some(hitched) {
             if let Some(btn) = doc().get_element_by_id("native-veh-hitch") {
-                btn.set_text_content(Some(if hitched { "Unhitch" } else { "Hitch Camper" }));
+                btn.set_text_content(Some(if hitched { "Unhitch" } else { "Hitch" }));
                 let _ = btn.set_attribute("aria-pressed", if hitched { "true" } else { "false" });
             }
             st.last_hitch_attached = Some(hitched);
@@ -2729,9 +3148,9 @@ fn sync_dynamic_hud(state: &Shared) {
         if st.last_lights_on != Some(lights) {
             if let Some(btn) = doc().get_element_by_id("native-veh-lights") {
                 btn.set_text_content(Some(if lights {
-                    "Lights: On (L)"
+                    "Lights: On"
                 } else {
-                    "Lights (L)"
+                    "Lights"
                 }));
                 let _ = btn.set_attribute("aria-pressed", if lights { "true" } else { "false" });
             }

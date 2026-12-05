@@ -14,7 +14,7 @@ use super::instruments::civics_kit_hud::{self, TimeViewport};
 use std::collections::BTreeSet;
 
 const VIBE_URL: &str = "/world/explorer-character.vibe";
-const PROFILE_STORAGE_KEY: &str = "webizen.character-profile.v1";
+const PROFILE_STORAGE_KEY: &str = "webizen.character-profile.v2";
 const CG_STORAGE_KEY: &str = "webizen.community-grounds-progress.v1";
 const SHARED_CONSTRUCT_RULES: &str =
     "Seamless multi-scale world · Streamed Q42, VibeScript & HMC";
@@ -343,6 +343,10 @@ pub(super) fn refresh_epoch_chrome() {
     render_drawer();
 }
 
+pub(super) fn is_drawer_open() -> bool {
+    UI_STATE.with(|u| u.borrow().drawer_open)
+}
+
 pub(super) fn close_drawer() {
     let was_open = UI_STATE.with(|u| {
         let mut s = u.borrow_mut();
@@ -622,10 +626,10 @@ fn render_bar() {
         let nav_open = s.drawer_open && (s.active_tab == "nav" || s.active_tab == "time");
         format!(
             concat!(
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="character" aria-expanded="{}">Explorer · {}</button>"#,
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds" aria-expanded="{}">Community Grounds · {}/{}</button>"#,
-                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="nav" aria-expanded="{}">Regions &amp; Space</button>"#,
-                r#"<button type="button" class="wex-menu-btn" data-act="toggle-menu" aria-expanded="{}">Menu</button>"#
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="character" aria-expanded="{}" title="Explorer identity, avatar &amp; posture">Explorer · {}</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="grounds" aria-expanded="{}" title="Community Grounds cooperative milestones">Commons {}/{}</button>"#,
+                r#"<button type="button" class="wex-desktop-only" data-act="toggle-drawer" data-tab="nav" aria-expanded="{}" title="5-Epoch viewport, charted routes &amp; URI embed">Epochs &amp; Routes</button>"#,
+                r#"<button type="button" class="wex-menu-btn" data-act="toggle-menu" aria-expanded="{}">Profile</button>"#
             ),
             if char_open { "true" } else { "false" },
             esc_html(&s.name),

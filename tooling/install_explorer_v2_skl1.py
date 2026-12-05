@@ -44,8 +44,8 @@ def mesh_tri_count(path: Path) -> int:
 def main() -> None:
     scene = json.loads(SCENE_PATH.read_text(encoding="utf-8"))
     replacements = {
-        "player-explorer-male": (SKL1_DIR / "explorer-male-v2-skl1.10d", "explorer-male-v2-skl1"),
-        "player-explorer-female": (SKL1_DIR / "explorer-female-v2-skl1.10d", "explorer-female-v2-skl1"),
+        "player-explorer-male": (SKL1_DIR / "explorer-male-v3-skl1.10d", "explorer-male-v3-skl1"),
+        "player-explorer-female": (SKL1_DIR / "explorer-female-v3-skl1.10d", "explorer-female-v3-skl1"),
     }
     old_urls: list[str] = []
     for asset in scene["assets"]:

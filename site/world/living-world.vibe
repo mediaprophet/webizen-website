@@ -153,16 +153,52 @@ pure fn fit_view(camera: Record, aspect: f64) -> Record {
         zoom: clamp(camera.zoom * factor, 3.0, 150.0), target: camera.target};
 }
 
+pure fn approx_asin_pos(s: f64) -> f64 {
+    let c = clamp(s, 0.0, 0.9999);
+    return 1.5707963267948966
+        - math.sqrt(1.0 - c)
+            * (1.5707288 - 0.2121144 * c + 0.0742610 * c * c - 0.0187293 * c * c * c);
+}
+
 pure fn input_camera(camera: Record, event: Record) -> Record {
     let orbit = event.kind == "orbit";
     let pan = event.kind == "pan";
     let zoom = event.kind == "zoom";
     let yaw = camera.yaw + if orbit { event.dx * 0.005 } else { 0.0 };
-    let pitch = clamp(camera.pitch + if orbit { event.dy * 0.005 } else { 0.0 }, 0.04, 1.45);
+    let base_pitch = clamp(camera.pitch + if orbit { event.dy * 0.005 } else { 0.0 }, 0.04, 1.45);
     let distance = clamp(camera.zoom * if zoom { math.exp(event.dy * 0.001) } else { 1.0 }, 3.0, 150.0);
     let px = if pan { event.dx * camera.zoom * 0.0015 } else { 0.0 };
     let pz = if pan { event.dy * camera.zoom * 0.0015 } else { 0.0 };
-    return {yaw: yaw, pitch: pitch, zoom: distance, target: [camera.target[0] + px, camera.target[1], camera.target[2] + pz]};
+    let tx = clamp(camera.target[0] + px, -296.0, 296.0);
+    let tz = clamp(camera.target[2] + pz, -296.0, 296.0);
+    let min_target_y = terrain_height(tx, tz) + 0.45;
+    let ty0 = if pan { math.max(camera.target[1], min_target_y) } else { math.max(camera.target[1], min_target_y - 0.15) };
+
+    let horiz0 = math.cos(base_pitch) * distance;
+    let eye_x0 = clamp(tx + math.sin(yaw) * horiz0, -299.0, 299.0);
+    let eye_z0 = clamp(tz + math.cos(yaw) * horiz0, -299.0, 299.0);
+    let min_eye_y0 = terrain_height(eye_x0, eye_z0) + 0.70;
+    let eye_y0 = ty0 + math.sin(base_pitch) * distance;
+
+    let req_sin = clamp((min_eye_y0 - ty0) / distance, 0.04, 0.96);
+    let pitch = if eye_y0 < min_eye_y0 {
+        clamp(math.max(base_pitch, approx_asin_pos(req_sin)), 0.04, 1.45)
+    } else {
+        base_pitch
+    };
+
+    let horiz1 = math.cos(pitch) * distance;
+    let eye_x1 = clamp(tx + math.sin(yaw) * horiz1, -299.0, 299.0);
+    let eye_z1 = clamp(tz + math.cos(yaw) * horiz1, -299.0, 299.0);
+    let min_eye_y1 = terrain_height(eye_x1, eye_z1) + 0.70;
+    let eye_y1 = ty0 + math.sin(pitch) * distance;
+    let ty = if eye_y1 < min_eye_y1 {
+        ty0 + (min_eye_y1 - eye_y1)
+    } else {
+        ty0
+    };
+
+    return {yaw: yaw, pitch: pitch, zoom: distance, target: [tx, ty, tz]};
 }
 
 pure fn contains_id(ids: List, id: String) budget(steps: 10000) -> bool {

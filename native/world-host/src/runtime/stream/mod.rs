@@ -1840,6 +1840,8 @@ pub(super) fn spawn_catchment_streaming_loop(
         let mut last_cam = [f32::MAX; 3];
         let mut last_rhizo = false;
         let mut last_place = String::new();
+        let mut last_activity_phase: Option<super::proximity_scheduler::ActivityPhase> = None;
+        let mut deferred_fetch_remaining = false;
         let mut stream_frame: u64 = 1;
         let mut paused_for_space = false;
 
@@ -1847,6 +1849,8 @@ pub(super) fn spawn_catchment_streaming_loop(
             sleep_ms(if initial_uploaded { 240 } else { 80 }).await;
             stream_frame = stream_frame.saturating_add(1);
             let (mut force_tick, evict_lru_pending) = take_pending_stream_commands();
+            let activity = super::proximity_scheduler::current_activity_snapshot();
+            let phase_changed = last_activity_phase != Some(activity.phase);
             if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
                 paused_for_space = true;
                 stats.last_stream_note = "catchment-paused-space".into();
@@ -1898,15 +1902,20 @@ pub(super) fn spawn_catchment_streaming_loop(
                     && !force_tick
                     && evict_lru_pending == 0
                     && !tile_changed_now
+                    && !phase_changed
+                    && !deferred_fetch_remaining
                     && rhizo_active == last_rhizo
                     && place_id == last_place
-                    && cam_delta < 15.0
+                    && cam_delta < 12.0
                 {
                     if stream_frame % 4 == 0 {
                         publish_stream_stats(&stats);
                     }
                     continue;
                 }
+                let hmc_horizon_m =
+                    super::proximity_scheduler::hmc_kit_horizon_m(&activity.policy, activity.phase)
+                        as f32;
                 let required_exhibits = ewm.catalog.live_place_base(&place_id);
                 let space_camp_enhancements: Vec<Asset> = w
                     .scene
@@ -1916,9 +1925,14 @@ pub(super) fn spawn_catchment_streaming_loop(
                         let is_hmc_zone_kit = (a.url.starts_with("/production/civics-kit/")
                             || a.url.starts_with("/production/zones/"))
                             && !a.placements.is_empty()
-                            && min_distance_to_placements(cam_target, &a.placements) <= 240.0;
+                            && min_distance_to_placements(cam_target, &a.placements) <= hmc_horizon_m;
                         !super::celestial_bodies::is_celestial_mesh_id(&a.id)
-                            && (a.id == super::space_taxi::PLAYABLE_SLUG
+                            && ((a.id == super::space_taxi::PLAYABLE_SLUG
+                                && super::space_taxi::is_boarded())
+                                || a.id == "player-explorer-male"
+                                || a.id == "player-explorer-female"
+                                || a.id.starts_with("catchment-river-")
+                                || a.id.starts_with("ambient-")
                                 || a.url.starts_with(super::celestial_bodies::STATIC_PREFIX)
                                 || is_hmc_zone_kit)
                             && !ewm.selection.ids.iter().any(|id| id == &a.id)
@@ -2072,11 +2086,23 @@ pub(super) fn spawn_catchment_streaming_loop(
                     {
                         continue;
                     }
-                    let (bytes_est, tris_est) = catalog_entries
-                        .iter()
-                        .find(|e| e.scene_id == asset.id && e.bytes > 0 && e.triangles > 0)
-                        .map(|e| (e.bytes, e.triangles))
-                        .unwrap_or((1_300_000, 16_000));
+                    let (bytes_est, tris_est) = if asset.id == "player-explorer-male"
+                        || asset.id == "player-explorer-female"
+                    {
+                        (520_000, 16_100)
+                    } else if asset.id.starts_with("catchment-river-") {
+                        (65_000, 1_200)
+                    } else if asset.id == "ambient-gymnorhina-family" {
+                        (66_000, 1_800)
+                    } else if asset.id.starts_with("ambient-macropus-") {
+                        (253_000, 5_400)
+                    } else {
+                        catalog_entries
+                            .iter()
+                            .find(|e| e.scene_id == asset.id && e.bytes > 0 && e.triangles > 0)
+                            .map(|e| (e.bytes, e.triangles))
+                            .unwrap_or((1_300_000, 16_000))
+                    };
                     desired.push(selection::DesiredAsset {
                         id: asset.id.clone(),
                         lod_level: selection::LodLevel::Lod0,
@@ -2097,11 +2123,29 @@ pub(super) fn spawn_catchment_streaming_loop(
                 }
             }
 
-            // 3. Admitted intenteco species filtered by the active 3x3 tile ring & range,
-            //    sorted nearest-first with hysteresis LOD selection.
+            // 3. Admitted intenteco species filtered by the active 3x3 tile ring & proximity
+            //    horizon (expanding as visitor settles -> idle), sorted nearest-first with
+            //    per-tick fetch pacing so movement never spikes network/GPU.
             let current_lods = ledger.lod_map();
             let has_placements = !species_placements.is_empty();
             let active_tiles = tile_ring.active_tiles();
+            let horizon_m =
+                super::proximity_scheduler::species_horizon_m(&activity.policy, activity.phase);
+            let max_fetches = if !initial_uploaded {
+                usize::MAX
+            } else {
+                super::proximity_scheduler::max_fetches_per_tick(&activity.policy, activity.phase)
+            };
+            let opt_cap =
+                super::proximity_scheduler::optional_exhibit_cap(&activity.policy, activity.phase);
+            let mut uncached_scheduled: usize = 0;
+            deferred_fetch_remaining = false;
+
+            let is_sha_cached = |sha: &str, vcache: &HashMap<String, Vec<u8>>| -> bool {
+                vcache.contains_key(sha)
+                    || FIRST_PAINT_VERIFIED_CACHE.with(|c| c.borrow().contains_key(sha))
+            };
+
             let mut ranked_species: Vec<(f32, &SpeciesCatalogEntry)> = catalog_species
                 .iter()
                 .filter(|sp| {
@@ -2119,7 +2163,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                                     cam_target,
                                     ps,
                                     active_tiles,
-                                    340.0,
+                                    horizon_m,
                                 )
                         })
                         .unwrap_or(false)
@@ -2137,15 +2181,47 @@ pub(super) fn spawn_catchment_streaming_loop(
             let mobile_webgl = tier_id == "tier-c";
             let compact_startup = !initial_uploaded && tier_id != "tier-a";
             for (dist_m, sp) in ranked_species {
+                // Keep already-resident species within 340 m even while moving so things behind you don't blink out;
+                // gate newly streamed species to the current proximity/stillness horizon_m.
                 let prev_lod = current_lods.get(&sp.slug).copied();
-                let mut target_lod =
+                if prev_lod.is_none() && dist_m > horizon_m {
+                    continue;
+                }
+                let base_lod =
                     selection::select_lod_for_distance(dist_m, prev_lod, &tier_id, rhizo_active);
+                let mut target_lod = super::proximity_scheduler::adjust_lod_for_activity(
+                    base_lod,
+                    dist_m,
+                    activity.phase,
+                    &activity.policy,
+                    &tier_id,
+                    rhizo_active,
+                );
                 if mobile_webgl || compact_startup {
                     target_lod = selection::LodLevel::Lod2;
                 } else if !initial_uploaded && target_lod == selection::LodLevel::Lod0 {
                     target_lod = selection::LodLevel::Lod1;
                 }
-                if let Some(lod_asset) = select_species_lod_asset(sp, target_lod, rhizo_active) {
+                let mut chosen = select_species_lod_asset(sp, target_lod, rhizo_active);
+                if let Some(ref lod_asset) = chosen {
+                    if !is_sha_cached(&lod_asset.sha256, &verified_cache) {
+                        if uncached_scheduled >= max_fetches {
+                            deferred_fetch_remaining = true;
+                            // Fall back to already-cached previous LOD if available; else defer to next tick
+                            chosen = prev_lod
+                                .and_then(|pl| select_species_lod_asset(sp, pl, rhizo_active))
+                                .filter(|fb| is_sha_cached(&fb.sha256, &verified_cache));
+                            if let Some(pl) = prev_lod {
+                                if chosen.is_some() {
+                                    target_lod = pl;
+                                }
+                            }
+                        } else {
+                            uncached_scheduled += 1;
+                        }
+                    }
+                }
+                if let Some(lod_asset) = chosen {
                     desired.push(selection::DesiredAsset {
                         id: sp.slug.clone(),
                         lod_level: target_lod,
@@ -2168,29 +2244,66 @@ pub(super) fn spawn_catchment_streaming_loop(
                     if let Some(ref rhizo_lod) = sp.rhizosphere {
                         let rhizo_id = format!("{}-rhizosphere", sp.slug);
                         if !manual_evict_set.contains(&rhizo_id) {
-                            desired.push(selection::DesiredAsset {
-                                id: rhizo_id.clone(),
-                                lod_level: selection::LodLevel::Lod1,
-                                bytes: rhizo_lod.bytes,
-                                triangles: rhizo_lod.triangles,
-                                pinned: false,
-                            });
-                            meta_map.insert(
-                                rhizo_id,
-                                StreamAssetMeta {
-                                    url: rhizo_lod.url.clone(),
-                                    sha256: rhizo_lod.sha256.clone(),
-                                    colour: species_tint(&sp.kingdom, true),
+                            let cached = is_sha_cached(&rhizo_lod.sha256, &verified_cache);
+                            if cached || uncached_scheduled < max_fetches {
+                                if !cached {
+                                    uncached_scheduled += 1;
+                                }
+                                desired.push(selection::DesiredAsset {
+                                    id: rhizo_id.clone(),
+                                    lod_level: selection::LodLevel::Lod1,
                                     bytes: rhizo_lod.bytes,
                                     triangles: rhizo_lod.triangles,
-                                },
-                            );
+                                    pinned: false,
+                                });
+                                meta_map.insert(
+                                    rhizo_id,
+                                    StreamAssetMeta {
+                                        url: rhizo_lod.url.clone(),
+                                        sha256: rhizo_lod.sha256.clone(),
+                                        colour: species_tint(&sp.kingdom, true),
+                                        bytes: rhizo_lod.bytes,
+                                        triangles: rhizo_lod.triangles,
+                                    },
+                                );
+                            } else {
+                                deferred_fetch_remaining = true;
+                            }
                         }
                     }
                 }
             }
 
-            desired.extend(optional_exhibits);
+            // Gate optional non-pinned exhibits by proximity first (keeping immediate vehicle/camp
+            // sub-meshes like Passat tires/lights and nearby <= 55 m props always resident), then stillness cap!
+            let mut scheduled_opt = 0usize;
+            for opt in optional_exhibits {
+                let is_rig_or_camp = opt.id.starts_with("car-passat-b7--")
+                    || opt.id.starts_with("camper-jayco--")
+                    || opt.id.starts_with("field-studio-operator-desk")
+                    || opt.id.starts_with("field-studio-operator-laptop")
+                    || opt.id.starts_with("field-studio-operator-awning");
+                let already_res = ledger.get(&opt.id).is_some();
+                if !is_rig_or_camp && !already_res && scheduled_opt >= opt_cap {
+                    continue;
+                }
+                let is_cached = meta_map
+                    .get(&opt.id)
+                    .map(|m| is_sha_cached(&m.sha256, &verified_cache))
+                    .unwrap_or(true);
+                if !is_rig_or_camp && !is_cached && uncached_scheduled >= max_fetches {
+                    deferred_fetch_remaining = true;
+                    continue;
+                }
+                if !is_cached {
+                    uncached_scheduled += 1;
+                }
+                if !is_rig_or_camp {
+                    scheduled_opt += 1;
+                }
+                desired.push(opt);
+            }
+            last_activity_phase = Some(activity.phase);
             let mut delta = selection::compute_incremental_delta(&ledger, &desired, stream_frame);
             // Actively evict any non-pinned resident assets that departed the active 3x3 tile
             // ring, were omitted by place/rhizosphere change, or were manually evicted via hook.

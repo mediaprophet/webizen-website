@@ -1,20 +1,20 @@
 {
   "schema": "webizen.native-runtime-identity/v1",
-  "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
+  "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 13578560,
-    "sha256": "ace6b6b7ecfe8de1f928fd405d6724ceffef9579069275689c4e3e63d012e56d"
+    "bytes": 13710822,
+    "sha256": "b70fd0f5d7ef925b2e59b670ddffd00e79b79392346eff04d33cd770be946880"
   },
-  "generated_loader_sha256": "857680be853437b7ddf807729f1f1e55196c8deb2c7fb47ae8c2ca391d593744",
-  "host_source_fingerprint": "c91a7ccdaf9da588ce4894e5f70f5ad64c95f584b2c0a891a67c8b6ac0e1a388",
+  "generated_loader_sha256": "07a9ecc7fe53cc46d8494b2282ec4906eae43c4aa7a9c7242868ee1425ddd8c0",
+  "host_source_fingerprint": "0c4cd1272bda58e58e1cde7a9b0d2dbb4bb11bc05392e1f2fe646cfcc4acbb81",
   "cargo_lock_sha256": "56eed4571e25539c6860a1b464f40c5d4b34fa12803bf1178aff49ba1c370b94",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "fbc48a3f9d6d183dbff5b727f866136ae37ed507",
-    "source_kind": "local path patches of C:/github/etalon at git revision fbc48a3f9d6d183dbff5b727f866136ae37ed507",
+    "revision": "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea",
+    "source_kind": "local preview path patches",
     "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
-    "emf_cpu_reference_sha256": "f3049cd3cd6d742310db96c7534c312b17f8771e6755b815aef4c5a2fef15a90",
+    "emf_cpu_reference_sha256": "785cd1605a85fef125cb8c1f6c512b0a2785fd66388379099195574019cb6e5a",
     "resolved_crates": [
       {
         "name": "etalon",
@@ -166,13 +166,14 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "d12d43b18760ccbd317b2a886e26b6532aca7790",
+    "revision": "ad8945d8c9505e72ce69e95f2c39b8b3ab37d806",
     "tracked_dirty": [
-      " M crates/qualia-core-db/src/gpu_context.rs"
+      " M crates/qualia-core-db/src/render/compile_10d.rs"
     ],
     "untracked_source_files": [],
-    "source_fingerprint": "630cc9035b3bd6d7008872fb40751fbfa380624bfa72e6e19c765b2553d71e0d",
-    "source_file_count": 3932
+    "source_fingerprint": "3f933f379cf0f6b619cc943e9c13a86f44637d34872a236437a04779bb4e15df",
+    "source_file_count": 3935
   },
-  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "qualification": "local-preview"
 }

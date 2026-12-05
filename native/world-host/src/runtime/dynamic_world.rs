@@ -902,17 +902,54 @@ pub(super) fn mount_10d_into_world(
     payload_10d: &[u8],
     state: &super::Shared,
 ) -> Result<bool, wasm_bindgen::JsValue> {
-    super::admission::check(&asset.id, payload_10d)?;
-    let packed = super::boot::scene_asset_object(&asset, payload_10d)?;
+    let celestial = owner_id == "space-camp-celestial";
+    let base_url = asset.url.split('#').next().unwrap_or(&asset.url);
+    let (attested_sha, attested_bytes) =
+        super::stream::admit_and_cache_hmc_10d(&asset.id, base_url, payload_10d)?;
+    super::admission::check(&asset.id, &attested_bytes)?;
 
     let mut scene_asset = asset.clone();
-    if scene_asset.sha256.is_empty() {
-        scene_asset.sha256 = super::hash(payload_10d);
+    scene_asset.sha256 = attested_sha;
+    let packed = super::boot::scene_asset_object(&scene_asset, &attested_bytes)?;
+
+    // In EWM streaming mode (non-celestial), register in `scene.assets` + verified cache and
+    // coalesce GPU upload into EWM's single batched `load_scene_assets` tick!
+    let is_ewm_local = !celestial && state.borrow().ewm.is_some();
+    if is_ewm_local {
+        {
+            let mut world = state.borrow_mut();
+            if let Some(existing) = world
+                .scene
+                .assets
+                .iter_mut()
+                .find(|a| a.id == scene_asset.id)
+            {
+                existing.sha256 = scene_asset.sha256.clone();
+                if owner_id == "community-grounds-zone" {
+                    existing.placements = scene_asset.placements;
+                } else {
+                    for p in &scene_asset.placements {
+                        if !existing.placements.iter().any(|ep| ep.id == p.id) {
+                            existing.placements.push(p.clone());
+                        }
+                    }
+                }
+            } else {
+                world.scene.assets.push(scene_asset);
+            }
+        }
+        if let Some(win) = web_sys::window() {
+            let _ = js_sys::Reflect::set(
+                &win,
+                &wasm_bindgen::JsValue::from_str("__webizenStreamCmd"),
+                &wasm_bindgen::JsValue::from_str("force_tick"),
+            );
+        }
+        return Ok(true);
     }
 
     let mut uploaded_to_portal = false;
     let mut world = state.borrow_mut();
-    let celestial = owner_id == "space-camp-celestial";
     let assets = if celestial {
         world
             .celestial_js_assets
@@ -921,41 +958,6 @@ pub(super) fn mount_10d_into_world(
     } else {
         match world.resident_js_assets.clone() {
             Some(assets) => assets,
-            None if world.ewm.is_some() => {
-                drop(world);
-                let base_url = scene_asset.url.split('#').next().unwrap_or(&scene_asset.url);
-                let (attested_sha, _attested_bytes) =
-                    super::stream::admit_and_cache_hmc_10d(&scene_asset.id, base_url, payload_10d)?;
-                scene_asset.sha256 = attested_sha;
-                let mut world = state.borrow_mut();
-                if let Some(existing) = world
-                    .scene
-                    .assets
-                    .iter_mut()
-                    .find(|a| a.id == scene_asset.id)
-                {
-                    existing.sha256 = scene_asset.sha256.clone();
-                    if owner_id == "community-grounds-zone" {
-                        existing.placements = scene_asset.placements;
-                    } else {
-                        for p in &scene_asset.placements {
-                            if !existing.placements.iter().any(|ep| ep.id == p.id) {
-                                existing.placements.push(p.clone());
-                            }
-                        }
-                    }
-                } else {
-                    world.scene.assets.push(scene_asset);
-                }
-                if let Some(win) = web_sys::window() {
-                    let _ = js_sys::Reflect::set(
-                        &win,
-                        &wasm_bindgen::JsValue::from_str("__webizenStreamCmd"),
-                        &wasm_bindgen::JsValue::from_str("force_tick"),
-                    );
-                }
-                return Ok(true);
-            }
             None => {
                 web_sys::console::warn_1(&super::err(format!(
                     "Dynamic asset {} skipped: EWM resident GPU array is empty",

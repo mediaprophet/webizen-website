@@ -22,6 +22,7 @@ mod locomotion;
 mod macros;
 mod ocs_frames;
 mod play;
+pub mod proximity_scheduler;
 mod scene_q42;
 mod celestial_bodies;
 mod celestial_sky;
@@ -95,6 +96,9 @@ struct World {
     /// Space-camp celestial globes. EWM catchment does not retain `resident_js_assets`,
     /// so these Range in as their own GPU scene once `ScaleRegime != LocalEnu`.
     celestial_js_assets: Option<js_sys::Array>,
+    /// Tracks whether the static terrestrial `WTR1` river geometry and tensor markers
+    /// have been cleared while `ScaleRegime != LocalEnu` so no blue river ribbon leaks into space.
+    water_hidden_for_space: bool,
 }
 struct EwmLive {
     catalog: catalog::Catalog,
@@ -223,7 +227,49 @@ async fn json_file(path: &str, limit: usize) -> Result<Value, JsValue> {
 fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
+fn set_space_water_hidden(w: &mut World, hide: bool) -> Result<(), JsValue> {
+    if hide {
+        if !w.water_hidden_for_space {
+            w.portal.set_water_geometry(&[], &[])?;
+            w.water_hidden_for_space = true;
+        }
+    } else if w.water_hidden_for_space {
+        if let Some(water) = &w.scene.water {
+            w.portal.set_water_geometry(&water.positions, &water.indices)?;
+        }
+        w.water_hidden_for_space = false;
+    }
+    Ok(())
+}
+fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
+    if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
+        return;
+    }
+    let clearance = if locomotion::rhizosphere_xray_active() {
+        crate::camera_boundary::RHIZOSPHERE_CAMERA_CLEARANCE_M
+    } else {
+        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M
+    };
+    let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
+        [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
+        c.yaw as f64,
+        c.pitch as f64,
+        c.zoom as f64,
+        clearance,
+        play::live_camera_ground_at,
+    );
+    if clamped.clamped {
+        c.target = [
+            clamped.target[0] as f32,
+            clamped.target[1] as f32,
+            clamped.target[2] as f32,
+        ];
+        c.pitch = clamped.pitch as f32;
+        c.zoom = clamped.distance as f32;
+    }
+}
 fn set_camera(w: &mut World) -> Result<(), JsValue> {
+    clamp_camera_to_ground_in_local_enu(&mut w.camera);
     let c = &w.camera;
     w.portal.set_camera_target(
         c.yaw,
@@ -292,6 +338,8 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
     }
     if is_orbital {
         let orbit_alt = celestial_bodies::EARTH_SOLAR_ORBIT_ALTITUDE_M;
+        set_space_water_hidden(w, true)?;
+        let flying_convertible = play::prepare_orbital_entry_from_place(orbit_alt);
         let _ = locomotion::set_mode(w, locomotion::MovementMode::FlyGlide)?;
         let perspective = locomotion::with_core_mut(|core| {
             core.pos = [0.0, orbit_alt, 0.0];
@@ -299,7 +347,11 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
             core.yaw = 0.0;
             core.pitch = 0.18;
             core.regime = ocs_frames::select_regime_for_altitude_m(orbit_alt);
-            space_taxi::ensure_boarded_chase(core);
+            if flying_convertible {
+                core.set_third_person(true);
+            } else {
+                space_taxi::ensure_boarded_chase(core);
+            }
             w.camera.yaw = core.yaw;
             w.camera.pitch = core.pitch;
             w.camera.zoom = if core.third_person {
@@ -317,13 +369,22 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
         w.receipt["movement_mode"] = json!(locomotion::MovementMode::FlyGlide.as_str());
         w.receipt["camera_perspective"] = json!(perspective);
         w.receipt["ocs_regime"] = json!(regime_str);
-        space_taxi::with_session(|session| {
-            w.receipt["boarded_craft"] = json!(session.boarded_craft());
-            w.receipt["boarded_craft_did"] = json!(session.boarded_craft_did());
-            w.receipt["walk_avatar_hidden"] = json!(session.walk_avatar_hidden());
-            w.receipt["camera_parented_to_cabin"] = json!(session.camera_parented_to_cabin());
-            w.receipt["camera_flourish_skipped"] = json!(session.camera_flourish_skipped());
-        });
+        if flying_convertible {
+            let (craft_slug, craft_did) = play::convertible_craft_identity();
+            w.receipt["boarded_craft"] = json!(craft_slug);
+            w.receipt["boarded_craft_did"] = json!(craft_did);
+            w.receipt["walk_avatar_hidden"] = json!(true);
+            w.receipt["camera_parented_to_cabin"] = json!(true);
+            w.receipt["camera_flourish_skipped"] = json!(w.reduced);
+        } else {
+            space_taxi::with_session(|session| {
+                w.receipt["boarded_craft"] = json!(session.boarded_craft());
+                w.receipt["boarded_craft_did"] = json!(session.boarded_craft_did());
+                w.receipt["walk_avatar_hidden"] = json!(session.walk_avatar_hidden());
+                w.receipt["camera_parented_to_cabin"] = json!(session.camera_parented_to_cabin());
+                w.receipt["camera_flourish_skipped"] = json!(session.camera_flourish_skipped());
+            });
+        }
         if let Some(loc) = w.receipt.get_mut("locomotion").and_then(Value::as_object_mut) {
             loc.insert("mode".into(), json!(locomotion::MovementMode::FlyGlide.as_str()));
             loc.insert("altitude_m".into(), json!(orbit_alt));
@@ -337,12 +398,17 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
                 "camera_perspective": perspective,
             });
         }
-    } else if let Some(pos) = chosen["position"].as_array() {
-        if pos.len() >= 3 {
-            let x = pos[0].as_f64().unwrap_or(0.) as f32;
-            let z = pos[2].as_f64().unwrap_or(0.) as f32;
-            macros::travel_with_place(w, x, z)?;
+    } else {
+        set_space_water_hidden(w, false)?;
+        play::on_terrestrial_place_selected();
+        if let Some(pos) = chosen["position"].as_array() {
+            if pos.len() >= 3 {
+                let x = pos[0].as_f64().unwrap_or(0.) as f32;
+                let z = pos[2].as_f64().unwrap_or(0.) as f32;
+                macros::travel_with_place(w, x, z)?;
+            }
         }
+        clamp_camera_to_ground_in_local_enu(&mut w.goal);
     }
     Ok(())
 }
@@ -353,8 +419,9 @@ fn camera_input(w: &mut World, kind: &str, dx: f32, dy: f32) -> Result<(), JsVal
         "input_camera",
         &[c, json!({"kind":kind,"dx":dx,"dy":dy})],
     )?;
-    let next: Camera = serde_json::from_value(result).map_err(err)?;
+    let mut next: Camera = serde_json::from_value(result).map_err(err)?;
     next.validate().map_err(err)?;
+    clamp_camera_to_ground_in_local_enu(&mut next);
     w.camera = next;
     w.goal = w.camera.clone();
     set_camera(w)

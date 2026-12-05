@@ -399,14 +399,22 @@ pub fn horizon_gpu_placement_with_spin(
 
     let earth_r = (visual_earth_radius_m(altitude_m) as f64).clamp(520.0, 760.0);
     let raw_scale = match inst.mesh_id {
-        MESH_EARTH | MESH_EARTH_ATMOSPHERE => earth_r,
+        MESH_EARTH | MESH_EARTH_ATMOSPHERE => {
+            if dist_m <= inst.radius_m * 4.0 {
+                earth_r
+            } else {
+                let far = planet_horizon_scale(65.0, inst.radius_m, dist_m);
+                let u = ((dist_m / inst.radius_m.max(1.0) - 4.0) / 11.0).clamp(0.0, 1.0);
+                earth_r + u * (far - earth_r)
+            }
+        }
         MESH_MOON => planet_horizon_scale(240.0, inst.radius_m, dist_m),
         MESH_VENUS => planet_horizon_scale(55.0, inst.radius_m, dist_m),
         MESH_MARS => planet_horizon_scale(65.0, inst.radius_m, dist_m),
         MESH_JUPITER => planet_horizon_scale(155.0, inst.radius_m, dist_m),
         MESH_SATURN => planet_horizon_scale(135.0, inst.radius_m, dist_m),
-        MESH_SUN => 680.0,
-        MESH_STARMAN => 8.0,
+        MESH_SUN => planet_horizon_scale(680.0, inst.radius_m, dist_m).max(420.0),
+        MESH_STARMAN => planet_horizon_scale(8.0, 2_500.0, dist_m).min(28.0),
         _ => {
             let ang = (inst.radius_m / dist_m.max(inst.radius_m * 1.25)).clamp(0.02, 0.35);
             (shell_dist * ang).clamp(12.0, earth_r)
@@ -584,6 +592,76 @@ pub fn chase_space_camera_world(
         }
     };
     (camera, regime)
+}
+
+/// Nearest distance from `camera_world` to any active celestial body's safe orbital envelope (`m`).
+pub fn nearest_body_surface_distance_m(
+    tree: &OcsFrameTree,
+    camera_world: WorldPos64,
+    regime: ScaleRegime,
+) -> f64 {
+    let specs = bodies_for_regime(regime);
+    let mut best = f64::INFINITY;
+    for spec in specs {
+        if spec.mesh_id == MESH_EARTH_ATMOSPHERE {
+            continue;
+        }
+        let Some(node) = tree.get(spec.frame_id) else {
+            continue;
+        };
+        let Some(world) = body_world_pos(tree, spec.frame_id, regime) else {
+            continue;
+        };
+        let dist = camera_world.distance(world);
+        let surf = (dist - node.radius_m * 1.32).max(0.0);
+        if surf < best {
+            best = surf;
+        }
+    }
+    if best.is_finite() {
+        best
+    } else {
+        1.5e11
+    }
+}
+
+/// Prevent `camera_world` from penetrating inside any celestial globe (`1.32 * radius_m`),
+/// returning `(clamped_world_pos, arrived_within_warp_drop_zone)`.
+pub fn enforce_body_exclusion(
+    tree: &OcsFrameTree,
+    mut camera_world: WorldPos64,
+    regime: ScaleRegime,
+) -> (WorldPos64, bool) {
+    let specs = bodies_for_regime(regime);
+    let mut in_orbital_capture = false;
+    for spec in specs {
+        if spec.mesh_id == MESH_EARTH_ATMOSPHERE || spec.mesh_id == MESH_STARMAN {
+            continue;
+        }
+        let Some(node) = tree.get(spec.frame_id) else {
+            continue;
+        };
+        let Some(world) = body_world_pos(tree, spec.frame_id, regime) else {
+            continue;
+        };
+        let dx = camera_world.x - world.x;
+        let dy = camera_world.y - world.y;
+        let dz = camera_world.z - world.z;
+        let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+        let min_dist = node.radius_m.max(1_000.0) * 1.32;
+        if dist.is_finite() && dist < node.radius_m * 3.8 {
+            in_orbital_capture = true;
+        }
+        if dist.is_finite() && dist < min_dist {
+            if dist > 1e-3 {
+                let k = min_dist / dist;
+                camera_world = WorldPos64::new(world.x + dx * k, world.y + dy * k, world.z + dz * k);
+            } else {
+                camera_world = WorldPos64::new(world.x, world.y + min_dist * 0.22, world.z + min_dist * 0.975);
+            }
+        }
+    }
+    (camera_world, in_orbital_capture)
 }
 
 /// Instances at the `earth-solar-orbit` tour stop (y = 12_500_000 m). Not 420 m.

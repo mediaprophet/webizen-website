@@ -18155,8 +18155,8 @@
     },
     {
       "id": "player-explorer-male",
-      "url": "/production/cotter-drive/assets/explorer-male-v2-skl1-e81f91d0036a.10d",
-      "sha256": "e81f91d0036aec57c420f374d9e9a33e8fb06fead80faaa4c8c8c85883c1a112",
+      "url": "/production/cotter-drive/assets/explorer-male-v3-skl1-8645eee1a005.10d",
+      "sha256": "8645eee1a005bde3a136a9b8ff90dc8187b7fdbcebd439756ab803ae52a4ae83",
       "colour": [
         1.0,
         1.0,
@@ -18187,8 +18187,8 @@
     },
     {
       "id": "player-explorer-female",
-      "url": "/production/cotter-drive/assets/explorer-female-v2-skl1-4591dc5ef359.10d",
-      "sha256": "4591dc5ef359c1e90ee18c6b08e2fa95f87f72117d631876f27be95c953bd013",
+      "url": "/production/cotter-drive/assets/explorer-female-v3-skl1-dcdeb30eca08.10d",
+      "sha256": "dcdeb30eca08c77d62bd8f47dd90f0c44ac8be0508e726cdee6658230e4b7857",
       "colour": [
         1.0,
         1.0,
@@ -18216,6 +18216,2496 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cotter-river-granite-boulder-cluster",
+      "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+      "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cotter-river-boulder-0",
+          "translation": [
+            -1046.151,
+            36.69,
+            305.91
+          ],
+          "rotation": [
+            0.0,
+            0.984017,
+            0.0,
+            0.178074
+          ],
+          "scale": [
+            0.813,
+            0.851,
+            0.813
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-1",
+          "translation": [
+            -1010.944,
+            35.19,
+            305.583
+          ],
+          "rotation": [
+            0.0,
+            0.750475,
+            0.0,
+            0.660899
+          ],
+          "scale": [
+            1.561,
+            1.442,
+            1.561
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-2",
+          "translation": [
+            -971.035,
+            37.286,
+            272.926
+          ],
+          "rotation": [
+            0.0,
+            0.927156,
+            0.0,
+            0.374675
+          ],
+          "scale": [
+            0.803,
+            0.76,
+            0.803
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-3",
+          "translation": [
+            -926.117,
+            39.278,
+            242.837
+          ],
+          "rotation": [
+            0.0,
+            0.886178,
+            0.0,
+            0.463344
+          ],
+          "scale": [
+            0.886,
+            0.993,
+            0.886
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-4",
+          "translation": [
+            -890.358,
+            39.291,
+            202.015
+          ],
+          "rotation": [
+            0.0,
+            0.841274,
+            0.0,
+            0.54061
+          ],
+          "scale": [
+            1.39,
+            1.267,
+            1.39
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-5",
+          "translation": [
+            -844.968,
+            39.689,
+            171.087
+          ],
+          "rotation": [
+            0.0,
+            0.95884,
+            0.0,
+            0.283947
+          ],
+          "scale": [
+            0.899,
+            0.801,
+            0.899
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-6",
+          "translation": [
+            -808.711,
+            37.299,
+            129.018
+          ],
+          "rotation": [
+            0.0,
+            0.962993,
+            0.0,
+            0.269527
+          ],
+          "scale": [
+            1.639,
+            1.506,
+            1.639
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-7",
+          "translation": [
+            -758.967,
+            36.217,
+            106.78
+          ],
+          "rotation": [
+            0.0,
+            0.735892,
+            0.0,
+            0.677099
+          ],
+          "scale": [
+            1.631,
+            1.639,
+            1.631
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-8",
+          "translation": [
+            -711.393,
+            35.479,
+            80.363
+          ],
+          "rotation": [
+            0.0,
+            0.770201,
+            0.0,
+            0.637801
+          ],
+          "scale": [
+            0.927,
+            0.993,
+            0.927
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-9",
+          "translation": [
+            -663.956,
+            33.646,
+            57.863
+          ],
+          "rotation": [
+            0.0,
+            0.835531,
+            0.0,
+            0.549443
+          ],
+          "scale": [
+            0.815,
+            0.827,
+            0.815
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-10",
+          "translation": [
+            -618.543,
+            33.242,
+            29.815
+          ],
+          "rotation": [
+            0.0,
+            0.454421,
+            0.0,
+            0.890787
+          ],
+          "scale": [
+            1.372,
+            1.209,
+            1.372
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-11",
+          "translation": [
+            -567.318,
+            32.717,
+            45.27
+          ],
+          "rotation": [
+            0.0,
+            0.317613,
+            0.0,
+            0.94822
+          ],
+          "scale": [
+            1.411,
+            1.212,
+            1.411
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-12",
+          "translation": [
+            -514.366,
+            36.034,
+            44.698
+          ],
+          "rotation": [
+            0.0,
+            0.290173,
+            0.0,
+            0.956974
+          ],
+          "scale": [
+            1.469,
+            1.457,
+            1.469
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-13",
+          "translation": [
+            -472.16,
+            32.393,
+            76.341
+          ],
+          "rotation": [
+            0.0,
+            0.319665,
+            0.0,
+            0.94753
+          ],
+          "scale": [
+            0.84,
+            0.728,
+            0.84
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-14",
+          "translation": [
+            -417.013,
+            31.962,
+            81.42
+          ],
+          "rotation": [
+            0.0,
+            0.333284,
+            0.0,
+            0.942826
+          ],
+          "scale": [
+            1.566,
+            1.397,
+            1.566
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-15",
+          "translation": [
+            -367.089,
+            32.445,
+            100.678
+          ],
+          "rotation": [
+            0.0,
+            0.929558,
+            0.0,
+            0.368677
+          ],
+          "scale": [
+            1.318,
+            1.176,
+            1.318
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-16",
+          "translation": [
+            -315.351,
+            34.959,
+            89.462
+          ],
+          "rotation": [
+            0.0,
+            0.952157,
+            0.0,
+            0.305611
+          ],
+          "scale": [
+            1.19,
+            1.188,
+            1.19
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-17",
+          "translation": [
+            -260.124,
+            33.6,
+            81.7
+          ],
+          "rotation": [
+            0.0,
+            0.614567,
+            0.0,
+            0.788865
+          ],
+          "scale": [
+            0.925,
+            0.893,
+            0.925
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-18",
+          "translation": [
+            -209.33,
+            33.025,
+            61.156
+          ],
+          "rotation": [
+            0.0,
+            0.744962,
+            0.0,
+            0.667107
+          ],
+          "scale": [
+            1.251,
+            1.257,
+            1.251
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-19",
+          "translation": [
+            -156.302,
+            34.507,
+            42.19
+          ],
+          "rotation": [
+            0.0,
+            0.979078,
+            0.0,
+            0.203483
+          ],
+          "scale": [
+            0.876,
+            0.894,
+            0.876
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-20",
+          "translation": [
+            -110.333,
+            30.954,
+            10.637
+          ],
+          "rotation": [
+            0.0,
+            0.970161,
+            0.0,
+            0.24246
+          ],
+          "scale": [
+            0.788,
+            0.764,
+            0.788
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-21",
+          "translation": [
+            -69.667,
+            26.447,
+            -26.625
+          ],
+          "rotation": [
+            0.0,
+            0.900401,
+            0.0,
+            0.435062
+          ],
+          "scale": [
+            1.154,
+            1.223,
+            1.154
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-22",
+          "translation": [
+            -53.796,
+            24.647,
+            -75.495
+          ],
+          "rotation": [
+            0.0,
+            0.998577,
+            0.0,
+            0.053322
+          ],
+          "scale": [
+            1.047,
+            1.048,
+            1.047
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-23",
+          "translation": [
+            -31.742,
+            27.76,
+            -126.165
+          ],
+          "rotation": [
+            0.0,
+            0.968092,
+            0.0,
+            0.250597
+          ],
+          "scale": [
+            1.232,
+            1.21,
+            1.232
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-24",
+          "translation": [
+            -18.324,
+            27.45,
+            -176.392
+          ],
+          "rotation": [
+            0.0,
+            0.858856,
+            0.0,
+            0.512216
+          ],
+          "scale": [
+            1.272,
+            1.103,
+            1.272
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-25",
+          "translation": [
+            14.157,
+            26.868,
+            -215.971
+          ],
+          "rotation": [
+            0.0,
+            0.93278,
+            0.0,
+            0.360446
+          ],
+          "scale": [
+            1.317,
+            1.423,
+            1.317
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-26",
+          "translation": [
+            -910.473,
+            51.657,
+            -666.099
+          ],
+          "rotation": [
+            0.0,
+            0.150525,
+            0.0,
+            0.988606
+          ],
+          "scale": [
+            0.808,
+            0.871,
+            0.808
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-27",
+          "translation": [
+            -873.129,
+            54.859,
+            -630.432
+          ],
+          "rotation": [
+            0.0,
+            0.216507,
+            0.0,
+            0.976281
+          ],
+          "scale": [
+            0.97,
+            0.871,
+            0.97
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-28",
+          "translation": [
+            -825.398,
+            54.089,
+            -603.58
+          ],
+          "rotation": [
+            0.0,
+            0.73423,
+            0.0,
+            0.678901
+          ],
+          "scale": [
+            1.043,
+            1.145,
+            1.043
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-29",
+          "translation": [
+            -783.663,
+            58.936,
+            -567.477
+          ],
+          "rotation": [
+            0.0,
+            0.69238,
+            0.0,
+            0.721533
+          ],
+          "scale": [
+            1.032,
+            1.028,
+            1.032
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-30",
+          "translation": [
+            -733.205,
+            51.955,
+            -542.895
+          ],
+          "rotation": [
+            0.0,
+            0.099301,
+            0.0,
+            0.995057
+          ],
+          "scale": [
+            0.968,
+            1.104,
+            0.968
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-31",
+          "translation": [
+            -695.137,
+            46.831,
+            -505.012
+          ],
+          "rotation": [
+            0.0,
+            0.545959,
+            0.0,
+            0.837812
+          ],
+          "scale": [
+            0.902,
+            0.995,
+            0.902
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-32",
+          "translation": [
+            -668.464,
+            47.579,
+            -458.02
+          ],
+          "rotation": [
+            0.0,
+            0.38273,
+            0.0,
+            0.92386
+          ],
+          "scale": [
+            1.519,
+            1.583,
+            1.519
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-33",
+          "translation": [
+            -658.835,
+            51.053,
+            -406.449
+          ],
+          "rotation": [
+            0.0,
+            0.001746,
+            0.0,
+            0.999998
+          ],
+          "scale": [
+            1.385,
+            1.291,
+            1.385
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-34",
+          "translation": [
+            -649.276,
+            48.534,
+            -347.997
+          ],
+          "rotation": [
+            0.0,
+            -0.125926,
+            0.0,
+            0.99204
+          ],
+          "scale": [
+            0.859,
+            0.762,
+            0.859
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-35",
+          "translation": [
+            -685.842,
+            45.005,
+            -306.232
+          ],
+          "rotation": [
+            0.0,
+            -0.19683,
+            0.0,
+            0.980438
+          ],
+          "scale": [
+            1.383,
+            1.305,
+            1.383
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-36",
+          "translation": [
+            -714.209,
+            44.814,
+            -257.944
+          ],
+          "rotation": [
+            0.0,
+            -0.464969,
+            0.0,
+            0.885327
+          ],
+          "scale": [
+            1.559,
+            1.723,
+            1.559
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-37",
+          "translation": [
+            -751.986,
+            43.633,
+            -216.898
+          ],
+          "rotation": [
+            0.0,
+            -0.034453,
+            0.0,
+            0.999406
+          ],
+          "scale": [
+            0.783,
+            0.831,
+            0.783
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-38",
+          "translation": [
+            -783.356,
+            45.125,
+            -170.992
+          ],
+          "rotation": [
+            0.0,
+            -0.538656,
+            0.0,
+            0.842526
+          ],
+          "scale": [
+            0.824,
+            0.752,
+            0.824
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-39",
+          "translation": [
+            -827.849,
+            45.014,
+            -137.693
+          ],
+          "rotation": [
+            0.0,
+            -0.258472,
+            0.0,
+            0.966019
+          ],
+          "scale": [
+            1.005,
+            0.929,
+            1.005
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-40",
+          "translation": [
+            -862.358,
+            44.107,
+            -94.048
+          ],
+          "rotation": [
+            0.0,
+            -0.579667,
+            0.0,
+            0.814854
+          ],
+          "scale": [
+            1.344,
+            1.369,
+            1.344
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-41",
+          "translation": [
+            -905.559,
+            43.592,
+            -58.811
+          ],
+          "rotation": [
+            0.0,
+            -0.314158,
+            0.0,
+            0.949371
+          ],
+          "scale": [
+            1.203,
+            1.276,
+            1.203
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-42",
+          "translation": [
+            -938.365,
+            43.959,
+            -12.961
+          ],
+          "rotation": [
+            0.0,
+            -0.374573,
+            0.0,
+            0.927197
+          ],
+          "scale": [
+            1.225,
+            1.062,
+            1.225
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-43",
+          "translation": [
+            -986.136,
+            43.36,
+            15.963
+          ],
+          "rotation": [
+            0.0,
+            -0.608196,
+            0.0,
+            0.793787
+          ],
+          "scale": [
+            0.846,
+            0.879,
+            0.846
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-44",
+          "translation": [
+            -1024.604,
+            43.782,
+            54.985
+          ],
+          "rotation": [
+            0.0,
+            -0.261288,
+            0.0,
+            0.965261
+          ],
+          "scale": [
+            1.183,
+            1.043,
+            1.183
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-45",
+          "translation": [
+            -1057.331,
+            40.326,
+            96.52
+          ],
+          "rotation": [
+            0.0,
+            -0.356426,
+            0.0,
+            0.934323
+          ],
+          "scale": [
+            0.814,
+            0.751,
+            0.814
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-46",
+          "translation": [
+            -1078.173,
+            40.916,
+            149.243
+          ],
+          "rotation": [
+            0.0,
+            -0.188598,
+            0.0,
+            0.982054
+          ],
+          "scale": [
+            0.945,
+            0.84,
+            0.945
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-47",
+          "translation": [
+            -1116.486,
+            41.56,
+            191.614
+          ],
+          "rotation": [
+            0.0,
+            0.158585,
+            0.0,
+            0.987345
+          ],
+          "scale": [
+            1.228,
+            1.104,
+            1.228
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-48",
+          "translation": [
+            -1126.299,
+            42.327,
+            242.544
+          ],
+          "rotation": [
+            0.0,
+            0.364316,
+            0.0,
+            0.931275
+          ],
+          "scale": [
+            0.928,
+            0.924,
+            0.928
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-49",
+          "translation": [
+            -1097.587,
+            44.169,
+            281.979
+          ],
+          "rotation": [
+            0.0,
+            0.607864,
+            0.0,
+            0.794041
+          ],
+          "scale": [
+            1.024,
+            0.974,
+            1.024
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-50",
+          "translation": [
+            -1049.824,
+            37.786,
+            301.114
+          ],
+          "rotation": [
+            0.0,
+            0.858922,
+            0.0,
+            0.512107
+          ],
+          "scale": [
+            0.805,
+            0.798,
+            0.805
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-51",
+          "translation": [
+            -1004.636,
+            37.461,
+            397.886
+          ],
+          "rotation": [
+            0.0,
+            -0.90312,
+            0.0,
+            0.429389
+          ],
+          "scale": [
+            1.39,
+            1.557,
+            1.39
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-52",
+          "translation": [
+            -1015.407,
+            36.759,
+            395.298
+          ],
+          "rotation": [
+            0.0,
+            -0.886536,
+            0.0,
+            0.462659
+          ],
+          "scale": [
+            0.784,
+            0.863,
+            0.784
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-53",
+          "translation": [
+            -1014.972,
+            36.418,
+            385.697
+          ],
+          "rotation": [
+            0.0,
+            -0.939301,
+            0.0,
+            0.343095
+          ],
+          "scale": [
+            1.287,
+            1.322,
+            1.287
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-54",
+          "translation": [
+            -1025.865,
+            36.052,
+            383.193
+          ],
+          "rotation": [
+            0.0,
+            -0.870674,
+            0.0,
+            0.49186
+          ],
+          "scale": [
+            1.521,
+            1.628,
+            1.521
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-55",
+          "translation": [
+            -1021.534,
+            35.997,
+            371.142
+          ],
+          "rotation": [
+            0.0,
+            -0.977136,
+            0.0,
+            0.212617
+          ],
+          "scale": [
+            1.403,
+            1.289,
+            1.403
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-56",
+          "translation": [
+            -1032.19,
+            35.998,
+            368.485
+          ],
+          "rotation": [
+            0.0,
+            -0.833352,
+            0.0,
+            0.552743
+          ],
+          "scale": [
+            0.857,
+            0.76,
+            0.857
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-57",
+          "translation": [
+            -1029.979,
+            36.058,
+            357.768
+          ],
+          "rotation": [
+            0.0,
+            -0.984211,
+            0.0,
+            0.176997
+          ],
+          "scale": [
+            1.593,
+            1.478,
+            1.593
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-58",
+          "translation": [
+            -1042.727,
+            36.994,
+            354.705
+          ],
+          "rotation": [
+            0.0,
+            -0.906675,
+            0.0,
+            0.42183
+          ],
+          "scale": [
+            0.756,
+            0.721,
+            0.756
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-59",
+          "translation": [
+            -1033.195,
+            36.104,
+            345.314
+          ],
+          "rotation": [
+            0.0,
+            -0.911735,
+            0.0,
+            0.410779
+          ],
+          "scale": [
+            0.836,
+            0.794,
+            0.836
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-60",
+          "translation": [
+            -1041.647,
+            36.58,
+            339.206
+          ],
+          "rotation": [
+            0.0,
+            -0.956978,
+            0.0,
+            -0.290161
+          ],
+          "scale": [
+            1.648,
+            1.758,
+            1.648
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-61",
+          "translation": [
+            -1036.418,
+            36.295,
+            330.603
+          ],
+          "rotation": [
+            0.0,
+            -0.968646,
+            0.0,
+            0.248446
+          ],
+          "scale": [
+            0.834,
+            0.911,
+            0.834
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-62",
+          "translation": [
+            -1048.339,
+            37.397,
+            325.116
+          ],
+          "rotation": [
+            0.0,
+            -0.981009,
+            0.0,
+            0.193963
+          ],
+          "scale": [
+            0.912,
+            0.921,
+            0.912
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-63",
+          "translation": [
+            -1040.084,
+            35.953,
+            315.945
+          ],
+          "rotation": [
+            0.0,
+            -0.941085,
+            0.0,
+            0.33817
+          ],
+          "scale": [
+            1.598,
+            1.648,
+            1.598
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-64",
+          "translation": [
+            -1045.418,
+            36.274,
+            309.265
+          ],
+          "rotation": [
+            0.0,
+            -0.973325,
+            0.0,
+            0.22943
+          ],
+          "scale": [
+            1.023,
+            1.03,
+            1.023
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-65",
+          "translation": [
+            -1051.93,
+            37.18,
+            307.622
+          ],
+          "rotation": [
+            0.0,
+            -0.145597,
+            0.0,
+            0.989344
+          ],
+          "scale": [
+            1.254,
+            1.31,
+            1.254
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-66",
+          "translation": [
+            -859.778,
+            38.573,
+            176.986
+          ],
+          "rotation": [
+            0.0,
+            -0.059667,
+            0.0,
+            0.998218
+          ],
+          "scale": [
+            1.419,
+            1.528,
+            1.419
+          ]
+        },
+        {
+          "id": "cotter-river-boulder-67",
+          "translation": [
+            -622.99,
+            31.927,
+            37.329
+          ],
+          "rotation": [
+            0.0,
+            0.463816,
+            0.0,
+            0.885932
+          ],
+          "scale": [
+            1.63,
+            1.709,
+            1.63
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-river-cobble-shingle-bar",
+      "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+      "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cotter-river-cobble-bar-0",
+          "translation": [
+            -1033.762,
+            35.776,
+            294.277
+          ],
+          "rotation": [
+            0.0,
+            0.532849,
+            0.0,
+            0.84621
+          ],
+          "scale": [
+            1.241,
+            1.117,
+            1.241
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-1",
+          "translation": [
+            -932.316,
+            38.141,
+            236.354
+          ],
+          "rotation": [
+            0.0,
+            0.919543,
+            0.0,
+            0.392988
+          ],
+          "scale": [
+            1.64,
+            1.476,
+            1.64
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-2",
+          "translation": [
+            -825.341,
+            39.019,
+            151.968
+          ],
+          "rotation": [
+            0.0,
+            0.903901,
+            0.0,
+            0.427741
+          ],
+          "scale": [
+            1.262,
+            1.136,
+            1.262
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-3",
+          "translation": [
+            -713.816,
+            34.848,
+            76.096
+          ],
+          "rotation": [
+            0.0,
+            0.864238,
+            0.0,
+            0.503083
+          ],
+          "scale": [
+            1.437,
+            1.293,
+            1.437
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-4",
+          "translation": [
+            -593.652,
+            32.221,
+            39.905
+          ],
+          "rotation": [
+            0.0,
+            0.644571,
+            0.0,
+            0.764545
+          ],
+          "scale": [
+            1.333,
+            1.2,
+            1.333
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-5",
+          "translation": [
+            -469.264,
+            33.454,
+            67.094
+          ],
+          "rotation": [
+            0.0,
+            0.592101,
+            0.0,
+            0.805864
+          ],
+          "scale": [
+            1.58,
+            1.422,
+            1.58
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-6",
+          "translation": [
+            -340.782,
+            34.516,
+            97.477
+          ],
+          "rotation": [
+            0.0,
+            0.768477,
+            0.0,
+            0.639877
+          ],
+          "scale": [
+            1.284,
+            1.156,
+            1.284
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-7",
+          "translation": [
+            -208.557,
+            33.562,
+            62.479
+          ],
+          "rotation": [
+            0.0,
+            0.86733,
+            0.0,
+            0.497734
+          ],
+          "scale": [
+            1.509,
+            1.358,
+            1.509
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-8",
+          "translation": [
+            -89.092,
+            29.565,
+            -6.961
+          ],
+          "rotation": [
+            0.0,
+            0.933173,
+            0.0,
+            0.359429
+          ],
+          "scale": [
+            1.362,
+            1.226,
+            1.362
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-9",
+          "translation": [
+            -40.692,
+            27.327,
+            -128.741
+          ],
+          "rotation": [
+            0.0,
+            0.990194,
+            0.0,
+            0.1397
+          ],
+          "scale": [
+            1.336,
+            1.202,
+            1.336
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-10",
+          "translation": [
+            23.11,
+            28.774,
+            -237.03
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "scale": [
+            1.176,
+            1.058,
+            1.176
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-11",
+          "translation": [
+            -824.049,
+            54.19,
+            -605.656
+          ],
+          "rotation": [
+            0.0,
+            0.476969,
+            0.0,
+            0.87892
+          ],
+          "scale": [
+            1.127,
+            1.014,
+            1.127
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-12",
+          "translation": [
+            -715.304,
+            48.363,
+            -520.315
+          ],
+          "rotation": [
+            0.0,
+            0.458198,
+            0.0,
+            0.88885
+          ],
+          "scale": [
+            1.149,
+            1.034,
+            1.149
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-13",
+          "translation": [
+            -649.501,
+            50.647,
+            -406.248
+          ],
+          "rotation": [
+            0.0,
+            -0.010759,
+            0.0,
+            0.999942
+          ],
+          "scale": [
+            1.459,
+            1.313,
+            1.459
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-14",
+          "translation": [
+            -702.338,
+            45.591,
+            -283.782
+          ],
+          "rotation": [
+            0.0,
+            -0.310298,
+            0.0,
+            0.950639
+          ],
+          "scale": [
+            1.51,
+            1.359,
+            1.51
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-15",
+          "translation": [
+            -783.189,
+            45.381,
+            -170.827
+          ],
+          "rotation": [
+            0.0,
+            -0.378516,
+            0.0,
+            0.925595
+          ],
+          "scale": [
+            1.578,
+            1.42,
+            1.578
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-16",
+          "translation": [
+            -884.942,
+            42.937,
+            -77.281
+          ],
+          "rotation": [
+            0.0,
+            -0.374785,
+            0.0,
+            0.927112
+          ],
+          "scale": [
+            1.58,
+            1.422,
+            1.58
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-17",
+          "translation": [
+            -981.361,
+            44.211,
+            21.51
+          ],
+          "rotation": [
+            0.0,
+            -0.416837,
+            0.0,
+            0.908981
+          ],
+          "scale": [
+            1.22,
+            1.098,
+            1.22
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-18",
+          "translation": [
+            -1070.245,
+            40.446,
+            121.3
+          ],
+          "rotation": [
+            0.0,
+            -0.275024,
+            0.0,
+            0.961437
+          ],
+          "scale": [
+            1.441,
+            1.297,
+            1.441
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-19",
+          "translation": [
+            -1121.795,
+            42.591,
+            239.957
+          ],
+          "rotation": [
+            0.0,
+            0.257762,
+            0.0,
+            0.966209
+          ],
+          "scale": [
+            1.489,
+            1.34,
+            1.489
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-20",
+          "translation": [
+            -1050.25,
+            37.438,
+            305.62
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "scale": [
+            1.452,
+            1.307,
+            1.452
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-21",
+          "translation": [
+            -1021.26,
+            36.178,
+            389.638
+          ],
+          "rotation": [
+            0.0,
+            -0.961064,
+            0.0,
+            0.276327
+          ],
+          "scale": [
+            1.563,
+            1.407,
+            1.563
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-22",
+          "translation": [
+            -1025.345,
+            36.029,
+            368.855
+          ],
+          "rotation": [
+            0.0,
+            -0.960768,
+            0.0,
+            0.277355
+          ],
+          "scale": [
+            1.425,
+            1.282,
+            1.425
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-23",
+          "translation": [
+            -1041.4,
+            36.968,
+            354.465
+          ],
+          "rotation": [
+            0.0,
+            -0.996012,
+            0.0,
+            0.089215
+          ],
+          "scale": [
+            1.12,
+            1.008,
+            1.12
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-24",
+          "translation": [
+            -1037.303,
+            36.478,
+            334.573
+          ],
+          "rotation": [
+            0.0,
+            -0.995873,
+            0.0,
+            0.090753
+          ],
+          "scale": [
+            1.567,
+            1.41,
+            1.567
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-25",
+          "translation": [
+            -1048.158,
+            37.327,
+            317.425
+          ],
+          "rotation": [
+            0.0,
+            -0.995895,
+            0.0,
+            0.090514
+          ],
+          "scale": [
+            1.261,
+            1.135,
+            1.261
+          ]
+        },
+        {
+          "id": "cotter-river-cobble-bar-26",
+          "translation": [
+            -969.617,
+            38.136,
+            277.262
+          ],
+          "rotation": [
+            0.0,
+            0.174108,
+            0.0,
+            0.984727
+          ],
+          "scale": [
+            1.471,
+            1.324,
+            1.471
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-river-riffle-foam-rocks",
+      "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+      "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cotter-river-riffle-0",
+          "translation": [
+            -1012.65,
+            35.192,
+            300.18
+          ],
+          "rotation": [
+            0.0,
+            0.806565,
+            0.0,
+            0.591145
+          ],
+          "scale": [
+            1.25,
+            1.25,
+            1.25
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-1",
+          "translation": [
+            -929.69,
+            38.66,
+            239.1
+          ],
+          "rotation": [
+            0.0,
+            0.919543,
+            0.0,
+            0.392988
+          ],
+          "scale": [
+            1.395,
+            1.395,
+            1.395
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-2",
+          "translation": [
+            -848.86,
+            39.719,
+            166.34
+          ],
+          "rotation": [
+            0.0,
+            0.903901,
+            0.0,
+            0.427741
+          ],
+          "scale": [
+            1.371,
+            1.371,
+            1.371
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-3",
+          "translation": [
+            -760.69,
+            36.548,
+            103.26
+          ],
+          "rotation": [
+            0.0,
+            0.848434,
+            0.0,
+            0.529302
+          ],
+          "scale": [
+            1.488,
+            1.488,
+            1.488
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-4",
+          "translation": [
+            -666.22,
+            33.228,
+            53.11
+          ],
+          "rotation": [
+            0.0,
+            0.845597,
+            0.0,
+            0.533822
+          ],
+          "scale": [
+            1.426,
+            1.426,
+            1.426
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-5",
+          "translation": [
+            -566.6,
+            33.085,
+            40.69
+          ],
+          "rotation": [
+            0.0,
+            0.650054,
+            0.0,
+            0.759888
+          ],
+          "scale": [
+            1.313,
+            1.313,
+            1.313
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-6",
+          "translation": [
+            -470.4,
+            33.032,
+            70.72
+          ],
+          "rotation": [
+            0.0,
+            0.592101,
+            0.0,
+            0.805864
+          ],
+          "scale": [
+            1.448,
+            1.448,
+            1.448
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-7",
+          "translation": [
+            -367.5,
+            32.617,
+            96.05
+          ],
+          "rotation": [
+            0.0,
+            0.737698,
+            0.0,
+            0.675131
+          ],
+          "scale": [
+            1.133,
+            1.133,
+            1.133
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-8",
+          "translation": [
+            -261.05,
+            33.224,
+            77.35
+          ],
+          "rotation": [
+            0.0,
+            0.777216,
+            0.0,
+            0.629234
+          ],
+          "scale": [
+            1.438,
+            1.438,
+            1.438
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-9",
+          "translation": [
+            -158.85,
+            33.646,
+            37.83
+          ],
+          "rotation": [
+            0.0,
+            0.86733,
+            0.0,
+            0.497734
+          ],
+          "scale": [
+            1.21,
+            1.21,
+            1.21
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-10",
+          "translation": [
+            -73.53,
+            26.917,
+            -29.83
+          ],
+          "rotation": [
+            0.0,
+            0.940653,
+            0.0,
+            0.339371
+          ],
+          "scale": [
+            1.499,
+            1.499,
+            1.499
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-11",
+          "translation": [
+            -37.04,
+            27.62,
+            -127.69
+          ],
+          "rotation": [
+            0.0,
+            0.990194,
+            0.0,
+            0.1397
+          ],
+          "scale": [
+            1.283,
+            1.283,
+            1.283
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-12",
+          "translation": [
+            9.87,
+            27.93,
+            -220.35
+          ],
+          "rotation": [
+            0.0,
+            0.921824,
+            0.0,
+            0.38761
+          ],
+          "scale": [
+            1.446,
+            1.446,
+            1.446
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-13",
+          "translation": [
+            -871.02,
+            56.108,
+            -633.5
+          ],
+          "rotation": [
+            0.0,
+            0.465524,
+            0.0,
+            0.885035
+          ],
+          "scale": [
+            1.328,
+            1.328,
+            1.328
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-14",
+          "translation": [
+            -780.75,
+            57.927,
+            -571.57
+          ],
+          "rotation": [
+            0.0,
+            0.458328,
+            0.0,
+            0.888783
+          ],
+          "scale": [
+            1.314,
+            1.314,
+            1.314
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-15",
+          "translation": [
+            -690.55,
+            47.831,
+            -507.35
+          ],
+          "rotation": [
+            0.0,
+            0.233483,
+            0.0,
+            0.972361
+          ],
+          "scale": [
+            1.143,
+            1.143,
+            1.143
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-16",
+          "translation": [
+            -653.3,
+            51.004,
+            -406.33
+          ],
+          "rotation": [
+            0.0,
+            -0.010759,
+            0.0,
+            0.999942
+          ],
+          "scale": [
+            1.177,
+            1.177,
+            1.177
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-17",
+          "translation": [
+            -682.84,
+            45.24,
+            -304.04
+          ],
+          "rotation": [
+            0.0,
+            -0.31016,
+            0.0,
+            0.950684
+          ],
+          "scale": [
+            1.438,
+            1.438,
+            1.438
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-18",
+          "translation": [
+            -748.6,
+            43.971,
+            -213.97
+          ],
+          "rotation": [
+            0.0,
+            -0.349046,
+            0.0,
+            0.937106
+          ],
+          "scale": [
+            1.407,
+            1.407,
+            1.407
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-19",
+          "translation": [
+            -824.38,
+            45.87,
+            -134.31
+          ],
+          "rotation": [
+            0.0,
+            -0.376874,
+            0.0,
+            0.926265
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-20",
+          "translation": [
+            -901.5,
+            44.815,
+            -54.68
+          ],
+          "rotation": [
+            0.0,
+            -0.386692,
+            0.0,
+            0.922209
+          ],
+          "scale": [
+            1.367,
+            1.367,
+            1.367
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-21",
+          "translation": [
+            -983.84,
+            43.959,
+            18.63
+          ],
+          "rotation": [
+            0.0,
+            -0.416837,
+            0.0,
+            0.908981
+          ],
+          "scale": [
+            1.331,
+            1.331,
+            1.331
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-22",
+          "translation": [
+            -1052.29,
+            41.188,
+            99.66
+          ],
+          "rotation": [
+            0.0,
+            -0.274933,
+            0.0,
+            0.961463
+          ],
+          "scale": [
+            1.523,
+            1.523,
+            1.523
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-23",
+          "translation": [
+            -1111.24,
+            42.363,
+            193.65
+          ],
+          "rotation": [
+            0.0,
+            -0.184038,
+            0.0,
+            0.982919
+          ],
+          "scale": [
+            1.217,
+            1.217,
+            1.217
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-24",
+          "translation": [
+            -1094.93,
+            44.223,
+            278.17
+          ],
+          "rotation": [
+            0.0,
+            0.462512,
+            0.0,
+            0.886613
+          ],
+          "scale": [
+            1.494,
+            1.494,
+            1.494
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-25",
+          "translation": [
+            -1009.62,
+            37.003,
+            401.01
+          ],
+          "rotation": [
+            0.0,
+            -0.961064,
+            0.0,
+            0.276327
+          ],
+          "scale": [
+            1.254,
+            1.254,
+            1.254
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-26",
+          "translation": [
+            -1018.04,
+            36.424,
+            387.62
+          ],
+          "rotation": [
+            0.0,
+            -0.961064,
+            0.0,
+            0.276327
+          ],
+          "scale": [
+            1.04,
+            1.04,
+            1.04
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-27",
+          "translation": [
+            -1026.46,
+            36.174,
+            374.23
+          ],
+          "rotation": [
+            0.0,
+            -0.961064,
+            0.0,
+            0.276327
+          ],
+          "scale": [
+            1.381,
+            1.381,
+            1.381
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-28",
+          "translation": [
+            -1034.88,
+            36.732,
+            360.84
+          ],
+          "rotation": [
+            0.0,
+            -0.961064,
+            0.0,
+            0.276327
+          ],
+          "scale": [
+            1.326,
+            1.326,
+            1.326
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-29",
+          "translation": [
+            -1039.01,
+            36.542,
+            346.38
+          ],
+          "rotation": [
+            0.0,
+            -0.995895,
+            0.0,
+            0.090514
+          ],
+          "scale": [
+            1.387,
+            1.387,
+            1.387
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-30",
+          "translation": [
+            -1041.72,
+            37.007,
+            331.56
+          ],
+          "rotation": [
+            0.0,
+            -0.996012,
+            0.0,
+            0.089215
+          ],
+          "scale": [
+            1.02,
+            1.02,
+            1.02
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-31",
+          "translation": [
+            -1044.42,
+            36.912,
+            316.74
+          ],
+          "rotation": [
+            0.0,
+            -0.995895,
+            0.0,
+            0.090514
+          ],
+          "scale": [
+            1.203,
+            1.203,
+            1.203
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-32",
+          "translation": [
+            -1046.453,
+            36.965,
+            305.623
+          ],
+          "rotation": [
+            0.0,
+            0.174108,
+            0.0,
+            0.984727
+          ],
+          "scale": [
+            1.273,
+            1.273,
+            1.273
+          ]
+        },
+        {
+          "id": "cotter-river-riffle-33",
+          "translation": [
+            -618.645,
+            32.642,
+            35.743
+          ],
+          "rotation": [
+            0.0,
+            0.174108,
+            0.0,
+            0.984727
+          ],
+          "scale": [
+            1.122,
+            1.122,
+            1.122
+          ]
+        }
+      ]
     }
   ],
   "textures": [
@@ -18238,5 +20728,5 @@
       "role": 0
     }
   ],
-  "expanded_triangle_count": 2778492
+  "expanded_triangle_count": 3045040
 }

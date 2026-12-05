@@ -193,7 +193,11 @@ pub fn toggle_minimized() -> bool {
 
 pub fn is_playable_craft(id: &str) -> bool {
     let t = id.trim();
-    t.eq_ignore_ascii_case(PLAYABLE_CRAFT_DID) || t.eq_ignore_ascii_case(PLAYABLE_CRAFT_SLUG)
+    t.eq_ignore_ascii_case(PLAYABLE_CRAFT_DID)
+        || t.eq_ignore_ascii_case(PLAYABLE_CRAFT_SLUG)
+        || crate::propulsion::CraftPropulsionSpec::default().matches_playable_id(t)
+        || t.starts_with("did:q42:design:convertible_")
+        || t.ends_with("-aero")
 }
 
 pub fn is_boarded(boarded_craft: Option<&str>) -> bool {

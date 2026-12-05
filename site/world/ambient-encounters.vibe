@@ -1,0 +1,51 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Streamed proximity & stillness lazy-loading policy + emergent idle wildlife choreography.
+// Loaded over HTTP at runtime (/world/ambient-encounters.vibe); never embedded into WASM.
+
+module ambient_encounters;
+
+// --- 1. Proximity & Stillness Lazy-Loading Tiers ---
+let moving_horizon_m = 135.0;
+let calm_horizon_m = 235.0;
+let idle_horizon_m = 340.0;
+
+let moving_hmc_horizon_m = 95.0;
+let calm_hmc_horizon_m = 175.0;
+let idle_hmc_horizon_m = 240.0;
+
+let moving_lod0_radius_m = 14.0;
+let calm_lod0_radius_m = 26.0;
+let idle_lod0_radius_m = 38.0;
+
+let moving_max_fetches_per_tick = 16;
+let calm_max_fetches_per_tick = 24;
+let idle_max_fetches_per_tick = 48;
+
+let moving_optional_exhibit_cap = 6;
+let calm_optional_exhibit_cap = 16;
+let idle_optional_exhibit_cap = 48;
+
+let calm_after_s = 2.0;
+let idle_after_s = 4.2;
+let motion_reset_speed_mps = 0.45;
+let camera_pan_reset_rad_s = 0.65;
+
+// --- 2. Emergent Idle Wildlife Encounters (Kangaroos & Australian Magpie Family) ---
+// Translational stillness lets wildlife emerge even while the visitor gently pans the camera to watch.
+let prefetch_wildlife_after_s = 1.6;
+let emerge_wildlife_after_s = 4.2;
+let emerge_duration_s = 6.2;
+let retreat_duration_s = 3.0;
+let startle_speed_mps = 1.25;
+
+let magpie_slug = "ambient-gymnorhina-family";
+let magpie_url = "/production/cotter-drive/assets/gymnorhina-tibicen-v2-skl1-9ffd34d80c39.10d";
+let magpie_sha256 = "9ffd34d80c393edf50c867e38cf55f9c493362d7106b366b38c177ce73e15d8e";
+
+let kangaroo_graze_slug = "ambient-macropus-graze";
+let kangaroo_graze_url = "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-e0732cf11521.10d";
+let kangaroo_graze_sha256 = "e0732cf115212620e3d404a512e165c7a1a20346c5c3b61d666fb9f87469c1a6";
+
+let kangaroo_play_slug = "ambient-macropus-play";
+let kangaroo_play_url = "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-539b591b3c03.10d";
+let kangaroo_play_sha256 = "539b591b3c035000bed22c1290caf3764e36bf845a9b51187940debf877c9aac";

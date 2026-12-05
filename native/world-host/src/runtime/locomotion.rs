@@ -684,7 +684,7 @@ impl LocomotionCore {
     }
 
     pub fn ground_y(&self) -> f64 {
-        terrain_datum_at(self.pos[0], self.pos[2])
+        active_walk_bounds_and_height(self.pos[0], self.pos[2]).0
     }
 
     pub fn altitude_m(&self) -> f64 {
@@ -1016,7 +1016,7 @@ impl LocomotionCore {
         };
         let _ = &mut dir_y;
 
-        let ground = terrain_datum_at(self.pos[0], self.pos[2]);
+        let ground = self.ground_y();
         let alt = (self.pos[1] - ground).max(0.0);
         let speed = fly_speed_mps(alt, self.keys_sprint);
 
@@ -1024,7 +1024,7 @@ impl LocomotionCore {
         self.pos[1] += vy * speed * dt;
         self.pos[2] += vz * speed * dt;
 
-        let next_ground = terrain_datum_at(self.pos[0], self.pos[2]);
+        let next_ground = self.ground_y();
         if self.pos[1] < next_ground + EYE_HEIGHT_M {
             self.pos[1] = next_ground + EYE_HEIGHT_M;
         }
@@ -1538,10 +1538,38 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
                 core.walk_goal = None;
             }
             core.step(dt_s, reduced);
-            w.camera.yaw = core.yaw;
-            w.camera.pitch = core.pitch;
-            w.camera.zoom = core.active_zoom();
-            w.camera.target = core.eye_target();
+            let mut cam_yaw = core.yaw;
+            let mut cam_pitch = core.pitch;
+            let mut cam_zoom = core.active_zoom();
+            let mut cam_target = core.eye_target();
+            if core.regime == ScaleRegime::LocalEnu && !core.rhizosphere_xray {
+                let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
+                    [
+                        cam_target[0] as f64,
+                        cam_target[1] as f64,
+                        cam_target[2] as f64,
+                    ],
+                    cam_yaw as f64,
+                    cam_pitch as f64,
+                    cam_zoom as f64,
+                    crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M,
+                    |gx, gz| active_walk_bounds_and_height(gx, gz).0,
+                );
+                if clamped.clamped {
+                    cam_pitch = clamped.pitch as f32;
+                    cam_zoom = clamped.distance as f32;
+                    cam_target = [
+                        clamped.target[0] as f32,
+                        clamped.target[1] as f32,
+                        clamped.target[2] as f32,
+                    ];
+                }
+                let _ = &mut cam_yaw;
+            }
+            w.camera.yaw = cam_yaw;
+            w.camera.pitch = cam_pitch;
+            w.camera.zoom = cam_zoom;
+            w.camera.target = cam_target;
             w.goal = w.camera.clone();
             core.last_camera_target = w.camera.target;
         });

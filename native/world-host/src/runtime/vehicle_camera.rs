@@ -424,21 +424,20 @@ impl GtaChaseCamera {
         };
         let final_dist = self.distance.max(0.20);
 
-        // 6. Compute world eye position matching world-host orbit convention & clamp above terrain.
-        let mut eye = orbit_eye_position(self.target, final_yaw, final_pitch, final_dist);
-        let mut ground_clamped = false;
-        let ground_y = height_at(eye[0], eye[2]);
-        let min_eye_y = ground_y + self.min_ground_clearance_m;
-        if ground_y.is_finite() && eye[1] < min_eye_y {
-            ground_clamped = true;
-            let needed_dy = min_eye_y - self.target[1];
-            let clamped_sin = (needed_dy / final_dist).clamp(-0.92, 0.92);
-            final_pitch = clamped_sin.asin().max(final_pitch);
-            eye = orbit_eye_position(self.target, final_yaw, final_pitch, final_dist);
-            if eye[1] < min_eye_y {
-                eye[1] = min_eye_y;
-            }
-        }
+        // 6. Compute world eye position matching world-host orbit convention & clamp sightline + eye above terrain.
+        let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
+            self.target,
+            final_yaw,
+            final_pitch,
+            final_dist,
+            self.min_ground_clearance_m,
+            &height_at,
+        );
+        self.target = clamped.target;
+        final_pitch = clamped.pitch;
+        let final_dist = clamped.distance.max(0.20);
+        let eye = clamped.eye;
+        let ground_clamped = clamped.clamped;
 
         ChaseCameraFrame {
             pose: DriveCameraPose {

@@ -5,7 +5,9 @@
 
 #[cfg(feature = "qualia-runtime")]
 pub mod graph;
+pub mod camera_boundary;
 pub mod native_accelerator;
+pub mod propulsion;
 #[cfg(feature = "qualia-runtime")]
 pub mod policy;
 pub mod port_4242_bridge;
