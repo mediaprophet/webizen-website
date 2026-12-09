@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
+
+<qualia://eco-intent/araucaria-cunninghamii/neural-3d-v2> a src-lic:ConvertedEmbodiment ;
+src-lic:compiled10dCrc32c 3730471190 ;
+prov:wasDerivedFrom <qualia://eco-intent/araucaria-cunninghamii/neural-3d-v2#source> .
+
+<qualia://eco-intent/araucaria-cunninghamii/neural-3d-v2#source> a src-lic:SourceAssetRecord ;
+src-lic:sourceFormat "glb" ;
+src-lic:sourceByteLength 9649652 ;
+src-lic:sourceCrc32c 2348045518 ;
+src-lic:sourceSha256 "5d17e754a32b5bf0db9ef9cb39c74b3f3d60e7beaade6b1d308f205998e47d27"^^xsd:hexBinary ;
+src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
+src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
+src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn. Neural 3D PBR synthesis via Hunyuan3D-2.1 (Apache-2.0) for araucaria-cunninghamii." .

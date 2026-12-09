@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
+
+<qualia://eco-intent/agrotis-infusa/neural-3d-v2> a src-lic:ConvertedEmbodiment ;
+src-lic:compiled10dCrc32c 3010968125 ;
+prov:wasDerivedFrom <qualia://eco-intent/agrotis-infusa/neural-3d-v2#source> .
+
+<qualia://eco-intent/agrotis-infusa/neural-3d-v2#source> a src-lic:SourceAssetRecord ;
+src-lic:sourceFormat "glb" ;
+src-lic:sourceByteLength 8290624 ;
+src-lic:sourceCrc32c 937531608 ;
+src-lic:sourceSha256 "243a8a30ec232fb2f2eeb961627fac2e5ff771f4647178611a325839b6c9412d"^^xsd:hexBinary ;
+src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
+src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
+src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn. Neural 3D PBR synthesis via Hunyuan3D-2.1 (Apache-2.0) for agrotis-infusa." .

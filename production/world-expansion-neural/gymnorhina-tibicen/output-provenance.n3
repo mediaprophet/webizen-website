@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
+
+<qualia://eco-intent/gymnorhina-tibicen/neural-3d-v2> a src-lic:ConvertedEmbodiment ;
+src-lic:compiled10dCrc32c 2932702954 ;
+prov:wasDerivedFrom <qualia://eco-intent/gymnorhina-tibicen/neural-3d-v2#source> .
+
+<qualia://eco-intent/gymnorhina-tibicen/neural-3d-v2#source> a src-lic:SourceAssetRecord ;
+src-lic:sourceFormat "glb" ;
+src-lic:sourceByteLength 6662064 ;
+src-lic:sourceCrc32c 4269152238 ;
+src-lic:sourceSha256 "637ed0901e933f5daba36af0a800b92b0617b8ac0fa0dcd034ab5ace65152b99"^^xsd:hexBinary ;
+src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
+src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
+src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn. Neural 3D PBR synthesis via Hunyuan3D-2.1 (Apache-2.0) from Wikimedia Commons CC BY-SA 4.0 reference photo of Australian Magpie (Gymnorhina tibicen)." .

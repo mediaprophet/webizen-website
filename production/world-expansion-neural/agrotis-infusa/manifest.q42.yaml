@@ -1,0 +1,38 @@
+schema: yaml-ld-q42/v2
+id: "qualia://eco-intent/agrotis-infusa/neural-3d-v2"
+archetype_10d: "output-archetype.10d"
+provenance_n3: "output-provenance.n3"
+quality_profile: "production16"
+open_master_manifest: null
+emf_first_v4:
+container_magic: "Q42EMF64"
+container_version: 4
+mat4_binding_tag: "MEMF"
+mat4_material_section_present: true
+epistemic_class: "VIS_ONLY"
+schema_134_epistemic_class: "ModelEstimate"
+emf_source_class: "UpliftedRgbPrior"
+band_validity_mask: "0x0001"
+fail_closed_non_visible: true
+default_standpoint: "HumanPhotopicD65"
+physiological_iovr_v2_bytes: 8
+impostor_v2_tag: "IMPO"
+impostor_v2_version: 2
+impostor_v2_header_bytes: 128
+impostor_v2_plane_align_bytes: 64
+impostor_section_present: false
+holographic_10d_v2:
+field_kind_holo: "0x0306"
+holo_present: true
+field_kind_cbld: "0x0305"
+cbld_present: true
+mstr_present: true
+ovoxel_volumetric_sidecar: false
+multiscale_strata:
+L0: "Continuum & Classical Field Mechanics"
+L1: "Rigid & Articulated Multi-Body Kinetics (PGA / XPBD / SKL2)"
+L2: "Soft-Body, Elastoplastic & Fluid Continuum"
+L3: "Molecular & Chemical Kinetics"
+L4: "Cellular, Tissue & Biological Morphogenesis"
+L5: "Ecological, Geomorphic & Planetary Systems"
+L6: "L6QuantumPhysics (Quantum Dynamics, Quantum Physics & Quantum Chemistry)"
