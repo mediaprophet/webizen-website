@@ -1,0 +1,3907 @@
+# Unified Plenum World Index — Australian Timeline Precincts, Corridors, Biomes & SKL1 Neural Models
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: CC-BY-NC-ND-4.0 / Permissive Commons (UDHR Art. 27(2) / ICESCR Art. 15(1)(c))
+
+@prefix plenum: <https://ns.webcivics.net/plenum#> .
+@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<qualia://plenum/world-index> a plenum:UnifiedWorldIndex ;
+    dcterms:title "Webizen Unified Plenum World Index — Australian Timeline World Map" ;
+    dcterms:creator "Timothy Charles Holborn" ;
+    dcterms:license "CC-BY-NC-ND-4.0" ;
+    plenum:enforcementMode "advisory" ;
+    plenum:humanReviewStatus "unreviewed_publish_as_is" ;
+    plenum:zoneCount 150 ;
+    plenum:preExistingZoneCount 25 ;
+    plenum:expansionZoneCount 125 ;
+    plenum:assetCount 399 ;
+    plenum:expansionRepoCount 266 ;
+    plenum:skl1NeuralModelCount 148 ;
+    plenum:osmSurveyedZoneCount 95 ;
+    plenum:epochClock <qualia://plenum/epoch-clock/HistoricalEpochClock> .
+
+<qualia://plenum/epoch-clock/HistoricalEpochClock> a plenum:HistoricalEpochClock ;
+    rdfs:label "HistoricalEpochClock (Pre-2013, 2013-2026, 2027+)" ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:validFromYear 2013 ;
+    plenum:validToYear 2026 ;
+    plenum:tick "calendar_year" ;
+    plenum:navigatorZone <qualia://plenum/zone/webizen-epoch-corridor-navigator> .
+
+<qualia://plenum/biome/canberra-basin-temperate-woodland> a plenum:NaturalBiome ;
+    plenum:biomeId "canberra-basin-temperate-woodland" ;
+    rdfs:label "Canberra basin temperate grassy woodland" ;
+    plenum:regionGroup "ACT / Southern Tablelands" ;
+    plenum:terrainZone <qualia://plenum/zone/canberra-basin-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/lake-burley-griffin-water> ;
+    geo:lat -35.293 ;
+    geo:long 149.126 ;
+    geo:alt 556.0 .
+
+<qualia://plenum/biome/snowy-high-country-alpine> a plenum:NaturalBiome ;
+    plenum:biomeId "snowy-high-country-alpine" ;
+    rdfs:label "Snowy Mountains high country" ;
+    plenum:regionGroup "NSW / VIC Australian Alps" ;
+    plenum:terrainZone <qualia://plenum/zone/snowy-high-country-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/alpine-boulder-river> ;
+    geo:lat -36.4559 ;
+    geo:long 148.2636 ;
+    geo:alt 1620.0 .
+
+<qualia://plenum/biome/fnq-daintree-wet-tropics> a plenum:NaturalBiome ;
+    plenum:biomeId "fnq-daintree-wet-tropics" ;
+    rdfs:label "Far North Queensland Daintree and coral coast" ;
+    plenum:regionGroup "Far North Queensland" ;
+    plenum:terrainZone <qualia://plenum/zone/fnq-daintree-coral-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/coral-sea-lagoon-estuary> ;
+    geo:lat -16.25 ;
+    geo:long 145.418 ;
+    geo:alt 18.0 .
+
+<qualia://plenum/biome/seq-noosa-wallum> a plenum:NaturalBiome ;
+    plenum:biomeId "seq-noosa-wallum" ;
+    rdfs:label "South East Queensland Noosa wallum" ;
+    plenum:regionGroup "South East Queensland" ;
+    plenum:terrainZone <qualia://plenum/zone/seq-noosa-wallum-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/subtropical-tidal-estuary> ;
+    geo:lat -26.395 ;
+    geo:long 153.092 ;
+    geo:alt 8.0 .
+
+<qualia://plenum/biome/northern-rivers-caldera> a plenum:NaturalBiome ;
+    plenum:biomeId "northern-rivers-caldera" ;
+    rdfs:label "Northern Rivers volcanic caldera" ;
+    plenum:regionGroup "Northern Rivers NSW" ;
+    plenum:terrainZone <qualia://plenum/zone/northern-rivers-caldera-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/wilsons-brunswick-river> ;
+    geo:lat -28.545 ;
+    geo:long 153.35 ;
+    geo:alt 145.0 .
+
+<qualia://plenum/biome/sydney-sandstone-harbour-coast> a plenum:NaturalBiome ;
+    plenum:biomeId "sydney-sandstone-harbour-coast" ;
+    rdfs:label "Sydney sandstone harbour coast" ;
+    plenum:regionGroup "Sydney Basin & Tasman Coast" ;
+    plenum:terrainZone <qualia://plenum/zone/sandstone-harbour-coast-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/harbour-tasman-swell> ;
+    geo:lat -33.8568 ;
+    geo:long 151.2153 ;
+    geo:alt 12.0 .
+
+<qualia://plenum/biome/nullarbor-bunda-karri-coast> a plenum:NaturalBiome ;
+    plenum:biomeId "nullarbor-bunda-karri-coast" ;
+    rdfs:label "Nullarbor, Bunda Cliffs, and Karri coast" ;
+    plenum:regionGroup "SA / WA Southern Coast" ;
+    plenum:terrainZone <qualia://plenum/zone/nullarbor-bunda-karri-terrain> ;
+    plenum:waterZone <qualia://plenum/zone/southern-ocean-cliff-surf> ;
+    geo:lat -31.65 ;
+    geo:long 131.12 ;
+    geo:alt 85.0 .
+
+<qualia://plenum/zone/aaa-environment> a plenum:SpatialZone ;
+    plenum:zoneId "aaa-environment" ;
+    rdfs:label "aaa-environment" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/aaa-environment" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/aaa-field> a plenum:SpatialZone ;
+    plenum:zoneId "aaa-field" ;
+    rdfs:label "aaa-field" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/aaa-field" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/aaa-instancing> a plenum:SpatialZone ;
+    plenum:zoneId "aaa-instancing" ;
+    rdfs:label "aaa-instancing" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/aaa-instancing" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/aaa-proof> a plenum:SpatialZone ;
+    plenum:zoneId "aaa-proof" ;
+    rdfs:label "aaa-proof" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/aaa-proof" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/aaa-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "aaa-terrain" ;
+    rdfs:label "aaa-terrain" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/aaa-terrain" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/artifacts> a plenum:SpatialZone ;
+    plenum:zoneId "artifacts" ;
+    rdfs:label "artifacts" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/artifacts" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/assets> a plenum:SpatialZone ;
+    plenum:zoneId "assets" ;
+    rdfs:label "assets" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/assets" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/base-tiles> a plenum:SpatialZone ;
+    plenum:zoneId "base-tiles" ;
+    rdfs:label "base-tiles" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/base-tiles" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 5 ;
+    plenum:streamRadiusMeters 10000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/campsite> a plenum:SpatialZone ;
+    plenum:zoneId "campsite" ;
+    rdfs:label "campsite" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/campsite" ;
+    geo:lat -35.3242 ;
+    geo:long 148.9445 ;
+    geo:alt 499.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 150.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/civics-kit> a plenum:SpatialZone ;
+    plenum:zoneId "civics-kit" ;
+    rdfs:label "civics-kit" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/civics-kit" ;
+    geo:lat -35.3235 ;
+    geo:long 148.9452 ;
+    geo:alt 500.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 200.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/cotter-drive> a plenum:SpatialZone ;
+    plenum:zoneId "cotter-drive" ;
+    rdfs:label "cotter-drive" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/cotter-drive" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/ground> a plenum:SpatialZone ;
+    plenum:zoneId "ground" ;
+    rdfs:label "ground" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/ground" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/holographic-v2> a plenum:SpatialZone ;
+    plenum:zoneId "holographic-v2" ;
+    rdfs:label "holographic-v2" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/holographic-v2" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/journeys> a plenum:SpatialZone ;
+    plenum:zoneId "journeys" ;
+    rdfs:label "journeys" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/journeys" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/loader> a plenum:SpatialZone ;
+    plenum:zoneId "loader" ;
+    rdfs:label "loader" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/loader" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/lush-woodland> a plenum:SpatialZone ;
+    plenum:zoneId "lush-woodland" ;
+    rdfs:label "lush-woodland" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/lush-woodland" ;
+    geo:lat -35.3258 ;
+    geo:long 148.9422 ;
+    geo:alt 504.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 300.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/native-world> a plenum:SpatialZone ;
+    plenum:zoneId "native-world" ;
+    rdfs:label "native-world" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/native-world" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/previews> a plenum:SpatialZone ;
+    plenum:zoneId "previews" ;
+    rdfs:label "previews" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/previews" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/recipes> a plenum:SpatialZone ;
+    plenum:zoneId "recipes" ;
+    rdfs:label "recipes" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/recipes" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/river-habitat> a plenum:SpatialZone ;
+    plenum:zoneId "river-habitat" ;
+    rdfs:label "river-habitat" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/river-habitat" ;
+    geo:lat -35.325 ;
+    geo:long 148.9432 ;
+    geo:alt 495.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 250.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/space-camp> a plenum:SpatialZone ;
+    plenum:zoneId "space-camp" ;
+    rdfs:label "space-camp" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/space-camp" ;
+    geo:lat -35.322 ;
+    geo:long 148.9465 ;
+    geo:alt 502.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 220.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/species-cohort> a plenum:SpatialZone ;
+    plenum:zoneId "species-cohort" ;
+    rdfs:label "species-cohort" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/species-cohort" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/terrain-v2> a plenum:SpatialZone ;
+    plenum:zoneId "terrain-v2" ;
+    rdfs:label "terrain-v2" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/terrain-v2" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 20 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/world-tiles> a plenum:SpatialZone ;
+    plenum:zoneId "world-tiles" ;
+    rdfs:label "world-tiles" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/world-tiles" ;
+    geo:lat -35.3247 ;
+    geo:long 148.9438 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/zones> a plenum:SpatialZone ;
+    plenum:zoneId "zones" ;
+    rdfs:label "zones" ;
+    plenum:zoneCategory "production_zone" ;
+    plenum:regionGroup "Cotter & Canberra Core Production" ;
+    plenum:relativeDir "/production/zones" ;
+    geo:lat -35.3245 ;
+    geo:long 148.944 ;
+    geo:alt 498.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 1200.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" .
+
+<qualia://plenum/zone/canberra-parliament-house> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-parliament-house" ;
+    rdfs:label "Australian Parliament House Canberra (OSM Surveyed Precinct)" ;
+    plenum:zoneCategory "canberra_civic_precinct" ;
+    plenum:regionGroup "Canberra Parliamentary Triangle" ;
+    plenum:relativeDir "/poiesis/canberra-parliament-house" ;
+    geo:lat -35.308 ;
+    geo:long 149.1245 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 650.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-04" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/canberra-old-parliament-house> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-old-parliament-house" ;
+    rdfs:label "Old Parliament House & Parkes Place Precinct Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_civic_precinct" ;
+    plenum:regionGroup "Canberra Parliamentary Triangle" ;
+    plenum:relativeDir "/poiesis/canberra-old-parliament-house" ;
+    geo:lat -35.3019 ;
+    geo:long 149.12985 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 650.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-04" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/aboriginal-tent-embassy-precinct> a plenum:SpatialZone ;
+    plenum:zoneId "aboriginal-tent-embassy-precinct" ;
+    rdfs:label "Aboriginal Tent Embassy Precinct (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_civic_precinct" ;
+    plenum:regionGroup "Canberra Parliamentary Triangle" ;
+    plenum:relativeDir "/poiesis/aboriginal-tent-embassy-precinct" ;
+    geo:lat -35.301 ;
+    geo:long 149.13 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 650.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-04" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/reconciliation-place-promenade-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "reconciliation-place-promenade-canberra" ;
+    rdfs:label "Reconciliation Place Promenade Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_civic_precinct" ;
+    plenum:regionGroup "Canberra Parliamentary Triangle" ;
+    plenum:relativeDir "/poiesis/reconciliation-place-promenade-canberra" ;
+    geo:lat -35.3 ;
+    geo:long 149.133 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 650.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-04" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/federation-mall-civics-stage-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "federation-mall-civics-stage-canberra" ;
+    rdfs:label "Federation Mall Civics Stage Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_civic_precinct" ;
+    plenum:regionGroup "Canberra Parliamentary Triangle" ;
+    plenum:relativeDir "/poiesis/federation-mall-civics-stage-canberra" ;
+    geo:lat -35.299 ;
+    geo:long 149.131 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 650.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-04" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/canberra-early-morning-centre> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-early-morning-centre" ;
+    rdfs:label "Canberra Early Morning Centre (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_hackathon_campus" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/canberra-early-morning-centre" ;
+    geo:lat -35.278 ;
+    geo:long 149.13 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 550.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-05" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/anu-hanna-neumann-hackathon-hub> a plenum:SpatialZone ;
+    plenum:zoneId "anu-hanna-neumann-hackathon-hub" ;
+    rdfs:label "ANU Hanna Neumann Hackathon Hub (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_hackathon_campus" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/anu-hanna-neumann-hackathon-hub" ;
+    geo:lat -35.277 ;
+    geo:long 149.119 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 550.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-05" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/anu-kambri-cultural-pavilion> a plenum:SpatialZone ;
+    plenum:zoneId "anu-kambri-cultural-pavilion" ;
+    rdfs:label "ANU Kambri Cultural Pavilion (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_hackathon_campus" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/anu-kambri-cultural-pavilion" ;
+    geo:lat -35.277 ;
+    geo:long 149.122 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 550.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-05" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/unsw-canberra-reid-campus> a plenum:SpatialZone ;
+    plenum:zoneId "unsw-canberra-reid-campus" ;
+    rdfs:label "UNSW Canberra Reid Lecture Pavilion (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_hackathon_campus" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/unsw-canberra-reid-campus" ;
+    geo:lat -35.282 ;
+    geo:long 149.142 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 550.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-05" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/unsw-adfa-innovation-auditorium> a plenum:SpatialZone ;
+    plenum:zoneId "unsw-adfa-innovation-auditorium" ;
+    rdfs:label "UNSW ADFA Innovation Auditorium (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_hackathon_campus" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/unsw-adfa-innovation-auditorium" ;
+    geo:lat -35.291 ;
+    geo:long 149.166 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 35 ;
+    plenum:streamRadiusMeters 550.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-05" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/national-convention-centre-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "national-convention-centre-canberra" ;
+    rdfs:label "National Convention Centre Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/national-convention-centre-canberra" ;
+    geo:lat -35.2845 ;
+    geo:long 149.1315 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/telstra-tower-black-mountain> a plenum:SpatialZone ;
+    plenum:zoneId "telstra-tower-black-mountain" ;
+    rdfs:label "Telstra Tower Black Mountain (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/telstra-tower-black-mountain" ;
+    geo:lat -35.2756 ;
+    geo:long 149.0986 ;
+    geo:alt 812.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/canberra-metro-lrv-tram> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-metro-lrv-tram" ;
+    rdfs:label "Canberra Metro light rail vehicle" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/canberra-metro-lrv-tram" ;
+    geo:lat -35.2788 ;
+    geo:long 149.1292 ;
+    geo:alt 576.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" .
+
+<qualia://plenum/zone/canberra-metro-station-platform> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-metro-station-platform" ;
+    rdfs:label "Canberra Metro station platform (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/canberra-metro-station-platform" ;
+    geo:lat -35.278 ;
+    geo:long 149.129 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/commonwealth-avenue-bridge-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "commonwealth-avenue-bridge-canberra" ;
+    rdfs:label "Commonwealth Avenue Bridge Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/commonwealth-avenue-bridge-canberra" ;
+    geo:lat -35.296 ;
+    geo:long 149.13 ;
+    geo:alt 556.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/kings-avenue-bridge-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "kings-avenue-bridge-canberra" ;
+    rdfs:label "Kings Avenue Bridge Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/kings-avenue-bridge-canberra" ;
+    geo:lat -35.302 ;
+    geo:long 149.14 ;
+    geo:alt 556.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/national-carillon-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "national-carillon-canberra" ;
+    rdfs:label "National Carillon Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/national-carillon-canberra" ;
+    geo:lat -35.2988 ;
+    geo:long 149.1417 ;
+    geo:alt 556.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/captain-cook-memorial-jet-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "captain-cook-memorial-jet-canberra" ;
+    rdfs:label "Captain Cook Memorial Jet Canberra (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/captain-cook-memorial-jet-canberra" ;
+    geo:lat -35.29 ;
+    geo:long 149.128 ;
+    geo:alt 556.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/canberra-garema-place-civic-pavilion> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-garema-place-civic-pavilion" ;
+    rdfs:label "Garema Place civic pavilion (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/canberra-garema-place-civic-pavilion" ;
+    geo:lat -35.2785 ;
+    geo:long 149.132 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/canberra-griffin-midrise-office-building> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-griffin-midrise-office-building" ;
+    rdfs:label "Griffin-code mid-rise office building (OSM Surveyed)" ;
+    plenum:zoneCategory "canberra_cityscape_precinct" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/canberra-griffin-midrise-office-building" ;
+    geo:lat -35.281 ;
+    geo:long 149.131 ;
+    geo:alt 575.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/webizen-epoch-corridor-navigator> a plenum:SpatialZone ;
+    plenum:zoneId "webizen-epoch-corridor-navigator" ;
+    rdfs:label "Epoch Sundial and Continental Route Wayfinder Plinth" ;
+    plenum:zoneCategory "epoch_navigator" ;
+    plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
+    plenum:relativeDir "/poiesis/webizen-epoch-corridor-navigator" ;
+    geo:lat -35.3005 ;
+    geo:long 149.131 ;
+    geo:alt 560.0 ;
+    plenum:priorityLayer 40 ;
+    plenum:streamRadiusMeters 250.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-06" .
+
+<qualia://plenum/zone/melbourne-convention-exhibition-centre> a plenum:SpatialZone ;
+    plenum:zoneId "melbourne-convention-exhibition-centre" ;
+    rdfs:label "Melbourne Convention and Exhibition Centre (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/melbourne-convention-exhibition-centre" ;
+    geo:lat -37.825 ;
+    geo:long 144.954 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/state-library-victoria> a plenum:SpatialZone ;
+    plenum:zoneId "state-library-victoria" ;
+    rdfs:label "State Library Victoria & Swanston Forecourt Melbourne (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/state-library-victoria" ;
+    geo:lat -37.8098 ;
+    geo:long 144.9647 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/rmit-swanston-academic-building> a plenum:SpatialZone ;
+    plenum:zoneId "rmit-swanston-academic-building" ;
+    rdfs:label "RMIT Swanston Academic Building (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/rmit-swanston-academic-building" ;
+    geo:lat -37.808 ;
+    geo:long 144.963 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/parliament-house-victoria> a plenum:SpatialZone ;
+    plenum:zoneId "parliament-house-victoria" ;
+    rdfs:label "Parliament House Victoria (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/parliament-house-victoria" ;
+    geo:lat -37.811 ;
+    geo:long 144.974 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/melbourne-collins-street-heritage-building> a plenum:SpatialZone ;
+    plenum:zoneId "melbourne-collins-street-heritage-building" ;
+    rdfs:label "Collins Street Heritage Chamber (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/melbourne-collins-street-heritage-building" ;
+    geo:lat -37.815 ;
+    geo:long 144.964 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/unimelb-old-quadrangle> a plenum:SpatialZone ;
+    plenum:zoneId "unimelb-old-quadrangle" ;
+    rdfs:label "University of Melbourne Old Quadrangle (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/unimelb-old-quadrangle" ;
+    geo:lat -37.798 ;
+    geo:long 144.961 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/unimelb-melbourne-connect> a plenum:SpatialZone ;
+    plenum:zoneId "unimelb-melbourne-connect" ;
+    rdfs:label "Melbourne Connect (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/unimelb-melbourne-connect" ;
+    geo:lat -37.8 ;
+    geo:long 144.963 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/melbourne-goods-shed-docklands> a plenum:SpatialZone ;
+    plenum:zoneId "melbourne-goods-shed-docklands" ;
+    rdfs:label "Goods Shed Docklands (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/melbourne-goods-shed-docklands" ;
+    geo:lat -37.814 ;
+    geo:long 144.95 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/melbourne-southbank-pedestrian-bridge> a plenum:SpatialZone ;
+    plenum:zoneId "melbourne-southbank-pedestrian-bridge" ;
+    rdfs:label "Southbank Pedestrian Bridge (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Melbourne (VIC)" ;
+    plenum:relativeDir "/poiesis/melbourne-southbank-pedestrian-bridge" ;
+    geo:lat -37.821 ;
+    geo:long 144.963 ;
+    geo:alt 24.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-07" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/icc-sydney-convention-centre> a plenum:SpatialZone ;
+    plenum:zoneId "icc-sydney-convention-centre" ;
+    rdfs:label "ICC Sydney convention centre (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/icc-sydney-convention-centre" ;
+    geo:lat -33.8765 ;
+    geo:long 151.1998 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/circular-quay-ferry-wharf> a plenum:SpatialZone ;
+    plenum:zoneId "circular-quay-ferry-wharf" ;
+    rdfs:label "Circular Quay ferry wharf (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/circular-quay-ferry-wharf" ;
+    geo:lat -33.8612 ;
+    geo:long 151.2108 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/the-rocks-sandstone-heritage-terrace> a plenum:SpatialZone ;
+    plenum:zoneId "the-rocks-sandstone-heritage-terrace" ;
+    rdfs:label "The Rocks sandstone heritage terrace (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/the-rocks-sandstone-heritage-terrace" ;
+    geo:lat -33.8598 ;
+    geo:long 151.2087 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/sydney-central-clocktower-concourse> a plenum:SpatialZone ;
+    plenum:zoneId "sydney-central-clocktower-concourse" ;
+    rdfs:label "Sydney Central clocktower concourse (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/sydney-central-clocktower-concourse" ;
+    geo:lat -33.8829 ;
+    geo:long 151.2066 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/uts-broadway-innovation-podium> a plenum:SpatialZone ;
+    plenum:zoneId "uts-broadway-innovation-podium" ;
+    rdfs:label "UTS Broadway innovation podium (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/uts-broadway-innovation-podium" ;
+    geo:lat -33.8832 ;
+    geo:long 151.2007 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/south-eveleigh-locomotive-workshop> a plenum:SpatialZone ;
+    plenum:zoneId "south-eveleigh-locomotive-workshop" ;
+    rdfs:label "South Eveleigh locomotive workshop (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/south-eveleigh-locomotive-workshop" ;
+    geo:lat -33.8947 ;
+    geo:long 151.1934 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/usyd-main-quadrangle> a plenum:SpatialZone ;
+    plenum:zoneId "usyd-main-quadrangle" ;
+    rdfs:label "University of Sydney main quadrangle (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/usyd-main-quadrangle" ;
+    geo:lat -33.8855 ;
+    geo:long 151.1885 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/unsw-sydney-scientia-pavilion> a plenum:SpatialZone ;
+    plenum:zoneId "unsw-sydney-scientia-pavilion" ;
+    rdfs:label "UNSW Sydney Scientia pavilion (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Sydney (NSW)" ;
+    plenum:relativeDir "/poiesis/unsw-sydney-scientia-pavilion" ;
+    geo:lat -33.9173 ;
+    geo:long 151.2312 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-08" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/brisbane-convention-exhibition-centre> a plenum:SpatialZone ;
+    plenum:zoneId "brisbane-convention-exhibition-centre" ;
+    rdfs:label "Brisbane Convention and Exhibition Centre (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Brisbane (QLD)" ;
+    plenum:relativeDir "/poiesis/brisbane-convention-exhibition-centre" ;
+    geo:lat -27.4767 ;
+    geo:long 153.0176 ;
+    geo:alt 22.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/south-bank-grand-arbour-brisbane> a plenum:SpatialZone ;
+    plenum:zoneId "south-bank-grand-arbour-brisbane" ;
+    rdfs:label "South Bank Grand Arbour Brisbane (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Brisbane (QLD)" ;
+    plenum:relativeDir "/poiesis/south-bank-grand-arbour-brisbane" ;
+    geo:lat -27.4788 ;
+    geo:long 153.023 ;
+    geo:alt 22.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/qut-gardens-point-stem-hub> a plenum:SpatialZone ;
+    plenum:zoneId "qut-gardens-point-stem-hub" ;
+    rdfs:label "QUT Gardens Point STEM hub (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Brisbane (QLD)" ;
+    plenum:relativeDir "/poiesis/qut-gardens-point-stem-hub" ;
+    geo:lat -27.4774 ;
+    geo:long 153.028 ;
+    geo:alt 22.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/brisbane-tc-beirne-startup-precinct> a plenum:SpatialZone ;
+    plenum:zoneId "brisbane-tc-beirne-startup-precinct" ;
+    rdfs:label "TC Beirne startup precinct (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Brisbane (QLD)" ;
+    plenum:relativeDir "/poiesis/brisbane-tc-beirne-startup-precinct" ;
+    geo:lat -27.4572 ;
+    geo:long 153.0362 ;
+    geo:alt 22.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/griffith-gold-coast-knowledge-building> a plenum:SpatialZone ;
+    plenum:zoneId "griffith-gold-coast-knowledge-building" ;
+    rdfs:label "Griffith Gold Coast knowledge building (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Gold Coast (QLD)" ;
+    plenum:relativeDir "/poiesis/griffith-gold-coast-knowledge-building" ;
+    geo:lat -27.9628 ;
+    geo:long 153.3812 ;
+    geo:alt 22.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/cairns-convention-centre> a plenum:SpatialZone ;
+    plenum:zoneId "cairns-convention-centre" ;
+    rdfs:label "Cairns Convention Centre (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Cairns (FNQ)" ;
+    plenum:relativeDir "/poiesis/cairns-convention-centre" ;
+    geo:lat -16.9192 ;
+    geo:long 145.7778 ;
+    geo:alt 8.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/cairns-reef-fleet-terminal-wharf> a plenum:SpatialZone ;
+    plenum:zoneId "cairns-reef-fleet-terminal-wharf" ;
+    rdfs:label "Cairns Reef Fleet terminal wharf (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Cairns (FNQ)" ;
+    plenum:relativeDir "/poiesis/cairns-reef-fleet-terminal-wharf" ;
+    geo:lat -16.9186 ;
+    geo:long 145.7796 ;
+    geo:alt 8.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/jcu-cairns-tropical-research-hub> a plenum:SpatialZone ;
+    plenum:zoneId "jcu-cairns-tropical-research-hub" ;
+    rdfs:label "JCU Cairns tropical research hub (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Cairns (FNQ)" ;
+    plenum:relativeDir "/poiesis/jcu-cairns-tropical-research-hub" ;
+    geo:lat -16.8158 ;
+    geo:long 145.686 ;
+    geo:alt 8.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/perth-convention-exhibition-centre> a plenum:SpatialZone ;
+    plenum:zoneId "perth-convention-exhibition-centre" ;
+    rdfs:label "Perth Convention and Exhibition Centre (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Perth (WA)" ;
+    plenum:relativeDir "/poiesis/perth-convention-exhibition-centre" ;
+    geo:lat -31.9568 ;
+    geo:long 115.8538 ;
+    geo:alt 14.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/elizabeth-quay-footbridge-perth> a plenum:SpatialZone ;
+    plenum:zoneId "elizabeth-quay-footbridge-perth" ;
+    rdfs:label "Elizabeth Quay footbridge Perth (OSM Surveyed)" ;
+    plenum:zoneCategory "interstate_city_precinct" ;
+    plenum:regionGroup "Perth (WA)" ;
+    plenum:relativeDir "/poiesis/elizabeth-quay-footbridge-perth" ;
+    geo:lat -31.9576 ;
+    geo:long 115.8578 ;
+    geo:alt 14.0 ;
+    plenum:priorityLayer 30 ;
+    plenum:streamRadiusMeters 600.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-09" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/canberra-basin-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "canberra-basin-terrain" ;
+    rdfs:label "Canberra Basin Temperate Woodland Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/canberra-basin-terrain" ;
+    geo:lat -35.293 ;
+    geo:long 149.126 ;
+    geo:alt 556.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/lake-burley-griffin-water> a plenum:SpatialZone ;
+    plenum:zoneId "lake-burley-griffin-water" ;
+    rdfs:label "Lake Burley Griffin Water" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/lake-burley-griffin-water" ;
+    geo:lat -35.293 ;
+    geo:long 149.126 ;
+    geo:alt 556.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/snowy-high-country-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "snowy-high-country-terrain" ;
+    rdfs:label "Snowy High Country Alpine Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/snowy-high-country-terrain" ;
+    geo:lat -36.4559 ;
+    geo:long 148.2636 ;
+    geo:alt 1620.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/snowy-high-country-alpine> .
+
+<qualia://plenum/zone/alpine-boulder-river> a plenum:SpatialZone ;
+    plenum:zoneId "alpine-boulder-river" ;
+    rdfs:label "Alpine Boulder River" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/alpine-boulder-river" ;
+    geo:lat -36.4559 ;
+    geo:long 148.2636 ;
+    geo:alt 1620.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/snowy-high-country-alpine> .
+
+<qualia://plenum/zone/fnq-daintree-coral-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "fnq-daintree-coral-terrain" ;
+    rdfs:label "Daintree and Coral Coast Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/fnq-daintree-coral-terrain" ;
+    geo:lat -16.25 ;
+    geo:long 145.418 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/fnq-daintree-wet-tropics> .
+
+<qualia://plenum/zone/coral-sea-lagoon-estuary> a plenum:SpatialZone ;
+    plenum:zoneId "coral-sea-lagoon-estuary" ;
+    rdfs:label "Coral Sea Lagoon Estuary" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/coral-sea-lagoon-estuary" ;
+    geo:lat -16.25 ;
+    geo:long 145.418 ;
+    geo:alt 18.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/fnq-daintree-wet-tropics> .
+
+<qualia://plenum/zone/seq-noosa-wallum-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "seq-noosa-wallum-terrain" ;
+    rdfs:label "Noosa Wallum Heath Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/seq-noosa-wallum-terrain" ;
+    geo:lat -26.395 ;
+    geo:long 153.092 ;
+    geo:alt 8.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/seq-noosa-wallum> .
+
+<qualia://plenum/zone/subtropical-tidal-estuary> a plenum:SpatialZone ;
+    plenum:zoneId "subtropical-tidal-estuary" ;
+    rdfs:label "Subtropical Tidal Estuary" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/subtropical-tidal-estuary" ;
+    geo:lat -26.395 ;
+    geo:long 153.092 ;
+    geo:alt 8.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/seq-noosa-wallum> .
+
+<qualia://plenum/zone/northern-rivers-caldera-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "northern-rivers-caldera-terrain" ;
+    rdfs:label "Northern Rivers Volcanic Caldera Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/northern-rivers-caldera-terrain" ;
+    geo:lat -28.545 ;
+    geo:long 153.35 ;
+    geo:alt 145.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/northern-rivers-caldera> .
+
+<qualia://plenum/zone/wilsons-brunswick-river> a plenum:SpatialZone ;
+    plenum:zoneId "wilsons-brunswick-river" ;
+    rdfs:label "Wilsons and Brunswick River" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/wilsons-brunswick-river" ;
+    geo:lat -28.545 ;
+    geo:long 153.35 ;
+    geo:alt 145.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/northern-rivers-caldera> .
+
+<qualia://plenum/zone/sandstone-harbour-coast-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "sandstone-harbour-coast-terrain" ;
+    rdfs:label "Sydney Sandstone Harbour Coast Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/sandstone-harbour-coast-terrain" ;
+    geo:lat -33.8568 ;
+    geo:long 151.2153 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/sydney-sandstone-harbour-coast> .
+
+<qualia://plenum/zone/harbour-tasman-swell> a plenum:SpatialZone ;
+    plenum:zoneId "harbour-tasman-swell" ;
+    rdfs:label "Harbour and Tasman Swell" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/harbour-tasman-swell" ;
+    geo:lat -33.8568 ;
+    geo:long 151.2153 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/sydney-sandstone-harbour-coast> .
+
+<qualia://plenum/zone/nullarbor-bunda-karri-terrain> a plenum:SpatialZone ;
+    plenum:zoneId "nullarbor-bunda-karri-terrain" ;
+    rdfs:label "Nullarbor, Bunda Cliff and Karri-Coast Terrain" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/nullarbor-bunda-karri-terrain" ;
+    geo:lat -31.65 ;
+    geo:long 131.12 ;
+    geo:alt 85.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/nullarbor-bunda-karri-coast> .
+
+<qualia://plenum/zone/southern-ocean-cliff-surf> a plenum:SpatialZone ;
+    plenum:zoneId "southern-ocean-cliff-surf" ;
+    rdfs:label "Southern Ocean Cliff Surf" ;
+    plenum:zoneCategory "natural_biome_kit" ;
+    plenum:regionGroup "Australian Natural Biomes" ;
+    plenum:relativeDir "/eco-intent/southern-ocean-cliff-surf" ;
+    geo:lat -31.65 ;
+    geo:long 131.12 ;
+    geo:alt 85.0 ;
+    plenum:priorityLayer 10 ;
+    plenum:streamRadiusMeters 4000.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-10" ;
+    plenum:biome <qualia://plenum/biome/nullarbor-bunda-karri-coast> .
+
+<qualia://plenum/zone/corridor-northbourne-commonwealth-axis> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-northbourne-commonwealth-axis" ;
+    rdfs:label "Northbourne and Commonwealth avenue axis (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-northbourne-commonwealth-axis" ;
+    geo:lat -35.28 ;
+    geo:long 149.13 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "urban-axis" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-barton-highway-a25> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-barton-highway-a25" ;
+    rdfs:label "Barton Highway A25 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-barton-highway-a25" ;
+    geo:lat -35.07 ;
+    geo:long 149.03 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A25" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-federal-highway-m23> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-federal-highway-m23" ;
+    rdfs:label "Federal Highway M23 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-federal-highway-m23" ;
+    geo:lat -35.12 ;
+    geo:long 149.37 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "M23" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-kings-highway-b52> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-kings-highway-b52" ;
+    rdfs:label "Kings Highway B52 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-kings-highway-b52" ;
+    geo:lat -35.55 ;
+    geo:long 149.95 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B52" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-monaro-highway-b23> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-monaro-highway-b23" ;
+    rdfs:label "Monaro Highway B23 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-monaro-highway-b23" ;
+    geo:lat -35.72 ;
+    geo:long 149.15 ;
+    geo:alt 940.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B23" ;
+    plenum:biome <qualia://plenum/biome/snowy-high-country-alpine> .
+
+<qualia://plenum/zone/corridor-snowy-mountains-highway-b72> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-snowy-mountains-highway-b72" ;
+    rdfs:label "Snowy Mountains Highway B72 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-snowy-mountains-highway-b72" ;
+    geo:lat -35.58 ;
+    geo:long 148.3 ;
+    geo:alt 940.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B72" ;
+    plenum:biome <qualia://plenum/biome/snowy-high-country-alpine> .
+
+<qualia://plenum/zone/corridor-hume-highway-m31> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-hume-highway-m31" ;
+    rdfs:label "Hume Highway M31 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-hume-highway-m31" ;
+    geo:lat -35.02 ;
+    geo:long 148.9 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "M31" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-olympic-highway-a41> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-olympic-highway-a41" ;
+    rdfs:label "Olympic Highway A41 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-olympic-highway-a41" ;
+    geo:lat -35.12 ;
+    geo:long 147.37 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A41" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-sturt-highway-a20> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-sturt-highway-a20" ;
+    rdfs:label "Sturt Highway A20 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-sturt-highway-a20" ;
+    geo:lat -34.55 ;
+    geo:long 146.4 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A20" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-princes-highway-south-a1> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-princes-highway-south-a1" ;
+    rdfs:label "Princes Highway south A1 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-princes-highway-south-a1" ;
+    geo:lat -35.91 ;
+    geo:long 150.08 ;
+    geo:alt 35.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A1" ;
+    plenum:biome <qualia://plenum/biome/sydney-sandstone-harbour-coast> .
+
+<qualia://plenum/zone/corridor-maroondah-high-country-b300> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-maroondah-high-country-b300" ;
+    rdfs:label "Maroondah Highway B300 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-maroondah-high-country-b300" ;
+    geo:lat -37.38 ;
+    geo:long 145.62 ;
+    geo:alt 940.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B300" ;
+    plenum:biome <qualia://plenum/biome/snowy-high-country-alpine> .
+
+<qualia://plenum/zone/corridor-great-ocean-road-b100> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-great-ocean-road-b100" ;
+    rdfs:label "Great Ocean Road B100 (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-great-ocean-road-b100" ;
+    geo:lat -38.68 ;
+    geo:long 143.39 ;
+    geo:alt 35.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-11" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B100" ;
+    plenum:biome <qualia://plenum/biome/nullarbor-bunda-karri-coast> .
+
+<qualia://plenum/zone/corridor-newell-highway-a39> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-newell-highway-a39" ;
+    rdfs:label "Newell Highway A39 red-soil plain corridor (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-newell-highway-a39" ;
+    geo:lat -30.3 ;
+    geo:long 149.8 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A39" ;
+    plenum:biome <qualia://plenum/biome/canberra-basin-temperate-woodland> .
+
+<qualia://plenum/zone/corridor-gwydir-highway-b76> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-gwydir-highway-b76" ;
+    rdfs:label "Gwydir Highway B76 Gibraltar Range rock-cut (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-gwydir-highway-b76" ;
+    geo:lat -29.6 ;
+    geo:long 152.3 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B76" ;
+    plenum:biome <qualia://plenum/biome/northern-rivers-caldera> .
+
+<qualia://plenum/zone/corridor-bruxner-highway-b60> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-bruxner-highway-b60" ;
+    rdfs:label "Bruxner Highway B60 ridge-and-valley corridor (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-bruxner-highway-b60" ;
+    geo:lat -28.9 ;
+    geo:long 152.8 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "B60" ;
+    plenum:biome <qualia://plenum/biome/northern-rivers-caldera> .
+
+<qualia://plenum/zone/corridor-new-england-highway-a15> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-new-england-highway-a15" ;
+    rdfs:label "New England Highway A15 tablelands crest (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-new-england-highway-a15" ;
+    geo:lat -29.7 ;
+    geo:long 151.7 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A15" ;
+    plenum:biome <qualia://plenum/biome/northern-rivers-caldera> .
+
+<qualia://plenum/zone/corridor-pacific-highway-m1> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-pacific-highway-m1" ;
+    rdfs:label "Pacific Highway M1 coastal viaduct (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-pacific-highway-m1" ;
+    geo:lat -30.3 ;
+    geo:long 153.1 ;
+    geo:alt 35.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "M1" ;
+    plenum:biome <qualia://plenum/biome/sydney-sandstone-harbour-coast> .
+
+<qualia://plenum/zone/corridor-sunshine-motorway-mary-valley> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-sunshine-motorway-mary-valley" ;
+    rdfs:label "Sunshine Motorway and Mary Valley hinterland road (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-sunshine-motorway-mary-valley" ;
+    geo:lat -26.4 ;
+    geo:long 152.9 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "M1-link" ;
+    plenum:biome <qualia://plenum/biome/seq-noosa-wallum> .
+
+<qualia://plenum/zone/corridor-bruce-highway-north-a1> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-bruce-highway-north-a1" ;
+    rdfs:label "Bruce Highway A1 tropical plain creek bridge (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-bruce-highway-north-a1" ;
+    geo:lat -17.9 ;
+    geo:long 146.0 ;
+    geo:alt 35.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A1" ;
+    plenum:biome <qualia://plenum/biome/seq-noosa-wallum> .
+
+<qualia://plenum/zone/corridor-captain-cook-highway-fnq> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-captain-cook-highway-fnq" ;
+    rdfs:label "Captain Cook Highway Rex Lookout cliff road (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-captain-cook-highway-fnq" ;
+    geo:lat -16.6 ;
+    geo:long 145.6 ;
+    geo:alt 35.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "state-fnq" ;
+    plenum:biome <qualia://plenum/biome/fnq-daintree-wet-tropics> .
+
+<qualia://plenum/zone/corridor-eyre-highway-nullarbor-a1> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-eyre-highway-nullarbor-a1" ;
+    rdfs:label "Eyre Highway A1 Nullarbor straight and Bunda turnout (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-eyre-highway-nullarbor-a1" ;
+    geo:lat -31.7 ;
+    geo:long 128.8 ;
+    geo:alt 85.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "A1" ;
+    plenum:biome <qualia://plenum/biome/nullarbor-bunda-karri-coast> .
+
+<qualia://plenum/zone/corridor-sw-wa-karri-coast-highway> a plenum:SpatialZone ;
+    plenum:zoneId "corridor-sw-wa-karri-coast-highway" ;
+    rdfs:label "Karri coast highway avenue carriageway (OSM Surveyed)" ;
+    plenum:zoneCategory "highway_corridor" ;
+    plenum:regionGroup "Australian Highway Corridors" ;
+    plenum:relativeDir "/poiesis/corridor-sw-wa-karri-coast-highway" ;
+    geo:lat -34.6 ;
+    geo:long 116.1 ;
+    geo:alt 420.0 ;
+    plenum:priorityLayer 15 ;
+    plenum:streamRadiusMeters 2500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-12" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" ;
+    plenum:routeNumber "state-wa" ;
+    plenum:biome <qualia://plenum/biome/nullarbor-bunda-karri-coast> .
+
+<qualia://plenum/zone/showground-heritage-grandstand> a plenum:SpatialZone ;
+    plenum:zoneId "showground-heritage-grandstand" ;
+    rdfs:label "Showground heritage grandstand" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/showground-heritage-grandstand" ;
+    geo:lat -35.2289 ;
+    geo:long 149.1476 ;
+    geo:alt 582.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/showground-poultry-craft-pavilion> a plenum:SpatialZone ;
+    plenum:zoneId "showground-poultry-craft-pavilion" ;
+    rdfs:label "Showground craft pavilion" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/showground-poultry-craft-pavilion" ;
+    geo:lat -35.2292 ;
+    geo:long 149.1482 ;
+    geo:alt 582.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/showground-caretaker-gatehouse> a plenum:SpatialZone ;
+    plenum:zoneId "showground-caretaker-gatehouse" ;
+    rdfs:label "Showground caretaker gatehouse" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/showground-caretaker-gatehouse" ;
+    geo:lat -35.2281 ;
+    geo:long 149.1469 ;
+    geo:alt 581.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/caravan-park-boom-gate-office> a plenum:SpatialZone ;
+    plenum:zoneId "caravan-park-boom-gate-office" ;
+    rdfs:label "Caravan park boom-gate office" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/caravan-park-boom-gate-office" ;
+    geo:lat -35.2278 ;
+    geo:long 149.1462 ;
+    geo:alt 581.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/dump-point-water-fill-station> a plenum:SpatialZone ;
+    plenum:zoneId "dump-point-water-fill-station" ;
+    rdfs:label "Dump-point and water-fill station" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/dump-point-water-fill-station" ;
+    geo:lat -35.2285 ;
+    geo:long 149.1458 ;
+    geo:alt 581.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/highway-rest-area-shelter-bay> a plenum:SpatialZone ;
+    plenum:zoneId "highway-rest-area-shelter-bay" ;
+    rdfs:label "Highway rest-area shelter bay" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/highway-rest-area-shelter-bay" ;
+    geo:lat -34.8415 ;
+    geo:long 149.275 ;
+    geo:alt 610.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/country-main-street-verandah-shopfront> a plenum:SpatialZone ;
+    plenum:zoneId "country-main-street-verandah-shopfront" ;
+    rdfs:label "Country main-street verandah shopfront" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/country-main-street-verandah-shopfront" ;
+    geo:lat -35.4422 ;
+    geo:long 149.8004 ;
+    geo:alt 654.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/country-bakery-general-store> a plenum:SpatialZone ;
+    plenum:zoneId "country-bakery-general-store" ;
+    rdfs:label "Country bakery and general store" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/country-bakery-general-store" ;
+    geo:lat -35.4426 ;
+    geo:long 149.8009 ;
+    geo:alt 654.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/regional-war-memorial-cenotaph> a plenum:SpatialZone ;
+    plenum:zoneId "regional-war-memorial-cenotaph" ;
+    rdfs:label "Regional war memorial cenotaph" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/regional-war-memorial-cenotaph" ;
+    geo:lat -35.443 ;
+    geo:long 149.8001 ;
+    geo:alt 654.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/cfs-rfs-rural-fire-shed> a plenum:SpatialZone ;
+    plenum:zoneId "cfs-rfs-rural-fire-shed" ;
+    rdfs:label "Rural fire brigade shed" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/cfs-rfs-rural-fire-shed" ;
+    geo:lat -35.2495 ;
+    geo:long 149.442 ;
+    geo:alt 702.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/ev-highway-service-roadhouse> a plenum:SpatialZone ;
+    plenum:zoneId "ev-highway-service-roadhouse" ;
+    rdfs:label "EV highway service roadhouse" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/ev-highway-service-roadhouse" ;
+    geo:lat -34.752 ;
+    geo:long 149.718 ;
+    geo:alt 642.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/port-douglas-sugar-wharf-pavilion> a plenum:SpatialZone ;
+    plenum:zoneId "port-douglas-sugar-wharf-pavilion" ;
+    rdfs:label "Port Douglas sugar-wharf pavilion" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/port-douglas-sugar-wharf-pavilion" ;
+    geo:lat -16.4832 ;
+    geo:long 145.4623 ;
+    geo:alt 4.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/daintree-cable-ferry> a plenum:SpatialZone ;
+    plenum:zoneId "daintree-cable-ferry" ;
+    rdfs:label "Daintree cable ferry" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/daintree-cable-ferry" ;
+    geo:lat -16.261 ;
+    geo:long 145.4005 ;
+    geo:alt 6.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/nullarbor-roadhouse-waypoint> a plenum:SpatialZone ;
+    plenum:zoneId "nullarbor-roadhouse-waypoint" ;
+    rdfs:label "Nullarbor roadhouse waypoint" ;
+    plenum:zoneCategory "showground_town_kit" ;
+    plenum:regionGroup "Showground & Country Town Kits" ;
+    plenum:relativeDir "/poiesis/nullarbor-roadhouse-waypoint" ;
+    geo:lat -31.4454 ;
+    geo:long 130.9001 ;
+    geo:alt 68.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 350.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-13" .
+
+<qualia://plenum/zone/showground-epic-canberra> a plenum:SpatialZone ;
+    plenum:zoneId "showground-epic-canberra" ;
+    rdfs:label "Exhibition Park in Canberra (EPIC Showground — OSM Surveyed Pavilions & Arena)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-epic-canberra" ;
+    geo:lat -35.2298 ;
+    geo:long 149.1462 ;
+    geo:alt 620.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-queanbeyan> a plenum:SpatialZone ;
+    plenum:zoneId "showground-queanbeyan" ;
+    rdfs:label "Queanbeyan Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-queanbeyan" ;
+    geo:lat -35.35 ;
+    geo:long 149.24 ;
+    geo:alt 620.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-bungendore> a plenum:SpatialZone ;
+    plenum:zoneId "showground-bungendore" ;
+    rdfs:label "Bungendore Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-bungendore" ;
+    geo:lat -35.25 ;
+    geo:long 149.44 ;
+    geo:alt 620.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-braidwood> a plenum:SpatialZone ;
+    plenum:zoneId "showground-braidwood" ;
+    rdfs:label "Braidwood Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-braidwood" ;
+    geo:lat -35.44 ;
+    geo:long 149.8 ;
+    geo:alt 620.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-captains-flat> a plenum:SpatialZone ;
+    plenum:zoneId "showground-captains-flat" ;
+    rdfs:label "Captains Flat Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-captains-flat" ;
+    geo:lat -35.59 ;
+    geo:long 149.45 ;
+    geo:alt 620.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-yass> a plenum:SpatialZone ;
+    plenum:zoneId "showground-yass" ;
+    rdfs:label "Yass Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-yass" ;
+    geo:lat -34.84 ;
+    geo:long 148.91 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-tumbarumba> a plenum:SpatialZone ;
+    plenum:zoneId "showground-tumbarumba" ;
+    rdfs:label "Tumbarumba Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-tumbarumba" ;
+    geo:lat -35.78 ;
+    geo:long 148.01 ;
+    geo:alt 640.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-tumut> a plenum:SpatialZone ;
+    plenum:zoneId "showground-tumut" ;
+    rdfs:label "Tumut Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-tumut" ;
+    geo:lat -35.3 ;
+    geo:long 148.22 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/campground-talbingo-jounama> a plenum:SpatialZone ;
+    plenum:zoneId "campground-talbingo-jounama" ;
+    rdfs:label "Talbingo and Jounama Campground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/campground-talbingo-jounama" ;
+    geo:lat -35.58 ;
+    geo:long 148.3 ;
+    geo:alt 640.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-albury> a plenum:SpatialZone ;
+    plenum:zoneId "showground-albury" ;
+    rdfs:label "Albury Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-albury" ;
+    geo:lat -36.08 ;
+    geo:long 146.92 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-mansfield> a plenum:SpatialZone ;
+    plenum:zoneId "showground-mansfield" ;
+    rdfs:label "Mansfield Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-mansfield" ;
+    geo:lat -37.05 ;
+    geo:long 146.09 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-moruya> a plenum:SpatialZone ;
+    plenum:zoneId "showground-moruya" ;
+    rdfs:label "Moruya Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-moruya" ;
+    geo:lat -35.91 ;
+    geo:long 150.08 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-eden> a plenum:SpatialZone ;
+    plenum:zoneId "showground-eden" ;
+    rdfs:label "Eden Showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds (ACT / Southern NSW / VIC)" ;
+    plenum:relativeDir "/poiesis/showground-eden" ;
+    geo:lat -37.07 ;
+    geo:long 149.9 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-14" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-coffs-harbour> a plenum:SpatialZone ;
+    plenum:zoneId "showground-coffs-harbour" ;
+    rdfs:label "Coffs Harbour showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-coffs-harbour" ;
+    geo:lat -30.309 ;
+    geo:long 153.116 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-bellingen> a plenum:SpatialZone ;
+    plenum:zoneId "showground-bellingen" ;
+    rdfs:label "Bellingen showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-bellingen" ;
+    geo:lat -30.452 ;
+    geo:long 152.899 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-karuah> a plenum:SpatialZone ;
+    plenum:zoneId "showground-karuah" ;
+    rdfs:label "Karuah riverfront camp oval (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-karuah" ;
+    geo:lat -32.655 ;
+    geo:long 151.963 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-moree> a plenum:SpatialZone ;
+    plenum:zoneId "showground-moree" ;
+    rdfs:label "Moree plains showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-moree" ;
+    geo:lat -29.478 ;
+    geo:long 149.841 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-lismore> a plenum:SpatialZone ;
+    plenum:zoneId "showground-lismore" ;
+    rdfs:label "Lismore elevated showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-lismore" ;
+    geo:lat -28.807 ;
+    geo:long 153.278 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-casino> a plenum:SpatialZone ;
+    plenum:zoneId "showground-casino" ;
+    rdfs:label "Casino showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-casino" ;
+    geo:lat -28.868 ;
+    geo:long 153.047 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/showground-mullumbimby> a plenum:SpatialZone ;
+    plenum:zoneId "showground-mullumbimby" ;
+    rdfs:label "Mullumbimby showground (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/showground-mullumbimby" ;
+    geo:lat -28.552 ;
+    geo:long 153.499 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/noosa-main-beach-boardwalk> a plenum:SpatialZone ;
+    plenum:zoneId "noosa-main-beach-boardwalk" ;
+    rdfs:label "Noosa Main Beach boardwalk (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/noosa-main-beach-boardwalk" ;
+    geo:lat -26.385 ;
+    geo:long 153.091 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/pomona-majestic-rail-precinct> a plenum:SpatialZone ;
+    plenum:zoneId "pomona-majestic-rail-precinct" ;
+    rdfs:label "Pomona heritage rail and theatre precinct (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/pomona-majestic-rail-precinct" ;
+    geo:lat -26.367 ;
+    geo:long 152.856 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/gympie-mary-valley-station-hall> a plenum:SpatialZone ;
+    plenum:zoneId "gympie-mary-valley-station-hall" ;
+    rdfs:label "Gympie Mary Valley station hall (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/gympie-mary-valley-station-hall" ;
+    geo:lat -26.19 ;
+    geo:long 152.666 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/gold-coast-southport-broadwater-pier> a plenum:SpatialZone ;
+    plenum:zoneId "gold-coast-southport-broadwater-pier" ;
+    rdfs:label "Southport Broadwater viewing pier (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/gold-coast-southport-broadwater-pier" ;
+    geo:lat -27.968 ;
+    geo:long 153.414 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/airlie-beach-lagoon-esplanade> a plenum:SpatialZone ;
+    plenum:zoneId "airlie-beach-lagoon-esplanade" ;
+    rdfs:label "Airlie Beach lagoon esplanade (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/airlie-beach-lagoon-esplanade" ;
+    geo:lat -20.268 ;
+    geo:long 148.718 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/port-douglas-rex-four-mile-lookout> a plenum:SpatialZone ;
+    plenum:zoneId "port-douglas-rex-four-mile-lookout" ;
+    rdfs:label "Port Douglas Four Mile lookout terrace (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/port-douglas-rex-four-mile-lookout" ;
+    geo:lat -16.482 ;
+    geo:long 145.465 ;
+    geo:alt 12.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/zone/mossman-gorge-visitor-gateway> a plenum:SpatialZone ;
+    plenum:zoneId "mossman-gorge-visitor-gateway" ;
+    rdfs:label "Mossman Gorge visitor gateway (OSM Surveyed)" ;
+    plenum:zoneCategory "regional_showground" ;
+    plenum:regionGroup "Regional Showgrounds & Coastal Hubs (Northern NSW / QLD)" ;
+    plenum:relativeDir "/poiesis/mossman-gorge-visitor-gateway" ;
+    geo:lat -16.473 ;
+    geo:long 145.337 ;
+    geo:alt 210.0 ;
+    plenum:priorityLayer 25 ;
+    plenum:streamRadiusMeters 500.0 ;
+    plenum:edgeSkirtMeters 1.5 ;
+    plenum:epochBand "Pre-2013", "2013-2026", "2027+" ;
+    plenum:expansionPacket "TW-15" ;
+    plenum:osmSurveyed true ;
+    dcterms:source "OpenStreetMap ODbL-1.0" .
+
+<qualia://plenum/skl1-model/acacia-dealbata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "acacia-dealbata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 23639 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "e441d7980b0e61f82ed8e18c30520c97e236a39c85d7b688a9360c63ad6e4c0c" .
+
+<qualia://plenum/skl1-model/agrotis-infusa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "agrotis-infusa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24896 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "8d22e6075a1f4eef956690c9282cef14be1afa2c0c41a1c6a8836466b309f311" .
+
+<qualia://plenum/skl1-model/alectura-lathami> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "alectura-lathami" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 30963 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "f38cb79e7ecba862e00cafd7cf9565ca7ff2d74fc6210644a8a99b180f391274" .
+
+<qualia://plenum/skl1-model/alisterus-scapularis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "alisterus-scapularis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24979 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "638e45a26f584b488e65465bdfb11285b71611c2682006738e611e62c6914e70" .
+
+<qualia://plenum/skl1-model/amegilla-bombiformis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "amegilla-bombiformis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 8674 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "6bc77ab70a0af7c21fe4a529a0a6ce2010004938a3ad99f923969ff5538dbac7" .
+
+<qualia://plenum/skl1-model/amegilla-cingulata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "amegilla-cingulata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 31733 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "3e54844406332cee2867fe61a4ab7b3d6d2256ab9fad47de4b9441e1623a1196" .
+
+<qualia://plenum/skl1-model/anas-superciliosa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "anas-superciliosa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23755 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "c145275dbaf98784ef08e2fbed75439750664b01d91a5ee957d6aee6ec699ab7" .
+
+<qualia://plenum/skl1-model/anax-papuensis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "anax-papuensis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27556 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "01aed800a4fdad98db22b5b8beeff2d110d75485c9392e145782ee114c9b92a6" .
+
+<qualia://plenum/skl1-model/angophora-costata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "angophora-costata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 25462 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "89c93f16862b657ede0fed4072b56dfb875b73a741ffc7b4cfcfe2fe30caaf0e" .
+
+<qualia://plenum/skl1-model/anoplognathus-pallidicollis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "anoplognathus-pallidicollis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24919 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "3c9eef54138f4de70da94250e35a432acfaec3e8e9980e1d9e8777a5f8a20e64" .
+
+<qualia://plenum/skl1-model/antechinus-agilis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "antechinus-agilis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26624 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "a36f524267b15c6e2209f7cf24f2f5825119439fc74f5b9ce6911fb57eee1868" .
+
+<qualia://plenum/skl1-model/antigone-rubicunda> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "antigone-rubicunda" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25007 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "7dbb29c9c4d37df5217303a0c971e29f9ee99c6e41baff894403091cb2020c4b" .
+
+<qualia://plenum/skl1-model/aquila-audax> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "aquila-audax" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25550 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "ff1b1ae5e1e22003ac8e16fa4d1885a00a30fca04645452db4167114f51ee224" .
+
+<qualia://plenum/skl1-model/araucaria-cunninghamii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "araucaria-cunninghamii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 28930 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "2808e9bf86b5012ac71c7d0de73c60d9d779994d9d2fda04ad8207d59b68aaca" .
+
+<qualia://plenum/skl1-model/archimantis-latistyla> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "archimantis-latistyla" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27018 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "f4f2cbfce55726827f316061df06237d7c45c4d3c26a8aa14f6e6d66dc9af60b" .
+
+<qualia://plenum/skl1-model/archontophoenix-cunninghamiana> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "archontophoenix-cunninghamiana" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 24746 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "1d09cf5942f5144714f484bb3a517ac7a077ad1c96d5190b974e7ac473ea468c" .
+
+<qualia://plenum/skl1-model/audi-a4-avant-2009-silver> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "audi-a4-avant-2009-silver" ;
+    plenum:catalog "poiesis" ;
+    plenum:archetype "vehicle" ;
+    plenum:jointCount 6 ;
+    plenum:vertexCount 25552 ;
+    plenum:motorClip "drive", "idle", "rest" ;
+    plenum:sha256 "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702" .
+
+<qualia://plenum/skl1-model/austracantha-minax> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "austracantha-minax" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 31411 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "b82a1fbb28bb641a7c2f432248030810e3ba032661cf9513f793c0c6e0fd0b59" .
+
+<qualia://plenum/skl1-model/austrolestes-annulosus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "austrolestes-annulosus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 28487 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "07364451a81b168f4212f2791b0235b14f9cc756eaa0637217913702bb9d0897" .
+
+<qualia://plenum/skl1-model/brachychiton-populneus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "brachychiton-populneus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 22139 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "42c63ad0e60cd0e0abe98c7e0e08a722eadd9e49dd376c14bc65cbaa3b990f3e" .
+
+<qualia://plenum/skl1-model/cacatua-galerita> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "cacatua-galerita" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25267 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd" .
+
+<qualia://plenum/skl1-model/cacatua-leadbeateri> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "cacatua-leadbeateri" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23624 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "05f797818f1f832855e22fb4ab6858e79903a7f8bf03883c4ee7b771f9e72e79" .
+
+<qualia://plenum/skl1-model/caedicia-simplex> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "caedicia-simplex" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25358 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "ec84761225adf8c47425d725f0e0b19d26de977ae1a7107b3e47a06243546d4e" .
+
+<qualia://plenum/skl1-model/callocephalon-fimbriatum> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "callocephalon-fimbriatum" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26486 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "45e443e57b853bbf338f5ddb80a12ac50b1644d3b0a246ff2d9756619c7fdb35" .
+
+<qualia://plenum/skl1-model/calyptorhynchus-banksii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "calyptorhynchus-banksii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 30414 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "90f23efe01b3fb56a9e774a6f254f5c7f6a5f0a9ea3b9780d0f8aaeb99793310" .
+
+<qualia://plenum/skl1-model/canberra-metro-lrv-tram> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "canberra-metro-lrv-tram" ;
+    plenum:catalog "poiesis" ;
+    plenum:archetype "vehicle" ;
+    plenum:jointCount 6 ;
+    plenum:vertexCount 28217 ;
+    plenum:motorClip "drive", "idle", "rest" ;
+    plenum:sha256 "0224eb8bb79fd36bc251effe94e65de2854c2b62eb1c819ac8ddb35ea082b804" .
+
+<qualia://plenum/skl1-model/canis-dingo> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "canis-dingo" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23561 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "db615fd8f1456a73bee368896b3525bfa925f7446358e20a35243e51abc912cc" .
+
+<qualia://plenum/skl1-model/canis-lupus-familiaris-border-collie> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "canis-lupus-familiaris-border-collie" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26373 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7" .
+
+<qualia://plenum/skl1-model/casuarina-cunninghamiana> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "casuarina-cunninghamiana" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 25362 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "95dc5d04d726d422f81a3fe315f26ef6983881343bf98fe521cbd828ca4902b7" .
+
+<qualia://plenum/skl1-model/casuarius-casuarius> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "casuarius-casuarius" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24335 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "068565cebe2f2fa6c0f0fb3da7567c49014551373e6becc3bda9a818883cdf91" .
+
+<qualia://plenum/skl1-model/ceyx-azureus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ceyx-azureus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 28125 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "d229908aa59f663f90c21e0ce9f04f23fa7a4acf89c36406212b36b8741f6317" .
+
+<qualia://plenum/skl1-model/chalinolobus-gouldii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "chalinolobus-gouldii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26514 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "ad6ac6f68090fc3535dd4bed8283cdca1381e412b1468c8c8106e997eda9f98c" .
+
+<qualia://plenum/skl1-model/chelodina-longicollis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "chelodina-longicollis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 22557 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "7de6f61ba99041df064cd33189a2e4e7f5bbbabe97f5e98eeceb07a26840d30c" .
+
+<qualia://plenum/skl1-model/chelonia-mydas> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "chelonia-mydas" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 21970 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "3ae6a62b06ad3bea753b3853d236d5b35e928d3e45273b58c07cad4823254428" .
+
+<qualia://plenum/skl1-model/chenonetta-jubata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "chenonetta-jubata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23976 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "8951687578ee1567cc50ee756126962df9bcc49a54b573e88fba736854112bcc" .
+
+<qualia://plenum/skl1-model/cherax-destructor> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "cherax-destructor" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25890 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "ffe4e110603c9ee1dd1f973c62789bfdd43f9df921307ee4b9663333118e07b6" .
+
+<qualia://plenum/skl1-model/chlamydosaurus-kingii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "chlamydosaurus-kingii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25789 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "408773f06ecf1fb18eaeddc97c40a3f441cd373c0066709124272fbe9f295a15" .
+
+<qualia://plenum/skl1-model/corvus-coronoides> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "corvus-coronoides" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 28227 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345" .
+
+<qualia://plenum/skl1-model/corymbia-aparrerinja> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "corymbia-aparrerinja" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 27993 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "449b644ad4770bff4d03ad65b266d21800243e4da3db284f9effc809432db727" .
+
+<qualia://plenum/skl1-model/corymbia-maculata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "corymbia-maculata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 28483 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "a0f0db839f1cf7e91cef0cba1f54a8334c763b15a1f0361de6cab143c208ed78" .
+
+<qualia://plenum/skl1-model/crocodylus-porosus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "crocodylus-porosus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24189 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "c90e656c9bc7f6e45e07a4d48e2aceff2eaaccbb684b9a36c3ea98c7df0c58ab" .
+
+<qualia://plenum/skl1-model/cyclochila-australasiae> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "cyclochila-australasiae" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27523 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "16ed01c156aa608a81222ec73998194dbe2b7e0d9322c5799d019a04af143970" .
+
+<qualia://plenum/skl1-model/cygnus-atratus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "cygnus-atratus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25272 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "22b70d7851d76fb6c4aa299d2a5b8f8eea2d441cf56c86fc60052f0396b677bb" .
+
+<qualia://plenum/skl1-model/dacelo-novaeguineae> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "dacelo-novaeguineae" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25842 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520" .
+
+<qualia://plenum/skl1-model/danaus-plexippus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "danaus-plexippus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25133 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "72f0058c17bea9872c62b782f3850b5c76af77ad67ef9ab928058bf87eb84006" .
+
+<qualia://plenum/skl1-model/dasyurus-maculatus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "dasyurus-maculatus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25690 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "8842b0e63abbb46b17bf68c16a9b36f65d7ca77a3ff4d88d8022b32c1b06bc42" .
+
+<qualia://plenum/skl1-model/dendrolagus-lumholtzi> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "dendrolagus-lumholtzi" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 29894 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "291fdc2f508d3451a089b63f81da49d85a66f0b5f10b0c3690d5c12378c7c908" .
+
+<qualia://plenum/skl1-model/diplacodes-bipunctata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "diplacodes-bipunctata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24746 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "be121531bd0d09557f83057c41f5ac577deb273840acad13f0770443702e91a4" .
+
+<qualia://plenum/skl1-model/doryanthes-excelsa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "doryanthes-excelsa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 20714 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "fcc01bbe5014237f5ce535b1fe35ba62648b20ba7d69b7c9291a00f29db81d2d" .
+
+<qualia://plenum/skl1-model/egernia-cunninghami> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "egernia-cunninghami" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 30980 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "3cdbd8ee59b6291a3d714acb17fb9eac8b0064c66aeb8f95cc730e1a3d205b5e" .
+
+<qualia://plenum/skl1-model/endoxyla-cinereus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "endoxyla-cinereus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24027 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "a57aeb42dd16d9118d96b59780de8cab6ec2540e32599b1cbf1fa360955b0781" .
+
+<qualia://plenum/skl1-model/eolophus-roseicapilla> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eolophus-roseicapilla" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27859 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "50a1542610c3175342699c6066e52f31bdf804c1d7e2592f8709ba89a36d7587" .
+
+<qualia://plenum/skl1-model/eopsaltria-australis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eopsaltria-australis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23434 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "552872fca9d76927de5a5c3125057bdc297be806d4f67e5fbbbcc92ffef95e09" .
+
+<qualia://plenum/skl1-model/eubalaena-australis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eubalaena-australis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24383 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "fb01e14eabd3c55755afc6e4163be00d4d5513cede1ef463ef9796e615200d2e" .
+
+<qualia://plenum/skl1-model/eucalyptus-blakelyi> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eucalyptus-blakelyi" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 20648 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "437915a4c1db9b0d88cf618c49a8376bfe35bb3bd89eff9f2bcec2c5138f68e3" .
+
+<qualia://plenum/skl1-model/eucalyptus-diversicolor> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eucalyptus-diversicolor" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 25833 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "4437cf64153dc51442186f69f83b3fc37446b4d83347aa9683b740565b485f23" .
+
+<qualia://plenum/skl1-model/eucalyptus-mannifera> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eucalyptus-mannifera" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 25289 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "017cbab952bd5507d52aad75a69a9511c19c41753fa912033774b6424e54a44b" .
+
+<qualia://plenum/skl1-model/eucalyptus-pauciflora> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eucalyptus-pauciflora" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 28532 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "4b4d0a0dd2a7f43d5a8289d5c0d0ff4972be7159f0e986ce19a3dded329a12f4" .
+
+<qualia://plenum/skl1-model/eucalyptus-rossii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eucalyptus-rossii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 22820 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "1a4082adef29a1a13d61a4f943660c1540b9fdfc45f1b0b5f8c674cda6b32744" .
+
+<qualia://plenum/skl1-model/eucalyptus-viminalis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eucalyptus-viminalis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 27815 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "b89bc2182add1ce604daa71106a4265c0610b7433e747932e0c9bb325883b017" .
+
+<qualia://plenum/skl1-model/eudyptula-minor> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eudyptula-minor" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26254 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "50a708db7b76603c570c9e806cd5e99d9d18380d9542604ff2c2bba7b211fa36" .
+
+<qualia://plenum/skl1-model/eupoecila-australasiae> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "eupoecila-australasiae" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24083 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "6660d57ee7a1642c91e52039b2824eeb53194db84975364f96d3191d5128c6cc" .
+
+<qualia://plenum/skl1-model/ficus-macrophylla> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ficus-macrophylla" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 27070 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "b1b179b16de80d5d31990e90a5b59d041b8e530dd40ee995e2d3810942db5ca4" .
+
+<qualia://plenum/skl1-model/ficus-virens> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ficus-virens" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 20952 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "e8a3c9ea114285c565e38c6b6d7568cab1142ff56b1784ca8e2209d759b4ab6c" .
+
+<qualia://plenum/skl1-model/grallina-cyanoleuca> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "grallina-cyanoleuca" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25746 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "1d8e2b705eef56071b93bccd70c8105a3cfa31fbcea60d61d818a52ecdbe78c4" .
+
+<qualia://plenum/skl1-model/gymnorhina-tibicen> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "gymnorhina-tibicen" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25249 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d" .
+
+<qualia://plenum/skl1-model/hydromys-chrysogaster> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "hydromys-chrysogaster" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 30366 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "271db644a781adb44cf78838179c1c2fca62acd7cfa25c7d16c8d73d74adc7ac" .
+
+<qualia://plenum/skl1-model/intellagama-lesueurii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "intellagama-lesueurii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24770 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "d5f716c4ac298e94ced7f3566107e940290b06bec49b862ba4470c2a7901779d" .
+
+<qualia://plenum/skl1-model/lamprima-aurata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "lamprima-aurata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26613 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "785dd868c896eddfe74c7fd81640d1554c174baa74924ad3415445d208279d08" .
+
+<qualia://plenum/skl1-model/lates-calcarifer> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "lates-calcarifer" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24573 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "b4db4766cda32a2509e46efb2450dfc10a1b28688c1d969fdd16e2ef6a0add54" .
+
+<qualia://plenum/skl1-model/licuala-ramsayi> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "licuala-ramsayi" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 23390 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "2bccaa9724177ac667412c8304d2fe49c1fd97a11cfdeda10415684fa1343abb" .
+
+<qualia://plenum/skl1-model/limnodynastes-dumerilii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "limnodynastes-dumerilii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25768 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "390c363f38b19df8c9b902155f24bb84d58969ad2d354910e3e07847847da20f" .
+
+<qualia://plenum/skl1-model/limnodynastes-peronii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "limnodynastes-peronii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 21613 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "19cf474b11a4ae827b0dd21778fb61078e8288888b3eeddc9f47062fbd677bca" .
+
+<qualia://plenum/skl1-model/litoria-peronii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "litoria-peronii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 21486 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "c8dfdb2127309e69e23068d2634b5972fe14b7aba6c915ee28dc6b6769944784" .
+
+<qualia://plenum/skl1-model/lophosaurus-boydii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "lophosaurus-boydii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26560 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "6db684ed479032989d92fc2ec17d40d2f68ca6a23a4819e93fa4094d42cbd496" .
+
+<qualia://plenum/skl1-model/maccullochella-peelii> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "maccullochella-peelii" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23529 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "c044f9661f82903cbebeb71e771b122c26059a146f16447cbc985c8c52327fa6" .
+
+<qualia://plenum/skl1-model/macquaria-australasica> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "macquaria-australasica" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23656 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "6cfa8926a87eb9067fb1eb84d70fb27e0aed474be243347bfb167b4b615a9bfd" .
+
+<qualia://plenum/skl1-model/macropus-giganteus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "macropus-giganteus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 27428 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef" .
+
+<qualia://plenum/skl1-model/malurus-cyaneus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "malurus-cyaneus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23339 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5" .
+
+<qualia://plenum/skl1-model/maratus-volans> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "maratus-volans" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 32172 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "a8a06caf22edde332ce42439b62cc6e8afcab83f592412a1bbcd0de16c090715" .
+
+<qualia://plenum/skl1-model/megaptera-novaeangliae> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "megaptera-novaeangliae" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24513 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "b5133c169942c4c3932b9366c83a9f08a2dd70b05217325b53ed5d5dbb5ba436" .
+
+<qualia://plenum/skl1-model/melaleuca-quinquenervia> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "melaleuca-quinquenervia" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 30544 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "7719176bc1f1393da55d87215c6e15acd6e855d11f296de232d07d0dd26e87e2" .
+
+<qualia://plenum/skl1-model/melopsittacus-undulatus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "melopsittacus-undulatus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24934 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "76f99a939f18567443a0aaa74957c8635093ae48176398f04690e39ef7c43186" .
+
+<qualia://plenum/skl1-model/menura-novaehollandiae> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "menura-novaehollandiae" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 30113 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "7795b89ba0d2c177c77008d1043190d3ea5be59430630dbb04d8682270a3ae31" .
+
+<qualia://plenum/skl1-model/morelia-spilota> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "morelia-spilota" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 21981 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "cf70504b2108628aaba914e11d654df83e7c4191748621a443bb8cee63ca1b3b" .
+
+<qualia://plenum/skl1-model/mycena-interrupta> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "mycena-interrupta" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 23351 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "29bf8ccf2424cfbc83dc3e31c0519f947a8fa58eeb10ebd587791fae57b54500" .
+
+<qualia://plenum/skl1-model/myrmecia-gulosa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "myrmecia-gulosa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26083 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "65092e4ab3a91e7fb502449773bd1eb7fc5a387b004513f73c7cc5826d5aeeaf" .
+
+<qualia://plenum/skl1-model/myrmecia-pilosula> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "myrmecia-pilosula" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26087 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "8f1f4785713112ea0c77f9c15c7da06004ff8afd1856bb38a3adffbae1144e95" .
+
+<qualia://plenum/skl1-model/nasutitermes-triodiae> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "nasutitermes-triodiae" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27813 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "822e0aeaadf3eb81b45434a5958f8ad214b19a913dd38a327ace47169bc39e85" .
+
+<qualia://plenum/skl1-model/neoceratodus-forsteri> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "neoceratodus-forsteri" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26786 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "a10438fe739a078fd9d8ea9da5af2c3ddbd09cfaa747aa0a7de4fbef88c14637" .
+
+<qualia://plenum/skl1-model/notamacropus-irma> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "notamacropus-irma" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 23942 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "9db32576e0edf05c38e0aeed5803cf1dcdaf647b978be913a5e0b2d9c05430cb" .
+
+<qualia://plenum/skl1-model/notamacropus-rufogriseus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "notamacropus-rufogriseus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 23758 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "54a4b6f60ae5bdc638fa468a40572cc2784b42b020e315e9449cca517a428ac3" .
+
+<qualia://plenum/skl1-model/nothofagus-moorei> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "nothofagus-moorei" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 20901 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "bc23032ef12897173e9d3205cab41c03f1a943f23ffae97accbfc498aeb5bc15" .
+
+<qualia://plenum/skl1-model/nuytsia-floribunda> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "nuytsia-floribunda" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 21736 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "cae54654ede551c8e842dcd511dfe472af16f55b75d9dd2d6ea01f38e6873265" .
+
+<qualia://plenum/skl1-model/oecophylla-smaragdina> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "oecophylla-smaragdina" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26229 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "275d9e2ec2090b34a0121afc96fd144366e6ae61ae043f2a5920d23ddc8a680f" .
+
+<qualia://plenum/skl1-model/omphalotus-nidiformis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "omphalotus-nidiformis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 23582 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "391b18d0479d96edadb62474003a02bf2f6c030eb19c970839e06b0d1e27bc20" .
+
+<qualia://plenum/skl1-model/opodiphthera-eucalypti> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "opodiphthera-eucalypti" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 22910 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "abdd5a8b601060c526bda069b91b80bc01b3ce03ef9578090587292938909375" .
+
+<qualia://plenum/skl1-model/ornithoptera-euphorion> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ornithoptera-euphorion" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24607 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "3ab5ea7816ce3c0a99bc4137be3458d0b90c7f64ebf47a1a2ad3ba2723ebc12a" .
+
+<qualia://plenum/skl1-model/osphranter-rufus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "osphranter-rufus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 23328 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "8053b88a488c9ad444786c9a24d07a3c0b79f79ed36cf6e877ec4268e18cd7ae" .
+
+<qualia://plenum/skl1-model/pandanus-tectorius> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pandanus-tectorius" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 35241 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "74fc032f3a158576ee91f8b3cc8ff00a1421b81ff288cde1e0d165b5d647817d" .
+
+<qualia://plenum/skl1-model/pandion-cristatus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pandion-cristatus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 29989 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "3786ffd522291301da647692c592d039f85d72ee5bc8dfdb169b952d6592a46d" .
+
+<qualia://plenum/skl1-model/papilio-aegeus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "papilio-aegeus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24337 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "7509d68cb8a652b70da0dcb85ecb11d8ca6d7f7542429b49857d4d2641dd25ee" .
+
+<qualia://plenum/skl1-model/papilio-ulysses> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "papilio-ulysses" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26034 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "57bd6f4857714b1d9887ba919784cc5328390717b82817ea0fd02f8cb3bccb84" .
+
+<qualia://plenum/skl1-model/pelecanus-conspicillatus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pelecanus-conspicillatus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27872 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "b0af2124de6b3634a3cf6f02222f719d6ebb5be1ab42d608cdc967c4def58760" .
+
+<qualia://plenum/skl1-model/perameles-nasuta> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "perameles-nasuta" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 22124 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "b7776c1b68d717e6d314f81168fe8f0ccfb4d99cc9d6d354a0b8547d929f25ea" .
+
+<qualia://plenum/skl1-model/petauroides-volans> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "petauroides-volans" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24189 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "bad97c502ab0b22b8e006536755d63b2017a401c70ec987084661b17c8bc175a" .
+
+<qualia://plenum/skl1-model/petaurus-breviceps> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "petaurus-breviceps" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27971 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "d92688f4bca45079dcc053c4633b34309fae94fccb808608bbc3d13855b01693" .
+
+<qualia://plenum/skl1-model/peugeot-306-cabriolet-red> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "peugeot-306-cabriolet-red" ;
+    plenum:catalog "poiesis" ;
+    plenum:archetype "vehicle" ;
+    plenum:jointCount 6 ;
+    plenum:vertexCount 25062 ;
+    plenum:motorClip "drive", "idle", "rest" ;
+    plenum:sha256 "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414" .
+
+<qualia://plenum/skl1-model/phascolarctos-cinereus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "phascolarctos-cinereus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25840 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "a9700f32d0e2b8534dcb2840cec17a4c357cb3522f8c019609a1e8384095f224" .
+
+<qualia://plenum/skl1-model/platalea-regia> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "platalea-regia" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24740 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "ef7a279786ece27ffa99d7e33423d8c289b775be524b052be0577d5130dc1c6c" .
+
+<qualia://plenum/skl1-model/platycercus-elegans> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "platycercus-elegans" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24956 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143" .
+
+<qualia://plenum/skl1-model/platycercus-eximius> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "platycercus-eximius" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27748 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "bdc6524ec09587b355cac6632223d7781c6e3b3c98e30b7632bdc7cf8cc32208" .
+
+<qualia://plenum/skl1-model/podargus-strigoides> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "podargus-strigoides" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23341 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "33d2d253f50def80a52dd7ab54d7a3ff35f9bb265e639917d9cc25299cbfb83a" .
+
+<qualia://plenum/skl1-model/psaltoda-plaga> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "psaltoda-plaga" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 21149 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "63d2dc66e5f36b7307820ec836223b1ceacdf6ce872a55ec33d06c529563a0b3" .
+
+<qualia://plenum/skl1-model/pseudechis-porphyriacus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pseudechis-porphyriacus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23913 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "355b1ad5fad9cdd03d27f03ffb17d6819c998f8bf3698b2a9a77e5e12d1afbd3" .
+
+<qualia://plenum/skl1-model/pseudocheirus-peregrinus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pseudocheirus-peregrinus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25259 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "a0ad6679395d493bc11a38c88d66e100abf68219a3c83fea5f9f0be88f106b68" .
+
+<qualia://plenum/skl1-model/pseudophryne-corroboree> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pseudophryne-corroboree" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26324 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "eeab8dbeadcf2cfb59c58aa6ef4560149a23336c37ca5c4f5b0989d525375e50" .
+
+<qualia://plenum/skl1-model/pteropus-conspicillatus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pteropus-conspicillatus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24362 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "742bdf771836329c1354db3fd05112feff8e8bbdaf6cbf340985d04c2b35453d" .
+
+<qualia://plenum/skl1-model/pteropus-poliocephalus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pteropus-poliocephalus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24515 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "ec4dbe612231484db0f387e445e842c6f03324b7ca3b38cdccacdd5825e099a7" .
+
+<qualia://plenum/skl1-model/pterostylis-nutans> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "pterostylis-nutans" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 23598 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "37932782e8101a2c898c874e8d28374c3b83276bbd34752708a58ba29abee976" .
+
+<qualia://plenum/skl1-model/ptilinopus-magnificus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ptilinopus-magnificus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26345 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "0e243d67ae2530d0e6072bfdbdb155e06eac0ce9330c9d6f3626f2dd822263e5" .
+
+<qualia://plenum/skl1-model/ptilonorhynchus-violaceus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ptilonorhynchus-violaceus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25921 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "ce579d376029a7f0c341cbcef65c08291ade344d3858d899ecb5f666b9fb3197" .
+
+<qualia://plenum/skl1-model/ranoidea-caerulea> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "ranoidea-caerulea" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24062 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "8ce0e52fac2086a047e4afab31d93438ff20872e9fc6ad759588d845a034bdde" .
+
+<qualia://plenum/skl1-model/rhipidura-leucophrys> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "rhipidura-leucophrys" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 22491 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "4854b79069cdeda9525a0bbdd2e2b817151e99dbe6ddeeee00a6dd92c617b854" .
+
+<qualia://plenum/skl1-model/rhizophora-stylosa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "rhizophora-stylosa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 21962 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "695a422f8fa94b8297f0a21ef3276d5ad8907bea2a3155e96366dcd0bad7a9ec" .
+
+<qualia://plenum/skl1-model/scylla-serrata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "scylla-serrata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24870 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "657c089de9332b529c6ae6132f5921583a94bf2b195b04877c7e185c0cf1a801" .
+
+<qualia://plenum/skl1-model/setonix-brachyurus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "setonix-brachyurus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 30960 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "884258d4dc0496773e9c1b3b4a2bd045aae8c894b19326b457b057c47ebc6a80" .
+
+<qualia://plenum/skl1-model/strepera-graculina> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "strepera-graculina" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27743 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb" .
+
+<qualia://plenum/skl1-model/subaru-liberty-wagon-1996-white> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "subaru-liberty-wagon-1996-white" ;
+    plenum:catalog "poiesis" ;
+    plenum:archetype "vehicle" ;
+    plenum:jointCount 6 ;
+    plenum:vertexCount 26103 ;
+    plenum:motorClip "drive", "idle", "rest" ;
+    plenum:sha256 "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e" .
+
+<qualia://plenum/skl1-model/swainsona-formosa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "swainsona-formosa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 33556 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "70261568e6bff4bbdfd6ef77836565a2f58dc86b49171367b50999175ddadb3a" .
+
+<qualia://plenum/skl1-model/tachyglossus-aculeatus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "tachyglossus-aculeatus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 41298 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "46e1223f190d32d9907310775864928d1e5f176f965b2be04f923a9d6e7f927b" .
+
+<qualia://plenum/skl1-model/telopea-speciosissima> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "telopea-speciosissima" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 28995 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "8e0712513023230f25051dd34c26c696b57c17ad9b56a1fb52798eaa16d49b94" .
+
+<qualia://plenum/skl1-model/tetragonula-carbonaria> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "tetragonula-carbonaria" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 20673 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "99fcc4abe6240813d94206605f15003c3269e3e4ca85c225788d11f9dabcb838" .
+
+<qualia://plenum/skl1-model/thopha-saccata> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "thopha-saccata" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27498 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "60e0561ca69118eeab01d3e4dbfc6217c8b056239928c1420704f35bb511824d" .
+
+<qualia://plenum/skl1-model/threskiornis-molucca> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "threskiornis-molucca" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 26559 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "bbfbb41dcdf7cc35da61ad49ba90eaf890facc4bc969f62b715c63b427d5de1d" .
+
+<qualia://plenum/skl1-model/thylogale-thetis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "thylogale-thetis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "macropod" ;
+    plenum:jointCount 8 ;
+    plenum:vertexCount 23489 ;
+    plenum:motorClip "walk", "rest", "active", "bound" ;
+    plenum:sha256 "c5cc7d08f8b55cfde1151a00de7a8db0ffd115bc557b706540f983f7636cf08b" .
+
+<qualia://plenum/skl1-model/tiliqua-rugosa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "tiliqua-rugosa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23590 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "e1a22dce866fed1be0c4da24108c600b2608a8100aa1e853b765675a483ab165" .
+
+<qualia://plenum/skl1-model/tiliqua-scincoides> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "tiliqua-scincoides" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24188 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "a74d1c3a0ab87cfe193bc53403c94038e57d7e2edb5233286a945b66ca7042e8" .
+
+<qualia://plenum/skl1-model/trichoglossus-moluccanus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "trichoglossus-moluccanus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 25652 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "6cd8b923ed86319d9c8f08546b8f8e690a175cca540ee1aa83827845356a972d" .
+
+<qualia://plenum/skl1-model/trichonephila-edulis> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "trichonephila-edulis" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27883 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "642dcc78e2d7d0d08c562eb0ca28e025e851c5fe15257ec3a80e1f53fb16e7da" .
+
+<qualia://plenum/skl1-model/trichosurus-vulpecula> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "trichosurus-vulpecula" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23901 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "f3dcfc29d82fe91b7d947a97e1548d7b1c0dc67f02b7d378bf277fa8a651d74e" .
+
+<qualia://plenum/skl1-model/tursiops-aduncus> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "tursiops-aduncus" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "quadruped" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 23423 ;
+    plenum:motorClip "active", "rest", "play", "walk" ;
+    plenum:sha256 "d0d39be506e4e9aa19e63ef7665dd3d27ffb683c3b5369ed0f68940d8be1b808" .
+
+<qualia://plenum/skl1-model/vanellus-miles> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "vanellus-miles" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24930 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "3c21fb12ee1c6f04f1aab08bdbe38993a4fac41b364bdaa84257a86249a28dca" .
+
+<qualia://plenum/skl1-model/vanessa-kershawi> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "vanessa-kershawi" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24274 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "e2733c539be711e0cf6763520a411cea9db72583f791fc65e9513d35db47bd08" .
+
+<qualia://plenum/skl1-model/volvo-xc70-2006-grey> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "volvo-xc70-2006-grey" ;
+    plenum:catalog "poiesis" ;
+    plenum:archetype "vehicle" ;
+    plenum:jointCount 6 ;
+    plenum:vertexCount 24250 ;
+    plenum:motorClip "drive", "idle", "rest" ;
+    plenum:sha256 "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa" .
+
+<qualia://plenum/skl1-model/wahlenbergia-gloriosa> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "wahlenbergia-gloriosa" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "flora" ;
+    plenum:jointCount 4 ;
+    plenum:vertexCount 24940 ;
+    plenum:motorClip "active", "rest", "sway" ;
+    plenum:sha256 "795dbef36f3b27a8b4b9122241508aefb696219f2b7a0230a1976fbd3fad204f" .
+
+<qualia://plenum/skl1-model/xylocopa-aruana> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "xylocopa-aruana" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 24220 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "9ee34df63a75166042e9cc3e1f386db9f302bf282fe969732f9ff2bb72a87911" .
+
+<qualia://plenum/skl1-model/zanda-funerea> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "zanda-funerea" ;
+    plenum:catalog "eco-intent" ;
+    plenum:archetype "bird" ;
+    plenum:jointCount 9 ;
+    plenum:vertexCount 27819 ;
+    plenum:motorClip "active", "rest", "play", "flight" ;
+    plenum:sha256 "90b79cc7eb95b73ee1e36581e814dd5e40cc3dd1e9655d9da0b9d46b7e33f372" .

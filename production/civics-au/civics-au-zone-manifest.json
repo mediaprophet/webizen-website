@@ -1,0 +1,225 @@
+{
+  "schema_version": "civics-au-zone-manifest/1.0",
+  "zone_id": "civics-au-counterfactual-zone",
+  "title": "civics.au Counterfactual Zone: Administrative Observation Loop vs Community Grounds AERMP",
+  "copyright": "Copyright (c) 2026 Timothy Charles Holborn",
+  "author": {
+    "name": "Timothy Charles Holborn",
+    "contact": "timothy.holborn@gmail.com",
+    "profile": "https://www.linkedin.com/in/ubiquitous/"
+  },
+  "license": {
+    "spdx": "CC-BY-NC-ND-4.0",
+    "commons_model": "Permissive Commons",
+    "moral_rights": "UDHR Art. 27(2) / ICESCR Art. 15(1)(c)"
+  },
+  "vocabulary_convention": {
+    "civics": "people-led community initiative, cooperative stewardship, and lived-experience accountability",
+    "civic": "government, parliamentary, or municipal statutory authority"
+  },
+  "artifacts": {
+    "ontology_n3": "civics-au-counterfactual.n3",
+    "compiled_q42": "civics-au-counterfactual.q42",
+    "community_grounds_hmc": "../zones/community-grounds.hmc",
+    "observatory_endpoints": [
+      "https://civics.au",
+      "https://observatory.civics.au",
+      "https://dev.civics.au",
+      "https://web.civics.au"
+    ]
+  },
+  "fiscal_invariant": {
+    "id": "civics:MunicipalFiscalPool_Reference",
+    "currency": "AUD",
+    "total_allocation_amount": 2400000,
+    "cycle_years": 3,
+    "annualised_budget": 800000,
+    "rule": "Identical municipal fiscal pool across Branch A and Branch B with zero net fiscal expansion."
+  },
+  "branches": [
+    {
+      "id": "civics:BranchA_AdministrativeObservationLoop",
+      "branch_code": "BRANCH-A-ADMIN-LOOP",
+      "label": "Branch A — Administrative Observation Loop",
+      "governance_actor_kind": "civic",
+      "administrative_overhead_ratio": 0.74,
+      "direct_material_commons_ratio": 0.06,
+      "durable_physical_asset_retention_ratio": 0.02,
+      "median_unresolved_need_days": 165,
+      "satisfies_material_dignity_floor": false,
+      "subsystems": {
+        "dc_48v_bus": false,
+        "heat_recovered_65c_shower_laundry": false,
+        "potable_water": false,
+        "two_bay_diy_workshop": false,
+        "ima_pads": false
+      },
+      "summary": "Status-quo allocation dominated by administrative overhead, compliance observation, and referral loops without enduring physical commons."
+    },
+    {
+      "id": "civics:BranchB_CommunityGroundsAERMP",
+      "branch_code": "BRANCH-B-COMMUNITY-GROUNDS-AERMP",
+      "label": "Branch B — Community Grounds AERMP",
+      "governance_actor_kind": "civics",
+      "administrative_overhead_ratio": 0.12,
+      "direct_material_commons_ratio": 0.88,
+      "durable_physical_asset_retention_ratio": 0.82,
+      "median_unresolved_need_days": 3,
+      "satisfies_material_dignity_floor": true,
+      "subsystems": {
+        "dc_48v_bus": {
+          "enabled": true,
+          "iri": "aermp:Subsystem_DC48VBus",
+          "nominal_voltage_dc": -48,
+          "safety_class": "ELV-DC",
+          "kit_assets": [
+            "../civics-kit/community-pv-farm-row.hmc",
+            "../civics-kit/community-battery-bank.hmc",
+            "../civics-kit/community-microgrid-switchgear.hmc"
+          ]
+        },
+        "heat_recovered_65c_shower_laundry": {
+          "enabled": true,
+          "iri": "aermp:Subsystem_HeatRecovered65CShowerLaundry",
+          "thermal_storage_celsius": 65,
+          "legionella_control_threshold_celsius": 60,
+          "kit_assets": [
+            "../civics-kit/community-ablution-block.hmc",
+            "../civics-kit/community-laundry-block.hmc",
+            "../civics-kit/skid-mod-sand-battery.hmc"
+          ]
+        },
+        "potable_water": {
+          "enabled": true,
+          "iri": "aermp:Subsystem_PotableWater",
+          "standard": "Australian Drinking Water Guidelines (ADWG)",
+          "kit_assets": [
+            "../civics-kit/community-potable-standpipe.hmc",
+            "../civics-kit/rainwater-tank-stand.hmc",
+            "../civics-kit/skid-mod-water.hmc"
+          ]
+        },
+        "two_bay_diy_workshop": {
+          "enabled": true,
+          "iri": "aermp:Subsystem_TwoBayDIYWorkshop",
+          "bay_count": 2,
+          "kit_assets": [
+            "../civics-kit/skid-iso-20-materials.hmc",
+            "../civics-kit/skid-mod-filament.hmc",
+            "../civics-kit/community-noticeboard.hmc"
+          ]
+        },
+        "ima_pads": {
+          "enabled": true,
+          "iri": "aermp:Subsystem_IMAPads",
+          "services": [
+            "-48V DC touch-safe hookup",
+            "potable water tap",
+            "greywater reed-bed interface",
+            "accessible level apron",
+            "sanctuary privacy buffer"
+          ],
+          "kit_assets": [
+            "../civics-kit/community-powered-site-bay.hmc",
+            "../civics-kit/reed-bed-wetland.hmc",
+            "../civics-kit/community-solar-shade-canopy.hmc"
+          ]
+        }
+      },
+      "summary": "Identical municipal fiscal pool deployed into Community Grounds AERMP commons delivering power, 65C sanitation, potable water, 2-bay DIY workshop, and IMA pads."
+    }
+  ],
+  "custodianship_charters": [
+    {
+      "id": "charter:CommunityCooperative",
+      "profile_code": "CHARTER-01-COMMUNITY-COOP",
+      "name": "Community Cooperative",
+      "custodian_kind": "civics",
+      "asset_lock": true,
+      "revert_trigger_enabled": false,
+      "governance_model": "One-member-one-vote democratic cooperative stewardship with open-book maintenance ledger."
+    },
+    {
+      "id": "charter:CommunityLandTrust",
+      "profile_code": "CHARTER-02-COMMUNITY-LAND-TRUST",
+      "name": "Community Land Trust",
+      "custodian_kind": "civics",
+      "asset_lock": true,
+      "revert_trigger_enabled": false,
+      "governance_model": "Perpetual non-speculative land stewardship separating community land title from on-site improvements."
+    },
+    {
+      "id": "charter:ConditionalCivicHandover",
+      "profile_code": "CHARTER-03-CONDITIONAL-CIVIC-HANDOVER",
+      "name": "Conditional Civic Handover with Revert Trigger",
+      "custodian_kind": "civic",
+      "asset_lock": true,
+      "revert_trigger_enabled": true,
+      "revert_target_charter": "charter:CommunityLandTrust",
+      "revert_trigger_condition": "Verified breach of universal dignified access, >14 days unrectified outage of potable water or 65C sanitation, or privatization/enclosure attempt automatically reverts custodianship to the Community Land Trust."
+    },
+    {
+      "id": "charter:FederatedMobileDisasterFleet",
+      "profile_code": "CHARTER-04-FEDERATED-MOBILE-FLEET",
+      "name": "Federated Mobile / Disaster Fleet",
+      "custodian_kind": "civics",
+      "asset_lock": true,
+      "revert_trigger_enabled": false,
+      "governance_model": "Mutual-aid federation of relocatable ISO-20 skid and trailer AERMP units across regional LGAs and disaster-response corridors."
+    }
+  ],
+  "un_human_rights_instruments": [
+    {
+      "code": "ICESCR",
+      "iri": "unhr:ICESCR",
+      "full_title": "International Covenant on Economic, Social and Cultural Rights",
+      "relevant_articles": [
+        "Art. 9 (Social Security)",
+        "Art. 11 (Adequate Housing, Food, Water & Sanitation)",
+        "Art. 12 (Highest Attainable Standard of Physical and Mental Health)",
+        "Art. 15(1)(c) (Moral and Material Interests of Authors)"
+      ]
+    },
+    {
+      "code": "ICCPR",
+      "iri": "unhr:ICCPR",
+      "full_title": "International Covenant on Civil and Political Rights",
+      "relevant_articles": [
+        "Art. 17 (Privacy and Sanctuary of Home)",
+        "Art. 19 (Freedom of Expression & Public-Interest Disclosure)",
+        "Art. 25 (Right to Take Part in Public Affairs)"
+      ]
+    },
+    {
+      "code": "CRPD",
+      "iri": "unhr:CRPD",
+      "full_title": "Convention on the Rights of Persons with Disabilities",
+      "relevant_articles": [
+        "Art. 9 (Accessibility)",
+        "Art. 12 (Equal Recognition Before the Law & Supported Agency)",
+        "Art. 19 (Living Independently and Being Included in the Community)",
+        "Art. 28 (Adequate Standard of Living and Social Protection)"
+      ]
+    },
+    {
+      "code": "CEDAW",
+      "iri": "unhr:CEDAW",
+      "full_title": "Convention on the Elimination of All Forms of Discrimination against Women",
+      "relevant_articles": [
+        "Art. 11 (Economic Dignity & Equal Livelihood)",
+        "Art. 12 (Safe Healthcare & Sanitation)",
+        "Art. 14 (Rural & Community Infrastructure Access)"
+      ]
+    },
+    {
+      "code": "CRC",
+      "iri": "unhr:CRC",
+      "full_title": "Convention on the Rights of the Child",
+      "relevant_articles": [
+        "Art. 3 (Best Interests of the Child)",
+        "Art. 24 (Clean Drinking Water & Health)",
+        "Art. 27 (Adequate Standard of Living & Safe Shelter)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+# =============================================================================
+# civics.au Counterfactual Zone Ontology & N3Logic Reasoning Graph
+# Branch A (Administrative Observation Loop) vs Branch B (Community Grounds AERMP)
+# Over Identical Municipal Fiscal Pool + 4 Pluralistic Custodianship Charter Profiles
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# https://www.linkedin.com/in/ubiquitous/ | timothy.holborn@gmail.com
+# License: CC BY-NC-ND 4.0 / Permissive Commons (human-rights agreement vocabulary)
+# Terminology: "civics" = people-led; "civic" = government/municipal authority.
+# =============================================================================
+
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix log:     <http://www.w3.org/2000/10/swap/log#> .
+@prefix math:    <http://www.w3.org/2000/10/swap/math#> .
+@prefix unhr:    <https://civics.au/ns/un-human-rights#> .
+@prefix civics:  <https://civics.au/ns/counterfactual#> .
+@prefix aermp:   <https://civics.au/ns/aermp#> .
+@prefix charter: <https://civics.au/ns/custodianship#> .
+
+# -----------------------------------------------------------------------------
+# Graph Provenance & Licensing Metadata
+# -----------------------------------------------------------------------------
+
+civics:CounterfactualZoneGraph a owl:Ontology ;
+    dcterms:title "civics.au Counterfactual Zone: Administrative Observation Loop vs Community Grounds AERMP"@en ;
+    dcterms:creator "Timothy Charles Holborn" ;
+    dcterms:rights "Copyright (c) 2026 Timothy Charles Holborn. All rights reserved." ;
+    dcterms:license <https://creativecommons.org/licenses/by-nc-nd/4.0/> ;
+    civics:licenseProfile "CC-BY-NC-ND-4.0 / Permissive Commons" ;
+    civics:vocabularyConvention "civics = people-led activity; civic = government or municipal authority" ;
+    civics:observatoryEndpoint <https://observatory.civics.au> ;
+    civics:zoneEndpoint <https://dev.civics.au/zones/counterfactual> .
+
+# -----------------------------------------------------------------------------
+# UN Human Rights Instrument Anchors
+# -----------------------------------------------------------------------------
+
+unhr:ICESCR a unhr:InternationalHumanRightsInstrument ;
+    rdfs:label "International Covenant on Economic, Social and Cultural Rights (ICESCR)"@en ;
+    unhr:keyArticles "Art. 9 (Social Security), Art. 11 (Adequate Housing, Food, Water & Sanitation), Art. 12 (Physical and Mental Health), Art. 15(1)(c) (Moral and Material Interests of Authors)" .
+
+unhr:ICCPR a unhr:InternationalHumanRightsInstrument ;
+    rdfs:label "International Covenant on Civil and Political Rights (ICCPR)"@en ;
+    unhr:keyArticles "Art. 17 (Privacy and Sanctuary of Home), Art. 19 (Freedom of Expression & Public-Interest Disclosure), Art. 25 (Participation in Public Affairs)" .
+
+unhr:CRPD a unhr:InternationalHumanRightsInstrument ;
+    rdfs:label "Convention on the Rights of Persons with Disabilities (CRPD)"@en ;
+    unhr:keyArticles "Art. 9 (Accessibility), Art. 12 (Equal Recognition & Supported Decision-Making), Art. 19 (Living Independently in the Community), Art. 28 (Adequate Standard of Living)" .
+
+unhr:CEDAW a unhr:InternationalHumanRightsInstrument ;
+    rdfs:label "Convention on the Elimination of All Forms of Discrimination against Women (CEDAW)"@en ;
+    unhr:keyArticles "Art. 11 (Economic Dignity & Equal Livelihood), Art. 12 (Safe Healthcare & Sanitation), Art. 14 (Rural & Community Infrastructure Access)" .
+
+unhr:CRC a unhr:InternationalHumanRightsInstrument ;
+    rdfs:label "Convention on the Rights of the Child (CRC)"@en ;
+    unhr:keyArticles "Art. 3 (Best Interests of the Child), Art. 24 (Clean Drinking Water & Health), Art. 27 (Adequate Standard of Living & Safe Shelter)" .
+
+# -----------------------------------------------------------------------------
+# Identical Municipal Fiscal Pool (Counterfactual Invariant)
+# -----------------------------------------------------------------------------
+
+civics:MunicipalFiscalPool_Reference a civics:MunicipalFiscalPool ;
+    rdfs:label "Identical Municipal Fiscal Pool Baseline (AUD 2,400,000 / 3-Year Cycle)"@en ;
+    civics:currency "AUD" ;
+    civics:totalAllocationAmount 2400000 ;
+    civics:cycleYears 3 ;
+    civics:annualisedBudget 800000 ;
+    civics:governingInvariant "Both Branch A and Branch B draw strictly from the exact same municipal fiscal pool with zero net fiscal expansion." .
+
+# -----------------------------------------------------------------------------
+# Branch A: Administrative Observation Loop (Status-Quo Baseline)
+# -----------------------------------------------------------------------------
+
+civics:BranchA_AdministrativeObservationLoop a civics:CounterfactualBranch ;
+    rdfs:label "Branch A — Administrative Observation Loop"@en ;
+    civics:branchCode "BRANCH-A-ADMIN-LOOP" ;
+    civics:drawsFromFiscalPool civics:MunicipalFiscalPool_Reference ;
+    civics:governanceActorKind "civic" ;
+    civics:administrativeOverheadRatio "0.74"^^xsd:decimal ;
+    civics:directMaterialCommonsRatio "0.06"^^xsd:decimal ;
+    civics:durablePhysicalAssetRetentionRatio "0.02"^^xsd:decimal ;
+    civics:medianUnresolvedNeedDays 165 ;
+    civics:providesDC48VBus false ;
+    civics:providesHeatRecovered65CShowerLaundry false ;
+    civics:providesPotableWater false ;
+    civics:providesTwoBayDIYWorkshop false ;
+    civics:providesIMAPads false ;
+    civics:evaluatesAgainst unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC ;
+    civics:summary "Municipal fiscal pool consumed by recurring compliance reporting, fragmented referral administration, third-party observation contracts, and enforcement overhead without producing enduring dignified shelter, sanitation, power, or workshop commons." .
+
+# -----------------------------------------------------------------------------
+# Branch B: Community Grounds AERMP (Adaptive Emergency & Resilience Micro-Precinct)
+# -----------------------------------------------------------------------------
+
+civics:BranchB_CommunityGroundsAERMP a civics:CounterfactualBranch ;
+    rdfs:label "Branch B — Community Grounds AERMP"@en ;
+    civics:branchCode "BRANCH-B-COMMUNITY-GROUNDS-AERMP" ;
+    civics:drawsFromFiscalPool civics:MunicipalFiscalPool_Reference ;
+    civics:governanceActorKind "civics" ;
+    civics:administrativeOverheadRatio "0.12"^^xsd:decimal ;
+    civics:directMaterialCommonsRatio "0.88"^^xsd:decimal ;
+    civics:durablePhysicalAssetRetentionRatio "0.82"^^xsd:decimal ;
+    civics:medianUnresolvedNeedDays 3 ;
+    civics:providesDC48VBus true ;
+    civics:providesHeatRecovered65CShowerLaundry true ;
+    civics:providesPotableWater true ;
+    civics:providesTwoBayDIYWorkshop true ;
+    civics:providesIMAPads true ;
+    civics:includesSubsystem
+        aermp:Subsystem_DC48VBus,
+        aermp:Subsystem_HeatRecovered65CShowerLaundry,
+        aermp:Subsystem_PotableWater,
+        aermp:Subsystem_TwoBayDIYWorkshop,
+        aermp:Subsystem_IMAPads ;
+    civics:supportsCustodianshipCharter
+        charter:CommunityCooperative,
+        charter:CommunityLandTrust,
+        charter:ConditionalCivicHandover,
+        charter:FederatedMobileDisasterFleet ;
+    civics:evaluatesAgainst unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC ;
+    civics:summary "Identical municipal fiscal pool deployed into durable, open-stewarded Community Grounds AERMP infrastructure delivering dignified -48V DC power, 65C heat-recovered showers and laundry, potable water, a 2-bay DIY workshop, and serviced IMA pads." .
+
+# -----------------------------------------------------------------------------
+# Branch B AERMP Physical Subsystems
+# -----------------------------------------------------------------------------
+
+aermp:Subsystem_DC48VBus a aermp:PhysicalSubsystem ;
+    rdfs:label "-48V DC Community Microgrid Bus"@en ;
+    aermp:nominalVoltageDC -48 ;
+    aermp:safetyClass "ELV-DC (Extra-Low Voltage touch-safe community distribution)" ;
+    aermp:coupledKitAssets "community-pv-farm-row.hmc, community-battery-bank.hmc, community-microgrid-switchgear.hmc" ;
+    aermp:advancesInstrument unhr:ICESCR, unhr:CRPD .
+
+aermp:Subsystem_HeatRecovered65CShowerLaundry a aermp:PhysicalSubsystem ;
+    rdfs:label "65°C Heat-Recovered Hot-Shower & Laundry Block"@en ;
+    aermp:thermalStorageCelsius 65 ;
+    aermp:legionellaControlThresholdCelsius 60 ;
+    aermp:heatRecoverySource "Edge compute / microgrid inverter waste-heat + solar thermal + sand-battery buffer" ;
+    aermp:coupledKitAssets "community-ablution-block.hmc, community-laundry-block.hmc, skid-mod-sand-battery.hmc" ;
+    aermp:advancesInstrument unhr:ICESCR, unhr:CEDAW, unhr:CRPD, unhr:CRC .
+
+aermp:Subsystem_PotableWater a aermp:PhysicalSubsystem ;
+    rdfs:label "Potable Water Filtration, UV Sterilisation & Standpipe Station"@en ;
+    aermp:waterQualityStandard "Australian Drinking Water Guidelines (ADWG)" ;
+    aermp:coupledKitAssets "community-potable-standpipe.hmc, rainwater-tank-stand.hmc, skid-mod-water.hmc" ;
+    aermp:advancesInstrument unhr:ICESCR, unhr:CRC, unhr:CEDAW .
+
+aermp:Subsystem_TwoBayDIYWorkshop a aermp:PhysicalSubsystem ;
+    rdfs:label "2-Bay DIY Community Repair & Fabrication Workshop"@en ;
+    aermp:bayCount 2 ;
+    aermp:capabilityScope "Vehicle/mobility-aid repair, solar/DC maintenance, timber/metal fabrication, cooperative livelihood tooling" ;
+    aermp:coupledKitAssets "skid-iso-20-materials.hmc, skid-mod-filament.hmc, community-noticeboard.hmc" ;
+    aermp:advancesInstrument unhr:ICESCR, unhr:CRPD, unhr:CEDAW .
+
+aermp:Subsystem_IMAPads a aermp:PhysicalSubsystem ;
+    rdfs:label "Independent Mobile Accommodation (IMA) Serviced Pads"@en ;
+    aermp:padServices "Touch-safe -48V DC hookup, potable water tap, greywater reed-bed interface, accessible level apron, sanctuary privacy buffer" ;
+    aermp:coupledKitAssets "community-powered-site-bay.hmc, reed-bed-wetland.hmc, community-solar-shade-canopy.hmc" ;
+    aermp:advancesInstrument unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC .
+
+# -----------------------------------------------------------------------------
+# Four Pluralistic Custodianship Charter Profiles
+# -----------------------------------------------------------------------------
+
+charter:CommunityCooperative a charter:CustodianshipCharterProfile ;
+    rdfs:label "Profile 1: Community Cooperative Charter"@en ;
+    charter:profileCode "CHARTER-01-COMMUNITY-COOP" ;
+    charter:custodianKind "civics" ;
+    charter:governanceModel "One-member-one-vote democratic cooperative stewardship with transparent open-book maintenance ledger" ;
+    charter:assetLock true ;
+    charter:revertTriggerEnabled false ;
+    charter:humanRightsComplianceFloor unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC .
+
+charter:CommunityLandTrust a charter:CustodianshipCharterProfile ;
+    rdfs:label "Profile 2: Community Land Trust (CLT) Charter"@en ;
+    charter:profileCode "CHARTER-02-COMMUNITY-LAND-TRUST" ;
+    charter:custodianKind "civics" ;
+    charter:governanceModel "Perpetual non-speculative land title held in community trust; tripartite board (residents, neighbours, public-interest stewards)" ;
+    charter:assetLock true ;
+    charter:revertTriggerEnabled false ;
+    charter:humanRightsComplianceFloor unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC .
+
+charter:ConditionalCivicHandover a charter:CustodianshipCharterProfile ;
+    rdfs:label "Profile 3: Conditional Civic Handover with Revert Trigger"@en ;
+    charter:profileCode "CHARTER-03-CONDITIONAL-CIVIC-HANDOVER" ;
+    charter:custodianKind "civic" ;
+    charter:governanceModel "Local government (civic) operational stewardship bound by enforceable human-rights access, 65C sanitation uptime, and non-exclusion covenants" ;
+    charter:assetLock true ;
+    charter:revertTriggerEnabled true ;
+    charter:revertTriggerCondition "Breach of universal dignified access, >14 days unrectified outage of potable water or 65C sanitation, or privatization/enclosure attempt triggers automatic reversion of custodianship to the designated Community Land Trust or Cooperative trustee." ;
+    charter:revertTargetCharter charter:CommunityLandTrust ;
+    charter:humanRightsComplianceFloor unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC .
+
+charter:FederatedMobileDisasterFleet a charter:CustodianshipCharterProfile ;
+    rdfs:label "Profile 4: Federated Mobile / Disaster Fleet Charter"@en ;
+    charter:profileCode "CHARTER-04-FEDERATED-MOBILE-FLEET" ;
+    charter:custodianKind "civics" ;
+    charter:governanceModel "Mutual-aid federation of ISO-20 skid and trailer-mounted AERMP units deployable across bushfire, flood, heatwave, and regional housing-shortage corridors" ;
+    charter:assetLock true ;
+    charter:revertTriggerEnabled false ;
+    charter:humanRightsComplianceFloor unhr:ICESCR, unhr:ICCPR, unhr:CRPD, unhr:CEDAW, unhr:CRC .
+
+# -----------------------------------------------------------------------------
+# N3Logic Counterfactual & Custodianship Rules
+# -----------------------------------------------------------------------------
+
+# Rule 1: A counterfactual branch delivering all five core AERMP subsystems
+# over the identical municipal fiscal pool satisfies the Material Dignity Floor.
+{
+    ?branch a civics:CounterfactualBranch ;
+        civics:drawsFromFiscalPool civics:MunicipalFiscalPool_Reference ;
+        civics:providesDC48VBus true ;
+        civics:providesHeatRecovered65CShowerLaundry true ;
+        civics:providesPotableWater true ;
+        civics:providesTwoBayDIYWorkshop true ;
+        civics:providesIMAPads true .
+} => {
+    ?branch civics:satisfiesMaterialDignityFloor true ;
+        civics:icescrArt11Status "ProgressiveRealisationDemonstrated" .
+} .
+
+# Rule 2: A branch with administrative overhead > 0.50 and no enduring sanitation
+# or shelter infrastructure is classified as an Administrative Observation Loop deficit.
+{
+    ?branch a civics:CounterfactualBranch ;
+        civics:administrativeOverheadRatio ?ratio ;
+        civics:providesPotableWater false ;
+        civics:providesIMAPads false .
+    ?ratio math:greaterThan "0.50"^^xsd:decimal .
+} => {
+    ?branch civics:satisfiesMaterialDignityFloor false ;
+        civics:classifiedDeficit "AdministrativeObservationLoopDeficit" .
+} .
+
+# Rule 3: Conditional Civic Handover breach triggers automatic reversion to
+# the designated community trustee charter.
+{
+    ?site charter:governedBy charter:ConditionalCivicHandover ;
+        charter:covenantBreachVerified true .
+    charter:ConditionalCivicHandover charter:revertTargetCharter ?fallback .
+} => {
+    ?site charter:reversionTriggered true ;
+        charter:revertedToCharter ?fallback .
+} .

@@ -1,0 +1,415 @@
+{
+  "schema": "webizen.companion-profile/v1",
+  "generated_at": "2026-12-10T11:05:36Z",
+  "copyright": "Copyright (c) 2026 Timothy Charles Holborn",
+  "license": "CC-BY-NC-ND-4.0",
+  "license_family": "Permissive Commons",
+  "moral_rights": "UDHR Article 27(2) / ICESCR Article 15(1)(c)",
+  "companion_did": "did:q42:companion:buddy",
+  "slug": "canis-lupus-familiaris-border-collie",
+  "taxon_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie",
+  "display_name": "Buddy",
+  "scientific_name": "Canis lupus familiaris",
+  "vernacular_name": "Border Collie, short coat",
+  "domestication_status": "companion",
+  "non_violent": true,
+  "biometrics": {
+    "withers_height_m": 0.51,
+    "body_length_m": 0.58,
+    "mass_kg": 19.0,
+    "core_body_temp_c": 38.5,
+    "ground_contact": "y=0.0",
+    "coat_markings": [
+      "short-haired black primary coat",
+      "symmetrical white cranial blaze",
+      "white chest brisket bib",
+      "asymmetric left-neck white ruff",
+      "white foreleg socks",
+      "white tail tip",
+      "amber irises"
+    ]
+  },
+  "asset": {
+    "scene_asset_id": "cotter-buddy-border-collie",
+    "cotter_10d_url": "/production/cotter-drive/assets/canis-lupus-familiaris-border-collie-neural-skl1-42711ce81ed5.10d",
+    "world_expansion_10d_url": "/production/world-expansion-neural/canis-lupus-familiaris-border-collie/output-archetype.10d",
+    "sha256": "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7",
+    "bytes": 1491456,
+    "vertices": 26373,
+    "container_format": "holographic-10d-v2",
+    "holo_section": "0x0306",
+    "cotter_placements": [
+      {
+        "id": "buddy-field-studio-camp",
+        "translation": [
+          1519.2,
+          139.393,
+          465.2
+        ],
+        "rotation": [
+          0.0,
+          0.95657,
+          0.0,
+          0.291502
+        ],
+        "scale": [
+          0.56,
+          0.56,
+          0.56
+        ]
+      }
+    ]
+  },
+  "rig": {
+    "skl1_runtime": {
+      "section": "SKL1",
+      "archetype": "quadruped",
+      "joint_count": 9,
+      "joints": [
+        "urn:webizen:quadruped:joint:root",
+        "urn:webizen:quadruped:joint:spine",
+        "urn:webizen:quadruped:joint:neck",
+        "urn:webizen:quadruped:joint:head",
+        "urn:webizen:quadruped:joint:tail",
+        "urn:webizen:quadruped:joint:leg_fl",
+        "urn:webizen:quadruped:joint:leg_fr",
+        "urn:webizen:quadruped:joint:leg_bl",
+        "urn:webizen:quadruped:joint:leg_br"
+      ],
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "clip_duration_s": 1.2,
+      "keyframe_count": 9,
+      "clip_role_map": {
+        "idle": "rest",
+        "approach": "walk",
+        "trot": "active",
+        "play_bow_herding": "play"
+      }
+    },
+    "skl2_authoring": {
+      "section": "SKL2",
+      "joint_count": 32,
+      "root_joint_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_pelvis_root",
+      "head_joint_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_cranium",
+      "jaw_joint_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_mandible_jaw",
+      "tail_chain": [
+        "joint_tail_1",
+        "joint_tail_2",
+        "joint_tail_3",
+        "joint_tail_4",
+        "joint_tail_5"
+      ],
+      "ear_chains": {
+        "left": [
+          "joint_ear_l_base",
+          "joint_ear_l_tip"
+        ],
+        "right": [
+          "joint_ear_r_base",
+          "joint_ear_r_tip"
+        ]
+      },
+      "secondary_xpbd_bodies": [
+        {
+          "id": "ear_l",
+          "rest_pos_m": [
+            -0.11,
+            0.42,
+            0.36
+          ],
+          "radius_m": 0.03,
+          "inv_mass": 8.0
+        },
+        {
+          "id": "ear_r",
+          "rest_pos_m": [
+            0.11,
+            0.42,
+            0.36
+          ],
+          "radius_m": 0.03,
+          "inv_mass": 8.0
+        },
+        {
+          "id": "collar_tag",
+          "rest_pos_m": [
+            -0.016,
+            0.185,
+            0.308
+          ],
+          "radius_m": 0.015,
+          "inv_mass": 12.0
+        }
+      ],
+      "nla_clips": [
+        "BuddyHerdingCrouch",
+        "BuddyGoldenHourSmile",
+        "AttentiveTrailTrot",
+        "JoyfulCanter",
+        "CabrioletShotgunRide",
+        "WagonTailgatePerch",
+        "CampChairRest",
+        "FriendlyHeadTiltGreet"
+      ],
+      "source_repo": "C:/github/eco-intent/canis-lupus-familiaris-border-collie"
+    }
+  },
+  "ik_targets": {
+    "mode": "terrain_plant",
+    "solver": "two_bone_ik",
+    "ground_contact_y_m": 0.0,
+    "raycast_up_offset_m": 0.35,
+    "raycast_down_depth_m": 0.45,
+    "max_terrain_slope_deg": 38.0,
+    "pelvis_drop_compensation": true,
+    "paws": [
+      {
+        "id": "paw_fl",
+        "skl1_joint": "urn:webizen:quadruped:joint:leg_fl",
+        "skl2_effector_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_paw_fl",
+        "root_m": [
+          -0.066,
+          0.18,
+          0.28
+        ],
+        "rest_target_m": [
+          -0.074,
+          0.0,
+          0.47
+        ],
+        "pole_m": [
+          0.0,
+          1.0,
+          0.2
+        ],
+        "upper_length_m": 0.12,
+        "lower_length_m": 0.16,
+        "plant_mode": "terrain_plant"
+      },
+      {
+        "id": "paw_fr",
+        "skl1_joint": "urn:webizen:quadruped:joint:leg_fr",
+        "skl2_effector_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_paw_fr",
+        "root_m": [
+          0.066,
+          0.18,
+          0.28
+        ],
+        "rest_target_m": [
+          0.074,
+          0.0,
+          0.47
+        ],
+        "pole_m": [
+          0.0,
+          1.0,
+          0.2
+        ],
+        "upper_length_m": 0.12,
+        "lower_length_m": 0.16,
+        "plant_mode": "terrain_plant"
+      },
+      {
+        "id": "paw_hl",
+        "skl1_joint": "urn:webizen:quadruped:joint:leg_bl",
+        "skl2_effector_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_paw_hl",
+        "root_m": [
+          -0.07,
+          0.16,
+          -0.04
+        ],
+        "rest_target_m": [
+          -0.052,
+          0.0,
+          -0.2
+        ],
+        "pole_m": [
+          0.0,
+          1.0,
+          -0.2
+        ],
+        "upper_length_m": 0.14,
+        "lower_length_m": 0.16,
+        "plant_mode": "terrain_plant"
+      },
+      {
+        "id": "paw_hr",
+        "skl1_joint": "urn:webizen:quadruped:joint:leg_br",
+        "skl2_effector_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#joint_paw_hr",
+        "root_m": [
+          0.07,
+          0.16,
+          -0.04
+        ],
+        "rest_target_m": [
+          0.052,
+          0.0,
+          -0.2
+        ],
+        "pole_m": [
+          0.0,
+          1.0,
+          -0.2
+        ],
+        "upper_length_m": 0.14,
+        "lower_length_m": 0.16,
+        "plant_mode": "terrain_plant"
+      }
+    ]
+  },
+  "morph_cues": {
+    "BuddyHerdingCrouch": {
+      "nla_strip": "BuddyHerdingCrouch",
+      "skl1_fallback_clip": "play",
+      "duration_s": 1.2,
+      "blend_mode": "replace",
+      "transition": "sine",
+      "pelvis_offset_start_m": [
+        0.0,
+        0.24,
+        0.0
+      ],
+      "pelvis_offset_end_m": [
+        0.0,
+        0.22,
+        0.02
+      ],
+      "mrp1_weights": {
+        "morph_HerdingEyeLock": 1.0,
+        "morph_EarAlertForward": 0.85,
+        "morph_sniff_nostril_flare": 0.35
+      },
+      "trigger_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#trigger_herding_eye_crouch",
+      "trigger_radius_m": 6.0
+    },
+    "BuddyGoldenHourSmile": {
+      "nla_strip": "BuddyGoldenHourSmile",
+      "skl1_fallback_clip": "rest",
+      "duration_s": 1.4,
+      "blend_mode": "add",
+      "transition": "sine",
+      "head_offset_start_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "head_offset_end_m": [
+        0.0,
+        0.04,
+        0.02
+      ],
+      "mrp1_weights": {
+        "morph_HappySmilePant": 1.0,
+        "morph_EarRelaxAirplane": 0.9,
+        "morph_breath_ribcage_expand": 0.55
+      },
+      "trigger_iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#trigger_greet_visitor",
+      "trigger_radius_m": 12.0,
+      "solar_elevation_preference_deg": [
+        4.0,
+        22.0
+      ]
+    },
+    "mrp1_targets": [
+      "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#morph_HappySmilePant",
+      "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#morph_HerdingEyeLock",
+      "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#morph_EarAlertForward",
+      "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#morph_EarRelaxAirplane",
+      "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#morph_sniff_nostril_flare",
+      "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#morph_breath_ribcage_expand"
+    ]
+  },
+  "gaze_and_proxemics": {
+    "gaze_origin_socket": "socket_eye_gaze_origin",
+    "gaze_max_yaw_deg": 55.0,
+    "gaze_max_pitch_deg": 32.0,
+    "gaze_engage_radius_m": 12.0,
+    "eye_lock_radius_m": 6.0,
+    "greet_radius_m": 12.0,
+    "play_radius_m": 6.0,
+    "heel_follow_min_m": 1.2,
+    "heel_follow_max_m": 3.5,
+    "camp_perimeter_trot_radius_m": 12.0,
+    "vehicle_board_prompt_radius_m": 3.0,
+    "camp_settle_idle_timeout_s": 25.0,
+    "activity_window": "diurnal_crepuscular",
+    "home_anchor": "field_studio_camp_pad",
+    "behaviour_ruleset_n3": "/production/world-expansion-neural/behaviours.n3"
+  },
+  "riding_sockets": {
+    "self_sockets": [
+      {
+        "id": "socket_collar_tag",
+        "iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#socket_collar_tag",
+        "local_position_m": [
+          -0.016,
+          0.185,
+          0.308
+        ]
+      },
+      {
+        "id": "socket_vehicle_seat_anchor",
+        "iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#socket_vehicle_seat_anchor",
+        "local_position_m": [
+          0.0,
+          0.24,
+          -0.12
+        ]
+      },
+      {
+        "id": "socket_eye_gaze_origin",
+        "iri": "https://ecopunk.org/entity/taxa/canis-lupus-familiaris-border-collie#socket_eye_gaze_origin",
+        "local_position_m": [
+          0.0,
+          0.365,
+          0.545
+        ]
+      }
+    ],
+    "vehicle_mount_sockets": [
+      {
+        "socket_id": "socket_passenger_buddy",
+        "nla_pose": "CabrioletShotgunRide",
+        "skl1_clip": "rest",
+        "morph_cue": "BuddyGoldenHourSmile",
+        "compatible_vehicles": [
+          "peugeot-306-cabriolet-red",
+          "subaru-liberty-wagon-1996-white",
+          "volvo-xc70-2006-grey",
+          "audi-a4-avant-2009-silver"
+        ],
+        "priority_for": [
+          "peugeot-306-cabriolet-red"
+        ]
+      },
+      {
+        "socket_id": "socket_wagon_dog_bay",
+        "nla_pose": "WagonTailgatePerch",
+        "skl1_clip": "rest",
+        "morph_cue": "BuddyGoldenHourSmile",
+        "compatible_vehicles": [
+          "subaru-liberty-wagon-1996-white",
+          "volvo-xc70-2006-grey",
+          "audi-a4-avant-2009-silver"
+        ],
+        "priority_for": [
+          "subaru-liberty-wagon-1996-white",
+          "volvo-xc70-2006-grey",
+          "audi-a4-avant-2009-silver"
+        ]
+      }
+    ]
+  },
+  "triggers": [
+    "trigger_companion_follow",
+    "trigger_board_vehicle_socket",
+    "trigger_camp_settle",
+    "trigger_herding_eye_crouch",
+    "trigger_greet_visitor"
+  ]
+}
