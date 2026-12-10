@@ -1,0 +1,235 @@
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: CC-BY-NC-ND-4.0 (Permissive Commons — UDHR Art. 27(2) / ICESCR Art. 15(1)(c))
+# World Expansion SKL1 Behaviour & Trigger Ruleset (N3Logic)
+# Maps proximity, diurnal/nocturnal time-of-day, and social family state to SKL1 motor clips.
+
+@prefix : <https://webizen.au/ontology/world-expansion/behaviours#> .
+@prefix skl: <https://qualia.org/ns/skl1#> .
+@prefix bio: <https://webizen.au/ns/biosphere#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# --- Companion & Camp Heroes ---
+
+:buddy_border_collie a :CampBehaviourProfile ;
+    bio:slug "canis-lupus-familiaris-border-collie" ;
+    bio:commonName "Buddy (Border Collie)" ;
+    skl:archetype "quadruped" ;
+    :activityWindow "diurnal_crepuscular" ;
+    :homeAnchor "field_studio_camp_pad" ;
+    :greetRadiusMeters "12.0"^^xsd:double ;
+    :playRadiusMeters "6.0"^^xsd:double ;
+    :idleClip "rest" ;
+    :approachClip "walk" ;
+    :playClip "play" ;
+    :activeClip "active" ;
+    :behaviourNote "Play-bows and greets visitor within 6m; trots alongside camp perimeter within 12m." .
+
+# --- Magpie Families (Major Camping Feature) ---
+
+:magpie_family a :CampBehaviourProfile ;
+    bio:slug "gymnorhina-tibicen" ;
+    bio:commonName "Australian Magpie" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :socialUnit "territorial_family_group" ;
+    :forageRadiusMeters "18.0"^^xsd:double ;
+    :playRadiusMeters "9.0"^^xsd:double ;
+    :idleClip "rest" ;
+    :forageClip "active" ;
+    :playClip "play" ;
+    :flightClip "flight" ;
+    :behaviourNote "Juveniles wrestle and play on open grass while adults warble and forage nearby." .
+
+# --- Superb Fairy-wren Families ---
+
+:superb_fairywren_family a :CampBehaviourProfile ;
+    bio:slug "malurus-cyaneus" ;
+    bio:commonName "Superb Fairy-wren" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :socialUnit "cooperative_shrub_family" ;
+    :shrubAnchor "acacia_pycnantha_wattle" ;
+    :dartRadiusMeters "3.5"^^xsd:double ;
+    :idleClip "rest" ;
+    :forageClip "active" ;
+    :playClip "play" ;
+    :flightClip "flight" ;
+    :behaviourNote "Cobalt-blue male and brown helpers hop and dart around Acacia wattle bush perimeters." .
+
+# --- Corvids, Currawongs & Bowerbird ---
+
+:australian_raven a :CampBehaviourProfile ;
+    bio:slug "corvus-coronoides" ;
+    bio:commonName "Australian Raven" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :socialUnit "foraging_pair" ;
+    :flushRadiusMeters "7.5"^^xsd:double ;
+    :idleClip "rest" ;
+    :forageClip "active" ;
+    :flightClip "flight" .
+
+:pied_currawong a :CampBehaviourProfile ;
+    bio:slug "strepera-graculina" ;
+    bio:commonName "Pied Currawong" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :socialUnit "camp_flock" ;
+    :forageRadiusMeters "16.0"^^xsd:double ;
+    :idleClip "rest" ;
+    :forageClip "active" ;
+    :playClip "play" ;
+    :flightClip "flight" .
+
+:satin_bowerbird a :CampBehaviourProfile ;
+    bio:slug "ptilonorhynchus-violaceus" ;
+    bio:commonName "Satin Bowerbird" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :socialUnit "bower_display" ;
+    :displayRadiusMeters "8.0"^^xsd:double ;
+    :idleClip "rest" ;
+    :forageClip "active" ;
+    :playClip "play" ;
+    :flightClip "flight" ;
+    :behaviourNote "Tends shaded bushland bower and performs wing-flick courtship display." .
+
+# --- Parrots, Rosellas, Lorikeets & Cockatoos ---
+
+:crimson_rosella a :CampBehaviourProfile ;
+    bio:slug "platycercus-elegans" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" .
+
+:eastern_rosella a :CampBehaviourProfile ;
+    bio:slug "platycercus-eximius" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" .
+
+:rainbow_lorikeet a :CampBehaviourProfile ;
+    bio:slug "trichoglossus-moluccanus" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" .
+
+:galah a :CampBehaviourProfile ;
+    bio:slug "eolophus-roseicapilla" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" .
+
+:sulphur_crested_cockatoo a :CampBehaviourProfile ;
+    bio:slug "cacatua-galerita" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" .
+
+:gang_gang_cockatoo a :CampBehaviourProfile ;
+    bio:slug "callocephalon-fimbriatum" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" .
+
+:laughing_kookaburra a :CampBehaviourProfile ;
+    bio:slug "dacelo-novaeguineae" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal_crepuscular" ;
+    :idleClip "rest" ; :forageClip "active" ; :playClip "play" ; :flightClip "flight" ;
+    :behaviourNote "Perches on eucalypt boughs and laughs at dawn and dusk." .
+
+:wedge_tailed_eagle a :CampBehaviourProfile ;
+    bio:slug "aquila-audax" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :soarAltitudeMeters "26.0"^^xsd:double ;
+    :idleClip "rest" ; :forageClip "active" ; :flightClip "flight" .
+
+:black_swan a :CampBehaviourProfile ;
+    bio:slug "cygnus-atratus" ;
+    skl:archetype "bird" ;
+    :activityWindow "diurnal" ;
+    :waterAnchor "cotter_river_channel" ;
+    :idleClip "rest" ; :forageClip "active" ; :flightClip "flight" .
+
+# --- Marsupials, Monotremes & Native Mammals ---
+
+:eastern_grey_kangaroo a :CampBehaviourProfile ;
+    bio:slug "macropus-giganteus" ;
+    skl:archetype "macropod" ;
+    :activityWindow "crepuscular_diurnal" ;
+    :socialUnit "grazing_mob" ;
+    :alertRadiusMeters "14.0"^^xsd:double ;
+    :idleClip "rest" ; :walkClip "walk" ; :activeClip "active" ; :boundClip "bound" .
+
+:red_kangaroo a :CampBehaviourProfile ;
+    bio:slug "osphranter-rufus" ;
+    skl:archetype "macropod" ;
+    :activityWindow "crepuscular_diurnal" ;
+    :alertRadiusMeters "16.0"^^xsd:double ;
+    :idleClip "rest" ; :walkClip "walk" ; :activeClip "active" ; :boundClip "bound" .
+
+:koala a :CampBehaviourProfile ;
+    bio:slug "phascolarctos-cinereus" ;
+    skl:archetype "quadruped" ;
+    :activityWindow "nocturnal_crepuscular" ;
+    :arborealAnchor "eucalyptus_mannifera" ;
+    :idleClip "rest" ; :activeClip "active" ; :walkClip "walk" .
+
+:brushtail_possum_joey a :CampBehaviourProfile ;
+    bio:slug "trichosurus-vulpecula" ;
+    bio:commonName "Common Brushtail Possum (with Joey)" ;
+    skl:archetype "quadruped" ;
+    :activityWindow "nocturnal" ;
+    :activeAfterHour "18.5"^^xsd:double ;
+    :retireBeforeHour "6.0"^^xsd:double ;
+    :idleClip "rest" ; :activeClip "active" ; :walkClip "walk" ; :playClip "play" .
+
+:ringtail_possum a :CampBehaviourProfile ;
+    bio:slug "pseudocheirus-peregrinus" ;
+    skl:archetype "quadruped" ;
+    :activityWindow "nocturnal" ;
+    :activeAfterHour "19.0"^^xsd:double ;
+    :retireBeforeHour "5.5"^^xsd:double ;
+    :idleClip "rest" ; :activeClip "active" ; :walkClip "walk" .
+
+:echidna a :CampBehaviourProfile ;
+    bio:slug "tachyglossus-aculeatus" ;
+    skl:archetype "quadruped" ;
+    :activityWindow "diurnal_crepuscular" ;
+    :curlRadiusMeters "4.0"^^xsd:double ;
+    :idleClip "rest" ; :activeClip "active" ; :walkClip "walk" .
+
+:dingo a :CampBehaviourProfile ;
+    bio:slug "canis-dingo" ;
+    skl:archetype "quadruped" ;
+    :activityWindow "crepuscular_nocturnal" ;
+    :alertRadiusMeters "20.0"^^xsd:double ;
+    :idleClip "rest" ; :activeClip "active" ; :walkClip "walk" .
+
+# --- Personal Era Vehicles ---
+
+:era_vehicles_group a :VehicleBehaviourProfile ;
+    skl:archetype "vehicle" ;
+    :members (
+        "peugeot-306-cabriolet-red"
+        "subaru-liberty-wagon-1996-white"
+        "volvo-xc70-2006-grey"
+        "audi-a4-avant-2009-silver"
+    ) ;
+    :parkedClip "rest" ;
+    :engineIdleClip "idle" ;
+    :driveClip "drive" ;
+    :interactRadiusMeters "5.0"^^xsd:double .
+
+# --- N3Logic Trigger Implications ---
+
+{ ?entity :playRadiusMeters ?r . ?visitor :distanceTo ?entity ; :meters ?d . ?d < ?r . }
+=> { ?entity skl:selectClip ?playClip . } .
+
+{ ?entity :activityWindow "nocturnal" . :world :localSolarHour ?h . ?h >= 18.5 . }
+=> { ?entity skl:selectClip "active" . } .
+
+{ ?entity :activityWindow "nocturnal" . :world :localSolarHour ?h . ?h >= 6.5 . ?h < 18.5 . }
+=> { ?entity skl:selectClip "rest" . } .

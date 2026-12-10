@@ -1,0 +1,94 @@
+// Copyright (c) 2026 Timothy Charles Holborn
+// License: CC-BY-NC-ND-4.0 (Permissive Commons — UDHR Art. 27(2) / ICESCR Art. 15(1)(c))
+// World Expansion SKL1 Camp & Bushland Behaviour Triggers (VibeScript)
+
+module world_expansion_behaviours;
+
+// Evaluate clip selection for any SKL1-rigged entity given visitor distance (m),
+// local solar hour (0.0..24.0), and periodic play phase (0.0..1.0).
+fn select_skl1_clip(archetype, slug, dist_m, solar_hour, play_phase) {
+    if archetype == "vehicle" {
+        if dist_m < 4.5 {
+            return "idle";
+        }
+        return "rest";
+    }
+
+    if archetype == "flora" {
+        return "sway";
+    }
+
+    if archetype == "macropod" {
+        if dist_m < 9.0 {
+            return "bound";
+        }
+        if dist_m < 18.0 {
+            return "walk";
+        }
+        if play_phase > 0.65 {
+            return "active";
+        }
+        return "rest";
+    }
+
+    // Buddy greets and play-bows enthusiastically when visitor approaches camp
+    if slug == "canis-lupus-familiaris-border-collie" {
+        if dist_m < 6.0 {
+            return "play";
+        }
+        if dist_m < 14.0 {
+            return "walk";
+        }
+        return "active";
+    }
+
+    // Nocturnal possums & koalas rest during midday, active dusk-to-dawn
+    if slug == "trichosurus-vulpecula" || slug == "pseudocheirus-peregrinus" || slug == "phascolarctos-cinereus" {
+        if solar_hour >= 18.5 || solar_hour < 6.0 {
+            if play_phase > 0.70 {
+                return "walk";
+            }
+            return "active";
+        }
+        return "rest";
+    }
+
+    // Magpie families & Superb Fairy-wrens alternate active foraging and social play
+    if slug == "gymnorhina-tibicen" || slug == "malurus-cyaneus" || slug == "strepera-graculina" {
+        if dist_m < 3.2 {
+            return "flight";
+        }
+        if play_phase > 0.55 {
+            return "play";
+        }
+        return "active";
+    }
+
+    // Soaring Wedge-tailed Eagle
+    if slug == "aquila-audax" {
+        return "flight";
+    }
+
+    // General birds: flush on very close approach, otherwise forage/display/rest
+    if archetype == "bird" {
+        if dist_m < 4.0 {
+            return "flight";
+        }
+        if play_phase > 0.72 {
+            return "play";
+        }
+        if play_phase > 0.25 {
+            return "active";
+        }
+        return "rest";
+    }
+
+    // General quadrupeds (echidna, dingo, reptiles, etc.)
+    if dist_m < 5.0 && slug == "tachyglossus-aculeatus" {
+        return "rest";
+    }
+    if play_phase > 0.50 {
+        return "walk";
+    }
+    return "active";
+}

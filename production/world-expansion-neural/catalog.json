@@ -1,11 +1,11 @@
 {
   "schema": "webizen.world-expansion-neural-catalog/v1",
-  "generated_at": "2026-12-10T08:27:39Z",
+  "generated_at": "2026-12-10T09:13:01Z",
   "copyright": "Copyright (c) 2026 Timothy Charles Holborn",
   "license": "CC-BY-NC-ND-4.0",
-  "neural_10d_v2_count": 147,
+  "neural_10d_v2_count": 148,
   "neural_queue_total": 148,
-  "neural_remaining": 1,
+  "neural_remaining": 0,
   "osm_precincts_compiled": 166,
   "models": [
     {
@@ -14,12 +14,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/acacia-dealbata/output-archetype.10d",
-      "archetype_bytes": 770944,
-      "archetype_sha256": "f34e1f4dcf6ab3de6e691504e2fc873da4c6c26296f4eb838ee1dd0f0cf9d31d",
+      "archetype_bytes": 1346880,
+      "archetype_sha256": "e441d7980b0e61f82ed8e18c30520c97e236a39c85d7b688a9360c63ad6e4c0c",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/acacia-dealbata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/acacia-dealbata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/acacia-dealbata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -28,12 +35,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/agrotis-infusa/output-archetype.10d",
-      "archetype_bytes": 797760,
-      "archetype_sha256": "7ca7d6d52186abb4371cbefd41296dbafe94799daa88eaaca90a378d28fe2a39",
+      "archetype_bytes": 1420352,
+      "archetype_sha256": "8d22e6075a1f4eef956690c9282cef14be1afa2c0c41a1c6a8836466b309f311",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/agrotis-infusa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/agrotis-infusa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/agrotis-infusa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -42,12 +57,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/alectura-lathami/output-archetype.10d",
-      "archetype_bytes": 937408,
-      "archetype_sha256": "78af386f3584de53ba55b0f8155efd8eb71b6304dc80d1643f1eb49454a2036a",
+      "archetype_bytes": 1705600,
+      "archetype_sha256": "f38cb79e7ecba862e00cafd7cf9565ca7ff2d74fc6210644a8a99b180f391274",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/alectura-lathami/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/alectura-lathami/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/alectura-lathami/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -56,12 +79,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/alisterus-scapularis/output-archetype.10d",
-      "archetype_bytes": 801536,
-      "archetype_sha256": "aa0e008ca19127bc6d3b0add1c85e5cbbc3ab994ea9425a635fd37d8fc67bb19",
+      "archetype_bytes": 1426112,
+      "archetype_sha256": "638e45a26f584b488e65465bdfb11285b71611c2682006738e611e62c6914e70",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/alisterus-scapularis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/alisterus-scapularis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/alisterus-scapularis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -70,12 +101,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/amegilla-bombiformis/output-archetype.10d",
-      "archetype_bytes": 271296,
-      "archetype_sha256": "39f87c30553b5a44ed2643d40412da1dd1c81cdf32dbcdb7faf7591f48d44611",
+      "archetype_bytes": 504512,
+      "archetype_sha256": "6bc77ab70a0af7c21fe4a529a0a6ce2010004938a3ad99f923969ff5538dbac7",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/amegilla-bombiformis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/amegilla-bombiformis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/amegilla-bombiformis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -84,12 +123,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/amegilla-cingulata/output-archetype.10d",
-      "archetype_bytes": 951680,
-      "archetype_sha256": "5b9d0198b5b72a8b558eb082f8a8870d53911b4bd5d03b5f0cb3caea05cb09aa",
+      "archetype_bytes": 1738368,
+      "archetype_sha256": "3e54844406332cee2867fe61a4ab7b3d6d2256ab9fad47de4b9441e1623a1196",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/amegilla-cingulata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/amegilla-cingulata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/amegilla-cingulata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -98,12 +145,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/anas-superciliosa/output-archetype.10d",
-      "archetype_bytes": 773184,
-      "archetype_sha256": "4406bf7f9cff4c38f59cdeda4d10281efb8707b2ec8741813c804e242aaf411d",
+      "archetype_bytes": 1368384,
+      "archetype_sha256": "c145275dbaf98784ef08e2fbed75439750664b01d91a5ee957d6aee6ec699ab7",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/anas-superciliosa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/anas-superciliosa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/anas-superciliosa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -112,12 +167,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/anax-papuensis/output-archetype.10d",
-      "archetype_bytes": 858368,
-      "archetype_sha256": "60bf615dab9b4223351ba37773625f4c091ca40176777bf0e445f4ff810bf2cc",
+      "archetype_bytes": 1544768,
+      "archetype_sha256": "01aed800a4fdad98db22b5b8beeff2d110d75485c9392e145782ee114c9b92a6",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/anax-papuensis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/anax-papuensis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/anax-papuensis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -126,12 +189,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/angophora-costata/output-archetype.10d",
-      "archetype_bytes": 815616,
-      "archetype_sha256": "88679b578a21aff9e28de9e5abf2e1912deba24c119be24d74e0418465d2cec5",
+      "archetype_bytes": 1435264,
+      "archetype_sha256": "89c93f16862b657ede0fed4072b56dfb875b73a741ffc7b4cfcfe2fe30caaf0e",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/angophora-costata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/angophora-costata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/angophora-costata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -140,12 +210,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/anoplognathus-pallidicollis/output-archetype.10d",
-      "archetype_bytes": 802944,
-      "archetype_sha256": "86c0b24d4e002fe6d25cb4008b2f8f5ef22d729a662d4957ee8093d346337da4",
+      "archetype_bytes": 1426048,
+      "archetype_sha256": "3c9eef54138f4de70da94250e35a432acfaec3e8e9980e1d9e8777a5f8a20e64",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/anoplognathus-pallidicollis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/anoplognathus-pallidicollis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/anoplognathus-pallidicollis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -154,12 +232,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/antechinus-agilis/output-archetype.10d",
-      "archetype_bytes": 836288,
-      "archetype_sha256": "f5b1487b63251628e48cdb2ae4fc2f9793d015744a34462efaaac1767ddb5c3d",
+      "archetype_bytes": 1500352,
+      "archetype_sha256": "a36f524267b15c6e2209f7cf24f2f5825119439fc74f5b9ce6911fb57eee1868",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/antechinus-agilis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/antechinus-agilis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/antechinus-agilis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -168,12 +254,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/antigone-rubicunda/output-archetype.10d",
-      "archetype_bytes": 803200,
-      "archetype_sha256": "f08881f9be66b8d5c0073a896adb455186ddeacd6b9fa8436affad6f21727e2c",
+      "archetype_bytes": 1428416,
+      "archetype_sha256": "7dbb29c9c4d37df5217303a0c971e29f9ee99c6e41baff894403091cb2020c4b",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/antigone-rubicunda/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/antigone-rubicunda/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/antigone-rubicunda/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -182,12 +276,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/aquila-audax/output-archetype.10d",
-      "archetype_bytes": 815104,
-      "archetype_sha256": "07d11a40632c4d96ffdaa175c4670364707a3c933ebc7ecf1867eb5198d73e8d",
+      "archetype_bytes": 1453376,
+      "archetype_sha256": "ff1b1ae5e1e22003ac8e16fa4d1885a00a30fca04645452db4167114f51ee224",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/aquila-audax/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/aquila-audax/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/aquila-audax/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -196,12 +298,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/araucaria-cunninghamii/output-archetype.10d",
-      "archetype_bytes": 880960,
-      "archetype_sha256": "312260cdd2f78af29012ec08599cea80a758e64cdf0dc568dcfcb386e9cb25a7",
+      "archetype_bytes": 1583872,
+      "archetype_sha256": "2808e9bf86b5012ac71c7d0de73c60d9d779994d9d2fda04ad8207d59b68aaca",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/araucaria-cunninghamii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/araucaria-cunninghamii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/araucaria-cunninghamii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -210,12 +319,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/archimantis-latistyla/output-archetype.10d",
-      "archetype_bytes": 852288,
-      "archetype_sha256": "aa7ed167eefc66226127d56230bc1f00724366ae2a5fc2782b2c916e8d869d3a",
+      "archetype_bytes": 1525760,
+      "archetype_sha256": "f4f2cbfce55726827f316061df06237d7c45c4d3c26a8aa14f6e6d66dc9af60b",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/archimantis-latistyla/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/archimantis-latistyla/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/archimantis-latistyla/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -224,12 +341,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/archontophoenix-cunninghamiana/output-archetype.10d",
-      "archetype_bytes": 799680,
-      "archetype_sha256": "31bf8874b1410b0446a84c47df25f08a49d69d18670daea706f583cf7f31ffee",
+      "archetype_bytes": 1402176,
+      "archetype_sha256": "1d09cf5942f5144714f484bb3a517ac7a077ad1c96d5190b974e7ac473ea468c",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/archontophoenix-cunninghamiana/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/archontophoenix-cunninghamiana/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/archontophoenix-cunninghamiana/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -238,12 +362,19 @@
       "group": "Companion & Personal Vehicles",
       "domain": "poiesis",
       "archetype_10d": "/production/world-expansion-neural/audi-a4-avant-2009-silver/output-archetype.10d",
-      "archetype_bytes": 812736,
-      "archetype_sha256": "ed870f9e7b3d897aa02d24a777402a9e1c1186d61b2982f7a7af011caad52ad7",
+      "archetype_bytes": 1438784,
+      "archetype_sha256": "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702",
+      "skl1_archetype": "vehicle",
+      "skl1_joints": 6,
+      "skl1_clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/audi-a4-avant-2009-silver/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/audi-a4-avant-2009-silver/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/audi-a4-avant-2009-silver/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -252,12 +383,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/austracantha-minax/output-archetype.10d",
-      "archetype_bytes": 942464,
-      "archetype_sha256": "e5f41946aed029044f733b5274be5bf283026f4412fed7f38cd86b0db1885b22",
+      "archetype_bytes": 1721408,
+      "archetype_sha256": "b82a1fbb28bb641a7c2f432248030810e3ba032661cf9513f793c0c6e0fd0b59",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/austracantha-minax/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/austracantha-minax/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/austracantha-minax/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -266,12 +405,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/austrolestes-annulosus/output-archetype.10d",
-      "archetype_bytes": 883008,
-      "archetype_sha256": "09ce70cb8a3d324f09ab2bf741f20b0d8433842b3a8d360f1542b86fd52b2efc",
+      "archetype_bytes": 1591744,
+      "archetype_sha256": "07364451a81b168f4212f2791b0235b14f9cc756eaa0637217913702bb9d0897",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/austrolestes-annulosus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/austrolestes-annulosus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/austrolestes-annulosus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -280,12 +427,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/brachychiton-populneus/output-archetype.10d",
-      "archetype_bytes": 737728,
-      "archetype_sha256": "c903f7caa30ee64f020df5a75fbdfd2184d25c2ecb0f2fc1900f6df44565ef9d",
+      "archetype_bytes": 1277632,
+      "archetype_sha256": "42c63ad0e60cd0e0abe98c7e0e08a722eadd9e49dd376c14bc65cbaa3b990f3e",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/brachychiton-populneus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/brachychiton-populneus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/brachychiton-populneus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -294,12 +448,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/cacatua-galerita/output-archetype.10d",
-      "archetype_bytes": 806976,
-      "archetype_sha256": "e2b40a4553f936d4d70c4185869a3b71f1b296304e8a0f39e08a96013a9ddf3c",
+      "archetype_bytes": 1438464,
+      "archetype_sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/cacatua-galerita/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/cacatua-galerita/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/cacatua-galerita/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -308,12 +470,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/cacatua-leadbeateri/output-archetype.10d",
-      "archetype_bytes": 770304,
-      "archetype_sha256": "4dd284eeea432bb3f97a85eddc297a27462aa276b008bc7b46dbe8cfa1a47ac5",
+      "archetype_bytes": 1362368,
+      "archetype_sha256": "05f797818f1f832855e22fb4ab6858e79903a7f8bf03883c4ee7b771f9e72e79",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/cacatua-leadbeateri/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/cacatua-leadbeateri/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/cacatua-leadbeateri/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -322,12 +492,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/caedicia-simplex/output-archetype.10d",
-      "archetype_bytes": 814656,
-      "archetype_sha256": "124e00fe32c1c98436105537e16f51f8c1e59f42dc9846a46294ffb1a339ee11",
+      "archetype_bytes": 1448320,
+      "archetype_sha256": "ec84761225adf8c47425d725f0e0b19d26de977ae1a7107b3e47a06243546d4e",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/caedicia-simplex/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/caedicia-simplex/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/caedicia-simplex/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -336,12 +514,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/callocephalon-fimbriatum/output-archetype.10d",
-      "archetype_bytes": 834368,
-      "archetype_sha256": "f4face60d7490fa2d4a16fa543dfcf523b4a75b7c1295a1988900986b261f28f",
+      "archetype_bytes": 1495104,
+      "archetype_sha256": "45e443e57b853bbf338f5ddb80a12ac50b1644d3b0a246ff2d9756619c7fdb35",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/callocephalon-fimbriatum/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/callocephalon-fimbriatum/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/callocephalon-fimbriatum/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -350,12 +536,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/calyptorhynchus-banksii/output-archetype.10d",
-      "archetype_bytes": 920320,
-      "archetype_sha256": "1c1d81ca431fe9338a2f0ae51828546d468adcce8a31a89870b703faf68c93cc",
+      "archetype_bytes": 1675328,
+      "archetype_sha256": "90f23efe01b3fb56a9e774a6f254f5c7f6a5f0a9ea3b9780d0f8aaeb99793310",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/calyptorhynchus-banksii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/calyptorhynchus-banksii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/calyptorhynchus-banksii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -364,12 +558,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "poiesis",
       "archetype_10d": "/production/world-expansion-neural/canberra-metro-lrv-tram/output-archetype.10d",
-      "archetype_bytes": 872768,
-      "archetype_sha256": "bbde96512b013a8df601439b4a2e2d733d3b6772502da35c1d8a8fe1c2a530be",
+      "archetype_bytes": 1562752,
+      "archetype_sha256": "0224eb8bb79fd36bc251effe94e65de2854c2b62eb1c819ac8ddb35ea082b804",
+      "skl1_archetype": "vehicle",
+      "skl1_joints": 6,
+      "skl1_clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/canberra-metro-lrv-tram/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/canberra-metro-lrv-tram/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/canberra-metro-lrv-tram/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -378,12 +579,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/canis-dingo/output-archetype.10d",
-      "archetype_bytes": 768960,
-      "archetype_sha256": "dc4e2c771d32e0a701af603b13a118761c523e33fdc794dde2ecbf827a787b98",
+      "archetype_bytes": 1359488,
+      "archetype_sha256": "db615fd8f1456a73bee368896b3525bfa925f7446358e20a35243e51abc912cc",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/canis-dingo/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/canis-dingo/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/canis-dingo/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -392,12 +601,20 @@
       "group": "Companion & Personal Vehicles",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/canis-lupus-familiaris-border-collie/output-archetype.10d",
-      "archetype_bytes": 833408,
-      "archetype_sha256": "22e9520a652e3eace3cd149e042fc4b409bd3c10b423fb3abafe59046d42049d",
+      "archetype_bytes": 1491456,
+      "archetype_sha256": "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/canis-lupus-familiaris-border-collie/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/canis-lupus-familiaris-border-collie/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/canis-lupus-familiaris-border-collie/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -406,12 +623,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/casuarina-cunninghamiana/output-archetype.10d",
-      "archetype_bytes": 808640,
-      "archetype_sha256": "f44110ec04de42d726be8ceda338d6f0be9d46cbd75d9c80d6b53d847ee2b17d",
+      "archetype_bytes": 1425920,
+      "archetype_sha256": "95dc5d04d726d422f81a3fe315f26ef6983881343bf98fe521cbd828ca4902b7",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/casuarina-cunninghamiana/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/casuarina-cunninghamiana/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/casuarina-cunninghamiana/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -420,12 +644,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/casuarius-casuarius/output-archetype.10d",
-      "archetype_bytes": 785984,
-      "archetype_sha256": "d6821e618eb655765ff1d00e03c588c27b96b53191afb6fe54e41db949eaee18",
+      "archetype_bytes": 1395072,
+      "archetype_sha256": "068565cebe2f2fa6c0f0fb3da7567c49014551373e6becc3bda9a818883cdf91",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/casuarius-casuarius/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/casuarius-casuarius/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/casuarius-casuarius/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -434,12 +666,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ceyx-azureus/output-archetype.10d",
-      "archetype_bytes": 869312,
-      "archetype_sha256": "7dca519905023c871f54ba63dae29b047e34625f3419e2c1d0dffcbe500c36f5",
+      "archetype_bytes": 1569408,
+      "archetype_sha256": "d229908aa59f663f90c21e0ce9f04f23fa7a4acf89c36406212b36b8741f6317",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ceyx-azureus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ceyx-azureus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ceyx-azureus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -448,12 +688,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/chalinolobus-gouldii/output-archetype.10d",
-      "archetype_bytes": 833920,
-      "archetype_sha256": "cf2898e2590041f9c10f7a2fe28fd63f37fe4c460363f564dcbbc7185669dce7",
+      "archetype_bytes": 1495296,
+      "archetype_sha256": "ad6ac6f68090fc3535dd4bed8283cdca1381e412b1468c8c8106e997eda9f98c",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/chalinolobus-gouldii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/chalinolobus-gouldii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/chalinolobus-gouldii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -462,12 +710,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/chelodina-longicollis/output-archetype.10d",
-      "archetype_bytes": 747456,
-      "archetype_sha256": "4f25eea0630dc8174d29e1a42c81c50fa5dcf2b8fc43157cca6a0ffe3329600a",
+      "archetype_bytes": 1313920,
+      "archetype_sha256": "7de6f61ba99041df064cd33189a2e4e7f5bbbabe97f5e98eeceb07a26840d30c",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/chelodina-longicollis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/chelodina-longicollis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/chelodina-longicollis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -476,12 +732,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/chelonia-mydas/output-archetype.10d",
-      "archetype_bytes": 733952,
-      "archetype_sha256": "2df3381749b99fe0105713684976d17cd03cd55e0dc8db27f4b6b8a247cc63d5",
+      "archetype_bytes": 1286272,
+      "archetype_sha256": "3ae6a62b06ad3bea753b3853d236d5b35e928d3e45273b58c07cad4823254428",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/chelonia-mydas/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/chelonia-mydas/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/chelonia-mydas/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -490,12 +754,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/chenonetta-jubata/output-archetype.10d",
-      "archetype_bytes": 778368,
-      "archetype_sha256": "044cb9d779b2ea506750c39458db7ec28afabd5a4fc565bb8ab3c72976a644c3",
+      "archetype_bytes": 1378880,
+      "archetype_sha256": "8951687578ee1567cc50ee756126962df9bcc49a54b573e88fba736854112bcc",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/chenonetta-jubata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/chenonetta-jubata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/chenonetta-jubata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -504,12 +776,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/cherax-destructor/output-archetype.10d",
-      "archetype_bytes": 826048,
-      "archetype_sha256": "b0f5fb931c1d94681f1df96129351261053ec0a77b21d6be00fc8117c7797f6a",
+      "archetype_bytes": 1472448,
+      "archetype_sha256": "ffe4e110603c9ee1dd1f973c62789bfdd43f9df921307ee4b9663333118e07b6",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/cherax-destructor/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/cherax-destructor/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/cherax-destructor/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -518,12 +798,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/chlamydosaurus-kingii/output-archetype.10d",
-      "archetype_bytes": 819072,
-      "archetype_sha256": "6e69d10a211394c07dca9575c4f5eb9af032a3e6ab8d2d693068697a42a42877",
+      "archetype_bytes": 1463104,
+      "archetype_sha256": "408773f06ecf1fb18eaeddc97c40a3f441cd373c0066709124272fbe9f295a15",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/chlamydosaurus-kingii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/chlamydosaurus-kingii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/chlamydosaurus-kingii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -532,12 +820,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/corvus-coronoides/output-archetype.10d",
-      "archetype_bytes": 871808,
-      "archetype_sha256": "d8d9cbbe686f4d5d10504eaf489209b40021993c2a01ea564ee5f87b76569756",
+      "archetype_bytes": 1574336,
+      "archetype_sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/corvus-coronoides/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/corvus-coronoides/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/corvus-coronoides/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -546,12 +842,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/corymbia-aparrerinja/output-archetype.10d",
-      "archetype_bytes": 877248,
-      "archetype_sha256": "c600907269bf818c0de2c62e8aa2845728f1fdbf1c559ccba020c9f4cb7a4d10",
+      "archetype_bytes": 1557632,
+      "archetype_sha256": "449b644ad4770bff4d03ad65b266d21800243e4da3db284f9effc809432db727",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/corymbia-aparrerinja/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/corymbia-aparrerinja/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/corymbia-aparrerinja/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -560,12 +863,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/corymbia-maculata/output-archetype.10d",
-      "archetype_bytes": 885504,
-      "archetype_sha256": "6d224484209844d1ca7cc8a6bf60ecfbea2534f79cfdefe847413b3d171cf235",
+      "archetype_bytes": 1577664,
+      "archetype_sha256": "a0f0db839f1cf7e91cef0cba1f54a8334c763b15a1f0361de6cab143c208ed78",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/corymbia-maculata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/corymbia-maculata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/corymbia-maculata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -574,12 +884,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/crocodylus-porosus/output-archetype.10d",
-      "archetype_bytes": 784384,
-      "archetype_sha256": "0967735264ef1052abc33a5e42b6d8ac43d79beb5d68ab1346f12cd8428b79d7",
+      "archetype_bytes": 1390016,
+      "archetype_sha256": "c90e656c9bc7f6e45e07a4d48e2aceff2eaaccbb684b9a36c3ea98c7df0c58ab",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/crocodylus-porosus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/crocodylus-porosus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/crocodylus-porosus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -588,12 +906,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/cyclochila-australasiae/output-archetype.10d",
-      "archetype_bytes": 858048,
-      "archetype_sha256": "9e973a6bbc81322851196fde3050c54ec7a5a17556d93f241e51f879cfe5fa1d",
+      "archetype_bytes": 1543680,
+      "archetype_sha256": "16ed01c156aa608a81222ec73998194dbe2b7e0d9322c5799d019a04af143970",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/cyclochila-australasiae/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/cyclochila-australasiae/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/cyclochila-australasiae/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -602,12 +928,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/cygnus-atratus/output-archetype.10d",
-      "archetype_bytes": 806528,
-      "archetype_sha256": "2dca6bbc303ac0a2dd1e6fec198a5e310170e1c92456cbe6ab810dd43d682010",
+      "archetype_bytes": 1438144,
+      "archetype_sha256": "22b70d7851d76fb6c4aa299d2a5b8f8eea2d441cf56c86fc60052f0396b677bb",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/cygnus-atratus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/cygnus-atratus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/cygnus-atratus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -616,12 +950,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/dacelo-novaeguineae/output-archetype.10d",
-      "archetype_bytes": 819904,
-      "archetype_sha256": "97a623bc89557ade5ef667de4c8f3bcf4ea2568f831fbbcff3c9929a849dbba1",
+      "archetype_bytes": 1465152,
+      "archetype_sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/dacelo-novaeguineae/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/dacelo-novaeguineae/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/dacelo-novaeguineae/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -630,12 +972,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/danaus-plexippus/output-archetype.10d",
-      "archetype_bytes": 810496,
-      "archetype_sha256": "553f4673d40846aedd33004cc7684a0d49e2d13040ac96c71b2b22d4bde03059",
+      "archetype_bytes": 1438784,
+      "archetype_sha256": "72f0058c17bea9872c62b782f3850b5c76af77ad67ef9ab928058bf87eb84006",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/danaus-plexippus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/danaus-plexippus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/danaus-plexippus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -644,12 +994,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/dasyurus-maculatus/output-archetype.10d",
-      "archetype_bytes": 815808,
-      "archetype_sha256": "a0e427baea205f4e67f819b57820c294b8d21c05ba3cfdcd6bbf35ce7256a42d",
+      "archetype_bytes": 1457408,
+      "archetype_sha256": "8842b0e63abbb46b17bf68c16a9b36f65d7ca77a3ff4d88d8022b32c1b06bc42",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/dasyurus-maculatus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/dasyurus-maculatus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/dasyurus-maculatus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -658,12 +1016,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/dendrolagus-lumholtzi/output-archetype.10d",
-      "archetype_bytes": 904768,
-      "archetype_sha256": "6056b8215be21cb49c7eed5f2626489f43bce391fad10564a73f2aef6d0af1dd",
+      "archetype_bytes": 1644544,
+      "archetype_sha256": "291fdc2f508d3451a089b63f81da49d85a66f0b5f10b0c3690d5c12378c7c908",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/dendrolagus-lumholtzi/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/dendrolagus-lumholtzi/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/dendrolagus-lumholtzi/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -672,12 +1038,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/diplacodes-bipunctata/output-archetype.10d",
-      "archetype_bytes": 792384,
-      "archetype_sha256": "24b06f07545f5fdb0bad66e00efe2965704bb969b65eb69a4166add1fb12a1a5",
+      "archetype_bytes": 1411328,
+      "archetype_sha256": "be121531bd0d09557f83057c41f5ac577deb273840acad13f0770443702e91a4",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/diplacodes-bipunctata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/diplacodes-bipunctata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/diplacodes-bipunctata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -686,12 +1060,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/doryanthes-excelsa/output-archetype.10d",
-      "archetype_bytes": 706304,
-      "archetype_sha256": "3fa4b4ae451cf6a5f33fbb8cefc53fa38ff7e2f5ff6f12f6954a8dea46d13a73",
+      "archetype_bytes": 1212032,
+      "archetype_sha256": "fcc01bbe5014237f5ce535b1fe35ba62648b20ba7d69b7c9291a00f29db81d2d",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/doryanthes-excelsa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/doryanthes-excelsa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/doryanthes-excelsa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -700,12 +1081,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/egernia-cunninghami/output-archetype.10d",
-      "archetype_bytes": 927936,
-      "archetype_sha256": "15516719e464c791c3e712a1370ae76dae25339dbe78acb3d9fb5f81b3caad64",
+      "archetype_bytes": 1696512,
+      "archetype_sha256": "3cdbd8ee59b6291a3d714acb17fb9eac8b0064c66aeb8f95cc730e1a3d205b5e",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/egernia-cunninghami/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/egernia-cunninghami/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/egernia-cunninghami/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -714,12 +1103,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/endoxyla-cinereus/output-archetype.10d",
-      "archetype_bytes": 784320,
-      "archetype_sha256": "dd673c9e5ab5f0e0348761b078d54e471cf753c6f37e908c9168cc51c04e7b43",
+      "archetype_bytes": 1386048,
+      "archetype_sha256": "a57aeb42dd16d9118d96b59780de8cab6ec2540e32599b1cbf1fa360955b0781",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/endoxyla-cinereus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/endoxyla-cinereus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/endoxyla-cinereus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -728,12 +1125,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eolophus-roseicapilla/output-archetype.10d",
-      "archetype_bytes": 868096,
-      "archetype_sha256": "d50f3ce5563bfd9322324b65e7e517f67298708095bf47eb804fefe2fe3987e9",
+      "archetype_bytes": 1561792,
+      "archetype_sha256": "50a1542610c3175342699c6066e52f31bdf804c1d7e2592f8709ba89a36d7587",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eolophus-roseicapilla/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eolophus-roseicapilla/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eolophus-roseicapilla/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -742,12 +1147,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eopsaltria-australis/output-archetype.10d",
-      "archetype_bytes": 767488,
-      "archetype_sha256": "7a5a1f835e879dbeca4005b483913cc065378f144bdc7c72440d4d26a114394b",
+      "archetype_bytes": 1354944,
+      "archetype_sha256": "552872fca9d76927de5a5c3125057bdc297be806d4f67e5fbbbcc92ffef95e09",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eopsaltria-australis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eopsaltria-australis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eopsaltria-australis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -756,12 +1169,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eubalaena-australis/output-archetype.10d",
-      "archetype_bytes": 787328,
-      "archetype_sha256": "14635af0960393977b866ad220034d4f79b0dbb9e43d4f63574b72aaaf7b6b3c",
+      "archetype_bytes": 1397568,
+      "archetype_sha256": "fb01e14eabd3c55755afc6e4163be00d4d5513cede1ef463ef9796e615200d2e",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eubalaena-australis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eubalaena-australis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eubalaena-australis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -770,12 +1191,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eucalyptus-blakelyi/output-archetype.10d",
-      "archetype_bytes": 704832,
-      "archetype_sha256": "5df7bae37e6c6f6630b0dd4677bd8f1bbbb307554550b32e261c8c53e8bd1d64",
+      "archetype_bytes": 1208960,
+      "archetype_sha256": "437915a4c1db9b0d88cf618c49a8376bfe35bb3bd89eff9f2bcec2c5138f68e3",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eucalyptus-blakelyi/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eucalyptus-blakelyi/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eucalyptus-blakelyi/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -784,12 +1212,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eucalyptus-diversicolor/output-archetype.10d",
-      "archetype_bytes": 819776,
-      "archetype_sha256": "145003418013bd493cd3804e6bf3b934ca19333b2694ab769ac62ba26c99186f",
+      "archetype_bytes": 1448320,
+      "archetype_sha256": "4437cf64153dc51442186f69f83b3fc37446b4d83347aa9683b740565b485f23",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eucalyptus-diversicolor/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eucalyptus-diversicolor/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eucalyptus-diversicolor/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -798,12 +1233,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eucalyptus-mannifera/output-archetype.10d",
-      "archetype_bytes": 808576,
-      "archetype_sha256": "394168253843563236601158875806c878f381f370b5b2baac920205924c19c3",
+      "archetype_bytes": 1424064,
+      "archetype_sha256": "017cbab952bd5507d52aad75a69a9511c19c41753fa912033774b6424e54a44b",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eucalyptus-mannifera/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eucalyptus-mannifera/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eucalyptus-mannifera/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -812,12 +1254,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eucalyptus-pauciflora/output-archetype.10d",
-      "archetype_bytes": 878336,
-      "archetype_sha256": "8fa6da404ca5446da7b366fe6ef7abf910213b287dd61999be3d80ec76f9bfbf",
+      "archetype_bytes": 1571648,
+      "archetype_sha256": "4b4d0a0dd2a7f43d5a8289d5c0d0ff4972be7159f0e986ce19a3dded329a12f4",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eucalyptus-pauciflora/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eucalyptus-pauciflora/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eucalyptus-pauciflora/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -826,12 +1275,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eucalyptus-rossii/output-archetype.10d",
-      "archetype_bytes": 753216,
-      "archetype_sha256": "da16c76212bbd86ca343dde00224edff1206e5adb29ae343ac9a48216dbc77d5",
+      "archetype_bytes": 1309440,
+      "archetype_sha256": "1a4082adef29a1a13d61a4f943660c1540b9fdfc45f1b0b5f8c674cda6b32744",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eucalyptus-rossii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eucalyptus-rossii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eucalyptus-rossii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -840,12 +1296,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eucalyptus-viminalis/output-archetype.10d",
-      "archetype_bytes": 868224,
-      "archetype_sha256": "2c3f3b3de573ee249e44c1e70a47df1cf7a5fec41f9150c466c1f1ba7e4de390",
+      "archetype_bytes": 1544384,
+      "archetype_sha256": "b89bc2182add1ce604daa71106a4265c0610b7433e747932e0c9bb325883b017",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eucalyptus-viminalis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eucalyptus-viminalis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eucalyptus-viminalis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -854,12 +1317,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eudyptula-minor/output-archetype.10d",
-      "archetype_bytes": 828160,
-      "archetype_sha256": "184a171e76171091ae69d52e4c73b8a0346260bd7f045c313be15b00d7096cdc",
+      "archetype_bytes": 1483328,
+      "archetype_sha256": "50a708db7b76603c570c9e806cd5e99d9d18380d9542604ff2c2bba7b211fa36",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eudyptula-minor/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eudyptula-minor/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eudyptula-minor/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -868,12 +1339,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/eupoecila-australasiae/output-archetype.10d",
-      "archetype_bytes": 785856,
-      "archetype_sha256": "4dd2e5970c1e5baa23d4c0026a0010586759c2df219cac4b90f24172dd372559",
+      "archetype_bytes": 1388928,
+      "archetype_sha256": "6660d57ee7a1642c91e52039b2824eeb53194db84975364f96d3191d5128c6cc",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/eupoecila-australasiae/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/eupoecila-australasiae/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/eupoecila-australasiae/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -882,12 +1361,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ficus-macrophylla/output-archetype.10d",
-      "archetype_bytes": 846976,
-      "archetype_sha256": "524e3a4a4303b9c8af2f552dd78243eea8d11200433c2ed2ef4d822c632b7173",
+      "archetype_bytes": 1505216,
+      "archetype_sha256": "b1b179b16de80d5d31990e90a5b59d041b8e530dd40ee995e2d3810942db5ca4",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ficus-macrophylla/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ficus-macrophylla/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ficus-macrophylla/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -896,12 +1382,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ficus-virens/output-archetype.10d",
-      "archetype_bytes": 711488,
-      "archetype_sha256": "b357727795e19b3c6f9d10f6c33b49633a13f813ac8694c0329c26ba745daa39",
+      "archetype_bytes": 1222912,
+      "archetype_sha256": "e8a3c9ea114285c565e38c6b6d7568cab1142ff56b1784ca8e2209d759b4ab6c",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ficus-virens/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ficus-virens/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ficus-virens/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -910,12 +1403,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/grallina-cyanoleuca/output-archetype.10d",
-      "archetype_bytes": 817536,
-      "archetype_sha256": "5bffa00406263100862e231d38b33514408a4afebe2b33978764ee5cc1163ff9",
+      "archetype_bytes": 1460480,
+      "archetype_sha256": "1d8e2b705eef56071b93bccd70c8105a3cfa31fbcea60d61d818a52ecdbe78c4",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/grallina-cyanoleuca/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/grallina-cyanoleuca/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/grallina-cyanoleuca/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -924,12 +1425,42 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/gymnorhina-tibicen/output-archetype.10d",
-      "archetype_bytes": 806080,
-      "archetype_sha256": "c6ecc0bd629b6b4f1ec064298c1aa240b7b41b7bf7982be1f28cdc597893864b",
+      "archetype_bytes": 1437120,
+      "archetype_sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/gymnorhina-tibicen/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/gymnorhina-tibicen/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/gymnorhina-tibicen/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
+      "license": "CC-BY-NC-ND-4.0"
+    },
+    {
+      "slug": "hydromys-chrysogaster",
+      "title": "Hydromys Chrysogaster",
+      "group": "Native Flora & Invertebrates",
+      "domain": "eco-intent",
+      "archetype_10d": "/production/world-expansion-neural/hydromys-chrysogaster/output-archetype.10d",
+      "archetype_bytes": 1672832,
+      "archetype_sha256": "271db644a781adb44cf78838179c1c2fca62acd7cfa25c7d16c8d73d74adc7ac",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "manifest_q42_yaml": "/production/world-expansion-neural/hydromys-chrysogaster/manifest.q42.yaml",
+      "provenance_n3": "/production/world-expansion-neural/hydromys-chrysogaster/output-provenance.n3",
+      "preview_pbr_png": "/production/world-expansion-neural/hydromys-chrysogaster/preview_pbr.png",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -938,12 +1469,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/intellagama-lesueurii/output-archetype.10d",
-      "archetype_bytes": 799616,
-      "archetype_sha256": "8d13b4a3edf5348d13651dbde72e8ed04bfc702cfe865644e9f6fae2bd8856fc",
+      "archetype_bytes": 1419136,
+      "archetype_sha256": "d5f716c4ac298e94ced7f3566107e940290b06bec49b862ba4470c2a7901779d",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/intellagama-lesueurii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/intellagama-lesueurii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/intellagama-lesueurii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -952,12 +1491,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/lamprima-aurata/output-archetype.10d",
-      "archetype_bytes": 841728,
-      "archetype_sha256": "28777d2dc6ad2fabc9a6e62a18c0cedf554725bd2bf2af4ce4a80f41464da7af",
+      "archetype_bytes": 1505536,
+      "archetype_sha256": "785dd868c896eddfe74c7fd81640d1554c174baa74924ad3415445d208279d08",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/lamprima-aurata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/lamprima-aurata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/lamprima-aurata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -966,12 +1513,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/lates-calcarifer/output-archetype.10d",
-      "archetype_bytes": 795264,
-      "archetype_sha256": "1fc0124f2b378a850dfb30ba803f22ed7eaabff715d179622dcf83bd32a376f6",
+      "archetype_bytes": 1410112,
+      "archetype_sha256": "b4db4766cda32a2509e46efb2450dfc10a1b28688c1d969fdd16e2ef6a0add54",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/lates-calcarifer/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/lates-calcarifer/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/lates-calcarifer/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -980,12 +1535,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/licuala-ramsayi/output-archetype.10d",
-      "archetype_bytes": 764928,
-      "archetype_sha256": "c9c8044c71fcd936e9eaa281c87cccebcf3eff8ac46f70984a14248a80540fca",
+      "archetype_bytes": 1334848,
+      "archetype_sha256": "2bccaa9724177ac667412c8304d2fe49c1fd97a11cfdeda10415684fa1343abb",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/licuala-ramsayi/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/licuala-ramsayi/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/licuala-ramsayi/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -994,12 +1556,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/limnodynastes-dumerilii/output-archetype.10d",
-      "archetype_bytes": 822336,
-      "archetype_sha256": "3ecf3ef7dc15c754667b8f0e033c6bca0049b70a1be4082c55faec90a9063199",
+      "archetype_bytes": 1465856,
+      "archetype_sha256": "390c363f38b19df8c9b902155f24bb84d58969ad2d354910e3e07847847da20f",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/limnodynastes-dumerilii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/limnodynastes-dumerilii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/limnodynastes-dumerilii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1008,12 +1578,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/limnodynastes-peronii/output-archetype.10d",
-      "archetype_bytes": 726144,
-      "archetype_sha256": "757a5d5a9153ae5d1846101bca358f2037d523c7b631ef1b7dbaed7b3d665efc",
+      "archetype_bytes": 1269952,
+      "archetype_sha256": "19cf474b11a4ae827b0dd21778fb61078e8288888b3eeddc9f47062fbd677bca",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/limnodynastes-peronii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/limnodynastes-peronii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/limnodynastes-peronii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1022,12 +1600,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/litoria-peronii/output-archetype.10d",
-      "archetype_bytes": 723264,
-      "archetype_sha256": "d06556cdb82bf4ae9dd570b5010f0a7f4c78de3529a26d544fc146a631ce70f8",
+      "archetype_bytes": 1264000,
+      "archetype_sha256": "c8dfdb2127309e69e23068d2634b5972fe14b7aba6c915ee28dc6b6769944784",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/litoria-peronii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/litoria-peronii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/litoria-peronii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1036,12 +1622,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/lophosaurus-boydii/output-archetype.10d",
-      "archetype_bytes": 835968,
-      "archetype_sha256": "126f43283714bb331fb8db22a1ef516b49d01d13186b940335c3a81d9b88f791",
+      "archetype_bytes": 1498496,
+      "archetype_sha256": "6db684ed479032989d92fc2ec17d40d2f68ca6a23a4819e93fa4094d42cbd496",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/lophosaurus-boydii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/lophosaurus-boydii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/lophosaurus-boydii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1050,12 +1644,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/maccullochella-peelii/output-archetype.10d",
-      "archetype_bytes": 769600,
-      "archetype_sha256": "17facfbee8d573abad383076a3f8e1d293f5cc1a6a707f549b44523a92fd6c7f",
+      "archetype_bytes": 1359360,
+      "archetype_sha256": "c044f9661f82903cbebeb71e771b122c26059a146f16447cbc985c8c52327fa6",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/maccullochella-peelii/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/maccullochella-peelii/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/maccullochella-peelii/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1064,12 +1666,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/macquaria-australasica/output-archetype.10d",
-      "archetype_bytes": 770496,
-      "archetype_sha256": "c5565ae0ccb3b50359c3fbd0b8303b5bf2490de367f22540ca146423b8466a06",
+      "archetype_bytes": 1363328,
+      "archetype_sha256": "6cfa8926a87eb9067fb1eb84d70fb27e0aed474be243347bfb167b4b615a9bfd",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/macquaria-australasica/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/macquaria-australasica/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/macquaria-australasica/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1078,12 +1688,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/macropus-giganteus/output-archetype.10d",
-      "archetype_bytes": 860800,
-      "archetype_sha256": "aac67d85b393341e71c6e00da202c08ef14f0d27d08b9aa4d1b1cde68928cdb1",
+      "archetype_bytes": 1541376,
+      "archetype_sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/macropus-giganteus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/macropus-giganteus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/macropus-giganteus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1092,12 +1710,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/malurus-cyaneus/output-archetype.10d",
-      "archetype_bytes": 764544,
-      "archetype_sha256": "58dc69d84591fc44ef8e2988ae108edbe2d2f766d55ccb5f8acc052b3b908f76",
+      "archetype_bytes": 1349760,
+      "archetype_sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/malurus-cyaneus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/malurus-cyaneus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/malurus-cyaneus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1106,12 +1732,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/maratus-volans/output-archetype.10d",
-      "archetype_bytes": 963968,
-      "archetype_sha256": "dae924c647792d08db1a10397225557356f91c062f7f4618a3f784a2f129abb8",
+      "archetype_bytes": 1761152,
+      "archetype_sha256": "a8a06caf22edde332ce42439b62cc6e8afcab83f592412a1bbcd0de16c090715",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/maratus-volans/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/maratus-volans/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/maratus-volans/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1120,12 +1754,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/megaptera-novaeangliae/output-archetype.10d",
-      "archetype_bytes": 790144,
-      "archetype_sha256": "8be70f33bd1657673340e05b0d6bb1c5b89307eac87c7c36e2d65875f7182ce3",
+      "archetype_bytes": 1403520,
+      "archetype_sha256": "b5133c169942c4c3932b9366c83a9f08a2dd70b05217325b53ed5d5dbb5ba436",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/megaptera-novaeangliae/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/megaptera-novaeangliae/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/megaptera-novaeangliae/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1134,12 +1776,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/melaleuca-quinquenervia/output-archetype.10d",
-      "archetype_bytes": 930688,
-      "archetype_sha256": "7ef712a5a482c5828b7a8a9ce29b7b3ef40ad683acf10993df7b915d1cf23ddf",
+      "archetype_bytes": 1672320,
+      "archetype_sha256": "7719176bc1f1393da55d87215c6e15acd6e855d11f296de232d07d0dd26e87e2",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/melaleuca-quinquenervia/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/melaleuca-quinquenervia/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/melaleuca-quinquenervia/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1148,12 +1797,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/melopsittacus-undulatus/output-archetype.10d",
-      "archetype_bytes": 800512,
-      "archetype_sha256": "09ceb6fa5ce0c8076034d0eec2c93cbea80ebe149b2743bdd97a21cb1071e498",
+      "archetype_bytes": 1424000,
+      "archetype_sha256": "76f99a939f18567443a0aaa74957c8635093ae48176398f04690e39ef7c43186",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/melopsittacus-undulatus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/melopsittacus-undulatus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/melopsittacus-undulatus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1162,12 +1819,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/menura-novaehollandiae/output-archetype.10d",
-      "archetype_bytes": 914944,
-      "archetype_sha256": "4cc70fa166aa2f093a1021ba1ca726b9d9894a82fdb4a8c096777290dfddc24d",
+      "archetype_bytes": 1662720,
+      "archetype_sha256": "7795b89ba0d2c177c77008d1043190d3ea5be59430630dbb04d8682270a3ae31",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/menura-novaehollandiae/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/menura-novaehollandiae/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/menura-novaehollandiae/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1176,12 +1841,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/morelia-spilota/output-archetype.10d",
-      "archetype_bytes": 666048,
-      "archetype_sha256": "be6a216c64f008d3a0d45ebf500ea8754eb2a7f39a33f0045685dc33bf49878d",
+      "archetype_bytes": 1218688,
+      "archetype_sha256": "cf70504b2108628aaba914e11d654df83e7c4191748621a443bb8cee63ca1b3b",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/morelia-spilota/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/morelia-spilota/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/morelia-spilota/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1190,12 +1863,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/mycena-interrupta/output-archetype.10d",
-      "archetype_bytes": 765376,
-      "archetype_sha256": "35f4082ac722f1becf0cfbea0039aac6c8478f596d6d3913f35e4e2dda9cb732",
+      "archetype_bytes": 1334400,
+      "archetype_sha256": "29bf8ccf2424cfbc83dc3e31c0519f947a8fa58eeb10ebd587791fae57b54500",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/mycena-interrupta/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/mycena-interrupta/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/mycena-interrupta/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1204,12 +1884,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/myrmecia-gulosa/output-archetype.10d",
-      "archetype_bytes": 830272,
-      "archetype_sha256": "eed670665e5a2c1f8a6380e197cc63efea910b1b92255c4ed0d89c8532f8ed33",
+      "archetype_bytes": 1481344,
+      "archetype_sha256": "65092e4ab3a91e7fb502449773bd1eb7fc5a387b004513f73c7cc5826d5aeeaf",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/myrmecia-gulosa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/myrmecia-gulosa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/myrmecia-gulosa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1218,12 +1906,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/myrmecia-pilosula/output-archetype.10d",
-      "archetype_bytes": 828544,
-      "archetype_sha256": "89458bd13e57b735fe88cbb4ec2c187b626030b7a900a3f0161d8fe05d4d8a69",
+      "archetype_bytes": 1479680,
+      "archetype_sha256": "8f1f4785713112ea0c77f9c15c7da06004ff8afd1856bb38a3adffbae1144e95",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/myrmecia-pilosula/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/myrmecia-pilosula/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/myrmecia-pilosula/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1232,12 +1928,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/nasutitermes-triodiae/output-archetype.10d",
-      "archetype_bytes": 862528,
-      "archetype_sha256": "d96af9237df40f1ab34e311f80c9ea2c5401f50b378a9f9f61ca4130b5943690",
+      "archetype_bytes": 1555136,
+      "archetype_sha256": "822e0aeaadf3eb81b45434a5958f8ad214b19a913dd38a327ace47169bc39e85",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/nasutitermes-triodiae/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/nasutitermes-triodiae/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/nasutitermes-triodiae/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1246,12 +1950,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/neoceratodus-forsteri/output-archetype.10d",
-      "archetype_bytes": 839936,
-      "archetype_sha256": "ae5f7c6dd8c8cc98cbbf4e1f9ebec18930af86f7b8b8c3beb418d927f085cdc6",
+      "archetype_bytes": 1507840,
+      "archetype_sha256": "a10438fe739a078fd9d8ea9da5af2c3ddbd09cfaa747aa0a7de4fbef88c14637",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/neoceratodus-forsteri/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/neoceratodus-forsteri/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/neoceratodus-forsteri/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1260,12 +1972,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/notamacropus-irma/output-archetype.10d",
-      "archetype_bytes": 777344,
-      "archetype_sha256": "a3424414b5d884d511a3b0e240155c35948f4c9d5e9b78d8b5144aa6835776ef",
+      "archetype_bytes": 1374272,
+      "archetype_sha256": "9db32576e0edf05c38e0aeed5803cf1dcdaf647b978be913a5e0b2d9c05430cb",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/notamacropus-irma/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/notamacropus-irma/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/notamacropus-irma/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1274,12 +1994,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/notamacropus-rufogriseus/output-archetype.10d",
-      "archetype_bytes": 773568,
-      "archetype_sha256": "b61bdbe3af23293c1a9b98921416106c2394bc8a446e543d69a76b8a54058179",
+      "archetype_bytes": 1366080,
+      "archetype_sha256": "54a4b6f60ae5bdc638fa468a40572cc2784b42b020e315e9449cca517a428ac3",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/notamacropus-rufogriseus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/notamacropus-rufogriseus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/notamacropus-rufogriseus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1288,12 +2016,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/nothofagus-moorei/output-archetype.10d",
-      "archetype_bytes": 710464,
-      "archetype_sha256": "c49225071723563543b5503f8aaad7a438d4237ed228b348b26d6de162be44d3",
+      "archetype_bytes": 1220672,
+      "archetype_sha256": "bc23032ef12897173e9d3205cab41c03f1a943f23ffae97accbfc498aeb5bc15",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/nothofagus-moorei/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/nothofagus-moorei/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/nothofagus-moorei/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1302,12 +2037,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/nuytsia-floribunda/output-archetype.10d",
-      "archetype_bytes": 730944,
-      "archetype_sha256": "a53cb40807b8bac0da97f7d87e2abd34815a0982132a76d9352ccfda4c14c56b",
+      "archetype_bytes": 1261184,
+      "archetype_sha256": "cae54654ede551c8e842dcd511dfe472af16f55b75d9dd2d6ea01f38e6873265",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/nuytsia-floribunda/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/nuytsia-floribunda/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/nuytsia-floribunda/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1316,12 +2058,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/oecophylla-smaragdina/output-archetype.10d",
-      "archetype_bytes": 831168,
-      "archetype_sha256": "5834298c33379ec10ace4147e8f2846b12fd087eaec455fc6c960c6b92bb99fc",
+      "archetype_bytes": 1485760,
+      "archetype_sha256": "275d9e2ec2090b34a0121afc96fd144366e6ae61ae043f2a5920d23ddc8a680f",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/oecophylla-smaragdina/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/oecophylla-smaragdina/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/oecophylla-smaragdina/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1330,12 +2080,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/omphalotus-nidiformis/output-archetype.10d",
-      "archetype_bytes": 769664,
-      "archetype_sha256": "52d79f74d62ad3cea683d4871c906570be31310ed3897db1da9bfc4c80b923cd",
+      "archetype_bytes": 1344192,
+      "archetype_sha256": "391b18d0479d96edadb62474003a02bf2f6c030eb19c970839e06b0d1e27bc20",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/omphalotus-nidiformis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/omphalotus-nidiformis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/omphalotus-nidiformis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1344,12 +2101,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/opodiphthera-eucalypti/output-archetype.10d",
-      "archetype_bytes": 757568,
-      "archetype_sha256": "6b377d548746c77ffe1cdac55744a98542679d15723a0a24e93ff02dfd7d08ed",
+      "archetype_bytes": 1332480,
+      "archetype_sha256": "abdd5a8b601060c526bda069b91b80bc01b3ce03ef9578090587292938909375",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/opodiphthera-eucalypti/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/opodiphthera-eucalypti/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/opodiphthera-eucalypti/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1358,12 +2123,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ornithoptera-euphorion/output-archetype.10d",
-      "archetype_bytes": 793600,
-      "archetype_sha256": "22e26f63e86f4b51ca19c287540325cc543fd862a538bd0b4a4a97a703a3f3fc",
+      "archetype_bytes": 1409216,
+      "archetype_sha256": "3ab5ea7816ce3c0a99bc4137be3458d0b90c7f64ebf47a1a2ad3ba2723ebc12a",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ornithoptera-euphorion/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ornithoptera-euphorion/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ornithoptera-euphorion/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1372,12 +2145,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/osphranter-rufus/output-archetype.10d",
-      "archetype_bytes": 764352,
-      "archetype_sha256": "d4439fd3491b90bdee569072fd57dd60720ccc5aee26b1f72eae38afc5302ef5",
+      "archetype_bytes": 1346496,
+      "archetype_sha256": "8053b88a488c9ad444786c9a24d07a3c0b79f79ed36cf6e877ec4268e18cd7ae",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/osphranter-rufus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/osphranter-rufus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/osphranter-rufus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1386,12 +2167,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pandanus-tectorius/output-archetype.10d",
-      "archetype_bytes": 1032896,
-      "archetype_sha256": "38f1cc4943dc1e1ff0ea5fd06ca1d6cdde19e7f31ac7748bcaeb3a5bcf2114e2",
+      "archetype_bytes": 1887232,
+      "archetype_sha256": "74fc032f3a158576ee91f8b3cc8ff00a1421b81ff288cde1e0d165b5d647817d",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pandanus-tectorius/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pandanus-tectorius/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pandanus-tectorius/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1400,12 +2188,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pandion-cristatus/output-archetype.10d",
-      "archetype_bytes": 910976,
-      "archetype_sha256": "478ea461503721f005e0b1ded2ae2c4336ba0c7510b66fd2839bf11134fcc3ca",
+      "archetype_bytes": 1655808,
+      "archetype_sha256": "3786ffd522291301da647692c592d039f85d72ee5bc8dfdb169b952d6592a46d",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pandion-cristatus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pandion-cristatus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pandion-cristatus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1414,12 +2210,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/papilio-aegeus/output-archetype.10d",
-      "archetype_bytes": 784960,
-      "archetype_sha256": "43cc8010fb4a14e44380ae5cce69f977dd718a1811831f499688d2112e6c9434",
+      "archetype_bytes": 1394112,
+      "archetype_sha256": "7509d68cb8a652b70da0dcb85ecb11d8ca6d7f7542429b49857d4d2641dd25ee",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/papilio-aegeus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/papilio-aegeus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/papilio-aegeus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1428,12 +2232,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/papilio-ulysses/output-archetype.10d",
-      "archetype_bytes": 825216,
-      "archetype_sha256": "87d7d6a0fd85b77e255e309ff7d285a2375266aefc31674639b2a29af3fdf725",
+      "archetype_bytes": 1475072,
+      "archetype_sha256": "57bd6f4857714b1d9887ba919784cc5328390717b82817ea0fd02f8cb3bccb84",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/papilio-ulysses/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/papilio-ulysses/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/papilio-ulysses/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1442,12 +2254,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pelecanus-conspicillatus/output-archetype.10d",
-      "archetype_bytes": 863488,
-      "archetype_sha256": "301504c43e57ea9b428d18f1d0171ab31c8c8d5f5c313b5cc7e90b361d24a55f",
+      "archetype_bytes": 1557504,
+      "archetype_sha256": "b0af2124de6b3634a3cf6f02222f719d6ebb5be1ab42d608cdc967c4def58760",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pelecanus-conspicillatus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pelecanus-conspicillatus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pelecanus-conspicillatus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1456,12 +2276,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/perameles-nasuta/output-archetype.10d",
-      "archetype_bytes": 737344,
-      "archetype_sha256": "f8429e725ca2d7ff336b31d4097c240c661191105673e98a22ac3a72d71c525a",
+      "archetype_bytes": 1293376,
+      "archetype_sha256": "b7776c1b68d717e6d314f81168fe8f0ccfb4d99cc9d6d354a0b8547d929f25ea",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/perameles-nasuta/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/perameles-nasuta/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/perameles-nasuta/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1470,12 +2298,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/petauroides-volans/output-archetype.10d",
-      "archetype_bytes": 785216,
-      "archetype_sha256": "80ecd6543be55d78197af17eb6ab4debc0b9a8ed53d8577bcc3ef8add9404b4e",
+      "archetype_bytes": 1390848,
+      "archetype_sha256": "bad97c502ab0b22b8e006536755d63b2017a401c70ec987084661b17c8bc175a",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/petauroides-volans/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/petauroides-volans/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/petauroides-volans/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1484,12 +2320,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/petaurus-breviceps/output-archetype.10d",
-      "archetype_bytes": 866560,
-      "archetype_sha256": "71293b989b797d3a2110e4cfbebd3bdd8f8117a421bd67696627fdcd508d35a8",
+      "archetype_bytes": 1562944,
+      "archetype_sha256": "d92688f4bca45079dcc053c4633b34309fae94fccb808608bbc3d13855b01693",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/petaurus-breviceps/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/petaurus-breviceps/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/petaurus-breviceps/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1498,12 +2342,19 @@
       "group": "Companion & Personal Vehicles",
       "domain": "poiesis",
       "archetype_10d": "/production/world-expansion-neural/peugeot-306-cabriolet-red/output-archetype.10d",
-      "archetype_bytes": 801984,
-      "archetype_sha256": "48ee39bfa53cbd25ab8d6109130126c15af90ab5335d908334e64b11347da0a5",
+      "archetype_bytes": 1416256,
+      "archetype_sha256": "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414",
+      "skl1_archetype": "vehicle",
+      "skl1_joints": 6,
+      "skl1_clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/peugeot-306-cabriolet-red/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/peugeot-306-cabriolet-red/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/peugeot-306-cabriolet-red/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1512,12 +2363,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/phascolarctos-cinereus/output-archetype.10d",
-      "archetype_bytes": 819072,
-      "archetype_sha256": "b5dadd23ca24cf0abdb5249a32b87360bed47d2aa0f857dbd6c0a0ce8359839c",
+      "archetype_bytes": 1464320,
+      "archetype_sha256": "a9700f32d0e2b8534dcb2840cec17a4c357cb3522f8c019609a1e8384095f224",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/phascolarctos-cinereus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/phascolarctos-cinereus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/phascolarctos-cinereus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1526,12 +2385,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/platalea-regia/output-archetype.10d",
-      "archetype_bytes": 794816,
-      "archetype_sha256": "b65357a865ca8d8b9deeae8197525d601fb6fb6dd4593fdf0a18930fd193e39e",
+      "archetype_bytes": 1413632,
+      "archetype_sha256": "ef7a279786ece27ffa99d7e33423d8c289b775be524b052be0577d5130dc1c6c",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/platalea-regia/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/platalea-regia/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/platalea-regia/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1540,12 +2407,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/platycercus-elegans/output-archetype.10d",
-      "archetype_bytes": 801280,
-      "archetype_sha256": "61d3064af6ca1cd532b68293f1733ed3667275b2d289e2050702d15f7370b444",
+      "archetype_bytes": 1425280,
+      "archetype_sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/platycercus-elegans/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/platycercus-elegans/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/platycercus-elegans/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1554,12 +2429,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/platycercus-eximius/output-archetype.10d",
-      "archetype_bytes": 864064,
-      "archetype_sha256": "59fea23776bc65bb2082f0f7530997423f864b64c4ecd2e26c32046337429629",
+      "archetype_bytes": 1555072,
+      "archetype_sha256": "bdc6524ec09587b355cac6632223d7781c6e3b3c98e30b7632bdc7cf8cc32208",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/platycercus-eximius/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/platycercus-eximius/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/platycercus-eximius/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1568,12 +2451,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/podargus-strigoides/output-archetype.10d",
-      "archetype_bytes": 764096,
-      "archetype_sha256": "3cfec3e064cd5635d09932d4cfa0a3adc3e4cbe01657fc774cbe3b01a0c210ac",
+      "archetype_bytes": 1349376,
+      "archetype_sha256": "33d2d253f50def80a52dd7ab54d7a3ff35f9bb265e639917d9cc25299cbfb83a",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/podargus-strigoides/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/podargus-strigoides/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/podargus-strigoides/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1582,12 +2473,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/psaltoda-plaga/output-archetype.10d",
-      "archetype_bytes": 715904,
-      "archetype_sha256": "6e24d451cc014c2ce3f05d2d28f77ee58741dc633bf243a326d3774d059166f9",
+      "archetype_bytes": 1248576,
+      "archetype_sha256": "63d2dc66e5f36b7307820ec836223b1ceacdf6ce872a55ec33d06c529563a0b3",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/psaltoda-plaga/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/psaltoda-plaga/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/psaltoda-plaga/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1596,12 +2495,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pseudechis-porphyriacus/output-archetype.10d",
-      "archetype_bytes": 787520,
-      "archetype_sha256": "10b00348f7746626f43d1fd8816d867db3fe9021af659116b735d7eba570472d",
+      "archetype_bytes": 1386496,
+      "archetype_sha256": "355b1ad5fad9cdd03d27f03ffb17d6819c998f8bf3698b2a9a77e5e12d1afbd3",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pseudechis-porphyriacus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pseudechis-porphyriacus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pseudechis-porphyriacus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1610,12 +2517,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pseudocheirus-peregrinus/output-archetype.10d",
-      "archetype_bytes": 807424,
-      "archetype_sha256": "ce7198d2e2d1c6e952328c304de2f51701f664f504949f4023f5063fca7f59f0",
+      "archetype_bytes": 1438720,
+      "archetype_sha256": "a0ad6679395d493bc11a38c88d66e100abf68219a3c83fea5f9f0be88f106b68",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pseudocheirus-peregrinus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pseudocheirus-peregrinus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pseudocheirus-peregrinus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1624,12 +2539,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pseudophryne-corroboree/output-archetype.10d",
-      "archetype_bytes": 831616,
-      "archetype_sha256": "a934e37975177064113ee29c41c52e4c0e22a8b3d081321c8f2c7bd46ac5cd41",
+      "archetype_bytes": 1488448,
+      "archetype_sha256": "eeab8dbeadcf2cfb59c58aa6ef4560149a23336c37ca5c4f5b0989d525375e50",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pseudophryne-corroboree/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pseudophryne-corroboree/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pseudophryne-corroboree/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1638,12 +2561,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pteropus-conspicillatus/output-archetype.10d",
-      "archetype_bytes": 787712,
-      "archetype_sha256": "e19abab9a1d4c05dcd0cf43623f5204f77a2b2d4d4bc61cb8415fad3bb662a8f",
+      "archetype_bytes": 1397440,
+      "archetype_sha256": "742bdf771836329c1354db3fd05112feff8e8bbdaf6cbf340985d04c2b35453d",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pteropus-conspicillatus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pteropus-conspicillatus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pteropus-conspicillatus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1652,12 +2583,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pteropus-poliocephalus/output-archetype.10d",
-      "archetype_bytes": 783808,
-      "archetype_sha256": "35644a358a35db22354c202cce22aecb506f45ac01bc79d78a06bc843afa3d79",
+      "archetype_bytes": 1397248,
+      "archetype_sha256": "ec4dbe612231484db0f387e445e842c6f03324b7ca3b38cdccacdd5825e099a7",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pteropus-poliocephalus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pteropus-poliocephalus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pteropus-poliocephalus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1666,12 +2605,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/pterostylis-nutans/output-archetype.10d",
-      "archetype_bytes": 770368,
-      "archetype_sha256": "452cadede5807066a86d134c17aa73c7ffa2e0c3f67fc86586f3d2b54f3339af",
+      "archetype_bytes": 1345280,
+      "archetype_sha256": "37932782e8101a2c898c874e8d28374c3b83276bbd34752708a58ba29abee976",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/pterostylis-nutans/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/pterostylis-nutans/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/pterostylis-nutans/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1680,12 +2626,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ptilinopus-magnificus/output-archetype.10d",
-      "archetype_bytes": 830976,
-      "archetype_sha256": "8411b12e1ada0ab36522affbe2b9f0b92b4ba87691980025a102c8e4a928c324",
+      "archetype_bytes": 1488320,
+      "archetype_sha256": "0e243d67ae2530d0e6072bfdbdb155e06eac0ce9330c9d6f3626f2dd822263e5",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ptilinopus-magnificus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ptilinopus-magnificus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ptilinopus-magnificus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1694,12 +2648,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ptilonorhynchus-violaceus/output-archetype.10d",
-      "archetype_bytes": 821760,
-      "archetype_sha256": "f011137a5c230c9a2a241b1cca671b07f720a06b1e4d508bd6ac2185650591c5",
+      "archetype_bytes": 1468928,
+      "archetype_sha256": "ce579d376029a7f0c341cbcef65c08291ade344d3858d899ecb5f666b9fb3197",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ptilonorhynchus-violaceus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ptilonorhynchus-violaceus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ptilonorhynchus-violaceus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1708,12 +2670,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/ranoidea-caerulea/output-archetype.10d",
-      "archetype_bytes": 780544,
-      "archetype_sha256": "ab58f37525a6947396ec30d3bb4a1076c839fcba02237dd1ce92dbad88910b46",
+      "archetype_bytes": 1383104,
+      "archetype_sha256": "8ce0e52fac2086a047e4afab31d93438ff20872e9fc6ad759588d845a034bdde",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/ranoidea-caerulea/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/ranoidea-caerulea/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/ranoidea-caerulea/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1722,12 +2692,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/rhipidura-leucophrys/output-archetype.10d",
-      "archetype_bytes": 747072,
-      "archetype_sha256": "7d95beee1ebdbe5198149fb785b6407de82e7785b9062ecc58712e96e855c9b4",
+      "archetype_bytes": 1311936,
+      "archetype_sha256": "4854b79069cdeda9525a0bbdd2e2b817151e99dbe6ddeeee00a6dd92c617b854",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/rhipidura-leucophrys/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/rhipidura-leucophrys/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/rhipidura-leucophrys/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1736,12 +2714,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/rhizophora-stylosa/output-archetype.10d",
-      "archetype_bytes": 727552,
-      "archetype_sha256": "5c4a08becbf7575bae48ac3341be21f068a9afd38577715c4e7da54723a3f141",
+      "archetype_bytes": 1263232,
+      "archetype_sha256": "695a422f8fa94b8297f0a21ef3276d5ad8907bea2a3155e96366dcd0bad7a9ec",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/rhizophora-stylosa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/rhizophora-stylosa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/rhizophora-stylosa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1750,12 +2735,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/scylla-serrata/output-archetype.10d",
-      "archetype_bytes": 797760,
-      "archetype_sha256": "ca76ff8412b227f8cd3727a7549d4cc0823d3abf41a830c839ad475e72b1adf9",
+      "archetype_bytes": 1419712,
+      "archetype_sha256": "657c089de9332b529c6ae6132f5921583a94bf2b195b04877c7e185c0cf1a801",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/scylla-serrata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/scylla-serrata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/scylla-serrata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1764,12 +2757,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/setonix-brachyurus/output-archetype.10d",
-      "archetype_bytes": 931712,
-      "archetype_sha256": "505145fb7022d68c5809efc8fa35390fcce83eb8fcf4ae6dffa4c281276a8fbd",
+      "archetype_bytes": 1697024,
+      "archetype_sha256": "884258d4dc0496773e9c1b3b4a2bd045aae8c894b19326b457b057c47ebc6a80",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/setonix-brachyurus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/setonix-brachyurus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/setonix-brachyurus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1778,12 +2779,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/strepera-graculina/output-archetype.10d",
-      "archetype_bytes": 860928,
-      "archetype_sha256": "ee55347b710bb0f795b867c906c525e5ceac32a394c29a6d7fb56dc41537531e",
+      "archetype_bytes": 1551808,
+      "archetype_sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/strepera-graculina/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/strepera-graculina/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/strepera-graculina/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1792,12 +2801,19 @@
       "group": "Companion & Personal Vehicles",
       "domain": "poiesis",
       "archetype_10d": "/production/world-expansion-neural/subaru-liberty-wagon-1996-white/output-archetype.10d",
-      "archetype_bytes": 824960,
-      "archetype_sha256": "a76984c94dbc555e899ca90630229b84872fd5ef25adc4d85f608c1c871e2e83",
+      "archetype_bytes": 1464256,
+      "archetype_sha256": "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e",
+      "skl1_archetype": "vehicle",
+      "skl1_joints": 6,
+      "skl1_clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/subaru-liberty-wagon-1996-white/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/subaru-liberty-wagon-1996-white/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/subaru-liberty-wagon-1996-white/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1806,12 +2822,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/swainsona-formosa/output-archetype.10d",
-      "archetype_bytes": 989952,
-      "archetype_sha256": "ab66ef04c473913bcac5a891f1aef51f17c58deb74182b9babe0c70f648e0020",
+      "archetype_bytes": 1803840,
+      "archetype_sha256": "70261568e6bff4bbdfd6ef77836565a2f58dc86b49171367b50999175ddadb3a",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/swainsona-formosa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/swainsona-formosa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/swainsona-formosa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1820,12 +2843,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/tachyglossus-aculeatus/output-archetype.10d",
-      "archetype_bytes": 1161344,
-      "archetype_sha256": "42b7a3387c9e77f5af9e57e1a7196fee91476569ad9eaac9ffcc4cb4cd6b322d",
+      "archetype_bytes": 2177536,
+      "archetype_sha256": "46e1223f190d32d9907310775864928d1e5f176f965b2be04f923a9d6e7f927b",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/tachyglossus-aculeatus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/tachyglossus-aculeatus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/tachyglossus-aculeatus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1834,12 +2865,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/telopea-speciosissima/output-archetype.10d",
-      "archetype_bytes": 890176,
-      "archetype_sha256": "3ab287b4d8ea9de4725ed4a66fe606fb84da7f98a6ccea389b211dda9f0d85e8",
+      "archetype_bytes": 1594624,
+      "archetype_sha256": "8e0712513023230f25051dd34c26c696b57c17ad9b56a1fb52798eaa16d49b94",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/telopea-speciosissima/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/telopea-speciosissima/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/telopea-speciosissima/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1848,12 +2886,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/tetragonula-carbonaria/output-archetype.10d",
-      "archetype_bytes": 705920,
-      "archetype_sha256": "2240815432b016a130bad16fa6d5c987f1ded090d86335dd221c05bddaef64e9",
+      "archetype_bytes": 1227136,
+      "archetype_sha256": "99fcc4abe6240813d94206605f15003c3269e3e4ca85c225788d11f9dabcb838",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/tetragonula-carbonaria/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/tetragonula-carbonaria/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/tetragonula-carbonaria/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1862,12 +2908,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/thopha-saccata/output-archetype.10d",
-      "archetype_bytes": 859264,
-      "archetype_sha256": "2b81012ccbf1549a67b59456ef7b56efd9f8727c5884286c621f527e9b2d8dcf",
+      "archetype_bytes": 1544256,
+      "archetype_sha256": "60e0561ca69118eeab01d3e4dbfc6217c8b056239928c1420704f35bb511824d",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/thopha-saccata/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/thopha-saccata/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/thopha-saccata/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1876,12 +2930,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/threskiornis-molucca/output-archetype.10d",
-      "archetype_bytes": 835200,
-      "archetype_sha256": "9bc3e97cd6bcad6071dbdd51e6bdc8e0abfd36a202d68d5dea78af0f29575f29",
+      "archetype_bytes": 1497664,
+      "archetype_sha256": "bbfbb41dcdf7cc35da61ad49ba90eaf890facc4bc969f62b715c63b427d5de1d",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/threskiornis-molucca/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/threskiornis-molucca/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/threskiornis-molucca/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1890,12 +2952,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/thylogale-thetis/output-archetype.10d",
-      "archetype_bytes": 768704,
-      "archetype_sha256": "755148d80d7dc1f7c39b818bc00ada57452c0b8fe612fa7bf55a72812ca1cf30",
+      "archetype_bytes": 1354752,
+      "archetype_sha256": "c5cc7d08f8b55cfde1151a00de7a8db0ffd115bc557b706540f983f7636cf08b",
+      "skl1_archetype": "macropod",
+      "skl1_joints": 8,
+      "skl1_clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/thylogale-thetis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/thylogale-thetis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/thylogale-thetis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1904,12 +2974,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/tiliqua-rugosa/output-archetype.10d",
-      "archetype_bytes": 771776,
-      "archetype_sha256": "3e3786225489f5e1dde42a95b2d5341392c881cdd3a095c684e38e536cf4db5b",
+      "archetype_bytes": 1363008,
+      "archetype_sha256": "e1a22dce866fed1be0c4da24108c600b2608a8100aa1e853b765675a483ab165",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/tiliqua-rugosa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/tiliqua-rugosa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/tiliqua-rugosa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1918,12 +2996,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/tiliqua-scincoides/output-archetype.10d",
-      "archetype_bytes": 786816,
-      "archetype_sha256": "741697fb7122826853071539f1ff0b086a2f830e4c243a5fb91f2b6e6c505db1",
+      "archetype_bytes": 1392384,
+      "archetype_sha256": "a74d1c3a0ab87cfe193bc53403c94038e57d7e2edb5233286a945b66ca7042e8",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/tiliqua-scincoides/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/tiliqua-scincoides/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/tiliqua-scincoides/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1932,12 +3018,20 @@
       "group": "Australian Birds",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/trichoglossus-moluccanus/output-archetype.10d",
-      "archetype_bytes": 817152,
-      "archetype_sha256": "337794caf9922d216e1702dc8698865703539cba08ccb7c86d2e8794ec476f1d",
+      "archetype_bytes": 1457856,
+      "archetype_sha256": "6cd8b923ed86319d9c8f08546b8f8e690a175cca540ee1aa83827845356a972d",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/trichoglossus-moluccanus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/trichoglossus-moluccanus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/trichoglossus-moluccanus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1946,12 +3040,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/trichonephila-edulis/output-archetype.10d",
-      "archetype_bytes": 869696,
-      "archetype_sha256": "72404a36ca724b0bf1d2e8fc94d96a1870e564f801b93ddb6b609b97bd45b4bb",
+      "archetype_bytes": 1563968,
+      "archetype_sha256": "642dcc78e2d7d0d08c562eb0ca28e025e851c5fe15257ec3a80e1f53fb16e7da",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/trichonephila-edulis/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/trichonephila-edulis/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/trichonephila-edulis/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1960,12 +3062,20 @@
       "group": "Australian Mammals & Monotremes",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/trichosurus-vulpecula/output-archetype.10d",
-      "archetype_bytes": 777536,
-      "archetype_sha256": "3e6b724462a570fa45e38e2a4abd5850c0ed7698e1fe3fd1b93efbd05d1b9326",
+      "archetype_bytes": 1376256,
+      "archetype_sha256": "f3dcfc29d82fe91b7d947a97e1548d7b1c0dc67f02b7d378bf277fa8a651d74e",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/trichosurus-vulpecula/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/trichosurus-vulpecula/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/trichosurus-vulpecula/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1974,12 +3084,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/tursiops-aduncus/output-archetype.10d",
-      "archetype_bytes": 765888,
-      "archetype_sha256": "016c7b1b2bc8ccc835add28e52b823ad9187951a84db4920b1224f4a7da2a9ed",
+      "archetype_bytes": 1353088,
+      "archetype_sha256": "d0d39be506e4e9aa19e63ef7665dd3d27ffb683c3b5369ed0f68940d8be1b808",
+      "skl1_archetype": "quadruped",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/tursiops-aduncus/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/tursiops-aduncus/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/tursiops-aduncus/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -1988,12 +3106,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/vanellus-miles/output-archetype.10d",
-      "archetype_bytes": 799296,
-      "archetype_sha256": "d4c2999c1b30719c2672595f4ede42520f11b714d0913187c1b76fa1b15155af",
+      "archetype_bytes": 1422656,
+      "archetype_sha256": "3c21fb12ee1c6f04f1aab08bdbe38993a4fac41b364bdaa84257a86249a28dca",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/vanellus-miles/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/vanellus-miles/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/vanellus-miles/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -2002,12 +3128,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/vanessa-kershawi/output-archetype.10d",
-      "archetype_bytes": 785152,
-      "archetype_sha256": "6c208ff45b3eb6690129f17ea83bc5d8a089b8e70ca693fc69319f6137904d97",
+      "archetype_bytes": 1392768,
+      "archetype_sha256": "e2733c539be711e0cf6763520a411cea9db72583f791fc65e9513d35db47bd08",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/vanessa-kershawi/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/vanessa-kershawi/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/vanessa-kershawi/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -2016,12 +3150,19 @@
       "group": "Companion & Personal Vehicles",
       "domain": "poiesis",
       "archetype_10d": "/production/world-expansion-neural/volvo-xc70-2006-grey/output-archetype.10d",
-      "archetype_bytes": 784128,
-      "archetype_sha256": "b57196e648f35d12f21bda64f62492a2d7638e0441bdbdf8acacb34cc99ec469",
+      "archetype_bytes": 1378944,
+      "archetype_sha256": "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa",
+      "skl1_archetype": "vehicle",
+      "skl1_joints": 6,
+      "skl1_clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/volvo-xc70-2006-grey/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/volvo-xc70-2006-grey/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/volvo-xc70-2006-grey/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -2030,12 +3171,19 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/wahlenbergia-gloriosa/output-archetype.10d",
-      "archetype_bytes": 801984,
-      "archetype_sha256": "168dba1192135fb7bec9b594b47726d5a5b7125675ccad9e77093aa104caa7ae",
+      "archetype_bytes": 1409088,
+      "archetype_sha256": "795dbef36f3b27a8b4b9122241508aefb696219f2b7a0230a1976fbd3fad204f",
+      "skl1_archetype": "flora",
+      "skl1_joints": 4,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/wahlenbergia-gloriosa/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/wahlenbergia-gloriosa/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/wahlenbergia-gloriosa/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -2044,12 +3192,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/xylocopa-aruana/output-archetype.10d",
-      "archetype_bytes": 784576,
-      "archetype_sha256": "f57c28a403accec25238abedc5708c6aebd288837bf933c5d82e20e4e6bc7fdc",
+      "archetype_bytes": 1390912,
+      "archetype_sha256": "9ee34df63a75166042e9cc3e1f386db9f302bf282fe969732f9ff2bb72a87911",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/xylocopa-aruana/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/xylocopa-aruana/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/xylocopa-aruana/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     },
     {
@@ -2058,12 +3214,20 @@
       "group": "Native Flora & Invertebrates",
       "domain": "eco-intent",
       "archetype_10d": "/production/world-expansion-neural/zanda-funerea/output-archetype.10d",
-      "archetype_bytes": 863680,
-      "archetype_sha256": "49f5f692168f2eb91cd16d11ec9a45412f6c9c2b675210306281c9e89e510428",
+      "archetype_bytes": 1556416,
+      "archetype_sha256": "90b79cc7eb95b73ee1e36581e814dd5e40cc3dd1e9655d9da0b9d46b7e33f372",
+      "skl1_archetype": "bird",
+      "skl1_joints": 9,
+      "skl1_clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
       "manifest_q42_yaml": "/production/world-expansion-neural/zanda-funerea/manifest.q42.yaml",
       "provenance_n3": "/production/world-expansion-neural/zanda-funerea/output-provenance.n3",
       "preview_pbr_png": "/production/world-expansion-neural/zanda-funerea/preview_pbr.png",
-      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306)",
+      "generator": "tencent/Hunyuan3D-2.1 (Apache-2.0) -> Synth Holographic .10d v2 (HOLO 0x0306 + SKL1)",
       "license": "CC-BY-NC-ND-4.0"
     }
   ],

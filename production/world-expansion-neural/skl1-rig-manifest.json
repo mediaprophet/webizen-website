@@ -1,0 +1,2501 @@
+{
+  "schema": "webizen.skl1-rig-manifest/v1",
+  "generated_at": "2026-12-10T09:09:46Z",
+  "copyright": "Copyright (c) 2026 Timothy Charles Holborn",
+  "license": "CC-BY-NC-ND-4.0",
+  "total_models": 148,
+  "rigged_ok": 148,
+  "rigged_failed": 0,
+  "archetype_counts": {
+    "flora": 29,
+    "bird": 58,
+    "quadruped": 49,
+    "vehicle": 5,
+    "macropod": 7
+  },
+  "elapsed_seconds": 1.71,
+  "models": [
+    {
+      "slug": "acacia-dealbata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 23639,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1346880,
+      "sha256": "e441d7980b0e61f82ed8e18c30520c97e236a39c85d7b688a9360c63ad6e4c0c",
+      "path": "C:\\github\\synth\\production\\colab-neural\\acacia-dealbata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "agrotis-infusa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24896,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1420352,
+      "sha256": "8d22e6075a1f4eef956690c9282cef14be1afa2c0c41a1c6a8836466b309f311",
+      "path": "C:\\github\\synth\\production\\colab-neural\\agrotis-infusa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "alectura-lathami",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 30963,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1705600,
+      "sha256": "f38cb79e7ecba862e00cafd7cf9565ca7ff2d74fc6210644a8a99b180f391274",
+      "path": "C:\\github\\synth\\production\\colab-neural\\alectura-lathami\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "alisterus-scapularis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24979,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1426112,
+      "sha256": "638e45a26f584b488e65465bdfb11285b71611c2682006738e611e62c6914e70",
+      "path": "C:\\github\\synth\\production\\colab-neural\\alisterus-scapularis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "amegilla-bombiformis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 8674,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 504512,
+      "sha256": "6bc77ab70a0af7c21fe4a529a0a6ce2010004938a3ad99f923969ff5538dbac7",
+      "path": "C:\\github\\synth\\production\\colab-neural\\amegilla-bombiformis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "amegilla-cingulata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 31733,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1738368,
+      "sha256": "3e54844406332cee2867fe61a4ab7b3d6d2256ab9fad47de4b9441e1623a1196",
+      "path": "C:\\github\\synth\\production\\colab-neural\\amegilla-cingulata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "anas-superciliosa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 23755,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1368384,
+      "sha256": "c145275dbaf98784ef08e2fbed75439750664b01d91a5ee957d6aee6ec699ab7",
+      "path": "C:\\github\\synth\\production\\colab-neural\\anas-superciliosa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "anax-papuensis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27556,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1544768,
+      "sha256": "01aed800a4fdad98db22b5b8beeff2d110d75485c9392e145782ee114c9b92a6",
+      "path": "C:\\github\\synth\\production\\colab-neural\\anax-papuensis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "angophora-costata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 25462,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1435264,
+      "sha256": "89c93f16862b657ede0fed4072b56dfb875b73a741ffc7b4cfcfe2fe30caaf0e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\angophora-costata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "anoplognathus-pallidicollis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24919,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1426048,
+      "sha256": "3c9eef54138f4de70da94250e35a432acfaec3e8e9980e1d9e8777a5f8a20e64",
+      "path": "C:\\github\\synth\\production\\colab-neural\\anoplognathus-pallidicollis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "antechinus-agilis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26624,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1500352,
+      "sha256": "a36f524267b15c6e2209f7cf24f2f5825119439fc74f5b9ce6911fb57eee1868",
+      "path": "C:\\github\\synth\\production\\colab-neural\\antechinus-agilis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "antigone-rubicunda",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25007,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1428416,
+      "sha256": "7dbb29c9c4d37df5217303a0c971e29f9ee99c6e41baff894403091cb2020c4b",
+      "path": "C:\\github\\synth\\production\\colab-neural\\antigone-rubicunda\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "aquila-audax",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25550,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1453376,
+      "sha256": "ff1b1ae5e1e22003ac8e16fa4d1885a00a30fca04645452db4167114f51ee224",
+      "path": "C:\\github\\synth\\production\\colab-neural\\aquila-audax\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "araucaria-cunninghamii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 28930,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1583872,
+      "sha256": "2808e9bf86b5012ac71c7d0de73c60d9d779994d9d2fda04ad8207d59b68aaca",
+      "path": "C:\\github\\synth\\production\\colab-neural\\araucaria-cunninghamii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "archimantis-latistyla",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 27018,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1525760,
+      "sha256": "f4f2cbfce55726827f316061df06237d7c45c4d3c26a8aa14f6e6d66dc9af60b",
+      "path": "C:\\github\\synth\\production\\colab-neural\\archimantis-latistyla\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "archontophoenix-cunninghamiana",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 24746,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1402176,
+      "sha256": "1d09cf5942f5144714f484bb3a517ac7a077ad1c96d5190b974e7ac473ea468c",
+      "path": "C:\\github\\synth\\production\\colab-neural\\archontophoenix-cunninghamiana\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "audi-a4-avant-2009-silver",
+      "ok": true,
+      "domain": "poiesis",
+      "archetype": "vehicle",
+      "joints": 6,
+      "vertices": 25552,
+      "clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
+      "bytes": 1438784,
+      "sha256": "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702",
+      "path": "C:\\github\\synth\\production\\colab-neural\\audi-a4-avant-2009-silver\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "austracantha-minax",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 31411,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1721408,
+      "sha256": "b82a1fbb28bb641a7c2f432248030810e3ba032661cf9513f793c0c6e0fd0b59",
+      "path": "C:\\github\\synth\\production\\colab-neural\\austracantha-minax\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "austrolestes-annulosus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 28487,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1591744,
+      "sha256": "07364451a81b168f4212f2791b0235b14f9cc756eaa0637217913702bb9d0897",
+      "path": "C:\\github\\synth\\production\\colab-neural\\austrolestes-annulosus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "brachychiton-populneus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 22139,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1277632,
+      "sha256": "42c63ad0e60cd0e0abe98c7e0e08a722eadd9e49dd376c14bc65cbaa3b990f3e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\brachychiton-populneus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "cacatua-galerita",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25267,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1438464,
+      "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
+      "path": "C:\\github\\synth\\production\\colab-neural\\cacatua-galerita\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "cacatua-leadbeateri",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 23624,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1362368,
+      "sha256": "05f797818f1f832855e22fb4ab6858e79903a7f8bf03883c4ee7b771f9e72e79",
+      "path": "C:\\github\\synth\\production\\colab-neural\\cacatua-leadbeateri\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "caedicia-simplex",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25358,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1448320,
+      "sha256": "ec84761225adf8c47425d725f0e0b19d26de977ae1a7107b3e47a06243546d4e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\caedicia-simplex\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "callocephalon-fimbriatum",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 26486,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1495104,
+      "sha256": "45e443e57b853bbf338f5ddb80a12ac50b1644d3b0a246ff2d9756619c7fdb35",
+      "path": "C:\\github\\synth\\production\\colab-neural\\callocephalon-fimbriatum\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "calyptorhynchus-banksii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 30414,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1675328,
+      "sha256": "90f23efe01b3fb56a9e774a6f254f5c7f6a5f0a9ea3b9780d0f8aaeb99793310",
+      "path": "C:\\github\\synth\\production\\colab-neural\\calyptorhynchus-banksii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "canberra-metro-lrv-tram",
+      "ok": true,
+      "domain": "poiesis",
+      "archetype": "vehicle",
+      "joints": 6,
+      "vertices": 28217,
+      "clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
+      "bytes": 1562752,
+      "sha256": "0224eb8bb79fd36bc251effe94e65de2854c2b62eb1c819ac8ddb35ea082b804",
+      "path": "C:\\github\\synth\\production\\colab-neural\\canberra-metro-lrv-tram\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "canis-dingo",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23561,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1359488,
+      "sha256": "db615fd8f1456a73bee368896b3525bfa925f7446358e20a35243e51abc912cc",
+      "path": "C:\\github\\synth\\production\\colab-neural\\canis-dingo\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "canis-lupus-familiaris-border-collie",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26373,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1491456,
+      "sha256": "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7",
+      "path": "C:\\github\\synth\\production\\colab-neural\\canis-lupus-familiaris-border-collie\\output-archetype.10d"
+    },
+    {
+      "slug": "casuarina-cunninghamiana",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 25362,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1425920,
+      "sha256": "95dc5d04d726d422f81a3fe315f26ef6983881343bf98fe521cbd828ca4902b7",
+      "path": "C:\\github\\synth\\production\\colab-neural\\casuarina-cunninghamiana\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "casuarius-casuarius",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24335,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1395072,
+      "sha256": "068565cebe2f2fa6c0f0fb3da7567c49014551373e6becc3bda9a818883cdf91",
+      "path": "C:\\github\\synth\\production\\colab-neural\\casuarius-casuarius\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ceyx-azureus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 28125,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1569408,
+      "sha256": "d229908aa59f663f90c21e0ce9f04f23fa7a4acf89c36406212b36b8741f6317",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ceyx-azureus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "chalinolobus-gouldii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 26514,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1495296,
+      "sha256": "ad6ac6f68090fc3535dd4bed8283cdca1381e412b1468c8c8106e997eda9f98c",
+      "path": "C:\\github\\synth\\production\\colab-neural\\chalinolobus-gouldii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "chelodina-longicollis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 22557,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1313920,
+      "sha256": "7de6f61ba99041df064cd33189a2e4e7f5bbbabe97f5e98eeceb07a26840d30c",
+      "path": "C:\\github\\synth\\production\\colab-neural\\chelodina-longicollis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "chelonia-mydas",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 21970,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1286272,
+      "sha256": "3ae6a62b06ad3bea753b3853d236d5b35e928d3e45273b58c07cad4823254428",
+      "path": "C:\\github\\synth\\production\\colab-neural\\chelonia-mydas\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "chenonetta-jubata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 23976,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1378880,
+      "sha256": "8951687578ee1567cc50ee756126962df9bcc49a54b573e88fba736854112bcc",
+      "path": "C:\\github\\synth\\production\\colab-neural\\chenonetta-jubata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "cherax-destructor",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25890,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1472448,
+      "sha256": "ffe4e110603c9ee1dd1f973c62789bfdd43f9df921307ee4b9663333118e07b6",
+      "path": "C:\\github\\synth\\production\\colab-neural\\cherax-destructor\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "chlamydosaurus-kingii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25789,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1463104,
+      "sha256": "408773f06ecf1fb18eaeddc97c40a3f441cd373c0066709124272fbe9f295a15",
+      "path": "C:\\github\\synth\\production\\colab-neural\\chlamydosaurus-kingii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "corvus-coronoides",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 28227,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1574336,
+      "sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
+      "path": "C:\\github\\synth\\production\\colab-neural\\corvus-coronoides\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "corymbia-aparrerinja",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 27993,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1557632,
+      "sha256": "449b644ad4770bff4d03ad65b266d21800243e4da3db284f9effc809432db727",
+      "path": "C:\\github\\synth\\production\\colab-neural\\corymbia-aparrerinja\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "corymbia-maculata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 28483,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1577664,
+      "sha256": "a0f0db839f1cf7e91cef0cba1f54a8334c763b15a1f0361de6cab143c208ed78",
+      "path": "C:\\github\\synth\\production\\colab-neural\\corymbia-maculata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "crocodylus-porosus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24189,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1390016,
+      "sha256": "c90e656c9bc7f6e45e07a4d48e2aceff2eaaccbb684b9a36c3ea98c7df0c58ab",
+      "path": "C:\\github\\synth\\production\\colab-neural\\crocodylus-porosus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "cyclochila-australasiae",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27523,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1543680,
+      "sha256": "16ed01c156aa608a81222ec73998194dbe2b7e0d9322c5799d019a04af143970",
+      "path": "C:\\github\\synth\\production\\colab-neural\\cyclochila-australasiae\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "cygnus-atratus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25272,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1438144,
+      "sha256": "22b70d7851d76fb6c4aa299d2a5b8f8eea2d441cf56c86fc60052f0396b677bb",
+      "path": "C:\\github\\synth\\production\\colab-neural\\cygnus-atratus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "dacelo-novaeguineae",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25842,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1465152,
+      "sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
+      "path": "C:\\github\\synth\\production\\colab-neural\\dacelo-novaeguineae\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "danaus-plexippus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25133,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1438784,
+      "sha256": "72f0058c17bea9872c62b782f3850b5c76af77ad67ef9ab928058bf87eb84006",
+      "path": "C:\\github\\synth\\production\\colab-neural\\danaus-plexippus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "dasyurus-maculatus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25690,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1457408,
+      "sha256": "8842b0e63abbb46b17bf68c16a9b36f65d7ca77a3ff4d88d8022b32c1b06bc42",
+      "path": "C:\\github\\synth\\production\\colab-neural\\dasyurus-maculatus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "dendrolagus-lumholtzi",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 29894,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1644544,
+      "sha256": "291fdc2f508d3451a089b63f81da49d85a66f0b5f10b0c3690d5c12378c7c908",
+      "path": "C:\\github\\synth\\production\\colab-neural\\dendrolagus-lumholtzi\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "diplacodes-bipunctata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24746,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1411328,
+      "sha256": "be121531bd0d09557f83057c41f5ac577deb273840acad13f0770443702e91a4",
+      "path": "C:\\github\\synth\\production\\colab-neural\\diplacodes-bipunctata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "doryanthes-excelsa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 20714,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1212032,
+      "sha256": "fcc01bbe5014237f5ce535b1fe35ba62648b20ba7d69b7c9291a00f29db81d2d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\doryanthes-excelsa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "egernia-cunninghami",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 30980,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1696512,
+      "sha256": "3cdbd8ee59b6291a3d714acb17fb9eac8b0064c66aeb8f95cc730e1a3d205b5e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\egernia-cunninghami\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "endoxyla-cinereus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24027,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1386048,
+      "sha256": "a57aeb42dd16d9118d96b59780de8cab6ec2540e32599b1cbf1fa360955b0781",
+      "path": "C:\\github\\synth\\production\\colab-neural\\endoxyla-cinereus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eolophus-roseicapilla",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27859,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1561792,
+      "sha256": "50a1542610c3175342699c6066e52f31bdf804c1d7e2592f8709ba89a36d7587",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eolophus-roseicapilla\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eopsaltria-australis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 23434,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1354944,
+      "sha256": "552872fca9d76927de5a5c3125057bdc297be806d4f67e5fbbbcc92ffef95e09",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eopsaltria-australis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eubalaena-australis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24383,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1397568,
+      "sha256": "fb01e14eabd3c55755afc6e4163be00d4d5513cede1ef463ef9796e615200d2e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eubalaena-australis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eucalyptus-blakelyi",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 20648,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1208960,
+      "sha256": "437915a4c1db9b0d88cf618c49a8376bfe35bb3bd89eff9f2bcec2c5138f68e3",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eucalyptus-blakelyi\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eucalyptus-diversicolor",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 25833,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1448320,
+      "sha256": "4437cf64153dc51442186f69f83b3fc37446b4d83347aa9683b740565b485f23",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eucalyptus-diversicolor\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eucalyptus-mannifera",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 25289,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1424064,
+      "sha256": "017cbab952bd5507d52aad75a69a9511c19c41753fa912033774b6424e54a44b",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eucalyptus-mannifera\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eucalyptus-pauciflora",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 28532,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1571648,
+      "sha256": "4b4d0a0dd2a7f43d5a8289d5c0d0ff4972be7159f0e986ce19a3dded329a12f4",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eucalyptus-pauciflora\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eucalyptus-rossii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 22820,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1309440,
+      "sha256": "1a4082adef29a1a13d61a4f943660c1540b9fdfc45f1b0b5f8c674cda6b32744",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eucalyptus-rossii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eucalyptus-viminalis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 27815,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1544384,
+      "sha256": "b89bc2182add1ce604daa71106a4265c0610b7433e747932e0c9bb325883b017",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eucalyptus-viminalis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eudyptula-minor",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 26254,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1483328,
+      "sha256": "50a708db7b76603c570c9e806cd5e99d9d18380d9542604ff2c2bba7b211fa36",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eudyptula-minor\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "eupoecila-australasiae",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24083,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1388928,
+      "sha256": "6660d57ee7a1642c91e52039b2824eeb53194db84975364f96d3191d5128c6cc",
+      "path": "C:\\github\\synth\\production\\colab-neural\\eupoecila-australasiae\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ficus-macrophylla",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 27070,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1505216,
+      "sha256": "b1b179b16de80d5d31990e90a5b59d041b8e530dd40ee995e2d3810942db5ca4",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ficus-macrophylla\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ficus-virens",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 20952,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1222912,
+      "sha256": "e8a3c9ea114285c565e38c6b6d7568cab1142ff56b1784ca8e2209d759b4ab6c",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ficus-virens\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "grallina-cyanoleuca",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25746,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1460480,
+      "sha256": "1d8e2b705eef56071b93bccd70c8105a3cfa31fbcea60d61d818a52ecdbe78c4",
+      "path": "C:\\github\\synth\\production\\colab-neural\\grallina-cyanoleuca\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "gymnorhina-tibicen",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25249,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1437120,
+      "sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\gymnorhina-tibicen\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "hydromys-chrysogaster",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 30366,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1672832,
+      "sha256": "271db644a781adb44cf78838179c1c2fca62acd7cfa25c7d16c8d73d74adc7ac",
+      "path": "C:\\github\\synth\\production\\colab-neural\\hydromys-chrysogaster\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "intellagama-lesueurii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24770,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1419136,
+      "sha256": "d5f716c4ac298e94ced7f3566107e940290b06bec49b862ba4470c2a7901779d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\intellagama-lesueurii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "lamprima-aurata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26613,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1505536,
+      "sha256": "785dd868c896eddfe74c7fd81640d1554c174baa74924ad3415445d208279d08",
+      "path": "C:\\github\\synth\\production\\colab-neural\\lamprima-aurata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "lates-calcarifer",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24573,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1410112,
+      "sha256": "b4db4766cda32a2509e46efb2450dfc10a1b28688c1d969fdd16e2ef6a0add54",
+      "path": "C:\\github\\synth\\production\\colab-neural\\lates-calcarifer\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "licuala-ramsayi",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 23390,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1334848,
+      "sha256": "2bccaa9724177ac667412c8304d2fe49c1fd97a11cfdeda10415684fa1343abb",
+      "path": "C:\\github\\synth\\production\\colab-neural\\licuala-ramsayi\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "limnodynastes-dumerilii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25768,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1465856,
+      "sha256": "390c363f38b19df8c9b902155f24bb84d58969ad2d354910e3e07847847da20f",
+      "path": "C:\\github\\synth\\production\\colab-neural\\limnodynastes-dumerilii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "limnodynastes-peronii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 21613,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1269952,
+      "sha256": "19cf474b11a4ae827b0dd21778fb61078e8288888b3eeddc9f47062fbd677bca",
+      "path": "C:\\github\\synth\\production\\colab-neural\\limnodynastes-peronii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "litoria-peronii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 21486,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1264000,
+      "sha256": "c8dfdb2127309e69e23068d2634b5972fe14b7aba6c915ee28dc6b6769944784",
+      "path": "C:\\github\\synth\\production\\colab-neural\\litoria-peronii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "lophosaurus-boydii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26560,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1498496,
+      "sha256": "6db684ed479032989d92fc2ec17d40d2f68ca6a23a4819e93fa4094d42cbd496",
+      "path": "C:\\github\\synth\\production\\colab-neural\\lophosaurus-boydii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "maccullochella-peelii",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23529,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1359360,
+      "sha256": "c044f9661f82903cbebeb71e771b122c26059a146f16447cbc985c8c52327fa6",
+      "path": "C:\\github\\synth\\production\\colab-neural\\maccullochella-peelii\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "macquaria-australasica",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23656,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1363328,
+      "sha256": "6cfa8926a87eb9067fb1eb84d70fb27e0aed474be243347bfb167b4b615a9bfd",
+      "path": "C:\\github\\synth\\production\\colab-neural\\macquaria-australasica\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "macropus-giganteus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 27428,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1541376,
+      "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
+      "path": "C:\\github\\synth\\production\\colab-neural\\macropus-giganteus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "malurus-cyaneus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 23339,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1349760,
+      "sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
+      "path": "C:\\github\\synth\\production\\colab-neural\\malurus-cyaneus\\output-archetype.10d"
+    },
+    {
+      "slug": "maratus-volans",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 32172,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1761152,
+      "sha256": "a8a06caf22edde332ce42439b62cc6e8afcab83f592412a1bbcd0de16c090715",
+      "path": "C:\\github\\synth\\production\\colab-neural\\maratus-volans\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "megaptera-novaeangliae",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24513,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1403520,
+      "sha256": "b5133c169942c4c3932b9366c83a9f08a2dd70b05217325b53ed5d5dbb5ba436",
+      "path": "C:\\github\\synth\\production\\colab-neural\\megaptera-novaeangliae\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "melaleuca-quinquenervia",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 30544,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1672320,
+      "sha256": "7719176bc1f1393da55d87215c6e15acd6e855d11f296de232d07d0dd26e87e2",
+      "path": "C:\\github\\synth\\production\\colab-neural\\melaleuca-quinquenervia\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "melopsittacus-undulatus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24934,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1424000,
+      "sha256": "76f99a939f18567443a0aaa74957c8635093ae48176398f04690e39ef7c43186",
+      "path": "C:\\github\\synth\\production\\colab-neural\\melopsittacus-undulatus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "menura-novaehollandiae",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 30113,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1662720,
+      "sha256": "7795b89ba0d2c177c77008d1043190d3ea5be59430630dbb04d8682270a3ae31",
+      "path": "C:\\github\\synth\\production\\colab-neural\\menura-novaehollandiae\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "morelia-spilota",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 21981,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1218688,
+      "sha256": "cf70504b2108628aaba914e11d654df83e7c4191748621a443bb8cee63ca1b3b",
+      "path": "C:\\github\\synth\\production\\colab-neural\\morelia-spilota\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "mycena-interrupta",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 23351,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1334400,
+      "sha256": "29bf8ccf2424cfbc83dc3e31c0519f947a8fa58eeb10ebd587791fae57b54500",
+      "path": "C:\\github\\synth\\production\\colab-neural\\mycena-interrupta\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "myrmecia-gulosa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26083,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1481344,
+      "sha256": "65092e4ab3a91e7fb502449773bd1eb7fc5a387b004513f73c7cc5826d5aeeaf",
+      "path": "C:\\github\\synth\\production\\colab-neural\\myrmecia-gulosa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "myrmecia-pilosula",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26087,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1479680,
+      "sha256": "8f1f4785713112ea0c77f9c15c7da06004ff8afd1856bb38a3adffbae1144e95",
+      "path": "C:\\github\\synth\\production\\colab-neural\\myrmecia-pilosula\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "nasutitermes-triodiae",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 27813,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1555136,
+      "sha256": "822e0aeaadf3eb81b45434a5958f8ad214b19a913dd38a327ace47169bc39e85",
+      "path": "C:\\github\\synth\\production\\colab-neural\\nasutitermes-triodiae\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "neoceratodus-forsteri",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26786,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1507840,
+      "sha256": "a10438fe739a078fd9d8ea9da5af2c3ddbd09cfaa747aa0a7de4fbef88c14637",
+      "path": "C:\\github\\synth\\production\\colab-neural\\neoceratodus-forsteri\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "notamacropus-irma",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 23942,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1374272,
+      "sha256": "9db32576e0edf05c38e0aeed5803cf1dcdaf647b978be913a5e0b2d9c05430cb",
+      "path": "C:\\github\\synth\\production\\colab-neural\\notamacropus-irma\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "notamacropus-rufogriseus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 23758,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1366080,
+      "sha256": "54a4b6f60ae5bdc638fa468a40572cc2784b42b020e315e9449cca517a428ac3",
+      "path": "C:\\github\\synth\\production\\colab-neural\\notamacropus-rufogriseus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "nothofagus-moorei",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 20901,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1220672,
+      "sha256": "bc23032ef12897173e9d3205cab41c03f1a943f23ffae97accbfc498aeb5bc15",
+      "path": "C:\\github\\synth\\production\\colab-neural\\nothofagus-moorei\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "nuytsia-floribunda",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 21736,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1261184,
+      "sha256": "cae54654ede551c8e842dcd511dfe472af16f55b75d9dd2d6ea01f38e6873265",
+      "path": "C:\\github\\synth\\production\\colab-neural\\nuytsia-floribunda\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "oecophylla-smaragdina",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26229,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1485760,
+      "sha256": "275d9e2ec2090b34a0121afc96fd144366e6ae61ae043f2a5920d23ddc8a680f",
+      "path": "C:\\github\\synth\\production\\colab-neural\\oecophylla-smaragdina\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "omphalotus-nidiformis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 23582,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1344192,
+      "sha256": "391b18d0479d96edadb62474003a02bf2f6c030eb19c970839e06b0d1e27bc20",
+      "path": "C:\\github\\synth\\production\\colab-neural\\omphalotus-nidiformis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "opodiphthera-eucalypti",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 22910,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1332480,
+      "sha256": "abdd5a8b601060c526bda069b91b80bc01b3ce03ef9578090587292938909375",
+      "path": "C:\\github\\synth\\production\\colab-neural\\opodiphthera-eucalypti\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ornithoptera-euphorion",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24607,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1409216,
+      "sha256": "3ab5ea7816ce3c0a99bc4137be3458d0b90c7f64ebf47a1a2ad3ba2723ebc12a",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ornithoptera-euphorion\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "osphranter-rufus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 23328,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1346496,
+      "sha256": "8053b88a488c9ad444786c9a24d07a3c0b79f79ed36cf6e877ec4268e18cd7ae",
+      "path": "C:\\github\\synth\\production\\colab-neural\\osphranter-rufus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pandanus-tectorius",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 35241,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1887232,
+      "sha256": "74fc032f3a158576ee91f8b3cc8ff00a1421b81ff288cde1e0d165b5d647817d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pandanus-tectorius\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pandion-cristatus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 29989,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1655808,
+      "sha256": "3786ffd522291301da647692c592d039f85d72ee5bc8dfdb169b952d6592a46d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pandion-cristatus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "papilio-aegeus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24337,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1394112,
+      "sha256": "7509d68cb8a652b70da0dcb85ecb11d8ca6d7f7542429b49857d4d2641dd25ee",
+      "path": "C:\\github\\synth\\production\\colab-neural\\papilio-aegeus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "papilio-ulysses",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 26034,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1475072,
+      "sha256": "57bd6f4857714b1d9887ba919784cc5328390717b82817ea0fd02f8cb3bccb84",
+      "path": "C:\\github\\synth\\production\\colab-neural\\papilio-ulysses\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pelecanus-conspicillatus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27872,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1557504,
+      "sha256": "b0af2124de6b3634a3cf6f02222f719d6ebb5be1ab42d608cdc967c4def58760",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pelecanus-conspicillatus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "perameles-nasuta",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 22124,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1293376,
+      "sha256": "b7776c1b68d717e6d314f81168fe8f0ccfb4d99cc9d6d354a0b8547d929f25ea",
+      "path": "C:\\github\\synth\\production\\colab-neural\\perameles-nasuta\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "petauroides-volans",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24189,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1390848,
+      "sha256": "bad97c502ab0b22b8e006536755d63b2017a401c70ec987084661b17c8bc175a",
+      "path": "C:\\github\\synth\\production\\colab-neural\\petauroides-volans\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "petaurus-breviceps",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 27971,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1562944,
+      "sha256": "d92688f4bca45079dcc053c4633b34309fae94fccb808608bbc3d13855b01693",
+      "path": "C:\\github\\synth\\production\\colab-neural\\petaurus-breviceps\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "peugeot-306-cabriolet-red",
+      "ok": true,
+      "domain": "poiesis",
+      "archetype": "vehicle",
+      "joints": 6,
+      "vertices": 25062,
+      "clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
+      "bytes": 1416256,
+      "sha256": "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414",
+      "path": "C:\\github\\synth\\production\\colab-neural\\peugeot-306-cabriolet-red\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "phascolarctos-cinereus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25840,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1464320,
+      "sha256": "a9700f32d0e2b8534dcb2840cec17a4c357cb3522f8c019609a1e8384095f224",
+      "path": "C:\\github\\synth\\production\\colab-neural\\phascolarctos-cinereus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "platalea-regia",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24740,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1413632,
+      "sha256": "ef7a279786ece27ffa99d7e33423d8c289b775be524b052be0577d5130dc1c6c",
+      "path": "C:\\github\\synth\\production\\colab-neural\\platalea-regia\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "platycercus-elegans",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24956,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1425280,
+      "sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
+      "path": "C:\\github\\synth\\production\\colab-neural\\platycercus-elegans\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "platycercus-eximius",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27748,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1555072,
+      "sha256": "bdc6524ec09587b355cac6632223d7781c6e3b3c98e30b7632bdc7cf8cc32208",
+      "path": "C:\\github\\synth\\production\\colab-neural\\platycercus-eximius\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "podargus-strigoides",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 23341,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1349376,
+      "sha256": "33d2d253f50def80a52dd7ab54d7a3ff35f9bb265e639917d9cc25299cbfb83a",
+      "path": "C:\\github\\synth\\production\\colab-neural\\podargus-strigoides\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "psaltoda-plaga",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 21149,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1248576,
+      "sha256": "63d2dc66e5f36b7307820ec836223b1ceacdf6ce872a55ec33d06c529563a0b3",
+      "path": "C:\\github\\synth\\production\\colab-neural\\psaltoda-plaga\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pseudechis-porphyriacus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23913,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1386496,
+      "sha256": "355b1ad5fad9cdd03d27f03ffb17d6819c998f8bf3698b2a9a77e5e12d1afbd3",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pseudechis-porphyriacus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pseudocheirus-peregrinus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 25259,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1438720,
+      "sha256": "a0ad6679395d493bc11a38c88d66e100abf68219a3c83fea5f9f0be88f106b68",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pseudocheirus-peregrinus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pseudophryne-corroboree",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 26324,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1488448,
+      "sha256": "eeab8dbeadcf2cfb59c58aa6ef4560149a23336c37ca5c4f5b0989d525375e50",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pseudophryne-corroboree\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pteropus-conspicillatus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24362,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1397440,
+      "sha256": "742bdf771836329c1354db3fd05112feff8e8bbdaf6cbf340985d04c2b35453d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pteropus-conspicillatus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pteropus-poliocephalus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24515,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1397248,
+      "sha256": "ec4dbe612231484db0f387e445e842c6f03324b7ca3b38cdccacdd5825e099a7",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pteropus-poliocephalus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "pterostylis-nutans",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 23598,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1345280,
+      "sha256": "37932782e8101a2c898c874e8d28374c3b83276bbd34752708a58ba29abee976",
+      "path": "C:\\github\\synth\\production\\colab-neural\\pterostylis-nutans\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ptilinopus-magnificus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 26345,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1488320,
+      "sha256": "0e243d67ae2530d0e6072bfdbdb155e06eac0ce9330c9d6f3626f2dd822263e5",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ptilinopus-magnificus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ptilonorhynchus-violaceus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25921,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1468928,
+      "sha256": "ce579d376029a7f0c341cbcef65c08291ade344d3858d899ecb5f666b9fb3197",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ptilonorhynchus-violaceus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "ranoidea-caerulea",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24062,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1383104,
+      "sha256": "8ce0e52fac2086a047e4afab31d93438ff20872e9fc6ad759588d845a034bdde",
+      "path": "C:\\github\\synth\\production\\colab-neural\\ranoidea-caerulea\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "rhipidura-leucophrys",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 22491,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1311936,
+      "sha256": "4854b79069cdeda9525a0bbdd2e2b817151e99dbe6ddeeee00a6dd92c617b854",
+      "path": "C:\\github\\synth\\production\\colab-neural\\rhipidura-leucophrys\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "rhizophora-stylosa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 21962,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1263232,
+      "sha256": "695a422f8fa94b8297f0a21ef3276d5ad8907bea2a3155e96366dcd0bad7a9ec",
+      "path": "C:\\github\\synth\\production\\colab-neural\\rhizophora-stylosa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "scylla-serrata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24870,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1419712,
+      "sha256": "657c089de9332b529c6ae6132f5921583a94bf2b195b04877c7e185c0cf1a801",
+      "path": "C:\\github\\synth\\production\\colab-neural\\scylla-serrata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "setonix-brachyurus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 30960,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1697024,
+      "sha256": "884258d4dc0496773e9c1b3b4a2bd045aae8c894b19326b457b057c47ebc6a80",
+      "path": "C:\\github\\synth\\production\\colab-neural\\setonix-brachyurus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "strepera-graculina",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27743,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1551808,
+      "sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
+      "path": "C:\\github\\synth\\production\\colab-neural\\strepera-graculina\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "subaru-liberty-wagon-1996-white",
+      "ok": true,
+      "domain": "poiesis",
+      "archetype": "vehicle",
+      "joints": 6,
+      "vertices": 26103,
+      "clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
+      "bytes": 1464256,
+      "sha256": "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\subaru-liberty-wagon-1996-white\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "swainsona-formosa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 33556,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1803840,
+      "sha256": "70261568e6bff4bbdfd6ef77836565a2f58dc86b49171367b50999175ddadb3a",
+      "path": "C:\\github\\synth\\production\\colab-neural\\swainsona-formosa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "tachyglossus-aculeatus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 41298,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 2177536,
+      "sha256": "46e1223f190d32d9907310775864928d1e5f176f965b2be04f923a9d6e7f927b",
+      "path": "C:\\github\\synth\\production\\colab-neural\\tachyglossus-aculeatus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "telopea-speciosissima",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 28995,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1594624,
+      "sha256": "8e0712513023230f25051dd34c26c696b57c17ad9b56a1fb52798eaa16d49b94",
+      "path": "C:\\github\\synth\\production\\colab-neural\\telopea-speciosissima\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "tetragonula-carbonaria",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 20673,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1227136,
+      "sha256": "99fcc4abe6240813d94206605f15003c3269e3e4ca85c225788d11f9dabcb838",
+      "path": "C:\\github\\synth\\production\\colab-neural\\tetragonula-carbonaria\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "thopha-saccata",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27498,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1544256,
+      "sha256": "60e0561ca69118eeab01d3e4dbfc6217c8b056239928c1420704f35bb511824d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\thopha-saccata\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "threskiornis-molucca",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 26559,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1497664,
+      "sha256": "bbfbb41dcdf7cc35da61ad49ba90eaf890facc4bc969f62b715c63b427d5de1d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\threskiornis-molucca\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "thylogale-thetis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "macropod",
+      "joints": 8,
+      "vertices": 23489,
+      "clips": [
+        "walk",
+        "rest",
+        "active",
+        "bound"
+      ],
+      "bytes": 1354752,
+      "sha256": "c5cc7d08f8b55cfde1151a00de7a8db0ffd115bc557b706540f983f7636cf08b",
+      "path": "C:\\github\\synth\\production\\colab-neural\\thylogale-thetis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "tiliqua-rugosa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23590,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1363008,
+      "sha256": "e1a22dce866fed1be0c4da24108c600b2608a8100aa1e853b765675a483ab165",
+      "path": "C:\\github\\synth\\production\\colab-neural\\tiliqua-rugosa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "tiliqua-scincoides",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 24188,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1392384,
+      "sha256": "a74d1c3a0ab87cfe193bc53403c94038e57d7e2edb5233286a945b66ca7042e8",
+      "path": "C:\\github\\synth\\production\\colab-neural\\tiliqua-scincoides\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "trichoglossus-moluccanus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 25652,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1457856,
+      "sha256": "6cd8b923ed86319d9c8f08546b8f8e690a175cca540ee1aa83827845356a972d",
+      "path": "C:\\github\\synth\\production\\colab-neural\\trichoglossus-moluccanus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "trichonephila-edulis",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 27883,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1563968,
+      "sha256": "642dcc78e2d7d0d08c562eb0ca28e025e851c5fe15257ec3a80e1f53fb16e7da",
+      "path": "C:\\github\\synth\\production\\colab-neural\\trichonephila-edulis\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "trichosurus-vulpecula",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23901,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1376256,
+      "sha256": "f3dcfc29d82fe91b7d947a97e1548d7b1c0dc67f02b7d378bf277fa8a651d74e",
+      "path": "C:\\github\\synth\\production\\colab-neural\\trichosurus-vulpecula\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "tursiops-aduncus",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "quadruped",
+      "joints": 9,
+      "vertices": 23423,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "walk"
+      ],
+      "bytes": 1353088,
+      "sha256": "d0d39be506e4e9aa19e63ef7665dd3d27ffb683c3b5369ed0f68940d8be1b808",
+      "path": "C:\\github\\synth\\production\\colab-neural\\tursiops-aduncus\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "vanellus-miles",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24930,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1422656,
+      "sha256": "3c21fb12ee1c6f04f1aab08bdbe38993a4fac41b364bdaa84257a86249a28dca",
+      "path": "C:\\github\\synth\\production\\colab-neural\\vanellus-miles\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "vanessa-kershawi",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24274,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1392768,
+      "sha256": "e2733c539be711e0cf6763520a411cea9db72583f791fc65e9513d35db47bd08",
+      "path": "C:\\github\\synth\\production\\colab-neural\\vanessa-kershawi\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "volvo-xc70-2006-grey",
+      "ok": true,
+      "domain": "poiesis",
+      "archetype": "vehicle",
+      "joints": 6,
+      "vertices": 24250,
+      "clips": [
+        "drive",
+        "idle",
+        "rest"
+      ],
+      "bytes": 1378944,
+      "sha256": "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa",
+      "path": "C:\\github\\synth\\production\\colab-neural\\volvo-xc70-2006-grey\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "wahlenbergia-gloriosa",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "flora",
+      "joints": 4,
+      "vertices": 24940,
+      "clips": [
+        "active",
+        "rest",
+        "sway"
+      ],
+      "bytes": 1409088,
+      "sha256": "795dbef36f3b27a8b4b9122241508aefb696219f2b7a0230a1976fbd3fad204f",
+      "path": "C:\\github\\synth\\production\\colab-neural\\wahlenbergia-gloriosa\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "xylocopa-aruana",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 24220,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1390912,
+      "sha256": "9ee34df63a75166042e9cc3e1f386db9f302bf282fe969732f9ff2bb72a87911",
+      "path": "C:\\github\\synth\\production\\colab-neural\\xylocopa-aruana\\10d-v2\\output-archetype.10d"
+    },
+    {
+      "slug": "zanda-funerea",
+      "ok": true,
+      "domain": "eco-intent",
+      "archetype": "bird",
+      "joints": 9,
+      "vertices": 27819,
+      "clips": [
+        "active",
+        "rest",
+        "play",
+        "flight"
+      ],
+      "bytes": 1556416,
+      "sha256": "90b79cc7eb95b73ee1e36581e814dd5e40cc3dd1e9655d9da0b9d46b7e33f372",
+      "path": "C:\\github\\synth\\production\\colab-neural\\zanda-funerea\\10d-v2\\output-archetype.10d"
+    }
+  ]
+}
