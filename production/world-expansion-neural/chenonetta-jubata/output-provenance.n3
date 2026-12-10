@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
+
+<qualia://eco-intent/chenonetta-jubata/neural-3d-v2> a src-lic:ConvertedEmbodiment ;
+src-lic:compiled10dCrc32c 1329754465 ;
+prov:wasDerivedFrom <qualia://eco-intent/chenonetta-jubata/neural-3d-v2#source> .
+
+<qualia://eco-intent/chenonetta-jubata/neural-3d-v2#source> a src-lic:SourceAssetRecord ;
+src-lic:sourceFormat "glb" ;
+src-lic:sourceByteLength 8068092 ;
+src-lic:sourceCrc32c 1085700414 ;
+src-lic:sourceSha256 "9135d984268763ab58398f84247c4506fe4d284b39c65f1766d7b665c96dcde9"^^xsd:hexBinary ;
+src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
+src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
+src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn. Neural 3D PBR synthesis via Hunyuan3D-2.1 (Apache-2.0) for chenonetta-jubata." .

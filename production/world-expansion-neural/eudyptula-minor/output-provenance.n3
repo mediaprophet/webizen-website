@@ -1,0 +1,18 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
+
+<qualia://eco-intent/eudyptula-minor/neural-3d-v2> a src-lic:ConvertedEmbodiment ;
+src-lic:compiled10dCrc32c 2219154832 ;
+prov:wasDerivedFrom <qualia://eco-intent/eudyptula-minor/neural-3d-v2#source> .
+
+<qualia://eco-intent/eudyptula-minor/neural-3d-v2#source> a src-lic:SourceAssetRecord ;
+src-lic:sourceFormat "glb" ;
+src-lic:sourceByteLength 7737332 ;
+src-lic:sourceCrc32c 4288053678 ;
+src-lic:sourceSha256 "454e738c278fc6cedd5c7cb862c1b250045a80d9830baf18bf8ea28a5045203f"^^xsd:hexBinary ;
+src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
+src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
+src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn. Neural 3D PBR synthesis via Hunyuan3D-2.1 (Apache-2.0) for eudyptula-minor." .

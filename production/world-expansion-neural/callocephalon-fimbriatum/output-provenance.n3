@@ -5,14 +5,14 @@
 @prefix src-lic: <https://ns.webcivics.net/source-asset-licensing/> .
 
 <qualia://eco-intent/callocephalon-fimbriatum/neural-3d-v2> a src-lic:ConvertedEmbodiment ;
-src-lic:compiled10dCrc32c 311176430 ;
+src-lic:compiled10dCrc32c 2361259500 ;
 prov:wasDerivedFrom <qualia://eco-intent/callocephalon-fimbriatum/neural-3d-v2#source> .
 
 <qualia://eco-intent/callocephalon-fimbriatum/neural-3d-v2#source> a src-lic:SourceAssetRecord ;
 src-lic:sourceFormat "glb" ;
-src-lic:sourceByteLength 9027708 ;
-src-lic:sourceCrc32c 2479053969 ;
-src-lic:sourceSha256 "7d4b26086219ac3964a579afb67523213e863780a3c41f740d352d8f0d12362b"^^xsd:hexBinary ;
+src-lic:sourceByteLength 8344972 ;
+src-lic:sourceCrc32c 2323226810 ;
+src-lic:sourceSha256 "4afba7f62fc1a23a6612a313b5bebd7d77b614f6851868bcc9793ffb796dbdac"^^xsd:hexBinary ;
 src-lic:hasLicenseTier <https://ns.webcivics.net/source-asset-licensing/AuthorMoralRightsQualiaCcByNcNd> ;
 src-lic:spdxIdentifier "CC-BY-NC-ND-4.0" ;
 src-lic:attributionNotice "Copyright (c) 2026 Timothy Charles Holborn. Neural 3D PBR synthesis via Hunyuan3D-2.1 (Apache-2.0) for callocephalon-fimbriatum." .
