@@ -791,7 +791,7 @@ def write_world_zones_html(unified: dict[str, Any]) -> None:
 <body>
 <a class="skip" href="#content">Skip to the Australian Timeline World Map</a>
 <header class="site-header wrap">
-  <a class="brand" href="/">webizen<span>Human centric computing</span></a>
+  <a class="brand" href="/">webizen<span>Human centric computing · v0.0.3.1</span></a>
   <nav aria-label="Main navigation">
     <a href="/">Living world</a>
     <a href="/atlas/">Ecosystem guide</a>
