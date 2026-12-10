@@ -38,6 +38,21 @@ pub mod pack_host {
     pub mod dynamic_world;
     #[path = "../runtime/journal.rs"]
     pub mod journal;
+    #[cfg(feature = "qualia-runtime")]
+    #[path = "../runtime/plenum_actor.rs"]
+    pub mod plenum_actor;
+    #[path = "../runtime/plenum_render_governor.rs"]
+    pub mod plenum_render_governor;
+    #[path = "../runtime/plenum_choreography.rs"]
+    pub mod plenum_choreography;
+    #[path = "../runtime/plenum_world.rs"]
+    pub mod plenum_world;
+    #[path = "../runtime/plenum_events.rs"]
+    pub mod plenum_events;
+    #[path = "../runtime/plenum_safety.rs"]
+    pub mod plenum_safety;
+    #[path = "../runtime/plenum_world_expansion.rs"]
+    pub mod plenum_world_expansion;
 
     #[cfg(all(test, not(target_arch = "wasm32")))]
     #[test]

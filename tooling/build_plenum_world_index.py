@@ -754,6 +754,7 @@ def write_world_zones_html(unified: dict[str, Any]) -> None:
 <link rel="stylesheet" href="/atlas/ecosystem.css">
 <style>
 .stats-bar{{display:flex;flex-wrap:wrap;gap:14px 22px;margin:20px 0 28px;padding:16px 20px;background:#eef2e6;border-left:3px solid #2b6b4f;border-radius:6px;font-size:14px}}
+.hero-aside p strong{{display:inline;font:700 1em/inherit inherit;margin:0;color:inherit}}
 .epoch-banner{{background:#183c33;color:#f7f4eb;padding:22px 26px;border-radius:8px;margin:0 0 32px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}}
 .epoch-banner h2{{margin:0 0 8px;font:24px/1.2 Georgia,serif;color:#f7f4eb}}
 .epoch-banner p{{margin:0 0 8px;font-size:14px;color:#dce5d8;max-inline-size:none}}
