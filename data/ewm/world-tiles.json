@@ -1632,9 +1632,9 @@
         },
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-          "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
-          "bytes": 382784,
+          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
+          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
+          "bytes": 87808,
           "centre_enu_m": [
             -318.732,
             -94.257
@@ -1644,9 +1644,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
-          "sha256": "1c4c96775c8d5d679ff032e4afa8430e58e30467730c45729b330401475b7541",
-          "bytes": 358720,
+          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
+          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
+          "bytes": 87808,
           "centre_enu_m": [
             -683.412,
             -39.285
@@ -1656,9 +1656,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
-          "sha256": "7b72ea15ecd704690b76ee8987d80fbcbe59f93152a42bea7069e93fc41c34fa",
-          "bytes": 420288,
+          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
+          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
+          "bytes": 81472,
           "centre_enu_m": [
             -371.611,
             -88.764
@@ -1668,9 +1668,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod1-82511abcfd03.10d",
-          "sha256": "82511abcfd0397771e0eea01cd38010a3a31184bbff8e37b2dbb003bb4fd5a03",
-          "bytes": 46848,
+          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
+          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
+          "bytes": 18304,
           "centre_enu_m": [
             -366.688,
             -83.912
@@ -1680,9 +1680,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod1-7f9be79f4636.10d",
-          "sha256": "7f9be79f46367479c2cf23c9e2dafc800e153b4f55b9df66dfe97345da085a21",
-          "bytes": 40320,
+          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
+          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
+          "bytes": 17024,
           "centre_enu_m": [
             -452.221,
             -144.234
@@ -1691,16 +1691,64 @@
           "tier": "B"
         },
         {
-          "id": "cotter-macropus-giganteus",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-lod1-fdb37852193c.10d",
-          "sha256": "fdb37852193ce9e8729b6a630177504ee7353cee9b121eafc91a342ba1dcf277",
-          "bytes": 109440,
+          "id": "cotter-vombatus-ursinus",
+          "url": "/production/cotter-drive/assets/vombatus-ursinus-v2-skl1-lod1-605a8b788e25.10d",
+          "sha256": "605a8b788e25125166deee157885a2ccc1366b867da3a6fc99f0ecbe07c8599b",
+          "bytes": 220544,
           "centre_enu_m": [
-            -498.158,
-            -129.394
+            -446.25,
+            -145.125
           ],
-          "radius_m": 409.43,
+          "radius_m": 295.47,
           "tier": "B"
+        },
+        {
+          "id": "cotter-cacatua-galerita",
+          "url": "/production/cotter-drive/assets/cacatua-galerita-neural-skl1-3189ddb2de93.10d",
+          "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
+          "bytes": 1438464,
+          "centre_enu_m": [
+            -180.0,
+            -56.0
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-dacelo-novaeguineae",
+          "url": "/production/cotter-drive/assets/dacelo-novaeguineae-neural-skl1-36f310113026.10d",
+          "sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
+          "bytes": 1465152,
+          "centre_enu_m": [
+            -186.468,
+            -55.24
+          ],
+          "radius_m": 67.68,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-corvus-coronoides",
+          "url": "/production/cotter-drive/assets/corvus-coronoides-neural-skl1-7699b9ef0b77.10d",
+          "sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
+          "bytes": 1574336,
+          "centre_enu_m": [
+            -174.65,
+            -63.25
+          ],
+          "radius_m": 62.28,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-cotter-picnic-shelter",
+          "url": "/production/cotter-drive/assets/cotter-picnic-shelter-v2-c164716a9293.10d",
+          "sha256": "c164716a9293face94c8487f43977c823955dec243c49de8ef0e2440661cd3a7",
+          "bytes": 36416,
+          "centre_enu_m": [
+            -434.0,
+            -125.0
+          ],
+          "radius_m": 324.22,
+          "tier": "A"
         },
         {
           "id": "car-passat-b7--gold",
@@ -2060,6 +2108,42 @@
             0.0
           ],
           "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-granite-boulder-cluster",
+          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+          "bytes": 341760,
+          "centre_enu_m": [
+            -640.03,
+            -304.201
+          ],
+          "radius_m": 694.71,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-cobble-shingle-bar",
+          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+          "bytes": 166528,
+          "centre_enu_m": [
+            -586.138,
+            -274.976
+          ],
+          "radius_m": 624.71,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-riffle-foam-rocks",
+          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+          "bytes": 229760,
+          "centre_enu_m": [
+            -626.351,
+            -298.327
+          ],
+          "radius_m": 674.57,
           "tier": "B"
         },
         {
@@ -4031,9 +4115,9 @@
       "scenery": [
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-          "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
-          "bytes": 382784,
+          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
+          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
+          "bytes": 87808,
           "centre_enu_m": [
             396.965,
             -58.668
@@ -4043,9 +4127,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
-          "sha256": "7b72ea15ecd704690b76ee8987d80fbcbe59f93152a42bea7069e93fc41c34fa",
-          "bytes": 420288,
+          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
+          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
+          "bytes": 81472,
           "centre_enu_m": [
             393.421,
             -64.813
@@ -4055,9 +4139,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod1-82511abcfd03.10d",
-          "sha256": "82511abcfd0397771e0eea01cd38010a3a31184bbff8e37b2dbb003bb4fd5a03",
-          "bytes": 46848,
+          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
+          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
+          "bytes": 18304,
           "centre_enu_m": [
             389.016,
             -64.063
@@ -4067,9 +4151,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod1-7f9be79f4636.10d",
-          "sha256": "7f9be79f46367479c2cf23c9e2dafc800e153b4f55b9df66dfe97345da085a21",
-          "bytes": 40320,
+          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
+          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
+          "bytes": 17024,
           "centre_enu_m": [
             383.95,
             -63.404
@@ -4436,6 +4520,42 @@
           ],
           "radius_m": 60.0,
           "tier": "B"
+        },
+        {
+          "id": "cotter-river-granite-boulder-cluster",
+          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+          "bytes": 341760,
+          "centre_enu_m": [
+            14.157,
+            -215.971
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-cobble-shingle-bar",
+          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+          "bytes": 166528,
+          "centre_enu_m": [
+            23.11,
+            -237.03
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-riffle-foam-rocks",
+          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+          "bytes": 229760,
+          "centre_enu_m": [
+            9.87,
+            -220.35
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
         }
       ],
       "neighbors": {
@@ -4567,6 +4687,54 @@
         }
       ],
       "scenery": [
+        {
+          "id": "cotter-ornithorhynchus-anatinus",
+          "url": "/production/cotter-drive/assets/ornithorhynchus-anatinus-v2-skl1-lod1-34e649b00752.10d",
+          "sha256": "34e649b00752445e46e35fe2b37f63a9af736fcd97c6afc42bd481959bdd1c27",
+          "bytes": 271616,
+          "centre_enu_m": [
+            -1046.453,
+            305.623
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-granite-boulder-cluster",
+          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+          "bytes": 341760,
+          "centre_enu_m": [
+            -1045.489,
+            300.697
+          ],
+          "radius_m": 306.6,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-cobble-shingle-bar",
+          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+          "bytes": 166528,
+          "centre_enu_m": [
+            -1049.946,
+            302.901
+          ],
+          "radius_m": 242.73,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-riffle-foam-rocks",
+          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+          "bytes": 229760,
+          "centre_enu_m": [
+            -1044.309,
+            307.972
+          ],
+          "radius_m": 268.46,
+          "tier": "B"
+        },
         {
           "id": "cotter-picnic-shelter",
           "url": "/production/cotter-drive/cotter-picnic-shelter-1ec858c18d2f.10d",
@@ -5110,9 +5278,9 @@
       "scenery": [
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-          "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
-          "bytes": 382784,
+          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
+          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
+          "bytes": 87808,
           "centre_enu_m": [
             -327.919,
             5.739
@@ -5122,9 +5290,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
-          "sha256": "1c4c96775c8d5d679ff032e4afa8430e58e30467730c45729b330401475b7541",
-          "bytes": 358720,
+          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
+          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
+          "bytes": 87808,
           "centre_enu_m": [
             -783.669,
             16.094
@@ -5134,14 +5302,26 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod1-7f9be79f4636.10d",
-          "sha256": "7f9be79f46367479c2cf23c9e2dafc800e153b4f55b9df66dfe97345da085a21",
-          "bytes": 40320,
+          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
+          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
+          "bytes": 17024,
           "centre_enu_m": [
             -193.155,
             50.633
           ],
           "radius_m": 166.12,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-ornithorhynchus-anatinus",
+          "url": "/production/cotter-drive/assets/ornithorhynchus-anatinus-v2-skl1-lod1-34e649b00752.10d",
+          "sha256": "34e649b00752445e46e35fe2b37f63a9af736fcd97c6afc42bd481959bdd1c27",
+          "bytes": 271616,
+          "centre_enu_m": [
+            -735.575,
+            128.911
+          ],
+          "radius_m": 333.39,
           "tier": "B"
         },
         {
@@ -5502,6 +5682,42 @@
             0.0
           ],
           "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-granite-boulder-cluster",
+          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+          "bytes": 341760,
+          "centre_enu_m": [
+            -593.288,
+            98.024
+          ],
+          "radius_m": 550.8,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-cobble-shingle-bar",
+          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+          "bytes": 166528,
+          "centre_enu_m": [
+            -670.523,
+            114.461
+          ],
+          "radius_m": 524.88,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-river-riffle-foam-rocks",
+          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+          "bytes": 229760,
+          "centre_enu_m": [
+            -602.94,
+            85.348
+          ],
+          "radius_m": 506.63,
           "tier": "B"
         },
         {
@@ -6461,9 +6677,9 @@
       "scenery": [
         {
           "id": "cotter-commons-rig-workshop",
-          "url": "/production/cotter-drive/assets/commons-rig-workshop-024400a3fc02.10d",
-          "sha256": "024400a3fc025e79fd63e25c74adf450134ce12dbb9781788f8ff16e8a1c4e9c",
-          "bytes": 105472,
+          "url": "/production/cotter-drive/assets/commons-rig-workshop-v2-07198313c140.10d",
+          "sha256": "07198313c14078b09aec7096c308e7bb4dfe4d251c704761eb59588860fadd57",
+          "bytes": 91264,
           "centre_enu_m": [
             318.0,
             38.0
@@ -6508,10 +6724,22 @@
           "tier": "B"
         },
         {
+          "id": "cotter-camp-route-marker",
+          "url": "/production/cotter-drive/assets/camp-route-marker-4c9ff01e3b38.10d",
+          "sha256": "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045",
+          "bytes": 10112,
+          "centre_enu_m": [
+            332.0,
+            49.0
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-          "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
-          "bytes": 382784,
+          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
+          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
+          "bytes": 87808,
           "centre_enu_m": [
             810.188,
             255.379
@@ -6521,9 +6749,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
-          "sha256": "1c4c96775c8d5d679ff032e4afa8430e58e30467730c45729b330401475b7541",
-          "bytes": 358720,
+          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
+          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
+          "bytes": 87808,
           "centre_enu_m": [
             502.374,
             42.117
@@ -6533,9 +6761,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
-          "sha256": "7b72ea15ecd704690b76ee8987d80fbcbe59f93152a42bea7069e93fc41c34fa",
-          "bytes": 420288,
+          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
+          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
+          "bytes": 81472,
           "centre_enu_m": [
             763.903,
             227.968
@@ -6545,9 +6773,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod1-82511abcfd03.10d",
-          "sha256": "82511abcfd0397771e0eea01cd38010a3a31184bbff8e37b2dbb003bb4fd5a03",
-          "bytes": 46848,
+          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
+          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
+          "bytes": 18304,
           "centre_enu_m": [
             773.877,
             234.167
@@ -6557,9 +6785,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod1-7f9be79f4636.10d",
-          "sha256": "7f9be79f46367479c2cf23c9e2dafc800e153b4f55b9df66dfe97345da085a21",
-          "bytes": 40320,
+          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
+          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
+          "bytes": 17024,
           "centre_enu_m": [
             818.509,
             264.065
@@ -6569,15 +6797,75 @@
         },
         {
           "id": "cotter-macropus-giganteus",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-lod1-fdb37852193c.10d",
-          "sha256": "fdb37852193ce9e8729b6a630177504ee7353cee9b121eafc91a342ba1dcf277",
-          "bytes": 109440,
+          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
+          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
+          "bytes": 1541376,
           "centre_enu_m": [
-            549.456,
-            120.315
+            324.9,
+            81.12
           ],
-          "radius_m": 351.43,
+          "radius_m": 64.88,
           "tier": "B"
+        },
+        {
+          "id": "cotter-macropus-giganteus-bounder",
+          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
+          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
+          "bytes": 1541376,
+          "centre_enu_m": [
+            336.5,
+            72.9
+          ],
+          "radius_m": 61.86,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-wallabia-bicolor",
+          "url": "/production/cotter-drive/assets/wallabia-bicolor-v2-skl1-lod1-556a29c9267d.10d",
+          "sha256": "556a29c9267d8c2dce01673ec91662438d8dfd3a4f8a72bccb8d12ad686537e2",
+          "bytes": 254976,
+          "centre_enu_m": [
+            302.972,
+            72.262
+          ],
+          "radius_m": 73.6,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-cacatua-galerita",
+          "url": "/production/cotter-drive/assets/cacatua-galerita-neural-skl1-3189ddb2de93.10d",
+          "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
+          "bytes": 1438464,
+          "centre_enu_m": [
+            326.25,
+            77.6
+          ],
+          "radius_m": 62.76,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-gymnorhina-tibicen",
+          "url": "/production/cotter-drive/assets/gymnorhina-tibicen-neural-skl1-4b703ebd5416.10d",
+          "sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
+          "bytes": 1437120,
+          "centre_enu_m": [
+            324.9,
+            75.575
+          ],
+          "radius_m": 63.43,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-cotter-picnic-shelter",
+          "url": "/production/cotter-drive/assets/cotter-picnic-shelter-v2-c164716a9293.10d",
+          "sha256": "c164716a9293face94c8487f43977c823955dec243c49de8ef0e2440661cd3a7",
+          "bytes": 36416,
+          "centre_enu_m": [
+            342.0,
+            44.0
+          ],
+          "radius_m": 60.0,
+          "tier": "A"
         },
         {
           "id": "car-passat-b7--gold",
@@ -6937,6 +7225,66 @@
             0.0
           ],
           "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-community-grounds-hall",
+          "url": "/production/cotter-drive/assets/community-grounds-hall-07e72ede91ab.10d",
+          "sha256": "07e72ede91abbc12c8c8ff1ed1fbd033d82883ba8313ecef1f60244cf401bdf8",
+          "bytes": 47104,
+          "centre_enu_m": [
+            336.0,
+            56.0
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-community-grounds-garden",
+          "url": "/production/cotter-drive/assets/community-grounds-garden-ff233c2ca709.10d",
+          "sha256": "ff233c2ca70929b706690a7e3e2a774f4006314d05c6f834685310861b87e2af",
+          "bytes": 52288,
+          "centre_enu_m": [
+            324.0,
+            64.0
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-strepera-graculina",
+          "url": "/production/cotter-drive/assets/strepera-graculina-neural-skl1-5153d64ab71c.10d",
+          "sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
+          "bytes": 1551808,
+          "centre_enu_m": [
+            318.5,
+            72.0
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-platycercus-elegans",
+          "url": "/production/cotter-drive/assets/platycercus-elegans-neural-skl1-7386ec1b20f7.10d",
+          "sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
+          "bytes": 1425280,
+          "centre_enu_m": [
+            331.0,
+            80.5
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-cygnus-atratus",
+          "url": "/production/cotter-drive/assets/cygnus-atratus-neural-skl1-22b70d7851d7.10d",
+          "sha256": "22b70d7851d76fb6c4aa299d2a5b8f8eea2d441cf56c86fc60052f0396b677bb",
+          "bytes": 1438144,
+          "centre_enu_m": [
+            314.25,
+            53.25
+          ],
+          "radius_m": 62.57,
           "tier": "B"
         }
       ],
@@ -7656,9 +8004,9 @@
       "scenery": [
         {
           "id": "cotter-commons-rig-workshop",
-          "url": "/production/cotter-drive/assets/commons-rig-workshop-024400a3fc02.10d",
-          "sha256": "024400a3fc025e79fd63e25c74adf450134ce12dbb9781788f8ff16e8a1c4e9c",
-          "bytes": 105472,
+          "url": "/production/cotter-drive/assets/commons-rig-workshop-v2-07198313c140.10d",
+          "sha256": "07198313c14078b09aec7096c308e7bb4dfe4d251c704761eb59588860fadd57",
+          "bytes": 91264,
           "centre_enu_m": [
             1508.0,
             480.0
@@ -7728,9 +8076,9 @@
         },
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-          "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
-          "bytes": 382784,
+          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
+          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
+          "bytes": 87808,
           "centre_enu_m": [
             1431.526,
             422.206
@@ -7740,9 +8088,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
-          "sha256": "1c4c96775c8d5d679ff032e4afa8430e58e30467730c45729b330401475b7541",
-          "bytes": 358720,
+          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
+          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
+          "bytes": 87808,
           "centre_enu_m": [
             1542.0,
             468.0
@@ -7752,9 +8100,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
-          "sha256": "7b72ea15ecd704690b76ee8987d80fbcbe59f93152a42bea7069e93fc41c34fa",
-          "bytes": 420288,
+          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
+          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
+          "bytes": 81472,
           "centre_enu_m": [
             1445.807,
             431.531
@@ -7764,38 +8112,410 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod1-82511abcfd03.10d",
-          "sha256": "82511abcfd0397771e0eea01cd38010a3a31184bbff8e37b2dbb003bb4fd5a03",
-          "bytes": 46848,
+          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
+          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
+          "bytes": 18304,
           "centre_enu_m": [
-            1439.977,
-            424.716
+            1452.746,
+            436.865
           ],
-          "radius_m": 161.45,
+          "radius_m": 167.21,
           "tier": "B"
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod1-7f9be79f4636.10d",
-          "sha256": "7f9be79f46367479c2cf23c9e2dafc800e153b4f55b9df66dfe97345da085a21",
-          "bytes": 40320,
+          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
+          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
+          "bytes": 17024,
           "centre_enu_m": [
-            1460.688,
-            432.732
+            1464.794,
+            438.446
           ],
-          "radius_m": 146.92,
+          "radius_m": 153.27,
           "tier": "B"
         },
         {
           "id": "cotter-macropus-giganteus",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-lod1-fdb37852193c.10d",
-          "sha256": "fdb37852193ce9e8729b6a630177504ee7353cee9b121eafc91a342ba1dcf277",
-          "bytes": 109440,
+          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
+          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
+          "bytes": 1541376,
           "centre_enu_m": [
-            1503.667,
-            452.667
+            1455.189,
+            437.333
           ],
-          "radius_m": 65.09,
+          "radius_m": 125.88,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-macropus-giganteus-bounder",
+          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
+          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
+          "bytes": 1541376,
+          "centre_enu_m": [
+            1461.125,
+            448.125
+          ],
+          "radius_m": 118.64,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-wallabia-bicolor",
+          "url": "/production/cotter-drive/assets/wallabia-bicolor-v2-skl1-lod1-556a29c9267d.10d",
+          "sha256": "556a29c9267d8c2dce01673ec91662438d8dfd3a4f8a72bccb8d12ad686537e2",
+          "bytes": 254976,
+          "centre_enu_m": [
+            1374.21,
+            398.014
+          ],
+          "radius_m": 315.42,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-vombatus-ursinus",
+          "url": "/production/cotter-drive/assets/vombatus-ursinus-v2-skl1-lod1-605a8b788e25.10d",
+          "sha256": "605a8b788e25125166deee157885a2ccc1366b867da3a6fc99f0ecbe07c8599b",
+          "bytes": 220544,
+          "centre_enu_m": [
+            1487.65,
+            470.15
+          ],
+          "radius_m": 62.29,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-cacatua-galerita",
+          "url": "/production/cotter-drive/assets/cacatua-galerita-neural-skl1-3189ddb2de93.10d",
+          "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
+          "bytes": 1438464,
+          "centre_enu_m": [
+            1507.9,
+            468.3
+          ],
+          "radius_m": 66.8,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-dacelo-novaeguineae",
+          "url": "/production/cotter-drive/assets/dacelo-novaeguineae-neural-skl1-36f310113026.10d",
+          "sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
+          "bytes": 1465152,
+          "centre_enu_m": [
+            1505.667,
+            465.0
+          ],
+          "radius_m": 78.62,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-gymnorhina-tibicen",
+          "url": "/production/cotter-drive/assets/gymnorhina-tibicen-neural-skl1-4b703ebd5416.10d",
+          "sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
+          "bytes": 1437120,
+          "centre_enu_m": [
+            1472.612,
+            448.125
+          ],
+          "radius_m": 136.3,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-corvus-coronoides",
+          "url": "/production/cotter-drive/assets/corvus-coronoides-neural-skl1-7699b9ef0b77.10d",
+          "sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
+          "bytes": 1574336,
+          "centre_enu_m": [
+            1486.267,
+            456.0
+          ],
+          "radius_m": 129.66,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-malurus-cyaneus-male",
+          "url": "/production/cotter-drive/assets/malurus-cyaneus-neural-skl1-94f5066c9467.10d",
+          "sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
+          "bytes": 1349760,
+          "centre_enu_m": [
+            1508.409,
+            466.985
+          ],
+          "radius_m": 85.79,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-malurus-cyaneus-female",
+          "url": "/production/cotter-drive/assets/malurus-cyaneus-neural-skl1-94f5066c9467.10d",
+          "sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
+          "bytes": 1349760,
+          "centre_enu_m": [
+            1506.954,
+            465.523
+          ],
+          "radius_m": 85.49,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-cotter-picnic-shelter",
+          "url": "/production/cotter-drive/assets/cotter-picnic-shelter-v2-c164716a9293.10d",
+          "sha256": "c164716a9293face94c8487f43977c823955dec243c49de8ef0e2440661cd3a7",
+          "bytes": 36416,
+          "centre_enu_m": [
+            1500.5,
+            483.5
+          ],
+          "radius_m": 60.0,
+          "tier": "A"
+        },
+        {
+          "id": "player-explorer-male",
+          "url": "/production/cotter-drive/assets/explorer-male-v3-skl1-8645eee1a005.10d",
+          "sha256": "8645eee1a005bde3a136a9b8ff90dc8187b7fdbcebd439756ab803ae52a4ae83",
+          "bytes": 491456,
+          "centre_enu_m": [
+            1521.829,
+            463.029
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "player-explorer-female",
+          "url": "/production/cotter-drive/assets/explorer-female-v3-skl1-dcdeb30eca08.10d",
+          "sha256": "dcdeb30eca08c77d62bd8f47dd90f0c44ac8be0508e726cdee6658230e4b7857",
+          "bytes": 516864,
+          "centre_enu_m": [
+            1521.829,
+            463.029
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-buddy-border-collie",
+          "url": "/production/cotter-drive/assets/canis-lupus-familiaris-border-collie-neural-skl1-42711ce81ed5.10d",
+          "sha256": "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7",
+          "bytes": 1491456,
+          "centre_enu_m": [
+            1519.2,
+            465.2
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-strepera-graculina",
+          "url": "/production/cotter-drive/assets/strepera-graculina-neural-skl1-5153d64ab71c.10d",
+          "sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
+          "bytes": 1551808,
+          "centre_enu_m": [
+            1515.533,
+            467.933
+          ],
+          "radius_m": 75.5,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-ptilonorhynchus-violaceus",
+          "url": "/production/cotter-drive/assets/ptilonorhynchus-violaceus-neural-skl1-ce579d376029.10d",
+          "sha256": "ce579d376029a7f0c341cbcef65c08291ade344d3858d899ecb5f666b9fb3197",
+          "bytes": 1468928,
+          "centre_enu_m": [
+            1503.45,
+            466.6
+          ],
+          "radius_m": 60.76,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-platycercus-elegans",
+          "url": "/production/cotter-drive/assets/platycercus-elegans-neural-skl1-7386ec1b20f7.10d",
+          "sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
+          "bytes": 1425280,
+          "centre_enu_m": [
+            1506.567,
+            453.867
+          ],
+          "radius_m": 69.08,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-platycercus-eximius",
+          "url": "/production/cotter-drive/assets/platycercus-eximius-neural-skl1-bdc6524ec095.10d",
+          "sha256": "bdc6524ec09587b355cac6632223d7781c6e3b3c98e30b7632bdc7cf8cc32208",
+          "bytes": 1555072,
+          "centre_enu_m": [
+            1485.6,
+            455.4
+          ],
+          "radius_m": 141.66,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-trichoglossus-moluccanus",
+          "url": "/production/cotter-drive/assets/trichoglossus-moluccanus-neural-skl1-6cd8b923ed86.10d",
+          "sha256": "6cd8b923ed86319d9c8f08546b8f8e690a175cca540ee1aa83827845356a972d",
+          "bytes": 1457856,
+          "centre_enu_m": [
+            1504.6,
+            458.9
+          ],
+          "radius_m": 71.37,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-eolophus-roseicapilla",
+          "url": "/production/cotter-drive/assets/eolophus-roseicapilla-neural-skl1-50a1542610c3.10d",
+          "sha256": "50a1542610c3175342699c6066e52f31bdf804c1d7e2592f8709ba89a36d7587",
+          "bytes": 1561792,
+          "centre_enu_m": [
+            1490.65,
+            462.625
+          ],
+          "radius_m": 151.42,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-callocephalon-fimbriatum",
+          "url": "/production/cotter-drive/assets/callocephalon-fimbriatum-neural-skl1-45e443e57b85.10d",
+          "sha256": "45e443e57b853bbf338f5ddb80a12ac50b1644d3b0a246ff2d9756619c7fdb35",
+          "bytes": 1495104,
+          "centre_enu_m": [
+            1499.9,
+            453.85
+          ],
+          "radius_m": 70.75,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-aquila-audax",
+          "url": "/production/cotter-drive/assets/aquila-audax-neural-skl1-ff1b1ae5e1e2.10d",
+          "sha256": "ff1b1ae5e1e22003ac8e16fa4d1885a00a30fca04645452db4167114f51ee224",
+          "bytes": 1453376,
+          "centre_enu_m": [
+            1412.5,
+            420.0
+          ],
+          "radius_m": 118.15,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-phascolarctos-cinereus",
+          "url": "/production/cotter-drive/assets/phascolarctos-cinereus-neural-skl1-a9700f32d0e2.10d",
+          "sha256": "a9700f32d0e2b8534dcb2840cec17a4c357cb3522f8c019609a1e8384095f224",
+          "bytes": 1464320,
+          "centre_enu_m": [
+            1500.2,
+            453.25
+          ],
+          "radius_m": 70.89,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-trichosurus-vulpecula",
+          "url": "/production/cotter-drive/assets/trichosurus-vulpecula-neural-skl1-f3dcfc29d82f.10d",
+          "sha256": "f3dcfc29d82fe91b7d947a97e1548d7b1c0dc67f02b7d378bf277fa8a651d74e",
+          "bytes": 1376256,
+          "centre_enu_m": [
+            1504.15,
+            463.2
+          ],
+          "radius_m": 78.08,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-pseudocheirus-peregrinus",
+          "url": "/production/cotter-drive/assets/pseudocheirus-peregrinus-neural-skl1-a0ad6679395d.10d",
+          "sha256": "a0ad6679395d493bc11a38c88d66e100abf68219a3c83fea5f9f0be88f106b68",
+          "bytes": 1438720,
+          "centre_enu_m": [
+            1516.5,
+            471.55
+          ],
+          "radius_m": 76.17,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-tachyglossus-aculeatus",
+          "url": "/production/cotter-drive/assets/tachyglossus-aculeatus-neural-skl1-46e1223f190d.10d",
+          "sha256": "46e1223f190d32d9907310775864928d1e5f176f965b2be04f923a9d6e7f927b",
+          "bytes": 2177536,
+          "centre_enu_m": [
+            1498.15,
+            460.9
+          ],
+          "radius_m": 71.41,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-osphranter-rufus",
+          "url": "/production/cotter-drive/assets/osphranter-rufus-neural-skl1-8053b88a488c.10d",
+          "sha256": "8053b88a488c9ad444786c9a24d07a3c0b79f79ed36cf6e877ec4268e18cd7ae",
+          "bytes": 1346496,
+          "centre_enu_m": [
+            1444.25,
+            435.1
+          ],
+          "radius_m": 62.5,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-canis-dingo",
+          "url": "/production/cotter-drive/assets/canis-dingo-neural-skl1-db615fd8f145.10d",
+          "sha256": "db615fd8f1456a73bee368896b3525bfa925f7446358e20a35243e51abc912cc",
+          "bytes": 1359488,
+          "centre_enu_m": [
+            1468.0,
+            488.0
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-peugeot-306-cabriolet-red",
+          "url": "/production/cotter-drive/assets/peugeot-306-cabriolet-red-neural-skl1-805ba18581cf.10d",
+          "sha256": "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414",
+          "bytes": 1416256,
+          "centre_enu_m": [
+            1528.5,
+            455.2
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-subaru-liberty-wagon-1996-white",
+          "url": "/production/cotter-drive/assets/subaru-liberty-wagon-1996-white-neural-skl1-a43d3524db46.10d",
+          "sha256": "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e",
+          "bytes": 1464256,
+          "centre_enu_m": [
+            1524.0,
+            451.8
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-volvo-xc70-2006-grey",
+          "url": "/production/cotter-drive/assets/volvo-xc70-2006-grey-neural-skl1-7d41824a8717.10d",
+          "sha256": "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa",
+          "bytes": 1378944,
+          "centre_enu_m": [
+            1519.2,
+            448.6
+          ],
+          "radius_m": 60.0,
+          "tier": "B"
+        },
+        {
+          "id": "cotter-audi-a4-avant-2009-silver",
+          "url": "/production/cotter-drive/assets/audi-a4-avant-2009-silver-neural-skl1-43594c3f9c5d.10d",
+          "sha256": "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702",
+          "bytes": 1438784,
+          "centre_enu_m": [
+            1514.4,
+            445.4
+          ],
+          "radius_m": 60.0,
           "tier": "B"
         }
       ],
