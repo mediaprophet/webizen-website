@@ -41,6 +41,8 @@ struct HudUiState {
     last_prompt_sig: String,
     last_minimap_sig: String,
     last_minimap_title: String,
+    anatomy_subject_id: String,
+    anatomy_selected_organ: String,
 }
 
 fn clean_label(s: &str) -> &str {
@@ -90,6 +92,7 @@ fn any_right_drawer_open(d: &web_sys::Document) -> bool {
     };
     explorer_open
         || is_element_open(d, "native-dash-phone")
+        || is_element_open(d, "native-anatomy-drawer")
         || is_element_open(d, "webizen-explorer-drawer")
         || is_element_open(d, "native-explorer-drawer")
         || is_element_open(d, "native-inspect-dialog")
@@ -379,6 +382,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     // by `play.rs` + `input.rs` on `window` so toggle keys (`V`/`C`/`X`) never double-fire.
     install_compass_scale()?;
     install_mode_bar(state)?;
+    install_anatomy_drawer(state)?;
     install_interaction_and_help_hud(state)?;
     install_touch_joystick()?;
     install_vehicle_cluster(state)?;
@@ -428,6 +432,7 @@ pub(super) fn set_clean_view(active: bool) {
     if active {
         set_active_top_drawer(None, false);
         set_help_modal_open(false);
+        set_anatomy_drawer_open(false);
     }
     sync_minimap_visibility();
     if let Some(btn) = doc().get_element_by_id("native-clean-view-toggle") {
@@ -611,7 +616,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r3"));
+    ver.set_text_content(Some("v0.0.3.4+r4"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -629,7 +634,31 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-view-toggle[aria-pressed=\"true\"], #native-freelook-toggle[aria-pressed=\"true\"], #native-rhizosphere-toggle[aria-pressed=\"true\"], #native-explore-dock .native-pill[aria-pressed=\"true\"], #native-explore-dock .native-pill[aria-expanded=\"true\"], #webizen-explorer-bar button[aria-pressed=\"true\"], #webizen-explorer-bar button[aria-expanded=\"true\"] { background: #1d4e46; color: #eef6f2 !important; border-color: rgba(158,216,199,0.55); }",
         "#native-world-map-link, #native-world-map-link:hover, #native-world-map-link:visited { text-decoration: none !important; }",
         "#native-vehicle-cluster .veh-gear-box { display: inline-flex; align-items: baseline; gap: 6px !important; }",
-        "#native-tour-drawer { top: 104px !important; }",
+        "#native-tour-drawer { top: 108px !important; max-height: calc(100vh - 178px) !important; }",
+        "#star-taxi-hud, .star-taxi-hud { top: 116px !important; left: 16px !important; right: auto !important; width: min(300px, calc(100vw - 32px)) !important; max-width: 300px !important; max-height: calc(100vh - 200px) !important; }",
+        "#native-fly-controls { right: 16px !important; left: auto !important; bottom: 316px !important; }",
+        "#native-world-status, html.drive-mode #native-world-status, #native-hud-toast, #native-status-toast { left: 50% !important; right: auto !important; bottom: 60px !important; transform: translateX(-50%) !important; text-align: center !important; max-width: min(520px, calc(100vw - 440px)) !important; }",
+        "#native-mode-bar button:focus:not(:focus-visible), #native-explore-dock button:focus:not(:focus-visible), #webizen-explorer-bar button:focus:not(:focus-visible), #native-fly-controls button:focus:not(:focus-visible), #native-anatomy-drawer button:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }",
+        "#native-mode-bar button:focus-visible, #native-explore-dock button:focus-visible, #webizen-explorer-bar button:focus-visible, #native-fly-controls button:focus-visible, #native-anatomy-drawer button:focus-visible { outline: 2.5px solid var(--accent-gold, #dfc077) !important; outline-offset: 2px !important; }",
+        "#native-anatomy-drawer { position: fixed; top: 108px; right: 16px; left: auto; z-index: 13; width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 184px); overflow-y: auto; padding: 14px 16px; border-radius: 16px; background: rgba(10, 26, 21, 0.92); border: 1px solid rgba(182, 222, 196, 0.24); box-shadow: 0 20px 56px rgba(2, 10, 8, 0.72); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); color: #f4f1e6; font-size: 12px; line-height: 1.45; pointer-events: auto; overscroll-behavior: contain; }",
+        "#native-anatomy-drawer .anat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); }",
+        "#native-anatomy-drawer .anat-head h2 { margin: 0; font: 700 17px/1.15 var(--font-serif, Georgia, serif); color: #fff7df; }",
+        "#native-anatomy-drawer .anat-close { width: 26px; height: 26px; padding: 0; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(20, 58, 48, 0.85); color: #f4f1e6; font-size: 12px; line-height: 1; cursor: pointer; }",
+        "#native-anatomy-drawer .anat-subject { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: rgba(16, 44, 36, 0.82); border: 1px solid rgba(223, 192, 119, 0.34); }",
+        "#native-anatomy-drawer .anat-subject small { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #dfc077; font-weight: 700; }",
+        "#native-anatomy-drawer .anat-subject strong { font-size: 12.5px; color: #fff8e6; }",
+        "#native-anatomy-drawer .anat-card { padding: 10px 11px; border-radius: 12px; background: rgba(14, 38, 31, 0.78); border: 1px solid rgba(182, 222, 196, 0.18); display: flex; flex-direction: column; gap: 8px; }",
+        "#native-anatomy-drawer .anat-card h3 { margin: 0; font-size: 12px; font-weight: 700; color: #f6e7bd; }",
+        "#native-anatomy-drawer .anat-custody { margin: 0; padding: 6px 8px; border-radius: 8px; background: rgba(7, 20, 16, 0.82); border-left: 2.5px solid #8ce5be; font: 500 10.5px/1.4 var(--font-mono, monospace); color: #bfe3d3; }",
+        "#native-anatomy-drawer .anat-organ-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }",
+        "#native-anatomy-drawer .anat-organ-btn { padding: 6px 8px; border-radius: 9px; border: 1px solid rgba(182, 222, 196, 0.24); background: rgba(20, 56, 46, 0.86); color: #eef5f0; font-size: 11px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color 110ms ease, border-color 110ms ease; }",
+        "#native-anatomy-drawer .anat-organ-btn:hover { background: rgba(31, 82, 67, 0.92); border-color: rgba(223, 192, 119, 0.52); }",
+        "#native-anatomy-drawer .anat-organ-btn[aria-pressed=\"true\"] { background: #7f382f; color: #fff1e8; border-color: #f0a899; font-weight: 700; }",
+        "#native-anatomy-drawer .anat-organ-btn[data-organ=\"whole-body-ecorche\"] { grid-column: 1 / -1; text-align: center; }",
+        "#native-anatomy-drawer .anat-status { margin: 0; font-size: 11px; color: #c2d1c4; }",
+        "#native-anatomy-drawer .anat-switch-btn { width: 100%; padding: 7px 11px; border-radius: 999px; border: 1px solid rgba(223, 192, 119, 0.55); background: rgba(223, 192, 119, 0.18); color: #fff4d2; font-size: 11.5px; font-weight: 700; cursor: pointer; }",
+        "#native-anatomy-drawer .anat-switch-btn:hover { background: #dfc077; color: #10261f; }",
+        "html.clean-view #native-anatomy-drawer { display: none !important; }",
         "#native-minimap[hidden] { display: none !important; }",
         "#native-minimap .mm-layer, #native-minimap .mm-arrow-mode { display: none; }",
         "#native-minimap[data-minimap-mode=\"walk\"] { border-color: rgba(186,204,128,0.38) !important; background: rgba(18,22,14,0.86) !important; }",
@@ -652,16 +681,42 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #webizen-explorer-bar { right: 14px; padding: 3px; gap: 2px; }",
         "  #webizen-explorer-bar button { min-height: 28px; padding: 4px 9px; font-size: 11.5px; }",
         "}",
-        "@media (min-width: 821px) and (max-width: 1180px) {",
-        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; max-width: calc(100vw - 370px); }",
-        "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; font-size: 11px; }",
-        "  #native-compass-scale { top: 100px; left: 50%; transform: translateX(-50%); min-height: 32px; padding: 4px 11px; font-size: 11px; }",
+        "@media (max-width: 1120px) {",
+        "  body > header { padding: 0 10px !important; gap: 8px !important; }",
+        "  .brand { gap: 6px; }",
+        "  .brand b { font-size: 20px; }",
+        "  .brand span { font-size: 13px; }",
+        "  .brand small { font-size: 6.5px; letter-spacing: 0.10em; }",
+        "  body > header nav { gap: 4px !important; flex: 1 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; }",
+        "  body > header nav a { font-size: 11px !important; padding: 4px 7px !important; }",
+        "  body > header nav a.manifold-nav { font-size: 11px !important; padding: 4px 8px !important; }",
+        "  .locale { padding: 3px 7px !important; font-size: 9.5px !important; }",
+        "  #native-mode-bar { padding: 3px 5px !important; gap: 2px !important; max-width: calc(100vw - 20px) !important; overflow-x: auto; flex-wrap: nowrap; }",
+        "  #native-mode-bar .native-pill, #native-mode-bar #native-play-toggle { min-height: 30px !important; padding: 4px 8px !important; font-size: 11px !important; gap: 4px !important; }",
+        "  #native-mode-bar .dock-sep { margin: 0 1px !important; height: 16px !important; }",
         "}",
-        "#native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
-        "#native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
-        "#native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track { background: transparent; }",
-        "#native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
-        "#native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
+        "@media (min-width: 821px) and (max-width: 1180px) {",
+        "  #native-explore-dock { left: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: calc(100vw - 256px) !important; overflow-x: auto; flex-wrap: nowrap; }",
+        "  #native-explore-dock .native-pill { min-height: 27px; padding: 4px 6px; font-size: 10.5px; gap: 3px; }",
+        "  #webizen-explorer-bar { right: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: 232px !important; overflow-x: auto; }",
+        "  #webizen-explorer-bar button { min-height: 27px; padding: 4px 8px; font-size: 10.5px; }",
+        "  #native-compass-scale { top: 94px !important; left: 50% !important; transform: translateX(-50%) !important; min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(320px, calc(100vw - 24px)) !important; }",
+        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer { top: 132px !important; max-height: calc(100vh - 202px) !important; }",
+        "  #star-taxi-hud, .star-taxi-hud { top: 134px !important; }",
+        "}",
+        "@media (max-width: 960px) {",
+        "  button[data-key]::after { display: none !important; }",
+        "}",
+        "@media (max-width: 820px) {",
+        "  #native-fly-controls { right: 12px !important; bottom: 62px !important; }",
+        "  #native-world-status, html.drive-mode #native-world-status { left: 12px !important; right: 12px !important; bottom: 56px !important; transform: none !important; max-width: none !important; }",
+        "  #native-anatomy-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
+        "}",
+        "#native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
+        "#native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
+        "#native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track, #native-anatomy-drawer::-webkit-scrollbar-track { background: transparent; }",
+        "#native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb, #native-anatomy-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
+        "#native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover, #native-anatomy-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
     );
     let d = doc();
     if let Some(existing) = d.get_element_by_id(STYLE_ID) {
@@ -971,10 +1026,15 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
 
     let anatomy = button(&bar, "Anatomy")?;
     anatomy.set_id("native-anatomy-toggle");
-    anatomy.set_class_name("native-pill dock-desktop-pill");
+    anatomy.set_class_name("native-pill");
+    anatomy.set_attribute("aria-controls", "native-anatomy-drawer")?;
+    anatomy.set_attribute("aria-expanded", "false")?;
     anatomy.set_attribute("aria-pressed", "false")?;
-    anatomy.set_attribute("title", "Toggle Explorer X-Ray Lens")?;
-    anatomy.set_attribute("aria-label", "Toggle Explorer X-Ray Lens")?;
+    anatomy.set_attribute("title", "Inspect Anatomy & Personal Wellbeing Dyad")?;
+    anatomy.set_attribute(
+        "aria-label",
+        "Toggle subject-aware anatomy inspection and personal wellbeing dyad drawer",
+    )?;
     let s = state.clone();
     event(anatomy.unchecked_ref(), "click", move |_| {
         let active = {
@@ -982,6 +1042,13 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             super::locomotion::toggle_anatomy_xray(&mut w)
         };
         super::play::html_class(active, "anatomy-xray");
+        set_anatomy_drawer_open(active);
+        let subject = current_anatomy_subject_id();
+        let organ = current_anatomy_organ();
+        emit_custom_event(
+            "webizen:anatomy-toggle",
+            &json!({ "active": active, "subject": subject, "organ": organ }),
+        );
         emit_custom_event("webizen:anatomy-xray-toggle", &json!({ "active": active }));
         sync_dynamic_hud(&s);
     })?;
@@ -1057,6 +1124,354 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             super::locomotion::set_vertical_input(None, Some(false));
         })?;
     }
+
+    Ok(())
+}
+
+const ANATOMY_DEFAULT_SUBJECT_ID: &str = "tim-homo-sapiens";
+const ANATOMY_DEFAULT_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult Male XY)";
+const ANATOMY_DEFAULT_ORGAN: &str = "whole-body-ecorche";
+const ANATOMY_ORGANS: [(&str, &str); 9] = [
+    ("whole-body-ecorche", "Whole-Body Écorché"),
+    ("heart", "Heart"),
+    ("brain", "Brain"),
+    ("lungs", "Lungs"),
+    ("liver", "Liver"),
+    ("kidneys", "Kidneys"),
+    ("spine", "Spine"),
+    ("ribcage", "Ribcage"),
+    ("pelvis", "Pelvis"),
+];
+
+fn current_anatomy_subject_id() -> String {
+    HUD_UI.with(|h| {
+        let s = h.borrow();
+        if s.anatomy_subject_id.is_empty() {
+            ANATOMY_DEFAULT_SUBJECT_ID.to_string()
+        } else {
+            s.anatomy_subject_id.clone()
+        }
+    })
+}
+
+fn current_anatomy_organ() -> String {
+    HUD_UI.with(|h| {
+        let s = h.borrow();
+        if s.anatomy_selected_organ.is_empty() {
+            ANATOMY_DEFAULT_ORGAN.to_string()
+        } else {
+            s.anatomy_selected_organ.clone()
+        }
+    })
+}
+
+fn set_anatomy_drawer_open(open: bool) {
+    let d = doc();
+    if open {
+        #[cfg(target_arch = "wasm32")]
+        super::explorer_ui::close_drawer();
+        if is_element_open(&d, "native-dash-phone") {
+            set_active_top_drawer(None, false);
+        }
+    }
+    if let Some(drawer) = d.get_element_by_id("native-anatomy-drawer") {
+        let _ = if open {
+            drawer.remove_attribute("hidden")
+        } else {
+            drawer.set_attribute("hidden", "")
+        };
+    }
+    if let Some(btn) = d.get_element_by_id("native-anatomy-toggle") {
+        let _ = btn.set_attribute("aria-expanded", if open { "true" } else { "false" });
+    }
+    sync_minimap_visibility();
+}
+
+fn sync_anatomy_organ_buttons(selected_slug: &str) {
+    let d = doc();
+    for (slug, label) in ANATOMY_ORGANS {
+        let btn_id = format!("native-anatomy-organ-{slug}");
+        if let Some(btn) = d.get_element_by_id(&btn_id) {
+            let active = slug == selected_slug;
+            let _ = btn.set_attribute("aria-pressed", if active { "true" } else { "false" });
+            if active {
+                text(
+                    "native-anatomy-organ-status",
+                    &format!("Active anatomical focus: {label} ({slug})."),
+                );
+            }
+        }
+    }
+}
+
+fn select_anatomy_organ(slug: &str, label: &str) {
+    HUD_UI.with(|h| {
+        let mut st = h.borrow_mut();
+        st.anatomy_subject_id = ANATOMY_DEFAULT_SUBJECT_ID.to_string();
+        st.anatomy_selected_organ = slug.to_string();
+    });
+    sync_anatomy_organ_buttons(slug);
+    emit_custom_event(
+        "webizen:anatomy-select-organ",
+        &json!({
+            "organ": slug,
+            "label": label,
+            "subject": ANATOMY_DEFAULT_SUBJECT_ID,
+        }),
+    );
+}
+
+fn set_anatomy_drawer_subject_view(
+    is_species: bool,
+    subject_id: &str,
+    subject_label: &str,
+    species_status: Option<&str>,
+) {
+    let d = doc();
+    HUD_UI.with(|h| {
+        h.borrow_mut().anatomy_subject_id = subject_id.to_string();
+    });
+    text(
+        "native-anatomy-subject-kind",
+        if is_species {
+            "Active Species Anatomy Target"
+        } else {
+            "Active Personal Dyad Target"
+        },
+    );
+    text("native-anatomy-subject-name", subject_label);
+    if let Some(tim_card) = d.get_element_by_id("native-anatomy-tim-card") {
+        let _ = if is_species {
+            tim_card.set_attribute("hidden", "")
+        } else {
+            tim_card.remove_attribute("hidden")
+        };
+    }
+    if let Some(sp_card) = d.get_element_by_id("native-anatomy-species-card") {
+        let _ = if is_species {
+            sp_card.remove_attribute("hidden")
+        } else {
+            sp_card.set_attribute("hidden", "")
+        };
+    }
+    if is_species {
+        text("native-anatomy-species-uri", subject_id);
+        text(
+            "native-anatomy-species-status",
+            species_status.unwrap_or(
+                "Anatomical & rhizosphere inspection active for selected intenteco species.",
+            ),
+        );
+    }
+}
+
+fn reset_anatomy_to_tim() {
+    set_anatomy_drawer_subject_view(
+        false,
+        ANATOMY_DEFAULT_SUBJECT_ID,
+        ANATOMY_DEFAULT_SUBJECT_LABEL,
+        None,
+    );
+    select_anatomy_organ(ANATOMY_DEFAULT_ORGAN, "Whole-Body Écorché");
+    emit_custom_event(
+        "webizen:anatomy-toggle",
+        &json!({
+            "active": true,
+            "subject": ANATOMY_DEFAULT_SUBJECT_ID,
+            "organ": ANATOMY_DEFAULT_ORGAN,
+        }),
+    );
+}
+
+fn apply_anatomy_state(detail: &JsValue) {
+    let kind = read_js_string(detail, "kind");
+    let taxon_raw = read_js_string(detail, "taxon")
+        .or_else(|| read_js_string(detail, "species"))
+        .or_else(|| read_js_string(detail, "uri"))
+        .or_else(|| read_js_string(detail, "subject_id"))
+        .or_else(|| read_js_string(detail, "id"))
+        .unwrap_or_default();
+    let label_raw = read_js_string(detail, "label")
+        .or_else(|| read_js_string(detail, "name"))
+        .or_else(|| read_js_string(detail, "subject"))
+        .unwrap_or_default();
+    let status_raw = read_js_string(detail, "status")
+        .or_else(|| read_js_string(detail, "rhizosphere_status"))
+        .or_else(|| read_js_string(detail, "summary"));
+    let organ_raw = read_js_string(detail, "organ");
+    let open_opt = read_js_bool(detail, "open").or_else(|| read_js_bool(detail, "active"));
+
+    let is_species = kind.as_deref() == Some("species")
+        || taxon_raw.starts_with("intenteco/")
+        || label_raw.starts_with("intenteco/")
+        || (!taxon_raw.is_empty()
+            && !taxon_raw.eq_ignore_ascii_case("tim")
+            && !taxon_raw.eq_ignore_ascii_case(ANATOMY_DEFAULT_SUBJECT_ID)
+            && !taxon_raw.eq_ignore_ascii_case("homo-sapiens")
+            && !taxon_raw.eq_ignore_ascii_case("homo_sapiens"));
+
+    if is_species {
+        let id = if !taxon_raw.is_empty() {
+            taxon_raw
+        } else {
+            label_raw.clone()
+        };
+        let label = if !label_raw.is_empty() {
+            clean_label(&label_raw).to_string()
+        } else {
+            id.clone()
+        };
+        set_anatomy_drawer_subject_view(true, &id, &label, status_raw.as_deref());
+    } else if !taxon_raw.is_empty() || !label_raw.is_empty() {
+        let label = if !label_raw.is_empty() {
+            clean_label(&label_raw).to_string()
+        } else {
+            ANATOMY_DEFAULT_SUBJECT_LABEL.to_string()
+        };
+        set_anatomy_drawer_subject_view(false, ANATOMY_DEFAULT_SUBJECT_ID, &label, None);
+    }
+
+    if let Some(organ_slug) = organ_raw {
+        if !organ_slug.is_empty() {
+            HUD_UI.with(|h| h.borrow_mut().anatomy_selected_organ = organ_slug.clone());
+            sync_anatomy_organ_buttons(&organ_slug);
+        }
+    }
+
+    if let Some(open) = open_opt {
+        set_anatomy_drawer_open(open);
+    }
+}
+
+fn install_anatomy_drawer(state: &Shared) -> Result<(), JsValue> {
+    let drawer = element("native-anatomy-drawer", "aside")?;
+    drawer.set_attribute("role", "region")?;
+    drawer.set_attribute(
+        "aria-label",
+        "Subject-aware anatomy and personal health and wellbeing dyad reflection",
+    )?;
+    drawer.set_attribute("hidden", "")?;
+    drawer.set_text_content(None);
+
+    let head = doc().create_element("div")?;
+    head.set_class_name("anat-head");
+    let title = doc().create_element("h2")?;
+    title.set_text_content(Some("Anatomy & Wellbeing Dyad"));
+    head.append_child(&title)?;
+
+    let close_btn = button(&head, "✕")?;
+    close_btn.set_id("native-anatomy-close");
+    close_btn.set_class_name("anat-close");
+    close_btn.set_attribute("aria-label", "Close Anatomy and Wellbeing Dyad drawer")?;
+    let s_close = state.clone();
+    event(close_btn.unchecked_ref(), "click", move |_| {
+        set_anatomy_drawer_open(false);
+        if super::locomotion::anatomy_xray_active() {
+            if let Ok(mut w) = s_close.try_borrow_mut() {
+                let _ = super::locomotion::toggle_anatomy_xray(&mut w);
+            }
+            super::play::html_class(false, "anatomy-xray");
+        }
+        let subject = current_anatomy_subject_id();
+        let organ = current_anatomy_organ();
+        emit_custom_event(
+            "webizen:anatomy-toggle",
+            &json!({ "active": false, "subject": subject, "organ": organ }),
+        );
+        emit_custom_event("webizen:anatomy-xray-toggle", &json!({ "active": false }));
+        sync_dynamic_hud(&s_close);
+    })?;
+    drawer.append_child(&head)?;
+
+    let subject_box = doc().create_element("div")?;
+    subject_box.set_class_name("anat-subject");
+    let subject_kind = doc().create_element("small")?;
+    subject_kind.set_id("native-anatomy-subject-kind");
+    subject_kind.set_text_content(Some("Active Personal Dyad Target"));
+    let subject_name = doc().create_element("strong")?;
+    subject_name.set_id("native-anatomy-subject-name");
+    subject_name.set_text_content(Some(ANATOMY_DEFAULT_SUBJECT_LABEL));
+    subject_box.append_child(&subject_kind)?;
+    subject_box.append_child(&subject_name)?;
+    drawer.append_child(&subject_box)?;
+
+    let tim_card = doc().create_element("section")?;
+    tim_card.set_id("native-anatomy-tim-card");
+    tim_card.set_class_name("anat-card");
+    tim_card.set_attribute("aria-label", "Personal Health and Wellbeing Reflection")?;
+
+    let tim_heading = doc().create_element("h3")?;
+    tim_heading.set_text_content(Some("Personal Health & Wellbeing Reflection"));
+    tim_card.append_child(&tim_heading)?;
+
+    let custody = doc().create_element("p")?;
+    custody.set_class_name("anat-custody");
+    custody.set_text_content(Some(
+        "Private Sanctuary Custody · Zero-RGBA Q42EMF64 v4 · Non-Diagnostic Co-Inquiry · clinicalReleaseGate: held-pending-qualified-review",
+    ));
+    tim_card.append_child(&custody)?;
+
+    let organ_grid = doc().create_element("div")?;
+    organ_grid.set_id("native-anatomy-organ-grid");
+    organ_grid.set_class_name("anat-organ-grid");
+    organ_grid.set_attribute("role", "group")?;
+    organ_grid.set_attribute("aria-label", "Anatomical focus selector")?;
+
+    for (slug, label) in ANATOMY_ORGANS {
+        let btn = button(&organ_grid, label)?;
+        btn.set_id(&format!("native-anatomy-organ-{slug}"));
+        btn.set_class_name("anat-organ-btn");
+        btn.set_attribute("data-organ", slug)?;
+        btn.set_attribute(
+            "aria-pressed",
+            if slug == ANATOMY_DEFAULT_ORGAN { "true" } else { "false" },
+        )?;
+        event(btn.unchecked_ref(), "click", move |_| {
+            select_anatomy_organ(slug, label);
+        })?;
+    }
+    tim_card.append_child(&organ_grid)?;
+
+    let organ_status = doc().create_element("p")?;
+    organ_status.set_id("native-anatomy-organ-status");
+    organ_status.set_class_name("anat-status");
+    organ_status.set_text_content(Some(
+        "Active anatomical focus: Whole-Body Écorché (whole-body-ecorche).",
+    ));
+    tim_card.append_child(&organ_status)?;
+    drawer.append_child(&tim_card)?;
+
+    let species_card = doc().create_element("section")?;
+    species_card.set_id("native-anatomy-species-card");
+    species_card.set_class_name("anat-card");
+    species_card.set_attribute("aria-label", "Species Anatomy and Rhizosphere Inspection")?;
+    species_card.set_attribute("hidden", "")?;
+
+    let sp_heading = doc().create_element("h3")?;
+    sp_heading.set_text_content(Some("Species Anatomy & Rhizosphere Inspection"));
+    species_card.append_child(&sp_heading)?;
+
+    let sp_uri = doc().create_element("p")?;
+    sp_uri.set_id("native-anatomy-species-uri");
+    sp_uri.set_class_name("anat-custody");
+    sp_uri.set_text_content(Some("intenteco/*"));
+    species_card.append_child(&sp_uri)?;
+
+    let sp_status = doc().create_element("p")?;
+    sp_status.set_id("native-anatomy-species-status");
+    sp_status.set_class_name("anat-status");
+    sp_status.set_text_content(Some(
+        "Anatomical & rhizosphere inspection active for selected species.",
+    ));
+    species_card.append_child(&sp_status)?;
+
+    let switch_tim = button(&species_card, "Inspect My Dyad (Tim)")?;
+    switch_tim.set_id("native-anatomy-switch-tim");
+    switch_tim.set_class_name("anat-switch-btn");
+    event(switch_tim.unchecked_ref(), "click", move |_| {
+        reset_anatomy_to_tim();
+    })?;
+    drawer.append_child(&species_card)?;
 
     Ok(())
 }
@@ -1519,11 +1934,26 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
         }
     }
 
-    for (id, active) in [
+    let mode_buttons = [
         ("native-mode-observe", mode == MovementMode::ObserveOrbit && !is_driving && !craft_flying),
         ("native-mode-walk", mode == MovementMode::WalkExplore && !is_driving && !craft_flying),
         ("native-mode-drive", is_driving || craft_flying),
         ("native-mode-fly", mode == MovementMode::FlyGlide && !is_driving && !craft_flying),
+    ];
+    for (id, active) in mode_buttons {
+        if let Some(el) = d.get_element_by_id(id) {
+            let _ = el.set_attribute("aria-pressed", if active { "true" } else { "false" });
+        }
+    }
+    if let Some(focused) = d.active_element() {
+        let focused_id = focused.id();
+        if mode_buttons.iter().any(|(id, active)| !*active && *id == focused_id) {
+            if let Ok(html_el) = focused.dyn_into::<web_sys::HtmlElement>() {
+                let _ = html_el.blur();
+            }
+        }
+    }
+    for (id, active) in [
         ("native-view-toggle", first_person),
         ("native-rhizosphere-toggle", rhizosphere),
         ("native-anatomy-toggle", anatomy),
@@ -1531,6 +1961,10 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
         if let Some(el) = d.get_element_by_id(id) {
             let _ = el.set_attribute("aria-pressed", if active { "true" } else { "false" });
         }
+    }
+    if let Some(anat_btn) = d.get_element_by_id("native-anatomy-toggle") {
+        let drawer_open = is_element_open(&d, "native-anatomy-drawer");
+        let _ = anat_btn.set_attribute("aria-expanded", if drawer_open { "true" } else { "false" });
     }
     if let Some(view_btn) = d.get_element_by_id("native-view-toggle") {
         let _ = view_btn.set_attribute(
@@ -1923,6 +2357,9 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
     if target.is_some() {
         #[cfg(target_arch = "wasm32")]
         super::explorer_ui::close_drawer();
+        if dash_open {
+            set_anatomy_drawer_open(false);
+        }
         HUD_UI.with(|h| h.borrow_mut().help_open = false);
         if let Some(modal) = d.get_element_by_id("native-help-modal") {
             let _ = modal.set_attribute("hidden", "");
@@ -2136,7 +2573,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.3.4+r3",
+        "version": "0.0.3.4+r4",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
@@ -3259,7 +3696,7 @@ fn install_dash_phone() -> Result<(), JsValue> {
         "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.3.4+r3"));
+    ver_badge.set_text_content(Some("v0.0.3.4+r4"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;
@@ -3669,8 +4106,23 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
 
         event(win.unchecked_ref(), "webizen:explorer-drawer-open", move |_| {
             set_active_top_drawer(None, false);
+            set_anatomy_drawer_open(false);
             sync_minimap_visibility();
         })?;
+
+        {
+            let cb = wasm_bindgen::closure::Closure::<dyn Fn(Event)>::new(move |e: Event| {
+                if let Ok(detail) = js_sys::Reflect::get(e.as_ref(), &"detail".into()) {
+                    apply_anatomy_state(&detail);
+                }
+            });
+            let target: &web_sys::EventTarget = win.unchecked_ref();
+            target.add_event_listener_with_callback(
+                "webizen:anatomy-state",
+                cb.as_ref().unchecked_ref(),
+            )?;
+            cb.forget();
+        }
 
         for ev_name in ["hashchange", "webizen:manifold-select"] {
             let s = state.clone();

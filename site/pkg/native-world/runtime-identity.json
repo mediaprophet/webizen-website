@@ -3,18 +3,18 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 13952812,
-    "sha256": "63eb046fc02df10a72b253eea399e06a59055092122e658a14efad41c0bae454"
+    "bytes": 13983929,
+    "sha256": "d9b36cf812923cc9408e80757894d6c6c7832495409dec40e0d24828bcc6e6cf"
   },
-  "generated_loader_sha256": "49acfde27cbcb6aa885aa17f747738086f7315f076c229d126022b75b210930f",
-  "host_source_fingerprint": "e0876fa71ffb9ecaed5575319ce463f56b81b56d5dee6e794146b207c0a171e5",
-  "cargo_lock_sha256": "a08195372223da56bcc89b38322167cfa52ce769feb2aaf4c78482498033c7ef",
+  "generated_loader_sha256": "d56e5325d6c88c53c77ff8c6a010309812e30f0cd1e673dd4592c62633fc20e9",
+  "host_source_fingerprint": "804ba7e8adb4ac56684c037b5066dcc9c6d1c75680e0470df657aca9bc86d304",
+  "cargo_lock_sha256": "da726ca18672fae0c7ebc66ad0436ebe49af0eedb9ebb22087ffaf80bb3bd588",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "66b2888637fa3172c07af9505ba1d94064d862fa",
+    "revision": "c91ad7318dde45109900701c49b23d4f658a7b91",
     "source_kind": "local preview path patches",
     "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
-    "emf_cpu_reference_sha256": "785cd1605a85fef125cb8c1f6c512b0a2785fd66388379099195574019cb6e5a",
+    "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
     "resolved_crates": [
       {
         "name": "etalon",
@@ -71,16 +71,16 @@
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml"
       },
       {
-        "name": "etalon-prism-bridge",
-        "version": "0.0.3",
-        "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml"
-      },
-      {
         "name": "etalon-nquin",
         "version": "0.0.3",
         "source": null,
         "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml"
+      },
+      {
+        "name": "etalon-prism-bridge",
+        "version": "0.0.3",
+        "source": null,
+        "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml"
       },
       {
         "name": "etalon-render",
@@ -166,32 +166,15 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "d8922c84c5e692a920acb336c36ccc39902bbdfd",
-    "tracked_dirty": [
-      " M crates/qualia-core-db/src/inference/gguf_sharder/hyperparams.rs",
-      " M crates/qualia-core-db/src/inference/mod.rs",
-      " M crates/qualia-core-db/src/mcp/mcp_tool_impls/logic.rs",
-      " M crates/qualia-core-db/src/mcp/mcp_tool_impls/mod.rs",
-      " M crates/qualia-core-db/src/modalities/logic/shacl/shacl_compiler.rs",
-      " M crates/qualia-core-db/src/modalities/logic/shacl/shacl_extension_bridge.rs",
-      " M crates/qualia-core-db/src/query/mod.rs",
-      " M crates/qualia-core-db/src/query/sdmx_cube.rs",
-      " M crates/qualia-core-db/src/render/compile_10d.rs",
-      " M crates/qualia-core-db/src/semantic_instruments/mod.rs",
-      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/integrals.rs",
-      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/quantum.rs",
-      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/scf.rs",
-      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/tests.rs",
-      " M crates/qualia-core-db/src/specialized_libs/qpu_bridge/connection.rs",
-      " M crates/qualia-core-db/src/specialized_libs/qpu_bridge/job.rs"
-    ],
+    "revision": "254b6b8a7e24369e4d8ed94558eae4a9e51a52ba",
+    "tracked_dirty": [],
     "untracked_source_files": [
       "src/inference/p64_model_library.rs",
       "src/mcp/mcp_tool_impls/logic_legal.rs",
       "src/mcp/mcp_tool_impls/logic_modalities.rs",
       "src/semantic_instruments/statistical_sphere.rs"
     ],
-    "source_fingerprint": "327fec0148f2af034e1cb446a553c60175a50daf5de54830fe99beb31376245c",
+    "source_fingerprint": "290a385e70a3d59fcca32e2b4f420a2dabccc34cf00bdbb36af688f281d406c3",
     "source_file_count": 4029
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",

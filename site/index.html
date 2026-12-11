@@ -4,14 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A living world of human-centric computing, authored in VibeScript and Q42 and rendered natively by QualiaPortal.">
-<meta name="webizen-version" content="0.0.3.4+r3">
+<meta name="webizen-version" content="0.0.3.4+r4">
 <title>Webizen — The living world</title>
 <link rel="stylesheet" href="/world/native.css">
 <link rel="stylesheet" href="/world/loader.css">
+<style id="webizen-v034r4-responsive">
+#native-mode-bar button:focus:not(:focus-visible),
+#native-explore-dock button:focus:not(:focus-visible),
+#webizen-explorer-bar button:focus:not(:focus-visible),
+#native-fly-controls button:focus:not(:focus-visible),
+#native-anatomy-drawer button:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#native-mode-bar button:focus-visible,
+#native-explore-dock button:focus-visible,
+#webizen-explorer-bar button:focus-visible,
+#native-fly-controls button:focus-visible,
+#native-anatomy-drawer button:focus-visible {
+  outline: 2.5px solid var(--accent-gold, #dfc077);
+  outline-offset: 2px;
+}
+@media (max-width: 1120px) {
+  body > header { padding: 0 10px; gap: 8px; }
+  .brand { gap: 6px; }
+  .brand b { font-size: 20px; }
+  .brand span { font-size: 13px; }
+  .brand small { font-size: 6.5px; letter-spacing: 0.10em; }
+  body > header nav { gap: 4px; flex: 1 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; }
+  body > header nav a { font-size: 11px; padding: 4px 7px; }
+  body > header nav a.manifold-nav { font-size: 11px; padding: 4px 8px; }
+  .locale { padding: 3px 7px; font-size: 9.5px; }
+  #native-mode-bar { padding: 3px 5px; gap: 2px; max-width: calc(100vw - 20px); overflow-x: auto; flex-wrap: nowrap; }
+  #native-mode-bar .native-pill, #native-mode-bar #native-play-toggle { min-height: 30px; padding: 4px 8px; font-size: 11px; gap: 4px; }
+  #native-mode-bar .dock-sep { margin: 0 1px; height: 16px; }
+}
+@media (min-width: 821px) and (max-width: 1120px) {
+  #native-explore-dock { left: 10px; top: 54px; padding: 3px; gap: 2px; max-width: calc(100vw - 256px); overflow-x: auto; }
+  #native-explore-dock .native-pill { min-height: 27px; padding: 4px 6px; font-size: 10.5px; gap: 3px; }
+  #webizen-explorer-bar { right: 10px; top: 54px; padding: 3px; gap: 2px; max-width: 232px; overflow-x: auto; }
+  #webizen-explorer-bar button { min-height: 27px; padding: 4px 8px; font-size: 10.5px; }
+  #native-compass-scale { top: 94px; left: 50%; transform: translateX(-50%); min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(320px, calc(100vw - 24px)); }
+}
+@media (max-width: 960px) {
+  button[data-key]::after { display: none; }
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#native-world-ui">Skip to world controls</a>
-<canvas id="native-world" data-env-version="0.0.3.4+r3" data-scene="/production/lush-woodland/scene.q42" data-construct="qualia://construct/webizen" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/production/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://construct/webizen/field-studio/riparian-creek" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
+<canvas id="native-world" data-env-version="0.0.3.4+r4" data-scene="/production/lush-woodland/scene.q42" data-construct="qualia://construct/webizen" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/production/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://construct/webizen/field-studio/riparian-creek" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
 <div id="creation-loader" role="presentation">
   <div class="cl-sky">
     <div class="cl-dust">
@@ -49,7 +91,7 @@
     <button type="button" class="cl-skip">Show the world</button>
   </div>
 </div>
-<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Living world regions and reading routes"><a class="manifold-nav" data-region-nav="field-studio" href="/#field-studio" aria-current="page">Field Studio &amp; Camp</a><a class="manifold-nav" data-region-nav="community-grounds" href="/#community-grounds">Cotter &amp; Community Grounds</a><a class="manifold-nav" data-region-nav="earth-solar-orbit" href="/#earth-solar-orbit">Earth &amp; Solar System</a><a href="/publication/reading.html">Read</a><a href="/atlas/">Ecosystem</a><a href="/journey/">Journey</a><a href="/lab/">Laboratory</a></nav><span class="locale" lang="en-AU">English · AU · <span class="env-ver" title="Webizen environment version" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;opacity:.85">v0.0.3.4+r3</span></span></header>
+<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Living world regions and reading routes"><a class="manifold-nav" data-region-nav="field-studio" href="/#field-studio" aria-current="page">Field Studio &amp; Camp</a><a class="manifold-nav" data-region-nav="community-grounds" href="/#community-grounds">Cotter &amp; Community Grounds</a><a class="manifold-nav" data-region-nav="earth-solar-orbit" href="/#earth-solar-orbit">Earth &amp; Solar System</a><a href="/publication/reading.html">Read</a><a href="/atlas/">Ecosystem</a><a href="/journey/">Journey</a><a href="/lab/">Laboratory</a></nav><span class="locale" lang="en-AU">English · AU · <span class="env-ver" title="Webizen environment version" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;opacity:.85">v0.0.3.4+r4</span></span></header>
 <main id="native-world-ui" hidden></main>
 <div id="native-world-status" role="status" aria-live="polite">Opening the living world…</div>
 <noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the world without scripts.</a></p></noscript>

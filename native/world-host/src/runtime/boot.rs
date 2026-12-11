@@ -565,12 +565,12 @@ pub async fn boot() -> Result<(), JsValue> {
         if admitted {
             let cfg = &settings["water"];
             let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
-            // Darker Australian eucalyptus-tannin / iron-rich olive-amber river tint with lively running ripple
+            // Darker Australian eucalyptus-tannin / iron-rich olive-amber river tint with translucent shallow water
             portal.set_water_surface(
-                0.14_f32,
-                0.17_f32,
-                0.11_f32,
-                0.90_f32,
+                0.13_f32,
+                0.16_f32,
+                0.09_f32,
+                0.62_f32,
                 cfg["amplitude"].as_f64().unwrap_or(0.025).max(0.048) as f32,
                 cfg["frequency"].as_f64().unwrap_or(1.0).max(2.1) as f32,
                 cfg["quality"].as_u64().unwrap_or(1).max(2) as u32,

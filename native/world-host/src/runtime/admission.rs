@@ -19,10 +19,12 @@ pub const DEFAULT_ALLOWED_ORIGINS: &[&str] = &[
     "/data/ewm/",
     "/intenteco/",
     "https://raw.githubusercontent.com/intenteco/",
+    "https://raw.githubusercontent.com/humancentrichealth/",
     "https://assets.webizen.au/",
 ];
 
 const RAW_INTENTECO_PREFIX: &str = "https://raw.githubusercontent.com/intenteco/";
+const RAW_HUMANCENTRICHEALTH_PREFIX: &str = "https://raw.githubusercontent.com/humancentrichealth/";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AssetFormat {
@@ -136,7 +138,10 @@ pub fn resolve_asset_candidates(
         push_unique_allowed(&mut candidates, logical_url.to_string(), allowlist);
         // Tier 2: CORS-enabled remote mirrors.
         for prefix in allowlist {
-            if !is_safe_allowlist_prefix(prefix) || !prefix.starts_with("https://") {
+            if !is_safe_allowlist_prefix(prefix)
+                || !prefix.starts_with("https://")
+                || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+            {
                 continue;
             }
             if prefix == RAW_INTENTECO_PREFIX {
@@ -163,6 +168,7 @@ pub fn resolve_asset_candidates(
                 if !is_safe_allowlist_prefix(prefix)
                     || !prefix.starts_with("https://")
                     || prefix == RAW_INTENTECO_PREFIX
+                    || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
                 {
                     continue;
                 }
@@ -178,6 +184,7 @@ pub fn resolve_asset_candidates(
             if !is_safe_allowlist_prefix(prefix)
                 || !prefix.starts_with("https://")
                 || prefix == RAW_INTENTECO_PREFIX
+                || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
             {
                 continue;
             }
@@ -506,6 +513,14 @@ mod tests {
         ));
         assert!(is_allowed_asset_url(
             "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-lod1.10d",
+            &allow
+        ));
+        assert!(is_allowed_asset_url(
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-adult-male/main/dist/adult-male-hero-v2-emf.10d",
+            &allow
+        ));
+        assert!(is_allowed_asset_url(
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-heart/main/dist/heart-v2-emf.10d",
             &allow
         ));
         assert!(is_allowed_asset_url(

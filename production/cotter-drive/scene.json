@@ -18219,12 +18219,12 @@
     },
     {
       "id": "cotter-river-granite-boulder-cluster",
-      "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
-      "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
+      "url": "/production/cotter-drive/assets/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+      "sha256": "84e4eaca87ae109da35b72296be6d7f3f37c608495c9045fce6571b07a0ad1f7",
       "colour": [
-        0.29,
-        0.275,
-        0.251,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "placements": [
@@ -19520,16 +19520,17 @@
             1.63
           ]
         }
-      ]
+      ],
+      "bytes": 41920
     },
     {
       "id": "cotter-river-cobble-shingle-bar",
-      "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
-      "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
+      "url": "/production/cotter-drive/assets/cotter-dark-river-cobbles-55f04457b8bc.10d",
+      "sha256": "55f04457b8bc8418c30f05b7578cb49a3a7ebefbca23165ace4f3b533bbed76b",
       "colour": [
-        0.431,
-        0.357,
-        0.286,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "placements": [
@@ -20559,16 +20560,17 @@
             1.271
           ]
         }
-      ]
+      ],
+      "bytes": 27456
     },
     {
       "id": "cotter-river-riffle-foam-rocks",
-      "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
-      "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
+      "url": "/production/cotter-drive/assets/cotter-dark-ironstone-rock-da6b489d4315.10d",
+      "sha256": "da6b489d431565b7ed93840f2f6b037c184f87efea188cd4d9d5d467df13e2c6",
       "colour": [
-        0.247,
-        0.259,
-        0.267,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "placements": [
@@ -21218,7 +21220,8 @@
             1.122
           ]
         }
-      ]
+      ],
+      "bytes": 34880
     },
     {
       "id": "cotter-buddy-border-collie",
@@ -22173,6 +22176,266 @@
             2.3548,
             2.3548,
             2.3548
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-dome-tent",
+      "url": "/production/cotter-drive/assets/cotter-dome-tent-0fc2424ebb09.10d",
+      "sha256": "0fc2424ebb09a40554e1f8a4fb54751ff8f5be69b449fc0b970d06c46f997019",
+      "bytes": 37312,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "campground-timothy-dome-tent",
+          "translation": [
+            -178.5,
+            39.81,
+            -62.5
+          ],
+          "rotation": [
+            0.0,
+            0.223106,
+            0.0,
+            0.974794
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-bbq-shelter",
+      "url": "/production/cotter-drive/assets/cotter-bbq-shelter-72f87ceea811.10d",
+      "sha256": "72f87ceea8116b9bca2f457d47d3690fd826c8e0c206736de8ee7e360f96de24",
+      "bytes": 59072,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "campground-bbq-shelter-main",
+          "translation": [
+            -184.0,
+            39.984,
+            -64.0
+          ],
+          "rotation": [
+            0.0,
+            0.139543,
+            0.0,
+            0.990216
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "id": "cg-bbq-shelter-north",
+          "translation": [
+            334.0,
+            76.768,
+            52.0
+          ],
+          "rotation": [
+            0.0,
+            -0.174108,
+            0.0,
+            0.984727
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-river-access-steps",
+      "url": "/production/cotter-drive/assets/cotter-river-access-steps-43936e0e3983.10d",
+      "sha256": "43936e0e398365d38deea57574539a4fd87c503462cd37ec50e65cc76d1c181b",
+      "bytes": 56000,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "campground-river-access-steps",
+          "translation": [
+            -168.0,
+            36.454,
+            -38.0
+          ],
+          "rotation": [
+            0.0,
+            0.159318,
+            0.0,
+            0.987227
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-casuarina-cunninghamiana",
+      "url": "/production/cotter-drive/assets/casuarina-cunninghamiana-d606aca93b32.10d",
+      "sha256": "d606aca93b32027c2dffbf42b9355e109083fe33c17d4e368ccc143a467575be",
+      "bytes": 156992,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cotter-sheoak-cove-1",
+          "translation": [
+            -162.5,
+            32.492,
+            31.0
+          ],
+          "rotation": [
+            0.0,
+            0.29552,
+            0.0,
+            0.955336
+          ],
+          "scale": [
+            1.08,
+            1.12,
+            1.08
+          ]
+        },
+        {
+          "id": "cotter-sheoak-cove-2",
+          "translation": [
+            -152.0,
+            35.071,
+            42.5
+          ],
+          "rotation": [
+            0.0,
+            0.92269,
+            0.0,
+            0.385543
+          ],
+          "scale": [
+            1.0,
+            1.05,
+            1.0
+          ]
+        },
+        {
+          "id": "cotter-sheoak-bend-3",
+          "translation": [
+            -80.0,
+            27.461,
+            -25.0
+          ],
+          "rotation": [
+            0.0,
+            -0.522687,
+            0.0,
+            0.852525
+          ],
+          "scale": [
+            1.15,
+            1.18,
+            1.15
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cotter-anas-superciliosa",
+      "url": "/production/cotter-drive/assets/anas-superciliosa-b7e6d8d0ce8b.10d",
+      "sha256": "b7e6d8d0ce8b0058fe75b695a52ffbac017632ac81d6269f945664e079fb30f4",
+      "bytes": 30528,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "cotter-black-duck-1",
+          "translation": [
+            -156.5,
+            33.68,
+            36.2
+          ],
+          "rotation": [
+            0.0,
+            0.412321,
+            0.0,
+            0.911039
+          ],
+          "scale": [
+            1.15,
+            1.15,
+            1.15
+          ]
+        },
+        {
+          "id": "cotter-black-duck-2",
+          "translation": [
+            -154.8,
+            33.68,
+            38.4
+          ],
+          "rotation": [
+            0.0,
+            -0.223106,
+            0.0,
+            0.974794
+          ],
+          "scale": [
+            1.12,
+            1.12,
+            1.12
+          ]
+        },
+        {
+          "id": "cotter-black-duck-3",
+          "translation": [
+            -159.2,
+            33.68,
+            40.1
+          ],
+          "rotation": [
+            0.0,
+            0.867423,
+            0.0,
+            0.497571
+          ],
+          "scale": [
+            1.1,
+            1.1,
+            1.1
           ]
         }
       ]

@@ -22,6 +22,7 @@ pub const SPRINT_MULT: f64 = WALK_SPRINT_MPS / WALK_BASE_MPS;
 pub const FLY_BASE_MPS: f64 = 8.0;
 pub const FLY_SPRINT_MULT: f64 = 3.0;
 pub const CREEK_WATER_LEVEL_M: f64 = 0.24;
+pub const CATCHMENT_WATER_LEVEL_M: f64 = 0.88;
 pub const CREEK_WADE_FACTOR: f64 = 0.58;
 pub const SLOPE_CLAMP_DEG: f64 = 32.0;
 pub const SLOPE_STEEP_DEG: f64 = 58.0;
@@ -207,6 +208,51 @@ pub fn terrain_datum_at(x: f64, z: f64) -> f64 {
     } else {
         0.0
     }
+}
+
+/// Safe walkable ground height with dry-ground floor clamps (`P0-05`):
+/// - Inside the visible pale clearing behind the camper (`x in [-34.0..-8.0], z in [16.0..40.0]`),
+///   clamps the floor to at least the campsite terrace elevation (with a smooth 2.5 m outer
+///   feather) so the explorer never sinks below the clearing ground surface.
+/// - On dry camp/bank zones outside the active creek channel (`|x - river_x(z)| > 7.5 m`),
+///   clamps the floor to at least `CATCHMENT_WATER_LEVEL_M + 0.05` so the explorer only wades
+///   when genuinely in the creek channel.
+pub fn safe_walk_ground_height(x: f64, z: f64, raw_h: f64) -> f64 {
+    let mut h = if raw_h.is_finite() {
+        raw_h
+    } else {
+        catchment_height_at(x, z)
+    };
+    const FEATHER_M: f64 = 2.5;
+    if (-34.0 - FEATHER_M..=-8.0 + FEATHER_M).contains(&x)
+        && (16.0 - FEATHER_M..=40.0 + FEATHER_M).contains(&z)
+    {
+        let dx = if x < -34.0 {
+            -34.0 - x
+        } else if x > -8.0 {
+            x - (-8.0)
+        } else {
+            0.0
+        };
+        let dz = if z < 16.0 {
+            16.0 - z
+        } else if z > 40.0 {
+            z - 40.0
+        } else {
+            0.0
+        };
+        let outside_dist = dx.hypot(dz);
+        let blend = 1.0 - smoothstep(0.0, FEATHER_M, outside_dist);
+        let clearing_floor = natural_height(-22.0, 28.0);
+        if clearing_floor > h {
+            h += (clearing_floor - h) * blend;
+        }
+    }
+    let river_dist = (x - catchment_river_x(z)).abs();
+    if river_dist > 7.5 {
+        h = h.max(CATCHMENT_WATER_LEVEL_M + 0.05);
+    }
+    h
 }
 
 /// Upward unit normal of the catchment soil at `(x, z)` from a 0.45 m finite difference.
@@ -445,10 +491,10 @@ impl Default for LocomotionCore {
 #[cfg(target_arch = "wasm32")]
 fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
     if let Some((h, min_x, max_x, min_z, max_z)) = super::play::drive_region_terrain_at(x, z) {
-        (h, min_x, max_x, min_z, max_z)
+        (safe_walk_ground_height(x, z, h), min_x, max_x, min_z, max_z)
     } else {
         (
-            catchment_height_at(x, z),
+            safe_walk_ground_height(x, z, catchment_height_at(x, z)),
             -CATCHMENT_HALF_SPAN_M,
             CATCHMENT_HALF_SPAN_M,
             -CATCHMENT_HALF_SPAN_M,
@@ -460,7 +506,7 @@ fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
 #[cfg(not(target_arch = "wasm32"))]
 fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
     (
-        catchment_height_at(x, z),
+        safe_walk_ground_height(x, z, catchment_height_at(x, z)),
         -CATCHMENT_HALF_SPAN_M,
         CATCHMENT_HALF_SPAN_M,
         -CATCHMENT_HALF_SPAN_M,
@@ -1090,10 +1136,11 @@ pub fn perspective_str() -> &'static str {
 
 /// Place the on-foot explorer at an exact world coordinate (e.g. beside the car door on exit).
 pub fn place_walker_at(w: &mut super::World, x: f64, y: f64, z: f64, yaw: f32, third_person: bool) {
+    let safe_y = safe_walk_ground_height(x, z, y);
     ENGINE.with(|e| {
         let mut core = e.borrow_mut();
-        core.pos = [x, y, z];
-        core.eye_y = y + EYE_HEIGHT_M;
+        core.pos = [x, safe_y, z];
+        core.eye_y = safe_y + EYE_HEIGHT_M;
         core.vel_y = 0.0;
         core.grounded = true;
         core.yaw = yaw;
@@ -1999,5 +2046,26 @@ mod tests {
         assert!(core.anatomy_xray);
         assert!(!core.toggle_anatomy_xray());
         assert!(!core.anatomy_xray);
+    }
+
+    #[test]
+    fn walk_mode_pale_clearing_and_dry_bank_never_sink() {
+        let camp_y = catchment_height_at(-22.0, 28.0);
+        // Everywhere in the pale clearing behind the camper, feet stay >= clearing terrace.
+        for &(x, z) in &[(-34.0, 16.0), (-25.6, 31.4), (-10.0, 20.0), (-8.0, 40.0)] {
+            let safe = safe_walk_ground_height(x, z, 0.2);
+            assert!(
+                safe >= camp_y - 1e-6,
+                "clearing ({x}, {z}) must stay >= {camp_y}, got {safe}"
+            );
+        }
+        // Dry bank outside the creek channel never dips below CATCHMENT_WATER_LEVEL_M + 0.05.
+        let dry_bank = safe_walk_ground_height(-40.0, 0.0, 0.1);
+        assert!(dry_bank >= CATCHMENT_WATER_LEVEL_M + 0.05 - 1e-6);
+
+        // Genuine creek channel still permits wading below CREEK_WATER_LEVEL_M.
+        let rx16 = catchment_river_x(16.0);
+        let bed16 = catchment_height_at(rx16, 16.0);
+        assert!(safe_walk_ground_height(rx16, 16.0, bed16) < CREEK_WATER_LEVEL_M);
     }
 }

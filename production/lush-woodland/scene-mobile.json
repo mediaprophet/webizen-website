@@ -1394,15 +1394,15 @@
     },
     {
       "id": "prototype-bank-rock-mid",
-      "url": "/production/holographic-v2/b4ac5b69fc6698dd5b67b92cf6ce9fe40d2902fef106cf787f244e2ecac76819.10d",
-      "sha256": "b4ac5b69fc6698dd5b67b92cf6ce9fe40d2902fef106cf787f244e2ecac76819",
-      "bytes": 171264,
+      "url": "/production/cotter-drive/assets/cotter-dark-ironstone-rock-da6b489d4315.10d",
+      "sha256": "da6b489d431565b7ed93840f2f6b037c184f87efea188cd4d9d5d467df13e2c6",
+      "bytes": 34880,
       "vertices": 256,
       "triangles": 384,
       "colour": [
-        0.29,
-        0.275,
-        0.251,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "material_namespace_receipt": "/production/aaa-proof/assets/prototype-bank-rock-mid-c2cc079fe018.materials.json",
@@ -2481,15 +2481,15 @@
     },
     {
       "id": "prototype-bank-rock-near",
-      "url": "/production/holographic-v2/5fd6d4b51c22fbb87de32f71561ee6862cfc1ac6ac5683b8b8a6bf1c4dbb7f3e.10d",
-      "sha256": "5fd6d4b51c22fbb87de32f71561ee6862cfc1ac6ac5683b8b8a6bf1c4dbb7f3e",
-      "bytes": 328832,
+      "url": "/production/cotter-drive/assets/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+      "sha256": "84e4eaca87ae109da35b72296be6d7f3f37c608495c9045fce6571b07a0ad1f7",
+      "bytes": 41920,
       "vertices": 1212,
       "triangles": 2176,
       "colour": [
-        0.361,
-        0.322,
-        0.275,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "material_namespace_receipt": "/production/aaa-proof/assets/prototype-bank-rock-near-1904439a9443.materials.json",
@@ -25606,13 +25606,13 @@
     },
     {
       "id": "lush-river-cobble-shingle-bar",
-      "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
-      "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
-      "bytes": 166528,
+      "url": "/production/cotter-drive/assets/cotter-dark-river-cobbles-55f04457b8bc.10d",
+      "sha256": "55f04457b8bc8418c30f05b7578cb49a3a7ebefbca23165ace4f3b533bbed76b",
+      "bytes": 27456,
       "colour": [
-        0.431,
-        0.357,
-        0.286,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "placements": [
@@ -26304,13 +26304,13 @@
     },
     {
       "id": "lush-river-granite-boulder-cluster",
-      "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
-      "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
-      "bytes": 341760,
+      "url": "/production/cotter-drive/assets/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+      "sha256": "84e4eaca87ae109da35b72296be6d7f3f37c608495c9045fce6571b07a0ad1f7",
+      "bytes": 41920,
       "colour": [
-        0.247,
-        0.259,
-        0.267,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "placements": [
@@ -26660,13 +26660,13 @@
     },
     {
       "id": "lush-river-riffle-foam-rocks",
-      "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
-      "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
-      "bytes": 229760,
+      "url": "/production/cotter-drive/assets/cotter-dark-ironstone-rock-da6b489d4315.10d",
+      "sha256": "da6b489d431565b7ed93840f2f6b037c184f87efea188cd4d9d5d467df13e2c6",
+      "bytes": 34880,
       "colour": [
-        0.29,
-        0.275,
-        0.251,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "placements": [
@@ -26896,6 +26896,148 @@
             0.583,
             0.437,
             0.583
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lush-casuarina-cunninghamiana",
+      "url": "/production/cotter-drive/assets/casuarina-cunninghamiana-d606aca93b32.10d",
+      "sha256": "d606aca93b32027c2dffbf42b9355e109083fe33c17d4e368ccc143a467575be",
+      "bytes": 156992,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "lush-sheoak-cove-1",
+          "translation": [
+            14.2,
+            1.35,
+            25.5
+          ],
+          "rotation": [
+            0.0,
+            -0.902268,
+            0.0,
+            0.431177
+          ],
+          "scale": [
+            0.95,
+            1.0,
+            0.95
+          ]
+        },
+        {
+          "id": "lush-sheoak-cove-2",
+          "translation": [
+            1.8,
+            1.4,
+            33.5
+          ],
+          "rotation": [
+            0.0,
+            0.366273,
+            0.0,
+            0.930508
+          ],
+          "scale": [
+            1.05,
+            1.08,
+            1.05
+          ]
+        },
+        {
+          "id": "lush-sheoak-cove-3",
+          "translation": [
+            12.5,
+            1.38,
+            13.0
+          ],
+          "rotation": [
+            0.0,
+            -0.783327,
+            0.0,
+            0.62161
+          ],
+          "scale": [
+            0.92,
+            0.98,
+            0.92
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lush-anas-superciliosa",
+      "url": "/production/cotter-drive/assets/anas-superciliosa-b7e6d8d0ce8b.10d",
+      "sha256": "b7e6d8d0ce8b0058fe75b695a52ffbac017632ac81d6269f945664e079fb30f4",
+      "bytes": 30528,
+      "colour": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "placements": [
+        {
+          "id": "lush-black-duck-1",
+          "translation": [
+            8.2,
+            0.94,
+            27.5
+          ],
+          "rotation": [
+            0.0,
+            0.319309,
+            0.0,
+            0.947651
+          ],
+          "scale": [
+            1.15,
+            1.15,
+            1.15
+          ]
+        },
+        {
+          "id": "lush-black-duck-2",
+          "translation": [
+            9.6,
+            0.94,
+            29.2
+          ],
+          "rotation": [
+            0.0,
+            -0.389418,
+            0.0,
+            0.921061
+          ],
+          "scale": [
+            1.12,
+            1.12,
+            1.12
+          ]
+        },
+        {
+          "id": "lush-black-duck-3",
+          "translation": [
+            6.8,
+            0.94,
+            31.8
+          ],
+          "rotation": [
+            0.0,
+            0.827702,
+            0.0,
+            0.561168
+          ],
+          "scale": [
+            1.1,
+            1.1,
+            1.1
           ]
         }
       ]

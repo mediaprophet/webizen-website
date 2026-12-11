@@ -34,6 +34,49 @@ use std::collections::{BTreeMap, BTreeSet};
 const CATCHMENT_ORIGIN_LAT_DEG: f64 = -35.29;
 const CATCHMENT_ORIGIN_LON_DEG: f64 = 149.07;
 const CATCHMENT_ORIGIN_ALT_M: f64 = 541.0;
+const EXPLORER_TIM_SUBJECT_ID: &str = "explorer-tim";
+const EXPLORER_TIM_SUBJECT_LABEL: &str = "Explorer Tim (Homo sapiens, adult male XY)";
+const HUMANCENTRICHEALTH_RAW_BASE: &str = "https://raw.githubusercontent.com/humancentrichealth";
+
+fn sanitize_anatomy_organ(raw: &str) -> String {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.is_empty()
+        || matches!(
+            trimmed.as_str(),
+            "adult-male" | "adult-male-hero" | "hero" | "full" | "body" | "all"
+        )
+    {
+        return "adult-male-hero".to_string();
+    }
+    let clean: String = trimmed
+        .chars()
+        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '-')
+        .collect();
+    if clean.is_empty() {
+        "adult-male-hero".to_string()
+    } else {
+        clean
+    }
+}
+
+fn humancentrichealth_asset_spec(organ: &str) -> (String, String) {
+    let clean = sanitize_anatomy_organ(organ);
+    if clean == "adult-male-hero" {
+        (
+            "humancentrichealth-adult-male-hero".to_string(),
+            format!(
+                "{HUMANCENTRICHEALTH_RAW_BASE}/anatomyAtlas-adult-male/main/dist/adult-male-hero-v2-emf.10d"
+            ),
+        )
+    } else {
+        (
+            format!("humancentrichealth-organ-{clean}"),
+            format!(
+                "{HUMANCENTRICHEALTH_RAW_BASE}/anatomyAtlas-{clean}/main/dist/{clean}-v2-emf.10d"
+            ),
+        )
+    }
+}
 
 #[derive(Clone, Debug)]
 pub(super) struct CatchmentPlacementRef {
@@ -260,6 +303,10 @@ struct LivePlayBridge {
     last_publish_ms: f64,
     last_inspected_slug: Option<String>,
     last_inspected_placement: Option<String>,
+    active_subject_id: String,
+    active_subject_label: String,
+    active_anatomy_organ: String,
+    anatomy_stream_inflight: BTreeSet<String>,
     vehicle: VehicleRig,
     vehicle_camera: GtaChaseCamera,
     wildlife: WildlifeFleet,
@@ -327,6 +374,10 @@ impl LivePlayBridge {
             last_publish_ms: 0.0,
             last_inspected_slug: None,
             last_inspected_placement: None,
+            active_subject_id: EXPLORER_TIM_SUBJECT_ID.into(),
+            active_subject_label: EXPLORER_TIM_SUBJECT_LABEL.into(),
+            active_anatomy_organ: "adult-male-hero".into(),
+            anatomy_stream_inflight: BTreeSet::new(),
             vehicle,
             vehicle_camera,
             wildlife: WildlifeFleet::cotter_woodland_default(),
@@ -1108,13 +1159,14 @@ fn live_ground_at(
     z: f64,
     region: Option<&super::drive_region::DriveRegion>,
 ) -> f64 {
-    if let Some(r) = region {
+    let raw = if let Some(r) = region {
         r.height(x, z)
     } else if x.abs() <= 300.0 && z.abs() <= 300.0 {
         super::locomotion::catchment_height_at(x, z)
     } else {
         corridor_height_at(x, z)
-    }
+    };
+    super::locomotion::safe_walk_ground_height(x, z, raw)
 }
 
 fn sample_footprint_plane(
@@ -2205,11 +2257,12 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 )
             } else if mode == MovementMode::WalkExplore {
                 // Standing / walking / running / crouching / sitting / jumping / interacting / waving on foot
-                let gy = if let Some(ref r) = region {
+                let raw_gy = if let Some(ref r) = region {
                     r.height(walk_pos[0], walk_pos[2])
                 } else {
                     super::locomotion::catchment_height_at(walk_pos[0], walk_pos[2])
                 };
+                let gy = super::locomotion::safe_walk_ground_height(walk_pos[0], walk_pos[2], raw_gy);
                 // Preserve airborne jump elevation cleanly above terrain surface `gy`
                 let world_y = if !grounded { walk_pos[1].max(gy) } else { gy };
                 // Explorer model faces +Z; when walking/running turn smoothly toward actual travel vector
@@ -2255,11 +2308,12 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 } else {
                     (-17.85, 28.45)
                 };
-                let gy = if let Some(ref r) = region {
+                let raw_gy = if let Some(ref r) = region {
                     r.height(stand_x, stand_z)
                 } else {
                     super::locomotion::catchment_height_at(stand_x, stand_z)
                 };
+                let gy = super::locomotion::safe_walk_ground_height(stand_x, stand_z, raw_gy);
                 let clip = br
                     .player_explorer
                     .action_override
@@ -2275,11 +2329,45 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
     } else {
         "player-explorer-male"
     };
+    let anatomy_active_asset_id = if super::locomotion::anatomy_xray_active() {
+        PLAY_BRIDGE.with(|b| {
+            let br = b.borrow();
+            if br.active_subject_id == EXPLORER_TIM_SUBJECT_ID {
+                Some(humancentrichealth_asset_spec(&br.active_anatomy_organ).0)
+            } else {
+                None
+            }
+        })
+    } else {
+        None
+    };
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
         if asset.id == "player-explorer-male" || asset.id == "player-explorer-female" {
             let show = asset.id == active_asset_id
+                && !hide_in_cockpit
+                && !super::space_taxi::walk_avatar_hidden();
+            let aid = asset.id.clone();
+            if show {
+                changed |= upsert_single_placement(
+                    asset,
+                    &aid,
+                    target_pos,
+                    quat_yaw_pitch_roll(target_yaw, 0.0, 0.0),
+                    [scale_h, scale_h, scale_h],
+                );
+            } else {
+                changed |= upsert_single_placement(
+                    asset,
+                    &aid,
+                    [target_pos[0], target_pos[1] - 60.0, target_pos[2]],
+                    [0.0, 0.0, 0.0, 1.0],
+                    [0.001, 0.001, 0.001],
+                );
+            }
+        } else if asset.id.starts_with("humancentrichealth-") {
+            let show = anatomy_active_asset_id.as_deref() == Some(asset.id.as_str())
                 && !hide_in_cockpit
                 && !super::space_taxi::walk_avatar_hidden();
             let aid = asset.id.clone();
@@ -3846,6 +3934,37 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         })?;
     }
 
+    // Subject-Aware Anatomy CustomEvents:
+    // - webizen:anatomy-toggle (+ legacy webizen:anatomy-xray-toggle)
+    // - webizen:anatomy-select-organ (streams discrete humancentrichealth .10d organ onto Tim)
+    for ev_name in ["webizen:anatomy-toggle", "webizen:anatomy-xray-toggle"] {
+        let s_anat = state.clone();
+        event(win.unchecked_ref(), ev_name, move |e| {
+            let detail = event_detail(&e);
+            let desired_active = detail.as_ref().and_then(|d| detail_bool(d, "active"));
+            let explicit_subject = detail
+                .as_ref()
+                .and_then(|d| detail_str(d, "subject_id").or_else(|| detail_str(d, "subject")));
+            let explicit_organ = detail.as_ref().and_then(|d| detail_str(d, "organ"));
+            apply_subject_aware_anatomy(&s_anat, desired_active, explicit_subject, explicit_organ);
+        })?;
+    }
+
+    let s_organ = state.clone();
+    event(win.unchecked_ref(), "webizen:anatomy-select-organ", move |e| {
+        let detail = event_detail(&e);
+        let organ = detail
+            .as_ref()
+            .and_then(|d| detail_str(d, "organ").or_else(|| detail_str(d, "id")))
+            .unwrap_or_else(|| "adult-male-hero".to_string());
+        apply_subject_aware_anatomy(
+            &s_organ,
+            Some(true),
+            Some(EXPLORER_TIM_SUBJECT_ID.to_string()),
+            Some(organ),
+        );
+    })?;
+
     // Field Guide -> Visit safe landing (P0-09): after ui.rs's focus_species_in_world sets
     // w.goal.target, offset Tim ~3.5 m back along the approach vector, clamped outside camp
     // obstacles and above water level + 0.35 m.
@@ -3865,9 +3984,27 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             }
             cur = el.parent_element();
         }
-        if focus_slug.is_none() {
+        let Some(slug) = focus_slug else {
             return;
-        }
+        };
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let label = br
+                .species_entries
+                .iter()
+                .find(|s| s.slug == slug)
+                .map(|s| {
+                    if s.vernacular_name.is_empty() {
+                        s.scientific_name.clone()
+                    } else {
+                        format!("{} ({})", s.vernacular_name, s.scientific_name)
+                    }
+                })
+                .unwrap_or_else(|| slug.replace('-', " "));
+            br.last_inspected_slug = Some(slug.clone());
+            br.active_subject_id = slug;
+            br.active_subject_label = label;
+        });
         let (from_x, from_z) = if current_mode() == MovementMode::WalkExplore {
             let (pos, _, _, _) = super::locomotion::walker_pose();
             (pos[0], pos[2])
@@ -5136,6 +5273,268 @@ fn request_local_explorer_stream(state: &Shared, w: &World) {
         }
         PLAY_BRIDGE.with(|b| b.borrow_mut().local_explorer_stream_inflight = false);
     });
+}
+
+fn resolve_explorer_tim_pose() -> ([f64; 3], f64, f64, bool) {
+    let mode = current_mode();
+    let (walk_pos, walk_yaw, _, _, _, _, _) = super::locomotion::walker_full_state();
+    PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        let scale_h = br.player_explorer.height_scale.clamp(0.88, 1.12);
+        let region = br.drive_region.as_deref();
+        if br.vehicle.active {
+            (
+                [br.vehicle.x, br.vehicle.y, br.vehicle.z],
+                br.vehicle.yaw + std::f64::consts::PI,
+                scale_h,
+                true,
+            )
+        } else if mode == MovementMode::WalkExplore {
+            let gy = live_ground_at(walk_pos[0], walk_pos[2], region);
+            (
+                [walk_pos[0], gy, walk_pos[2]],
+                (walk_yaw as f64) + std::f64::consts::PI,
+                scale_h,
+                false,
+            )
+        } else {
+            let (stand_x, stand_z) = if region.is_some() {
+                let right_x = br.vehicle.yaw.cos();
+                let right_z = -br.vehicle.yaw.sin();
+                (br.vehicle.x + right_x * 1.85, br.vehicle.z + right_z * 1.85)
+            } else {
+                (-17.85, 28.45)
+            };
+            let gy = live_ground_at(stand_x, stand_z, region);
+            ([stand_x, gy, stand_z], br.player_explorer.facing_yaw, scale_h, false)
+        }
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn request_humancentrichealth_anatomy_stream(
+    _state: &Shared,
+    _w: &World,
+    _organ: &str,
+    _target_pos: [f64; 3],
+    _target_yaw: f64,
+    _scale_h: f64,
+) {
+}
+
+#[cfg(target_arch = "wasm32")]
+fn request_humancentrichealth_anatomy_stream(
+    state: &Shared,
+    w: &World,
+    organ: &str,
+    target_pos: [f64; 3],
+    target_yaw: f64,
+    scale_h: f64,
+) {
+    let (asset_id, url) = humancentrichealth_asset_spec(organ);
+    let allowlist = super::admission::default_allowlist();
+    if !super::admission::is_allowed_asset_url(&url, &allowlist) {
+        return;
+    }
+    let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
+    let mounted = if w.resident_js_assets.is_some() {
+        has_scene_asset && super::dynamic_world::resident_has_id(w, &asset_id)
+    } else {
+        has_scene_asset
+    };
+    if mounted {
+        return;
+    }
+    let already_inflight = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        if br.anatomy_stream_inflight.contains(&asset_id) {
+            true
+        } else {
+            br.anatomy_stream_inflight.insert(asset_id.clone());
+            false
+        }
+    });
+    if already_inflight {
+        return;
+    }
+    let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
+    let asset = Asset {
+        id: asset_id.clone(),
+        url,
+        colour: [1.0, 1.0, 1.0, 1.0],
+        sha256: String::new(),
+        placements: vec![super::instances::Placement {
+            id: asset_id.clone(),
+            translation: target_pos,
+            rotation: rot,
+            scale: [scale_h, scale_h, scale_h],
+        }],
+    };
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    wasm_bindgen_futures::spawn_local(async move {
+        let res = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+            "humancentrichealth-anatomy",
+            asset,
+            0,
+            &s,
+            &dw,
+        )
+        .await;
+        PLAY_BRIDGE.with(|b| {
+            b.borrow_mut().anatomy_stream_inflight.remove(&asset_id);
+        });
+        if res.is_ok() {
+            let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                (br.vehicle.clone(), br.wildlife_clock_s)
+            });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+                flush_resident_instances(&mut w);
+            }
+        }
+    });
+}
+
+fn apply_subject_aware_anatomy(
+    state: &Shared,
+    desired_active: Option<bool>,
+    explicit_subject: Option<String>,
+    explicit_organ: Option<String>,
+) {
+    let next_active =
+        desired_active.unwrap_or_else(|| !super::locomotion::anatomy_xray_active());
+
+    let (subject_id, subject_label, organ, rig, anim_s, species_focus_pos, species_has_rhizo) =
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if let Some(raw_sub) = explicit_subject {
+                let clean = raw_sub.trim().to_ascii_lowercase();
+                if clean.is_empty()
+                    || matches!(
+                        clean.as_str(),
+                        "explorer-tim" | "tim" | "homo-sapiens" | "homo-sapiens-male" | "self"
+                    )
+                {
+                    br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
+                    br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
+                } else {
+                    let label = br
+                        .species_entries
+                        .iter()
+                        .find(|s| s.slug == clean)
+                        .map(|s| {
+                            if s.vernacular_name.is_empty() {
+                                s.scientific_name.clone()
+                            } else {
+                                format!("{} ({})", s.vernacular_name, s.scientific_name)
+                            }
+                        })
+                        .unwrap_or_else(|| clean.replace('-', " "));
+                    br.active_subject_id = clean;
+                    br.active_subject_label = label;
+                }
+            } else if explicit_organ.is_some() {
+                br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
+                br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
+            }
+
+            if let Some(raw_org) = explicit_organ {
+                br.active_anatomy_organ = sanitize_anatomy_organ(&raw_org);
+            }
+
+            let sub_id = br.active_subject_id.clone();
+            let sub_label = br.active_subject_label.clone();
+            let org = br.active_anatomy_organ.clone();
+            let species_pos = if sub_id != EXPLORER_TIM_SUBJECT_ID {
+                br.last_inspected_placement
+                    .as_ref()
+                    .and_then(|pid| br.placements.iter().find(|p| &p.id == pid))
+                    .or_else(|| br.placements.iter().find(|p| p.slug == sub_id))
+                    .map(|p| p.pos)
+            } else {
+                None
+            };
+            let has_rhizo = if sub_id != EXPLORER_TIM_SUBJECT_ID {
+                br.species_entries
+                    .iter()
+                    .find(|s| s.slug == sub_id)
+                    .map(|s| s.rhizosphere_url.is_some())
+                    .unwrap_or(false)
+            } else {
+                false
+            };
+            (
+                sub_id,
+                sub_label,
+                org,
+                br.vehicle.clone(),
+                br.wildlife_clock_s,
+                species_pos,
+                has_rhizo,
+            )
+        });
+
+    let is_tim = subject_id == EXPLORER_TIM_SUBJECT_ID;
+    let species_class = if is_tim { "homo-sapiens-male" } else { "species" };
+    let organ_val = if is_tim {
+        json!(organ)
+    } else {
+        serde_json::Value::Null
+    };
+    let payload = json!({
+        "active": next_active,
+        "subject_id": subject_id,
+        "subject_label": subject_label,
+        "species_class": species_class,
+        "organ": organ_val,
+        "custody": "sanctuary-private",
+        "clinical_gate": "held-pending-qualified-review",
+    });
+
+    if let Ok(mut w) = state.try_borrow_mut() {
+        super::locomotion::set_anatomy_xray(&mut w, next_active);
+        html_class(next_active, "anatomy-xray");
+        if next_active {
+            w.portal.set_tensor_projection_enabled(true);
+            if is_tim {
+                let (tim_pos, tim_yaw, scale_h, is_driving) = resolve_explorer_tim_pose();
+                if !is_driving {
+                    if current_mode() == MovementMode::WalkExplore
+                        && !super::locomotion::third_person_active()
+                    {
+                        super::locomotion::set_perspective(&mut w, true);
+                    }
+                    w.goal.target = [
+                        tim_pos[0] as f32,
+                        (tim_pos[1] + 1.05) as f32,
+                        tim_pos[2] as f32,
+                    ];
+                    w.goal.zoom = w.goal.zoom.clamp(2.2, 3.6);
+                }
+                request_humancentrichealth_anatomy_stream(
+                    state, &w, &organ, tim_pos, tim_yaw, scale_h,
+                );
+            } else {
+                if species_has_rhizo {
+                    super::locomotion::set_rhizosphere_xray(&mut w, true);
+                }
+                if let Some(pos) = species_focus_pos {
+                    w.goal.target = [pos[0], pos[1] + 1.0, pos[2]];
+                    w.goal.zoom = w.goal.zoom.clamp(2.5, 6.0);
+                }
+            }
+        } else {
+            w.portal
+                .set_tensor_projection_enabled(super::locomotion::rhizosphere_xray_active());
+        }
+        w.receipt["anatomy_dyad"] = payload.clone();
+        let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+        flush_resident_instances(&mut w);
+    }
+
+    super::ui::emit_custom_event("webizen:anatomy-state", &payload);
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -7062,6 +7461,8 @@ fn fill_toolbox(w: &mut World, placement_id: &str, asset_id: &str) -> Result<(),
                 }
                 br.last_inspected_slug = Some(species.slug.clone());
                 br.last_inspected_placement = Some(placement_id.to_string());
+                br.active_subject_id = species.slug.clone();
+                br.active_subject_label = title.clone();
                 br.rhizosphere_lens
             });
             let card_html =
@@ -7518,5 +7919,28 @@ mod tests {
         assert!((lx - 10.0).abs() < 1e-6);
         assert!((lz - 23.5).abs() < 1e-6);
         assert!(ly >= super::super::vehicle::CATCHMENT_WATER_LEVEL_M + 0.35 - 1e-6);
+    }
+
+    #[test]
+    fn humancentrichealth_organ_urls_and_sanitization() {
+        let (hero_id, hero_url) = humancentrichealth_asset_spec("adult-male");
+        assert_eq!(hero_id, "humancentrichealth-adult-male-hero");
+        assert_eq!(
+            hero_url,
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-adult-male/main/dist/adult-male-hero-v2-emf.10d"
+        );
+        let (heart_id, heart_url) = humancentrichealth_asset_spec("Heart");
+        assert_eq!(heart_id, "humancentrichealth-organ-heart");
+        assert_eq!(
+            heart_url,
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-heart/main/dist/heart-v2-emf.10d"
+        );
+        let (lung_id, lung_url) = humancentrichealth_asset_spec("lung-left");
+        assert_eq!(lung_id, "humancentrichealth-organ-lung-left");
+        assert_eq!(
+            lung_url,
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-lung-left/main/dist/lung-left-v2-emf.10d"
+        );
+        assert_eq!(sanitize_anatomy_organ("../evil/path"), "evilpath");
     }
 }
