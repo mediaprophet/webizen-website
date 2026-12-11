@@ -172,21 +172,21 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
                     let height = w.canvas.height();
                     let x = (p.client_x() as f64 - rect.left()) * width as f64 / rect.width().max(1.0);
                     let y = (p.client_y() as f64 - rect.top()) * height as f64 / rect.height().max(1.0);
-                    let interactive_mode = w.play_mode
-                        || super::locomotion::current_mode() != MovementMode::ObserveOrbit;
-                    if interactive_mode {
-                        if let Err(e) =
-                            super::play::pick_at(&mut w, x as f32, y as f32, width, height)
-                        {
-                            show_error(e)
-                        }
-                    } else if let Err(e) =
-                        w.portal.select_node_at(x as f32, y as f32, width, height)
+                    if let Err(e) =
+                        super::play::pick_at(&mut w, x as f32, y as f32, width, height)
                     {
                         show_error(e)
-                    } else {
-                        w.pending_pick = true;
-                        w.pending_pick_age = 0;
+                    }
+                    if !(w.play_mode
+                        || super::locomotion::current_mode() != MovementMode::ObserveOrbit)
+                    {
+                        if w.portal
+                            .select_node_at(x as f32, y as f32, width, height)
+                            .is_ok()
+                        {
+                            w.pending_pick = true;
+                            w.pending_pick_age = 0;
+                        }
                     }
                 }
             }

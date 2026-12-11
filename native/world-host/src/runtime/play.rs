@@ -521,7 +521,7 @@ fn ensure_parked_trailer_clearance(rig: &mut VehicleRig) {
     if !rig.trailer_present || rig.trailer.hitch_attached {
         return;
     }
-    const MIN_PARKED_CENTER_DIST: f64 = 6.8;
+    const MIN_PARKED_CENTER_DIST: f64 = 5.2;
     let dx = rig.trailer.x - rig.x;
     let dz = rig.trailer.z - rig.z;
     let dist = dx.hypot(dz);
@@ -2088,7 +2088,7 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
             let dx = jayco_x - rig.x;
             let dz = jayco_z - rig.z;
             let dist = dx.hypot(dz);
-            const MIN_PARKED_CENTER_DIST: f64 = 6.8;
+            const MIN_PARKED_CENTER_DIST: f64 = 5.2;
             if dist < MIN_PARKED_CENTER_DIST {
                 let (dir_x, dir_z) = if dist > 0.05 {
                     (dx / dist, dz / dist)
@@ -2265,9 +2265,29 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 asset.placements[0].scale = sc;
             }
             changed = true;
-        } else if asset.id.starts_with("starlink-mini--")
-            || asset.id.starts_with("solar-array-three--")
-        {
+        } else if asset.id.starts_with("starlink-mini--") {
+            let aid = asset.id.clone();
+            let (t, q, sc) = if !camp_active {
+                (
+                    [jayco_x, camper_ground_y - 500.0, jayco_z],
+                    [0.0, 0.0, 0.0, 1.0],
+                    [0.01, 0.01, 0.01],
+                )
+            } else {
+                // Seat Starlink Mini flush on the 1980s Vintage Jayco flat fiberglass roof
+                // (translating from its old baked modern-camper origin to jayco_x/jayco_z).
+                baked_mesh_placement_3d(
+                    CAMPER_BAKED_ORIGIN,
+                    CAMPER_BAKED_YAW,
+                    [jayco_x, camper_ground_y - 0.22, jayco_z],
+                    rig.trailer.yaw + std::f64::consts::PI,
+                    camper_pitch,
+                    camper_roll,
+                    [1.0, 1.0, 1.0],
+                )
+            };
+            changed |= upsert_single_placement(asset, &aid, t, q, sc);
+        } else if asset.id.starts_with("solar-array-three--") {
             let saved_homes = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
                 br.camp_gear_homes
