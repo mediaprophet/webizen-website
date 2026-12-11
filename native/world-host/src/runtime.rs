@@ -8,6 +8,7 @@ mod consent;
 mod creation_loader;
 mod drive_region;
 pub mod dynamic_world;
+mod epistemic_grid;
 #[cfg(target_arch = "wasm32")]
 mod explorer_ui;
 mod frame_telemetry;

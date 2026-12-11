@@ -168,86 +168,105 @@ impl SpeciesCatalogEntry {
         }
     }
 
-    /// Hydrate a `SpeciesCatalogEntry` directly from the admitted Q42 `QuinIndex`.
+    /// Hydrate a `SpeciesCatalogEntry` directly from the admitted Q42 `QuinIndex`,
+    /// handling both bare IRIs and Turtle `<...>`-encoded IRIs from `synth_compile_q42`.
     pub fn from_quin_index(index: &QuinIndex, taxon_iri: &str) -> Option<Self> {
-        let slug = index.text(taxon_iri, "slug").ok()?;
-        let scientific_name = index
-            .many(taxon_iri, "http://rs.tdwg.org/dwc/terms/scientificName")
-            .into_iter()
-            .next()
-            .map(|v| strip_literal(&v))
-            .unwrap_or_else(|| slug.clone());
-        let vernacular_name = index
-            .many(taxon_iri, "http://rs.tdwg.org/dwc/terms/vernacularName")
-            .into_iter()
-            .next()
-            .map(|v| strip_literal(&v))
-            .unwrap_or_else(|| slug.clone());
-        let custodial_country = index
-            .text(taxon_iri, "custodialCountry")
-            .ok()
+        let clean_iri = strip_angle_brackets(taxon_iri).to_string();
+        let slug = qindex_text(index, &clean_iri, "slug")?;
+        if slug.is_empty() {
+            return None;
+        }
+        let scientific_name = qindex_pred_text(
+            index,
+            &clean_iri,
+            "http://rs.tdwg.org/dwc/terms/scientificName",
+        )
+        .unwrap_or_else(|| slug.clone());
+        let vernacular_name = qindex_pred_text(
+            index,
+            &clean_iri,
+            "http://rs.tdwg.org/dwc/terms/vernacularName",
+        )
+        .or_else(|| {
+            qindex_pred_text(
+                index,
+                &clean_iri,
+                "http://www.w3.org/2000/01/rdf-schema#label",
+            )
+        })
+        .unwrap_or_else(|| slug.clone());
+        let custodial_country = qindex_text(index, &clean_iri, "custodialCountry")
             .or_else(|| {
-                index
-                    .many(taxon_iri, "https://localcontexts.org/ontology/tk-bc.ttl#custodial_country")
-                    .into_iter()
-                    .next()
-                    .map(|v| strip_literal(&v))
+                qindex_pred_text(
+                    index,
+                    &clean_iri,
+                    "https://localcontexts.org/ontology/tk-bc.ttl#custodial_country",
+                )
             })
             .unwrap_or_else(|| "SE Australian Country (custodial attribution in taxon.q42)".into());
-        let intenteco_repo_url = index
-            .text(taxon_iri, "intentecoRepo")
-            .unwrap_or_else(|_| format!("https://github.com/intenteco/{slug}"));
+        let intenteco_repo_url = qindex_text(index, &clean_iri, "intentecoRepo")
+            .unwrap_or_else(|| format!("https://github.com/intenteco/{slug}"));
+        let kingdom = qindex_text(index, &clean_iri, "kingdom").unwrap_or_else(|| "flora".into());
+        let ecological_zone = qindex_text(index, &clean_iri, "ecologicalZone").unwrap_or_default();
+        let catchment_zone = qindex_text(index, &clean_iri, "catchmentZone")
+            .unwrap_or_else(|| ecological_zone.clone());
+        let call_qac_url = qindex_text(index, &clean_iri, "sidecarCallQac")
+            .or_else(|| qindex_text(index, &clean_iri, "callQacUrl"));
+        let call_qac_remote_url = qindex_text(index, &clean_iri, "sidecarCallQacRemote").or_else(
+            || {
+                call_qac_url.as_ref().map(|_| {
+                    format!(
+                        "https://raw.githubusercontent.com/intenteco/{slug}/main/dist/{slug}-call.qac"
+                    )
+                })
+            },
+        );
         Some(Self {
-            taxon_iri: taxon_iri.to_string(),
+            taxon_iri: clean_iri.clone(),
             slug: slug.clone(),
             scientific_name,
             vernacular_name,
-            kingdom: index.text(taxon_iri, "kingdom").unwrap_or_default(),
-            ecological_zone: index.text(taxon_iri, "ecologicalZone").unwrap_or_default(),
-            catchment_zone: index.text(taxon_iri, "catchmentZone").unwrap_or_default(),
-            locomotion_class: index
-                .text(taxon_iri, "locomotionClass")
-                .unwrap_or_else(|_| "sessile_flora".into()),
+            kingdom: kingdom.clone(),
+            ecological_zone,
+            catchment_zone,
+            locomotion_class: qindex_text(index, &clean_iri, "locomotionClass").unwrap_or_else(
+                || {
+                    if kingdom.eq_ignore_ascii_case("flora") {
+                        "sessile_flora".into()
+                    } else {
+                        "terrestrial_fauna".into()
+                    }
+                },
+            ),
             custodial_country,
-            mycorrhizal_type: index.text(taxon_iri, "mycorrhizalType").unwrap_or_default(),
-            rhizosphere_signaling: index
-                .text(taxon_iri, "rhizosphereSignaling")
+            mycorrhizal_type: qindex_text(index, &clean_iri, "mycorrhizalType").unwrap_or_default(),
+            rhizosphere_signaling: qindex_text(index, &clean_iri, "rhizosphereSignaling")
                 .unwrap_or_default(),
-            natural_sway_freq_hz: index.number(taxon_iri, "naturalSwayFreqHz").unwrap_or(0.65) as f32,
-            url: index
-                .text(taxon_iri, "canonicalUrl")
-                .unwrap_or_else(|_| format!("/intenteco/{slug}/dist/{slug}.10d")),
-            remote_url: index
-                .text(taxon_iri, "canonicalRemoteUrl")
-                .ok()
+            natural_sway_freq_hz: qindex_number(index, &clean_iri, "naturalSwayFreqHz")
+                .unwrap_or(0.65) as f32,
+            url: qindex_text(index, &clean_iri, "canonicalUrl")
+                .unwrap_or_else(|| format!("/intenteco/{slug}/dist/{slug}.10d")),
+            remote_url: qindex_text(index, &clean_iri, "canonicalRemoteUrl")
                 .filter(|u| !is_dead_r2_host(u))
                 .unwrap_or_else(|| {
                     format!("https://raw.githubusercontent.com/intenteco/{slug}/main/dist/{slug}.10d")
                 }),
-            sha256: index.text(taxon_iri, "canonicalSha256").unwrap_or_default(),
-            taxon_q42_url: index
-                .text(taxon_iri, "sidecarTaxonQ42")
-                .unwrap_or_else(|_| format!("/intenteco/{slug}/dist/taxon.q42")),
-            field_emf_url: index
-                .text(taxon_iri, "sidecarFieldEmf")
-                .unwrap_or_else(|_| format!("/intenteco/{slug}/dist/{slug}-field.emf")),
-            substrate_m64_url: index.text(taxon_iri, "sidecarSubstrateM64").ok(),
-            call_qac_url: index.text(taxon_iri, "sidecarCallQac").ok(),
-            call_qac_remote_url: index.text(taxon_iri, "sidecarCallQacRemote").ok(),
-            call_name: index.text(taxon_iri, "callName").unwrap_or_default(),
-            call_fundamental_hz: index.number(taxon_iri, "callFundamentalHz").unwrap_or(0.0) as f32,
-            aboveground_lod1_url: index
-                .text(taxon_iri, "abovegroundLod1Url")
-                .ok()
+            sha256: qindex_text(index, &clean_iri, "canonicalSha256").unwrap_or_default(),
+            taxon_q42_url: qindex_text(index, &clean_iri, "sidecarTaxonQ42")
+                .unwrap_or_else(|| format!("/intenteco/{slug}/dist/taxon.q42")),
+            field_emf_url: qindex_text(index, &clean_iri, "sidecarFieldEmf")
+                .unwrap_or_else(|| format!("/intenteco/{slug}/dist/{slug}-field.emf")),
+            substrate_m64_url: qindex_text(index, &clean_iri, "sidecarSubstrateM64"),
+            call_qac_url,
+            call_qac_remote_url,
+            call_name: qindex_text(index, &clean_iri, "callName").unwrap_or_default(),
+            call_fundamental_hz: qindex_number(index, &clean_iri, "callFundamentalHz")
+                .unwrap_or(0.0) as f32,
+            aboveground_lod1_url: qindex_text(index, &clean_iri, "abovegroundLod1Url")
                 .filter(|u| !is_dead_r2_host(u)),
-            rhizosphere_url: index
-                .text(taxon_iri, "rhizosphereUrl")
-                .ok()
+            rhizosphere_url: qindex_text(index, &clean_iri, "rhizosphereUrl")
                 .filter(|u| !is_dead_r2_host(u)),
-            lod0_url: index
-                .text(taxon_iri, "lod0Url")
-                .ok()
-                .filter(|u| !is_dead_r2_host(u)),
+            lod0_url: qindex_text(index, &clean_iri, "lod0Url").filter(|u| !is_dead_r2_host(u)),
             hmc_package_url: format!("{intenteco_repo_url}/tree/main/dist"),
             intenteco_repo_url,
         })
@@ -337,6 +356,14 @@ pub fn format_custodial_country(raw: &str) -> String {
 }
 
 #[cfg(target_arch = "wasm32")]
+fn strip_angle_brackets(s: &str) -> &str {
+    s.trim()
+        .strip_prefix('<')
+        .and_then(|rest| rest.strip_suffix('>'))
+        .unwrap_or(s.trim())
+}
+
+#[cfg(target_arch = "wasm32")]
 fn strip_literal(raw: &str) -> String {
     let t = raw.trim();
     let without_lang = if let Some(idx) = t.rfind("\"@") {
@@ -355,9 +382,111 @@ fn strip_literal(raw: &str) -> String {
             without_lang.to_string()
         }
     } else {
-        without_lang.to_string()
+        strip_angle_brackets(without_lang).to_string()
     };
     clean_species_display_name(&unquoted)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn qindex_many_pred(index: &QuinIndex, subject: &str, pred_iri: &str) -> Vec<String> {
+    let bare_s = strip_angle_brackets(subject);
+    let ang_s = format!("<{bare_s}>");
+    let bare_p = strip_angle_brackets(pred_iri);
+    let ang_p = format!("<{bare_p}>");
+    let mut out = Vec::new();
+    for s_key in [bare_s, ang_s.as_str()] {
+        for p_key in [bare_p, ang_p.as_str()] {
+            if let Some(vals) = index.index.get(&(s_key.to_string(), p_key.to_string())) {
+                for v in vals {
+                    if !out.iter().any(|existing| existing == v) {
+                        out.push(v.clone());
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(target_arch = "wasm32")]
+fn qindex_rel(index: &QuinIndex, subject: &str, rel_name: &str) -> Vec<String> {
+    let pred_iri = format!("{}{rel_name}", knowledge::REL);
+    qindex_many_pred(index, subject, &pred_iri)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn qindex_text(index: &QuinIndex, subject: &str, rel_name: &str) -> Option<String> {
+    qindex_rel(index, subject, rel_name)
+        .into_iter()
+        .next()
+        .map(|v| strip_literal(&v))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn qindex_pred_text(index: &QuinIndex, subject: &str, pred_iri: &str) -> Option<String> {
+    qindex_many_pred(index, subject, pred_iri)
+        .into_iter()
+        .next()
+        .map(|v| strip_literal(&v))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn qindex_number(index: &QuinIndex, subject: &str, rel_name: &str) -> Option<f64> {
+    qindex_text(index, subject, rel_name).and_then(|s| s.parse::<f64>().ok())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn qindex_u64(index: &QuinIndex, subject: &str, rel_name: &str) -> Option<u64> {
+    qindex_text(index, subject, rel_name).and_then(|s| s.parse::<u64>().ok())
+}
+
+#[cfg(target_arch = "wasm32")]
+fn collect_species_entries_from_index(
+    index: &QuinIndex,
+    extra_taxon_iris: &[String],
+) -> Vec<SpeciesCatalogEntry> {
+    let mut candidate_iris: Vec<String> = Vec::new();
+    let mut push_unique = |raw: &str| {
+        let clean = strip_angle_brackets(raw);
+        if !clean.is_empty() && !candidate_iris.iter().any(|existing| existing == clean) {
+            candidate_iris.push(clean.to_string());
+        }
+    };
+    for iri in extra_taxon_iris {
+        push_unique(iri);
+    }
+    for iri in qindex_rel(
+        index,
+        "https://webizen.au/catalog/se-australia-species",
+        "hasSpecies",
+    ) {
+        push_unique(&iri);
+    }
+    for iri in qindex_rel(
+        index,
+        "https://webizen.au/catalog/place/se-australia-catchment",
+        "hasSpecies",
+    ) {
+        push_unique(&iri);
+    }
+    let slug_pred = format!("{}slug", knowledge::REL);
+    for (subj, pred) in index.index.keys() {
+        if strip_angle_brackets(pred) == slug_pred {
+            push_unique(subj);
+        }
+    }
+    let mut entries = Vec::new();
+    for taxon_iri in candidate_iris {
+        if let Some(entry) = SpeciesCatalogEntry::from_quin_index(index, &taxon_iri) {
+            if !entries
+                .iter()
+                .any(|e: &SpeciesCatalogEntry| e.slug.eq_ignore_ascii_case(&entry.slug))
+            {
+                entries.push(entry);
+            }
+        }
+    }
+    entries
 }
 
 // ---------------------------------------------------------------------------
@@ -1974,6 +2103,9 @@ pub fn format_streaming_status_pill(
 const CATCHMENT_PLACE_Q42: &str = "/data/ewm/places/se-australia-catchment.q42";
 
 #[cfg(target_arch = "wasm32")]
+const SPECIES_CATALOG_Q42: &str = "/data/ewm/species-catalog.q42";
+
+#[cfg(target_arch = "wasm32")]
 struct SharedAudioState {
     ctx: Option<JsValue>,
     ambient_gain: Option<JsValue>,
@@ -2278,15 +2410,27 @@ pub(crate) fn discovery_badge_text() -> String {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub fn hydrate_entries(mut entries: Vec<SpeciesCatalogEntry>) {
+pub fn hydrate_entries(entries: Vec<SpeciesCatalogEntry>) {
     if entries.is_empty() {
         return;
     }
-    merge_supplemental_riparian_entries(&mut entries);
     FIELD_GUIDE.with(|fg| {
         let mut ctrl = fg.borrow_mut();
-        ctrl.discovery.total_species = entries.len().max(17);
-        ctrl.entries = entries;
+        for incoming in entries {
+            if let Some(existing) = ctrl
+                .entries
+                .iter_mut()
+                .find(|e| e.slug.eq_ignore_ascii_case(&incoming.slug))
+            {
+                *existing = incoming;
+            } else {
+                ctrl.entries.push(incoming);
+            }
+        }
+        merge_supplemental_riparian_entries(&mut ctrl.entries);
+        ctrl.entries.sort_by(|a, b| a.slug.cmp(&b.slug));
+        let total = ctrl.entries.len();
+        ctrl.discovery.set_total_species(total);
     });
     sync_field_guide_ui();
 }
@@ -2650,43 +2794,63 @@ pub(super) fn controls(lab: &Lab) -> Result<(), JsValue> {
 #[cfg(target_arch = "wasm32")]
 pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
     let raw = bytes(CATCHMENT_PLACE_Q42, 4 * 1024 * 1024).await?;
-    let (entries, placements) = {
+    let mut needs_species_catalog = false;
+    {
         let world_rc = lab.borrow().world.clone();
         let mut world = world_rc.borrow_mut();
         knowledge::admit(&mut world.host, &raw, "catchment", "se-australia-catchment.q42")
             .map_err(err)?;
+        if let Ok(index) = QuinIndex::from_host(&world.host) {
+            needs_species_catalog = collect_species_entries_from_index(&index, &[]).is_empty();
+        }
+    }
+    if needs_species_catalog {
+        if let Ok(catalog_raw) = bytes(SPECIES_CATALOG_Q42, 2 * 1024 * 1024).await {
+            let world_rc = lab.borrow().world.clone();
+            let mut world = world_rc.borrow_mut();
+            let _ = knowledge::admit(
+                &mut world.host,
+                &catalog_raw,
+                "species-catalog",
+                "species-catalog.q42",
+            );
+        }
+    }
+
+    let (entries, placements) = {
+        let world_rc = lab.borrow().world.clone();
+        let mut world = world_rc.borrow_mut();
         let sparql_res = knowledge::sparql(
             &mut world.host,
             "SELECT ?taxon ?slug WHERE { ?taxon <https://webizen.au/relation/slug> ?slug }",
         )
         .unwrap_or(vibe::Value::Null);
+        let sparql_iris = knowledge::sparql_iris(&world.host, &sparql_res, 0);
         let index = QuinIndex::from_host(&world.host).map_err(err)?;
-        let mut entries = Vec::new();
-        for taxon_iri in knowledge::sparql_iris(&world.host, &sparql_res, 0) {
-            if let Some(entry) = SpeciesCatalogEntry::from_quin_index(&index, &taxon_iri) {
-                if !entries.iter().any(|e: &SpeciesCatalogEntry| e.slug == entry.slug) {
-                    entries.push(entry);
-                }
-            }
-        }
+        let mut entries = collect_species_entries_from_index(&index, &sparql_iris);
         merge_supplemental_riparian_entries(&mut entries);
         entries.sort_by(|a, b| a.slug.cmp(&b.slug));
 
         let mut placements = Vec::new();
-        for p_iri in index.rel("https://webizen.au/catalog/place/se-australia-catchment", "hasPlacement") {
-            let Ok(slug) = index.text(&p_iri, "speciesSlug") else {
+        for raw_p_iri in qindex_rel(
+            &index,
+            "https://webizen.au/catalog/place/se-australia-catchment",
+            "hasPlacement",
+        ) {
+            let p_iri = strip_angle_brackets(&raw_p_iri);
+            let Some(slug) = qindex_text(&index, p_iri, "speciesSlug") else {
                 continue;
             };
-            let id = index.text(&p_iri, "id").unwrap_or_default();
-            let seed = index.u64(&p_iri, "seed").unwrap_or(1);
-            let age = index.number(&p_iri, "ontogeneticAgeNorm").unwrap_or(0.8) as f32;
-            let hs = index.number(&p_iri, "heightScale").unwrap_or(1.0) as f32;
-            let sv = index.number(&p_iri, "siteVigor").unwrap_or(1.0) as f32;
-            let sw = index.number(&p_iri, "stressWind").unwrap_or(0.1) as f32;
+            let id = qindex_text(&index, p_iri, "id").unwrap_or_default();
+            let seed = qindex_u64(&index, p_iri, "seed").unwrap_or(1);
+            let age = qindex_number(&index, p_iri, "ontogeneticAgeNorm").unwrap_or(0.8) as f32;
+            let hs = qindex_number(&index, p_iri, "heightScale").unwrap_or(1.0) as f32;
+            let sv = qindex_number(&index, p_iri, "siteVigor").unwrap_or(1.0) as f32;
+            let sw = qindex_number(&index, p_iri, "stressWind").unwrap_or(0.1) as f32;
             let pos = [
-                index.number(&p_iri, "translationX").unwrap_or(0.0) as f32,
-                index.number(&p_iri, "translationY").unwrap_or(0.0) as f32,
-                index.number(&p_iri, "translationZ").unwrap_or(0.0) as f32,
+                qindex_number(&index, p_iri, "translationX").unwrap_or(0.0) as f32,
+                qindex_number(&index, p_iri, "translationY").unwrap_or(0.0) as f32,
+                qindex_number(&index, p_iri, "translationZ").unwrap_or(0.0) as f32,
             ];
             placements.push((
                 slug,
@@ -2704,11 +2868,25 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
         return Ok(());
     }
 
-    FIELD_GUIDE.with(|fg| {
+    let merged_entries = FIELD_GUIDE.with(|fg| {
         let mut st = fg.borrow_mut();
-        st.discovery.set_total_species(entries.len());
-        st.entries = entries.clone();
-        st.placements = placements.clone();
+        for incoming in entries {
+            if !st
+                .entries
+                .iter()
+                .any(|e| e.slug.eq_ignore_ascii_case(&incoming.slug))
+            {
+                st.entries.push(incoming);
+            }
+        }
+        merge_supplemental_riparian_entries(&mut st.entries);
+        st.entries.sort_by(|a, b| a.slug.cmp(&b.slug));
+        let total = st.entries.len();
+        st.discovery.set_total_species(total);
+        if !placements.is_empty() {
+            st.placements = placements.clone();
+        }
+        st.entries.clone()
     });
     sync_field_guide_ui();
     {
@@ -2719,8 +2897,8 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
     }
 
     let state = Rc::new(RefCell::new(SpeciesInstrumentState {
-        selected_slug: entries[0].slug.clone(),
-        entries,
+        selected_slug: merged_entries[0].slug.clone(),
+        entries: merged_entries,
         placements,
         lens: RhizosphereLensState::default(),
         selected_placement: 0,

@@ -393,7 +393,9 @@ struct LivePlayBridge {
     active_era_vehicle_asset_id: Option<String>,
     era_vehicle_stream_inflight: BTreeSet<String>,
     community_grounds_streamed: bool,
+    jayco_mesh_streamed: bool,
     last_scene_asset_count: usize,
+    last_upload_part_count: usize,
     last_camp_deployed: bool,
     camp_deploy_t: f64,
     camp_gear_homes: BTreeMap<String, Vec<super::instances::Placement>>,
@@ -502,7 +504,9 @@ impl LivePlayBridge {
             active_era_vehicle_asset_id: None,
             era_vehicle_stream_inflight: BTreeSet::new(),
             community_grounds_streamed: false,
+            jayco_mesh_streamed: false,
             last_scene_asset_count: 0,
+            last_upload_part_count: 0,
             last_camp_deployed: initial_camp_deployed,
             camp_deploy_t: if initial_camp_deployed { 1.0 } else { 0.0 },
             camp_gear_homes: BTreeMap::new(),
@@ -2027,12 +2031,16 @@ fn relocate_to_place(
 }
 
 fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
-    let has_jayco_1980s = w
+    let has_jayco_scene = w
         .scene
         .assets
         .iter()
         .any(|a| a.id == "jayco-1980s-vintage-camper");
-    let has_vehicle_assets = has_jayco_1980s
+    let has_jayco_1980s = has_jayco_scene
+        && uploaded_ids(w)
+            .map(|ids| ids.contains("jayco-1980s-vintage-camper"))
+            .unwrap_or(false);
+    let has_vehicle_assets = has_jayco_scene
         || w.scene.assets.iter().any(|a| {
             a.id.starts_with("car-passat-b7--")
                 || a.id.starts_with("vintage-windup-camper--")
@@ -2081,9 +2089,12 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
             (jayco_x - CAMPER_BAKED_ORIGIN[0]).hypot(jayco_z - CAMPER_BAKED_ORIGIN[2]) < 1.2;
         let near_passat_baked =
             (jayco_x - CAR_BAKED_ORIGIN[0]).hypot(jayco_z - CAR_BAKED_ORIGIN[2]) < 3.8;
-        if near_default_camper && (near_passat_baked || (rig.x - CAR_BAKED_ORIGIN[0]).hypot(rig.z - CAR_BAKED_ORIGIN[2]) < 2.5) {
-            jayco_x = -19.6;
-            jayco_z = 27.4;
+        if near_default_camper
+            && (near_passat_baked
+                || (rig.x - CAR_BAKED_ORIGIN[0]).hypot(rig.z - CAR_BAKED_ORIGIN[2]) < 2.5)
+        {
+            jayco_x = -20.6;
+            jayco_z = 27.2;
         } else {
             let dx = jayco_x - rig.x;
             let dz = jayco_z - rig.z;
@@ -2271,16 +2282,16 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 (
                     [jayco_x, camper_ground_y - 500.0, jayco_z],
                     [0.0, 0.0, 0.0, 1.0],
-                    [0.01, 0.01, 0.01],
+                    [0.001, 0.001, 0.001],
                 )
             } else {
-                // Seat Starlink Mini flush on the 1980s Vintage Jayco flat fiberglass roof
-                // (translating from its old baked modern-camper origin to jayco_x/jayco_z).
+                // Seat Starlink Mini flush on the 1980s Vintage Jayco's 2.70 m flat fiberglass roof
+                // (y_offset = -0.32 m from old modern camper AC height; baked_mesh_placement_3d already adds +PI).
                 baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
-                    [jayco_x, camper_ground_y - 0.22, jayco_z],
-                    rig.trailer.yaw + std::f64::consts::PI,
+                    [jayco_x, camper_ground_y - 0.32, jayco_z],
+                    rig.trailer.yaw,
                     camper_pitch,
                     camper_roll,
                     [1.0, 1.0, 1.0],
@@ -5046,6 +5057,7 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             vehicle_mode_changed,
             camp_anim_dirty,
             last_asset_count,
+            last_upload_parts,
         ) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
             let veh_changed = vehicle_active != br.last_vehicle_active;
@@ -5092,6 +5104,7 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                 veh_changed,
                 camp_changed || br.last_scene_asset_count == 0,
                 br.last_scene_asset_count,
+                br.last_upload_part_count,
             )
         });
 
@@ -5106,7 +5119,17 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
 
         let scene_assets_changed = in_local_enu
             && s.try_borrow()
-                .map(|w| !w.upload.is_null() && w.scene.assets.len() != last_asset_count)
+                .map(|w| {
+                    let parts_len = w
+                        .upload
+                        .get("parts")
+                        .and_then(Value::as_array)
+                        .map(Vec::len)
+                        .unwrap_or(0);
+                    !w.upload.is_null()
+                        && (w.scene.assets.len() != last_asset_count
+                            || parts_len != last_upload_parts)
+                })
                 .unwrap_or(false);
 
         if (in_local_enu
@@ -5120,15 +5143,26 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             if let Ok(mut w) = s.try_borrow_mut() {
                 let mut instances_dirty = false;
                 if in_local_enu {
-                    // Coalesce explorer + river rocks + stowed ambient wildlife in a single startup batch
+                    // Coalesce explorer + Jayco camper + river rocks + stowed ambient wildlife in startup batch
+                    request_local_jayco_stream(&s, &mut w);
                     request_local_explorer_stream(&s, &w);
                     request_local_river_habitat_stream(&s, &w);
                     request_local_ambient_wildlife_stream(&s, &w);
                     let cur_assets_len = w.scene.assets.len();
-                    let need_asset_sync = !w.upload.is_null() && cur_assets_len != last_asset_count;
+                    let cur_upload_parts = w
+                        .upload
+                        .get("parts")
+                        .and_then(Value::as_array)
+                        .map(Vec::len)
+                        .unwrap_or(0);
+                    let need_asset_sync = !w.upload.is_null()
+                        && (cur_assets_len != last_asset_count
+                            || cur_upload_parts != last_upload_parts);
                     if need_asset_sync {
                         PLAY_BRIDGE.with(|b| {
-                            b.borrow_mut().last_scene_asset_count = cur_assets_len;
+                            let mut br = b.borrow_mut();
+                            br.last_scene_asset_count = cur_assets_len;
+                            br.last_upload_part_count = cur_upload_parts;
                         });
                     }
                     if vehicle_active {
@@ -6020,6 +6054,102 @@ fn request_local_river_habitat_stream(state: &Shared, w: &World) {
             .await;
         }
         PLAY_BRIDGE.with(|b| b.borrow_mut().local_river_habitat_inflight = false);
+    });
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn request_local_jayco_stream(_state: &Shared, _w: &mut World) {}
+
+#[cfg(target_arch = "wasm32")]
+fn request_local_jayco_stream(state: &Shared, w: &mut World) {
+    const JAYCO_ID: &str = "jayco-1980s-vintage-camper";
+    const JAYCO_URL: &str =
+        "/production/cotter-drive/assets/jayco-1980s-vintage-camper-36903009079c.10d";
+
+    if w.resident_js_assets.is_none() && w.ewm.is_none() {
+        return;
+    }
+    let already_uploaded = uploaded_ids(w)
+        .map(|ids| ids.contains(JAYCO_ID))
+        .unwrap_or(false);
+    if already_uploaded {
+        PLAY_BRIDGE.with(|b| b.borrow_mut().jayco_mesh_streamed = true);
+        return;
+    }
+    let already_started = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        if br.jayco_mesh_streamed {
+            true
+        } else {
+            br.jayco_mesh_streamed = true;
+            false
+        }
+    });
+    if already_started {
+        return;
+    }
+
+    // In EWM streaming mode, ensure `jayco-1980s-vintage-camper` is pinned in the active
+    // Field Studio selection & place base so `spawn_catchment_streaming_loop` uploads it to `w.portal`.
+    if let Some(ewm) = w.ewm.as_mut() {
+        if !ewm.selection.ids.iter().any(|id| id == JAYCO_ID) {
+            ewm.selection.ids.push(JAYCO_ID.to_string());
+        }
+        let target_place = if ewm.selection.place_id.is_empty() {
+            "field-studio"
+        } else {
+            ewm.selection.place_id.as_str()
+        };
+        let first_paint = ewm.catalog.first_paint.clone();
+        for place in &mut ewm.catalog.places {
+            if place.id == "field-studio" || place.id == target_place {
+                if place.base.is_empty() {
+                    place.base = first_paint.clone();
+                }
+                if !place.base.iter().any(|id| id == JAYCO_ID) {
+                    place.base.push(JAYCO_ID.to_string());
+                }
+            }
+        }
+    }
+
+    let (jayco_x, jayco_z, camper_ground_y) = PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        let x = -20.6_f64;
+        let z = 27.2_f64;
+        let y = live_ground_at(x, z, br.drive_region.as_deref()) + 0.06;
+        (x, z, y)
+    });
+    let asset = Asset {
+        id: JAYCO_ID.to_string(),
+        url: JAYCO_URL.to_string(),
+        colour: [1.0, 1.0, 1.0, 1.0],
+        sha256: String::new(),
+        placements: vec![super::instances::Placement {
+            id: "camp-jayco-1980s-vintage-camper".to_string(),
+            translation: [jayco_x, camper_ground_y, jayco_z],
+            rotation: [0.0, 0.0, 0.0, 1.0],
+            scale: [1.0, 1.0, 1.0],
+        }],
+    };
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    wasm_bindgen_futures::spawn_local(async move {
+        if super::dynamic_world::fetch_and_mount_dynamic_mesh(
+            "field-studio-jayco",
+            asset,
+            2980,
+            &s,
+            &dw,
+        )
+        .await
+        .is_ok()
+        {
+            let rig = PLAY_BRIDGE.with(|b| b.borrow().vehicle.clone());
+            if let Ok(mut w) = s.try_borrow_mut() {
+                sync_vehicle_scene_placements(&mut w, &rig);
+            }
+        }
     });
 }
 
@@ -7714,9 +7844,71 @@ pub(super) fn consume_pick(w: &mut World) -> Result<bool, JsValue> {
     let Some((placement_id, asset_id)) = placement_for_semantic(w, &hex) else {
         return Ok(true);
     };
-    fill_toolbox(w, &placement_id, &asset_id)?;
+    // Keep the Poet Radial Context Orb as the sole click popup; `#native-play-toolbox`
+    // opens only when the visitor explicitly chooses "Inspect" inside the orb or presses `E`.
+    close_toolbox();
     w.receipt["play_pick"] = json!("gpu");
+    w.receipt["picked_asset"] = json!(asset_id);
+    w.receipt["picked_placement"] = json!(placement_id);
     Ok(true)
+}
+
+fn epistemic_badge_for_asset(asset_id: &str) -> (&'static str, &'static str) {
+    let lower = asset_id.to_ascii_lowercase();
+    if lower.contains("ocs-star-taxi")
+        || lower.contains("star-taxi")
+        || lower.contains("warp-bubble")
+        || lower.contains("ion-plume")
+        || lower.contains("thruster")
+        || lower.starts_with("tidal-vessel")
+        || lower.starts_with("observatory--")
+        || lower.starts_with("memory-frond")
+    {
+        return (
+            "FICTIONAL",
+            "Speculative or creative world construct authored in Webizen",
+        );
+    }
+    if lower.contains("counterfactual") || lower.starts_with("scenario-") {
+        return (
+            "COUNTERFACTUAL",
+            "Counterfactual civic or ecological scenario branch",
+        );
+    }
+    if lower.starts_with("poiesis-")
+        || lower.contains("rhizosphere")
+        || lower.contains("proposal")
+        || lower.contains("hypothesis")
+        || lower.starts_with("biology--")
+    {
+        return (
+            "HYPOTHESIS",
+            "Analytical hypothesis or community proposal layer",
+        );
+    }
+    if lower == "jayco-1980s-vintage-camper"
+        || lower.starts_with("vintage-windup-camper")
+        || lower.starts_with("car-passat-b7")
+        || lower.starts_with("era-vehicle-")
+        || lower.starts_with("starlink-mini")
+        || lower.starts_with("solar-array")
+        || lower.starts_with("field-studio-")
+        || lower.starts_with("cotter-cg-")
+        || lower.starts_with("cotter-dome-tent")
+        || lower.starts_with("cotter-river-access-steps")
+        || lower.starts_with("footbridge")
+        || lower.starts_with("humancentrichealth-")
+        || is_explorer_tim_subject(&lower)
+    {
+        return (
+            "MODEL ESTIMATE",
+            "Parametric 10D engineering or anatomical reconstruction",
+        );
+    }
+    (
+        "EMPIRICAL",
+        "Empirically anchored SE Australia GIS, hydrology, or biosphere record",
+    )
 }
 
 fn classify_picked_asset_kind(w: &World, asset_id: &str) -> &'static str {
@@ -7880,13 +8072,14 @@ pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) ->
         w.pending_pick = true;
         w.pending_pick_age = 0;
     }
-    if let Some((placement_id, asset_id)) = nearest_asset(w, x, y, width, height) {
-        fill_toolbox(w, &placement_id, &asset_id)?;
+    if let Some((_placement_id, asset_id)) = nearest_asset(w, x, y, width, height) {
+        close_toolbox();
         let rect = w.canvas.get_bounding_client_rect();
         let client_x = rect.left() + (x as f64) * rect.width() / (width.max(1) as f64);
         let client_y = rect.top() + (y as f64) * rect.height() / (height.max(1) as f64);
         let display_label = display_label_for_picked_asset(w, &asset_id);
         let kind = classify_picked_asset_kind(w, &asset_id);
+        let (epistemic_code, epistemic_note) = epistemic_badge_for_asset(&asset_id);
         super::ui::emit_custom_event(
             "webizen:radial-orb-open",
             &json!({
@@ -7895,6 +8088,9 @@ pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) ->
                 "asset_id": asset_id,
                 "label": display_label,
                 "kind": kind,
+                "epistemic": epistemic_code,
+                "epistemic_note": epistemic_note,
+                "ocs_coords": "-35.3250°, 148.9516° · LocalEnu",
             }),
         );
         w.receipt["play_pick"] = json!("cpu");

@@ -693,6 +693,23 @@ fn radial_orb_pills_for_kind(kind: &str) -> &'static [(&'static str, &'static st
     }
 }
 
+fn normalize_radial_epistemic(raw: &str) -> (&'static str, String) {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return ("empirical", "EMPIRICAL".to_string());
+    }
+    let norm = trimmed.to_ascii_lowercase().replace(['_', '-'], " ");
+    match norm.as_str() {
+        "empirical" | "calibratedmeasurement" | "calibrated measurement" | "measured gis"
+        | "measured" => ("empirical", "EMPIRICAL".to_string()),
+        "model estimate" | "biophysical prospect" => ("model-estimate", "MODEL ESTIMATE".to_string()),
+        "hypothesis" => ("hypothesis", "HYPOTHESIS".to_string()),
+        "counterfactual" => ("counterfactual", "COUNTERFACTUAL".to_string()),
+        "fictional" | "canonlore" | "canon lore" => ("fictional", "FICTIONAL".to_string()),
+        _ => ("empirical", trimmed.replace('_', " ").to_ascii_uppercase()),
+    }
+}
+
 fn install_radial_orb_menu(
     doc: &web_sys::Document,
     win: &web_sys::Window,
@@ -766,30 +783,53 @@ fn install_radial_orb_menu(
             .unwrap_or(720.0);
         let raw_x = read_js_f64(&detail, "x").unwrap_or(vw * 0.5);
         let raw_y = read_js_f64(&detail, "y").unwrap_or(vh * 0.5);
-        let cx = if vw <= 280.0 {
+        let cx = if vw <= 312.0 {
             vw * 0.5
         } else {
-            raw_x.clamp(140.0, vw - 140.0)
+            raw_x.clamp(156.0, vw - 156.0)
         };
-        let cy = if vh <= 280.0 {
+        let cy = if vh <= 312.0 {
             vh * 0.5
         } else {
-            raw_y.clamp(140.0, vh - 140.0)
+            raw_y.clamp(156.0, vh - 156.0)
         };
         let asset_id = read_js_string(&detail, "asset_id").unwrap_or_default();
         let label_raw = read_js_string(&detail, "label").unwrap_or_else(|| "Object".to_string());
         let label = clean_label(&label_raw).to_string();
         let kind = read_js_string(&detail, "kind").unwrap_or_default();
+        let epistemic_raw = read_js_string(&detail, "epistemic").unwrap_or_default();
+        let (epistemic_slug, epistemic_label) = normalize_radial_epistemic(&epistemic_raw);
+        let ocs_coords = read_js_string(&detail, "ocs_coords").unwrap_or_default();
 
         orb.set_text_content(None);
         let _ = orb.set_attribute("data-asset-id", &asset_id);
         let _ = orb.set_attribute("data-kind", &kind);
+        let _ = orb.set_attribute("data-epistemic", epistemic_slug);
         let _ = orb.set_attribute("style", &format!("left:{cx:.1}px;top:{cy:.1}px;"));
 
         if let Ok(ring) = doc_open.create_element("div") {
             ring.set_class_name("radial-orb-ring");
             let _ = ring.set_attribute("aria-hidden", "true");
             let _ = orb.append_child(&ring);
+        }
+
+        if let Ok(ep_wrap) = doc_open.create_element("div") {
+            ep_wrap.set_class_name("radial-orb-epistemic-wrap");
+            let _ = ep_wrap.set_attribute("aria-label", &format!("Epistemic 10D class: {epistemic_label}"));
+            if let Ok(ep_badge) = doc_open.create_element("span") {
+                ep_badge.set_class_name("radial-orb-epistemic");
+                let _ = ep_badge.set_attribute("data-epistemic", epistemic_slug);
+                ep_badge.set_text_content(Some(&format!("10D · {epistemic_label}")));
+                let _ = ep_wrap.append_child(&ep_badge);
+            }
+            if !ocs_coords.trim().is_empty() {
+                if let Ok(ocs_el) = doc_open.create_element("span") {
+                    ocs_el.set_class_name("radial-orb-ocs");
+                    ocs_el.set_text_content(Some(ocs_coords.trim()));
+                    let _ = ep_wrap.append_child(&ocs_el);
+                }
+            }
+            let _ = orb.append_child(&ep_wrap);
         }
 
         if let Ok(center) = doc_open.create_element("button") {
@@ -816,8 +856,8 @@ fn install_radial_orb_menu(
         for (idx, (pill_label, action)) in pills.iter().take(count).enumerate() {
             let angle = -std::f64::consts::FRAC_PI_2
                 + std::f64::consts::TAU * (idx as f64) / (count.max(1) as f64);
-            let px = 120.0 + 92.0 * angle.cos();
-            let py = 120.0 + 92.0 * angle.sin();
+            let px = 140.0 + 108.0 * angle.cos();
+            let py = 140.0 + 108.0 * angle.sin();
             if let Ok(btn) = doc_open.create_element("button") {
                 let _ = btn.set_attribute("type", "button");
                 let _ = btn.set_attribute("role", "menuitem");
@@ -894,7 +934,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r6"));
+    ver.set_text_content(Some("v0.0.3.4+r7"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -920,14 +960,22 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#star-taxi-cam-bar .star-taxi-cam-btn:hover { border-color: rgba(223, 192, 119, 0.6); color: #fff6dc; }",
         "#star-taxi-cam-bar .star-taxi-cam-btn[aria-pressed=\"true\"] { background: #d2a866; color: #0e1714 !important; border-color: #f5e5ba; font-weight: 700; }",
         "#native-fly-controls { right: 16px !important; left: auto !important; bottom: 336px !important; }",
-        "#native-radial-orb { width: 240px; height: 240px; position: fixed; z-index: 950; pointer-events: none; transform: translate(-50%, -50%) scale(0.92); opacity: 0; transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }",
+        "#native-radial-orb { width: 280px; height: 280px; position: fixed; z-index: 950; pointer-events: none; transform: translate(-50%, -50%) scale(0.92); opacity: 0; transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }",
         "#native-radial-orb[data-open=\"true\"] { opacity: 1; transform: translate(-50%, -50%) scale(1); }",
         "#native-radial-orb[hidden], html.clean-view #native-radial-orb { display: none !important; }",
-        "#native-radial-orb .radial-orb-ring { position: absolute; left: 50%; top: 50%; width: 184px; height: 184px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(223, 192, 119, 0.30); background: radial-gradient(circle, rgba(16, 46, 38, 0.34) 0%, rgba(9, 26, 21, 0.12) 62%, transparent 74%); box-shadow: 0 0 36px rgba(223, 192, 119, 0.16), inset 0 0 24px rgba(140, 229, 190, 0.08); pointer-events: none; }",
-        "#native-radial-orb .radial-orb-center { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid rgba(223, 192, 119, 0.80); background: radial-gradient(circle at 32% 28%, rgba(34, 84, 68, 0.94), rgba(10, 26, 21, 0.96)); box-shadow: 0 8px 28px rgba(2, 10, 8, 0.74), 0 0 22px rgba(223, 192, 119, 0.28); backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); color: #fff7df; pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px; text-align: center; transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }",
+        "#native-radial-orb .radial-orb-ring { position: absolute; left: 50%; top: 50%; width: 214px; height: 214px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(223, 192, 119, 0.30); background: radial-gradient(circle, rgba(16, 46, 38, 0.34) 0%, rgba(9, 26, 21, 0.12) 62%, transparent 74%); box-shadow: 0 0 36px rgba(223, 192, 119, 0.16), inset 0 0 24px rgba(140, 229, 190, 0.08); pointer-events: none; }",
+        "#native-radial-orb .radial-orb-epistemic-wrap { position: absolute; left: 50%; bottom: calc(50% + 52px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; z-index: 3; max-width: 196px; }",
+        "#native-radial-orb .radial-orb-epistemic { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap; backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); box-shadow: 0 4px 14px rgba(2, 10, 8, 0.62); border: 1px solid rgba(110, 231, 183, 0.58); background: rgba(12, 68, 52, 0.90); color: #6ee7b7; }",
+        "#native-radial-orb .radial-orb-epistemic[data-epistemic=\"empirical\"] { border-color: rgba(110, 231, 183, 0.62); background: rgba(10, 62, 48, 0.92); color: #7ef2c4; }",
+        "#native-radial-orb .radial-orb-epistemic[data-epistemic=\"model-estimate\"] { border-color: rgba(242, 207, 102, 0.64); background: rgba(74, 58, 16, 0.92); color: #f6d97e; }",
+        "#native-radial-orb .radial-orb-epistemic[data-epistemic=\"hypothesis\"] { border-color: rgba(125, 211, 252, 0.64); background: rgba(14, 52, 78, 0.92); color: #9be0ff; }",
+        "#native-radial-orb .radial-orb-epistemic[data-epistemic=\"counterfactual\"] { border-color: rgba(196, 181, 253, 0.64); background: rgba(48, 28, 86, 0.92); color: #d6cbff; }",
+        "#native-radial-orb .radial-orb-epistemic[data-epistemic=\"fictional\"] { border-color: rgba(249, 168, 212, 0.64); background: rgba(84, 22, 54, 0.92); color: #fbbce0; }",
+        "#native-radial-orb .radial-orb-ocs { font: 600 8.5px/1.15 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); color: rgba(218, 238, 229, 0.88); background: rgba(7, 20, 16, 0.78); padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.22); white-space: nowrap; max-width: 192px; overflow: hidden; text-overflow: ellipsis; }",
+        "#native-radial-orb .radial-orb-center { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; font-size: 10.5px; line-height: 1.2; padding: 8px; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid rgba(223, 192, 119, 0.80); background: radial-gradient(circle at 32% 28%, rgba(34, 84, 68, 0.94), rgba(10, 26, 21, 0.96)); box-shadow: 0 8px 28px rgba(2, 10, 8, 0.74), 0 0 22px rgba(223, 192, 119, 0.28); backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); color: #fff7df; pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }",
         "#native-radial-orb .radial-orb-center:hover, #native-radial-orb .radial-orb-center:focus-visible { border-color: #f6e3a8; box-shadow: 0 10px 32px rgba(2, 10, 8, 0.82), 0 0 26px rgba(223, 192, 119, 0.44); transform: translate(-50%, -50%) scale(1.05); outline: none; }",
-        "#native-radial-orb .radial-orb-title { font-size: 9.5px; font-weight: 700; line-height: 1.1; color: #fff6dc; max-width: 54px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }",
-        "#native-radial-orb .radial-orb-close { font-size: 13px; line-height: 1; color: #dfc077; font-weight: 700; }",
+        "#native-radial-orb .radial-orb-title { font-size: 10.5px; font-weight: 700; line-height: 1.2; color: #fff6dc; max-width: 80px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word; }",
+        "#native-radial-orb .radial-orb-close { font-size: 12px; line-height: 1; color: #dfc077; font-weight: 700; }",
         "#native-radial-orb .radial-orb-pill { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.38); background: rgba(11, 30, 24, 0.92); color: #f6f3e8; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px rgba(2, 10, 8, 0.68), 0 0 14px rgba(223, 192, 119, 0.16); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease, color 120ms ease; }",
         "#native-radial-orb .radial-orb-pill:hover, #native-radial-orb .radial-orb-pill:focus-visible { background: rgba(210, 168, 102, 0.95); color: #0e1714; border-color: #f6e7bd; transform: translate(-50%, -50%) scale(1.06); outline: none; }",
         "#native-world-status, html.drive-mode #native-world-status, #native-hud-toast, #native-status-toast { left: 50% !important; right: auto !important; bottom: 60px !important; transform: translateX(-50%) !important; text-align: center !important; max-width: min(520px, calc(100vw - 440px)) !important; }",
@@ -3134,7 +3182,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.3.4+r5",
+        "version": "0.0.3.4+r7",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
@@ -4299,7 +4347,7 @@ fn install_dash_phone() -> Result<(), JsValue> {
         "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.3.4+r5"));
+    ver_badge.set_text_content(Some("v0.0.3.4+r7"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;
