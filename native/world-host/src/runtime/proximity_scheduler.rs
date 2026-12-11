@@ -119,17 +119,17 @@ impl Default for ProximityPolicy {
             retreat_duration_s: 3.0,
             startle_speed_mps: 1.25,
 
-            magpie_slug: "ambient-gymnorhina-family".into(),
-            magpie_url: "/production/cotter-drive/assets/gymnorhina-tibicen-v2-skl1-9ffd34d80c39.10d".into(),
-            magpie_sha256: "9ffd34d80c393edf50c867e38cf55f9c493362d7106b366b38c177ce73e15d8e".into(),
+            magpie_slug: String::new(),
+            magpie_url: String::new(),
+            magpie_sha256: String::new(),
 
-            kangaroo_graze_slug: "ambient-macropus-graze".into(),
-            kangaroo_graze_url: "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-graze-lod1-0319f0e9b72f.10d".into(),
-            kangaroo_graze_sha256: "0319f0e9b72fdbc64caf7810ea55a51078b09fd5950510f152beb0904a10c5ea".into(),
+            kangaroo_graze_slug: String::new(),
+            kangaroo_graze_url: String::new(),
+            kangaroo_graze_sha256: String::new(),
 
-            kangaroo_play_slug: "ambient-macropus-play".into(),
-            kangaroo_play_url: "/production/cotter-drive/assets/macropus-giganteus-v2-skl1-bound-lod1-b40fbf493d83.10d".into(),
-            kangaroo_play_sha256: "b40fbf493d83fe4f179effd8b0d0410c93bf12f1fa454b7cf1ec2b35c9c79af5".into(),
+            kangaroo_play_slug: String::new(),
+            kangaroo_play_url: String::new(),
+            kangaroo_play_sha256: String::new(),
         }
     }
 }
@@ -763,8 +763,10 @@ where
     // 2. Grazing Eastern Grey Kangaroos (3 individuals: boomer 1.10x, doe 0.96x, yearling 0.85x)
     //    Emerge via slow 5-legged pentapedal walk ("walk", 1.333 s tripod-vault) from (-18 m, +30 m)
     //    to (-4.8 m, +13.5 m), then alternate calm stationary tripod grazing ("rest") with slow pentapedal steps!
-    let roo_base_r = -18.0 * (1.0 - e) - 4.8 * e;
-    let roo_base_f = 30.0 * (1.0 - e) + 13.5 * e;
+    let emerge_dur = snap.policy.emerge_duration_s.max(0.5);
+    let raw_e = snap.encounter_emergence.clamp(0.0, 1.0);
+    let settle = ((e - 0.99) / 0.01).clamp(0.0, 1.0);
+
     let graze_walk_frac = ((anim_s + 2.0) % 16.0) / 16.0;
     let graze_walking = e < 0.96 || graze_walk_frac < 0.34;
     let roo_graze_clip = if graze_walking { "walk" } else { "rest" };
@@ -778,6 +780,12 @@ where
     let walk_idx = walk_cycles.floor();
     let walk_u = (((walk_cycles - walk_idx) - 0.25) / 0.43).clamp(0.0, 1.0);
     let walk_prog = walk_idx + smoothstep01(walk_u);
+    // Step-lock emergence to the pentapedal tripod-vault window so grazing kangaroos stay planted during stance
+    let walk_delta_s = (walk_prog - walk_cycles) * 1.333;
+    let e_walk_stepped = smoothstep01((raw_e * emerge_dur + walk_delta_s) / emerge_dur);
+    let e_walk = e_walk_stepped * (1.0 - settle) + e * settle;
+    let roo_graze_base_r = -18.0 * (1.0 - e_walk) - 4.8 * e_walk;
+    let roo_graze_base_f = 30.0 * (1.0 - e_walk) + 13.5 * e_walk;
 
     let mut roo_graze_placements = Vec::with_capacity(3);
     let graze_specs = [
@@ -789,7 +797,7 @@ where
         let t = walk_prog * omega + ph;
         let lx = wander_r * t.cos();
         let lz = wander_r * 0.7 * t.sin();
-        let (wx0, wz0) = to_world(roo_base_r + or_m + lx, roo_base_f + of_m + lz);
+        let (wx0, wz0) = to_world(roo_graze_base_r + or_m + lx, roo_graze_base_f + of_m + lz);
         let (wx, wz, gy) = dry_ground_spot(wx0, wz0, avoid_car, avoid_trailer, &sample_ground);
         let vx = -wander_r * omega * t.sin();
         let vz = wander_r * 0.7 * omega * t.cos();
@@ -820,6 +828,24 @@ where
     let hop_idx = hop_cycles.floor();
     let hop_u = (((hop_cycles - hop_idx) - 0.36) / 0.60).clamp(0.0, 1.0);
     let step_prog = hop_idx + smoothstep01(hop_u);
+    // Step-lock emergence to the airborne saltatorial hop window so bounding kangaroos stay planted during stance
+    let hop_delta_s = (step_prog - hop_cycles) * 0.667;
+    let e_hop_stepped = smoothstep01((raw_e * emerge_dur + hop_delta_s) / emerge_dur);
+    let e_hop = e_hop_stepped * (1.0 - settle) + e * settle;
+    let roo_play_base_r = -18.0 * (1.0 - e_hop) - 4.8 * e_hop;
+    let roo_play_base_f = 30.0 * (1.0 - e_hop) + 13.5 * e_hop;
+
+    let hopping_airborne = play_hopping && hop_u > 0.0 && hop_u < 1.0;
+    let hop_y = if hopping_airborne {
+        0.65 * (std::f64::consts::PI * hop_u).sin()
+    } else {
+        0.0
+    };
+    let hop_pitch = if hopping_airborne {
+        0.16 * (std::f64::consts::PI * hop_u).cos()
+    } else {
+        0.0
+    };
 
     let mut roo_play_placements = Vec::with_capacity(2);
     for i in 0..2 {
@@ -829,8 +855,8 @@ where
         let rx = 3.2;
         let rz = 2.3;
         let (wx0, wz0) = to_world(
-            roo_base_r + 2.4 + rx * theta.cos(),
-            roo_base_f - 1.4 + rz * theta.sin(),
+            roo_play_base_r + 2.4 + rx * theta.cos(),
+            roo_play_base_f - 1.4 + rz * theta.sin(),
         );
         let (wx, wz, gy) = dry_ground_spot(wx0, wz0, avoid_car, avoid_trailer, &sample_ground);
         let ryaw = if play_hopping {
@@ -851,8 +877,8 @@ where
         let s = role_s * vis_scale;
         roo_play_placements.push(Placement {
             id: format!("ambient-roo-play-{i}"),
-            translation: [wx, gy, wz],
-            rotation: quat_from_yaw_pitch(ryaw, 0.0),
+            translation: [wx, gy + hop_y, wz],
+            rotation: quat_from_yaw_pitch(ryaw, hop_pitch),
             scale: [s, s, s],
         });
     }
@@ -953,5 +979,155 @@ mod tests {
         assert_eq!(upd.roo_play_placements.len(), 2);
         assert!(upd.magpie_placements[0].scale[0] > 0.8);
         assert!(upd.magpie_placements[2].scale[0] < upd.magpie_placements[0].scale[0]);
+    }
+
+    #[test]
+    fn bounding_kangaroos_lift_at_mid_hop_and_land_cleanly_in_stance_and_rest() {
+        let mut st = SchedulerState::default();
+        for _ in 0..120 {
+            st.step(0.1, [-14.0, 4.4, 24.0], 0.0, 0.0, 0.0, false);
+        }
+        let snap = st.snapshot();
+        assert!((snap.encounter_emergence - 1.0).abs() < 1e-6);
+
+        let gy = 4.2_f64;
+        // Mid-hop: hop_cycles = 3.66 => hop_u = (0.66 - 0.36) / 0.60 = 0.5
+        let anim_mid_hop = 3.66 * 0.667 - 1.5;
+        let upd_mid = compute_ambient_encounter_update(
+            &snap,
+            anim_mid_hop,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| gy,
+        );
+        assert_eq!(upd_mid.roo_play_clip, "active");
+        for p in &upd_mid.roo_play_placements {
+            assert!(
+                p.translation[1] - gy >= 0.45,
+                "expected mid-hop lift >= 0.45 m, got {}",
+                p.translation[1] - gy
+            );
+        }
+
+        // Ground-contact stance during active hop cycle: hop_cycles = 3.15 => hop_u = 0.0
+        let anim_stance = 3.15 * 0.667 - 1.5;
+        let upd_stance = compute_ambient_encounter_update(
+            &snap,
+            anim_stance,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| gy,
+        );
+        assert_eq!(upd_stance.roo_play_clip, "active");
+        for p in &upd_stance.roo_play_placements {
+            assert!(
+                (p.translation[1] - gy).abs() < 1e-9,
+                "expected stance y == gy, got diff {}",
+                p.translation[1] - gy
+            );
+        }
+
+        // Rest pause: play_cycle_frac = 10.0 / 14.0 >= 0.58 => play_hopping == false
+        let upd_rest = compute_ambient_encounter_update(
+            &snap,
+            8.5,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| gy,
+        );
+        assert_eq!(upd_rest.roo_play_clip, "rest");
+        for p in &upd_rest.roo_play_placements {
+            assert!(
+                (p.translation[1] - gy).abs() < 1e-9,
+                "expected rest y == gy, got diff {}",
+                p.translation[1] - gy
+            );
+        }
+    }
+
+    #[test]
+    fn grazing_kangaroos_stay_planted_horizontally_during_stance() {
+        let mut st = SchedulerState::default();
+        // Step into mid-emergence (e < 0.99)
+        for _ in 0..70 {
+            st.step(0.1, [-14.0, 4.4, 24.0], 0.0, 0.0, 0.0, false);
+        }
+        let snap0 = st.snapshot();
+        assert!(snap0.encounter_emergence > 0.2 && snap0.encounter_emergence < 0.8);
+
+        // Both anim_s_0 and anim_s_1 lie in walk_idx = 2 stance (frac 0.02 -> 0.17, walk_u == 0.0)
+        // with graze_walk_frac < 0.34.
+        let anim_s_0 = 2.02 * 1.333 - 2.0;
+        let dt = 0.20;
+        let anim_s_1 = anim_s_0 + dt;
+
+        let upd0 = compute_ambient_encounter_update(
+            &snap0,
+            anim_s_0,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| 4.2,
+        );
+        let snap1 = st.step(dt, [-14.0, 4.4, 24.0], 0.0, 0.0, 0.0, false);
+        assert!(snap1.encounter_emergence > snap0.encounter_emergence);
+        let upd1 = compute_ambient_encounter_update(
+            &snap1,
+            anim_s_1,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| 4.2,
+        );
+        for i in 0..3 {
+            let dx = (upd1.roo_graze_placements[i].translation[0]
+                - upd0.roo_graze_placements[i].translation[0])
+                .abs();
+            let dz = (upd1.roo_graze_placements[i].translation[2]
+                - upd0.roo_graze_placements[i].translation[2])
+                .abs();
+            assert!(
+                dx < 1e-6 && dz < 1e-6,
+                "grazing kangaroo {i} slid horizontally during mid-emergence stance: dx={dx}, dz={dz}"
+            );
+        }
+
+        // Also verify zero horizontal sliding once fully emerged (e == 1.0)
+        for _ in 0..60 {
+            st.step(0.1, [-14.0, 4.4, 24.0], 0.0, 0.0, 0.0, false);
+        }
+        let snap_full = st.snapshot();
+        assert!((snap_full.encounter_emergence - 1.0).abs() < 1e-6);
+        let upd_full_0 = compute_ambient_encounter_update(
+            &snap_full,
+            anim_s_0,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| 4.2,
+        );
+        let upd_full_1 = compute_ambient_encounter_update(
+            &snap_full,
+            anim_s_1,
+            false,
+            [100.0, 100.0],
+            [110.0, 110.0],
+            |_x, _z| 4.2,
+        );
+        for i in 0..3 {
+            let dx = (upd_full_1.roo_graze_placements[i].translation[0]
+                - upd_full_0.roo_graze_placements[i].translation[0])
+                .abs();
+            let dz = (upd_full_1.roo_graze_placements[i].translation[2]
+                - upd_full_0.roo_graze_placements[i].translation[2])
+                .abs();
+            assert!(
+                dx < 1e-9 && dz < 1e-9,
+                "grazing kangaroo {i} slid horizontally during fully-emerged stance: dx={dx}, dz={dz}"
+            );
+        }
     }
 }

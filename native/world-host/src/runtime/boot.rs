@@ -275,6 +275,12 @@ pub async fn boot() -> Result<(), JsValue> {
     // Keep full-screen multi-pass SSAO on Tier A Desktop WebGPU only; skip extra full-res
     // SSAO passes on mobile/laptop WebGPU & WebGL2 to preserve interactive 60 FPS headroom.
     portal.set_screen_space_ao_enabled(!graphics_init.is_mobile && backend == "webgpu");
+    super::play::configure_plenum_gpu_backend(backend == "webgpu", graphics_init.is_mobile);
+    if let Some(win) = web_sys::window() {
+        if let Ok(val) = js_sys::JSON::parse(&super::play::plenum_gpu_telemetry_json().to_string()) {
+            let _ = js_sys::Reflect::set(&win, &"__webizenPlenum".into(), &val);
+        }
+    }
     let mut scene_url = if (backend == "webgl2"
         || graphics_init.requested_backend == "webgl2"
         || graphics_init.is_mobile)
@@ -558,15 +564,16 @@ pub async fn boot() -> Result<(), JsValue> {
         let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
         if admitted {
             let cfg = &settings["water"];
-            let rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
+            let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
+            // Darker Australian eucalyptus-tannin / iron-rich olive-amber river tint with lively running ripple
             portal.set_water_surface(
-                rgba[0],
-                rgba[1],
-                rgba[2],
-                rgba[3],
-                cfg["amplitude"].as_f64().unwrap_or(0.025) as f32,
-                cfg["frequency"].as_f64().unwrap_or(1.) as f32,
-                cfg["quality"].as_u64().unwrap_or(1) as u32,
+                0.14_f32,
+                0.17_f32,
+                0.11_f32,
+                0.90_f32,
+                cfg["amplitude"].as_f64().unwrap_or(0.025).max(0.048) as f32,
+                cfg["frequency"].as_f64().unwrap_or(1.0).max(2.1) as f32,
+                cfg["quality"].as_u64().unwrap_or(1).max(2) as u32,
             );
         }
     }

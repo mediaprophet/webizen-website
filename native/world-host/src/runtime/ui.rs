@@ -527,6 +527,19 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ocs.set_text_content(Some("5 m"));
     pill.append_child(&ocs)?;
 
+    let sep3 = doc().create_element("span")?;
+    sep3.set_class_name("compass-sep");
+    sep3.set_attribute("aria-hidden", "true")?;
+    sep3.set_text_content(Some("·"));
+    pill.append_child(&sep3)?;
+
+    let ver = doc().create_element("span")?;
+    ver.set_id("native-hud-ver");
+    ver.set_class_name("hud-ver");
+    ver.set_attribute("title", "Webizen environment version")?;
+    ver.set_text_content(Some("v0.0.3.2"));
+    pill.append_child(&ver)?;
+
     Ok(())
 }
 
@@ -845,8 +858,23 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     inspect.set_attribute("aria-label", "Inspect nearest species or exhibit (key E)")?;
     let s = state.clone();
     event(inspect.unchecked_ref(), "click", move |_| {
-        if let Err(e) = super::play::interact_nearest(&mut s.borrow_mut()) {
+        let mut w = s.borrow_mut();
+        if let Err(e) = super::play::interact_nearest(&mut w) {
             show_error(e);
+        } else {
+            #[cfg(target_arch = "wasm32")]
+            {
+                let place_id = w.receipt["place"]
+                    .as_str()
+                    .unwrap_or("nearest")
+                    .to_string();
+                let payload = json!({
+                    "source": "hud-inspect",
+                    "place": place_id,
+                })
+                .to_string();
+                dispatch_chora_inspect_dataset("inspect", &place_id, &payload);
+            }
         }
     })?;
 
@@ -1923,6 +1951,46 @@ pub(crate) fn emit_custom_event(name: &str, detail: &Value) {
     }
 }
 
+/// Dispatch a `webizen:inspect-dataset` CustomEvent on `window` so Chora (or a
+/// companion tablet host) can intercept and render botany, cooperative funding,
+/// and place demographic dataset UI/UX natively.
+#[cfg(target_arch = "wasm32")]
+#[allow(dead_code)]
+pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json: &str) {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let Ok(ctor_val) = js_sys::Reflect::get(&window, &"CustomEvent".into()) else {
+        return;
+    };
+    let Ok(ctor) = ctor_val.dyn_into::<js_sys::Function>() else {
+        return;
+    };
+    let payload_val = serde_json::from_str::<Value>(payload_json)
+        .unwrap_or_else(|_| json!({ "raw": payload_json }));
+    let detail_json = json!({
+        "kind": kind,
+        "id": id,
+        "payload": payload_val,
+        "version": "0.0.3.2",
+    })
+    .to_string();
+    let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
+        return;
+    };
+    let init = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&init, &"detail".into(), &detail_js);
+    let _ = js_sys::Reflect::set(&init, &"bubbles".into(), &JsValue::TRUE);
+    let _ = js_sys::Reflect::set(&init, &"composed".into(), &JsValue::TRUE);
+    let _ = js_sys::Reflect::set(&init, &"cancelable".into(), &JsValue::TRUE);
+    let args = js_sys::Array::of2(&JsValue::from_str("webizen:inspect-dataset"), &init);
+    if let Ok(ev_val) = js_sys::Reflect::construct(&ctor, &args) {
+        if let Ok(ev) = ev_val.dyn_into::<web_sys::Event>() {
+            let _ = window.dispatch_event(&ev);
+        }
+    }
+}
+
 pub(crate) fn apply_atmosphere_spec(
     w: &mut World,
     spec: super::instruments::species::AtmosphereLightingSpec,
@@ -2264,7 +2332,7 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     let dock = element("native-explore-dock", "nav")?;
     dock.set_attribute(
         "aria-label",
-        "Places, field guide, world guide, soundscape, and clean view",
+        "Places, world map, field guide, world guide, soundscape, and clean view",
     )?;
     dock.set_text_content(None);
 
@@ -2275,6 +2343,18 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     tour_toggle.set_attribute("aria-expanded", "false")?;
     tour_toggle.set_attribute("title", "Regions, guided stops & time of day")?;
     tour_toggle.set_attribute("aria-label", "Toggle guided places and lighting")?;
+
+    let world_map_link = doc().create_element("a")?;
+    world_map_link.set_id("native-world-map-link");
+    world_map_link.set_class_name("native-pill");
+    world_map_link.set_attribute("href", "/atlas/world-zones.html")?;
+    world_map_link.set_attribute("title", "150-Zone Australian Timeline & World Map")?;
+    world_map_link.set_attribute(
+        "aria-label",
+        "Open 150-Zone Australian Timeline and World Map",
+    )?;
+    world_map_link.set_text_content(Some("World Map"));
+    dock.append_child(&world_map_link)?;
 
     let fg_toggle = button(&dock, "Field Guide")?;
     fg_toggle.set_id("native-field-guide-toggle");
@@ -2401,6 +2481,51 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     construct_box.append_child(&manifold_pills)?;
     tour_drawer.append_child(&construct_box)?;
     sync_construct_manifold_pills();
+
+    let atlas_box = doc().create_element("section")?;
+    atlas_box.set_class_name("construct-manifolds");
+    atlas_box.set_attribute("aria-label", "Atlas, Timeline and World Expansion")?;
+    let atlas_head = doc().create_element("div")?;
+    atlas_head.set_class_name("construct-head");
+    let atlas_title = doc().create_element("strong")?;
+    atlas_title.set_text_content(Some("Atlas & World Timeline"));
+    atlas_head.append_child(&atlas_title)?;
+    atlas_box.append_child(&atlas_head)?;
+
+    let atlas_pills = doc().create_element("div")?;
+    atlas_pills.set_class_name("construct-pills");
+    for (id, short_label, sub_label, href, aria) in [
+        (
+            "native-atlas-world-zones",
+            "150-Zone Australian Timeline Map",
+            "Interactive 150-zone continental timeline & bioregions",
+            "/atlas/world-zones.html",
+            "Open 150-Zone Australian Timeline Map",
+        ),
+        (
+            "native-atlas-world-expansion",
+            "148-Model World Expansion Gallery",
+            "148-model catalog & world expansion archive",
+            "/atlas/world-expansion.html",
+            "Open 148-Model World Expansion Gallery",
+        ),
+    ] {
+        let link = doc().create_element("a")?;
+        link.set_id(id);
+        link.set_class_name("native-pill manifold-pill");
+        link.set_attribute("href", href)?;
+        link.set_attribute("aria-label", aria)?;
+        let lbl_el = doc().create_element("span")?;
+        lbl_el.set_class_name("tour-stop-title");
+        lbl_el.set_text_content(Some(short_label));
+        let sub_el = doc().create_element("small")?;
+        sub_el.set_text_content(Some(sub_label));
+        link.append_child(&lbl_el)?;
+        link.append_child(&sub_el)?;
+        atlas_pills.append_child(&link)?;
+    }
+    atlas_box.append_child(&atlas_pills)?;
+    tour_drawer.append_child(&atlas_box)?;
 
     let time_bar = doc().create_element("div")?;
     time_bar.set_id("native-time-bar");
