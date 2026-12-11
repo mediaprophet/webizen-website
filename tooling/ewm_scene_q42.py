@@ -119,6 +119,10 @@ def main() -> int:
         sid = row.get("scene_id")
         if not sid or sid in seen:
             continue
+        # Modern camper remains preserved in the asset library (catalog/holographic-v2),
+        # while the active Field Studio scene uses jayco-1980s-vintage-camper.
+        if sid.startswith("vintage-windup-camper--"):
+            continue
         place = camp_places.get(sid)
         assets.append(
             {
