@@ -2,7 +2,7 @@
 
 **Copyright (c) 2026 Timothy Charles Holborn** — `CC BY-NC-ND 4.0` + Permissive Commons (`UDHR Art. 27(2)` / `ICESCR Art. 15(1)(c)`).  
 **Last Updated:** 2026-12-11  
-**Baseline Deployed:** `v0.0.3.2` (`webizen-website` `main`, `266 / 266` standalone repos live on `intenteco` & `qualia-poiesis`, `148 / 148` neural PBR Holographic `.10d` v2 models `SKL1`-rigged, `150` Plenum spatial zones indexed).
+**Baseline Deployed:** `v0.0.3.3` (`webizen-website` `main`, `266 / 266` standalone repos live on `intenteco` & `qualia-poiesis`, `148 / 148` neural PBR Holographic `.10d` v2 models `SKL1`-rigged, `150` Plenum spatial zones indexed).
 
 ---
 
@@ -14,7 +14,7 @@
 - [ ] **Verify `SKL1` clip playback:** Confirm both `walk` (pentapedal) and `active` / `bound` (saltatorial) skeletal clips visibly deform limbs on WebGL2 and WebGPU.
 
 ### 1.2 Field Studio River, Lake / Billabong Pool & Riparian Detail
-- [ ] **Replace dry beige sandbar with reflective river + lake pool (`production/lush-woodland/`):** Raise and widen `water.bin` behind the Field Studio camper trailer so the broad flat basin fills with clear, reflective water (river channel widening into a natural swimming-hole / lake pool) rather than appearing as a dry pale sand flat.
+- [x] **Replace dry beige sandbar with reflective river + lake pool (`production/lush-woodland/`):** Widened and raised `water.bin` (`+0.32 m` to `y = 0.40 m`, `~21 m` wide billabong/lake pool behind the camper, `1,536` triangles, camp pad `+4.09 m` dry, 4-way `water_sha256` parity verified across `water.bin`, `scene.json`, `scene.ttl`, and `scene.q42`).
 - [ ] **Animated running river & whitewater bubbles around rocks:** Add directional downstream flow animation to the water shader/surface, plus aerated whitewater foam, riffles, and bubbles swirling around submerged and emergent river rocks.
 - [x] **Darker tannin / iron-rich Australian river water colour:** Shift water absorption and base tint to realistic darker eucalyptus-tannin / iron-rich tea-amber & deep olive-brown tones (with crisp sky Fresnel reflection on the surface) rather than pale/flat blue-grey. _(Applied in `boot.rs` `set_water_surface` with lively ripple `amp=0.048`, `freq=2.1`, `quality=2`; widening `water.bin` pool mesh & rock-foam bubbles remain below.)_
 - [ ] **Realistic river rock colours & dense pebble/cobble beds:** Replace pale/washed-out river boulders with weathered Australian granite/ironstone/basalt colouring (warm ochre, iron-stained grey-brown, darkened wet waterlines, moss/lichen) and populate the shallows, banks, and riffles with dense smooth river pebbles and cobble bars.
@@ -66,9 +66,7 @@
   - Smooth 3rd-person chase camera & 1st-person RHD cockpit view (`socket_driver_tim_v4`) with clean collision/terrain clamping.
 - [ ] **Character Enter/Exit Car Animation (Tim + Buddy):**
   - Animate Tim walking to the right-hand-drive driver door, opening/boarding into `socket_driver_tim_v4`, and Buddy hopping into `socket_passenger_buddy` (Peugeot 306 Cabriolet) or `socket_wagon_dog_bay` (Liberty / XC70 / A4 Avant).
-- [ ] **In-World Mini-Map & Simulated Dashboard Phone (Sat-Nav):**
-  - Add a live corner **mini-map** (position, heading, river/roads, nearby landmarks/wildlife) that expands into the full 150-zone Australia Timeline Map.
-  - Render a **simulated phone mounted on the car dashboard** in cockpit/driving mode displaying turn-by-turn / compass mapping, nearby precincts, `HistoricalEpochClock` era selector, and destination picker for all `150` Plenum zones.
+- [x] **In-World Mini-Map & Simulated Dashboard Phone (Sat-Nav):** Added compact toggleable Corner Mini-Map (`#native-minimap`, 128×128 SVG with live heading arrow + Expand 150-Zone Map link) and Dashboard Phone Sat-Nav (`#native-dash-phone`, Era Vehicle selector, Buddy status, Weather Regime selector, Destination quick-jump) in `ui.rs`.
 - [ ] **Seamless Travel Transition to Next Destination (Drive or Fly):**
   - When picking a distant destination on the dashboard phone or mini-map, support both driving along the spline corridor AND a smooth **get-in-car → aerial/convertible flight transition → arrival** sequence to the chosen destination (e.g., Field Studio → Cotter → Talbingo → Melbourne / Sydney / Cairns).
 - [ ] **Wire `era-fleet-descriptors.json` into Drive mode (`F`):** Allow switching between all 4 personal era vehicles right from the Field Studio camp pad (with Ackermann steering, ground clearance, and riding sockets):
@@ -78,7 +76,7 @@
   - [ ] 2009 Silver Audi A4 Avant (highway cruiser)
 
 ### 2.3 Live Spatial Audio Playback (`audio-cues.json`)
-- [ ] **Connect WebAudio / `.qac` playback to `AudioCueRegistry`:** Trigger `magpie-carol.wav`, `kookaburra-chorus.wav`, `fairywren-trill.wav`, `currawong-call.wav`, `cockatoo-screech.wav`, `raven-caw.wav`, `buddy-greet.wav`, and `era-car-idle.wav` from `behaviours.q42` / `SKL1` clip transitions with distance attenuation and `AcousticSPLCap <= -6.0 dBFS` + `-12 dB` narrator ducking.
+- [x] **Connect WebAudio / `.qac` playback to `AudioCueRegistry`:** Added `AcousticSPLCap`-safe (`<= -6.0 dBFS`, `-12 dB` narrator ducking) `site/world/spatial-audio-bridge.js` wired to `/production/world-expansion-neural/audio/audio-cues.json`, and updated `/world/ambient-encounters.vibe` to load our `SKL1`-rigged 2K PBR neural Magpie & Kangaroo `.10d` v2 models right at Field Studio spawn.
 
 ---
 
@@ -121,7 +119,7 @@ Map playable Community Grounds progression directly onto **real-world regional s
 ### 4.2 Decentralised Realms, `civics.au` Sub-Domain & Semantic Bookmarks in Chora
 Demonstrate the genuinely decentralised architecture of Webizen & Chora — separating the shared foundational world from independently governed, ontologically defined Realms and Manifolds:
 - [ ] **Foundational World (`webizen.au`):** Serves as the shared open empirical realm (Australian geography, rivers, roads, showgrounds, biosphere, and main living-world demo under `manifold:CivicEmpirical`).
-- [ ] **Dedicated `civics.au` Sub-Domain Realm (`dev.civics.au` / `grounds.civics.au`):** Publish the complete **Community Grounds gameplay & governance realm** (showground baseline → upgrades, communal hearth/"sharing the fire", jobs board, gardens/chickens/2-bay workshop, Branch A vs. Branch B counterfactual, 4 Custodianship Charters) as an independently hosted `.hmc` / `.q42` Realm Pack on a `civics.au` sub-domain with its own stewardship & governance rules.
+- [x] **Dedicated `civics.au` Sub-Domain Realm (`dev.civics.au` / `grounds.civics.au`):** Authored and sealed `production/civics-au/community-grounds-realm.{json,n3,q42}` (`1,066` quins, `27` regional showgrounds/hubs, `14` upgradeable Community Grounds modules including the communal hearth *"sharing the fire"*, `54` localized jobs-board tasks, cooperative funding ledgers, ABS/regional demographic hooks, and Semantic Bookmark / `ManifoldGatePolicy` header).
 - [ ] **Ontologically Defined Construct / Realm / Manifold Attributes & Admission Gates:** Bind admission, participation, and governance rules directly to any Construct, Realm, or Manifold via `.q42` / N3Logic / SHACL + `ManifoldGatePolicy` (evaluated locally before GPU/asset admission), supporting diverse real-world requirements:
   - **Licensing & Agreement Instruments:** Commercial/creative licensing (e.g., licensed story realms), Permissive Commons terms, or explicit bilateral/multilateral **Agreement Instruments**.
   - **Cultural & Tribal Protocols:** Initiation, custodianship, or cultural observance requirements defined by an Indigenous mob or community realm.

@@ -5,6 +5,7 @@ use super::*;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum TopDrawer {
     Tour,
+    DashPhone,
     FieldGuide,
     Stats,
     Debug,
@@ -38,6 +39,7 @@ struct HudUiState {
     last_craft_flight: Option<bool>,
     last_warp_engaged: Option<bool>,
     last_prompt_sig: String,
+    last_minimap_sig: String,
 }
 
 #[derive(Default)]
@@ -313,6 +315,8 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     install_vehicle_cluster(state)?;
     install_drive_touch()?;
     install_explore_hud(state)?;
+    install_dash_phone()?;
+    install_corner_minimap()?;
     install_stats_drawer()?;
     install_debug_drawer()?;
     install_window_debug_api()?;
@@ -355,6 +359,13 @@ pub(super) fn set_clean_view(active: bool) {
     if active {
         set_active_top_drawer(None, false);
         set_help_modal_open(false);
+    }
+    if let Some(mm) = doc().get_element_by_id("native-minimap") {
+        let _ = if active {
+            mm.set_attribute("hidden", "")
+        } else {
+            mm.remove_attribute("hidden")
+        };
     }
     if let Some(btn) = doc().get_element_by_id("native-clean-view-toggle") {
         btn.set_text_content(Some(if active { "Show HUD" } else { "Clean View" }));
@@ -537,7 +548,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.2"));
+    ver.set_text_content(Some("v0.0.3.3"));
     pill.append_child(&ver)?;
 
     Ok(())
@@ -1738,6 +1749,7 @@ fn handle_star_taxi_pad_button(state: &Shared) {
 fn is_top_drawer_open(drawer: TopDrawer) -> bool {
     let id = match drawer {
         TopDrawer::Tour => "native-tour-drawer",
+        TopDrawer::DashPhone => "native-dash-phone",
         TopDrawer::FieldGuide => "native-field-guide-drawer",
         TopDrawer::Stats => "native-stats-drawer",
         TopDrawer::Debug => "native-debug-drawer",
@@ -1751,6 +1763,7 @@ fn is_top_drawer_open(drawer: TopDrawer) -> bool {
 
 fn active_top_drawer() -> Option<TopDrawer> {
     for drawer in [
+        TopDrawer::DashPhone,
         TopDrawer::FieldGuide,
         TopDrawer::Stats,
         TopDrawer::Debug,
@@ -1766,9 +1779,11 @@ fn active_top_drawer() -> Option<TopDrawer> {
 
 fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
     let d = doc();
+    let was_dash_open = is_top_drawer_open(TopDrawer::DashPhone);
     let was_fg_open = is_top_drawer_open(TopDrawer::FieldGuide);
     let was_stats_open = is_top_drawer_open(TopDrawer::Stats);
     let was_debug_open = is_top_drawer_open(TopDrawer::Debug);
+    let dash_open = target == Some(TopDrawer::DashPhone);
     let fg_open = target == Some(TopDrawer::FieldGuide);
     let tour_open = target == Some(TopDrawer::Tour);
     let stats_open = target == Some(TopDrawer::Stats);
@@ -1800,6 +1815,23 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
     }
     if let Some(tour_btn) = d.get_element_by_id("native-tour-toggle") {
         let _ = tour_btn.set_attribute("aria-expanded", if tour_open { "true" } else { "false" });
+    }
+
+    if let Some(dash_drawer) = d.get_element_by_id("native-dash-phone") {
+        let _ = if dash_open {
+            dash_drawer.remove_attribute("hidden")
+        } else {
+            dash_drawer.set_attribute("hidden", "")
+        };
+    }
+    if let Some(dash_btn) = d.get_element_by_id("native-dash-phone-toggle") {
+        let _ = dash_btn.set_attribute("aria-expanded", if dash_open { "true" } else { "false" });
+        let _ = dash_btn.set_attribute("aria-pressed", if dash_open { "true" } else { "false" });
+        if was_dash_open && !dash_open && restore_focus {
+            if let Ok(el) = dash_btn.dyn_into::<web_sys::HtmlElement>() {
+                let _ = el.focus();
+            }
+        }
     }
 
     if let Some(fg_drawer) = d.get_element_by_id("native-field-guide-drawer") {
@@ -1894,6 +1926,7 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
 
     let active_name = match target {
         Some(TopDrawer::Tour) => "tour",
+        Some(TopDrawer::DashPhone) => "dash-phone",
         Some(TopDrawer::FieldGuide) => "field-guide",
         Some(TopDrawer::Stats) => "stats",
         Some(TopDrawer::Debug) => "debug",
@@ -1972,7 +2005,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.3.2",
+        "version": "0.0.3.3",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
@@ -2332,7 +2365,7 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     let dock = element("native-explore-dock", "nav")?;
     dock.set_attribute(
         "aria-label",
-        "Places, world map, field guide, world guide, soundscape, and clean view",
+        "Places, world map, sat-nav, field guide, world guide, soundscape, and clean view",
     )?;
     dock.set_text_content(None);
 
@@ -2355,6 +2388,21 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     )?;
     world_map_link.set_text_content(Some("World Map"));
     dock.append_child(&world_map_link)?;
+
+    let dash_toggle = button(&dock, "Sat-Nav")?;
+    dash_toggle.set_id("native-dash-phone-toggle");
+    dash_toggle.set_class_name("native-pill");
+    dash_toggle.set_attribute("aria-controls", "native-dash-phone")?;
+    dash_toggle.set_attribute("aria-expanded", "false")?;
+    dash_toggle.set_attribute("aria-pressed", "false")?;
+    dash_toggle.set_attribute(
+        "title",
+        "Dashboard Phone Sat-Nav: era vehicles, Buddy, weather & destinations",
+    )?;
+    dash_toggle.set_attribute("aria-label", "Toggle Dashboard Phone Sat-Nav")?;
+    event(dash_toggle.unchecked_ref(), "click", move |_| {
+        toggle_top_drawer(TopDrawer::DashPhone);
+    })?;
 
     let fg_toggle = button(&dock, "Field Guide")?;
     fg_toggle.set_id("native-field-guide-toggle");
@@ -2773,6 +2821,463 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     Ok(())
 }
 
+fn install_corner_minimap() -> Result<(), JsValue> {
+    let card = element("native-minimap", "aside")?;
+    card.set_attribute("aria-label", "Field Studio corner mini-map")?;
+    card.set_attribute(
+        "style",
+        "position:fixed;right:16px;bottom:76px;z-index:42;width:152px;padding:8px;\
+         border-radius:14px;background:rgba(12,18,22,0.82);backdrop-filter:blur(12px);\
+         -webkit-backdrop-filter:blur(12px);border:1px solid rgba(180,220,210,0.22);\
+         box-shadow:0 8px 24px rgba(0,0,0,0.42);color:#e8f1ee;\
+         font-family:system-ui,-apple-system,sans-serif;font-size:11px;line-height:1.3;",
+    )?;
+    card.set_text_content(None);
+
+    let head = doc().create_element("div")?;
+    head.set_attribute(
+        "style",
+        "display:flex;align-items:center;justify-content:space-between;gap:6px;",
+    )?;
+    let title = doc().create_element("strong")?;
+    title.set_attribute(
+        "style",
+        "font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:#9ed8c7;",
+    )?;
+    title.set_text_content(Some("Mini-Map"));
+    head.append_child(&title)?;
+
+    let toggle = button(&head, "−")?;
+    toggle.set_id("native-minimap-collapse");
+    toggle.set_attribute("aria-expanded", "true")?;
+    toggle.set_attribute("aria-controls", "native-minimap-body")?;
+    toggle.set_attribute("title", "Collapse or expand corner mini-map")?;
+    toggle.set_attribute(
+        "style",
+        "width:20px;height:20px;padding:0;border-radius:6px;\
+         border:1px solid rgba(180,220,210,0.28);background:rgba(255,255,255,0.06);\
+         color:#d8ece6;font-size:12px;line-height:1;cursor:pointer;",
+    )?;
+    card.append_child(&head)?;
+
+    let body = doc().create_element("div")?;
+    body.set_id("native-minimap-body");
+    body.set_attribute(
+        "style",
+        "margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:center;",
+    )?;
+
+    let svg_wrap = doc().create_element("div")?;
+    svg_wrap.set_attribute(
+        "style",
+        "width:128px;height:128px;border-radius:10px;overflow:hidden;\
+         border:1px solid rgba(158,216,199,0.22);background:rgba(8,14,18,0.9);",
+    )?;
+    svg_wrap.set_inner_html(concat!(
+        r##"<svg viewBox="0 0 128 128" width="128" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic map of Field Studio clearing, curving billabong river, camp pad, and live heading">"##,
+        r##"<defs><radialGradient id="mm-clear" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#224234" stop-opacity="0.9"/><stop offset="100%" stop-color="#0d1a16" stop-opacity="0.95"/></radialGradient></defs>"##,
+        r##"<rect width="128" height="128" fill="url(#mm-clear)"/>"##,
+        r##"<circle cx="64" cy="64" r="46" fill="none" stroke="rgba(148,204,182,0.14)" stroke-width="1" stroke-dasharray="3 3"/>"##,
+        r##"<ellipse cx="58" cy="64" rx="28" ry="22" fill="rgba(78,136,104,0.24)" stroke="rgba(154,224,188,0.34)" stroke-width="1"/>"##,
+        r##"<path d="M 8 108 Q 34 94, 54 74 T 94 42 Q 108 32, 122 18" fill="none" stroke="rgba(56,178,214,0.32)" stroke-width="10" stroke-linecap="round"/>"##,
+        r##"<path d="M 8 108 Q 34 94, 54 74 T 94 42 Q 108 32, 122 18" fill="none" stroke="#4cc9e6" stroke-width="3.2" stroke-linecap="round"/>"##,
+        r##"<ellipse cx="86" cy="54" rx="10" ry="5" transform="rotate(-28 86 54)" fill="rgba(76,201,230,0.45)" stroke="#7ce0f5" stroke-width="0.9"/>"##,
+        r##"<rect x="38" y="48" width="14" height="9" rx="2.5" fill="rgba(244,186,88,0.28)" stroke="#f5ba58" stroke-width="1.2"/>"##,
+        r##"<circle cx="45" cy="52.5" r="2.2" fill="#f7c86a"/>"##,
+        r##"<text x="45" y="44" text-anchor="middle" fill="#f7cf82" font-size="6.5" font-weight="600" letter-spacing="0.4">CAMP</text>"##,
+        r##"<text x="64" y="84" text-anchor="middle" fill="#a8dec9" font-size="6.5" font-weight="600" letter-spacing="0.4">STUDIO</text>"##,
+        r##"<text x="64" y="11" text-anchor="middle" fill="#9ed8c7" font-size="7.5" font-weight="700">N</text>"##,
+        r##"<g id="native-minimap-arrow" transform="translate(64,64) rotate(0)">"##,
+        r##"<polygon points="0,-9 5.5,6 0,2.6 -5.5,6" fill="#6fffe0" stroke="#081418" stroke-width="1"/>"##,
+        r##"<circle cx="0" cy="0" r="1.8" fill="#ffffff"/>"##,
+        r##"</g></svg>"##,
+    ));
+    body.append_child(&svg_wrap)?;
+
+    let expand_link = doc().create_element("a")?;
+    expand_link.set_id("native-minimap-expand");
+    expand_link.set_attribute("href", "/atlas/world-zones.html")?;
+    expand_link.set_attribute(
+        "style",
+        "display:block;width:100%;box-sizing:border-box;text-align:center;\
+         padding:4px 6px;border-radius:8px;text-decoration:none;\
+         background:rgba(94,196,170,0.16);border:1px solid rgba(132,220,196,0.34);\
+         color:#d8fff2;font-size:10.5px;font-weight:600;",
+    )?;
+    expand_link.set_text_content(Some("Expand 150-Zone Map →"));
+    body.append_child(&expand_link)?;
+    card.append_child(&body)?;
+
+    event(toggle.unchecked_ref(), "click", move |_| {
+        let d = doc();
+        if let Some(b) = d.get_element_by_id("native-minimap-body") {
+            let currently_hidden = b.has_attribute("hidden");
+            if currently_hidden {
+                let _ = b.remove_attribute("hidden");
+            } else {
+                let _ = b.set_attribute("hidden", "");
+            }
+            if let Some(btn) = d.get_element_by_id("native-minimap-collapse") {
+                btn.set_text_content(Some(if currently_hidden { "−" } else { "+" }));
+                let _ = btn.set_attribute(
+                    "aria-expanded",
+                    if currently_hidden { "true" } else { "false" },
+                );
+            }
+        }
+    })?;
+
+    Ok(())
+}
+
+fn install_dash_phone() -> Result<(), JsValue> {
+    const VEHICLES: [(&str, &str, &str); 4] = [
+        (
+            "peugeot-306-cabriolet",
+            "Red Peugeot 306 Cabriolet",
+            "1998 · Open-top touring",
+        ),
+        (
+            "subaru-liberty-1996",
+            "1996 White Subaru Liberty Wagon",
+            "AWD · Country gravel",
+        ),
+        (
+            "volvo-xc70-2006",
+            "2006 Grey Volvo XC70",
+            "Cross-country · Solar camper",
+        ),
+        (
+            "audi-a4-avant-2009",
+            "2009 Silver Audi A4 Avant",
+            "Highway · Telemetry rig",
+        ),
+    ];
+    const WEATHERS: [(&str, &str); 5] = [
+        ("clear-cirrus", "Clear Cirrus"),
+        ("fair-cumulus", "Fair Cumulus"),
+        ("overcast", "Overcast"),
+        ("squall-rain", "Squall Rain"),
+        ("thunderstorm", "Thunderstorm"),
+    ];
+
+    fn veh_btn_style(active: bool) -> &'static str {
+        if active {
+            "width:100%;text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer;\
+             display:flex;flex-direction:column;gap:1px;color:#f2fffb;\
+             background:rgba(82,196,164,0.24);border:1px solid rgba(126,232,202,0.58);"
+        } else {
+            "width:100%;text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer;\
+             display:flex;flex-direction:column;gap:1px;color:#d6e6e1;\
+             background:rgba(255,255,255,0.04);border:1px solid rgba(180,220,210,0.16);"
+        }
+    }
+    fn wx_btn_style(active: bool) -> &'static str {
+        if active {
+            "padding:4px 8px;border-radius:999px;cursor:pointer;font-size:10.5px;font-weight:600;\
+             color:#f2fffb;background:rgba(76,184,218,0.28);border:1px solid rgba(124,224,245,0.62);"
+        } else {
+            "padding:4px 8px;border-radius:999px;cursor:pointer;font-size:10.5px;font-weight:500;\
+             color:#cde0dc;background:rgba(255,255,255,0.05);border:1px solid rgba(180,220,210,0.18);"
+        }
+    }
+
+    let phone = element("native-dash-phone", "aside")?;
+    phone.set_attribute("role", "dialog")?;
+    phone.set_attribute("aria-modal", "false")?;
+    phone.set_attribute("aria-label", "Dashboard Phone Sat-Nav")?;
+    phone.set_attribute("hidden", "")?;
+    phone.set_attribute(
+        "style",
+        "position:fixed;right:16px;top:64px;width:276px;max-height:calc(100vh - 156px);\
+         overflow-y:auto;z-index:48;padding:10px 12px 14px;border-radius:24px;\
+         background:linear-gradient(180deg,rgba(14,20,26,0.94),rgba(9,14,19,0.96));\
+         backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);\
+         border:2px solid rgba(140,196,184,0.28);\
+         box-shadow:0 16px 40px rgba(0,0,0,0.58),inset 0 1px 0 rgba(255,255,255,0.12);\
+         color:#eaf2ef;font-family:system-ui,-apple-system,sans-serif;font-size:11.5px;line-height:1.35;",
+    )?;
+    phone.set_text_content(None);
+
+    let notch = doc().create_element("div")?;
+    notch.set_attribute("aria-hidden", "true")?;
+    notch.set_attribute(
+        "style",
+        "width:56px;height:4px;margin:0 auto 8px;border-radius:999px;background:rgba(200,232,224,0.26);",
+    )?;
+    phone.append_child(&notch)?;
+
+    let head = doc().create_element("div")?;
+    head.set_attribute(
+        "style",
+        "display:flex;align-items:center;justify-content:space-between;gap:8px;\
+         padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(180,220,210,0.16);",
+    )?;
+    let title_wrap = doc().create_element("div")?;
+    title_wrap.set_attribute("style", "display:flex;align-items:center;gap:6px;")?;
+    let title = doc().create_element("strong")?;
+    title.set_attribute("style", "font-size:13px;letter-spacing:0.02em;color:#f0fbf7;")?;
+    title.set_text_content(Some("Dash Sat-Nav"));
+    let ver_badge = doc().create_element("span")?;
+    ver_badge.set_attribute(
+        "style",
+        "font-size:9.5px;padding:1px 6px;border-radius:999px;\
+         background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
+    )?;
+    ver_badge.set_text_content(Some("v0.0.3.3"));
+    title_wrap.append_child(&title)?;
+    title_wrap.append_child(&ver_badge)?;
+    head.append_child(&title_wrap)?;
+
+    let close_btn = button(&head, "✕")?;
+    close_btn.set_id("native-dash-phone-close");
+    close_btn.set_attribute("aria-label", "Close Dashboard Phone Sat-Nav")?;
+    close_btn.set_attribute(
+        "style",
+        "width:24px;height:24px;padding:0;border-radius:999px;cursor:pointer;\
+         border:1px solid rgba(180,220,210,0.24);background:rgba(255,255,255,0.06);\
+         color:#d8ece6;font-size:11px;line-height:1;",
+    )?;
+    event(close_btn.unchecked_ref(), "click", move |_| {
+        set_active_top_drawer(None, true);
+    })?;
+    phone.append_child(&head)?;
+
+    // Section 1: Active Vehicle selector
+    let veh_sec = doc().create_element("section")?;
+    veh_sec.set_attribute("aria-label", "Active era vehicle selector")?;
+    veh_sec.set_attribute("style", "margin-bottom:10px;")?;
+    let veh_head = doc().create_element("div")?;
+    veh_head.set_attribute(
+        "style",
+        "font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:5px;font-weight:700;",
+    )?;
+    veh_head.set_text_content(Some("Active Vehicle"));
+    veh_sec.append_child(&veh_head)?;
+
+    let veh_list = doc().create_element("div")?;
+    veh_list.set_attribute("style", "display:flex;flex-direction:column;gap:5px;")?;
+    for (idx, (vid, label, sub)) in VEHICLES.iter().enumerate() {
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
+        btn.set_id(&format!("native-dash-veh-{vid}"));
+        let active = idx == 0;
+        btn.set_attribute("aria-pressed", if active { "true" } else { "false" })?;
+        btn.set_attribute("style", veh_btn_style(active))?;
+        let name_el = doc().create_element("span")?;
+        name_el.set_attribute("style", "font-size:11.5px;font-weight:600;")?;
+        name_el.set_text_content(Some(label));
+        let sub_el = doc().create_element("small")?;
+        sub_el.set_attribute("style", "font-size:10px;color:#9eb8b2;")?;
+        sub_el.set_text_content(Some(sub));
+        btn.append_child(&name_el)?;
+        btn.append_child(&sub_el)?;
+        veh_list.append_child(&btn)?;
+
+        let chosen_id = *vid;
+        let chosen_label = *label;
+        event(btn.unchecked_ref(), "click", move |_| {
+            let d = doc();
+            for (other_id, _, _) in VEHICLES {
+                if let Some(el) = d.get_element_by_id(&format!("native-dash-veh-{other_id}")) {
+                    let is_sel = other_id == chosen_id;
+                    let _ = el.set_attribute("aria-pressed", if is_sel { "true" } else { "false" });
+                    let _ = el.set_attribute("style", veh_btn_style(is_sel));
+                }
+            }
+            text("native-dash-vehicle-status", &format!("Active: {chosen_label}"));
+            emit_custom_event(
+                "webizen:select-era-vehicle",
+                &json!({
+                    "id": chosen_id,
+                    "label": chosen_label,
+                    "source": "dash-phone",
+                }),
+            );
+        })?;
+    }
+    veh_sec.append_child(&veh_list)?;
+
+    let veh_status = doc().create_element("div")?;
+    veh_status.set_id("native-dash-vehicle-status");
+    veh_status.set_attribute("role", "status")?;
+    veh_status.set_attribute("aria-live", "polite")?;
+    veh_status.set_attribute(
+        "style",
+        "margin-top:5px;font-size:10.5px;color:#9ee6d0;padding:4px 7px;border-radius:7px;\
+         background:rgba(46,118,98,0.18);border:1px solid rgba(118,214,186,0.22);",
+    )?;
+    veh_status.set_text_content(Some("Active: Red Peugeot 306 Cabriolet"));
+    veh_sec.append_child(&veh_status)?;
+    phone.append_child(&veh_sec)?;
+
+    // Section 2: Buddy Companion status
+    let buddy_card = doc().create_element("section")?;
+    buddy_card.set_attribute("aria-label", "Buddy companion status")?;
+    buddy_card.set_attribute(
+        "style",
+        "margin-bottom:10px;padding:7px 9px;border-radius:11px;\
+         background:rgba(36,84,68,0.22);border:1px solid rgba(128,216,184,0.26);",
+    )?;
+    let buddy_head = doc().create_element("div")?;
+    buddy_head.set_attribute(
+        "style",
+        "display:flex;align-items:center;gap:6px;font-size:10px;text-transform:uppercase;\
+         letter-spacing:0.07em;color:#8ecab8;font-weight:700;margin-bottom:3px;",
+    )?;
+    let buddy_dot = doc().create_element("span")?;
+    buddy_dot.set_attribute("aria-hidden", "true")?;
+    buddy_dot.set_attribute(
+        "style",
+        "width:7px;height:7px;border-radius:999px;background:#59f2a8;\
+         box-shadow:0 0 8px rgba(89,242,168,0.75);display:inline-block;",
+    )?;
+    let buddy_lbl = doc().create_element("span")?;
+    buddy_lbl.set_text_content(Some("Buddy Companion"));
+    buddy_head.append_child(&buddy_dot)?;
+    buddy_head.append_child(&buddy_lbl)?;
+    let buddy_val = doc().create_element("div")?;
+    buddy_val.set_id("native-dash-buddy-status");
+    buddy_val.set_attribute("style", "font-size:10.8px;color:#e6f7f0;word-break:break-word;")?;
+    buddy_val.set_text_content(Some("did:q42:companion:buddy · Shotgun / Tailgate Ready"));
+    buddy_card.append_child(&buddy_head)?;
+    buddy_card.append_child(&buddy_val)?;
+    phone.append_child(&buddy_card)?;
+
+    // Section 3: Weather Regime selector
+    let wx_sec = doc().create_element("section")?;
+    wx_sec.set_attribute("aria-label", "Weather regime selector")?;
+    wx_sec.set_attribute("style", "margin-bottom:10px;")?;
+    let wx_head = doc().create_element("div")?;
+    wx_head.set_attribute(
+        "style",
+        "font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:5px;font-weight:700;",
+    )?;
+    wx_head.set_text_content(Some("Weather Regime"));
+    wx_sec.append_child(&wx_head)?;
+
+    let wx_pills = doc().create_element("div")?;
+    wx_pills.set_attribute("style", "display:flex;flex-wrap:wrap;gap:5px;")?;
+    for (idx, (wid, label)) in WEATHERS.iter().enumerate() {
+        let btn = button(&wx_pills, label)?;
+        btn.set_id(&format!("native-dash-wx-{wid}"));
+        let active = idx == 0;
+        btn.set_attribute("aria-pressed", if active { "true" } else { "false" })?;
+        btn.set_attribute("style", wx_btn_style(active))?;
+
+        let chosen_id = *wid;
+        let chosen_label = *label;
+        event(btn.unchecked_ref(), "click", move |_| {
+            let d = doc();
+            for (other_id, _) in WEATHERS {
+                if let Some(el) = d.get_element_by_id(&format!("native-dash-wx-{other_id}")) {
+                    let is_sel = other_id == chosen_id;
+                    let _ = el.set_attribute("aria-pressed", if is_sel { "true" } else { "false" });
+                    let _ = el.set_attribute("style", wx_btn_style(is_sel));
+                }
+            }
+            text("native-dash-weather-status", &format!("Regime: {chosen_label}"));
+            emit_custom_event(
+                "webizen:select-weather-regime",
+                &json!({
+                    "id": chosen_id,
+                    "label": chosen_label,
+                    "source": "dash-phone",
+                }),
+            );
+        })?;
+    }
+    wx_sec.append_child(&wx_pills)?;
+
+    let wx_status = doc().create_element("div")?;
+    wx_status.set_id("native-dash-weather-status");
+    wx_status.set_attribute("role", "status")?;
+    wx_status.set_attribute("aria-live", "polite")?;
+    wx_status.set_attribute("style", "margin-top:4px;font-size:10.5px;color:#9bdcf0;")?;
+    wx_status.set_text_content(Some("Regime: Clear Cirrus"));
+    wx_sec.append_child(&wx_status)?;
+    phone.append_child(&wx_sec)?;
+
+    // Section 4: Destination Quick-Jump links
+    let dest_sec = doc().create_element("section")?;
+    dest_sec.set_attribute("aria-label", "Destination quick-jump links")?;
+    let dest_head = doc().create_element("div")?;
+    dest_head.set_attribute(
+        "style",
+        "font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:5px;font-weight:700;",
+    )?;
+    dest_head.set_text_content(Some("Destination Quick-Jump"));
+    dest_sec.append_child(&dest_head)?;
+
+    let dest_list = doc().create_element("div")?;
+    dest_list.set_attribute("style", "display:flex;flex-direction:column;gap:4px;")?;
+    let dest_item_style = "display:flex;align-items:center;justify-content:space-between;width:100%;\
+         box-sizing:border-box;padding:6px 8px;border-radius:9px;text-decoration:none;\
+         text-align:left;cursor:pointer;font-size:11px;font-weight:500;color:#e4f2ee;\
+         background:rgba(255,255,255,0.045);border:1px solid rgba(180,220,210,0.16);";
+
+    for (id, label, href) in [
+        ("native-dash-jump-studio", "Field Studio & Camp", "#field-studio"),
+        (
+            "native-dash-jump-cotter",
+            "Cotter & Community Grounds",
+            "#community-grounds",
+        ),
+    ] {
+        let btn = button(&dest_list, &format!("{label} →"))?;
+        btn.set_id(id);
+        btn.set_attribute("style", dest_item_style)?;
+        let target_href = href.to_string();
+        event(btn.unchecked_ref(), "click", move |_| {
+            set_active_top_drawer(None, false);
+            navigate_manifold_href(&target_href);
+        })?;
+    }
+
+    for (id, label, href, external) in [
+        (
+            "native-dash-jump-talbingo",
+            "Talbingo / Jounama Pondage",
+            "/atlas/world-zones.html#talbingo-jounama",
+            false,
+        ),
+        (
+            "native-dash-jump-zones",
+            "150-Zone Australia Timeline Map",
+            "/atlas/world-zones.html",
+            false,
+        ),
+        (
+            "native-dash-jump-gallery",
+            "148-Model Neural Gallery",
+            "/atlas/world-expansion.html",
+            false,
+        ),
+        (
+            "native-dash-jump-civics",
+            "civics.au Community Grounds Realm",
+            "https://civics.au/",
+            true,
+        ),
+    ] {
+        let a = doc().create_element("a")?;
+        a.set_id(id);
+        a.set_attribute("href", href)?;
+        if external {
+            a.set_attribute("target", "_blank")?;
+            a.set_attribute("rel", "noopener noreferrer")?;
+        }
+        a.set_attribute("style", dest_item_style)?;
+        a.set_text_content(Some(&format!("{label} →")));
+        dest_list.append_child(&a)?;
+    }
+
+    dest_sec.append_child(&dest_list)?;
+    phone.append_child(&dest_sec)?;
+
+    Ok(())
+}
+
 fn is_editable_target(target: Option<web_sys::EventTarget>) -> bool {
     let Some(el) = target.and_then(|t| t.dyn_into::<Element>().ok()) else {
         return false;
@@ -3048,6 +3553,23 @@ fn sync_dynamic_hud(state: &Shared) {
         if st.last_ocs_text != ocs_text {
             text("native-compass-ocs", &ocs_text);
             st.last_ocs_text = ocs_text;
+        }
+        let mm_x = (64.0 + (cur_x + 22.0) * 0.35).clamp(16.0, 112.0).round() as i32;
+        let mm_y = (64.0 + (cur_z - 28.0) * 0.35).clamp(16.0, 112.0).round() as i32;
+        let mm_hdg = if bearing_deg.is_finite() {
+            bearing_deg.rem_euclid(360.0).round() as i32
+        } else {
+            0
+        };
+        let mm_sig = format!("{mm_x},{mm_y},{mm_hdg}");
+        if st.last_minimap_sig != mm_sig {
+            if let Some(arrow) = doc().get_element_by_id("native-minimap-arrow") {
+                let _ = arrow.set_attribute(
+                    "transform",
+                    &format!("translate({mm_x},{mm_y}) rotate({mm_hdg})"),
+                );
+            }
+            st.last_minimap_sig = mm_sig;
         }
         let regime_changed = st.last_ocs_regime != regime_attr;
         let aria_changed = st.last_compass_aria_space != Some(is_space);
@@ -3812,6 +4334,7 @@ fn build_diagnostics_snapshot() -> js_sys::Object {
     set(&hud, "anatomy_xray", &JsValue::from_bool(super::locomotion::anatomy_xray_active()));
     let active_drawer = match active_top_drawer() {
         Some(TopDrawer::Tour) => "tour",
+        Some(TopDrawer::DashPhone) => "dash-phone",
         Some(TopDrawer::FieldGuide) => "field-guide",
         Some(TopDrawer::Stats) => "stats",
         Some(TopDrawer::Debug) => "debug",
