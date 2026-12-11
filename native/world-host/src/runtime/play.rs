@@ -393,6 +393,14 @@ struct LivePlayBridge {
     active_era_vehicle_asset_id: Option<String>,
     era_vehicle_stream_inflight: BTreeSet<String>,
     community_grounds_streamed: bool,
+    last_scene_asset_count: usize,
+    last_camp_deployed: bool,
+    camp_deploy_t: f64,
+    camp_gear_homes: BTreeMap<String, Vec<super::instances::Placement>>,
+    star_taxi_cam_mode: String,
+    star_taxi_cam_yaw_off: f32,
+    star_taxi_cam_pitch: f32,
+    star_taxi_cam_zoom: f32,
     plenum: PlenumRuntimeState,
 }
 
@@ -405,7 +413,9 @@ impl LivePlayBridge {
             CATCHMENT_ORIGIN_LON_DEG,
             CATCHMENT_ORIGIN_ALT_M,
         );
-        let vehicle = VehicleRig::spawn_campsite();
+        let mut vehicle = VehicleRig::spawn_campsite();
+        ensure_parked_trailer_clearance(&mut vehicle);
+        let initial_camp_deployed = vehicle.camp_deployed;
         let mut vehicle_camera = GtaChaseCamera::from_camera_spec(vehicle.descriptor.camera.clone());
         vehicle_camera.snap_to_rig(&vehicle);
         Self {
@@ -492,9 +502,43 @@ impl LivePlayBridge {
             active_era_vehicle_asset_id: None,
             era_vehicle_stream_inflight: BTreeSet::new(),
             community_grounds_streamed: false,
+            last_scene_asset_count: 0,
+            last_camp_deployed: initial_camp_deployed,
+            camp_deploy_t: if initial_camp_deployed { 1.0 } else { 0.0 },
+            camp_gear_homes: BTreeMap::new(),
+            star_taxi_cam_mode: "chase".into(),
+            star_taxi_cam_yaw_off: 0.0,
+            star_taxi_cam_pitch: 0.22,
+            star_taxi_cam_zoom: 12.0,
             plenum: PlenumRuntimeState::default(),
         }
     }
+}
+
+/// Guarantee parked unhitched trailer sits cleanly behind the tow vehicle with >= 1.5 m clearance
+/// between the Passat B7 rear bumper and the 1980s Jayco drawbar/bed end (zero bounding-box overlap).
+fn ensure_parked_trailer_clearance(rig: &mut VehicleRig) {
+    if !rig.trailer_present || rig.trailer.hitch_attached {
+        return;
+    }
+    const MIN_PARKED_CENTER_DIST: f64 = 6.8;
+    let dx = rig.trailer.x - rig.x;
+    let dz = rig.trailer.z - rig.z;
+    let dist = dx.hypot(dz);
+    if dist < MIN_PARKED_CENTER_DIST {
+        let (dir_x, dir_z) = if dist > 0.05 {
+            (dx / dist, dz / dist)
+        } else {
+            (rig.yaw.sin(), rig.yaw.cos())
+        };
+        rig.trailer.x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
+        rig.trailer.z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
+    }
+}
+
+fn is_thruster_plume_asset_id(id: &str) -> bool {
+    let lower = id.to_ascii_lowercase();
+    lower.contains("thruster") || lower.contains("plume") || lower.contains("exhaust")
 }
 
 /// Sample active GIS `DriveRegion` height & bounds for on-foot walking and flight.
@@ -1119,6 +1163,10 @@ pub(super) fn install_drive_region(state: &Shared, region: Rc<super::drive_regio
         let mut bridge = bridge.borrow_mut();
         bridge.vehicle = region.spawn();
         bridge.vehicle.active = false; // Start focused on the human character on foot, not inside the car
+        ensure_parked_trailer_clearance(&mut bridge.vehicle);
+        bridge.last_scene_asset_count = 0;
+        bridge.last_camp_deployed = bridge.vehicle.camp_deployed;
+        bridge.camp_deploy_t = if bridge.vehicle.camp_deployed { 1.0 } else { 0.0 };
         let rig = bridge.vehicle.clone();
         bridge.vehicle_camera.snap_to_rig(&rig);
         bridge.drive_region = Some(region);
@@ -1979,12 +2027,20 @@ fn relocate_to_place(
 }
 
 fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
-    let has_vehicle_assets = w.scene.assets.iter().any(|a| {
-        a.id.starts_with("car-passat-b7--")
-            || a.id.starts_with("vintage-windup-camper--")
-            || a.id == "jayco-1980s-vintage-camper"
-            || a.id.starts_with("era-vehicle-")
-    });
+    let has_jayco_1980s = w
+        .scene
+        .assets
+        .iter()
+        .any(|a| a.id == "jayco-1980s-vintage-camper");
+    let has_vehicle_assets = has_jayco_1980s
+        || w.scene.assets.iter().any(|a| {
+            a.id.starts_with("car-passat-b7--")
+                || a.id.starts_with("vintage-windup-camper--")
+                || a.id.starts_with("era-vehicle-")
+                || a.id.starts_with("starlink-mini--")
+                || a.id.starts_with("solar-array-three--")
+                || is_thruster_plume_asset_id(&a.id)
+        });
     if !has_vehicle_assets || w.upload.is_null() {
         return false;
     }
@@ -1994,9 +2050,13 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     const CAMPER_BAKED_ORIGIN: [f64; 3] = [-21.0, 4.490922, 28.0];
     const CAMPER_BAKED_YAW: f64 = 0.0;
 
-    let (region, active_era_asset) = PLAY_BRIDGE.with(|b| {
+    let (region, active_era_asset, camp_deploy_t) = PLAY_BRIDGE.with(|b| {
         let br = b.borrow();
-        (br.drive_region.clone(), br.active_era_vehicle_asset_id.clone())
+        (
+            br.drive_region.clone(),
+            br.active_era_vehicle_asset_id.clone(),
+            br.camp_deploy_t,
+        )
     });
     let active_era_ready = active_era_asset
         .as_deref()
@@ -2014,10 +2074,37 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     );
     let car_ground_y = car_plane_y + 0.06;
 
+    // Clean park offset for 1980s Vintage Jayco so cantilevered bed ends never clip the Passat B7.
+    let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);
+    if !rig.trailer.hitch_attached {
+        let near_default_camper =
+            (jayco_x - CAMPER_BAKED_ORIGIN[0]).hypot(jayco_z - CAMPER_BAKED_ORIGIN[2]) < 1.2;
+        let near_passat_baked =
+            (jayco_x - CAR_BAKED_ORIGIN[0]).hypot(jayco_z - CAR_BAKED_ORIGIN[2]) < 3.8;
+        if near_default_camper && (near_passat_baked || (rig.x - CAR_BAKED_ORIGIN[0]).hypot(rig.z - CAR_BAKED_ORIGIN[2]) < 2.5) {
+            jayco_x = -19.6;
+            jayco_z = 27.4;
+        } else {
+            let dx = jayco_x - rig.x;
+            let dz = jayco_z - rig.z;
+            let dist = dx.hypot(dz);
+            const MIN_PARKED_CENTER_DIST: f64 = 6.8;
+            if dist < MIN_PARKED_CENTER_DIST {
+                let (dir_x, dir_z) = if dist > 0.05 {
+                    (dx / dist, dz / dist)
+                } else {
+                    (rig.yaw.sin(), rig.yaw.cos())
+                };
+                jayco_x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
+                jayco_z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
+            }
+        }
+    }
+
     let camper_fallback_y = rig.trailer.y - super::vehicle::JAYCO_WHEEL_RADIUS_M;
     let (camper_plane_y, camper_pitch, camper_roll) = sample_footprint_plane(
-        rig.trailer.x,
-        rig.trailer.z,
+        jayco_x,
+        jayco_z,
         rig.trailer.yaw,
         1.55,
         0.88,
@@ -2030,6 +2117,11 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     // Retracted stabilizer jacks lift the trailer +0.04 m with a slight hitched drawbar pitch.
     let hitch_jack_lift = if rig.trailer.hitch_attached { 0.04 } else { 0.0 };
     let hitch_drawbar_pitch = if rig.trailer.hitch_attached { 0.015 } else { 0.0 };
+    let camp_active = rig.camp_deployed && !rig.trailer.hitch_attached;
+    let deploy_t = camp_deploy_t.clamp(0.0, 1.0);
+    let in_ground_non_flight = super::locomotion::current_regime() == ScaleRegime::LocalEnu
+        && !is_convertible_craft_flying()
+        && !super::space_taxi::is_boarded();
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
@@ -2089,23 +2181,23 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
         } else if asset.id == "jayco-1980s-vintage-camper" {
             let (t, q, sc) = if hide_trailer {
                 (
-                    [rig.trailer.x, camper_ground_y - 500.0, rig.trailer.z],
+                    [jayco_x, camper_ground_y - 500.0, jayco_z],
                     [0.0, 0.0, 0.0, 1.0],
                     [0.01, 0.01, 0.01],
                 )
             } else {
+                // Smoothly animate between wound-down travel profile [0.96, 0.62, 0.72] and deployed [1, 1, 1].
+                let sx = 0.96 + 0.04 * deploy_t;
+                let sy = 0.62 + 0.38 * deploy_t;
+                let sz = 0.72 + 0.28 * deploy_t;
                 (
-                    [
-                        rig.trailer.x,
-                        camper_ground_y + hitch_jack_lift,
-                        rig.trailer.z,
-                    ],
+                    [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z],
                     quat_yaw_pitch_roll(
-                        rig.trailer.yaw,
+                        rig.trailer.yaw + std::f64::consts::PI,
                         camper_pitch + hitch_drawbar_pitch,
                         camper_roll,
                     ),
-                    [1.0, 1.0, 1.0],
+                    [sx, sy, sz],
                 )
             };
             if asset.placements.is_empty() {
@@ -2134,14 +2226,18 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                     | "vintage-windup-camper--step"
             );
             let is_roof = asset.id == "vintage-windup-camper--roof";
-            let (t, q, sc) = if hide_trailer || (is_camp_deployed_only && !rig.camp_deployed) {
+            // Always stow the modern camper whenever the 1980s Vintage Jayco is loaded.
+            let (t, q, sc) = if has_jayco_1980s
+                || hide_trailer
+                || (is_camp_deployed_only && !camp_active)
+            {
                 (
                     [rig.trailer.x, camper_ground_y - 500.0, rig.trailer.z],
                     [0.0, 0.0, 0.0, 1.0],
                     [0.01, 0.01, 0.01],
                 )
             } else {
-                let y_offset = if is_roof && !rig.camp_deployed { -1.24 } else { 0.0 };
+                let y_offset = if is_roof && !camp_active { -1.24 } else { 0.0 };
                 baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
@@ -2169,6 +2265,49 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 asset.placements[0].scale = sc;
             }
             changed = true;
+        } else if asset.id.starts_with("starlink-mini--")
+            || asset.id.starts_with("solar-array-three--")
+        {
+            let saved_homes = PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                br.camp_gear_homes
+                    .entry(asset.id.clone())
+                    .or_insert_with(|| asset.placements.clone())
+                    .clone()
+            });
+            if !camp_active {
+                if asset.placements.is_empty() {
+                    asset.placements.push(super::instances::Placement {
+                        id: format!("stowed-{}", asset.id),
+                        translation: [jayco_x, camper_ground_y - 500.0, jayco_z],
+                        rotation: [0.0, 0.0, 0.0, 1.0],
+                        scale: [0.01, 0.01, 0.01],
+                    });
+                    changed = true;
+                } else {
+                    for p in &mut asset.placements {
+                        if (p.translation[1] - (camper_ground_y - 500.0)).abs() > 0.1
+                            || p.scale != [0.01, 0.01, 0.01]
+                        {
+                            p.translation[1] = camper_ground_y - 500.0;
+                            p.scale = [0.01, 0.01, 0.01];
+                            changed = true;
+                        }
+                    }
+                }
+            } else if asset.placements != saved_homes {
+                asset.placements = saved_homes;
+                changed = true;
+            }
+        } else if in_ground_non_flight && is_thruster_plume_asset_id(&asset.id) {
+            let aid = asset.id.clone();
+            changed |= upsert_single_placement(
+                asset,
+                &aid,
+                [0.0, -500.0, 0.0],
+                [0.0, 0.0, 0.0, 1.0],
+                [0.01, 0.01, 0.01],
+            );
         }
     }
     changed
@@ -3111,6 +3250,9 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                     return (false, true, false, br.vehicle.clone());
                 }
                 let attached = br.vehicle.toggle_hitch();
+                if attached && br.vehicle.camp_deployed {
+                    br.vehicle.camp_deployed = false;
+                }
                 (was_hitched, false, attached, br.vehicle.clone())
             });
             if let Ok(mut w) = s.try_borrow_mut() {
@@ -3136,14 +3278,17 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 let res = br.vehicle.toggle_camp_deploy();
                 (res, br.vehicle.clone())
             });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                sync_vehicle_scene_placements(&mut w, &rig);
+            }
             match res {
                 Ok(deployed) => {
                     text(
                         "native-world-status",
                         if deployed {
-                            "Camp deployed (awning, stabilisers & solar active). Press K to pack before driving."
+                            "Camp deployed — Jayco beds extended & Starlink online"
                         } else {
-                            "Camp packed up — ready to drive."
+                            "Camp packed for travel — Jayco wound down & Starlink stowed"
                         },
                     );
                     super::ui::emit_custom_event(
@@ -3428,6 +3573,9 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 Some(v) => br.vehicle.set_hitch_attached(v),
                 None => br.vehicle.toggle_hitch(),
             };
+            if attached && br.vehicle.camp_deployed {
+                br.vehicle.camp_deployed = false;
+            }
             (was_hitched, false, attached, br.vehicle.clone())
         });
         if let Ok(mut w) = s_hitch.try_borrow_mut() {
@@ -3602,6 +3750,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     })?;
 
     // CustomEvent: webizen:camp-deploy-toggle
+    let s_camp = state.clone();
     event(win.unchecked_ref(), "webizen:camp-deploy-toggle", move |e| {
         let desired = event_detail(&e).and_then(|d| detail_bool(&d, "deployed"));
         let blocked_already = event_detail(&e).and_then(|d| detail_str(&d, "blocked_reason")).is_some();
@@ -3616,13 +3765,16 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             };
             (res, br.vehicle.clone())
         });
+        if let Ok(mut w) = s_camp.try_borrow_mut() {
+            sync_vehicle_scene_placements(&mut w, &rig);
+        }
         match res {
             Ok(deployed) => text(
                 "native-world-status",
                 if deployed {
-                    "Camp deployed. Press K to pack before driving."
+                    "Camp deployed — Jayco beds extended & Starlink online"
                 } else {
-                    "Camp packed — ready to drive."
+                    "Camp packed for travel — Jayco wound down & Starlink stowed"
                 },
             ),
             Err(reason) => text("native-world-status", reason),
@@ -4326,6 +4478,238 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         );
     })?;
 
+    // Poet Radial Context Orb Action Handler: executes contextual 3D object actions
+    // dispatched from the Radial Context Orb (`webizen:orb-action`).
+    let s_orb = state.clone();
+    event(win.unchecked_ref(), "webizen:orb-action", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let action = detail_str(&detail, "action")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase();
+        let asset_id = detail_str(&detail, "asset_id").unwrap_or_default();
+        let label = detail_str(&detail, "label").unwrap_or_default();
+        match action.as_str() {
+            "drive" => {
+                set_vehicle_active(&s_orb, Some(true));
+            }
+            "hitch" => {
+                let (was_hitched, too_far, attached, rig) = PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    let was_hitched = br.vehicle.trailer.hitch_attached;
+                    let dist_to_trailer = if !br.vehicle.trailer_present {
+                        f64::INFINITY
+                    } else if br.vehicle.active {
+                        br.vehicle.hitch_distance_m()
+                    } else {
+                        let car_d = br.vehicle.hitch_distance_m();
+                        if current_mode() == MovementMode::WalkExplore {
+                            let (pos, _, _, _) = super::locomotion::walker_pose();
+                            let walk_d = (pos[0] - br.vehicle.trailer.x)
+                                .hypot(pos[2] - br.vehicle.trailer.z);
+                            car_d.max(walk_d)
+                        } else {
+                            car_d
+                        }
+                    };
+                    if !was_hitched && dist_to_trailer > 4.5 {
+                        return (false, true, false, br.vehicle.clone());
+                    }
+                    let attached = br.vehicle.toggle_hitch();
+                    if attached && br.vehicle.camp_deployed {
+                        br.vehicle.camp_deployed = false;
+                    }
+                    (was_hitched, false, attached, br.vehicle.clone())
+                });
+                if let Ok(mut w) = s_orb.try_borrow_mut() {
+                    sync_vehicle_scene_placements(&mut w, &rig);
+                }
+                text(
+                    "native-world-status",
+                    if too_far || (!was_hitched && !attached) {
+                        "Move closer to camper hitch."
+                    } else if attached {
+                        "Camper trailer hitched — stabilizer jacks retracted (+4 cm clearance)."
+                    } else {
+                        "Camper trailer unhitched — stabilizer jacks lowered."
+                    },
+                );
+                publish_vehicle_state(&rig);
+            }
+            "pack-camp" => {
+                let (res, rig) = PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    let res = br.vehicle.toggle_camp_deploy();
+                    (res, br.vehicle.clone())
+                });
+                if let Ok(mut w) = s_orb.try_borrow_mut() {
+                    sync_vehicle_scene_placements(&mut w, &rig);
+                }
+                match res {
+                    Ok(deployed) => text(
+                        "native-world-status",
+                        if deployed {
+                            "Camp deployed — Jayco beds extended & Starlink online"
+                        } else {
+                            "Camp packed for travel — Jayco wound down & Starlink stowed"
+                        },
+                    ),
+                    Err(reason) => text("native-world-status", reason),
+                }
+                publish_vehicle_state(&rig);
+            }
+            "lights" => {
+                let (on, rig) = PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    let on = br.vehicle.toggle_headlights();
+                    (on, br.vehicle.clone())
+                });
+                if let Ok(mut w) = s_orb.try_borrow_mut() {
+                    w.receipt["vehicle_headlights"] = json!({
+                        "on": on,
+                        "vehicle_id": rig.descriptor.id,
+                    });
+                }
+                text(
+                    "native-world-status",
+                    if on { "Headlights ON" } else { "Headlights OFF" },
+                );
+                publish_vehicle_state(&rig);
+            }
+            "anatomy" => {
+                let target_subject = if asset_id.is_empty()
+                    || is_explorer_tim_subject(&asset_id)
+                    || asset_id.to_ascii_lowercase().contains("explorer")
+                {
+                    Some(EXPLORER_TIM_SUBJECT_ID.to_string())
+                } else {
+                    Some(asset_id.clone())
+                };
+                apply_subject_aware_anatomy(&s_orb, Some(true), target_subject, None);
+            }
+            "rhizosphere" => {
+                if let Ok(mut w) = s_orb.try_borrow_mut() {
+                    let active = super::locomotion::toggle_rhizosphere_xray(&mut w);
+                    PLAY_BRIDGE.with(|b| {
+                        b.borrow_mut().rhizosphere_lens.set_active(active, None);
+                    });
+                    publish_ewm_state(&mut w);
+                    text(
+                        "native-world-status",
+                        if active {
+                            "Rhizosphere X-Ray ON — underground root & mycorrhizal network exposed."
+                        } else {
+                            "Rhizosphere X-Ray OFF."
+                        },
+                    );
+                }
+            }
+            "inspect" => {
+                if let Ok(mut w) = s_orb.try_borrow_mut() {
+                    if !asset_id.is_empty() {
+                        let placement_id = w
+                            .scene
+                            .assets
+                            .iter()
+                            .find(|a| a.id == asset_id)
+                            .and_then(|a| a.placements.first())
+                            .map(|p| p.id.clone())
+                            .unwrap_or_else(|| asset_id.clone());
+                        let _ = fill_toolbox(&mut w, &placement_id, &asset_id);
+                        if !label.is_empty() {
+                            text("native-world-status", &format!("Inspecting {label}."));
+                        }
+                    } else {
+                        let _ = interact_nearest(&mut w);
+                    }
+                }
+            }
+            "community-grounds" => {
+                relocate_to_place(
+                    &s_orb,
+                    52.0,
+                    148.0,
+                    -0.85,
+                    "Cotter Campground & Community Grounds",
+                    Some("community-grounds"),
+                    true,
+                );
+            }
+            _ => {}
+        }
+    })?;
+
+    // Star Taxi 6-DOF Flight Camera Presets (`webizen:star-taxi-camera`: "chase" | "thruster" | "cockpit")
+    let s_taxi_cam = state.clone();
+    event(win.unchecked_ref(), "webizen:star-taxi-camera", move |e| {
+        let raw_mode = event_detail(&e)
+            .and_then(|d| {
+                detail_str(&d, "mode")
+                    .or_else(|| detail_str(&d, "camera"))
+                    .or_else(|| detail_str(&d, "preset"))
+            })
+            .unwrap_or_else(|| "chase".to_string())
+            .trim()
+            .to_ascii_lowercase();
+        let (mode_key, yaw_off, pitch, zoom, toast) = match raw_mode.as_str() {
+            "thruster" | "aft-quarter" | "nozzle" => (
+                "thruster",
+                0.42_f32,
+                0.08_f32,
+                6.2_f32,
+                "Star Taxi Camera: Thruster Aft-Quarter",
+            ),
+            "cockpit" | "flight-deck" | "first-person" => (
+                "cockpit",
+                0.0_f32,
+                0.04_f32,
+                1.6_f32,
+                "Star Taxi Camera: Flight Deck",
+            ),
+            _ => (
+                "chase",
+                0.0_f32,
+                0.22_f32,
+                12.0_f32,
+                "Star Taxi Camera: Elevated Chase",
+            ),
+        };
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            br.star_taxi_cam_mode = mode_key.to_string();
+            br.star_taxi_cam_yaw_off = yaw_off;
+            br.star_taxi_cam_pitch = pitch;
+            br.star_taxi_cam_zoom = zoom;
+        });
+        if let Ok(mut w) = s_taxi_cam.try_borrow_mut() {
+            let _ = super::locomotion::set_perspective(&mut w, mode_key != "cockpit");
+            if super::locomotion::current_regime() != ScaleRegime::LocalEnu
+                || super::space_taxi::is_boarded()
+                || is_convertible_craft_flying()
+            {
+                let core_yaw = super::locomotion::with_core_mut(|c| {
+                    c.fly_zoom = zoom;
+                    c.yaw
+                });
+                w.camera.yaw = core_yaw + yaw_off;
+                w.camera.pitch = pitch;
+                w.camera.zoom = zoom;
+                w.camera.target = if mode_key == "cockpit" {
+                    [0.0, 0.32, 0.0]
+                } else if mode_key == "thruster" {
+                    [0.0, 0.15, 0.0]
+                } else {
+                    [0.0, 0.45, 0.0]
+                };
+                w.goal = w.camera.clone();
+                let _ = set_camera(&mut w);
+            }
+        }
+        text("native-world-status", toast);
+    })?;
+
     // Field Guide -> Visit safe landing (P0-09): after ui.rs's focus_species_in_world sets
     // w.goal.target, offset Tim ~3.5 m back along the approach vector, clamped outside camp
     // obstacles and above water level + 0.35 m.
@@ -4635,29 +5019,61 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             .as_ref()
             .map(|sn| sn.encounter_emergence > 0.002)
             .unwrap_or(false);
-        let (should_publish, should_animate_wildlife, should_publish_vehicle, vehicle_mode_changed) =
-            PLAY_BRIDGE.with(|b| {
-                let br = b.borrow();
-                let veh_changed = vehicle_active != br.last_vehicle_active;
-                let pub_now = mode != br.last_mode
-                    || rhizo != br.last_rhizosphere_active
-                    || veh_changed
-                    || (stamp - br.last_publish_ms) >= 500.0;
-                let has_cotter_fauna = !br.wildlife_homes.is_empty();
-                let anim_now = if !in_local_enu {
-                    false
-                } else if vehicle_active || actively_walking {
-                    (stamp - br.last_wildlife_sync_ms) >= 40.0
-                } else if encounter_animating {
-                    (stamp - br.last_wildlife_sync_ms) >= 75.0
-                } else if has_cotter_fauna {
-                    (stamp - br.last_wildlife_sync_ms) >= 180.0
-                } else {
-                    false
-                };
-                let veh_pub = in_local_enu && (vehicle_active || pub_now);
-                (pub_now, anim_now, veh_pub, veh_changed)
-            });
+        let (
+            should_publish,
+            should_animate_wildlife,
+            should_publish_vehicle,
+            vehicle_mode_changed,
+            camp_anim_dirty,
+            last_asset_count,
+        ) = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let veh_changed = vehicle_active != br.last_vehicle_active;
+            let camp_target = if vehicle_snapshot.camp_deployed
+                && !vehicle_snapshot.trailer.hitch_attached
+            {
+                1.0_f64
+            } else {
+                0.0_f64
+            };
+            let camp_step = (wall_dt_s * 2.4).clamp(0.01, 0.25);
+            let prev_t = br.camp_deploy_t;
+            if (br.camp_deploy_t - camp_target).abs() <= camp_step {
+                br.camp_deploy_t = camp_target;
+            } else if br.camp_deploy_t < camp_target {
+                br.camp_deploy_t += camp_step;
+            } else {
+                br.camp_deploy_t -= camp_step;
+            }
+            let camp_changed = vehicle_snapshot.camp_deployed != br.last_camp_deployed
+                || (br.camp_deploy_t - prev_t).abs() > 1e-5;
+            br.last_camp_deployed = vehicle_snapshot.camp_deployed;
+            let pub_now = mode != br.last_mode
+                || rhizo != br.last_rhizosphere_active
+                || veh_changed
+                || (stamp - br.last_publish_ms) >= 500.0;
+            let has_cotter_fauna = !br.wildlife_homes.is_empty();
+            let anim_now = if !in_local_enu {
+                false
+            } else if vehicle_active || actively_walking {
+                (stamp - br.last_wildlife_sync_ms) >= 40.0
+            } else if encounter_animating {
+                (stamp - br.last_wildlife_sync_ms) >= 75.0
+            } else if has_cotter_fauna {
+                (stamp - br.last_wildlife_sync_ms) >= 180.0
+            } else {
+                false
+            };
+            let veh_pub = in_local_enu && (vehicle_active || pub_now);
+            (
+                pub_now,
+                anim_now,
+                veh_pub,
+                veh_changed,
+                camp_changed || br.last_scene_asset_count == 0,
+                br.last_scene_asset_count,
+            )
+        });
 
         if should_publish {
             if let Some(ref sn) = act_snap {
@@ -4668,7 +5084,17 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             publish_vehicle_state(&vehicle_snapshot);
         }
 
-        if (in_local_enu && (vehicle_active || actively_walking || should_animate_wildlife))
+        let scene_assets_changed = in_local_enu
+            && s.try_borrow()
+                .map(|w| !w.upload.is_null() && w.scene.assets.len() != last_asset_count)
+                .unwrap_or(false);
+
+        if (in_local_enu
+            && (vehicle_active
+                || actively_walking
+                || should_animate_wildlife
+                || camp_anim_dirty
+                || scene_assets_changed))
             || should_publish
         {
             if let Ok(mut w) = s.try_borrow_mut() {
@@ -4678,10 +5104,17 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                     request_local_explorer_stream(&s, &w);
                     request_local_river_habitat_stream(&s, &w);
                     request_local_ambient_wildlife_stream(&s, &w);
+                    let cur_assets_len = w.scene.assets.len();
+                    let need_asset_sync = !w.upload.is_null() && cur_assets_len != last_asset_count;
+                    if need_asset_sync {
+                        PLAY_BRIDGE.with(|b| {
+                            b.borrow_mut().last_scene_asset_count = cur_assets_len;
+                        });
+                    }
                     if vehicle_active {
                         instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
                         apply_vehicle_camera(&mut w, &vehicle_snapshot);
-                    } else if vehicle_mode_changed {
+                    } else if vehicle_mode_changed || camp_anim_dirty || need_asset_sync {
                         instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
                     }
                     if should_animate_wildlife {
@@ -6827,6 +7260,20 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
             local_nav_dir,
             space_clock_s,
         );
+        if !taxi_boarded && !craft_flying {
+            for asset in &mut w.scene.assets {
+                if is_thruster_plume_asset_id(&asset.id) {
+                    let aid = asset.id.clone();
+                    local_dirty |= upsert_single_placement(
+                        asset,
+                        &aid,
+                        [0.0, -500.0, 0.0],
+                        [0.0, 0.0, 0.0, 1.0],
+                        [0.01, 0.01, 0.01],
+                    );
+                }
+            }
+        }
         if !w.upload.is_null() && local_dirty {
             flush_resident_instances(w);
         }
@@ -7025,16 +7472,47 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
         }
     }
 
-    // Free 3rd-person Chase Camera behind ocs-star-taxi at [0, -0.50, 0] (NEVER lock onto Earth).
-    let chase_zoom = if third_person {
-        super::space_taxi::CHASE_ZOOM
-    } else {
-        super::space_taxi::COCKPIT_FIRST_PERSON_ZOOM
-    };
-    w.camera.target = [0.0, 0.20, 0.0];
+    // Star Taxi 6-DOF Flight Camera (B5-01/B5-02): default elevated aft-chase cleanly behind and
+    // above the tail (`pitch = 0.22`, `zoom = 12.0`, positive elevation) so it never pitches under
+    // the flat red belly, plus `"thruster"` and `"cockpit"` presets via `webizen:star-taxi-camera`.
+    let (cam_mode, cam_yaw_off, cam_pitch_preset, cam_zoom_preset) = PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        (
+            br.star_taxi_cam_mode.clone(),
+            br.star_taxi_cam_yaw_off,
+            br.star_taxi_cam_pitch,
+            br.star_taxi_cam_zoom,
+        )
+    });
+    let (chase_target, chase_zoom, desired_yaw, desired_pitch) =
+        if !third_person || cam_mode == "cockpit" {
+            (
+                [0.0, 0.32, 0.0],
+                1.6_f32,
+                core_yaw,
+                (core_pitch + 0.04).clamp(-0.65, 0.65),
+            )
+        } else if cam_mode == "thruster" {
+            (
+                [0.0, 0.15, 0.0],
+                cam_zoom_preset,
+                core_yaw + cam_yaw_off,
+                (core_pitch * 0.25 + cam_pitch_preset).clamp(0.06, 0.65),
+            )
+        } else {
+            (
+                [0.0, 0.45, 0.0],
+                cam_zoom_preset,
+                core_yaw + cam_yaw_off,
+                (core_pitch * 0.35 + cam_pitch_preset).clamp(0.14, 0.72),
+            )
+        };
+    w.camera.target = chase_target;
     if current_mode() != MovementMode::ObserveOrbit {
-        w.camera.yaw = core_yaw;
-        w.camera.pitch = core_pitch;
+        w.camera.yaw = desired_yaw;
+        w.camera.pitch = desired_pitch;
+    } else if w.drag.is_none() && w.camera.pitch < 0.14 {
+        w.camera.pitch = cam_pitch_preset.max(0.14);
     }
     w.camera.zoom = chase_zoom;
     w.goal = w.camera.clone();
@@ -7221,6 +7699,158 @@ pub(super) fn consume_pick(w: &mut World) -> Result<bool, JsValue> {
     Ok(true)
 }
 
+fn classify_picked_asset_kind(w: &World, asset_id: &str) -> &'static str {
+    let lower = asset_id.to_ascii_lowercase();
+    if lower == "jayco-1980s-vintage-camper"
+        || lower.starts_with("vintage-windup-camper")
+        || lower.contains("camper")
+        || lower.contains("jayco")
+    {
+        return "camper";
+    }
+    if lower.starts_with("car-passat-b7")
+        || lower.starts_with("era-vehicle-")
+        || lower == "ocs-star-taxi"
+        || lower.contains("vehicle")
+        || lower.contains("taxi")
+    {
+        return "vehicle";
+    }
+    if lower.starts_with("starlink-mini")
+        || lower.starts_with("solar-array")
+        || lower.starts_with("field-studio-")
+        || lower.contains("awning")
+        || lower.contains("desk")
+        || lower.contains("laptop")
+    {
+        return "camp-gear";
+    }
+    if is_explorer_tim_subject(&lower)
+        || lower.contains("explorer")
+        || lower.contains("pilot")
+        || lower.starts_with("humancentrichealth-")
+    {
+        return "explorer";
+    }
+    let norm = lower.strip_suffix("-rhizosphere").unwrap_or(&lower);
+    let species_kingdom = PLAY_BRIDGE.with(|b| {
+        b.borrow()
+            .species_entries
+            .iter()
+            .find(|s| s.slug == norm || s.slug == lower)
+            .map(|s| s.kingdom.clone())
+    });
+    if let Some(kingdom) = species_kingdom {
+        if kingdom.eq_ignore_ascii_case("Animalia") || kingdom.to_ascii_lowercase().contains("fauna") {
+            return "fauna";
+        }
+        return "flora";
+    }
+    if species_for_asset(w, asset_id).is_some() {
+        if lower.contains("kangaroo")
+            || lower.contains("platypus")
+            || lower.contains("wombat")
+            || lower.contains("magpie")
+            || lower.contains("kookaburra")
+            || lower.contains("cockatoo")
+            || lower.contains("rosella")
+            || lower.contains("echidna")
+            || lower.contains("wallaby")
+            || lower.contains("koala")
+            || lower.contains("possum")
+            || lower.contains("galah")
+            || lower.contains("emu")
+        {
+            return "fauna";
+        }
+        return "flora";
+    }
+    if lower.starts_with("ambient-")
+        || lower.contains("kangaroo")
+        || lower.contains("platypus")
+        || lower.contains("wombat")
+        || lower.contains("magpie")
+        || lower.contains("kookaburra")
+        || lower.contains("bird")
+        || lower.contains("fish")
+        || lower.contains("frog")
+    {
+        return "fauna";
+    }
+    if lower.contains("eucalyptus")
+        || lower.contains("acacia")
+        || lower.contains("casuarina")
+        || lower.contains("banksia")
+        || lower.contains("grevillea")
+        || lower.contains("callistemon")
+        || lower.contains("lomandra")
+        || lower.contains("tree")
+        || lower.contains("shrub")
+        || lower.contains("grass")
+        || lower.contains("fern")
+        || lower.contains("rhizosphere")
+    {
+        return "flora";
+    }
+    "structure"
+}
+
+fn display_label_for_picked_asset(w: &World, asset_id: &str) -> String {
+    if asset_id == "jayco-1980s-vintage-camper" {
+        return "1980s Vintage Jayco Camper".to_string();
+    }
+    if asset_id.starts_with("car-passat-b7") {
+        return "VW Passat B7 Wagon".to_string();
+    }
+    if asset_id == "ocs-star-taxi" {
+        return "OCS Star Taxi".to_string();
+    }
+    if asset_id.starts_with("starlink-mini") {
+        return "Starlink Mini Dish".to_string();
+    }
+    if asset_id.starts_with("solar-array") {
+        return "Solar Array".to_string();
+    }
+    if is_explorer_tim_subject(asset_id) {
+        return EXPLORER_TIM_SUBJECT_LABEL.to_string();
+    }
+    if let Some(lbl) = w
+        .macros
+        .as_ref()
+        .and_then(|live| live.group_id_for_asset(asset_id).and_then(|g| live.group_label_for(g)))
+    {
+        return lbl.to_string();
+    }
+    let norm = asset_id.strip_suffix("-rhizosphere").unwrap_or(asset_id);
+    if let Some(sp_lbl) = PLAY_BRIDGE.with(|b| {
+        b.borrow()
+            .species_entries
+            .iter()
+            .find(|s| s.slug == norm || s.slug == asset_id)
+            .map(|s| {
+                if s.vernacular_name.is_empty() {
+                    s.scientific_name.clone()
+                } else {
+                    s.vernacular_name.clone()
+                }
+            })
+    }) {
+        return sp_lbl;
+    }
+    let base = asset_id.split("--").next().unwrap_or(asset_id);
+    base.split('-')
+        .filter(|p| !p.is_empty())
+        .map(|part| {
+            let mut chars = part.chars();
+            match chars.next() {
+                Some(first) => format!("{}{}", first.to_ascii_uppercase(), chars.as_str()),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Click-to-toolbox: CPU screen pick opens actions immediately; GPU pick may refine.
 pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) -> Result<(), JsValue> {
     if !w.pending_pick {
@@ -7232,6 +7862,21 @@ pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) ->
     }
     if let Some((placement_id, asset_id)) = nearest_asset(w, x, y, width, height) {
         fill_toolbox(w, &placement_id, &asset_id)?;
+        let rect = w.canvas.get_bounding_client_rect();
+        let client_x = rect.left() + (x as f64) * rect.width() / (width.max(1) as f64);
+        let client_y = rect.top() + (y as f64) * rect.height() / (height.max(1) as f64);
+        let display_label = display_label_for_picked_asset(w, &asset_id);
+        let kind = classify_picked_asset_kind(w, &asset_id);
+        super::ui::emit_custom_event(
+            "webizen:radial-orb-open",
+            &json!({
+                "x": client_x,
+                "y": client_y,
+                "asset_id": asset_id,
+                "label": display_label,
+                "kind": kind,
+            }),
+        );
         w.receipt["play_pick"] = json!("cpu");
         w.receipt["picked_pixel"] = json!([x, y]);
         return Ok(());
@@ -7239,12 +7884,14 @@ pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) ->
     if super::locomotion::current_mode() == super::locomotion::MovementMode::WalkExplore
         && super::locomotion::tap_terrain_at(w, x, y, width, height)
     {
+        close_toolbox();
         w.receipt["play_pick"] = json!("tap-walk");
         w.receipt["picked_pixel"] = json!([x, y]);
         text("native-world-status", "Walking toward tapped point. Tap an object or press E to inspect.");
         return Ok(());
     }
-    show_empty_toolbox("this");
+    // Empty sky/ground click: close any open toolbox silently (no "This: Nothing to do with this yet." popup).
+    close_toolbox();
     w.play_focus_group = None;
     w.receipt["play_pick"] = json!("cpu-miss");
     w.receipt["picked_pixel"] = json!([x, y]);
@@ -8036,7 +8683,10 @@ fn nearest_asset(w: &World, x: f32, y: f32, width: u32, height: u32) -> Option<(
     let mut best_group: Option<(f32, f32, String, String)> = None;
     let mut best_any: Option<(f32, f32, String, String)> = None;
     for asset in &w.scene.assets {
-        if asset.id == "gpu-suffix" || asset.id.starts_with("catchment-600m-") {
+        if asset.id == "gpu-suffix"
+            || asset.id == "habitat-terrain"
+            || asset.id.starts_with("catchment-600m-")
+        {
             continue;
         }
         if let Some(ids) = uploaded.as_ref() {
@@ -8057,6 +8707,9 @@ fn nearest_asset(w: &World, x: f32, y: f32, width: u32, height: u32) -> Option<(
             .is_some();
         if has_placement {
             for placement in &asset.placements {
+                if placement.translation[1] < -200.0 || placement.scale[0] < 0.05 {
+                    continue;
+                }
                 consider_point(
                     &vp,
                     [

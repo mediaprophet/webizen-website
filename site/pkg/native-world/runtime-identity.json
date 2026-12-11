@@ -3,11 +3,11 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 14017526,
-    "sha256": "65369263cdc951eec48062a7a8b353727665d1ee5cfa55b6d2d7c46871d0da1b"
+    "bytes": 14046488,
+    "sha256": "606499e0eb04d2678110a1460b734ad78f074afb5c7812f7818cc33ddd5e8654"
   },
-  "generated_loader_sha256": "b5dfe8d5806f846e0a665ae591892e5aeb994538d3b14468822b19f0251d0665",
-  "host_source_fingerprint": "333caf95defb590d2896a79d1f0b078590cf84231aeca2867b189e4944bd7991",
+  "generated_loader_sha256": "346124c1d9f89643f6e13ac7664c42e12ce0a8ab7480ba97521ecfd6a3dfcf7e",
+  "host_source_fingerprint": "37793db81645d55bdb65f01183ff55869298976f844b6749562b8df9d13bec77",
   "cargo_lock_sha256": "da726ca18672fae0c7ebc66ad0436ebe49af0eedb9ebb22087ffaf80bb3bd588",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",

@@ -397,6 +397,9 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     install_window_debug_api()?;
     install_hud_listeners(state)?;
     install_star_taxi_cabin_overlay()?;
+    if let Some(win) = web_sys::window() {
+        install_radial_orb_menu(&doc(), &win)?;
+    }
     apply_initial_hash_tour_stop(state)?;
     sync_mode_ui(
         super::locomotion::current_mode(),
@@ -436,6 +439,7 @@ pub(super) fn set_clean_view(active: bool) {
         set_help_modal_open(false);
         set_anatomy_drawer_open(false);
         set_atlas_drawer_open(false);
+        close_radial_orb();
     }
     sync_minimap_visibility();
     if let Some(btn) = doc().get_element_by_id("native-clean-view-toggle") {
@@ -462,12 +466,81 @@ pub(super) fn set_clean_view(active: bool) {
 }
 
 const STAR_TAXI_PATH_PICKER_ID: &str = "star-taxi-path-picker";
+const STAR_TAXI_CAM_BAR_ID: &str = "star-taxi-cam-bar";
+const RADIAL_ORB_ID: &str = "native-radial-orb";
+
+fn sync_star_taxi_cam_buttons(active_view: &str) {
+    let Some(bar) = doc().get_element_by_id(STAR_TAXI_CAM_BAR_ID) else {
+        return;
+    };
+    if let Ok(nodes) = bar.query_selector_all("button[data-star-taxi-cam]") {
+        for i in 0..nodes.length() {
+            if let Some(btn) = nodes.get(i).and_then(|n| n.dyn_into::<Element>().ok()) {
+                let is_active = btn
+                    .get_attribute("data-star-taxi-cam")
+                    .as_deref()
+                    .map(|v| v.eq_ignore_ascii_case(active_view))
+                    .unwrap_or(false);
+                let _ = btn.set_attribute("aria-pressed", if is_active { "true" } else { "false" });
+            }
+        }
+    }
+}
 
 fn install_star_taxi_cabin_overlay() -> Result<(), JsValue> {
     super::instruments::star_taxi_hud::install()?;
     let Some(root) = doc().get_element_by_id(super::instruments::star_taxi_hud::HUD_ROOT_ID) else {
         return Ok(());
     };
+    if doc().get_element_by_id(STAR_TAXI_CAM_BAR_ID).is_none() {
+        let cam_row = doc().create_element("div")?;
+        cam_row.set_id(STAR_TAXI_CAM_BAR_ID);
+        cam_row.set_attribute("role", "group")?;
+        cam_row.set_attribute("aria-label", "Star Taxi camera view")?;
+
+        let cam_label = doc().create_element("span")?;
+        cam_label.set_class_name("star-taxi-cam-label");
+        cam_label.set_text_content(Some("CAM"));
+        cam_row.append_child(&cam_label)?;
+
+        for (view, label) in [
+            ("chase", "Chase"),
+            ("thruster", "Thruster"),
+            ("cockpit", "Cockpit"),
+        ] {
+            let btn = doc().create_element("button")?;
+            btn.set_attribute("type", "button")?;
+            btn.set_class_name("native-pill star-taxi-cam-btn");
+            btn.set_attribute("data-star-taxi-cam", view)?;
+            btn.set_attribute("aria-pressed", if view == "chase" { "true" } else { "false" })?;
+            btn.set_attribute("aria-label", &format!("Switch Star Taxi camera to {label}"))?;
+            btn.set_text_content(Some(label));
+            let view_name = view.to_string();
+            event(btn.unchecked_ref(), "click", move |_| {
+                sync_star_taxi_cam_buttons(&view_name);
+                emit_custom_event("webizen:star-taxi-camera", &json!({ "view": view_name }));
+            })?;
+            cam_row.append_child(&btn)?;
+        }
+
+        if let Some(path_panel) =
+            doc().get_element_by_id(super::instruments::star_taxi_hud::PANEL_PATH_ID)
+        {
+            let _ = root.insert_before(&cam_row, Some(&path_panel));
+        } else {
+            root.append_child(&cam_row)?;
+        }
+
+        if let Some(win) = web_sys::window() {
+            event(win.unchecked_ref(), "webizen:star-taxi-camera", move |e| {
+                if let Ok(detail) = js_sys::Reflect::get(e.as_ref(), &"detail".into()) {
+                    if let Some(view) = read_js_string(&detail, "view") {
+                        sync_star_taxi_cam_buttons(&view);
+                    }
+                }
+            })?;
+        }
+    }
     if doc().get_element_by_id(STAR_TAXI_PATH_PICKER_ID).is_some() {
         return Ok(());
     }
@@ -573,6 +646,208 @@ fn overlay_star_taxi_cabin_hud() {
     }
 }
 
+fn close_radial_orb() {
+    let Some(orb) = doc().get_element_by_id(RADIAL_ORB_ID) else {
+        return;
+    };
+    let _ = orb.set_attribute("data-open", "false");
+    let _ = orb.set_attribute("hidden", "");
+}
+
+fn radial_orb_pills_for_kind(kind: &str) -> &'static [(&'static str, &'static str)] {
+    match kind.trim().to_ascii_lowercase().as_str() {
+        "vehicle" => &[
+            ("Drive (F)", "drive"),
+            ("Hitch / Unhitch", "hitch"),
+            ("Lights (L)", "lights"),
+            ("Inspect", "inspect"),
+        ],
+        "camper" => &[
+            ("Pack / Deploy Camp", "pack-camp"),
+            ("Hitch to Car", "hitch"),
+            ("Inspect", "inspect"),
+            ("Community Grounds", "community-grounds"),
+        ],
+        "camp-gear" => &[
+            ("Pack / Deploy Gear", "pack-camp"),
+            ("Inspect", "inspect"),
+        ],
+        "explorer" => &[
+            ("My Anatomy Dyad", "anatomy"),
+            ("Inspect", "inspect"),
+        ],
+        "fauna" => &[
+            ("Inspect Species", "inspect"),
+            ("Anatomy Layer", "anatomy"),
+        ],
+        "flora" => &[
+            ("Inspect Species", "inspect"),
+            ("Rhizosphere X-Ray", "rhizosphere"),
+            ("Anatomy Layer", "anatomy"),
+        ],
+        "structure" => &[
+            ("Inspect Structure", "inspect"),
+            ("Community Grounds", "community-grounds"),
+        ],
+        _ => &[("Inspect", "inspect")],
+    }
+}
+
+fn install_radial_orb_menu(
+    doc: &web_sys::Document,
+    win: &web_sys::Window,
+) -> Result<(), JsValue> {
+    if doc.get_element_by_id(RADIAL_ORB_ID).is_some() {
+        return Ok(());
+    }
+    let orb = doc.create_element("div")?;
+    orb.set_id(RADIAL_ORB_ID);
+    orb.set_attribute("role", "menu")?;
+    orb.set_attribute("aria-label", "Poet contextual activity orb")?;
+    orb.set_attribute("data-open", "false")?;
+    orb.set_attribute("hidden", "")?;
+    if let Some(body) = doc.body() {
+        body.append_child(&orb)?;
+    }
+
+    event(orb.unchecked_ref(), "click", move |e| {
+        let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
+            return;
+        };
+        let mut cur = Some(target);
+        while let Some(el) = cur {
+            if el.get_attribute("data-orb-close").as_deref() == Some("1") {
+                e.stop_propagation();
+                close_radial_orb();
+                return;
+            }
+            if let Some(action) = el.get_attribute("data-orb-action") {
+                e.stop_propagation();
+                let asset_id = el.get_attribute("data-orb-asset-id").unwrap_or_default();
+                let label = el.get_attribute("data-orb-label").unwrap_or_default();
+                emit_custom_event(
+                    "webizen:orb-action",
+                    &json!({
+                        "action": action,
+                        "asset_id": asset_id,
+                        "label": label,
+                    }),
+                );
+                close_radial_orb();
+                return;
+            }
+            if el.id() == RADIAL_ORB_ID {
+                break;
+            }
+            cur = el.parent_element();
+        }
+    })?;
+
+    let doc_open = doc.clone();
+    let win_open = win.clone();
+    event(win.unchecked_ref(), "webizen:radial-orb-open", move |e| {
+        let Ok(detail) = js_sys::Reflect::get(e.as_ref(), &"detail".into()) else {
+            return;
+        };
+        let Some(orb) = doc_open.get_element_by_id(RADIAL_ORB_ID) else {
+            return;
+        };
+        let vw = win_open
+            .inner_width()
+            .ok()
+            .and_then(|v| v.as_f64())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(1280.0);
+        let vh = win_open
+            .inner_height()
+            .ok()
+            .and_then(|v| v.as_f64())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(720.0);
+        let raw_x = read_js_f64(&detail, "x").unwrap_or(vw * 0.5);
+        let raw_y = read_js_f64(&detail, "y").unwrap_or(vh * 0.5);
+        let cx = if vw <= 280.0 {
+            vw * 0.5
+        } else {
+            raw_x.clamp(140.0, vw - 140.0)
+        };
+        let cy = if vh <= 280.0 {
+            vh * 0.5
+        } else {
+            raw_y.clamp(140.0, vh - 140.0)
+        };
+        let asset_id = read_js_string(&detail, "asset_id").unwrap_or_default();
+        let label_raw = read_js_string(&detail, "label").unwrap_or_else(|| "Object".to_string());
+        let label = clean_label(&label_raw).to_string();
+        let kind = read_js_string(&detail, "kind").unwrap_or_default();
+
+        orb.set_text_content(None);
+        let _ = orb.set_attribute("data-asset-id", &asset_id);
+        let _ = orb.set_attribute("data-kind", &kind);
+        let _ = orb.set_attribute("style", &format!("left:{cx:.1}px;top:{cy:.1}px;"));
+
+        if let Ok(ring) = doc_open.create_element("div") {
+            ring.set_class_name("radial-orb-ring");
+            let _ = ring.set_attribute("aria-hidden", "true");
+            let _ = orb.append_child(&ring);
+        }
+
+        if let Ok(center) = doc_open.create_element("button") {
+            let _ = center.set_attribute("type", "button");
+            center.set_class_name("radial-orb-center");
+            let _ = center.set_attribute("data-orb-close", "1");
+            let _ = center.set_attribute("aria-label", &format!("Close {label} menu"));
+            if let Ok(title_el) = doc_open.create_element("span") {
+                title_el.set_class_name("radial-orb-title");
+                title_el.set_text_content(Some(&label));
+                let _ = center.append_child(&title_el);
+            }
+            if let Ok(close_el) = doc_open.create_element("span") {
+                close_el.set_class_name("radial-orb-close");
+                close_el.set_text_content(Some("×"));
+                let _ = close_el.set_attribute("aria-hidden", "true");
+                let _ = center.append_child(&close_el);
+            }
+            let _ = orb.append_child(&center);
+        }
+
+        let pills = radial_orb_pills_for_kind(&kind);
+        let count = pills.len().min(5);
+        for (idx, (pill_label, action)) in pills.iter().take(count).enumerate() {
+            let angle = -std::f64::consts::FRAC_PI_2
+                + std::f64::consts::TAU * (idx as f64) / (count.max(1) as f64);
+            let px = 120.0 + 92.0 * angle.cos();
+            let py = 120.0 + 92.0 * angle.sin();
+            if let Ok(btn) = doc_open.create_element("button") {
+                let _ = btn.set_attribute("type", "button");
+                let _ = btn.set_attribute("role", "menuitem");
+                btn.set_class_name("radial-orb-pill");
+                let _ = btn.set_attribute("data-orb-action", action);
+                let _ = btn.set_attribute("data-orb-asset-id", &asset_id);
+                let _ = btn.set_attribute("data-orb-label", &label);
+                let _ = btn.set_attribute("style", &format!("left:{px:.1}px;top:{py:.1}px;"));
+                btn.set_text_content(Some(pill_label));
+                let _ = orb.append_child(&btn);
+            }
+        }
+
+        let _ = orb.remove_attribute("hidden");
+        let _ = orb.set_attribute("data-open", "true");
+    })?;
+
+    let doc_esc = doc.clone();
+    event(win.unchecked_ref(), "keydown", move |e| {
+        let Ok(k) = e.dyn_into::<KeyboardEvent>() else {
+            return;
+        };
+        if k.key() == "Escape" && is_element_open(&doc_esc, RADIAL_ORB_ID) {
+            close_radial_orb();
+        }
+    })?;
+
+    Ok(())
+}
+
 fn install_compass_scale() -> Result<(), JsValue> {
     let pill = element("native-compass-scale", "aside")?;
     pill.set_attribute("aria-label", "Heading compass, corridor zone, and OCS scale frame")?;
@@ -619,7 +894,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r5"));
+    ver.set_text_content(Some("v0.0.3.4+r6"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -638,8 +913,23 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-world-map-link, #native-world-map-link:hover, #native-world-map-link:visited { text-decoration: none !important; }",
         "#native-vehicle-cluster .veh-gear-box { display: inline-flex; align-items: baseline; gap: 6px !important; }",
         "#native-tour-drawer { top: 108px !important; max-height: calc(100vh - 178px) !important; }",
-        "#star-taxi-hud, .star-taxi-hud { top: 116px !important; left: 16px !important; right: auto !important; width: min(300px, calc(100vw - 32px)) !important; max-width: 300px !important; max-height: calc(100vh - 200px) !important; }",
-        "#native-fly-controls { right: 16px !important; left: auto !important; bottom: 316px !important; }",
+        "#star-taxi-hud, .star-taxi-hud { top: 116px !important; left: 16px !important; right: auto !important; width: min(300px, calc(100vw - 32px)) !important; max-width: 300px !important; max-height: calc(100vh - 280px) !important; overflow-y: auto !important; }",
+        "#star-taxi-cam-bar { display: flex; align-items: center; gap: 5px; margin: 4px 0 8px; flex-wrap: wrap; }",
+        "#star-taxi-cam-bar .star-taxi-cam-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #b8f0d4; margin-right: 2px; }",
+        "#star-taxi-cam-bar .star-taxi-cam-btn { min-height: 24px; padding: 3px 8px; font-size: 10.5px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(16, 44, 36, 0.86); color: #eef6f2; cursor: pointer; }",
+        "#star-taxi-cam-bar .star-taxi-cam-btn:hover { border-color: rgba(223, 192, 119, 0.6); color: #fff6dc; }",
+        "#star-taxi-cam-bar .star-taxi-cam-btn[aria-pressed=\"true\"] { background: #d2a866; color: #0e1714 !important; border-color: #f5e5ba; font-weight: 700; }",
+        "#native-fly-controls { right: 16px !important; left: auto !important; bottom: 336px !important; }",
+        "#native-radial-orb { width: 240px; height: 240px; position: fixed; z-index: 950; pointer-events: none; transform: translate(-50%, -50%) scale(0.92); opacity: 0; transition: opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }",
+        "#native-radial-orb[data-open=\"true\"] { opacity: 1; transform: translate(-50%, -50%) scale(1); }",
+        "#native-radial-orb[hidden], html.clean-view #native-radial-orb { display: none !important; }",
+        "#native-radial-orb .radial-orb-ring { position: absolute; left: 50%; top: 50%; width: 184px; height: 184px; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid rgba(223, 192, 119, 0.30); background: radial-gradient(circle, rgba(16, 46, 38, 0.34) 0%, rgba(9, 26, 21, 0.12) 62%, transparent 74%); box-shadow: 0 0 36px rgba(223, 192, 119, 0.16), inset 0 0 24px rgba(140, 229, 190, 0.08); pointer-events: none; }",
+        "#native-radial-orb .radial-orb-center { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid rgba(223, 192, 119, 0.80); background: radial-gradient(circle at 32% 28%, rgba(34, 84, 68, 0.94), rgba(10, 26, 21, 0.96)); box-shadow: 0 8px 28px rgba(2, 10, 8, 0.74), 0 0 22px rgba(223, 192, 119, 0.28); backdrop-filter: blur(16px) saturate(145%); -webkit-backdrop-filter: blur(16px) saturate(145%); color: #fff7df; pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px; text-align: center; transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }",
+        "#native-radial-orb .radial-orb-center:hover, #native-radial-orb .radial-orb-center:focus-visible { border-color: #f6e3a8; box-shadow: 0 10px 32px rgba(2, 10, 8, 0.82), 0 0 26px rgba(223, 192, 119, 0.44); transform: translate(-50%, -50%) scale(1.05); outline: none; }",
+        "#native-radial-orb .radial-orb-title { font-size: 9.5px; font-weight: 700; line-height: 1.1; color: #fff6dc; max-width: 54px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }",
+        "#native-radial-orb .radial-orb-close { font-size: 13px; line-height: 1; color: #dfc077; font-weight: 700; }",
+        "#native-radial-orb .radial-orb-pill { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.38); background: rgba(11, 30, 24, 0.92); color: #f6f3e8; font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px rgba(2, 10, 8, 0.68), 0 0 14px rgba(223, 192, 119, 0.16); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease, color 120ms ease; }",
+        "#native-radial-orb .radial-orb-pill:hover, #native-radial-orb .radial-orb-pill:focus-visible { background: rgba(210, 168, 102, 0.95); color: #0e1714; border-color: #f6e7bd; transform: translate(-50%, -50%) scale(1.06); outline: none; }",
         "#native-world-status, html.drive-mode #native-world-status, #native-hud-toast, #native-status-toast { left: 50% !important; right: auto !important; bottom: 60px !important; transform: translateX(-50%) !important; text-align: center !important; max-width: min(520px, calc(100vw - 440px)) !important; }",
         "#native-mode-bar button:focus:not(:focus-visible), #native-explore-dock button:focus:not(:focus-visible), #webizen-explorer-bar button:focus:not(:focus-visible), #native-fly-controls button:focus:not(:focus-visible), #native-anatomy-drawer button:focus:not(:focus-visible), #native-atlas-drawer button:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }",
         "#native-mode-bar button:focus-visible, #native-explore-dock button:focus-visible, #webizen-explorer-bar button:focus-visible, #native-fly-controls button:focus-visible, #native-anatomy-drawer button:focus-visible, #native-atlas-drawer button:focus-visible { outline: 2.5px solid var(--accent-gold, #dfc077) !important; outline-offset: 2px !important; }",
@@ -750,11 +1040,11 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #native-world-status, html.drive-mode #native-world-status { left: 12px !important; right: 12px !important; bottom: 56px !important; transform: none !important; max-width: none !important; }",
         "  #native-anatomy-drawer, #native-atlas-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
         "}",
-        "#native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer, #native-atlas-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
-        "#native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar, #native-atlas-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
-        "#native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track, #native-anatomy-drawer::-webkit-scrollbar-track, #native-atlas-drawer::-webkit-scrollbar-track { background: transparent; }",
-        "#native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb, #native-anatomy-drawer::-webkit-scrollbar-thumb, #native-atlas-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
-        "#native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover, #native-anatomy-drawer::-webkit-scrollbar-thumb:hover, #native-atlas-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
+        "#star-taxi-hud, #native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer, #native-atlas-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
+        "#star-taxi-hud::-webkit-scrollbar, #native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar, #native-atlas-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
+        "#star-taxi-hud::-webkit-scrollbar-track, #native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track, #native-anatomy-drawer::-webkit-scrollbar-track, #native-atlas-drawer::-webkit-scrollbar-track { background: transparent; }",
+        "#star-taxi-hud::-webkit-scrollbar-thumb, #native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb, #native-anatomy-drawer::-webkit-scrollbar-thumb, #native-atlas-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
+        "#star-taxi-hud::-webkit-scrollbar-thumb:hover, #native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover, #native-anatomy-drawer::-webkit-scrollbar-thumb:hover, #native-atlas-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
     );
     let d = doc();
     if let Some(existing) = d.get_element_by_id(STYLE_ID) {
