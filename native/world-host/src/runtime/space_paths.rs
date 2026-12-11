@@ -19,6 +19,10 @@ const OCS: &str = "https://webizen.au/ontology/ocs#";
 const RDF_TYPE: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 const RDFS_LABEL: &str = "http://www.w3.org/2000/01/rdf-schema#label";
 const VIEW_XZ_M: f64 = 1.0e6;
+/// Monotonic departure ascent clearance stages (m AGL) before orbital insertion.
+const LOCAL_ASCENT_STAGES_M: [f64; 3] = [50.0, 500.0, 3_500.0];
+/// Minimum heliocentric orbital gate altitude (`12,500 km`).
+const ORBITAL_GATE_ALTITUDE_M: f64 = 12_500_000.0;
 
 #[derive(Clone, Debug)]
 pub struct Waypoint {
@@ -54,6 +58,7 @@ pub struct PathPlayer {
     paths: Vec<ChartedPath>,
     selected: Option<usize>,
     waypoint_index: usize,
+    ascent_stage: usize,
 }
 
 impl PathPlayer {
@@ -73,6 +78,7 @@ impl PathPlayer {
             paths,
             selected: None,
             waypoint_index: 0,
+            ascent_stage: 0,
         })
     }
 
@@ -108,12 +114,14 @@ impl PathPlayer {
             .ok_or_else(|| format!("Unknown charted path {id}"))?;
         self.selected = Some(idx);
         self.waypoint_index = 0;
+        self.ascent_stage = 0;
         Ok(&self.paths[idx])
     }
 
     pub fn clear(&mut self) {
         self.selected = None;
         self.waypoint_index = 0;
+        self.ascent_stage = 0;
     }
 
     pub fn selected_id(&self) -> Option<&str> {
@@ -181,9 +189,38 @@ impl PathPlayer {
         let Some(wp) = self.current_waypoint().cloned() else {
             return false;
         };
-        let Some(target) = waypoint_target(&wp, tree, core.pos) else {
-            return false;
+        let is_orbital_ascent = self
+            .selected_path()
+            .map(|p| p.waypoints.iter().any(|w| w.regime != ScaleRegime::LocalEnu))
+            .unwrap_or(false);
+
+        let target = if is_orbital_ascent && wp.regime == ScaleRegime::LocalEnu {
+            let ground = core.ground_y();
+            while self.ascent_stage < LOCAL_ASCENT_STAGES_M.len()
+                && core.pos[1] >= ground + LOCAL_ASCENT_STAGES_M[self.ascent_stage] - 1.0
+            {
+                self.ascent_stage += 1;
+            }
+            if self.ascent_stage >= LOCAL_ASCENT_STAGES_M.len() {
+                self.advance();
+                core.regime = select_regime_with_hysteresis(core.regime, core.altitude_m());
+                return true;
+            }
+            [
+                core.pos[0],
+                (ground + LOCAL_ASCENT_STAGES_M[self.ascent_stage]).max(core.pos[1]),
+                core.pos[2],
+            ]
+        } else {
+            let Some(mut t) = waypoint_target(&wp, tree, core.pos) else {
+                return false;
+            };
+            if is_orbital_ascent {
+                t[1] = t[1].max(core.pos[1]);
+            }
+            t
         };
+
         let dx = target[0] - core.pos[0];
         let dy = target[1] - core.pos[1];
         let dz = target[2] - core.pos[2];
@@ -191,8 +228,20 @@ impl PathPlayer {
         if !dist.is_finite() {
             return false;
         }
-        if dist <= arrival_m(&wp) {
-            self.advance();
+        let stage_arrival = if is_orbital_ascent && wp.regime == ScaleRegime::LocalEnu {
+            1.0
+        } else {
+            arrival_m(&wp)
+        };
+        if dist <= stage_arrival {
+            if is_orbital_ascent && wp.regime == ScaleRegime::LocalEnu {
+                self.ascent_stage += 1;
+                if self.ascent_stage >= LOCAL_ASCENT_STAGES_M.len() {
+                    self.advance();
+                }
+            } else {
+                self.advance();
+            }
             core.regime = select_regime_with_hysteresis(core.regime, core.altitude_m());
             return true;
         }
@@ -204,8 +253,14 @@ impl PathPlayer {
         core.pos[2] += dz * inv;
         core.eye_y = core.pos[1];
         core.last_speed_mps = speed;
-        if dx * dx + dz * dz > 1e-8 {
+        let horiz = (dx * dx + dz * dz).sqrt();
+        if horiz > 1e-4 {
             core.yaw = (-dx).atan2(-dz) as f32;
+        }
+        if dy > 0.0 {
+            let climb_pitch = -(dy.atan2(horiz.max(1.0)) as f32).clamp(0.0, 0.65);
+            let blend = (1.0 - (-dt * 4.0).exp()) as f32;
+            core.pitch += (climb_pitch - core.pitch) * blend;
         }
         core.regime = select_regime_with_hysteresis(core.regime, core.altitude_m());
         true
@@ -236,7 +291,8 @@ pub fn waypoint_target(wp: &Waypoint, tree: &OcsFrameTree, current: [f64; 3]) ->
             Some([current[0], y, current[2]])
         }
         ScaleRegime::HeliocentricIcrf | ScaleRegime::GalacticCosmos => {
-            let floor = wp.regime.min_altitude_m() * (1.0 + HYSTERESIS_BAND_FRACTION);
+            let floor = (wp.regime.min_altitude_m() * (1.0 + HYSTERESIS_BAND_FRACTION))
+                .max(ORBITAL_GATE_ALTITUDE_M);
             let y = wp.altitude_m.max(floor);
             let (dx, dz) = approach_xz(node);
             Some([dx, y, dz])
@@ -654,12 +710,19 @@ mod tests {
         let mut player = PathPlayer::from_paths(sample_paths()).unwrap();
         player.select("camp-to-moon").unwrap();
         assert_eq!(player.path_card_ascii(), "camp -> LEO -> Moon");
-        let mut core = fly_at([-18.0, 10.0, 31.0]);
+        let mut core = fly_at([-18.0, 16.0, 31.0]);
         let tree = OcsFrameTree::default_webizen_cosmos();
         let mut saw_planetary = false;
         let mut saw_heliocentric = false;
+        let mut prev_y = core.pos[1];
         for _ in 0..800 {
             player.step_flyglide(&mut core, &tree, 0.05);
+            assert!(
+                core.pos[1] >= prev_y - 1e-9,
+                "orbital ascent must climb monotonically: prev={prev_y}, now={}",
+                core.pos[1]
+            );
+            prev_y = core.pos[1];
             if core.regime == ScaleRegime::PlanetaryWgs84 {
                 saw_planetary = true;
             }

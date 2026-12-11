@@ -15,9 +15,12 @@ const CLIP_FADE_S: f64 = 0.15;
 pub const EYE_HEIGHT_M: f64 = 1.65;
 pub const CROUCH_EYE_HEIGHT_M: f64 = 1.08;
 pub const SIT_EYE_HEIGHT_M: f64 = 1.00;
-pub const WALK_BASE_MPS: f64 = 4.6;
+pub const WALK_BASE_MPS: f64 = 1.8;
+pub const WALK_SPRINT_MPS: f64 = 4.4;
 pub const CROUCH_SPEED_MULT: f64 = 0.48;
-pub const SPRINT_MULT: f64 = 1.8;
+pub const SPRINT_MULT: f64 = WALK_SPRINT_MPS / WALK_BASE_MPS;
+pub const FLY_BASE_MPS: f64 = 8.0;
+pub const FLY_SPRINT_MULT: f64 = 3.0;
 pub const CREEK_WATER_LEVEL_M: f64 = 0.24;
 pub const CREEK_WADE_FACTOR: f64 = 0.58;
 pub const SLOPE_CLAMP_DEG: f64 = 32.0;
@@ -300,16 +303,18 @@ pub fn creek_wade_factor(ground_y: f64) -> f64 {
     }
 }
 
-/// Altitude-scaled flight speed accelerating smoothly from `10 m` to `10,000 m+` into orbit.
+/// Altitude-scaled flight speed accelerating smoothly with altitude AGL:
+/// `8 m/s` near ground, `~60 m/s` at valley altitude (`~85 m`), `~450 m/s` at `500 m`,
+/// and smoothly into orbital/heliocentric speeds, with a `3x` Shift boost.
 pub fn fly_speed_mps(altitude_m: f64, sprint: bool) -> f64 {
     let alt = if altitude_m.is_finite() {
         altitude_m.max(0.0)
     } else {
         0.0
     };
-    let base = 12.0 + 0.45 * alt + 0.08 * alt * (1.0 + alt / 500.0).ln();
+    let base = FLY_BASE_MPS + 0.50 * alt + 0.35 * alt * (1.0 + alt / 250.0).ln();
     if sprint {
-        base * SPRINT_MULT
+        base * FLY_SPRINT_MULT
     } else {
         base
     }
@@ -709,7 +714,7 @@ impl LocomotionCore {
                 self.posture = ExplorerPosture::Standing;
             }
         }
-        if ctrl {
+        if ctrl && self.mode == MovementMode::FlyGlide {
             self.keys_down = true;
         }
         if matches!(key, "v" | "V" | "KeyV") && self.mode != MovementMode::ObserveOrbit {
@@ -720,7 +725,7 @@ impl LocomotionCore {
             return false;
         }
         match key {
-            "w" | "W" | "KeyW" | "ArrowUp" => {
+            "w" | "W" | "KeyW" => {
                 self.keys_forward = true;
                 self.walk_goal = None;
                 if self.posture == ExplorerPosture::Sitting {
@@ -728,7 +733,7 @@ impl LocomotionCore {
                 }
                 true
             }
-            "s" | "S" | "KeyS" | "ArrowDown" => {
+            "s" | "S" | "KeyS" => {
                 self.keys_back = true;
                 self.walk_goal = None;
                 if self.posture == ExplorerPosture::Sitting {
@@ -736,7 +741,7 @@ impl LocomotionCore {
                 }
                 true
             }
-            "a" | "A" | "KeyA" | "ArrowLeft" => {
+            "a" | "A" | "KeyA" => {
                 self.keys_left = true;
                 self.walk_goal = None;
                 if self.posture == ExplorerPosture::Sitting {
@@ -744,7 +749,7 @@ impl LocomotionCore {
                 }
                 true
             }
-            "d" | "D" | "KeyD" | "ArrowRight" => {
+            "d" | "D" | "KeyD" => {
                 self.keys_right = true;
                 self.walk_goal = None;
                 if self.posture == ExplorerPosture::Sitting {
@@ -758,6 +763,14 @@ impl LocomotionCore {
                     self.trigger_hop();
                 }
                 true
+            }
+            "q" | "Q" | "KeyQ" => {
+                if self.mode == MovementMode::FlyGlide {
+                    self.keys_down = true;
+                    true
+                } else {
+                    false
+                }
             }
             "c" | "C" | "KeyC" => {
                 if self.mode == MovementMode::FlyGlide {
@@ -796,19 +809,19 @@ impl LocomotionCore {
                 }
                 true
             }
-            "j" | "J" => {
+            "j" | "J" | "KeyJ" | "ArrowLeft" => {
                 self.look_left = true;
                 true
             }
-            "l" | "L" => {
+            "l" | "L" | "KeyL" | "ArrowRight" => {
                 self.look_right = true;
                 true
             }
-            "i" | "I" => {
+            "i" | "I" | "KeyI" | "ArrowUp" => {
                 self.look_up = true;
                 true
             }
-            "k" | "K" => {
+            "k" | "K" | "KeyK" | "ArrowDown" => {
                 self.look_down = true;
                 true
             }
@@ -819,25 +832,29 @@ impl LocomotionCore {
     pub fn keyup(&mut self, key: &str) -> bool {
         let mut used = false;
         match key {
-            "w" | "W" | "KeyW" | "ArrowUp" => {
+            "w" | "W" | "KeyW" => {
                 self.keys_forward = false;
                 used = true;
             }
-            "s" | "S" | "KeyS" | "ArrowDown" => {
+            "s" | "S" | "KeyS" => {
                 self.keys_back = false;
                 used = true;
             }
-            "a" | "A" | "KeyA" | "ArrowLeft" => {
+            "a" | "A" | "KeyA" => {
                 self.keys_left = false;
                 used = true;
             }
-            "d" | "D" | "KeyD" | "ArrowRight" => {
+            "d" | "D" | "KeyD" => {
                 self.keys_right = false;
                 used = true;
             }
             " " | "Space" | "Spacebar" => {
                 self.keys_up = false;
                 used = true;
+            }
+            "q" | "Q" | "KeyQ" => {
+                self.keys_down = false;
+                used = self.mode == MovementMode::FlyGlide;
             }
             "c" | "C" | "KeyC" | "Control" | "ControlLeft" | "ControlRight" => {
                 self.keys_down = false;
@@ -847,19 +864,19 @@ impl LocomotionCore {
                 self.keys_sprint = false;
                 used = true;
             }
-            "j" | "J" => {
+            "j" | "J" | "KeyJ" | "ArrowLeft" => {
                 self.look_left = false;
                 used = true;
             }
-            "l" | "L" => {
+            "l" | "L" | "KeyL" | "ArrowRight" => {
                 self.look_right = false;
                 used = true;
             }
-            "i" | "I" => {
+            "i" | "I" | "KeyI" | "ArrowUp" => {
                 self.look_up = false;
                 used = true;
             }
-            "k" | "K" => {
+            "k" | "K" | "KeyK" | "ArrowDown" => {
                 self.look_down = false;
                 used = true;
             }
@@ -950,7 +967,13 @@ impl LocomotionCore {
         let speed = match self.posture {
             ExplorerPosture::Sitting => 0.0,
             ExplorerPosture::Crouching => WALK_BASE_MPS * CROUCH_SPEED_MULT,
-            ExplorerPosture::Standing => WALK_BASE_MPS * if self.keys_sprint { SPRINT_MULT } else { 1.0 },
+            ExplorerPosture::Standing => {
+                if self.keys_sprint {
+                    WALK_SPRINT_MPS
+                } else {
+                    WALK_BASE_MPS
+                }
+            }
         };
         let (h0, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
         let probe_x = (self.pos[0] + dir_x * speed * dt).clamp(min_x, max_x);
@@ -1036,6 +1059,7 @@ impl LocomotionCore {
             self.pos[1] = next_ground + EYE_HEIGHT_M;
         }
         self.eye_y = self.pos[1];
+        self.last_speed_mps = (vx * vx + vy * vy + vz * vz).sqrt() * speed;
         self.last_slope_deg = 0.0;
     }
 }
@@ -1758,16 +1782,19 @@ mod tests {
     #[test]
     fn fly_speed_scales_smoothly_from_catchment_to_orbit() {
         let s_ground = fly_speed_mps(0.0, false);
-        let s_10 = fly_speed_mps(10.0, false);
-        let s_1k = fly_speed_mps(1_000.0, false);
+        let s_valley = fly_speed_mps(85.0, false);
+        let s_500 = fly_speed_mps(500.0, false);
         let s_10k = fly_speed_mps(10_000.0, false);
         let s_10m = fly_speed_mps(10_000_000.0, false);
-        assert!(s_ground >= 10.0);
-        assert!(s_10 > s_ground);
-        assert!(s_1k > s_10);
-        assert!(s_10k > s_1k);
+        assert!((s_ground - FLY_BASE_MPS).abs() < 1e-9);
+        assert!(s_valley >= 55.0 && s_valley <= 70.0, "valley speed={s_valley}");
+        assert!(s_500 >= 445.0, "500 m speed={s_500}");
+        assert!(s_10k > s_500);
         assert!(s_10m > s_10k);
-        assert!((fly_speed_mps(100.0, true) - fly_speed_mps(100.0, false) * SPRINT_MULT).abs() < 1e-9);
+        assert!(
+            (fly_speed_mps(100.0, true) - fly_speed_mps(100.0, false) * FLY_SPRINT_MULT).abs()
+                < 1e-9
+        );
 
         // Verify WalkExplore -> FlyGlide climb crosses into PlanetaryWgs84 (10 km+) then HeliocentricIcrf (10,000 km+)
         let mut core = LocomotionCore::new();
@@ -1787,6 +1814,52 @@ mod tests {
         }
         assert!(saw_planetary, "expected climb through PlanetaryWgs84 regime");
         assert!(saw_heliocentric, "expected climb into HeliocentricIcrf regime");
+    }
+
+    #[test]
+    fn fly_descend_keys_and_arrow_camera_look_work_reliably() {
+        let mut core = LocomotionCore::new();
+        core.set_mode(MovementMode::FlyGlide, 0.0, 0.0, 0.25, [-22.0, 120.0, 28.0]);
+        core.pos[1] = 120.0;
+        core.eye_y = 120.0;
+
+        for key in ["KeyQ", "ControlLeft", "ControlRight", "KeyC"] {
+            let y_before = core.pos[1];
+            assert!(core.keydown(key, false, false), "{key} should engage Fly descend");
+            core.step(0.05, false);
+            assert!(core.pos[1] < y_before, "{key} should descend in FlyGlide");
+            assert!(core.keyup(key), "{key} keyup should release Fly descend");
+            assert!(!core.keys_down);
+        }
+
+        // Arrow keys rotate camera yaw & pitch in both FlyGlide and WalkExplore
+        for mode in [MovementMode::FlyGlide, MovementMode::WalkExplore] {
+            let mut cam = LocomotionCore::new();
+            cam.set_mode(mode, 0.0, 0.0, 0.25, [-22.0, 20.0, 28.0]);
+            let yaw0 = cam.yaw;
+            assert!(cam.keydown("ArrowRight", false, false));
+            cam.step(0.05, false);
+            assert!(cam.yaw > yaw0);
+            cam.keyup("ArrowRight");
+
+            let yaw1 = cam.yaw;
+            assert!(cam.keydown("ArrowLeft", false, false));
+            cam.step(0.05, false);
+            assert!(cam.yaw < yaw1);
+            cam.keyup("ArrowLeft");
+
+            let pitch0 = cam.pitch;
+            assert!(cam.keydown("ArrowUp", false, false));
+            cam.step(0.05, false);
+            assert!(cam.pitch < pitch0);
+            cam.keyup("ArrowUp");
+
+            let pitch1 = cam.pitch;
+            assert!(cam.keydown("ArrowDown", false, false));
+            cam.step(0.05, false);
+            assert!(cam.pitch > pitch1);
+            cam.keyup("ArrowDown");
+        }
     }
 
     #[test]

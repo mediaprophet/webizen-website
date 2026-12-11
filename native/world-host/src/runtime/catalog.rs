@@ -455,6 +455,33 @@ fn entry_from_index(index: &QuinIndex, uri: &str) -> Result<CatalogEntry, String
     })
 }
 
+fn strip_trailing_rdf_lang_tag(s: &str) -> &str {
+    let trimmed = s.trim();
+    if let Some(at_idx) = trimmed.rfind('@') {
+        let tag = &trimmed[at_idx + 1..];
+        let is_lang_tag = !tag.is_empty()
+            && tag.len() <= 12
+            && tag.bytes().all(|b| b.is_ascii_alphabetic() || b == b'-')
+            && (tag.eq_ignore_ascii_case("en")
+                || tag.eq_ignore_ascii_case("en-au")
+                || tag.eq_ignore_ascii_case("en-gb")
+                || tag.eq_ignore_ascii_case("en-us")
+                || tag.eq_ignore_ascii_case("la")
+                || tag
+                    .get(..3)
+                    .map(|p| p.eq_ignore_ascii_case("en-"))
+                    .unwrap_or(false));
+        if is_lang_tag {
+            return trimmed[..at_idx].trim_end();
+        }
+    }
+    trimmed
+}
+
+fn is_dead_r2_host(url: &str) -> bool {
+    url.to_ascii_lowercase().contains("r2.intenteco.org")
+}
+
 fn strip_rdf_literal(raw: &str) -> String {
     let t = raw.trim();
     let without_lang = if let Some(idx) = t.rfind("\"@") {
@@ -464,15 +491,18 @@ fn strip_rdf_literal(raw: &str) -> String {
     } else {
         t
     };
-    if without_lang.starts_with('"') {
+    let unquoted = if without_lang.starts_with('"') {
         if let Ok(s) = serde_json::from_str::<String>(without_lang) {
-            return s;
+            s
+        } else if without_lang.len() >= 2 && without_lang.ends_with('"') {
+            without_lang[1..without_lang.len() - 1].to_string()
+        } else {
+            without_lang.to_string()
         }
-        if without_lang.len() >= 2 && without_lang.ends_with('"') {
-            return without_lang[1..without_lang.len() - 1].to_string();
-        }
-    }
-    without_lang.to_string()
+    } else {
+        without_lang.to_string()
+    };
+    strip_trailing_rdf_lang_tag(&unquoted).to_string()
 }
 
 fn first_pred_text(index: &QuinIndex, subject: &str, pred: &str) -> Option<String> {
@@ -496,12 +526,20 @@ fn optional_aabb(index: &QuinIndex, uri: &str) -> Option<Aabb> {
 fn species_lod_from_index(index: &QuinIndex, uri: &str) -> Option<SpeciesLodAsset> {
     let tier = index.text(uri, "tier").ok()?;
     let url = index.text(uri, "url").ok()?;
+    if is_dead_r2_host(&url) {
+        return None;
+    }
     let sha256 = index.text(uri, "sha256").ok()?;
+    let remote_url = index
+        .text(uri, "remoteUrl")
+        .ok()
+        .filter(|u| !is_dead_r2_host(u))
+        .unwrap_or_default();
     Some(SpeciesLodAsset {
         tier,
         distance_band: index.text(uri, "distanceBand").unwrap_or_default(),
         url,
-        remote_url: index.text(uri, "remoteUrl").unwrap_or_default(),
+        remote_url,
         sha256,
         bytes: index.u64(uri, "bytes").unwrap_or(0),
         triangles: index.u64(uri, "triangles").unwrap_or(0),
@@ -559,6 +597,8 @@ fn species_entry_from_index(index: &QuinIndex, taxon_iri: &str) -> Option<Specie
         url,
         remote_url: index
             .text(taxon_iri, "canonicalRemoteUrl")
+            .ok()
+            .filter(|u| !is_dead_r2_host(u))
             .unwrap_or_default(),
         sha256,
         bytes: index.u64(taxon_iri, "canonicalBytes").unwrap_or(0),

@@ -19,8 +19,7 @@
       "cors_mode": "cors",
       "prefixes": [
         "https://raw.githubusercontent.com/intenteco/",
-        "https://assets.webizen.au/",
-        "https://r2.intenteco.org/"
+        "https://assets.webizen.au/"
       ]
     }
   ],
@@ -30,8 +29,7 @@
     "/data/ewm/",
     "/intenteco/",
     "https://raw.githubusercontent.com/intenteco/",
-    "https://assets.webizen.au/",
-    "https://r2.intenteco.org/"
+    "https://assets.webizen.au/"
   ],
   "rejected_patterns": [
     "http://",

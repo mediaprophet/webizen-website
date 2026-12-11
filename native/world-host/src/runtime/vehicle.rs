@@ -62,6 +62,7 @@ pub const JAYCO_HITCH_PROXIMITY_M: f64 = 8.0;
 // Environment & Slope Constants
 pub const GRAVITY_MPS2: f64 = 9.81;
 pub const STEEP_SLOPE_CLAMP_DEG: f64 = 28.0;
+pub const CATCHMENT_WATER_LEVEL_M: f64 = 0.88;
 
 // Campsite Spawn (Gold VW Passat B7 facing east toward Road Corridor & Community Grounds)
 pub const CAMPSITE_SPAWN_X: f64 = -22.0;
@@ -79,6 +80,7 @@ pub enum SurfaceType {
     GrassClearing,
     AlluvialSilt,
     CreekBank,
+    Water,
 }
 
 impl SurfaceType {
@@ -90,6 +92,7 @@ impl SurfaceType {
             SurfaceType::GrassClearing => 0.65,
             SurfaceType::AlluvialSilt => 0.52,
             SurfaceType::CreekBank => 0.40,
+            SurfaceType::Water => 0.32,
         }
     }
 
@@ -97,10 +100,11 @@ impl SurfaceType {
     pub const fn rolling_resistance(self) -> f64 {
         match self {
             SurfaceType::BitumenRoad => 0.014,
-            SurfaceType::GravelTrack => 0.032,
-            SurfaceType::GrassClearing => 0.045,
-            SurfaceType::AlluvialSilt => 0.075,
-            SurfaceType::CreekBank => 0.110,
+            SurfaceType::GravelTrack => 0.024,
+            SurfaceType::GrassClearing => 0.032,
+            SurfaceType::AlluvialSilt => 0.058,
+            SurfaceType::CreekBank => 0.085,
+            SurfaceType::Water => 0.180,
         }
     }
 
@@ -111,6 +115,7 @@ impl SurfaceType {
             SurfaceType::GrassClearing => "GrassClearing",
             SurfaceType::AlluvialSilt => "AlluvialSilt",
             SurfaceType::CreekBank => "CreekBank",
+            SurfaceType::Water => "Water",
         }
     }
 
@@ -122,6 +127,7 @@ impl SurfaceType {
             SurfaceType::GrassClearing => "grass",
             SurfaceType::AlluvialSilt => "silt",
             SurfaceType::CreekBank => "creek_bank",
+            SurfaceType::Water => "water",
         }
     }
 
@@ -133,6 +139,7 @@ impl SurfaceType {
             SurfaceType::GrassClearing => 0.24,
             SurfaceType::AlluvialSilt => 0.34,
             SurfaceType::CreekBank => 0.42,
+            SurfaceType::Water => 0.38,
         }
     }
 }
@@ -198,6 +205,16 @@ impl DriveCameraMode {
         }
     }
 
+    /// Clean human-readable HUD label for drive camera mode.
+    pub const fn display_label(self) -> &'static str {
+        match self {
+            DriveCameraMode::ChaseFollow => "Chase",
+            DriveCameraMode::WideTowChase => "Wide Tow",
+            DriveCameraMode::BonnetHood => "Bonnet",
+            DriveCameraMode::CockpitDriver => "Cockpit",
+        }
+    }
+
     pub const fn next(self) -> Self {
         match self {
             DriveCameraMode::ChaseFollow => DriveCameraMode::WideTowChase,
@@ -211,7 +228,7 @@ impl DriveCameraMode {
     pub fn parse_lossy(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().as_str() {
             "chase" | "chasefollow" | "chase-follow" => Some(DriveCameraMode::ChaseFollow),
-            "wide" | "widetow" | "widetowchase" | "wide-tow" | "wide-tow-chase" => {
+            "wide" | "widetow" | "wide tow" | "widetowchase" | "wide-tow" | "wide-tow-chase" => {
                 Some(DriveCameraMode::WideTowChase)
             }
             "bonnet" | "hood" | "bonnethood" | "bonnet-hood" => Some(DriveCameraMode::BonnetHood),
@@ -478,7 +495,7 @@ impl VehicleDescriptor {
             || !(700.0..=5500.0).contains(&self.tow_vehicle.kerb_mass_kg)
             || !(40.0..=140.0).contains(&self.tow_vehicle.top_speed_kmh)
             || !(0.8..=6.0).contains(&self.tow_vehicle.accel_mps2)
-            || !(2.5..=10.0).contains(&self.tow_vehicle.brake_mps2)
+            || !(2.5..=14.0).contains(&self.tow_vehicle.brake_mps2)
         {
             return Err(format!("Tow vehicle physical parameters out of bounds for '{}'", self.id));
         }
@@ -1158,12 +1175,13 @@ impl VehicleRig {
         self.brake_lights_on = false;
         self.reverse_lights_on = false;
         self.horn_active = false;
-        if self.speed_mps.abs() < 0.5 {
-            self.vx = 0.0;
-            self.vz = 0.0;
-            self.speed_mps = 0.0;
-            self.gear = Gear::Park;
-        }
+        self.vx = 0.0;
+        self.vz = 0.0;
+        self.speed_mps = 0.0;
+        self.yaw_rate = 0.0;
+        self.trailer.speed_mps = 0.0;
+        self.trailer.yaw_rate = 0.0;
+        self.gear = Gear::Park;
     }
 
     pub fn toggle_active(&mut self) -> bool {
@@ -1533,7 +1551,8 @@ impl VehicleRig {
         map.insert("driving".into(), json!(self.active));
         map.insert("hitched".into(), json!(hitched));
         map.insert("headlights".into(), json!(self.headlights_on));
-        map.insert("camera_mode".into(), json!(self.camera_mode.as_str()));
+        map.insert("camera_mode".into(), json!(self.camera_mode.display_label()));
+        map.insert("camera_mode_id".into(), json!(self.camera_mode.as_str()));
         map.insert("rig_id".into(), json!(self.descriptor.id));
         map.insert("rig_class".into(), json!(self.descriptor.rig_class.as_str()));
         map.insert("trailer_present".into(), json!(self.trailer_present));
@@ -1753,8 +1772,13 @@ impl VehicleRig {
         self.slope_deg = slope_rad.to_degrees();
 
         // 2. Determine surface grip & corridor zone
-        self.surface =
-            surface_override.unwrap_or_else(|| surface_type_at(self.x, self.z, avg_ground_y));
+        self.surface = surface_override.unwrap_or_else(|| {
+            if self.y <= CATCHMENT_WATER_LEVEL_M {
+                SurfaceType::Water
+            } else {
+                surface_type_at(self.x, self.z, avg_ground_y)
+            }
+        });
         self.corridor_zone = corridor_zone_at(self.x, self.z);
         let base_mu = self.surface.friction_mu();
         let mu = (base_mu
@@ -1771,9 +1795,11 @@ impl VehicleRig {
         let mut v_lat = self.vx * rx + self.vz * rz;
 
         // 4. Speed-sensitive steering smoothing + Ackermann front wheel angles
-        let speed_damp = 1.0 / (1.0 + 0.016 * v_long * v_long);
+        // Preserve full steering lock at camp/low speeds (<= 6 m/s) while damping smoothly at highway speeds.
+        let high_speed = (v_long.abs() - 6.0).max(0.0);
+        let speed_damp = 1.0 / (1.0 + 0.0085 * high_speed * high_speed);
         let target_steer = steer_cmd * max_steer_rad * speed_damp;
-        let steer_rate_limit = 3.8; // rad/s rack response
+        let steer_rate_limit = 5.2; // rad/s rack response
         let max_delta = steer_rate_limit * dt;
         self.steer_rad += (target_steer - self.steer_rad).clamp(-max_delta, max_delta);
         let (fl_ang, fr_ang) = ackermann_wheel_angles(self.steer_rad, wheelbase, track_width);
@@ -1809,7 +1835,7 @@ impl VehicleRig {
         self.reverse_lights_on = self.gear == Gear::Reverse;
         self.brake_lights_on = (brake > 0.05 && !reversing_cmd) || handbrake;
 
-        // 6. Longitudinal forces: engine, tow-scaled braking, gravity slope, rolling resistance, aero
+        // 6. Longitudinal forces: engine, tow-scaled braking, gravity slope, rolling resistance, aero, water drag
         let trailer_mass = if self.trailer_present && self.trailer.hitch_attached {
             self.descriptor
                 .trailer
@@ -1835,27 +1861,31 @@ impl VehicleRig {
             1.0
         };
 
-        // Engine torque curve scaled by descriptor acceleration & kerb mass
+        // Engine torque curve scaled by descriptor acceleration & kerb mass (+ modest towball downforce)
         let accel_scale = (self.descriptor.tow_vehicle.accel_mps2 / 3.4) * mass_scale;
-        let max_traction_force = mu * kerb_mass * GRAVITY_MPS2 * 0.85 * slope_traction_factor;
+        let effective_drive_mass = kerb_mass + trailer_mass * 0.15;
+        let max_traction_force =
+            mu * effective_drive_mass * GRAVITY_MPS2 * 0.92 * slope_traction_factor;
         let governor_mps = ((self.descriptor.tow_vehicle.top_speed_kmh / 3.6) * 1.12).max(12.0);
         let drive_force = if throttle > 0.0 && !handbrake && self.gear != Gear::Reverse {
             let gear_ratio = self.gear.ratio().max(0.58);
-            let raw_drive = throttle * (3_450.0 * accel_scale * gear_ratio).min(8_200.0 * accel_scale);
+            let raw_drive =
+                throttle * (4_900.0 * accel_scale * gear_ratio).min(8_600.0 * accel_scale);
             let speed_fade = (1.0 - (v_long / governor_mps).clamp(0.0, 1.0)).max(0.0);
-            (raw_drive * (0.35 + 0.65 * speed_fade)).min(max_traction_force)
+            (raw_drive * (0.45 + 0.55 * speed_fade)).min(max_traction_force)
         } else if reversing_cmd {
             let rev_fade = (1.0 - ((-v_long) / 8.5).clamp(0.0, 1.0)).max(0.0);
-            -(brake * 3_400.0 * mass_scale * rev_fade).min(max_traction_force)
+            -(brake * 4_400.0 * mass_scale * rev_fade).min(max_traction_force)
         } else {
             0.0
         };
 
-        // Service brake + handbrake opposing current longitudinal motion (with tow-mass scaling)
+        // Service brake + handbrake + Park pawl opposing longitudinal motion (>= 10 m/s^2 decel)
         let mut brake_force = 0.0;
         if brake > 0.0 && !reversing_cmd {
+            let surface_brake_scale = (0.78 + 0.28 * mu).clamp(0.75, 1.05);
             let base_brake_decel =
-                (mu * GRAVITY_MPS2 * 0.92).min(self.descriptor.tow_vehicle.brake_mps2);
+                (self.descriptor.tow_vehicle.brake_mps2 * 1.35).max(10.0) * surface_brake_scale;
             let tow_brake_efficiency = if trailer_mass > 0.0 {
                 kerb_mass / (kerb_mass + trailer_mass * 0.65)
             } else {
@@ -1864,11 +1894,12 @@ impl VehicleRig {
             brake_force += brake * total_mass * base_brake_decel * tow_brake_efficiency;
         }
         if handbrake {
-            brake_force += mu * total_mass * GRAVITY_MPS2 * 0.78;
+            let handbrake_decel = (11.5 * (0.85 + 0.20 * mu)).max(10.5);
+            brake_force += total_mass * handbrake_decel;
         }
-        if !self.active {
-            // Gentle coasting / parking drag when unoccupied
-            brake_force += total_mass * 3.5;
+        if !self.active || self.gear == Gear::Park {
+            // Firm parking pawl / hill-hold when unoccupied or in Park so vehicle never rolls away
+            brake_force += total_mass * 14.0;
         }
 
         let frontal_scale = (self.descriptor.tow_vehicle.width_m * self.descriptor.tow_vehicle.height_m
@@ -1887,32 +1918,64 @@ impl VehicleRig {
 
         let f_grav = -total_mass * GRAVITY_MPS2 * slope_rad.sin();
         let f_aero = -0.5 * 1.225 * effective_cda * v_long * v_long.abs();
+        let f_water_drag = if self.surface == SurfaceType::Water {
+            let submergence = (CATCHMENT_WATER_LEVEL_M - (self.y - 0.35)).clamp(0.20, 1.0);
+            -0.5 * 220.0 * submergence * frontal_scale * v_long * v_long.abs()
+                - 160.0 * submergence * v_long
+        } else {
+            0.0
+        };
         let f_roll = if v_long.abs() > 0.02 {
             -c_rr * total_mass * GRAVITY_MPS2 * v_long.signum()
         } else {
             0.0
         };
 
-        let mut f_long = drive_force + f_grav + f_aero + f_roll;
-        if v_long.abs() > 0.02 {
-            let max_stop = (v_long.abs() * total_mass) / dt;
-            f_long -= brake_force.min(max_stop) * v_long.signum();
-        } else if drive_force.abs() + f_grav.abs() <= brake_force + c_rr * total_mass * GRAVITY_MPS2 {
-            // Static friction holds vehicle stationary
+        let braking_hold_active =
+            handbrake || !self.active || self.gear == Gear::Park || (brake > 0.05 && !reversing_cmd);
+        let static_hold_capacity = if braking_hold_active {
+            brake_force + (mu * 0.85 + c_rr) * total_mass * GRAVITY_MPS2
+        } else {
+            brake_force + c_rr * total_mass * GRAVITY_MPS2
+        };
+
+        let mut f_long = drive_force + f_grav + f_aero + f_water_drag + f_roll;
+        let hold_speed_thresh = if braking_hold_active { 0.12 } else { 0.02 };
+        if v_long.abs() <= hold_speed_thresh
+            && (drive_force + f_grav).abs() <= static_hold_capacity
+        {
+            // Static hill-hold friction keeps vehicle completely stationary on steep slopes
             v_long = 0.0;
             f_long = 0.0;
+            if braking_hold_active {
+                v_lat = 0.0;
+            }
+            if !self.active {
+                self.yaw_rate = 0.0;
+                self.gear = Gear::Park;
+            }
+        } else if v_long.abs() > 0.02 {
+            let max_stop = (v_long.abs() * total_mass) / dt + (drive_force + f_grav).abs();
+            f_long -= brake_force.min(max_stop) * v_long.signum();
         }
 
+        let prev_v_long = v_long;
         let a_long = f_long / total_mass;
         v_long += a_long * dt;
-        if brake_force > 0.0 && v_long.abs() < 0.04 && drive_force.abs() < 50.0 {
+        if braking_hold_active
+            && drive_force.abs() < 50.0
+            && (v_long.abs() < 0.05 || (prev_v_long * v_long < 0.0 && brake_force >= f_grav.abs()))
+        {
             v_long = 0.0;
         }
 
         // 7. Lateral slip-angle tyre friction + bicycle/Ackermann yaw dynamics
         // Turning right (steer_rad > 0) with v_long > 0 rotates yaw negatively in [-sin, -cos] frame.
+        // Low-speed yaw authority boost gives crisp ~2.5-3s 90-deg turns at camp speeds while
+        // fading smoothly to 1.0 at highway speeds.
+        let low_speed_yaw_boost = 1.0 + 0.35 * (1.0 - smoothstep(2.0, 10.0, v_long.abs()));
         let desired_yaw_rate = if v_long.abs() > 0.05 {
-            -(v_long / wheelbase) * self.steer_rad.tan()
+            -(v_long / wheelbase) * self.steer_rad.tan() * low_speed_yaw_boost
         } else {
             0.0
         };
@@ -1923,14 +1986,19 @@ impl VehicleRig {
             3.5
         };
         let clamped_yaw_rate = desired_yaw_rate.clamp(-max_yaw_rate, max_yaw_rate);
-        let yaw_response = (mu * 10.0 * dt).clamp(0.0, 1.0);
+        let yaw_response = ((mu * 14.0).max(8.0) * dt).clamp(0.0, 1.0);
         self.yaw_rate += (clamped_yaw_rate - self.yaw_rate) * yaw_response;
         self.yaw = wrap_angle(self.yaw + self.yaw_rate * dt);
 
-        // Slip-angle lateral restoring force (Pacejka-style saturation)
+        // Slip-angle lateral restoring force (Pacejka-style saturation + water lateral damping)
         let slip_angle = v_lat.atan2(v_long.abs().max(1.2));
         let pacejka_lat = -mu * total_mass * GRAVITY_MPS2 * (1.35 * (6.0 * slip_angle).atan()).sin();
-        let a_lat_tyre = pacejka_lat / total_mass;
+        let water_lat_drag = if self.surface == SurfaceType::Water {
+            -260.0 * v_lat
+        } else {
+            0.0
+        };
+        let a_lat_tyre = (pacejka_lat + water_lat_drag) / total_mass;
         let next_v_lat = v_lat + a_lat_tyre * dt;
         // Prevent sign overshoot on stiff low-speed damping
         v_lat = if v_lat * next_v_lat < 0.0 {
@@ -2112,45 +2180,54 @@ impl VehicleRig {
         let cam = &self.descriptor.camera;
         let hitched = self.trailer_present && self.trailer.hitch_attached;
         match self.camera_mode {
-            DriveCameraMode::ChaseFollow => DriveCameraPose {
-                yaw: self.yaw as f32,
-                pitch: (0.24 - self.pitch_rad * 0.35).clamp(0.08, 0.65) as f32,
-                zoom: if hitched {
-                    (cam.chase_distance_m + 3.7).max(11.5) as f32
+            DriveCameraMode::ChaseFollow => {
+                let base_dist = cam.chase_distance_m + 1.2;
+                let zoom = if hitched {
+                    (base_dist + 2.4).max(11.4)
                 } else {
-                    cam.chase_distance_m as f32
-                },
-                target: [
-                    (self.x + fx * 0.6) as f32,
-                    (self.y + 1.25) as f32,
-                    (self.z + fz * 0.6) as f32,
-                ],
-            },
+                    base_dist
+                };
+                let base_pitch = ((cam.chase_height_m * 0.88) / zoom.max(4.0))
+                    .atan()
+                    .clamp(0.12, 0.50);
+                DriveCameraPose {
+                    yaw: self.yaw as f32,
+                    pitch: (base_pitch - self.pitch_rad * 0.30).clamp(0.08, 0.60) as f32,
+                    zoom: zoom as f32,
+                    target: [
+                        (self.x + fx * 0.6) as f32,
+                        (self.y + 1.15) as f32,
+                        (self.z + fz * 0.6) as f32,
+                    ],
+                }
+            }
             DriveCameraMode::WideTowChase => {
-                // Frame tow vehicle + trailer cleanly by anchoring target slightly rearward toward hitch
+                // Raise and pull back cleanly behind hitched trailer so trailer never blocks lower half
                 let (tx, tz) = if hitched {
-                    (self.x * 0.68 + self.trailer.x * 0.32, self.z * 0.68 + self.trailer.z * 0.32)
+                    (self.x * 0.62 + self.trailer.x * 0.38, self.z * 0.62 + self.trailer.z * 0.38)
                 } else {
                     (self.x, self.z)
                 };
-                let pitch = (cam.wide_tow_height_m / cam.wide_tow_distance_m.max(4.0))
-                    .atan()
-                    .clamp(0.16, 0.62);
+                let zoom = (cam.wide_tow_distance_m + if hitched { 3.2 } else { 1.8 })
+                    .max(cam.chase_distance_m + 4.0);
+                let height = cam.wide_tow_height_m + if hitched { 2.4 } else { 1.2 };
+                let pitch = (height / zoom.max(4.0)).atan().clamp(0.26, 0.65);
                 DriveCameraPose {
                     yaw: self.yaw as f32,
-                    pitch: (pitch - self.pitch_rad * 0.25).clamp(0.12, 0.68) as f32,
-                    zoom: cam.wide_tow_distance_m as f32,
-                    target: [tx as f32, (self.y + 1.45) as f32, tz as f32],
+                    pitch: (pitch - self.pitch_rad * 0.22).clamp(0.20, 0.68) as f32,
+                    zoom: zoom as f32,
+                    target: [tx as f32, (self.y + 1.75) as f32, tz as f32],
                 }
             }
             DriveCameraMode::BonnetHood => DriveCameraPose {
                 yaw: self.yaw as f32,
-                pitch: (0.06 - self.pitch_rad * 0.85).clamp(-0.35, 0.45) as f32,
-                zoom: 0.45,
+                pitch: (0.03 - self.pitch_rad * 0.85).clamp(-0.35, 0.45) as f32,
+                zoom: 0.25,
+                // Forward on the front hood ahead of the windshield and roof cargo pod
                 target: [
-                    (self.x + fx * 1.15) as f32,
-                    (self.y + 1.18) as f32,
-                    (self.z + fz * 1.15) as f32,
+                    (self.x + fx * 2.15) as f32,
+                    (self.y + 1.08) as f32,
+                    (self.z + fz * 2.15) as f32,
                 ],
             },
             DriveCameraMode::CockpitDriver => DriveCameraPose {
@@ -2183,7 +2260,7 @@ impl VehicleRig {
             headlights: self.headlights_on,
             brake_lights: self.brake_lights_on,
             reverse_lights: self.reverse_lights_on,
-            camera_mode: self.camera_mode.as_str(),
+            camera_mode: self.camera_mode.display_label(),
             x: self.x,
             y: self.y,
             z: self.z,
@@ -2945,12 +3022,110 @@ mod tests {
         assert_eq!(snap["active_tile_id"], "tile-0-0");
         assert!(matches!(
             snap["surface"].as_str(),
-            Some("bitumen" | "gravel" | "grass" | "silt" | "creek_bank")
+            Some("bitumen" | "gravel" | "grass" | "silt" | "creek_bank" | "water")
         ));
         rig.surface = SurfaceType::BitumenRoad;
         assert_eq!(
             rig.telemetry_snapshot(Some("tile-0-0"), [0.0, 0.0])["surface"],
             "bitumen"
         );
+    }
+
+    #[test]
+    fn responsive_accel_camp_turn_hill_hold_exit_park_and_water_medium() {
+        // P4-02: Responsive 0-50 km/h on grass while towing Jayco trailer (~5-6s)
+        let mut tow = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 2.0);
+        tow.enter();
+        assert!(tow.toggle_hitch());
+        for _ in 0..360 {
+            tow.step_with_terrain(
+                VehicleInput { throttle: 1.0, ..Default::default() },
+                1.0 / 60.0,
+                |_, _| 2.0,
+                Some(SurfaceType::GrassClearing),
+                &[],
+            );
+        }
+        let speed_kmh = tow.speed_mps * 3.6;
+        assert!(
+            speed_kmh >= 45.0,
+            "towing on grass should reach ~50 km/h in 6s, got {speed_kmh:.1} km/h"
+        );
+
+        // P4-03: Camp-speed 90-degree turn completes in ~2.5-3s
+        let mut turner = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 2.0);
+        turner.enter();
+        turner.vx = 3.0;
+        turner.speed_mps = 3.0;
+        let mut total_turn_rad = 0.0;
+        for _ in 0..180 {
+            turner.step_with_terrain(
+                VehicleInput { throttle: 0.18, steer: 1.0, ..Default::default() },
+                1.0 / 60.0,
+                |_, _| 2.0,
+                Some(SurfaceType::GrassClearing),
+                &[],
+            );
+            total_turn_rad += turner.yaw_rate.abs() * (1.0 / 60.0);
+        }
+        let turned_deg = total_turn_rad.to_degrees();
+        assert!(
+            turned_deg >= 75.0,
+            "camp-speed full-lock turn over 3s should turn >= 75 deg, got {turned_deg:.1} deg"
+        );
+
+        // P4-04 & P0-10: Steep slope brake/handbrake + exiting Drive mode zeroes speed & holds Park
+        let steep_downhill = |x: f64, _z: f64| 10.0 - x * 22.0_f64.to_radians().tan();
+        let mut parked = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, steep_downhill);
+        parked.enter();
+        parked.vx = 6.0;
+        parked.speed_mps = 6.0;
+        parked.exit();
+        assert_eq!(parked.gear, Gear::Park);
+        assert!(parked.speed_mps.abs() < 1e-9);
+        let exit_x = parked.x;
+        for _ in 0..120 {
+            parked.step_with_terrain(
+                VehicleInput::default(),
+                1.0 / 60.0,
+                steep_downhill,
+                Some(SurfaceType::GrassClearing),
+                &[],
+            );
+        }
+        assert!(
+            (parked.x - exit_x).abs() < 0.05 && parked.speed_mps.abs() < 0.02,
+            "exited car on 22 deg slope must never roll away (dx={:.3}, v={:.3})",
+            parked.x - exit_x,
+            parked.speed_mps
+        );
+
+        // P4-17: Water medium detection (y <= 0.88 m) and hydrodynamic water drag
+        let mut wader = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.45);
+        wader.enter();
+        wader.vx = 10.0;
+        wader.speed_mps = 10.0;
+        for _ in 0..60 {
+            wader.step_with_terrain(
+                VehicleInput::default(),
+                1.0 / 60.0,
+                |_, _| 0.45,
+                None,
+                &[],
+            );
+        }
+        assert_eq!(wader.surface, SurfaceType::Water);
+        assert_eq!(wader.telemetry().surface, "Water");
+        assert!(
+            wader.speed_mps < 6.0,
+            "hydrodynamic water drag should decelerate wading vehicle, got {:.2} m/s",
+            wader.speed_mps
+        );
+
+        // P4-07: Human-readable display_label()
+        assert_eq!(DriveCameraMode::ChaseFollow.display_label(), "Chase");
+        assert_eq!(DriveCameraMode::WideTowChase.display_label(), "Wide Tow");
+        assert_eq!(DriveCameraMode::BonnetHood.display_label(), "Bonnet");
+        assert_eq!(DriveCameraMode::CockpitDriver.display_label(), "Cockpit");
     }
 }

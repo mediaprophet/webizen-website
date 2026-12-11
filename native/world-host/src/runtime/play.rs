@@ -18,7 +18,7 @@ use super::ocs_frames::{
 };
 use crate::runtime::vehicle::{
     corridor_height_at, corridor_zone_at, default_corridor_obstacles, CircleObstacle,
-    DriveCameraMode, VehicleDescriptor, VehicleInput, VehicleRig, CAMPSITE_SPAWN_X,
+    DriveCameraMode, Gear, VehicleDescriptor, VehicleInput, VehicleRig, CAMPSITE_SPAWN_X,
     CAMPSITE_SPAWN_YAW_RAD, CAMPSITE_SPAWN_Z,
 };
 use crate::runtime::dynamic_world::{
@@ -280,6 +280,9 @@ struct LivePlayBridge {
     wildlife_clock_s: f64,
     path_player: Option<super::space_paths::PathPlayer>,
     celestial_stream_inflight: bool,
+    celestial_stream_attempted: BTreeSet<String>,
+    last_celestial_flush_s: f64,
+    last_star_dome_render_s: f64,
     local_pilot_stream_inflight: bool,
     local_plume_stream_inflight: bool,
     local_propulsion_stream_inflight: bool,
@@ -329,7 +332,34 @@ impl LivePlayBridge {
             drive_region: None,
             vehicle_keys: VehicleKeyState::default(),
             vehicle_pedal: VehicleInput::default(),
-            vehicle_obstacles: default_corridor_obstacles(),
+            vehicle_obstacles: {
+                let mut obs = default_corridor_obstacles();
+                obs.push(CircleObstacle {
+                    x: -19.35,
+                    z: 27.12,
+                    radius: 1.15,
+                    label: "field-studio-desk",
+                });
+                obs.push(CircleObstacle {
+                    x: -17.4,
+                    z: 32.7,
+                    radius: 1.45,
+                    label: "solar-array-two",
+                });
+                obs.push(CircleObstacle {
+                    x: -22.5,
+                    z: 33.1,
+                    radius: 1.55,
+                    label: "solar-array-three-a",
+                });
+                obs.push(CircleObstacle {
+                    x: -19.8,
+                    z: 33.1,
+                    radius: 1.55,
+                    label: "solar-array-three-b",
+                });
+                obs
+            },
             last_vehicle_stamp_ms: 0.0,
             last_vehicle_active: false,
             wildlife_homes: BTreeMap::new(),
@@ -341,6 +371,9 @@ impl LivePlayBridge {
             wildlife_clock_s: 0.0,
             path_player: None,
             celestial_stream_inflight: false,
+            celestial_stream_attempted: BTreeSet::new(),
+            last_celestial_flush_s: -1.0,
+            last_star_dome_render_s: -1.0,
             local_pilot_stream_inflight: false,
             local_plume_stream_inflight: false,
             local_propulsion_stream_inflight: false,
@@ -675,9 +708,17 @@ pub(super) fn proximity_interaction_hint(w: &World) -> Option<ProximityPrompt> {
     let (pos, _, _, _) = super::locomotion::walker_pose();
     let Some((car_dist, camper_dist, hitched, deployed, craft_title)) = PLAY_BRIDGE.with(|b| {
         let br = b.try_borrow().ok()?;
-        let cd = (pos[0] - br.vehicle.x).hypot(pos[2] - br.vehicle.z);
+        let car_dy = pos[1] - br.vehicle.y;
+        let cd = ((pos[0] - br.vehicle.x).powi(2)
+            + car_dy * car_dy
+            + (pos[2] - br.vehicle.z).powi(2))
+        .sqrt();
         let td = if br.vehicle.trailer_present {
-            (pos[0] - br.vehicle.trailer.x).hypot(pos[2] - br.vehicle.trailer.z)
+            let t_dy = pos[1] - br.vehicle.trailer.y;
+            ((pos[0] - br.vehicle.trailer.x).powi(2)
+                + t_dy * t_dy
+                + (pos[2] - br.vehicle.trailer.z).powi(2))
+            .sqrt()
         } else {
             f64::INFINITY
         };
@@ -691,7 +732,7 @@ pub(super) fn proximity_interaction_hint(w: &World) -> Option<ProximityPrompt> {
     }) else {
         return None;
     };
-    if car_dist <= 5.4 {
+    if car_dist < 6.0 {
         return Some(ProximityPrompt {
             key_badge: "F",
             label: format!("Drive {craft_title}"),
@@ -699,7 +740,7 @@ pub(super) fn proximity_interaction_hint(w: &World) -> Option<ProximityPrompt> {
             action_kind: "drive",
         });
     }
-    if camper_dist <= 5.4 {
+    if camper_dist < 6.0 {
         return Some(ProximityPrompt {
             key_badge: "K",
             label: if deployed {
@@ -794,6 +835,9 @@ pub(super) fn on_terrestrial_place_selected() {
         br.convertible_craft.warp_bubble_t = 0.0;
         br.convertible_craft.space_seeded_for_heliocentric = false;
         br.convertible_craft.space_seeded_for_planetary = false;
+        br.celestial_stream_attempted.clear();
+        br.last_celestial_flush_s = -1.0;
+        br.last_star_dome_render_s = -1.0;
     });
 }
 
@@ -1135,6 +1179,126 @@ fn avoid_vehicle_xz(x: f64, z: f64, rig: &VehicleRig, min_clear_m: f64) -> (f64,
         }
     }
     (ox, oz)
+}
+
+fn push_outside_circle(ox: &mut f64, oz: &mut f64, cx: f64, cz: f64, min_dist: f64) {
+    let dx = *ox - cx;
+    let dz = *oz - cz;
+    let dist_sq = dx * dx + dz * dz;
+    if dist_sq < min_dist * min_dist {
+        let (nx, nz, dist) = if dist_sq > 1e-8 {
+            let d = dist_sq.sqrt();
+            (dx / d, dz / d, d)
+        } else {
+            (1.0, 0.0, 0.0)
+        };
+        let push = min_dist - dist;
+        *ox += nx * push;
+        *oz += nz * push;
+    }
+}
+
+fn push_outside_obb(
+    ox: &mut f64,
+    oz: &mut f64,
+    cx: f64,
+    cz: f64,
+    yaw: f64,
+    half_w: f64,
+    half_l: f64,
+    radius: f64,
+) {
+    let fwd_x = -yaw.sin();
+    let fwd_z = -yaw.cos();
+    let right_x = yaw.cos();
+    let right_z = -yaw.sin();
+    let dx = *ox - cx;
+    let dz = *oz - cz;
+    let local_r = dx * right_x + dz * right_z;
+    let local_f = dx * fwd_x + dz * fwd_z;
+    let ex = half_w + radius;
+    let ez = half_l + radius;
+    if local_r.abs() < ex && local_f.abs() < ez {
+        let pen_r = ex - local_r.abs();
+        let pen_f = ez - local_f.abs();
+        if pen_r <= pen_f {
+            let nr = if local_r >= 0.0 { ex } else { -ex };
+            *ox = cx + right_x * nr + fwd_x * local_f;
+            *oz = cz + right_z * nr + fwd_z * local_f;
+        } else {
+            let nf = if local_f >= 0.0 { ez } else { -ez };
+            *ox = cx + right_x * local_r + fwd_x * nf;
+            *oz = cz + right_z * local_r + fwd_z * nf;
+        }
+    }
+}
+
+fn clamp_outside_camp_obstacles_with_rig(
+    x: f64,
+    z: f64,
+    radius: f64,
+    rig: &VehicleRig,
+    include_car: bool,
+    include_trailer: bool,
+    is_field_studio: bool,
+) -> (f64, f64) {
+    let mut ox = x;
+    let mut oz = z;
+    if is_field_studio {
+        // Field Studio camp desk/chair and deployed solar arrays (2D solid footprints).
+        const CAMP_PROPS: [(f64, f64, f64); 4] = [
+            (-19.35, 27.12, 1.15), // Field Studio camp desk & chair
+            (-17.40, 32.70, 1.45), // Solar array two
+            (-22.50, 33.10, 1.55), // Solar array three A
+            (-19.80, 33.10, 1.55), // Solar array three B
+        ];
+        for &(cx, cz, cr) in &CAMP_PROPS {
+            push_outside_circle(&mut ox, &mut oz, cx, cz, cr + radius);
+        }
+    }
+    if include_trailer && rig.trailer_present {
+        push_outside_obb(
+            &mut ox,
+            &mut oz,
+            rig.trailer.x,
+            rig.trailer.z,
+            rig.trailer.yaw,
+            1.15,
+            2.15,
+            radius,
+        );
+    }
+    if include_car {
+        push_outside_obb(
+            &mut ox,
+            &mut oz,
+            rig.x,
+            rig.z,
+            rig.yaw,
+            0.96,
+            2.40,
+            radius,
+        );
+    }
+    (ox, oz)
+}
+
+#[allow(dead_code)]
+fn clamp_outside_camp_obstacles(x: f64, z: f64, radius: f64) -> (f64, f64) {
+    PLAY_BRIDGE.with(|b| {
+        let Ok(br) = b.try_borrow() else {
+            return (x, z);
+        };
+        clamp_outside_camp_obstacles_with_rig(
+            x,
+            z,
+            radius,
+            &br.vehicle,
+            !br.vehicle.active,
+            !br.vehicle.active || !br.vehicle.trailer.hitch_attached,
+            br.drive_region.is_none(),
+        )
+    })
 }
 
 fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
@@ -1584,7 +1748,8 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.28;
                 let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.28;
                 let seat_y = rig.y - 0.36;
-                let hide = matches!(rig.camera_mode, DriveCameraMode::CockpitDriver);
+                // Hide Explorer avatar across ALL Drive camera modes so head/hair never peeks through roof pod or windshield.
+                let hide = true;
                 br.player_explorer.facing_yaw = rig.yaw + std::f64::consts::PI;
                 (
                     sex,
@@ -1829,12 +1994,22 @@ fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
             Some(true) => br.vehicle.enter(),
             Some(false) => {
                 br.vehicle.exit();
+                br.vehicle.speed_mps = 0.0;
+                br.vehicle.vx = 0.0;
+                br.vehicle.vz = 0.0;
+                br.vehicle.trailer.speed_mps = 0.0;
+                br.vehicle.gear = Gear::Park;
                 br.vehicle_keys = VehicleKeyState::default();
                 br.vehicle_pedal = VehicleInput::default();
             }
             None => {
                 let active = br.vehicle.toggle_active();
                 if !active {
+                    br.vehicle.speed_mps = 0.0;
+                    br.vehicle.vx = 0.0;
+                    br.vehicle.vz = 0.0;
+                    br.vehicle.trailer.speed_mps = 0.0;
+                    br.vehicle.gear = Gear::Park;
                     br.vehicle_keys = VehicleKeyState::default();
                     br.vehicle_pedal = VehicleInput::default();
                 }
@@ -1930,6 +2105,78 @@ fn set_drive_pedal_flag(action: &str, pressed: bool) {
     });
 }
 
+fn safe_toggle_pointer_lock(canvas: &Element) {
+    let d = doc();
+    if d.pointer_lock_element().is_some() {
+        d.exit_pointer_lock();
+        text("native-world-status", "Mouse cursor released.");
+        return;
+    }
+    let connected = js_sys::Reflect::get(canvas, &"isConnected".into())
+        .ok()
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let has_focus = js_sys::Reflect::get(&d, &"hasFocus".into())
+        .ok()
+        .and_then(|v| v.dyn_into::<js_sys::Function>().ok())
+        .and_then(|f| f.call0(&d).ok())
+        .and_then(|v| v.as_bool())
+        .unwrap_or(true);
+    if !connected || !has_focus {
+        text(
+            "native-world-status",
+            "Click the 3D viewport first to enable Mouse Free-Look.",
+        );
+        return;
+    }
+    let req_fn = js_sys::Reflect::get(canvas, &"requestPointerLock".into())
+        .ok()
+        .and_then(|v| v.dyn_into::<js_sys::Function>().ok());
+    let Some(req_fn) = req_fn else {
+        text(
+            "native-world-status",
+            "Mouse Free-Look unavailable — drag on the viewport to look around.",
+        );
+        return;
+    };
+    match req_fn.call0(canvas) {
+        Ok(ret) => {
+            if let Ok(promise) = ret.dyn_into::<js_sys::Promise>() {
+                wasm_bindgen_futures::spawn_local(async move {
+                    let res = wasm_bindgen_futures::JsFuture::from(promise).await;
+                    if res.is_ok() && doc().pointer_lock_element().is_some() {
+                        text(
+                            "native-world-status",
+                            "Mouse Free-Look locked — move mouse to look smoothly; press M or Esc to release cursor.",
+                        );
+                    } else {
+                        text(
+                            "native-world-status",
+                            "Mouse Free-Look unavailable — drag on the viewport to look around.",
+                        );
+                    }
+                });
+            } else if doc().pointer_lock_element().is_some() {
+                text(
+                    "native-world-status",
+                    "Mouse Free-Look locked — move mouse to look smoothly; press M or Esc to release cursor.",
+                );
+            } else {
+                text(
+                    "native-world-status",
+                    "Mouse Free-Look unavailable — drag on the viewport to look around.",
+                );
+            }
+        }
+        Err(_) => {
+            text(
+                "native-world-status",
+                "Mouse Free-Look unavailable — drag on the viewport to look around.",
+            );
+        }
+    }
+}
+
 fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     let Some(win) = web_sys::window() else {
         return Ok(());
@@ -1951,6 +2198,15 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         };
         let code = k.code();
         let key = k.key();
+
+        if code == "KeyM" || matches!(key.as_str(), "m" | "M") {
+            k.prevent_default();
+            k.stop_propagation();
+            if let Ok(w) = s.try_borrow() {
+                safe_toggle_pointer_lock(w.canvas.unchecked_ref());
+            }
+            return;
+        }
 
         if code == "KeyT" || matches!(key.as_str(), "t" | "T") {
             if is_vehicle_active() || is_convertible_craft_flying() {
@@ -2037,14 +2293,35 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         {
             k.prevent_default();
             k.stop_propagation();
-            let (attached, rig) = PLAY_BRIDGE.with(|b| {
+            let (was_hitched, too_far, attached, rig) = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
+                let was_hitched = br.vehicle.trailer.hitch_attached;
+                let dist_to_trailer = if !br.vehicle.trailer_present {
+                    f64::INFINITY
+                } else if br.vehicle.active {
+                    br.vehicle.hitch_distance_m()
+                } else {
+                    let car_d = br.vehicle.hitch_distance_m();
+                    if current_mode() == MovementMode::WalkExplore {
+                        let (pos, _, _, _) = super::locomotion::walker_pose();
+                        let walk_d = (pos[0] - br.vehicle.trailer.x)
+                            .hypot(pos[2] - br.vehicle.trailer.z);
+                        car_d.max(walk_d)
+                    } else {
+                        car_d
+                    }
+                };
+                if !was_hitched && dist_to_trailer > 4.5 {
+                    return (false, true, false, br.vehicle.clone());
+                }
                 let attached = br.vehicle.toggle_hitch();
-                (attached, br.vehicle.clone())
+                (was_hitched, false, attached, br.vehicle.clone())
             });
             text(
                 "native-world-status",
-                if attached {
+                if too_far || (!was_hitched && !attached) {
+                    "Move closer to camper hitch."
+                } else if attached {
                     "Camper/trailer hitched."
                 } else {
                     "Camper/trailer unhitched."
@@ -2319,17 +2596,39 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     // CustomEvent: webizen:hitch-toggle
     event(win.unchecked_ref(), "webizen:hitch-toggle", move |e| {
         let desired = event_detail(&e).and_then(|d| detail_bool(&d, "attached"));
-        let (attached, rig) = PLAY_BRIDGE.with(|b| {
+        let (was_hitched, too_far, attached, rig) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
+            let was_hitched = br.vehicle.trailer.hitch_attached;
+            let wants_attach = desired.unwrap_or(!was_hitched);
+            let dist_to_trailer = if !br.vehicle.trailer_present {
+                f64::INFINITY
+            } else if br.vehicle.active {
+                br.vehicle.hitch_distance_m()
+            } else {
+                let car_d = br.vehicle.hitch_distance_m();
+                if current_mode() == MovementMode::WalkExplore {
+                    let (pos, _, _, _) = super::locomotion::walker_pose();
+                    let walk_d = (pos[0] - br.vehicle.trailer.x)
+                        .hypot(pos[2] - br.vehicle.trailer.z);
+                    car_d.max(walk_d)
+                } else {
+                    car_d
+                }
+            };
+            if !was_hitched && wants_attach && dist_to_trailer > 4.5 {
+                return (false, true, false, br.vehicle.clone());
+            }
             let attached = match desired {
                 Some(v) => br.vehicle.set_hitch_attached(v),
                 None => br.vehicle.toggle_hitch(),
             };
-            (attached, br.vehicle.clone())
+            (was_hitched, false, attached, br.vehicle.clone())
         });
         text(
             "native-world-status",
-            if attached {
+            if too_far || (!was_hitched && !attached) {
+                "Move closer to camper hitch."
+            } else if attached {
                 "Jayco camper hitched to VW Passat B7."
             } else {
                 "Jayco camper unhitched."
@@ -3023,7 +3322,10 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                     let input = if br.vehicle.active {
                         combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
                     } else {
-                        VehicleInput::default()
+                        VehicleInput {
+                            handbrake: true,
+                            ..VehicleInput::default()
+                        }
                     };
                     if let Some(region) = br.drive_region.clone() {
                         let (x, z) = (br.vehicle.x, br.vehicle.z);
@@ -3052,6 +3354,23 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                             None,
                             &obstacles,
                         );
+                        let rig_for_clamp = br.vehicle.clone();
+                        let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                            br.vehicle.x,
+                            br.vehicle.z,
+                            1.35,
+                            &rig_for_clamp,
+                            false,
+                            !br.vehicle.trailer.hitch_attached,
+                            true,
+                        );
+                        if (cx - br.vehicle.x).hypot(cz - br.vehicle.z) > 1e-4 {
+                            br.vehicle.x = cx;
+                            br.vehicle.z = cz;
+                            br.vehicle.speed_mps *= 0.25;
+                            br.vehicle.vx *= 0.25;
+                            br.vehicle.vz *= 0.25;
+                        }
                     }
                     let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
                     br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
@@ -3072,6 +3391,24 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
         let mode = current_mode();
         let rhizo = rhizosphere_xray_active();
         let (actively_walking, explorer_moved_or_posed) = if in_local_enu {
+            if mode == MovementMode::WalkExplore && !vehicle_active {
+                let is_field_studio = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_none());
+                super::locomotion::with_core_mut(|core| {
+                    let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                        core.pos[0],
+                        core.pos[2],
+                        0.42,
+                        &vehicle_snapshot,
+                        true,
+                        true,
+                        is_field_studio,
+                    );
+                    if (cx - core.pos[0]).hypot(cz - core.pos[2]) > 1e-4 {
+                        core.pos[0] = cx;
+                        core.pos[2] = cz;
+                    }
+                });
+            }
             let (w_pos, w_yaw, walk_speed, _w_sprint, w_grounded, w_posture, _) =
                 super::locomotion::walker_full_state();
             let explorer_sig = PLAY_BRIDGE.with(|b| {
@@ -3148,9 +3485,16 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                 explicit_spd,
                 vehicle_active || is_convertible_craft_flying(),
             );
+            let cam_agl = PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                let gy = live_ground_at(vis_pos[0], vis_pos[2], br.drive_region.as_deref());
+                (vis_pos[1] - gy).max((cam_t[1] as f64) - gy)
+            });
             let announce = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
-                if snap.encounter_emergence >= 0.28 && !br.last_encounter_announced {
+                if cam_agl > 18.0 {
+                    false
+                } else if snap.encounter_emergence >= 0.28 && !br.last_encounter_announced {
                     br.last_encounter_announced = true;
                     true
                 } else {
@@ -3588,14 +3932,27 @@ fn request_celestial_stream(state: &Shared, w: &World) {
                 missing.push(spec.to_scene_asset());
             }
         }
+        let attempted = PLAY_BRIDGE.with(|b| b.borrow().celestial_stream_attempted.clone());
+        missing.retain(|a| !attempted.contains(&a.id));
         if missing.is_empty() {
             return;
+        }
+        // Cap per-dispatch celestial mount batch so entering `#earth-solar-orbit` never wedges the main thread.
+        const MAX_CELESTIAL_BATCH: usize = 4;
+        if missing.len() > MAX_CELESTIAL_BATCH {
+            missing.truncate(MAX_CELESTIAL_BATCH);
         }
         let inflight = PLAY_BRIDGE.with(|b| b.borrow().celestial_stream_inflight);
         if inflight {
             return;
         }
-        PLAY_BRIDGE.with(|b| b.borrow_mut().celestial_stream_inflight = true);
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            br.celestial_stream_inflight = true;
+            for asset in &missing {
+                br.celestial_stream_attempted.insert(asset.id.clone());
+            }
+        });
         let s = state.clone();
         let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
         wasm_bindgen_futures::spawn_local(async move {
@@ -5165,20 +5522,16 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
                     let desired_yaw = (-tx).atan2(-tz) as f32;
                     let body_pitch = -(ty / horiz).atan() as f32;
                     let desired_pitch = (body_pitch + 0.12).clamp(-0.85, 0.85);
-                    let mut dyaw = desired_yaw - core_yaw;
-                    while dyaw > std::f32::consts::PI {
-                        dyaw -= std::f32::consts::TAU;
+                    if desired_yaw.is_finite() && core_yaw.is_finite() && desired_pitch.is_finite() {
+                        let dyaw = wrap_angle_pi((desired_yaw - core_yaw) as f64) as f32;
+                        let turn_t = (dt_s * 3.2).clamp(0.0, 1.0) as f32;
+                        core_yaw += dyaw * turn_t;
+                        core_pitch += (desired_pitch - core_pitch) * turn_t;
+                        super::locomotion::with_core_mut(|core| {
+                            core.yaw = core_yaw;
+                            core.pitch = core_pitch;
+                        });
                     }
-                    while dyaw < -std::f32::consts::PI {
-                        dyaw += std::f32::consts::TAU;
-                    }
-                    let turn_t = (dt_s * 3.2).clamp(0.0, 1.0) as f32;
-                    core_yaw += dyaw * turn_t;
-                    core_pitch += (desired_pitch - core_pitch) * turn_t;
-                    super::locomotion::with_core_mut(|core| {
-                        core.yaw = core_yaw;
-                        core.pitch = core_pitch;
-                    });
                 }
             }
         }
@@ -5264,7 +5617,18 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
         space_clock_s,
     );
     if dirty && !w.upload.is_null() {
-        flush_resident_instances(w);
+        let should_flush = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if moved || br.last_celestial_flush_s < 0.0 || (space_clock_s - br.last_celestial_flush_s) >= 0.05 {
+                br.last_celestial_flush_s = space_clock_s;
+                true
+            } else {
+                false
+            }
+        });
+        if should_flush {
+            flush_resident_instances(w);
+        }
     }
 
     // Free 3rd-person Chase Camera behind ocs-star-taxi at [0, -0.50, 0] (NEVER lock onto Earth).
@@ -5290,13 +5654,20 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
         let dome_opacity = super::celestial_sky::star_dome_opacity(regime_now, alt_now, true);
         let show_labels = super::instruments::space_weather_hud::star_labels_visible();
         PLAY_BRIDGE.with(|b| {
-            b.borrow_mut().star_dome.render_overlay_dom(
-                dome_opacity > 0.01,
-                dome_opacity,
-                w.camera.yaw,
-                w.camera.pitch,
-                show_labels,
-            );
+            let mut br = b.borrow_mut();
+            if moved
+                || br.last_star_dome_render_s < 0.0
+                || (space_clock_s - br.last_star_dome_render_s) >= 0.066
+            {
+                br.last_star_dome_render_s = space_clock_s;
+                br.star_dome.render_overlay_dom(
+                    dome_opacity > 0.01,
+                    dome_opacity,
+                    w.camera.yaw,
+                    w.camera.pitch,
+                    show_labels,
+                );
+            }
         });
         let swx = super::instruments::space_weather_hud::current_snapshot();
         super::instruments::space_weather_hud::sync_aurora_veil(

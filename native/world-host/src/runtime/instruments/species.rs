@@ -115,8 +115,8 @@ impl SpeciesCatalogEntry {
         Self {
             taxon_iri: entry.taxon_iri.clone(),
             slug: entry.slug.clone(),
-            scientific_name: entry.scientific_name.clone(),
-            vernacular_name: entry.vernacular_name.clone(),
+            scientific_name: clean_species_display_name(&entry.scientific_name),
+            vernacular_name: clean_species_display_name(&entry.vernacular_name),
             kingdom: entry.kingdom.clone(),
             ecological_zone: entry.ecological_zone.clone(),
             catchment_zone: catchment_zone.to_string(),
@@ -148,9 +148,21 @@ impl SpeciesCatalogEntry {
             }),
             call_name: String::new(),
             call_fundamental_hz: 0.0,
-            aboveground_lod1_url: entry.aboveground_lod1.as_ref().map(|l| l.url.clone()),
-            rhizosphere_url: entry.rhizosphere.as_ref().map(|l| l.url.clone()),
-            lod0_url: entry.lod0.as_ref().map(|l| l.url.clone()),
+            aboveground_lod1_url: entry
+                .aboveground_lod1
+                .as_ref()
+                .map(|l| l.url.clone())
+                .filter(|u| !is_dead_r2_host(u)),
+            rhizosphere_url: entry
+                .rhizosphere
+                .as_ref()
+                .map(|l| l.url.clone())
+                .filter(|u| !is_dead_r2_host(u)),
+            lod0_url: entry
+                .lod0
+                .as_ref()
+                .map(|l| l.url.clone())
+                .filter(|u| !is_dead_r2_host(u)),
             intenteco_repo_url: format!("https://github.com/intenteco/{}", entry.slug),
             hmc_package_url: format!("https://github.com/intenteco/{}/tree/main/dist", entry.slug),
         }
@@ -207,7 +219,9 @@ impl SpeciesCatalogEntry {
                 .unwrap_or_else(|_| format!("/intenteco/{slug}/dist/{slug}.10d")),
             remote_url: index
                 .text(taxon_iri, "canonicalRemoteUrl")
-                .unwrap_or_else(|_| {
+                .ok()
+                .filter(|u| !is_dead_r2_host(u))
+                .unwrap_or_else(|| {
                     format!("https://raw.githubusercontent.com/intenteco/{slug}/main/dist/{slug}.10d")
                 }),
             sha256: index.text(taxon_iri, "canonicalSha256").unwrap_or_default(),
@@ -222,12 +236,103 @@ impl SpeciesCatalogEntry {
             call_qac_remote_url: index.text(taxon_iri, "sidecarCallQacRemote").ok(),
             call_name: index.text(taxon_iri, "callName").unwrap_or_default(),
             call_fundamental_hz: index.number(taxon_iri, "callFundamentalHz").unwrap_or(0.0) as f32,
-            aboveground_lod1_url: index.text(taxon_iri, "abovegroundLod1Url").ok(),
-            rhizosphere_url: index.text(taxon_iri, "rhizosphereUrl").ok(),
-            lod0_url: index.text(taxon_iri, "lod0Url").ok(),
+            aboveground_lod1_url: index
+                .text(taxon_iri, "abovegroundLod1Url")
+                .ok()
+                .filter(|u| !is_dead_r2_host(u)),
+            rhizosphere_url: index
+                .text(taxon_iri, "rhizosphereUrl")
+                .ok()
+                .filter(|u| !is_dead_r2_host(u)),
+            lod0_url: index
+                .text(taxon_iri, "lod0Url")
+                .ok()
+                .filter(|u| !is_dead_r2_host(u)),
             hmc_package_url: format!("{intenteco_repo_url}/tree/main/dist"),
             intenteco_repo_url,
         })
+    }
+}
+
+fn is_dead_r2_host(url: &str) -> bool {
+    url.to_ascii_lowercase().contains("r2.intenteco.org")
+}
+
+/// Strip RDF quotes, datatype suffixes, and trailing language tags such as `@en` or `@en-AU`
+/// (handling both quoted `"Name"@en-AU` and unquoted `Name@en-AU` values).
+pub fn clean_species_display_name(raw: &str) -> String {
+    let mut s = raw.trim();
+    if let Some(idx) = s.rfind("\"@") {
+        s = &s[..idx + 1];
+    } else if let Some(idx) = s.rfind("\"^^") {
+        s = &s[..idx + 1];
+    }
+    let unquoted = if s.starts_with('"') && s.ends_with('"') && s.len() >= 2 {
+        &s[1..s.len() - 1]
+    } else {
+        s
+    };
+    let trimmed = unquoted.trim();
+    if let Some(at_idx) = trimmed.rfind('@') {
+        let tag = &trimmed[at_idx + 1..];
+        let is_lang_tag = !tag.is_empty()
+            && tag.len() <= 12
+            && tag.bytes().all(|b| b.is_ascii_alphabetic() || b == b'-')
+            && (tag.eq_ignore_ascii_case("en")
+                || tag.eq_ignore_ascii_case("en-au")
+                || tag.eq_ignore_ascii_case("en-gb")
+                || tag.eq_ignore_ascii_case("en-us")
+                || tag.eq_ignore_ascii_case("la")
+                || tag
+                    .get(..3)
+                    .map(|p| p.eq_ignore_ascii_case("en-"))
+                    .unwrap_or(false));
+        if is_lang_tag {
+            return trimmed[..at_idx].trim_end().to_string();
+        }
+    }
+    trimmed.to_string()
+}
+
+/// Deduplicate repeated Custodial Country segments and expand raw Local Contexts
+/// tokens (`TK_Notice_Open_To_Collaborate`, `BC_Notice_Biocultural_Provenance`)
+/// into clean human-readable labels.
+pub fn format_custodial_country(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return "SE Australian Country (custodial attribution in taxon.q42)".to_string();
+    }
+    let (sep, joiner) = if trimmed.contains(';') {
+        (';', "; ")
+    } else if trimmed.contains(',') {
+        (',', ", ")
+    } else {
+        (';', "; ")
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out = Vec::new();
+    for part in trimmed.split(sep) {
+        let cleaned = clean_species_display_name(part)
+            .replace(
+                "TK_Notice_Open_To_Collaborate",
+                "Traditional Knowledge Notice: Open to Collaborate",
+            )
+            .replace(
+                "BC_Notice_Biocultural_Provenance",
+                "Biocultural Provenance Notice",
+            );
+        let cleaned = cleaned.trim();
+        if cleaned.is_empty() {
+            continue;
+        }
+        if seen.insert(cleaned.to_ascii_lowercase()) {
+            out.push(cleaned.to_string());
+        }
+    }
+    if out.is_empty() {
+        "SE Australian Country (custodial attribution in taxon.q42)".to_string()
+    } else {
+        out.join(joiner)
     }
 }
 
@@ -241,15 +346,18 @@ fn strip_literal(raw: &str) -> String {
     } else {
         t
     };
-    if without_lang.starts_with('"') {
+    let unquoted = if without_lang.starts_with('"') {
         if let Ok(s) = serde_json::from_str::<String>(without_lang) {
-            return s;
+            s
+        } else if without_lang.len() >= 2 && without_lang.ends_with('"') {
+            without_lang[1..without_lang.len() - 1].to_string()
+        } else {
+            without_lang.to_string()
         }
-        if without_lang.len() >= 2 && without_lang.ends_with('"') {
-            return without_lang[1..without_lang.len() - 1].to_string();
-        }
-    }
-    without_lang.to_string()
+    } else {
+        without_lang.to_string()
+    };
+    clean_species_display_name(&unquoted)
 }
 
 // ---------------------------------------------------------------------------
@@ -1043,7 +1151,7 @@ pub fn format_rhizosphere_emf_readout(
             nitrogen_flux_umol_per_m2_hr: 0.0,
             summary_text: format!(
                 "{} is fauna; switch to a flora taxon to inspect subterranean root+mycelium .10d and .emf exudate fluxes.",
-                entry.vernacular_name
+                clean_species_display_name(&entry.vernacular_name)
             ),
         };
     }
@@ -1117,14 +1225,10 @@ pub fn render_species_card_html_with_lens(
     lens: &RhizosphereLensState,
     distance_m: f32,
 ) -> String {
-    let common = escape_html(&entry.vernacular_name);
-    let sci = escape_html(&entry.scientific_name);
+    let common = escape_html(&clean_species_display_name(&entry.vernacular_name));
+    let sci = escape_html(&clean_species_display_name(&entry.scientific_name));
     let did = escape_html(&entry.taxon_iri);
-    let country = if entry.custodial_country.trim().is_empty() {
-        "SE Australian Country (custodial attribution in taxon.q42)".to_string()
-    } else {
-        escape_html(&entry.custodial_country)
-    };
+    let country = escape_html(&format_custodial_country(&entry.custodial_country));
     let zone = escape_html(&entry.ecological_zone);
     let catchment_zone = escape_html(&entry.catchment_zone);
     let repo_url = escape_html(&entry.intenteco_repo_url);
@@ -1443,6 +1547,30 @@ fn is_safe_href(raw: &str) -> bool {
         || trimmed.starts_with("https://")
 }
 
+const INTRODUCED_PASTURE_FLORA_SLUGS: &[&str] = &[
+    "taraxacum-officinale",
+    "hypochaeris-radicata",
+    "lolium-perenne",
+    "plantago-lanceolata",
+    "trifolium-repens",
+];
+
+fn is_introduced_pasture_flora(entry: &SpeciesCatalogEntry) -> bool {
+    let slug = entry.slug.trim();
+    if INTRODUCED_PASTURE_FLORA_SLUGS
+        .iter()
+        .any(|s| slug.eq_ignore_ascii_case(s))
+    {
+        return true;
+    }
+    let sci = clean_species_display_name(&entry.scientific_name).to_ascii_lowercase();
+    sci.starts_with("taraxacum officinale")
+        || sci.starts_with("hypochaeris radicata")
+        || sci.starts_with("lolium perenne")
+        || sci.starts_with("plantago lanceolata")
+        || sci.starts_with("trifolium repens")
+}
+
 /// Build an Australian English (`en-AU`) summary purely from admitted Q42 traits.
 pub fn format_species_en_au_summary(entry: &SpeciesCatalogEntry) -> String {
     let zone = if entry.ecological_zone.trim().is_empty() {
@@ -1456,9 +1584,12 @@ pub fn format_species_en_au_summary(entry: &SpeciesCatalogEntry) -> String {
         } else {
             entry.mycorrhizal_type.trim()
         };
-        format!(
-            "Native SE Australian flora thriving in {zone}; root guild links via {myco}."
-        )
+        let flora_origin = if is_introduced_pasture_flora(entry) {
+            "Introduced / Naturalised pasture flora"
+        } else {
+            "Native SE Australian flora"
+        };
+        format!("{flora_origin} thriving in {zone}; root guild links via {myco}.")
     } else {
         let loco = LocomotionClass::from_str(&entry.locomotion_class)
             .map(|l| l.label())
@@ -1494,7 +1625,10 @@ pub fn render_field_guide_drawer_html(
         let db = discovery.is_discovered(&b.slug);
         db.cmp(&da)
             .then_with(|| a.kingdom.cmp(&b.kingdom))
-            .then_with(|| a.vernacular_name.cmp(&b.vernacular_name))
+            .then_with(|| {
+                clean_species_display_name(&a.vernacular_name)
+                    .cmp(&clean_species_display_name(&b.vernacular_name))
+            })
     });
 
     if visible.is_empty() {
@@ -1507,19 +1641,15 @@ pub fn render_field_guide_drawer_html(
         let status_label = if discovered { "Discovered" } else { "Unvisited" };
         let status_class = if discovered { "is-discovered" } else { "is-unvisited" };
         let slug_esc = escape_html(&entry.slug);
-        let common = escape_html(&entry.vernacular_name);
-        let sci = escape_html(&entry.scientific_name);
+        let common = escape_html(&clean_species_display_name(&entry.vernacular_name));
+        let sci = escape_html(&clean_species_display_name(&entry.scientific_name));
         let kingdom = escape_html(&entry.kingdom);
         let did = escape_html(&entry.taxon_iri);
         let zone = escape_html(&entry.ecological_zone);
         let catchment = escape_html(&entry.catchment_zone);
-        let country = if entry.custodial_country.trim().is_empty() {
-            "SE Australian Country (custodial attribution in taxon.q42)".to_string()
-        } else {
-            escape_html(&entry.custodial_country)
-        };
+        let country = escape_html(&format_custodial_country(&entry.custodial_country));
         let summary = escape_html(&format_species_en_au_summary(entry));
-        let emf_note = if entry.kingdom.eq_ignore_ascii_case("flora") {
+        let (ecology_dt, ecology_dd) = if entry.kingdom.eq_ignore_ascii_case("flora") {
             let myco = if entry.mycorrhizal_type.trim().is_empty() {
                 "Rhizosphere network"
             } else {
@@ -1530,14 +1660,17 @@ pub fn render_field_guide_drawer_html(
             } else {
                 entry.rhizosphere_signaling.trim()
             };
-            escape_html(&format!("{myco} · {sig}"))
+            ("Mycorrhizal / EMF", escape_html(&format!("{myco} · {sig}")))
         } else {
+            let loco = LocomotionClass::from_str(&entry.locomotion_class)
+                .map(|l| l.label())
+                .unwrap_or("Native catchment locomotion");
             let call = if entry.call_name.trim().is_empty() {
                 "Bio-electric .emf surface & ecological field trace"
             } else {
                 entry.call_name.trim()
             };
-            escape_html(&format!("Bio-field .emf · {call}"))
+            ("Habitat &amp; Ecology", escape_html(&format!("{loco} · {call}")))
         };
 
         let _ = write!(
@@ -1551,7 +1684,7 @@ pub fn render_field_guide_drawer_html(
              <dl class=\"fg-meta\">\
                <dt>Taxonomy ID</dt><dd><code>{did}</code></dd>\
                <dt>Ecological zone</dt><dd>{zone} (<code>{catchment}</code>)</dd>\
-               <dt>Mycorrhizal / EMF</dt><dd>{emf_note}</dd>\
+               <dt>{ecology_dt}</dt><dd>{ecology_dd}</dd>\
                <dt>Custodial Country</dt><dd>{country}</dd>\
              </dl>\
              <div class=\"fg-actions\">\
@@ -2216,22 +2349,23 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
         world.camera = world.goal.clone();
         let _ = super::super::set_camera(world);
     }
+    let clean_common = clean_species_display_name(&entry.vernacular_name);
+    let clean_sci = clean_species_display_name(&entry.scientific_name);
     if entry.kingdom.eq_ignore_ascii_case("flora")
         && super::super::locomotion::rhizosphere_xray_active()
     {
         text(
             "native-world-status",
             &format!(
-                "{} ({}) — Rhizosphere X-Ray active: inspecting roots & .emf exudates.",
-                entry.vernacular_name, entry.scientific_name
+                "{clean_common} ({clean_sci}) — Rhizosphere X-Ray active: inspecting roots & .emf exudates."
             ),
         );
     } else {
         text(
             "native-world-status",
             &format!(
-                "Visiting {} ({}) in {}.",
-                entry.vernacular_name, entry.scientific_name, entry.ecological_zone
+                "Visiting {clean_common} ({clean_sci}) in {}.",
+                entry.ecological_zone
             ),
         );
     }
@@ -2515,7 +2649,15 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
     if let Some(sel) = doc().get_element_by_id("native-species-select") {
         sel.set_text_content(None);
         for e in &state.borrow().entries {
-            option(&sel, &e.slug, &format!("{} ({})", e.vernacular_name, e.scientific_name))?;
+            option(
+                &sel,
+                &e.slug,
+                &format!(
+                    "{} ({})",
+                    clean_species_display_name(&e.vernacular_name),
+                    clean_species_display_name(&e.scientific_name)
+                ),
+            )?;
         }
         let s = state.clone();
         let l = lab.clone();
@@ -2972,5 +3114,64 @@ mod tests {
             format_streaming_status_pill(Some("webgl2"), Some("tier-c"), true, 13, Some("Streaming")),
             "WebGL2 · Tier C · Mobile · Streaming · 13 species"
         );
+    }
+
+    #[test]
+    fn field_guide_and_inspect_clean_rdf_tags_introduced_flora_fauna_headers_and_custodial_copy() {
+        assert_eq!(clean_species_display_name("River Red Gum@en"), "River Red Gum");
+        assert_eq!(clean_species_display_name("Dandelion@en-AU"), "Dandelion");
+        assert_eq!(
+            clean_species_display_name("\"Eucalyptus camaldulensis\"@en-AU"),
+            "Eucalyptus camaldulensis"
+        );
+
+        assert_eq!(
+            format_custodial_country("Wurundjeri Country; Wurundjeri Country; TK_Notice_Open_To_Collaborate; BC_Notice_Biocultural_Provenance"),
+            "Wurundjeri Country; Traditional Knowledge Notice: Open to Collaborate; Biocultural Provenance Notice"
+        );
+
+        let discovery = FieldGuideDiscovery::default();
+        let state64 = InstanceState64::new(42, 0.8, 1.0, 1.0, [0.1; 4]);
+
+        for (slug, name, sci) in [
+            ("taraxacum-officinale", "Dandelion@en", "Taraxacum officinale@en-AU"),
+            ("hypochaeris-radicata", "Flatweed@en-AU", "Hypochaeris radicata"),
+            ("lolium-perenne", "Perennial Ryegrass@en", "Lolium perenne"),
+            ("plantago-lanceolata", "Ribwort Plantain@en-AU", "Plantago lanceolata"),
+            ("trifolium-repens", "White Clover@en", "Trifolium repens"),
+        ] {
+            let mut weed = sample_flora_entry();
+            weed.slug = slug.into();
+            weed.vernacular_name = name.into();
+            weed.scientific_name = sci.into();
+            weed.custodial_country = "Wurundjeri Country; Wurundjeri Country; TK_Notice_Open_To_Collaborate".into();
+            let summary = format_species_en_au_summary(&weed);
+            assert!(summary.starts_with("Introduced / Naturalised pasture flora"));
+            assert!(!summary.contains("Native SE Australian flora"));
+
+            let drawer = render_field_guide_drawer_html(&[weed.clone()], &discovery, None);
+            assert!(!drawer.contains("@en"));
+            assert!(drawer.contains("Introduced / Naturalised pasture flora"));
+            assert!(drawer.contains("<dt>Mycorrhizal / EMF</dt>"));
+            assert!(drawer.contains("Wurundjeri Country; Traditional Knowledge Notice: Open to Collaborate"));
+            assert!(!drawer.contains("Wurundjeri Country; Wurundjeri Country"));
+            assert!(!drawer.contains("TK_Notice_Open_To_Collaborate"));
+
+            let card = render_species_card_html(&weed, &state64);
+            assert!(!card.contains("@en"));
+            assert!(card.contains("Traditional Knowledge Notice: Open to Collaborate"));
+            assert!(!card.contains("Wurundjeri Country; Wurundjeri Country"));
+        }
+
+        let mut fauna = sample_fauna_entry();
+        fauna.vernacular_name = "Laughing Kookaburra@en-AU".into();
+        fauna.scientific_name = "Dacelo novaeguineae@en".into();
+        fauna.custodial_country = "Wurundjeri Country; Wurundjeri Country; BC_Notice_Biocultural_Provenance".into();
+        let fauna_drawer = render_field_guide_drawer_html(&[fauna], &discovery, Some("fauna"));
+        assert!(!fauna_drawer.contains("@en"));
+        assert!(!fauna_drawer.contains("Mycorrhizal / EMF"));
+        assert!(fauna_drawer.contains("<dt>Habitat &amp; Ecology</dt>"));
+        assert!(fauna_drawer.contains("Biocultural Provenance Notice"));
+        assert!(!fauna_drawer.contains("BC_Notice_Biocultural_Provenance"));
     }
 }

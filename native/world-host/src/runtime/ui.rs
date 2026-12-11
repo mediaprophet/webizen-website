@@ -40,6 +40,73 @@ struct HudUiState {
     last_warp_engaged: Option<bool>,
     last_prompt_sig: String,
     last_minimap_sig: String,
+    last_minimap_title: String,
+}
+
+fn clean_label(s: &str) -> &str {
+    let trimmed = s.trim();
+    if let Some(stripped) = trimmed
+        .strip_suffix("@en-AU")
+        .or_else(|| trimmed.strip_suffix("@en-au"))
+        .or_else(|| trimmed.strip_suffix("@en-GB"))
+        .or_else(|| trimmed.strip_suffix("@en-US"))
+        .or_else(|| trimmed.strip_suffix("@en"))
+    {
+        stripped.trim_end()
+    } else {
+        trimmed
+    }
+}
+
+fn normalize_play_toggle_label(d: &web_sys::Document) {
+    if let Some(play_btn) = d.get_element_by_id("native-play-toggle") {
+        let pressed = play_btn.get_attribute("aria-pressed").as_deref() == Some("true");
+        let txt = play_btn.text_content();
+        if pressed || txt.as_deref() == Some("Observe") {
+            if txt.as_deref() != Some("Exit Play") {
+                play_btn.set_text_content(Some("Exit Play"));
+            }
+            let _ = play_btn.set_attribute("aria-label", "Exit play mode and return to observe");
+        }
+    }
+}
+
+fn is_element_open(d: &web_sys::Document, id: &str) -> bool {
+    d.get_element_by_id(id)
+        .map(|el| !el.has_attribute("hidden"))
+        .unwrap_or(false)
+}
+
+fn any_right_drawer_open(d: &web_sys::Document) -> bool {
+    let explorer_open = {
+        #[cfg(target_arch = "wasm32")]
+        {
+            super::explorer_ui::is_drawer_open()
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            false
+        }
+    };
+    explorer_open
+        || is_element_open(d, "native-dash-phone")
+        || is_element_open(d, "webizen-explorer-drawer")
+        || is_element_open(d, "native-explorer-drawer")
+        || is_element_open(d, "native-inspect-dialog")
+        || is_element_open(d, "native-play-toolbox")
+}
+
+fn sync_minimap_visibility() {
+    let d = doc();
+    let Some(mm) = d.get_element_by_id("native-minimap") else {
+        return;
+    };
+    let should_hide = is_clean_view() || any_right_drawer_open(&d);
+    if should_hide {
+        let _ = mm.set_attribute("hidden", "");
+    } else {
+        let _ = mm.remove_attribute("hidden");
+    }
 }
 
 #[derive(Default)]
@@ -94,17 +161,19 @@ fn routes(state: &Shared, purpose: &str) -> Result<(), JsValue> {
         .ok_or(err("No place controls"))?;
     list.set_text_content(None);
     for id in &order {
-        let title = state
-            .borrow()
-            .graph
-            .places
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|p| p["id"].as_str() == Some(id))
-            .and_then(|p| p["title"].as_str())
-            .unwrap_or(id)
-            .to_string();
+        let title = clean_label(
+            state
+                .borrow()
+                .graph
+                .places
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["id"].as_str() == Some(id))
+                .and_then(|p| p["title"].as_str())
+                .unwrap_or(id),
+        )
+        .to_string();
         let b = button(&list, &title)?;
         let id = id.clone();
         let state = state.clone();
@@ -257,7 +326,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
         }
     })?;
     let help = doc().create_element("p")?;
-    help.set_text_content(Some("Modes: 1 Observe, 2 Walk, 3 Fly, F Drive. WASD or Arrow keys move/drive; drag to look; V toggles 1st/3rd person; Shift sprints; Space hops, ascends, or handbrakes; C or Ctrl descends; E inspects; R toggles Rhizosphere X-Ray; H toggles Clean View; Escape returns to Observe."));
+    help.set_text_content(Some("Modes: 1 Observe, 2 Walk, 3 Fly, F Drive. WASD or Arrow keys move/drive; drag to look; V toggles 1st/3rd person; Shift sprints; Space hops, ascends, or handbrakes; Q or Ctrl descends; E inspects; R toggles Rhizosphere X-Ray; U toggles Clean View; Backspace recovers vehicle; Escape returns to Observe."));
     about.append_child(&help)?;
     let journey = doc().create_element("details")?;
     let summary = doc().create_element("summary")?;
@@ -274,7 +343,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     for c in chapters.as_array().unwrap() {
         let option = doc().create_element("option")?;
         option.set_attribute("value", c["id"].as_str().unwrap_or(""))?;
-        option.set_text_content(c["title"].as_str());
+        option.set_text_content(c["title"].as_str().map(clean_label));
         selector.append_child(&option)?;
     }
     journey.append_child(&selector)?;
@@ -360,29 +429,23 @@ pub(super) fn set_clean_view(active: bool) {
         set_active_top_drawer(None, false);
         set_help_modal_open(false);
     }
-    if let Some(mm) = doc().get_element_by_id("native-minimap") {
-        let _ = if active {
-            mm.set_attribute("hidden", "")
-        } else {
-            mm.remove_attribute("hidden")
-        };
-    }
+    sync_minimap_visibility();
     if let Some(btn) = doc().get_element_by_id("native-clean-view-toggle") {
         btn.set_text_content(Some(if active { "Show HUD" } else { "Clean View" }));
         let _ = btn.set_attribute("aria-pressed", if active { "true" } else { "false" });
         let _ = btn.set_attribute(
             "aria-label",
             if active {
-                "Restore HUD chrome (key H)"
+                "Restore HUD chrome (key U)"
             } else {
-                "Hide HUD chrome for unobstructed sightseeing (key H)"
+                "Hide HUD chrome for unobstructed sightseeing (key U)"
             },
         );
     }
     text(
         "native-world-status",
         if active {
-            "Clean View active: press H or Show HUD to restore controls."
+            "Clean View active: press U or Show HUD to restore controls."
         } else {
             "HUD controls restored."
         },
@@ -548,7 +611,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r1"));
+    ver.set_text_content(Some("v0.0.3.4+r2"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -559,6 +622,16 @@ fn install_compass_scale() -> Result<(), JsValue> {
 fn install_hud_layout_styles() -> Result<(), JsValue> {
     const STYLE_ID: &str = "native-v034-hud-layout";
     const CSS: &str = concat!(
+        "header nav { gap: 6px; font-size: 12px; flex-wrap: nowrap; }",
+        "header nav a { font-size: 12px; white-space: nowrap; }",
+        "#native-mode-bar { bottom: 10px !important; max-height: calc(100dvh - 20px); }",
+        "#native-mode-bar .native-pill[aria-pressed=\"true\"], #native-mode-bar #native-play-toggle[aria-pressed=\"true\"], #native-play-toggle[aria-pressed=\"true\"] { background: #d2a866; color: #0e1714 !important; border-color: #f5e5ba; font-weight: 700; }",
+        "#native-view-toggle[aria-pressed=\"true\"], #native-freelook-toggle[aria-pressed=\"true\"], #native-rhizosphere-toggle[aria-pressed=\"true\"], #native-explore-dock .native-pill[aria-pressed=\"true\"], #native-explore-dock .native-pill[aria-expanded=\"true\"], #webizen-explorer-bar button[aria-pressed=\"true\"], #webizen-explorer-bar button[aria-expanded=\"true\"] { background: #1d4e46; color: #eef6f2 !important; border-color: rgba(158,216,199,0.55); }",
+        "#native-world-map-link, #native-world-map-link:hover, #native-world-map-link:visited { text-decoration: none !important; }",
+        "#native-vehicle-cluster .veh-gear-box { display: inline-flex; align-items: baseline; gap: 6px !important; }",
+        "#native-tour-drawer { top: 104px !important; }",
+        "#native-minimap[hidden] { display: none !important; }",
+        "input[type=\"range\"] { accent-color: #d2a866; }",
         "@media (min-width: 1181px) {",
         "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(60vw - 144px); }",
         "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 6.5px; font-size: 11px; gap: 4px; }",
@@ -571,11 +644,11 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; font-size: 11px; }",
         "  #native-compass-scale { top: 100px; left: 50%; transform: translateX(-50%); min-height: 32px; padding: 4px 11px; font-size: 11px; }",
         "}",
-        "#native-dash-phone { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
-        "#native-dash-phone::-webkit-scrollbar { width: 5px; height: 5px; }",
-        "#native-dash-phone::-webkit-scrollbar-track { background: transparent; }",
-        "#native-dash-phone::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
-        "#native-dash-phone::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
+        "#native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
+        "#native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
+        "#native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track { background: transparent; }",
+        "#native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
+        "#native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
     );
     let d = doc();
     if let Some(existing) = d.get_element_by_id(STYLE_ID) {
@@ -684,18 +757,18 @@ fn install_interaction_and_help_hud(state: &Shared) -> Result<(), JsValue> {
         r#"<li><span>Hitch / Unhitch Camper</span><span><kbd>H</kbd> or <kbd>G</kbd></span></li>"#,
         r#"<li><span>Deploy / Pack Solar Camp</span><span><kbd>K</kbd></span></li>"#,
         r#"<li><span>Headlights &amp; Chase Cam</span><span><kbd>L</kbd> / <kbd>C</kbd></span></li>"#,
-        r#"<li><span>Handbrake / Recover</span><span><kbd>Space</kbd> / <kbd>R</kbd></span></li>"#,
+        r#"<li><span>Handbrake / Recover</span><span><kbd>Space</kbd> / <kbd>Backspace</kbd></span></li>"#,
         r#"</ul></section>"#,
         r#"<section class="help-card"><h3>Aero-Orbital &amp; Warp</h3><ul>"#,
         r#"<li><span>Convert Wagon &harr; Flight</span><span><kbd>T</kbd></span></li>"#,
-        r#"<li><span>Climb / Descend</span><span><kbd>Space</kbd> / <kbd>C</kbd></span></li>"#,
+        r#"<li><span>Climb / Descend</span><span><kbd>Space</kbd> / <kbd>Q</kbd> or <kbd>Ctrl</kbd></span></li>"#,
         r#"<li><span>Xenon Ion Thrusters</span><span>Auto &ge; 80 km</span></li>"#,
         r#"<li><span>Alcubierre Warp Bubble</span><span><kbd>B</kbd> (&ge; 2.5 km)</span></li>"#,
         r#"</ul></section>"#,
         r#"<section class="help-card"><h3>Ecology &amp; HUD</h3><ul>"#,
         r#"<li><span>Inspect Species / Station</span><span><kbd>E</kbd> or Click</span></li>"#,
         r#"<li><span>Rhizosphere Root X-Ray</span><span><kbd>R</kbd></span></li>"#,
-        r#"<li><span>Clean View (Hide HUD)</span><span><kbd>H</kbd></span></li>"#,
+        r#"<li><span>Clean View (Hide HUD)</span><span><kbd>U</kbd></span></li>"#,
         r#"<li><span>Live Telemetry / Stats</span><span><kbd>F3</kbd></span></li>"#,
         r#"<li><span>Close Drawer / Unlock</span><span><kbd>Esc</kbd></span></li>"#,
         r#"</ul></section>"#,
@@ -810,7 +883,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             }
             text(
                 "native-world-status",
-                "Fly mode: Space ascend, C/Ctrl descend, climb from creek to orbit.",
+                "Fly mode: Space ascend, Q/Ctrl descend, climb from creek to orbit.",
             );
         }
         sync_dynamic_hud(&s);
@@ -931,6 +1004,10 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     if let Some(play_btn) = doc().get_element_by_id("native-play-toggle") {
         play_btn.set_class_name("native-pill native-play-dock-btn");
         bar.append_child(&play_btn)?;
+        normalize_play_toggle_label(&doc());
+        event(play_btn.unchecked_ref(), "click", move |_| {
+            normalize_play_toggle_label(&doc());
+        })?;
     }
 
     let fly_nav = element("native-fly-controls", "nav")?;
@@ -956,7 +1033,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     let down_btn = button(&fly_nav, "Descend")?;
     down_btn.set_id("native-fly-down");
     down_btn.set_class_name("native-pill");
-    down_btn.set_attribute("data-key", "C")?;
+    down_btn.set_attribute("data-key", "Q")?;
     down_btn.set_attribute("aria-label", "Descend in flight")?;
     event(down_btn.unchecked_ref(), "pointerdown", move |e| {
         e.stop_propagation();
@@ -1406,6 +1483,7 @@ pub(super) fn sync_mode_ui(mode: super::locomotion::MovementMode, rhizosphere: b
     };
     let sig = (mode_code, is_driving, craft_flying, rhizosphere, anatomy, first_person);
     let d = doc();
+    normalize_play_toggle_label(&d);
     let dom_ready = d.get_element_by_id("native-mode-bar").is_some();
     if dom_ready && HUD_UI.with(|h| h.borrow().last_mode_ui_sig == Some(sig)) {
         return;
@@ -1495,11 +1573,11 @@ fn apply_chapter(w: &mut World, id: &str) -> Result<(), JsValue> {
     }
     text(
         "native-chapter-title",
-        chosen["title"].as_str().unwrap_or(""),
+        clean_label(chosen["title"].as_str().unwrap_or("")),
     );
     text(
         "native-chapter-copy",
-        chosen["landscape_copy"].as_str().unwrap_or(""),
+        clean_label(chosen["landscape_copy"].as_str().unwrap_or("")),
     );
     if let Some(months) = chosen["month_bands"].as_array() {
         text(
@@ -1972,6 +2050,7 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
         Some(TopDrawer::WorldPanel) => "world-panel",
         None => "none",
     };
+    sync_minimap_visibility();
     emit_custom_event("webizen:drawer-change", &json!({ "active": active_name }));
 }
 
@@ -2361,7 +2440,7 @@ fn apply_tour_stop(
         }
     }
 
-    text("native-world-status", stop.summary_en_au);
+    text("native-world-status", clean_label(stop.summary_en_au));
     emit_custom_event(
         "webizen:tour-stop",
         &json!({
@@ -2479,12 +2558,12 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     let clean_btn = button(&dock, "Clean View")?;
     clean_btn.set_id("native-clean-view-toggle");
     clean_btn.set_class_name("native-pill");
-    clean_btn.set_attribute("data-key", "H")?;
+    clean_btn.set_attribute("data-key", "U")?;
     clean_btn.set_attribute("aria-pressed", "false")?;
-    clean_btn.set_attribute("title", "Toggle Clean View (H)")?;
+    clean_btn.set_attribute("title", "Toggle Clean View (U)")?;
     clean_btn.set_attribute(
         "aria-label",
-        "Hide HUD chrome for unobstructed sightseeing (key H)",
+        "Hide HUD chrome for unobstructed sightseeing (key U)",
     )?;
     event(clean_btn.unchecked_ref(), "click", move |_| {
         let next = HUD_UI.with(|h| !h.borrow().clean_view);
@@ -2644,16 +2723,18 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         btn.set_id(&format!("native-tour-stop-{}", stop.id));
         btn.set_class_name("native-pill native-tour-stop");
         btn.set_attribute("aria-pressed", "false")?;
+        let clean_title = clean_label(stop.title);
+        let clean_zone = clean_label(stop.zone_label);
         btn.set_attribute(
             "aria-label",
-            &format!("Go to {} ({})", stop.title, stop.zone_label),
+            &format!("Go to {clean_title} ({clean_zone})"),
         )?;
         let title_span = doc().create_element("span")?;
         title_span.set_class_name("tour-stop-title");
-        title_span.set_text_content(Some(stop.title));
+        title_span.set_text_content(Some(clean_title));
         let zone_small = doc().create_element("small")?;
         zone_small.set_class_name("tour-stop-zone");
-        zone_small.set_text_content(Some(stop.zone_label));
+        zone_small.set_text_content(Some(clean_zone));
         btn.append_child(&title_span)?;
         btn.append_child(&zone_small)?;
         stops_grid.append_child(&btn)?;
@@ -2879,11 +2960,12 @@ fn install_corner_minimap() -> Result<(), JsValue> {
         "display:flex;align-items:center;justify-content:space-between;gap:6px;",
     )?;
     let title = doc().create_element("strong")?;
+    title.set_id("native-minimap-title");
     title.set_attribute(
         "style",
         "font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:#9ed8c7;",
     )?;
-    title.set_text_content(Some("Mini-Map"));
+    title.set_text_content(Some("WALK · TOPO"));
     head.append_child(&title)?;
 
     let toggle = button(&head, "−")?;
@@ -3064,7 +3146,7 @@ fn install_dash_phone() -> Result<(), JsValue> {
         "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.3.4"));
+    ver_badge.set_text_content(Some("v0.0.3.4+r2"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;
@@ -3352,12 +3434,10 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
                 return;
             }
             match k.key().as_str() {
-                "h" | "H" => {
-                    if !super::play::is_vehicle_active() {
-                        k.prevent_default();
-                        let next = HUD_UI.with(|h| !h.borrow().clean_view);
-                        set_clean_view(next);
-                    }
+                "u" | "U" => {
+                    k.prevent_default();
+                    let next = HUD_UI.with(|h| !h.borrow().clean_view);
+                    set_clean_view(next);
                 }
                 "?" | "/" => {
                     k.prevent_default();
@@ -3424,7 +3504,7 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
                                 let _ = set_camera(&mut w);
                             }
                             if let Some(lbl) = read_js_string(&detail, "label") {
-                                text("native-world-status", &format!("Visiting {lbl}."));
+                                text("native-world-status", &format!("Visiting {}.", clean_label(&lbl)));
                             }
                         }
                     }
@@ -3439,6 +3519,7 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
 
         event(win.unchecked_ref(), "webizen:explorer-drawer-open", move |_| {
             set_active_top_drawer(None, false);
+            sync_minimap_visibility();
         })?;
 
         for ev_name in ["hashchange", "webizen:manifold-select"] {
@@ -3515,6 +3596,8 @@ fn sync_dynamic_hud(state: &Shared) {
             .unwrap_or(false);
 
     sync_mode_ui(mode, rhizo);
+    normalize_play_toggle_label(&doc());
+    sync_minimap_visibility();
 
     let bearing_deg = if is_driving {
         read_js_f64(&veh, "heading_deg")
@@ -3574,7 +3657,7 @@ fn sync_dynamic_hud(state: &Shared) {
     } else if raw_zone_resolved == "Forest Campsite" {
         "Field Studio".to_string()
     } else {
-        raw_zone_resolved
+        clean_label(&raw_zone_resolved).to_string()
     };
     let safe_alt = if alt_m.is_finite() && alt_m >= 0.0 { alt_m } else { 0.0 };
     let ocs_text = if safe_alt < 1_000.0 {
@@ -3585,6 +3668,17 @@ fn sync_dynamic_hud(state: &Shared) {
         format!("{:.0}k km", safe_alt / 1_000_000.0)
     } else {
         format!("{:.2} AU", safe_alt / 1.495_978_707e11)
+    };
+
+    let craft_flying_now = super::play::is_convertible_craft_flying();
+    let minimap_title = if safe_alt > 2_000.0 {
+        "ORBIT · SPACE"
+    } else if mode == super::locomotion::MovementMode::FlyGlide || craft_flying_now {
+        "FLY · VFR"
+    } else if is_driving {
+        "DRIVE · SAT-NAV"
+    } else {
+        "WALK · TOPO"
     };
 
     let taxi_boarded = super::space_taxi::is_boarded();
@@ -3606,6 +3700,10 @@ fn sync_dynamic_hud(state: &Shared) {
         if st.last_ocs_text != ocs_text {
             text("native-compass-ocs", &ocs_text);
             st.last_ocs_text = ocs_text;
+        }
+        if st.last_minimap_title != minimap_title {
+            text("native-minimap-title", minimap_title);
+            st.last_minimap_title = minimap_title.to_string();
         }
         let mm_x = (64.0 + (cur_x + 22.0) * 0.35).clamp(16.0, 112.0).round() as i32;
         let mm_y = (64.0 + (cur_z - 28.0) * 0.35).clamp(16.0, 112.0).round() as i32;
@@ -3668,11 +3766,11 @@ fn sync_dynamic_hud(state: &Shared) {
                     if let Ok(body) = d.create_element("span") {
                         body.set_class_name("ctx-body");
                         if let Ok(strong) = d.create_element("strong") {
-                            strong.set_text_content(Some(&p.label));
+                            strong.set_text_content(Some(clean_label(&p.label)));
                             let _ = body.append_child(&strong);
                         }
                         if let Ok(small) = d.create_element("small") {
-                            small.set_text_content(Some(&p.sub_hint));
+                            small.set_text_content(Some(clean_label(&p.sub_hint)));
                             let _ = body.append_child(&small);
                         }
                         let _ = el.append_child(&body);
@@ -4913,6 +5011,14 @@ fn format_drive_camera_label(raw: Option<&str>) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clean_label_strips_rdf_english_language_tags() {
+        assert_eq!(clean_label("Field Studio@en"), "Field Studio");
+        assert_eq!(clean_label("Cotter River@en-AU"), "Cotter River");
+        assert_eq!(clean_label("Ghost Gum @en-au "), "Ghost Gum");
+        assert_eq!(clean_label("Plain Label"), "Plain Label");
+    }
 
     #[test]
     fn compass_bearing_maps_orbit_yaw_to_cardinal_directions() {

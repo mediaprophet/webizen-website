@@ -20,7 +20,6 @@ pub const DEFAULT_ALLOWED_ORIGINS: &[&str] = &[
     "/intenteco/",
     "https://raw.githubusercontent.com/intenteco/",
     "https://assets.webizen.au/",
-    "https://r2.intenteco.org/",
 ];
 
 const RAW_INTENTECO_PREFIX: &str = "https://raw.githubusercontent.com/intenteco/";
@@ -513,7 +512,7 @@ mod tests {
             "https://assets.webizen.au/intenteco/eucalyptus-camaldulensis/dist/taxon.q42",
             &allow
         ));
-        assert!(is_allowed_asset_url(
+        assert!(!is_allowed_asset_url(
             "https://r2.intenteco.org/intenteco/eucalyptus-camaldulensis/dist/field.emf",
             &allow
         ));
@@ -577,10 +576,7 @@ mod tests {
             candidates[2],
             "https://assets.webizen.au/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d"
         );
-        assert_eq!(
-            candidates[3],
-            "https://r2.intenteco.org/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d"
-        );
+        assert_eq!(candidates.len(), 3);
     }
 
     #[test]

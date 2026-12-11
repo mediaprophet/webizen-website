@@ -25,6 +25,12 @@ pub const MAX_LOOK_AHEAD_YAW_RAD: f64 = 0.28;
 /// Default auto-recenter delay after manual mouse orbit (seconds).
 pub const DEFAULT_AUTO_RECENTER_S: f64 = 2.2;
 
+/// Human-readable HUD label for a `DriveCameraMode` (`"Chase"`, `"Wide Tow"`, `"Bonnet"`, `"Cockpit"`).
+#[inline]
+pub const fn display_label(mode: DriveCameraMode) -> &'static str {
+    mode.display_label()
+}
+
 /// Exact analytical critically-damped spring step (`zeta = 1.0`, angular frequency `omega > 0`).
 /// Unconditionally stable for any `dt > 0`, smooth C1 convergence, zero overshoot from rest.
 #[inline]
@@ -156,6 +162,12 @@ impl Default for GtaChaseCamera {
 impl GtaChaseCamera {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Clean human-readable label for a drive camera mode (`"Chase"`, `"Wide Tow"`, `"Bonnet"`, `"Cockpit"`).
+    #[inline]
+    pub const fn display_label(mode: DriveCameraMode) -> &'static str {
+        mode.display_label()
     }
 
     pub fn from_camera_spec(spec: CameraSpec) -> Self {
@@ -468,39 +480,48 @@ impl GtaChaseCamera {
         let (rx, rz) = right_xz(snap.yaw);
         match snap.mode {
             DriveCameraMode::ChaseFollow => {
+                // Pull camera back +1.2 m and slightly lower pitch so rear bumper & wheels aren't cropped.
                 let speed_pull = (snap.speed_mps.abs() / 35.0).clamp(0.0, 1.0) * 1.15;
+                let chase_dist = self.spec.chase_distance_m + 1.2;
                 let base_dist = if snap.trailer_attached {
-                    (self.spec.chase_distance_m + 2.4).min(self.spec.wide_tow_distance_m - 1.5)
+                    (chase_dist + 2.4).min(self.spec.wide_tow_distance_m + 0.5)
                 } else {
-                    self.spec.chase_distance_m
+                    chase_dist
                 };
-                let dist = (base_dist + speed_pull).max(4.0);
-                let base_pitch = (self.spec.chase_height_m / dist).atan().clamp(0.14, 0.55);
-                let pitch = (base_pitch - snap.pitch_rad * 0.30).clamp(0.08, 0.65);
-                let target = [snap.x + fx * 0.85, snap.y + 1.25, snap.z + fz * 0.85];
+                let dist = (base_dist + speed_pull).max(5.2);
+                let base_pitch = ((self.spec.chase_height_m * 0.88) / dist)
+                    .atan()
+                    .clamp(0.12, 0.50);
+                let pitch = (base_pitch - snap.pitch_rad * 0.30).clamp(0.08, 0.60);
+                let target = [snap.x + fx * 0.85, snap.y + 1.15, snap.z + fz * 0.85];
                 (target, wrap_angle(snap.yaw + look_ahead_yaw), pitch, dist)
             }
             DriveCameraMode::WideTowChase => {
-                // Pull further back & higher, framing both tow vehicle and long caravan/trailer.
+                // Raise & pull back cleanly behind hitched trailer so trailer never blocks lower half of screen.
                 let speed_pull = (snap.speed_mps.abs() / 35.0).clamp(0.0, 1.0) * 1.35;
-                let dist = (self.spec.wide_tow_distance_m + speed_pull).max(self.spec.chase_distance_m + 2.5);
-                let base_pitch = (self.spec.wide_tow_height_m / dist).atan().clamp(0.18, 0.62);
-                let pitch = (base_pitch - snap.pitch_rad * 0.22).clamp(0.12, 0.68);
+                let tow_pullback = if snap.trailer_attached { 3.2 } else { 1.8 };
+                let dist = (self.spec.wide_tow_distance_m + tow_pullback + speed_pull)
+                    .max(self.spec.chase_distance_m + 4.5);
+                let effective_height =
+                    self.spec.wide_tow_height_m + if snap.trailer_attached { 2.4 } else { 1.2 };
+                let base_pitch = (effective_height / dist).atan().clamp(0.26, 0.65);
+                let pitch = (base_pitch - snap.pitch_rad * 0.22).clamp(0.20, 0.68);
                 let (tx, tz) = if snap.trailer_attached {
                     (
-                        snap.x * 0.65 + snap.trailer_x * 0.35,
-                        snap.z * 0.65 + snap.trailer_z * 0.35,
+                        snap.x * 0.62 + snap.trailer_x * 0.38,
+                        snap.z * 0.62 + snap.trailer_z * 0.38,
                     )
                 } else {
                     (snap.x, snap.z)
                 };
-                let target = [tx, snap.y + 1.50, tz];
+                let target = [tx, snap.y + 1.75, tz];
                 (target, wrap_angle(snap.yaw + look_ahead_yaw * 0.85), pitch, dist)
             }
             DriveCameraMode::BonnetHood => {
-                let target = [snap.x + fx * 1.15, snap.y + 1.18, snap.z + fz * 1.15];
-                let pitch = (0.06 - snap.pitch_rad * 0.85).clamp(-0.35, 0.45);
-                (target, wrap_angle(snap.yaw), pitch, 0.45)
+                // Place camera forward on the front hood ahead of windshield & roof cargo pod.
+                let target = [snap.x + fx * 2.15, snap.y + 1.08, snap.z + fz * 2.15];
+                let pitch = (0.03 - snap.pitch_rad * 0.85).clamp(-0.35, 0.45);
+                (target, wrap_angle(snap.yaw), pitch, 0.25)
             }
             DriveCameraMode::CockpitDriver => {
                 // Right-hand drive Australian driver seat offset (+0.38 m right)
@@ -726,6 +747,39 @@ mod tests {
             frame.eye_position[1],
             ground_at_eye,
             cam.min_ground_clearance_m
+        );
+    }
+
+    #[test]
+    fn display_labels_and_improved_chase_wide_tow_and_bonnet_framing() {
+        // P4-07: Human-readable display_label()
+        assert_eq!(display_label(DriveCameraMode::ChaseFollow), "Chase");
+        assert_eq!(display_label(DriveCameraMode::WideTowChase), "Wide Tow");
+        assert_eq!(display_label(DriveCameraMode::BonnetHood), "Bonnet");
+        assert_eq!(display_label(DriveCameraMode::CockpitDriver), "Cockpit");
+        assert_eq!(GtaChaseCamera::display_label(DriveCameraMode::WideTowChase), "Wide Tow");
+
+        // P4-08: Chase camera pulled back +1.2 m (9.0 m solo) with lower pitch
+        let mut cam = GtaChaseCamera::new();
+        let chase = cam.step_snapshot(sample_snapshot(DriveCameraMode::ChaseFollow), 1.0 / 60.0, |_, _| 2.0);
+        assert!(chase.pose.zoom >= 8.95, "Chase zoom should be ~9.0 m, got {:.2}", chase.pose.zoom);
+        assert!(chase.pose.pitch < 0.28, "Chase pitch should be lower (~0.24 rad), got {:.3}", chase.pose.pitch);
+
+        // P4-09: WideTowChase raised & pulled back behind hitched trailer
+        let mut cam_wide = GtaChaseCamera::new();
+        let mut s_wide = sample_snapshot(DriveCameraMode::WideTowChase);
+        s_wide.trailer_attached = true;
+        let wide = cam_wide.step_snapshot(s_wide, 1.0 / 60.0, |_, _| 2.0);
+        assert!(wide.pose.zoom >= 17.0, "WideTowChase hitched zoom should be >= 17 m, got {:.2}", wide.pose.zoom);
+        assert!(wide.eye_position[1] >= s_wide.y + 6.5, "WideTowChase eye should sit high above trailer, got {:.2}", wide.eye_position[1]);
+
+        // P4-10: Bonnet camera eye sits forward on the front hood (+1.9 m along +X) ahead of roof cargo pod
+        let mut cam_bonnet = GtaChaseCamera::new();
+        let bonnet = cam_bonnet.step_snapshot(sample_snapshot(DriveCameraMode::BonnetHood), 1.0 / 60.0, |_, _| 2.0);
+        assert!(
+            bonnet.eye_position[0] >= 1.85,
+            "Bonnet eye X ({:.2}) must be forward on front hood ahead of windshield/roof pod",
+            bonnet.eye_position[0]
         );
     }
 }
