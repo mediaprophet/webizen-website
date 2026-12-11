@@ -17131,13 +17131,13 @@
     },
     {
       "id": "car-passat-b7--gold",
-      "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
-      "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-gold-820594d422b1.10d",
+      "sha256": "820594d422b1cbf618ed34f3a475724319a394884d345353882b61d1a2f5630b",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17159,17 +17159,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 891072
     },
     {
       "id": "car-passat-b7--glass",
-      "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
-      "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-glass-d9d51e36719c.10d",
+      "sha256": "d9d51e36719c90c9f829c06550c1e34bb82a6412dd6b827971814b09057152f0",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17191,17 +17192,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 451840
     },
     {
       "id": "car-passat-b7--chrome",
-      "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
-      "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-chrome-388927dc9466.10d",
+      "sha256": "388927dc94662541cb136bb63fa66183e8c4d19626020d80120600908e0082bb",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17223,17 +17225,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 1118656
     },
     {
       "id": "car-passat-b7--trim",
-      "url": "/production/holographic-v2/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
-      "sha256": "3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-trim-b297bf678926.10d",
+      "sha256": "b297bf678926dc7ae65f55b36705eaeeba778e0db69a881b4c1a37788887897f",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17255,17 +17258,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 2108992
     },
     {
       "id": "car-passat-b7--rubber",
-      "url": "/production/holographic-v2/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
-      "sha256": "a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-rubber-8bca686fbc3d.10d",
+      "sha256": "8bca686fbc3d75b319523d8ac3010f32f866ce0e26da3a481dd1c3f1e9d1bd86",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17287,17 +17291,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 942080
     },
     {
       "id": "car-passat-b7--brake",
-      "url": "/production/holographic-v2/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
-      "sha256": "fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-brake-961a32e282f3.10d",
+      "sha256": "961a32e282f35c21a325ffb43818c283bda41256a31f5970be79d7fd9ebf8407",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17319,17 +17324,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 199872
     },
     {
       "id": "car-passat-b7--alloy",
-      "url": "/production/holographic-v2/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
-      "sha256": "f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-alloy-bfe63285dc87.10d",
+      "sha256": "bfe63285dc87f98cc3711d2483ab3f7bcdf34a1d3c244804e22108afe46e7b4d",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17351,17 +17357,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 945216
     },
     {
       "id": "car-passat-b7--red",
-      "url": "/production/holographic-v2/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
-      "sha256": "ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-red-8eaeea273ba8.10d",
+      "sha256": "8eaeea273ba8e6520287c8856b19f17bdb23855bad4eb01473d4d3f79a07fd93",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17383,17 +17390,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 414848
     },
     {
       "id": "car-passat-b7--lamp",
-      "url": "/production/holographic-v2/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
-      "sha256": "46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-lamp-b2c1acc6f780.10d",
+      "sha256": "b2c1acc6f7800a6dbb13e55937ba81027a19ea2b7f5ce1f784d2c1869f71c1e9",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17415,17 +17423,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 261888
     },
     {
       "id": "car-passat-b7--plate",
-      "url": "/production/holographic-v2/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
-      "sha256": "af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-plate-c6b1f8f33fe7.10d",
+      "sha256": "c6b1f8f33fe7324c5f440ea3c328360734b517beac33b2a3a2247397c3e8d238",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17447,17 +17456,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 229184
     },
     {
       "id": "car-passat-b7--lamp-interior",
-      "url": "/production/holographic-v2/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
-      "sha256": "bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d",
+      "sha256": "9ee4261f2dd0289bde3a0446b3dec0d7004efd612fdd938527f2591c2ddd8328",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17479,17 +17489,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 772672
     },
     {
       "id": "car-passat-b7--projector",
-      "url": "/production/holographic-v2/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
-      "sha256": "43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-projector-c808478e4382.10d",
+      "sha256": "c808478e438242eb3dd4814e22a1377e1aed77b364646ad87e06ba50bbdfe286",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17511,17 +17522,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 393408
     },
     {
       "id": "car-passat-b7--roofbox-base",
-      "url": "/production/holographic-v2/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
-      "sha256": "f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-roofbox-base-0ad5a988c913.10d",
+      "sha256": "0ad5a988c913d76b3d951785c0829ec8881c0463b85c5e4f4fcfb5e9955678db",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17543,17 +17555,18 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 205952
     },
     {
       "id": "car-passat-b7--roofbox",
-      "url": "/production/holographic-v2/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
-      "sha256": "1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50",
+      "url": "/production/cotter-drive/assets/passat-b7-upgraded-roofbox-edf0f83154d5.10d",
+      "sha256": "edf0f83154d5ecc79a672de8ff0844fcd1549de615fa6620affaa179c3fd028d",
       "colour": [
-        1,
-        1,
-        1,
-        1
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "placements": [
         {
@@ -17575,7 +17588,8 @@
             1.0
           ]
         }
-      ]
+      ],
+      "bytes": 105280
     },
     {
       "id": "vintage-windup-camper--chassis",

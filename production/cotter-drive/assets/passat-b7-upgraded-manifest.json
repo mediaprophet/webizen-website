@@ -1,0 +1,282 @@
+[
+  {
+    "id": "car-passat-b7--gold",
+    "part": "gold",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-gold-820594d422b1.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-gold-820594d422b1.10d",
+    "bytes": 891072,
+    "sha256": "820594d422b1cbf618ed34f3a475724319a394884d345353882b61d1a2f5630b",
+    "material": {
+      "hex": "#b2a288",
+      "linear_rgb": [
+        0.4452,
+        0.3613,
+        0.2462
+      ],
+      "metallic": 0.54,
+      "roughness": 0.24,
+      "specular": 0.85,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--glass",
+    "part": "glass",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-glass-d9d51e36719c.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-glass-d9d51e36719c.10d",
+    "bytes": 451840,
+    "sha256": "d9d51e36719c90c9f829c06550c1e34bb82a6412dd6b827971814b09057152f0",
+    "material": {
+      "hex": "#1b242d",
+      "linear_rgb": [
+        0.011,
+        0.0176,
+        0.0262
+      ],
+      "metallic": 0.24,
+      "roughness": 0.08,
+      "specular": 0.9,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--chrome",
+    "part": "chrome",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-chrome-388927dc9466.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-chrome-388927dc9466.10d",
+    "bytes": 1118656,
+    "sha256": "388927dc94662541cb136bb63fa66183e8c4d19626020d80120600908e0082bb",
+    "material": {
+      "hex": "#e4e8ec",
+      "linear_rgb": [
+        0.7758,
+        0.807,
+        0.8388
+      ],
+      "metallic": 0.84,
+      "roughness": 0.15,
+      "specular": 0.95,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--trim",
+    "part": "trim",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-trim-b297bf678926.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-trim-b297bf678926.10d",
+    "bytes": 2108992,
+    "sha256": "b297bf678926dc7ae65f55b36705eaeeba778e0db69a881b4c1a37788887897f",
+    "material": {
+      "hex": "#141618",
+      "linear_rgb": [
+        0.007,
+        0.008,
+        0.0091
+      ],
+      "metallic": 0.08,
+      "roughness": 0.28,
+      "specular": 0.45,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--rubber",
+    "part": "rubber",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-rubber-8bca686fbc3d.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-rubber-8bca686fbc3d.10d",
+    "bytes": 942080,
+    "sha256": "8bca686fbc3d75b319523d8ac3010f32f866ce0e26da3a481dd1c3f1e9d1bd86",
+    "material": {
+      "hex": "#1b1d20",
+      "linear_rgb": [
+        0.011,
+        0.0123,
+        0.0144
+      ],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "specular": 0.2,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--brake",
+    "part": "brake",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-brake-961a32e282f3.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-brake-961a32e282f3.10d",
+    "bytes": 199872,
+    "sha256": "961a32e282f35c21a325ffb43818c283bda41256a31f5970be79d7fd9ebf8407",
+    "material": {
+      "hex": "#858b92",
+      "linear_rgb": [
+        0.2346,
+        0.2582,
+        0.2874
+      ],
+      "metallic": 0.76,
+      "roughness": 0.32,
+      "specular": 0.65,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--alloy",
+    "part": "alloy",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-alloy-bfe63285dc87.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-alloy-bfe63285dc87.10d",
+    "bytes": 945216,
+    "sha256": "bfe63285dc87f98cc3711d2483ab3f7bcdf34a1d3c244804e22108afe46e7b4d",
+    "material": {
+      "hex": "#dce0e6",
+      "linear_rgb": [
+        0.7157,
+        0.7454,
+        0.7913
+      ],
+      "metallic": 0.76,
+      "roughness": 0.22,
+      "specular": 0.85,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--red",
+    "part": "red",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-red-8eaeea273ba8.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-red-8eaeea273ba8.10d",
+    "bytes": 414848,
+    "sha256": "8eaeea273ba8e6520287c8856b19f17bdb23855bad4eb01473d4d3f79a07fd93",
+    "material": {
+      "hex": "#96141e",
+      "linear_rgb": [
+        0.305,
+        0.007,
+        0.013
+      ],
+      "metallic": 0.16,
+      "roughness": 0.16,
+      "specular": 0.65,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--lamp",
+    "part": "lamp",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-lamp-b2c1acc6f780.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-lamp-b2c1acc6f780.10d",
+    "bytes": 261888,
+    "sha256": "b2c1acc6f7800a6dbb13e55937ba81027a19ea2b7f5ce1f784d2c1869f71c1e9",
+    "material": {
+      "hex": "#e8eef4",
+      "linear_rgb": [
+        0.807,
+        0.855,
+        0.9047
+      ],
+      "metallic": 0.18,
+      "roughness": 0.08,
+      "specular": 0.85,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--plate",
+    "part": "plate",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-plate-c6b1f8f33fe7.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-plate-c6b1f8f33fe7.10d",
+    "bytes": 229184,
+    "sha256": "c6b1f8f33fe7324c5f440ea3c328360734b517beac33b2a3a2247397c3e8d238",
+    "material": {
+      "hex": "#e8eaec",
+      "linear_rgb": [
+        0.807,
+        0.8228,
+        0.8388
+      ],
+      "metallic": 0.12,
+      "roughness": 0.28,
+      "specular": 0.5,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--lamp-interior",
+    "part": "lamp-interior",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d",
+    "bytes": 772672,
+    "sha256": "9ee4261f2dd0289bde3a0446b3dec0d7004efd612fdd938527f2591c2ddd8328",
+    "material": {
+      "hex": "#5c6570",
+      "linear_rgb": [
+        0.107,
+        0.1301,
+        0.162
+      ],
+      "metallic": 0.7,
+      "roughness": 0.18,
+      "specular": 0.75,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--projector",
+    "part": "projector",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-projector-c808478e4382.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-projector-c808478e4382.10d",
+    "bytes": 393408,
+    "sha256": "c808478e438242eb3dd4814e22a1377e1aed77b364646ad87e06ba50bbdfe286",
+    "material": {
+      "hex": "#9cb0c8",
+      "linear_rgb": [
+        0.3325,
+        0.4342,
+        0.5776
+      ],
+      "metallic": 0.72,
+      "roughness": 0.1,
+      "specular": 0.9,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--roofbox-base",
+    "part": "roofbox-base",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-roofbox-base-0ad5a988c913.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-roofbox-base-0ad5a988c913.10d",
+    "bytes": 205952,
+    "sha256": "0ad5a988c913d76b3d951785c0829ec8881c0463b85c5e4f4fcfb5e9955678db",
+    "material": {
+      "hex": "#16181b",
+      "linear_rgb": [
+        0.008,
+        0.0091,
+        0.011
+      ],
+      "metallic": 0.12,
+      "roughness": 0.42,
+      "specular": 0.4,
+      "holo_0x0306": true
+    }
+  },
+  {
+    "id": "car-passat-b7--roofbox",
+    "part": "roofbox",
+    "url": "/production/cotter-drive/assets/passat-b7-upgraded-roofbox-edf0f83154d5.10d",
+    "path": "C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-roofbox-edf0f83154d5.10d",
+    "bytes": 105280,
+    "sha256": "edf0f83154d5ecc79a672de8ff0844fcd1549de615fa6620affaa179c3fd028d",
+    "material": {
+      "hex": "#22262a",
+      "linear_rgb": [
+        0.016,
+        0.0194,
+        0.0232
+      ],
+      "metallic": 0.22,
+      "roughness": 0.16,
+      "specular": 0.7,
+      "holo_0x0306": true
+    }
+  }
+]
