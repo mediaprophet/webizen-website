@@ -112,6 +112,141 @@ impl Default for PlayerExplorerState {
     }
 }
 
+struct PlenumRuntimeState {
+    program_cache: super::plenum_actor::CompiledActorProgramCache,
+    vm_workspace: super::plenum_actor::PlenumVmWorkspace,
+    actor_bank: super::plenum_actor::ActorStateBank,
+    actor_slots: BTreeMap<String, usize>,
+    actor_manifests: BTreeMap<String, super::plenum_actor::PlenumActorManifest>,
+    quality_governor: super::plenum_render_governor::PlenumQualityGovernor,
+    vram_evictor: super::plenum_render_governor::SlabVramEvictor,
+    frame_counter: u64,
+    rebase_count: u64,
+    last_rebase_delta: Option<super::ocs_frames::RebaseDelta>,
+    zone_registry: super::plenum_world::SpatialZoneRegistry,
+    event_bus: super::plenum_events::WorldEventBus,
+    affordance_index: super::plenum_events::EontAffordanceIndex,
+    story_director: Option<super::plenum_events::StoryHmcDirector>,
+    scoped_state: super::plenum_events::ScopedHmcStateStore,
+    safety_supervisor: super::plenum_choreography::HostFiduciarySafetySupervisor,
+    clocks: super::plenum_choreography::ChronotopeClocks,
+    observer_modality: super::plenum_choreography::ObserverModality,
+    last_frame_stamp_ms: f64,
+}
+
+impl Default for PlenumRuntimeState {
+    fn default() -> Self {
+        Self {
+            program_cache: super::plenum_actor::CompiledActorProgramCache::default(),
+            vm_workspace: super::plenum_actor::PlenumVmWorkspace::default(),
+            actor_bank: super::plenum_actor::ActorStateBank::default(),
+            actor_slots: BTreeMap::new(),
+            actor_manifests: BTreeMap::new(),
+            quality_governor: super::plenum_render_governor::PlenumQualityGovernor::new(
+                super::plenum_render_governor::RenderBackendKind::DesktopWebGpu,
+            ),
+            vram_evictor: super::plenum_render_governor::SlabVramEvictor::new(1024),
+            frame_counter: 0,
+            rebase_count: 0,
+            last_rebase_delta: None,
+            zone_registry: super::plenum_world::SpatialZoneRegistry::default(),
+            event_bus: super::plenum_events::WorldEventBus::default(),
+            affordance_index: super::plenum_events::EontAffordanceIndex::default(),
+            story_director: None,
+            scoped_state: super::plenum_events::ScopedHmcStateStore::default(),
+            safety_supervisor: super::plenum_choreography::HostFiduciarySafetySupervisor::default(),
+            clocks: super::plenum_choreography::ChronotopeClocks::default(),
+            observer_modality: super::plenum_choreography::ObserverModality::Addressee,
+            last_frame_stamp_ms: 0.0,
+        }
+    }
+}
+
+/// Current dynamic Plenum quality scalar (`0.15..=1.0`) from the live frame-time governor.
+pub(super) fn plenum_quality_scalar() -> f64 {
+    PLAY_BRIDGE.with(|b| b.borrow().plenum.quality_governor.quality_q)
+}
+
+/// Configure the live Plenum quality governor & VRAM slab budget from the active GPU backend.
+pub(super) fn configure_plenum_gpu_backend(is_webgpu: bool, is_mobile: bool) {
+    let backend = match (is_webgpu, is_mobile) {
+        (true, false) => super::plenum_render_governor::RenderBackendKind::DesktopWebGpu,
+        (true, true) => super::plenum_render_governor::RenderBackendKind::MobileWebGpu,
+        (false, false) => super::plenum_render_governor::RenderBackendKind::DesktopWebGl2,
+        (false, true) => super::plenum_render_governor::RenderBackendKind::MobileWebGl2,
+    };
+    PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        br.plenum.quality_governor = super::plenum_render_governor::PlenumQualityGovernor::new(backend);
+        br.plenum.vram_evictor =
+            super::plenum_render_governor::SlabVramEvictor::new(backend.default_vram_budget_mib());
+    });
+}
+
+/// Record a mounted `.10d` / `HOLO` / `IMPO` slab allocation in the Plenum LRU VRAM tracker.
+pub(super) fn record_plenum_slab_mount(key: &str, bytes: u64, pinned: bool) {
+    PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let frame = br.plenum.frame_counter;
+        br.plenum.vram_evictor.acquire(key, bytes, pinned, frame);
+    });
+}
+
+/// Expose live Plenum GPU governor, `HOLO 0x0306` shader, and quantized ENU rebase telemetry.
+pub(super) fn plenum_gpu_telemetry_json() -> serde_json::Value {
+    PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        let p = &br.plenum;
+        serde_json::json!({
+            "quality_q": p.quality_governor.quality_q,
+            "backend": format!("{:?}", p.quality_governor.backend),
+            "supports_holo_raymarch": p.quality_governor.backend.supports_holo_depth_raymarch(),
+            "supports_gpu_dq_skinning": p.quality_governor.backend.supports_gpu_dq_skinning(),
+            "holo_wgsl_writes_frag_depth": super::plenum_render_governor::PLENUM_HOLO_RAYMARCH_WGSL.contains("@builtin(frag_depth)"),
+            "vram_resident_bytes": p.vram_evictor.resident_bytes,
+            "vram_budget_bytes": p.vram_evictor.budget_bytes,
+            "vram_pressure": format!("{:?}", p.vram_evictor.pressure()),
+            "enu_rebase_count": p.rebase_count,
+            "cached_vbc1_programs": p.program_cache.len(),
+        })
+    })
+}
+
+/// Register a mounted `.hmc` actor's `"VBC1"` controller or `.vibe` source into the live
+/// Webizen Plenum runtime (zero host rebuilds required for new species/props/vehicles).
+pub(super) fn register_plenum_hmc_actor(
+    asset_id: &str,
+    vbc1_bytes: Option<&[u8]>,
+    vibe_src: Option<&str>,
+    manifest: Option<super::plenum_actor::PlenumActorManifest>,
+) {
+    PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let abi = manifest
+            .as_ref()
+            .and_then(|m| m.script_abi)
+            .unwrap_or(super::plenum_actor::PlenumScriptAbi::Vibe02ActorSoa);
+        if let Some(bytes) = vbc1_bytes {
+            let _ = br
+                .plenum
+                .program_cache
+                .load_and_cache_vbc1(asset_id, asset_id, abi, bytes);
+        } else if let Some(src) = vibe_src {
+            let _ = br
+                .plenum
+                .program_cache
+                .compile_and_cache_source(asset_id, asset_id, abi, src);
+        }
+        if let Some(m) = manifest {
+            br.plenum.actor_manifests.insert(asset_id.to_string(), m);
+        }
+        if !br.plenum.actor_slots.contains_key(asset_id) {
+            let slot = br.plenum.actor_bank.push([0.0, 0.0, 0.0], 0.0, 0.0);
+            br.plenum.actor_slots.insert(asset_id.to_string(), slot);
+        }
+    });
+}
+
 struct LivePlayBridge {
     ocs_tree: OcsFrameTree,
     floating_origin: FloatingOrigin,
@@ -158,6 +293,7 @@ struct LivePlayBridge {
     last_flight_speed_mps: f64,
     space_clock_s: f64,
     star_dome: super::hyg_star_dome::HygStarDome,
+    plenum: PlenumRuntimeState,
 }
 
 impl LivePlayBridge {
@@ -218,6 +354,7 @@ impl LivePlayBridge {
             last_flight_speed_mps: 0.0,
             space_clock_s: 0.0,
             star_dome: super::hyg_star_dome::HygStarDome::fallback_seed(),
+            plenum: PlenumRuntimeState::default(),
         }
     }
 }
@@ -1127,36 +1264,37 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         live_ground_at(x, z, region.as_deref())
     };
 
-    // Capture initial home translations, rest rotations & scales once for each SKL1 wildlife species
-    const WILDLIFE_IDS: [&str; 11] = [
-        "cotter-macropus-giganteus",
-        "cotter-macropus-giganteus-bounder",
-        "cotter-wallabia-bicolor",
-        "cotter-vombatus-ursinus",
-        "cotter-cacatua-galerita",
-        "cotter-dacelo-novaeguineae",
-        "cotter-gymnorhina-tibicen",
-        "cotter-corvus-coronoides",
-        "cotter-malurus-cyaneus-male",
-        "cotter-malurus-cyaneus-female",
-        "cotter-ornithorhynchus-anatinus",
-    ];
-    PLAY_BRIDGE.with(|b| {
+    // Capture initial home translations, rest rotations & scales generically for all animated
+    // skeletal / Plenum-registered actors (zero hardcoded species IDs!).
+    let dt_s = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
-        for &wid in &WILDLIFE_IDS {
-            if !br.wildlife_homes.contains_key(wid) {
-                if let Some(asset) = w.scene.assets.iter().find(|a| a.id == wid) {
-                    if !asset.placements.is_empty() {
-                        let homes: Vec<([f64; 3], [f64; 4], [f64; 3])> = asset
-                            .placements
-                            .iter()
-                            .map(|p| (p.translation, p.rotation, p.scale))
-                            .collect();
-                        br.wildlife_homes.insert(wid.to_string(), homes);
-                    }
-                }
+        let now_ms = js_sys::Date::now();
+        let frame_ms = if br.plenum.last_frame_stamp_ms > 0.0 {
+            let ms = (now_ms - br.plenum.last_frame_stamp_ms).clamp(1.0, 250.0);
+            br.plenum.quality_governor.record_frame_ms(ms);
+            ms
+        } else {
+            16.67
+        };
+        br.plenum.last_frame_stamp_ms = now_ms;
+        let _delivered = br.plenum.event_bus.swap_and_drain_sorted();
+
+        for asset in &w.scene.assets {
+            let is_plenum_actor = br.plenum.actor_manifests.contains_key(&asset.id)
+                || br.plenum.program_cache.get(&asset.id).is_some()
+                || (!asset.placements.is_empty()
+                    && !asset.id.starts_with("ambient-")
+                    && (asset.url.contains("skl1") || asset.url.contains("skl2")));
+            if is_plenum_actor && !br.wildlife_homes.contains_key(&asset.id) {
+                let homes: Vec<([f64; 3], [f64; 4], [f64; 3])> = asset
+                    .placements
+                    .iter()
+                    .map(|p| (p.translation, p.rotation, p.scale))
+                    .collect();
+                br.wildlife_homes.insert(asset.id.clone(), homes);
             }
         }
+        frame_ms * 0.001
     });
 
     let act_snap = super::proximity_scheduler::current_activity_snapshot();
@@ -1170,16 +1308,10 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         return false;
     }
 
-    // Current time-of-day drives natural Australian bush presence:
-    // - Dawn / Golden Hour / Dusk: crepuscular kangaroos, wallabies, wombats & platypus active + birds
-    // - Midday: bright bush midday — birds intermittently active; most macropods, wombats & platypus
-    //   resting out of sight in shade/burrows (leaving just 2 shaded motionless kangaroos under gums!)
     let tod = super::instruments::species::current_time_of_day();
     let is_midday = matches!(tod, super::instruments::species::TimeOfDayPreset::Midday);
     let is_dusk = matches!(tod, super::instruments::species::TimeOfDayPreset::Dusk);
 
-    // Intermittent cycle helper: returns (is_active_window, cumulative_active_seconds)
-    // Animals spend most of the cycle resting/grazing peacefully and only move during brief active bursts!
     let intermittent_cycle = |t: f64, period: f64, active_frac: f64, phase_off: f64| -> (bool, f64) {
         let shifted = (t + phase_off).max(0.0);
         let cycle_idx = (shifted / period).floor();
@@ -1190,18 +1322,6 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         (in_burst, cycle_idx * active_dur + local_active)
     };
 
-    // Helper: smooth step progress strictly during the airborne flight window of an SKL1 hop clip
-    // Synced to the 20-frame @ 30 fps saltatorial cycle (Takeoff Frame 8 = 0.40 -> Landing Frame 20 = 0.96).
-    let saltatorial_step = |active_t: f64, clip_dur: f64| -> f64 {
-        let cycles = active_t / clip_dur;
-        let idx = cycles.floor();
-        let frac = cycles - idx;
-        let u = ((frac - 0.36) / 0.60).clamp(0.0, 1.0);
-        let smooth = u * u * (3.0 - 2.0 * u);
-        idx + smooth
-    };
-
-    // Crossfade an SKL1 species actor cleanly ONLY when its clip state changes
     let switch_species_clip = |portal: &mut QualiaPortal, root_name: &str, clip_name: &str| {
         let needs_switch = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
@@ -1211,7 +1331,8 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 .map(|c| c == clip_name)
                 .unwrap_or(false);
             if !same {
-                br.wildlife_clips.insert(root_name.to_string(), clip_name.to_string());
+                br.wildlife_clips
+                    .insert(root_name.to_string(), clip_name.to_string());
                 true
             } else {
                 false
@@ -1228,316 +1349,117 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
     };
 
     let mut changed = false;
-    let mut pending_clips: Vec<(&'static str, &'static str)> = Vec::new();
+    let mut pending_clips: Vec<(String, String)> = Vec::new();
     for asset in &mut w.scene.assets {
-        match asset.id.as_str() {
-            // 1. Eastern Grey Kangaroo Family Mobs: crepuscular (Dawn / Golden Hour / Dusk).
-            //    At Midday, only 2 shaded individuals remain resting under gums; rest tucked in cover.
-            "cotter-macropus-giganteus" => {
-                if let Some(homes) = homes_map.get("cotter-macropus-giganteus") {
-                    let mut any_stepping = false;
-                    for (i, (p, &(home, rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if is_midday && i >= 2 {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let (x, z) = avoid_vehicle_xz(home[0], home[2], rig, 5.5);
-                        let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
-                        if moved {
-                            any_stepping = true;
-                        }
-                        let gy = sample_ground(x, z, home[1]);
-                        p.translation = [x, gy, z];
-                        p.rotation = if moved {
-                            quat_yaw_pitch_roll((x - home[0]).atan2(z - home[2]), 0.0, 0.0)
-                        } else {
-                            rest_q
-                        };
-                        p.scale = sc;
-                    }
-                    // Use 5-legged pentapedal "walk" when stepping aside; tripod alert/grazing "rest" when stationary
-                    pending_clips.push(("roo_graze_root", if any_stepping { "walk" } else { "rest" }));
-                    changed = true;
-                }
+        let Some(homes) = homes_map.get(&asset.id) else {
+            continue;
+        };
+        let manifest_opt = PLAY_BRIDGE.with(|b| b.borrow().plenum.actor_manifests.get(&asset.id).cloned());
+        let schedule = manifest_opt
+            .as_ref()
+            .map(|m| m.activity_schedule.as_str())
+            .unwrap_or("crepuscular")
+            .to_string();
+        let avoid_r = manifest_opt
+            .as_ref()
+            .map(|m| m.avoidance_radius_m)
+            .unwrap_or(5.5);
+        let clip_spec = manifest_opt
+            .as_ref()
+            .and_then(|m| m.clip("active").or_else(|| m.clips.first()))
+            .cloned()
+            .unwrap_or(super::plenum_actor::PlenumClipSpec {
+                name: "active".into(),
+                duration_s: 0.667,
+                looping: true,
+                propulsion_window: [0.36, 0.96],
+                stride_m: 1.0,
+                max_bank_rad: 0.18,
+            });
+        let root_joint = manifest_opt
+            .as_ref()
+            .map(|m| m.root_joint_name.clone())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| asset.id.clone());
+
+        // Step Tier 1 "VBC1" bytecode controller if cached for this asset
+        let vbc1_stepped = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let prog = br.plenum.program_cache.get(&asset.id);
+            let slot = br.plenum.actor_slots.get(&asset.id).copied();
+            if let (Some(prog), Some(slot)) = (prog, slot) {
+                let first_home = homes.first().map(|h| h.0).unwrap_or([0.0; 3]);
+                let dist_m = (first_home[0] - rig.x).hypot(first_home[2] - rig.z);
+                let PlenumRuntimeState {
+                    ref mut vm_workspace,
+                    ref mut actor_bank,
+                    ..
+                } = br.plenum;
+                let _ = super::plenum_actor::tick_vbc1_actor_pooled(
+                    vm_workspace,
+                    &prog,
+                    actor_bank,
+                    slot,
+                    dt_s,
+                    anim_s,
+                    dist_m,
+                );
+                true
+            } else {
+                false
             }
-            // 2. Bounding Kangaroo Family Pairs: crepuscular + intermittent!
-            //    Spend ~72% of each 28 s cycle calmly grazing/alert ("rest"), hopping only during ~7.8 s bursts ("active").
-            //    Tucked out of sight during hot Midday sun.
-            "cotter-macropus-giganteus-bounder" => {
-                if let Some(homes) = homes_map.get("cotter-macropus-giganteus-bounder") {
-                    let (in_burst, active_t) = intermittent_cycle(anim_s, 28.0, 0.28, 3.0);
-                    let step_count = saltatorial_step(active_t, 0.667);
-                    let clip = if !is_midday && in_burst { "active" } else { "rest" };
-                    let bank_roll = if !is_midday && in_burst { -0.22 } else { 0.0 };
-                    pending_clips.push(("roo_bound_root", clip));
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if is_midday {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let pair_id = i / 2;
-                        let pair_offset = (pair_id as f64) * 1.9;
-                        let member_lag = if i % 2 == 0 { 0.0 } else { -0.18 };
-                        let rx = 7.5 + ((pair_id % 2) as f64) * 1.8;
-                        let rz = 4.6 + ((pair_id % 3) as f64) * 1.1;
-                        let theta = step_count * 0.28 + pair_offset + member_lag;
-                        let raw_x = home[0] + rx * theta.cos();
-                        let raw_z = home[2] + rz * theta.sin();
-                        let (x, z) = avoid_vehicle_xz(raw_x, raw_z, rig, 5.8);
-                        let dx = -rx * theta.sin();
-                        let dz = rz * theta.cos();
-                        let yaw = dx.atan2(dz);
-                        let gy = sample_ground(x, z, home[1]);
-                        p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(yaw, 0.0, bank_roll);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
+        });
+
+        let inactive_tod = match schedule.as_str() {
+            "diurnal" => is_dusk,
+            "always" => false,
+            _ => is_midday,
+        };
+        let phase_seed = (q_hash(&asset.id) % 31) as f64;
+        let (in_burst, active_t) = intermittent_cycle(anim_s, 28.0, 0.28, phase_seed);
+        let step_count = super::plenum_actor::clip_propulsion_step(active_t, &clip_spec);
+        let mut any_stepping = false;
+
+        for (i, (p, &(home, rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+            if inactive_tod && i >= 2 {
+                hide_placement(p, home);
+                continue;
             }
-            // 3. Swamp Wallabies: crepuscular & shy (~75% calm browse, ~25% brief woodland-edge hop)
-            "cotter-wallabia-bicolor" => {
-                if let Some(homes) = homes_map.get("cotter-wallabia-bicolor") {
-                    let (in_burst, active_t) = intermittent_cycle(anim_s, 32.0, 0.24, 11.0);
-                    let step_count = saltatorial_step(active_t, 0.567);
-                    let clip = if !is_midday && in_burst { "active" } else { "rest" };
-                    let bank_roll = if !is_midday && in_burst { -0.18 } else { 0.0 };
-                    pending_clips.push(("wallaby_root", clip));
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if is_midday {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let off = (i as f64) * 2.11;
-                        let r = 3.8 + ((i % 2) as f64) * 0.9;
-                        let theta = step_count * 0.34 + off;
-                        let (x, z) = avoid_vehicle_xz(
-                            home[0] + r * theta.cos(),
-                            home[2] + r * 0.8 * theta.sin(),
-                            rig,
-                            5.2,
-                        );
-                        let dx = -r * theta.sin();
-                        let dz = r * 0.8 * theta.cos();
-                        let gy = sample_ground(x, z, home[1]);
-                        p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, bank_roll);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
+            let off = (i as f64) * 1.91;
+            let r = if vbc1_stepped || in_burst {
+                3.2 + ((i % 3) as f64) * 1.1
+            } else {
+                0.0
+            };
+            let theta = step_count * 0.28 + off;
+            let raw_x = home[0] + r * theta.cos();
+            let raw_z = home[2] + r * 0.78 * theta.sin();
+            let (x, z) = avoid_vehicle_xz(raw_x, raw_z, rig, avoid_r);
+            let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
+            if moved {
+                any_stepping = true;
             }
-            // 4. Bare-nosed Wombats: Dawn/Evening/Dusk grazers in long grass & riverbank burrows.
-            //    Hidden inside burrows at Midday; when out, pause to sniff/graze (~68%) with slow 12 s ambles (~32%).
-            "cotter-vombatus-ursinus" => {
-                if let Some(homes) = homes_map.get("cotter-vombatus-ursinus") {
-                    let (in_burst, active_t) = intermittent_cycle(anim_s, 38.0, 0.32, 6.0);
-                    let clip = if !is_midday && in_burst { "active" } else { "rest" };
-                    pending_clips.push(("wombat_root", clip));
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        // In burrow during midday heat, or periodically tucked inside riverbank burrow
-                        let burrow_phase = ((anim_s + (i as f64) * 19.0) % 72.0) / 72.0;
-                        if is_midday || burrow_phase > 0.78 {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let off = (i as f64) * 1.63;
-                        let theta = active_t * 0.18 + off;
-                        let r = 1.75 + ((i % 2) as f64) * 0.45;
-                        let (x, z) = avoid_vehicle_xz(
-                            home[0] + r * theta.cos(),
-                            home[2] + r * 0.72 * theta.sin(),
-                            rig,
-                            5.0,
-                        );
-                        let dx = -r * theta.sin();
-                        let dz = r * 0.72 * theta.cos();
-                        let gy = sample_ground(x, z, home[1]);
-                        p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
-            }
-            // 5. Sulphur-crested Cockatoo Flock: diurnal periodic flyby passes across valley (18 s pass, 22 s away in gums)
-            "cotter-cacatua-galerita" => {
-                if let Some(homes) = homes_map.get("cotter-cacatua-galerita") {
-                    let pass_phase = (anim_s % 40.0) / 40.0;
-                    let visible = !is_dusk && pass_phase < 0.48;
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if !visible {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let flock_dir = if i < 5 { 1.0 } else { -1.0 };
-                        let omega = 0.34 * flock_dir;
-                        let formation_lag = ((i % 5) as f64) * 0.14;
-                        let theta = anim_s * omega - formation_lag * flock_dir;
-                        let rx = 14.5 + ((i % 3) as f64) * 1.4;
-                        let rz = 11.0 + (((i + 1) % 3) as f64) * 1.2;
-                        let x = home[0] + rx * theta.cos();
-                        let z = home[2] + rz * theta.sin();
-                        let dx = -rx * theta.sin() * omega;
-                        let dz = rz * theta.cos() * omega;
-                        let yaw = dx.atan2(dz);
-                        let gy = sample_ground(x, z, home[1] - 8.0);
-                        let alt = 7.4 + ((i % 5) as f64) * 0.65 + 0.70 * (anim_s * 0.65 + (i as f64) * 0.8).sin();
-                        let pitch = 0.08 * (anim_s * 0.65 + (i as f64) * 0.8).cos();
-                        let bank_roll = -0.22 * flock_dir;
-                        p.translation = [x, gy + alt, z];
-                        p.rotation = quat_yaw_pitch_roll(yaw, pitch, bank_roll);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
-            }
-            // 6. Laughing Kookaburras: periodic soaring passes (~16 s pass, ~24 s perched/away)
-            "cotter-dacelo-novaeguineae" => {
-                if let Some(homes) = homes_map.get("cotter-dacelo-novaeguineae") {
-                    let pass_phase = ((anim_s + 17.0) % 42.0) / 42.0;
-                    let visible = !is_dusk && pass_phase < 0.42;
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if !visible {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let off = (i as f64) * 2.09;
-                        let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
-                        let omega = 0.36 * dir;
-                        let theta = anim_s * omega + off;
-                        let rx = 11.0 + ((i % 3) as f64) * 2.4;
-                        let rz = 8.4 + (((i + 1) % 3) as f64) * 2.0;
-                        let x = home[0] + rx * theta.cos();
-                        let z = home[2] + rz * theta.sin();
-                        let dx = -rx * theta.sin() * omega;
-                        let dz = rz * theta.cos() * omega;
-                        let yaw = dx.atan2(dz);
-                        let gy = sample_ground(x, z, home[1] - 6.0);
-                        let alt = 5.8 + ((i % 3) as f64) * 1.0 + 0.65 * (anim_s * 0.70 + off).sin();
-                        let pitch = 0.22 + 0.06 * (anim_s * 0.70 + off).cos();
-                        let bank_roll = -0.24 * dir;
-                        p.translation = [x, gy + alt, z];
-                        p.rotation = quat_yaw_pitch_roll(yaw, pitch, bank_roll);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
-            }
-            // 7. Australian Magpie Families & Australian Ravens: diurnal bush regulars!
-            //    Stand alert & listen (~65% "rest") between brief ground-foraging walks (~35% "active").
-            "cotter-gymnorhina-tibicen" | "cotter-corvus-coronoides" => {
-                let id_key = asset.id.as_str();
-                let is_magpie = id_key == "cotter-gymnorhina-tibicen";
-                let root_name = if is_magpie { "magpie_root" } else { "raven_root" };
-                let (in_burst, active_t) =
-                    intermittent_cycle(anim_s, 20.0, 0.36, if is_magpie { 1.0 } else { 9.0 });
-                let clip = if !is_dusk && in_burst { "active" } else { "rest" };
-                pending_clips.push((root_name, clip));
-                if let Some(homes) = homes_map.get(id_key) {
-                    let cycles = active_t / 2.60;
-                    let c_idx = cycles.floor();
-                    let frac = cycles - c_idx;
-                    let stride_u = (frac / 0.42).clamp(0.0, 1.0);
-                    let stride_smooth = stride_u * stride_u * (3.0 - 2.0 * stride_u);
-                    let prog = c_idx + stride_smooth;
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if is_dusk && i >= 4 {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let off = (i as f64) * 1.37;
-                        let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
-                        let rx = if is_magpie { 2.6 } else { 2.2 } + ((i % 3) as f64) * 0.45;
-                        let rz = if is_magpie { 2.0 } else { 1.7 } + (((i + 1) % 3) as f64) * 0.35;
-                        let theta = prog * 0.24 * dir + off;
-                        let (x, z) = avoid_vehicle_xz(
-                            home[0] + rx * theta.cos(),
-                            home[2] + rz * theta.sin(),
-                            rig,
-                            4.8,
-                        );
-                        let dx = -rx * theta.sin() * dir;
-                        let dz = rz * theta.cos() * dir;
-                        let gy = sample_ground(x, z, home[1]);
-                        p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
-            }
-            // 8. Superb Fairywren Bush Families: diurnal around big Acacia wattle bushes.
-            //    Pause perched with cocked tail (~60% "rest"), then do brief sprightly bush flits (~40% "active").
-            "cotter-malurus-cyaneus-male" | "cotter-malurus-cyaneus-female" => {
-                let id_key = asset.id.as_str();
-                let is_male = id_key == "cotter-malurus-cyaneus-male";
-                let root_name = if is_male { "wren_male_root" } else { "wren_female_root" };
-                let (in_burst, active_t) =
-                    intermittent_cycle(anim_s, 14.0, 0.40, if is_male { 2.0 } else { 5.0 });
-                let clip = if !is_dusk && in_burst { "active" } else { "rest" };
-                pending_clips.push((root_name, clip));
-                if let Some(homes) = homes_map.get(id_key) {
-                    let cycles = active_t / 1.40;
-                    let c_idx = cycles.floor();
-                    let frac = cycles - c_idx;
-                    let hop1 = ((frac - 0.16) / 0.28).clamp(0.0, 1.0);
-                    let hop2 = ((frac - 0.52) / 0.26).clamp(0.0, 1.0);
-                    let prog = c_idx + 0.5 * (hop1 * hop1 * (3.0 - 2.0 * hop1)) + 0.5 * (hop2 * hop2 * (3.0 - 2.0 * hop2));
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        if is_dusk {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let off = (i as f64) * 1.91 + if is_male { 0.0 } else { 0.65 };
-                        let dir = if i % 2 == 0 { 1.0 } else { -1.0 };
-                        let r = 0.90 + ((i % 3) as f64) * 0.22;
-                        let theta = prog * 0.42 * dir + off;
-                        let (x, z) = avoid_vehicle_xz(
-                            home[0] + r * theta.cos(),
-                            home[2] + r * 0.85 * theta.sin(),
-                            rig,
-                            4.2,
-                        );
-                        let dx = -r * theta.sin() * dir;
-                        let dz = r * 0.85 * theta.cos() * dir;
-                        let gy = sample_ground(x, z, home[1]);
-                        p.translation = [x, gy, z];
-                        p.rotation = quat_yaw_pitch_roll(dx.atan2(dz), 0.0, 0.0);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
-            }
-            // 9. Platypus: crepuscular Cotter River swimmer — surfaces for ~14 s then dives for ~14 s; tucked away at Midday.
-            "cotter-ornithorhynchus-anatinus" => {
-                if let Some(homes) = homes_map.get("cotter-ornithorhynchus-anatinus") {
-                    for (i, (p, &(home, _rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
-                        let dive_phase = ((anim_s + (i as f64) * 9.3) % 28.0) / 28.0;
-                        if is_midday || dive_phase > 0.52 {
-                            hide_placement(p, home);
-                            continue;
-                        }
-                        let off = (i as f64) * 1.83;
-                        let theta = anim_s * 0.22 + off;
-                        let rx = 3.6;
-                        let rz = 2.0;
-                        let x = home[0] + rx * theta.cos();
-                        let z = home[2] + rz * theta.sin();
-                        let dx = -rx * theta.sin();
-                        let dz = rz * theta.cos();
-                        let yaw = dx.atan2(dz);
-                        let bob = 0.025 * (anim_s * 1.2 + off).sin();
-                        let pitch = 0.05 * (anim_s * 1.2 + off).cos();
-                        p.translation = [x, home[1] + bob, z];
-                        p.rotation = quat_yaw_pitch_roll(yaw, pitch, 0.0);
-                        p.scale = sc;
-                    }
-                    changed = true;
-                }
-            }
-            _ => {}
+            let gy = sample_ground(x, z, home[1]);
+            p.translation = [x, gy, z];
+            p.rotation = if moved {
+                let dx = if r > 0.0 { -r * theta.sin() } else { x - home[0] };
+                let dz = if r > 0.0 { r * 0.78 * theta.cos() } else { z - home[2] };
+                let bank = if !inactive_tod && in_burst { -clip_spec.max_bank_rad } else { 0.0 };
+                quat_yaw_pitch_roll(dx.atan2(dz), 0.0, bank)
+            } else {
+                rest_q
+            };
+            p.scale = sc;
         }
+        let target_clip = if !inactive_tod && in_burst {
+            "active"
+        } else if any_stepping {
+            "walk"
+        } else {
+            "rest"
+        };
+        pending_clips.push((root_joint, target_clip.to_string()));
+        changed = true;
     }
 
     // 10. Emergent Idle Wildlife Encounters (Field Studio / Community Grounds):
@@ -1595,13 +1517,13 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
             }
         }
         if upd.active {
-            pending_clips.push(("magpie_root", upd.magpie_clip));
-            pending_clips.push(("roo_graze_root", upd.roo_graze_clip));
-            pending_clips.push(("roo_bound_root", upd.roo_play_clip));
+            pending_clips.push(("magpie_root".to_string(), upd.magpie_clip.to_string()));
+            pending_clips.push(("roo_graze_root".to_string(), upd.roo_graze_clip.to_string()));
+            pending_clips.push(("roo_bound_root".to_string(), upd.roo_play_clip.to_string()));
         }
     }
 
-    for (root_name, clip_name) in pending_clips {
+    for (root_name, clip_name) in &pending_clips {
         switch_species_clip(&mut w.portal, root_name, clip_name);
     }
     changed
@@ -3136,7 +3058,11 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                     let pos_enu = [br.vehicle.x, br.vehicle.z];
                     let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
                     let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
-                    let _ = br.floating_origin.maybe_rebase(pos_enu);
+                    br.plenum.frame_counter = br.plenum.frame_counter.wrapping_add(1);
+                    if let Some(delta) = br.floating_origin.recenter_quantized_if_needed(pos_enu) {
+                        br.plenum.rebase_count = br.plenum.rebase_count.saturating_add(1);
+                        br.plenum.last_rebase_delta = Some(delta);
+                    }
                     let _ = br.wildlife.step(dt_s, pos_enu, [vx, vz], 2.4);
                 }
             }
@@ -4244,11 +4170,11 @@ fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
     if w.resident_js_assets.is_none() && w.ewm.is_none() {
         return;
     }
-    // Skip if Cotter Drive's static SKL1 wildlife pack is already loaded in this scene
+    // Skip if a primary scene SKL1/SKL2 fauna pack is already loaded in this scene
     if w.scene
         .assets
         .iter()
-        .any(|a| a.id == "cotter-macropus-giganteus")
+        .any(|a| !a.id.starts_with("ambient-") && (a.url.contains("skl1") || a.url.contains("skl2")))
     {
         return;
     }

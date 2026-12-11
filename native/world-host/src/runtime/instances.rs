@@ -397,7 +397,12 @@ pub(super) fn bind_budgeted_resident(
         if asset.placements.is_empty() || cost == 0 {
             continue;
         }
-        let cull_r2 = runtime_cull_radius_m(&asset.id).map(|r| r * r);
+        let cull_r2 = runtime_cull_radius_m(
+            &serde_json::Value::Null,
+            asset.placements.len(),
+            super::play::plenum_quality_scalar(),
+        )
+        .map(|r| r * r);
         let mut ordered: Vec<_> = asset
             .placements
             .iter()
@@ -603,32 +608,30 @@ fn bind_parts(
     Ok(receipt)
 }
 
-/// Per-asset cull radius (metres) for high-frequency runtime updates.
-/// Returns `None` for world-spanning terrain/road/river or core hero rigs/buildings.
+/// Generic species-agnostic cull radius (metres) computed purely from bounding radius
+/// and the active Plenum quality scalar (`0.15..=1.0`).
+/// Returns `None` for single world-spanning terrain/road/hero meshes.
 #[cfg(target_arch = "wasm32")]
-fn runtime_cull_radius_m(part_id: &str) -> Option<f64> {
-    if part_id.contains("themeda-triandra") || part_id.contains("lomandra-longifolia") {
-        Some(140.0)
-    } else if part_id.contains("acacia-pycnantha") {
-        Some(260.0)
-    } else if part_id.contains("eucalyptus-") {
-        Some(440.0)
-    } else if part_id.contains("malurus-cyaneus")
-        || part_id.contains("gymnorhina-tibicen")
-        || part_id.contains("corvus-coronoides")
-        || part_id.contains("ornithorhynchus-anatinus")
-    {
-        Some(150.0)
-    } else if part_id.contains("macropus-")
-        || part_id.contains("wallabia-")
-        || part_id.contains("vombatus-")
-        || part_id.contains("cacatua-")
-        || part_id.contains("dacelo-")
-    {
-        Some(280.0)
-    } else {
-        None
+fn runtime_cull_radius_m(part: &Value, placement_count: usize, quality_scalar: f64) -> Option<f64> {
+    if placement_count <= 1 {
+        return None;
     }
+    let bound_r = part["bounding_radius_m"]
+        .as_f64()
+        .filter(|r| r.is_finite() && *r > 0.05)
+        .unwrap_or_else(|| {
+            if placement_count > 64 {
+                1.2
+            } else if placement_count > 12 {
+                2.5
+            } else {
+                4.0
+            }
+        });
+    Some(super::plenum_actor::generic_cull_radius_m(
+        bound_r,
+        quality_scalar,
+    ))
 }
 
 /// Fast zero-JSON resident instance re-bind with camera-distance culling and complete
@@ -669,8 +672,10 @@ pub(super) fn bind_resident_culled_fast(
             continue;
         }
         covered_indices = covered_indices.max(first_index.saturating_add(index_count));
-        let cull_r2 = runtime_cull_radius_m(part_id).map(|r| r * r);
-        let has_placements = asset.map(|a| !a.placements.is_empty()).unwrap_or(false);
+        let placement_count = asset.map(|a| a.placements.len()).unwrap_or(0);
+        let q = super::play::plenum_quality_scalar();
+        let cull_r2 = runtime_cull_radius_m(part, placement_count, q).map(|r| r * r);
+        let has_placements = placement_count > 0;
         let extra = overlay
             .map(|live| live.overlay(part_id, has_placements))
             .unwrap_or([0.; 3]);

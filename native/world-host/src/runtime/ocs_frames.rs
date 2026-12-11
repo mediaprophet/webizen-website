@@ -141,6 +141,10 @@ impl WorldPos64 {
         self.sub(other).length()
     }
 
+    pub fn dist_xz(self, other: Self) -> f64 {
+        (self.x - other.x).hypot(self.z - other.z)
+    }
+
     pub const fn to_array(self) -> [f64; 3] {
         [self.x, self.y, self.z]
     }
@@ -149,6 +153,17 @@ impl WorldPos64 {
 /// Default horizontal ENU rebasing threshold (metres).
 /// Keeping local `f32` coordinates within `<= 500 m` guarantees `< 0.05 mm` quantization error.
 pub const DEFAULT_ENU_REBASE_THRESHOLD_M: f64 = 500.0;
+/// Quantized anchor snap grid (metres) preventing shadow-cascade and terrain-texel shimmer.
+pub const ENU_ANCHOR_SNAP_M: f64 = 128.0;
+
+/// Atomic rebase delta emitted when `FloatingOrigin` shifts, used to offset
+/// `prev_camera_view_proj` and `GpuJointMotorPair::prev_d` with zero TAA ghosting.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RebaseDelta {
+    pub old_anchor: WorldPos64,
+    pub new_anchor: WorldPos64,
+    pub shift: [f64; 3],
+}
 
 const fn default_enu_rebase_threshold_m() -> f64 {
     DEFAULT_ENU_REBASE_THRESHOLD_M
@@ -225,6 +240,41 @@ impl FloatingOrigin {
         } else {
             None
         }
+    }
+
+    /// Snap an ENU horizontal position to the nearest `ENU_ANCHOR_SNAP_M` (`128 m`) grid multiple
+    /// so shadow cascades and terrain texels never sub-pixel shimmer across rebases.
+    pub fn snap_enu_grid(pos_enu: [f64; 2]) -> [f64; 2] {
+        [
+            (pos_enu[0] / ENU_ANCHOR_SNAP_M).round() * ENU_ANCHOR_SNAP_M,
+            (pos_enu[1] / ENU_ANCHOR_SNAP_M).round() * ENU_ANCHOR_SNAP_M,
+        ]
+    }
+
+    /// Quantized ENU rebase returning a canonical [`RebaseDelta`] for TAA & GPU skinning history shifts.
+    pub fn recenter_quantized_if_needed(&mut self, pos_enu: [f64; 2]) -> Option<RebaseDelta> {
+        if !pos_enu[0].is_finite() || !pos_enu[1].is_finite() {
+            return None;
+        }
+        let threshold = if self.rebase_threshold_m.is_finite() && self.rebase_threshold_m > 0.0 {
+            self.rebase_threshold_m
+        } else {
+            DEFAULT_ENU_REBASE_THRESHOLD_M
+        };
+        let dx = pos_enu[0] - self.anchor_enu[0];
+        let dz = pos_enu[1] - self.anchor_enu[1];
+        if dx.hypot(dz) < threshold {
+            return None;
+        }
+        let old = WorldPos64::new(self.anchor_enu[0], 0.0, self.anchor_enu[1]);
+        let snapped = Self::snap_enu_grid(pos_enu);
+        self.anchor_enu = snapped;
+        let new = WorldPos64::new(snapped[0], 0.0, snapped[1]);
+        Some(RebaseDelta {
+            old_anchor: old,
+            new_anchor: new,
+            shift: [new.x - old.x, 0.0, new.z - old.z],
+        })
     }
 
     /// Convert a double-precision ENU horizontal position `[x_m, z_m]` and elevation `y`

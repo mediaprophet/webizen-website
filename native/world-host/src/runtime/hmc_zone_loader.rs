@@ -44,7 +44,14 @@ pub struct LoadedHmcPackage {
     pub transferred_bytes: usize,
     pub q42_volumes: Vec<(String, Vec<u8>)>,
     pub vibe_scripts: Vec<(String, String)>,
+    pub vbc1_controllers: Vec<(String, Vec<u8>)>,
     pub primary_10d: Option<(String, Vec<u8>)>,
+    pub lod_10d: Vec<(u8, String, Vec<u8>)>,
+    pub holo_10d: Option<(String, Vec<u8>)>,
+    pub impostor_entries: Vec<(String, Vec<u8>)>,
+    pub qac_entries: Vec<(String, Vec<u8>)>,
+    pub m64_entries: Vec<(String, Vec<u8>)>,
+    pub p64_entries: Vec<(String, Vec<u8>)>,
     pub emf_headers_or_fields: Vec<(String, Vec<u8>)>,
 }
 
@@ -53,9 +60,16 @@ pub struct LoadedHmcPackage {
 pub enum SelectiveFetchKind {
     Q42,
     Vibe,
+    Vbc1,
     Primary10d,
+    Lod10d(u8),
+    Holo10d,
+    Impostor,
     EmfFull,
     EmfHeaderPrefix,
+    Qac,
+    M64,
+    P64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -329,6 +343,17 @@ pub fn is_vibe_entry(entry: &BundleEntry) -> bool {
         || entry.key.to_ascii_lowercase().ends_with(".vibe")
 }
 
+/// Filter out heavy build-time CAD `.vibe` sources (e.g. `source/macropus-giganteus.vibe`)
+/// so the visitor runtime only streams lightweight runtime controllers (`actuation.vibe`,
+/// `controller.vibe`, `director.vibe`, `zone.vibe`, or root-level `.vibe` policy scripts).
+pub fn is_runtime_vibe_key(key: &str) -> bool {
+    let lower = key.to_ascii_lowercase();
+    if lower.starts_with("source/") && !lower.ends_with("actuation.vibe") && !lower.ends_with("controller.vibe") && !lower.ends_with("director.vibe") {
+        return false;
+    }
+    true
+}
+
 pub fn is_10d_entry(entry: &BundleEntry) -> bool {
     entry.kind.eq_ignore_ascii_case("10d")
         || entry.key.to_ascii_lowercase().ends_with(".10d")
@@ -397,7 +422,22 @@ pub fn plan_selective_hmc_fetches(entries: &[BundleEntry]) -> SelectiveHmcPlan {
                     verify_full_sha256: true,
                 });
             }
-        } else if is_vibe_entry(entry) && entry.length <= MAX_VIBE_ENTRY_BYTES as u64 {
+        } else if entry.key.to_ascii_lowercase().ends_with(".vbc")
+            && entry.length <= vibe::bytecode::MAX_CODE as u64
+        {
+            if let Some(end) = entry.offset.checked_add(entry.length - 1) {
+                items.push(SelectiveFetchItem {
+                    entry: entry.clone(),
+                    fetch_kind: SelectiveFetchKind::Vbc1,
+                    start: entry.offset,
+                    end_inclusive: end,
+                    verify_full_sha256: true,
+                });
+            }
+        } else if is_vibe_entry(entry)
+            && entry.length <= MAX_VIBE_ENTRY_BYTES as u64
+            && is_runtime_vibe_key(&entry.key)
+        {
             if let Some(end) = entry.offset.checked_add(entry.length - 1) {
                 items.push(SelectiveFetchItem {
                     entry: entry.clone(),
@@ -430,18 +470,53 @@ pub fn plan_selective_hmc_fetches(entries: &[BundleEntry]) -> SelectiveHmcPlan {
                     });
                 }
             }
+        } else {
+            let lower = entry.key.to_ascii_lowercase();
+            let extra_kind = if lower.ends_with(".impo") || lower.contains("impostor") {
+                Some(SelectiveFetchKind::Impostor)
+            } else if lower.ends_with(".qac") {
+                Some(SelectiveFetchKind::Qac)
+            } else if lower.ends_with(".m64") {
+                Some(SelectiveFetchKind::M64)
+            } else if lower.ends_with(".p64") {
+                Some(SelectiveFetchKind::P64)
+            } else if lower.ends_with(".10d") && lower.contains("holo") {
+                Some(SelectiveFetchKind::Holo10d)
+            } else if lower.ends_with(".10d") && lower.contains("lod2") {
+                Some(SelectiveFetchKind::Lod10d(2))
+            } else if lower.ends_with(".10d") && lower.contains("lod1") {
+                Some(SelectiveFetchKind::Lod10d(1))
+            } else if lower.ends_with(".10d") && lower.contains("lod0") {
+                Some(SelectiveFetchKind::Lod10d(0))
+            } else {
+                None
+            };
+            if let Some(kind) = extra_kind {
+                if let Some(end) = entry.offset.checked_add(entry.length - 1) {
+                    items.push(SelectiveFetchItem {
+                        entry: entry.clone(),
+                        fetch_kind: kind,
+                        start: entry.offset,
+                        end_inclusive: end,
+                        verify_full_sha256: true,
+                    });
+                }
+            }
         }
     }
 
     if let Some(primary) = select_primary_10d_entry(entries) {
-        if let Some(end) = primary.offset.checked_add(primary.length - 1) {
-            items.push(SelectiveFetchItem {
-                entry: primary.clone(),
-                fetch_kind: SelectiveFetchKind::Primary10d,
-                start: primary.offset,
-                end_inclusive: end,
-                verify_full_sha256: true,
-            });
+        let already_planned = items.iter().any(|it| it.entry.key == primary.key);
+        if !already_planned {
+            if let Some(end) = primary.offset.checked_add(primary.length - 1) {
+                items.push(SelectiveFetchItem {
+                    entry: primary.clone(),
+                    fetch_kind: SelectiveFetchKind::Primary10d,
+                    start: primary.offset,
+                    end_inclusive: end,
+                    verify_full_sha256: true,
+                });
+            }
         }
     }
 
@@ -598,15 +673,29 @@ pub async fn fetch_hmc_package_selective(
 
     let mut q42_volumes = Vec::new();
     let mut vibe_scripts = Vec::new();
+    let mut vbc1_controllers = Vec::new();
     let mut primary_10d = None;
+    let mut lod_10d = Vec::new();
+    let mut holo_10d = None;
+    let mut impostor_entries = Vec::new();
+    let mut qac_entries = Vec::new();
+    let mut m64_entries = Vec::new();
+    let mut p64_entries = Vec::new();
     let mut emf_headers_or_fields = Vec::new();
 
     for item in plan.items {
         let cap = match item.fetch_kind {
             SelectiveFetchKind::Q42 => MAX_Q42_ENTRY_BYTES,
             SelectiveFetchKind::Vibe => MAX_VIBE_ENTRY_BYTES,
-            SelectiveFetchKind::Primary10d => MAX_10D_ENTRY_BYTES,
-            SelectiveFetchKind::EmfFull => MAX_FULL_EMF_ENTRY_BYTES,
+            SelectiveFetchKind::Vbc1 => vibe::bytecode::MAX_CODE,
+            SelectiveFetchKind::Primary10d
+            | SelectiveFetchKind::Lod10d(_)
+            | SelectiveFetchKind::Holo10d
+            | SelectiveFetchKind::Impostor => MAX_10D_ENTRY_BYTES,
+            SelectiveFetchKind::EmfFull
+            | SelectiveFetchKind::Qac
+            | SelectiveFetchKind::M64
+            | SelectiveFetchKind::P64 => MAX_FULL_EMF_ENTRY_BYTES,
             SelectiveFetchKind::EmfHeaderPrefix => EMF_HEADER_PREFIX_BYTES as usize,
         };
         let bytes = fetch_byte_range(url, item.start, item.end_inclusive, cap).await?;
@@ -617,6 +706,9 @@ pub async fn fetch_hmc_package_selective(
         match item.fetch_kind {
             SelectiveFetchKind::Q42 => {
                 q42_volumes.push((item.entry.key, bytes));
+            }
+            SelectiveFetchKind::Vbc1 => {
+                vbc1_controllers.push((item.entry.key, bytes));
             }
             SelectiveFetchKind::Vibe => {
                 let text = String::from_utf8(bytes).map_err(|_| {
@@ -636,6 +728,30 @@ pub async fn fetch_hmc_package_selective(
             SelectiveFetchKind::Primary10d => {
                 primary_10d = Some((item.entry.key, bytes));
             }
+            SelectiveFetchKind::Lod10d(level) => {
+                if primary_10d.is_none() {
+                    primary_10d = Some((item.entry.key.clone(), bytes.clone()));
+                }
+                lod_10d.push((level, item.entry.key, bytes));
+            }
+            SelectiveFetchKind::Holo10d => {
+                if primary_10d.is_none() {
+                    primary_10d = Some((item.entry.key.clone(), bytes.clone()));
+                }
+                holo_10d = Some((item.entry.key, bytes));
+            }
+            SelectiveFetchKind::Impostor => {
+                impostor_entries.push((item.entry.key, bytes));
+            }
+            SelectiveFetchKind::Qac => {
+                qac_entries.push((item.entry.key, bytes));
+            }
+            SelectiveFetchKind::M64 => {
+                m64_entries.push((item.entry.key, bytes));
+            }
+            SelectiveFetchKind::P64 => {
+                p64_entries.push((item.entry.key, bytes));
+            }
             SelectiveFetchKind::EmfFull | SelectiveFetchKind::EmfHeaderPrefix => {
                 emf_headers_or_fields.push((item.entry.key, bytes));
             }
@@ -649,7 +765,14 @@ pub async fn fetch_hmc_package_selective(
         transferred_bytes,
         q42_volumes,
         vibe_scripts,
+        vbc1_controllers,
         primary_10d,
+        lod_10d,
+        holo_10d,
+        impostor_entries,
+        qac_entries,
+        m64_entries,
+        p64_entries,
         emf_headers_or_fields,
     };
     cache_hmc_package(pkg.clone());
@@ -678,11 +801,14 @@ pub(super) async fn fetch_and_mount_hmc_entity(
         }
     }
 
-    if !pkg.vibe_scripts.is_empty() {
+    if !pkg.vbc1_controllers.is_empty() || !pkg.vibe_scripts.is_empty() {
         let mut dw = host_slot.borrow_mut();
         for (key, src) in &pkg.vibe_scripts {
             dw.vibe_sources.insert(format!("{id}::{key}"), src.clone());
         }
+        let vbc1 = pkg.vbc1_controllers.first().map(|(_, b)| b.as_slice());
+        let vibe_src = pkg.vibe_scripts.first().map(|(_, s)| s.as_str());
+        super::play::register_plenum_hmc_actor(id, vbc1, vibe_src, None);
     }
 
     if let Some((entry_key, payload_10d)) = &pkg.primary_10d {
@@ -696,6 +822,11 @@ pub(super) async fn fetch_and_mount_hmc_entity(
         };
         let uploaded_to_portal =
             super::dynamic_world::mount_10d_into_world(owner_id, asset, payload_10d, state)?;
+        super::play::record_plenum_slab_mount(
+            &format!("{id}::{entry_key}"),
+            payload_10d.len() as u64,
+            false,
+        );
         let rec = super::dynamic_world::DynamicAssetRecord {
             id: id.to_string(),
             owner_id: owner_id.to_string(),
@@ -1129,18 +1260,17 @@ fn prop_f64(idx: &QuinIndex, subject: &str, local_name: &str) -> Option<f64> {
 }
 
 #[cfg(target_arch = "wasm32")]
+#[cfg(target_arch = "wasm32")]
 const CG_TERRACE_ANCHOR_X: f64 = 52.0;
 #[cfg(target_arch = "wasm32")]
 const CG_TERRACE_ANCHOR_Z: f64 = 148.0;
-#[cfg(target_arch = "wasm32")]
-const CG_AUTHORED_ORIGIN_X: f64 = 330.0;
-#[cfg(target_arch = "wasm32")]
-const CG_AUTHORED_ORIGIN_Z: f64 = 55.1;
 
+/// Convert a [`ZonePlacementRecord`] directly into canonical world-frame ENU coordinates
+/// (no `* 0.72` coordinate distortion), sampling ground elevation cleanly.
 #[cfg(target_arch = "wasm32")]
-fn map_cg_record_to_catchment(rec: &ZonePlacementRecord) -> super::instances::Placement {
-    let px = (CG_TERRACE_ANCHOR_X + (rec.position[0] - CG_AUTHORED_ORIGIN_X) * 0.72).clamp(-260.0, 260.0);
-    let pz = (CG_TERRACE_ANCHOR_Z + (rec.position[2] - CG_AUTHORED_ORIGIN_Z) * 0.72).clamp(-260.0, 260.0);
+fn place_zone_record_on_ground(rec: &ZonePlacementRecord) -> super::instances::Placement {
+    let px = rec.position[0];
+    let pz = rec.position[2];
     let ground = super::locomotion::catchment_height_at(px, pz);
     let mut mapped = rec.clone();
     mapped.position = [px, ground + rec.position[1], pz];
@@ -1230,7 +1360,7 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                                 if !rec.hmc_url.starts_with("/intenteco/") {
                                     continue;
                                 }
-                                let mapped = map_cg_record_to_catchment(rec);
+                                let mapped = place_zone_record_on_ground(rec);
                                 if let Some(sp_asset) =
                                     w.scene.assets.iter_mut().find(|a| a.id == rec.slug)
                                 {
@@ -1282,7 +1412,7 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         if !rec.hmc_url.starts_with("/production/civics-kit/") {
                             continue;
                         }
-                        let mapped = map_cg_record_to_catchment(rec);
+                        let mapped = place_zone_record_on_ground(rec);
                         let d = (mapped.translation[0] - cam_xz[0])
                             .hypot(mapped.translation[2] - cam_xz[1]);
                         let already_mounted = mounted_slugs.iter().any(|s| s == &rec.slug);

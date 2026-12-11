@@ -64,12 +64,14 @@ fn loopback_client_pairs_and_routes_when_mock_server_is_online() {
 
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = listener.local_addr().unwrap();
+    listener.set_nonblocking(false).unwrap();
 
     let server = std::thread::spawn(move || {
         for _ in 0..5 {
             let (mut stream, _) = listener.accept().unwrap();
+            let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(2)));
             let mut buf = [0u8; 4096];
-            let n = stream.read(&mut buf).unwrap();
+            let n = stream.read(&mut buf).unwrap_or(0);
             let req = String::from_utf8_lossy(&buf[..n]);
             let first = req.lines().next().unwrap_or("");
             let body = if first.starts_with("GET /health ") {
@@ -121,11 +123,13 @@ fn loopback_client_pairs_and_routes_when_mock_server_is_online() {
                 s.len()
             );
             stream.write_all(resp.as_bytes()).unwrap();
+            let _ = stream.flush();
+            let _ = stream.shutdown(std::net::Shutdown::Write);
         }
     });
 
     let base_url = format!("http://127.0.0.1:{}", addr.port());
-    let client = NativeLoopbackClient::new(&base_url, 1000, 1).unwrap();
+    let client = NativeLoopbackClient::new(&base_url, 2000, 0).unwrap();
     let req = PairSessionRequest::for_webizen("https://webizen.au", "world-host-test", "nonce-1");
     let state = client.discover_and_pair(
         &req,
