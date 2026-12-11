@@ -3,15 +3,15 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 13742800,
-    "sha256": "210464f656e2b484269b7dc380ce332b03b709ceab8170ed86dbb282171fa6d1"
+    "bytes": 13891974,
+    "sha256": "b7aa66db0d9d9e2c0dbe0171471f34e40056b17f90fdef906e01467342748b90"
   },
-  "generated_loader_sha256": "c5ab7ce87ed222dd60c05bf093f0d8d91a6a9267d7311fc818b660d2ddaff312",
-  "host_source_fingerprint": "fb11b2f15a4f16d5fdf28dc8bf84340344ae6f0c23df5e64def7cb38c8aa9624",
-  "cargo_lock_sha256": "56eed4571e25539c6860a1b464f40c5d4b34fa12803bf1178aff49ba1c370b94",
+  "generated_loader_sha256": "bb0c9fcfa87d0546fe09d298cb94d5035b2a6ad11bfafe4b26f9e4e190dfa6ee",
+  "host_source_fingerprint": "79de8ce128ef117ca71ee9780f999a2256aae7890b6236a824b806e3405617df",
+  "cargo_lock_sha256": "a08195372223da56bcc89b38322167cfa52ce769feb2aaf4c78482498033c7ef",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "c8e5e6ad6c983bb93fe8523df65eaca710f9b4ea",
+    "revision": "66b2888637fa3172c07af9505ba1d94064d862fa",
     "source_kind": "local preview path patches",
     "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
     "emf_cpu_reference_sha256": "785cd1605a85fef125cb8c1f6c512b0a2785fd66388379099195574019cb6e5a",
@@ -166,13 +166,33 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "ad8945d8c9505e72ce69e95f2c39b8b3ab37d806",
+    "revision": "d8922c84c5e692a920acb336c36ccc39902bbdfd",
     "tracked_dirty": [
-      " M crates/qualia-core-db/src/render/compile_10d.rs"
+      " M crates/qualia-core-db/src/inference/gguf_sharder/hyperparams.rs",
+      " M crates/qualia-core-db/src/inference/mod.rs",
+      " M crates/qualia-core-db/src/mcp/mcp_tool_impls/logic.rs",
+      " M crates/qualia-core-db/src/mcp/mcp_tool_impls/mod.rs",
+      " M crates/qualia-core-db/src/modalities/logic/shacl/shacl_compiler.rs",
+      " M crates/qualia-core-db/src/modalities/logic/shacl/shacl_extension_bridge.rs",
+      " M crates/qualia-core-db/src/query/mod.rs",
+      " M crates/qualia-core-db/src/query/sdmx_cube.rs",
+      " M crates/qualia-core-db/src/render/compile_10d.rs",
+      " M crates/qualia-core-db/src/semantic_instruments/mod.rs",
+      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/integrals.rs",
+      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/quantum.rs",
+      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/scf.rs",
+      " M crates/qualia-core-db/src/specialized_libs/chemistry_modeling/tests.rs",
+      " M crates/qualia-core-db/src/specialized_libs/qpu_bridge/connection.rs",
+      " M crates/qualia-core-db/src/specialized_libs/qpu_bridge/job.rs"
     ],
-    "untracked_source_files": [],
-    "source_fingerprint": "3f933f379cf0f6b619cc943e9c13a86f44637d34872a236437a04779bb4e15df",
-    "source_file_count": 3935
+    "untracked_source_files": [
+      "src/inference/p64_model_library.rs",
+      "src/mcp/mcp_tool_impls/logic_legal.rs",
+      "src/mcp/mcp_tool_impls/logic_modalities.rs",
+      "src/semantic_instruments/statistical_sphere.rs"
+    ],
+    "source_fingerprint": "327fec0148f2af034e1cb446a553c60175a50daf5de54830fe99beb31376245c",
+    "source_file_count": 4029
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "qualification": "local-preview"
