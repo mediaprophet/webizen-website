@@ -54,10 +54,10 @@
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml"
   },
   {
-    "name": "etalon-naga-bridge",
+    "name": "etalon-prism-bridge",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml"
+    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml"
   },
   {
     "name": "etalon-nquin",
@@ -132,15 +132,15 @@
     "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml"
   },
   {
-    "name": "naga",
+    "name": "prism",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml"
+    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml"
   },
   {
-    "name": "naga-types",
+    "name": "prism-types",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml"
+    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml"
   }
 ]

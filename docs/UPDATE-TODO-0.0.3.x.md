@@ -31,10 +31,14 @@
 - [ ] **Fix local `/intenteco/.../*.10d` 404 fallback noise:** Either bundle or point the 16 catchment flora LOD1 URLs cleanly so the landing scene loads with `0` local 404s before GitHub fallback.
 - [ ] **GitHub Pages (`pages.yml`) artifact check:** Investigate why `Deploy Webizen Website to GitHub Pages` (`48661540688`) failed on step 2 (transient contention vs. GitHub Pages 1 GB artifact cap) while `Deploy webizen.au` (Cloudflare) succeeded.
 
-### 1.5 High-Fidelity Real-World GIS Rebuild — Cotter (ACT) & Talbingo (NSW)
-- [ ] **Cotter Reserve / Cotter Campground / Cotter–Murrumbidgee Confluence (ACT):**
-  - Replace coarse 30 m GLO-30 terrain & approximate shapes with **1 m–2 m LiDAR DEM** (ACTmapi / Geoscience Australia ELVIS) + full **ACTmapi / OpenStreetMap hydrography** (`Cotter River`, `Murrumbidgee River`, `Cotter Bend` swimming hole, `Cotter Dam` / weir, exact river channel width & bank elevations).
-  - Align real surveyed road geometry (`Cotter Road`, `Paddy's River Road`, `Brindabella Road`, `Cotter Campground` loop, bridges, picnic shelters, toilets, and open grassy flats) 1:1 to real coordinates so the topography, valley ridges, river bends, and campground layout unmistakably match the real Cotter.
+### 1.5 Coordinate-First Continuous World & High-Fidelity Real-World GIS — Cotter (ACT) & Talbingo (NSW)
+- [ ] **Coordinate-First World Rendering (Retire Hardcoded Named Scene Buckets):** Render the environment strictly from real WGS84 / ENU coordinates rather than separate hardcoded `"Field Studio & Camp"` vs `"Cotter & Community Grounds"` scenes. Represent place names and tags (`Cotter Campground`, `Field Studio`, `Talbingo`, etc.) as **Semantic Hypermedia Bookmarks** referencing `(lat, lon, alt, epoch, optional realm overlay)`.
+- [ ] **Cotter Reserve / Cotter Campground / Cotter–Murrumbidgee Confluence (ACT, `-35.325045, 148.951647`):**
+  - Source directly from **ACTmapi Open Data** (`https://actmapi-actgov.opendata.arcgis.com/maps/8c12c8e2e9f340908164d4aab9355e28/explore?location=-35.325045%2C148.951647%2C16`) + Geoscience Australia ELVIS 1 m–2 m LiDAR DEM + full hydrography.
+  - Match the **real Cotter reference photography** (`media_1796956060748_29476d16.webp`, `media_1796956060755_f1d74fed.webp`, `media_1796956060757_4f007c34.webp`, `media_1796956060765_bd6db30b.webp`):
+    - Clear shallow running **tannin/olive-amber river** with visible submerged smooth cobbles/pebbles, rock riffles & whitewater ripples, widening into a reflective swimming-hole pool with a gentle sandy cove and Pacific Black Ducks.
+    - Dominant **River She-oaks (*Casuarina cunninghamiana*)** overhanging the water alongside tall white-barked gums and steep forested gorge walls.
+    - Real Cotter Campground paved loop road lined with dark weathered granite/basalt border boulders, skillion-roof galvanised BBQ shelters on concrete slabs, weatherboard ranger office with satellite dish & noticeboard, and concrete amenities block.
 - [ ] **Talbingo / Jounama Pondage / Tumut River Valley (NSW):**
   - Fetch **NSW Spatial Services / Geoscience Australia ELVIS 1 m–2 m LiDAR DEM** + full **OpenStreetMap / NSW Hydrography** for **Talbingo** (`Jounama Pondage` lake shoreline & water elevation, `Tumut 3 Power Station` penstocks/tailrace, `Talbingo Dam` / `Blowering` corridor, `Snowy Mountains Highway B72`, Talbingo town streets, caravan/holiday park, boat ramp, and steep surrounding Snowy Mountains valley walls).
   - Rebuild `poiesis/showground-talbingo-tumut` and the Talbingo terrain/water `.m64` + `.10d` zone so the lake, steep forested ridges, highway descent, and town/campground match the real Talbingo site.
@@ -49,6 +53,13 @@
 - [ ] **Barometric Pressure & Wind Field Physics Impacting World Objects:**
   - Model atmospheric pressure gradients and directional wind vectors (steady breeze, frontal gusts, ridge updrafts, pre-storm lulls).
   - Couple live wind/pressure forces to world objects: `SKL1` flora `sway` amplitude & speed on gum trees and wattles, grass/reed bending, river/lake surface ripple & chop intensity, angled rain streaks, campfire/hearth smoke drift, and wildlife behaviour shifts (birds taking shelter in storms, Wedge-tailed Eagles riding ridge updrafts).
+
+### 1.7 Live Browser Audit Defects Observed in `v0.0.3.4+r1` (Must Fix Before Release Bump)
+- [ ] **Hide driver inside car + enter/exit door animation (`play.rs`):** Play a brief enter/exit animation beside the driver door, then set `hide = true` for Explorer Tim across **all** Drive camera modes once seated inside the vehicle (never render him clipping/peeking through the roof or windshield).
+- [ ] **Fix water rendering so it stops looking like a flat opaque solid (`etalon-render` / `qualia-core-db` water shader + `lush-woodland`):** Replace the solid-looking flat ribbed sheet with real translucent/reflective, flowing dark Australian eucalyptus-tannin water with depth-based darkening, animated downstream flow, Fresnel sky reflections, and whitewater foam/bubbles around rocks.
+- [ ] **Gum-tree trunk bases, bark & canopy overhaul:** Fix the abrupt conical faceted brown bases and smooth pale polygonal trunks visible on the Field Studio eucalypts, and upgrade their canopies to lush drooping lanceolate eucalyptus leaf-sprays.
+- [ ] **Camp prop collision (`vehicle.rs` / `play.rs`):** Prevent the car from driving through the folding wooden camp chair, laptop table, camper trailer, and solar panels.
+- [ ] **Drive cameras & live Sat-Nav wiring (`vehicle_camera.rs` / `ui.rs` / `play.rs`):** Eliminate `WideTowChase` brief rear-cabin clipping, add bonnet/dashboard reference in `Cockpit` view, and wire `webizen:select-era-vehicle` and `webizen:select-weather-regime` events from `Sat-Nav` to live 3D vehicle-swapping and live sky/cloud/rain rendering.
 
 ## 2. Live Landing Scene — Neural Heroes, Buddy, Era Fleet & Spatial Audio (`v0.0.3.3`)
 
@@ -68,6 +79,11 @@
 - [ ] **Character Enter/Exit Car Animation (Tim + Buddy):**
   - Animate Tim walking to the right-hand-drive driver door, opening/boarding into `socket_driver_tim_v4`, and Buddy hopping into `socket_passenger_buddy` (Peugeot 306 Cabriolet) or `socket_wagon_dog_bay` (Liberty / XC70 / A4 Avant).
 - [x] **In-World Mini-Map & Simulated Dashboard Phone (Sat-Nav):** Added compact toggleable Corner Mini-Map (`#native-minimap`, 128×128 SVG with live heading arrow + Expand 150-Zone Map link) and Dashboard Phone Sat-Nav (`#native-dash-phone`, Era Vehicle selector, Buddy status, Weather Regime selector, Destination quick-jump) in `ui.rs`.
+- [ ] **Mode-Adaptive Mini-Map (`Drive` vs `Walk` vs `Fly` vs `Space`):** Automatically switch the mini-map visual style & telemetry to match the active movement mode:
+  - **Drive mode:** Road / street / campground-loop sat-nav map with heading-up routing.
+  - **Walk mode:** High-detail topographic / trail & ecology compass map (contour lines, riverbanks, footbridges, nearby species/camp features at 50–150 m scale).
+  - **Fly mode:** Aviation VFR / terrain-relief & compass-rose map with AGL/ASL altitude & pitch/bank cues.
+  - **Space / Orbital mode:** Planetary globe / orbital ground-track & heliospheric ephemeris map.
 - [ ] **Seamless Travel Transition to Next Destination (Drive or Fly):**
   - When picking a distant destination on the dashboard phone or mini-map, support both driving along the spline corridor AND a smooth **get-in-car → aerial/convertible flight transition → arrival** sequence to the chosen destination (e.g., Field Studio → Cotter → Talbingo → Melbourne / Sydney / Cairns).
 - [ ] **Wire `era-fleet-descriptors.json` into Drive mode (`F`):** Allow switching between all 4 personal era vehicles right from the Field Studio camp pad (with Ackermann steering, ground clearance, and riding sockets):

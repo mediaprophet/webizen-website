@@ -55,9 +55,9 @@
     "name": "profiling"
   },
   {
-    "file": "C:\\github\\etalon\\target-webizen-tests\\debug\\deps\\libnaga-77b7d209788851e3.rlib",
+    "file": "C:\\github\\etalon\\target-webizen-tests\\debug\\deps\\libprism-77b7d209788851e3.rlib",
     "sha256": "07e5e196f247014ed91fdb6a9824a11d57f7e5ec6559d1a4576c0fafbe8de424",
-    "name": "naga"
+    "name": "prism"
   },
   {
     "file": "C:\\github\\etalon\\target-webizen-tests\\debug\\deps\\libetalon_benchmark-79341967446c7b65.rlib",
@@ -75,9 +75,9 @@
     "name": "nanorand"
   },
   {
-    "file": "C:\\github\\etalon\\target-webizen-tests\\debug\\deps\\libnaga_test-635d8b87ce78059d.rlib",
+    "file": "C:\\github\\etalon\\target-webizen-tests\\debug\\deps\\libprism_test-635d8b87ce78059d.rlib",
     "sha256": "3baf97bff22796818297372788795ea836059de93f9142dde33771deda66f84a",
-    "name": "naga_test"
+    "name": "prism_test"
   },
   {
     "file": "C:\\github\\etalon\\target-webizen-tests\\debug\\deps\\libbytemuck-e901d06306fb1663.rlib",

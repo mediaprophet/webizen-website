@@ -1464,8 +1464,8 @@
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml",
-                    "name": "etalon-naga-bridge",
+                    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml",
+                    "name": "etalon-prism-bridge",
                     "source": null,
                     "version": "0.0.2"
                   },
@@ -1542,14 +1542,14 @@
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml",
-                    "name": "naga",
+                    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml",
+                    "name": "prism",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml",
-                    "name": "naga-types",
+                    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml",
+                    "name": "prism-types",
                     "source": null,
                     "version": "0.0.2"
                   }
@@ -4691,8 +4691,8 @@
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml",
-                    "name": "etalon-naga-bridge",
+                    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml",
+                    "name": "etalon-prism-bridge",
                     "source": null,
                     "version": "0.0.2"
                   },
@@ -4769,14 +4769,14 @@
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml",
-                    "name": "naga",
+                    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml",
+                    "name": "prism",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml",
-                    "name": "naga-types",
+                    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml",
+                    "name": "prism-types",
                     "source": null,
                     "version": "0.0.2"
                   }
@@ -6965,8 +6965,8 @@
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-naga-bridge\\Cargo.toml",
-                    "name": "etalon-naga-bridge",
+                    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml",
+                    "name": "etalon-prism-bridge",
                     "source": null,
                     "version": "0.0.2"
                   },
@@ -7043,14 +7043,14 @@
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\naga\\Cargo.toml",
-                    "name": "naga",
+                    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml",
+                    "name": "prism",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\naga-types\\Cargo.toml",
-                    "name": "naga-types",
+                    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml",
+                    "name": "prism-types",
                     "source": null,
                     "version": "0.0.2"
                   }

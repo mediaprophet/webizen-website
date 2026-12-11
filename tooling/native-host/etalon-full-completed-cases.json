@@ -615,13 +615,13 @@
     "status": "PASS",
     "elapsed": "3.951s",
     "ordinal": 103,
-    "test": "etalon-benchmark::bench/etalon-benchmark naga::back"
+    "test": "etalon-benchmark::bench/etalon-benchmark prism::back"
   },
   {
     "status": "PASS",
     "elapsed": "3.656s",
     "ordinal": 104,
-    "test": "etalon-benchmark::bench/etalon-benchmark naga::compact"
+    "test": "etalon-benchmark::bench/etalon-benchmark prism::compact"
   },
   {
     "status": "ABORT",
@@ -633,7 +633,7 @@
     "status": "PASS",
     "elapsed": "4.262s",
     "ordinal": 106,
-    "test": "etalon-benchmark::bench/etalon-benchmark naga::valid"
+    "test": "etalon-benchmark::bench/etalon-benchmark prism::valid"
   },
   {
     "status": "PASS",
@@ -747,7 +747,7 @@
     "status": "PASS",
     "elapsed": "8.755s",
     "ordinal": 125,
-    "test": "etalon-benchmark::bench/etalon-benchmark naga::front"
+    "test": "etalon-benchmark::bench/etalon-benchmark prism::front"
   },
   {
     "status": "PASS",

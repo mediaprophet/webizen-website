@@ -21,19 +21,19 @@ core_head=subprocess.check_output(['git','-C',str(core),'rev-parse','HEAD'],text
 core_dirty=subprocess.check_output(['git','-C',str(core),'status','--porcelain','--untracked-files=no','--','.'],text=True).splitlines()
 core_untracked=subprocess.check_output(['git','-C',str(core),'ls-files','--others','--exclude-standard','--','src','Cargo.toml'],text=True).splitlines()
 metadata=json.loads(subprocess.check_output(['cargo','metadata','--offline','--locked','--format-version','1','--filter-platform','wasm32-unknown-unknown'],cwd=ROOT/'native/world-host'))
-resolved=[{k:p[k] for k in ['name','version','source','manifest_path']} for p in metadata['packages'] if p['name'].startswith('etalon') or p['name'] in ['naga','naga-types']]
+resolved=[{k:p[k] for k in ['name','version','source','manifest_path']} for p in metadata['packages'] if p['name'].startswith('etalon') or p['name'] in ['prism','prism-types']]
 expected='fbc48a3f9d6d183dbff5b727f866136ae37ed507'
 etalon_root=Path('C:/github/etalon')
 etalon_head=subprocess.check_output(['git','-C',str(etalon_root),'rev-parse','HEAD'],text=True).strip()
 if not a.local_preview:
  assert etalon_head==expected, f'Local etalon HEAD {etalon_head} must be {expected}'
-# cargo metadata --offline --filter-platform wasm32-unknown-unknown: 24 etalon/naga
+# cargo metadata --offline --filter-platform wasm32-unknown-unknown: 24 etalon/prism
 # provider crates. Git pin: source ends in #expected. Path patches: source is
 # null and manifest_path is under C:/github/etalon at that HEAD. Cargo.lock
-# git providers are 31 when unpatched; 0 when every etalon/naga package is a
+# git providers are 31 when unpatched; 0 when every etalon/prism package is a
 # path patch (source line dropped). Counts measured 2026-11-17; do not invent.
 if not a.local_preview:
- assert len(resolved)==24, f'expected 24 wasm etalon/naga providers, got {len(resolved)}'
+ assert len(resolved)==24, f'expected 24 wasm etalon/prism providers, got {len(resolved)}'
 def is_local_etalon(p):
  mp=p['manifest_path'].replace('\\','/')
  return 'C:/github/etalon' in mp or mp.lower().startswith(str(etalon_root).replace('\\','/').lower())

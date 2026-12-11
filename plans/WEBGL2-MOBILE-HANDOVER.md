@@ -24,7 +24,7 @@ imap-proto      = { path = "C:/github/qualiaDB/vendor/imap-proto" }          # [
 vibescript-abi  = { path = "C:/github/qualiaDB/crates/vibescript-abi" }     # [patch."https://github.com/mediaprophet/vibe-script.git"]
 ```
 
-`tooling/native-host/receipt.py` fingerprints `C:/github/qualiaDB/crates/qualia-core-db` and requires local Etalon HEAD `c0bddc9650b9265d1a5578c251af1ab12896601a`. World-host `[patch."https://github.com/mediaprophet/etalon.git"]` path-patches every etalon/naga crate to `C:/github/etalon`. Measured cargo-metadata (wasm32-unknown-unknown, 2026-11-17): **24** resolved `etalon*`/`naga`/`naga-types` crates with `source: null` under `C:/github/etalon`, and **0** `etalon.git` lock providers.
+`tooling/native-host/receipt.py` fingerprints `C:/github/qualiaDB/crates/qualia-core-db` and requires local Etalon HEAD `c0bddc9650b9265d1a5578c251af1ab12896601a`. World-host `[patch."https://github.com/mediaprophet/etalon.git"]` path-patches every etalon/prism crate to `C:/github/etalon`. Measured cargo-metadata (wasm32-unknown-unknown, 2026-11-17): **24** resolved `etalon*`/`prism`/`prism-types` crates with `source: null` under `C:/github/etalon`, and **0** `etalon.git` lock providers.
 
 QualiaDB HEAD `f286b01f9dc194906b021f20679a2b7fd2ea94f2` carries the I0 pin, I2A live-backend getter (`portal_gpu_backend`), and scene/water debug snapshots. I5 compiles against those bytes.
 
