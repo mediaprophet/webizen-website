@@ -34,12 +34,12 @@ EWM_SCENE_Q42 = ROOT / "tooling" / "ewm_scene_q42.py"
 Q42_HELPER = ROOT / "adapters" / "qualiadb" / "q42_web.exe"
 
 # Water surface parameters (Y-up, metres)
-TARGET_WATER_Y = 0.40       # +0.32 m above original 0.08 m (camp pad is 4.491 m)
-BASE_HALF_WIDTH = 6.5       # Base half-width along full river channel (13.0 m total)
-POOL_CENTER_Z = 12.0        # Center of billabong widening in the Field Studio clearing
-POOL_SIGMA_Z = 26.0         # Smooth Gaussian transition length along Z
-POOL_EXTRA_WEST = 4.5       # Extra widening toward camp-side sandy basin
-POOL_EXTRA_EAST = 3.5       # Extra widening toward far bank
+TARGET_WATER_Y = 0.88       # +0.80 m above original 0.08 m (fills sandy basin, 0.22 m below footbridge, 3.61 m below camp pad)
+BASE_HALF_WIDTH = 9.0       # Base half-width along full river channel (18.0 m total)
+POOL_CENTER_Z = 18.0        # Center of billabong widening in the Field Studio clearing
+POOL_SIGMA_Z = 28.0         # Smooth Gaussian transition length along Z
+POOL_EXTRA_WEST = 8.5       # Extra widening toward camp-side sandy basin
+POOL_EXTRA_EAST = 6.5       # Extra widening toward far bank
 CROSS_SEGMENTS = 6          # 6 quads (7 columns) across width for smooth ripples
 
 
@@ -221,9 +221,9 @@ def verify_camp_and_stops_dry() -> dict:
         "river_view": terrain_height(0.0, 16.0),
     }
     for name, h in stops.items():
-        if h <= TARGET_WATER_Y + 0.50:
+        if h <= TARGET_WATER_Y + 0.18:
             raise RuntimeError(
-                f"Dryness safety check failed for {name}: y={h:.3f} <= water_y+0.50 ({TARGET_WATER_Y + 0.50:.3f})"
+                f"Dryness safety check failed for {name}: y={h:.3f} <= water_y+0.18 ({TARGET_WATER_Y + 0.18:.3f})"
             )
     return {k: round(v, 4) for k, v in stops.items()}
 

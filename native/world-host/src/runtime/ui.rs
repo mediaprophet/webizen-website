@@ -548,9 +548,48 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.3"));
+    ver.set_text_content(Some("v0.0.3.4"));
     pill.append_child(&ver)?;
 
+    install_hud_layout_styles()?;
+
+    Ok(())
+}
+
+fn install_hud_layout_styles() -> Result<(), JsValue> {
+    const STYLE_ID: &str = "native-v034-hud-layout";
+    const CSS: &str = concat!(
+        "@media (min-width: 1181px) {",
+        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(57.5vw - 152px); }",
+        "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; font-size: 11px; gap: 4px; }",
+        "  #native-compass-scale { left: 57.5%; transform: translateX(-50%); min-height: 34px; padding: 5px 11px; gap: 6px; font-size: 11.5px; max-width: min(268px, 22vw); }",
+        "  #webizen-explorer-bar { right: 14px; padding: 3px; gap: 2px; }",
+        "  #webizen-explorer-bar button { min-height: 28px; padding: 4px 9px; font-size: 11.5px; }",
+        "}",
+        "@media (min-width: 821px) and (max-width: 1180px) {",
+        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; max-width: calc(100vw - 370px); }",
+        "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; font-size: 11px; }",
+        "  #native-compass-scale { top: 100px; left: 50%; transform: translateX(-50%); min-height: 32px; padding: 4px 11px; font-size: 11px; }",
+        "}",
+        "#native-dash-phone { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
+        "#native-dash-phone::-webkit-scrollbar { width: 5px; height: 5px; }",
+        "#native-dash-phone::-webkit-scrollbar-track { background: transparent; }",
+        "#native-dash-phone::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
+        "#native-dash-phone::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
+    );
+    let d = doc();
+    if let Some(existing) = d.get_element_by_id(STYLE_ID) {
+        existing.set_text_content(Some(CSS));
+        return Ok(());
+    }
+    let style = d.create_element("style")?;
+    style.set_id(STYLE_ID);
+    style.set_text_content(Some(CSS));
+    if let Some(head) = d.query_selector("head").ok().flatten() {
+        head.append_child(&style)?;
+    } else if let Some(root) = d.document_element() {
+        root.append_child(&style)?;
+    }
     Ok(())
 }
 
@@ -2005,7 +2044,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.3.3",
+        "version": "0.0.3.4",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
@@ -2963,21 +3002,21 @@ fn install_dash_phone() -> Result<(), JsValue> {
 
     fn veh_btn_style(active: bool) -> &'static str {
         if active {
-            "width:100%;text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer;\
+            "width:100%;box-sizing:border-box;text-align:left;padding:4px 6px;border-radius:8px;cursor:pointer;\
              display:flex;flex-direction:column;gap:1px;color:#f2fffb;\
              background:rgba(82,196,164,0.24);border:1px solid rgba(126,232,202,0.58);"
         } else {
-            "width:100%;text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer;\
+            "width:100%;box-sizing:border-box;text-align:left;padding:4px 6px;border-radius:8px;cursor:pointer;\
              display:flex;flex-direction:column;gap:1px;color:#d6e6e1;\
              background:rgba(255,255,255,0.04);border:1px solid rgba(180,220,210,0.16);"
         }
     }
     fn wx_btn_style(active: bool) -> &'static str {
         if active {
-            "padding:4px 8px;border-radius:999px;cursor:pointer;font-size:10.5px;font-weight:600;\
+            "padding:3px 7px;border-radius:999px;cursor:pointer;font-size:10px;font-weight:600;line-height:1.2;\
              color:#f2fffb;background:rgba(76,184,218,0.28);border:1px solid rgba(124,224,245,0.62);"
         } else {
-            "padding:4px 8px;border-radius:999px;cursor:pointer;font-size:10.5px;font-weight:500;\
+            "padding:3px 7px;border-radius:999px;cursor:pointer;font-size:10px;font-weight:500;line-height:1.2;\
              color:#cde0dc;background:rgba(255,255,255,0.05);border:1px solid rgba(180,220,210,0.18);"
         }
     }
@@ -2989,13 +3028,14 @@ fn install_dash_phone() -> Result<(), JsValue> {
     phone.set_attribute("hidden", "")?;
     phone.set_attribute(
         "style",
-        "position:fixed;right:16px;top:64px;width:276px;max-height:calc(100vh - 156px);\
-         overflow-y:auto;z-index:48;padding:10px 12px 14px;border-radius:24px;\
+        "position:fixed;right:16px;top:100px;width:336px;max-height:calc(100vh - 390px);\
+         overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.28) transparent;\
+         z-index:48;padding:7px 10px 9px;border-radius:18px;box-sizing:border-box;\
          background:linear-gradient(180deg,rgba(14,20,26,0.94),rgba(9,14,19,0.96));\
          backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);\
-         border:2px solid rgba(140,196,184,0.28);\
-         box-shadow:0 16px 40px rgba(0,0,0,0.58),inset 0 1px 0 rgba(255,255,255,0.12);\
-         color:#eaf2ef;font-family:system-ui,-apple-system,sans-serif;font-size:11.5px;line-height:1.35;",
+         border:1.5px solid rgba(140,196,184,0.28);\
+         box-shadow:0 14px 36px rgba(0,0,0,0.56),inset 0 1px 0 rgba(255,255,255,0.12);\
+         color:#eaf2ef;font-family:system-ui,-apple-system,sans-serif;font-size:11px;line-height:1.25;",
     )?;
     phone.set_text_content(None);
 
@@ -3003,28 +3043,28 @@ fn install_dash_phone() -> Result<(), JsValue> {
     notch.set_attribute("aria-hidden", "true")?;
     notch.set_attribute(
         "style",
-        "width:56px;height:4px;margin:0 auto 8px;border-radius:999px;background:rgba(200,232,224,0.26);",
+        "width:44px;height:3px;margin:0 auto 5px;border-radius:999px;background:rgba(200,232,224,0.26);",
     )?;
     phone.append_child(&notch)?;
 
     let head = doc().create_element("div")?;
     head.set_attribute(
         "style",
-        "display:flex;align-items:center;justify-content:space-between;gap:8px;\
-         padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(180,220,210,0.16);",
+        "display:flex;align-items:center;justify-content:space-between;gap:6px;\
+         padding-bottom:5px;margin-bottom:6px;border-bottom:1px solid rgba(180,220,210,0.16);",
     )?;
     let title_wrap = doc().create_element("div")?;
     title_wrap.set_attribute("style", "display:flex;align-items:center;gap:6px;")?;
     let title = doc().create_element("strong")?;
-    title.set_attribute("style", "font-size:13px;letter-spacing:0.02em;color:#f0fbf7;")?;
+    title.set_attribute("style", "font-size:12px;letter-spacing:0.02em;color:#f0fbf7;")?;
     title.set_text_content(Some("Dash Sat-Nav"));
     let ver_badge = doc().create_element("span")?;
     ver_badge.set_attribute(
         "style",
-        "font-size:9.5px;padding:1px 6px;border-radius:999px;\
+        "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.3.3"));
+    ver_badge.set_text_content(Some("v0.0.3.4"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;
@@ -3034,29 +3074,48 @@ fn install_dash_phone() -> Result<(), JsValue> {
     close_btn.set_attribute("aria-label", "Close Dashboard Phone Sat-Nav")?;
     close_btn.set_attribute(
         "style",
-        "width:24px;height:24px;padding:0;border-radius:999px;cursor:pointer;\
+        "width:22px;height:22px;padding:0;border-radius:999px;cursor:pointer;\
          border:1px solid rgba(180,220,210,0.24);background:rgba(255,255,255,0.06);\
-         color:#d8ece6;font-size:11px;line-height:1;",
+         color:#d8ece6;font-size:10.5px;line-height:1;",
     )?;
     event(close_btn.unchecked_ref(), "click", move |_| {
         set_active_top_drawer(None, true);
     })?;
     phone.append_child(&head)?;
 
-    // Section 1: Active Vehicle selector
+    // Section 1: Active Vehicle selector (2-column compact grid)
     let veh_sec = doc().create_element("section")?;
     veh_sec.set_attribute("aria-label", "Active era vehicle selector")?;
-    veh_sec.set_attribute("style", "margin-bottom:10px;")?;
+    veh_sec.set_attribute("style", "margin-bottom:6px;")?;
+    let veh_head_row = doc().create_element("div")?;
+    veh_head_row.set_attribute(
+        "style",
+        "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;",
+    )?;
     let veh_head = doc().create_element("div")?;
     veh_head.set_attribute(
         "style",
-        "font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:5px;font-weight:700;",
+        "font-size:9.5px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;font-weight:700;flex-shrink:0;",
     )?;
     veh_head.set_text_content(Some("Active Vehicle"));
-    veh_sec.append_child(&veh_head)?;
+    veh_head_row.append_child(&veh_head)?;
+
+    let veh_status = doc().create_element("div")?;
+    veh_status.set_id("native-dash-vehicle-status");
+    veh_status.set_attribute("role", "status")?;
+    veh_status.set_attribute("aria-live", "polite")?;
+    veh_status.set_attribute(
+        "style",
+        "font-size:9.5px;color:#9ee6d0;padding:1px 6px;border-radius:999px;\
+         background:rgba(46,118,98,0.22);border:1px solid rgba(118,214,186,0.24);\
+         overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:212px;",
+    )?;
+    veh_status.set_text_content(Some("Active: Red Peugeot 306 Cabriolet"));
+    veh_head_row.append_child(&veh_status)?;
+    veh_sec.append_child(&veh_head_row)?;
 
     let veh_list = doc().create_element("div")?;
-    veh_list.set_attribute("style", "display:flex;flex-direction:column;gap:5px;")?;
+    veh_list.set_attribute("style", "display:grid;grid-template-columns:1fr 1fr;gap:4px;")?;
     for (idx, (vid, label, sub)) in VEHICLES.iter().enumerate() {
         let btn = doc().create_element("button")?;
         btn.set_attribute("type", "button")?;
@@ -3065,10 +3124,10 @@ fn install_dash_phone() -> Result<(), JsValue> {
         btn.set_attribute("aria-pressed", if active { "true" } else { "false" })?;
         btn.set_attribute("style", veh_btn_style(active))?;
         let name_el = doc().create_element("span")?;
-        name_el.set_attribute("style", "font-size:11.5px;font-weight:600;")?;
+        name_el.set_attribute("style", "font-size:10.5px;font-weight:600;line-height:1.18;")?;
         name_el.set_text_content(Some(label));
         let sub_el = doc().create_element("small")?;
-        sub_el.set_attribute("style", "font-size:10px;color:#9eb8b2;")?;
+        sub_el.set_attribute("style", "font-size:9.2px;line-height:1.15;color:#9eb8b2;")?;
         sub_el.set_text_content(Some(sub));
         btn.append_child(&name_el)?;
         btn.append_child(&sub_el)?;
@@ -3097,40 +3156,28 @@ fn install_dash_phone() -> Result<(), JsValue> {
         })?;
     }
     veh_sec.append_child(&veh_list)?;
-
-    let veh_status = doc().create_element("div")?;
-    veh_status.set_id("native-dash-vehicle-status");
-    veh_status.set_attribute("role", "status")?;
-    veh_status.set_attribute("aria-live", "polite")?;
-    veh_status.set_attribute(
-        "style",
-        "margin-top:5px;font-size:10.5px;color:#9ee6d0;padding:4px 7px;border-radius:7px;\
-         background:rgba(46,118,98,0.18);border:1px solid rgba(118,214,186,0.22);",
-    )?;
-    veh_status.set_text_content(Some("Active: Red Peugeot 306 Cabriolet"));
-    veh_sec.append_child(&veh_status)?;
     phone.append_child(&veh_sec)?;
 
-    // Section 2: Buddy Companion status
+    // Section 2: Buddy Companion status (compact card)
     let buddy_card = doc().create_element("section")?;
     buddy_card.set_attribute("aria-label", "Buddy companion status")?;
     buddy_card.set_attribute(
         "style",
-        "margin-bottom:10px;padding:7px 9px;border-radius:11px;\
+        "margin-bottom:6px;padding:5px 8px;border-radius:9px;\
          background:rgba(36,84,68,0.22);border:1px solid rgba(128,216,184,0.26);",
     )?;
     let buddy_head = doc().create_element("div")?;
     buddy_head.set_attribute(
         "style",
-        "display:flex;align-items:center;gap:6px;font-size:10px;text-transform:uppercase;\
-         letter-spacing:0.07em;color:#8ecab8;font-weight:700;margin-bottom:3px;",
+        "display:flex;align-items:center;gap:5px;font-size:9.5px;text-transform:uppercase;\
+         letter-spacing:0.07em;color:#8ecab8;font-weight:700;margin-bottom:2px;",
     )?;
     let buddy_dot = doc().create_element("span")?;
     buddy_dot.set_attribute("aria-hidden", "true")?;
     buddy_dot.set_attribute(
         "style",
-        "width:7px;height:7px;border-radius:999px;background:#59f2a8;\
-         box-shadow:0 0 8px rgba(89,242,168,0.75);display:inline-block;",
+        "width:6px;height:6px;border-radius:999px;background:#59f2a8;\
+         box-shadow:0 0 6px rgba(89,242,168,0.75);display:inline-block;",
     )?;
     let buddy_lbl = doc().create_element("span")?;
     buddy_lbl.set_text_content(Some("Buddy Companion"));
@@ -3138,26 +3185,40 @@ fn install_dash_phone() -> Result<(), JsValue> {
     buddy_head.append_child(&buddy_lbl)?;
     let buddy_val = doc().create_element("div")?;
     buddy_val.set_id("native-dash-buddy-status");
-    buddy_val.set_attribute("style", "font-size:10.8px;color:#e6f7f0;word-break:break-word;")?;
+    buddy_val.set_attribute("style", "font-size:10px;color:#e6f7f0;word-break:break-word;")?;
     buddy_val.set_text_content(Some("did:q42:companion:buddy · Shotgun / Tailgate Ready"));
     buddy_card.append_child(&buddy_head)?;
     buddy_card.append_child(&buddy_val)?;
     phone.append_child(&buddy_card)?;
 
-    // Section 3: Weather Regime selector
+    // Section 3: Weather Regime selector (2-row flex-wrap pills)
     let wx_sec = doc().create_element("section")?;
     wx_sec.set_attribute("aria-label", "Weather regime selector")?;
-    wx_sec.set_attribute("style", "margin-bottom:10px;")?;
+    wx_sec.set_attribute("style", "margin-bottom:6px;")?;
+    let wx_head_row = doc().create_element("div")?;
+    wx_head_row.set_attribute(
+        "style",
+        "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;",
+    )?;
     let wx_head = doc().create_element("div")?;
     wx_head.set_attribute(
         "style",
-        "font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:5px;font-weight:700;",
+        "font-size:9.5px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;font-weight:700;",
     )?;
     wx_head.set_text_content(Some("Weather Regime"));
-    wx_sec.append_child(&wx_head)?;
+    wx_head_row.append_child(&wx_head)?;
+
+    let wx_status = doc().create_element("div")?;
+    wx_status.set_id("native-dash-weather-status");
+    wx_status.set_attribute("role", "status")?;
+    wx_status.set_attribute("aria-live", "polite")?;
+    wx_status.set_attribute("style", "font-size:9.5px;color:#9bdcf0;")?;
+    wx_status.set_text_content(Some("Regime: Clear Cirrus"));
+    wx_head_row.append_child(&wx_status)?;
+    wx_sec.append_child(&wx_head_row)?;
 
     let wx_pills = doc().create_element("div")?;
-    wx_pills.set_attribute("style", "display:flex;flex-wrap:wrap;gap:5px;")?;
+    wx_pills.set_attribute("style", "display:flex;flex-wrap:wrap;gap:4px;")?;
     for (idx, (wid, label)) in WEATHERS.iter().enumerate() {
         let btn = button(&wx_pills, label)?;
         btn.set_id(&format!("native-dash-wx-{wid}"));
@@ -3188,32 +3249,24 @@ fn install_dash_phone() -> Result<(), JsValue> {
         })?;
     }
     wx_sec.append_child(&wx_pills)?;
-
-    let wx_status = doc().create_element("div")?;
-    wx_status.set_id("native-dash-weather-status");
-    wx_status.set_attribute("role", "status")?;
-    wx_status.set_attribute("aria-live", "polite")?;
-    wx_status.set_attribute("style", "margin-top:4px;font-size:10.5px;color:#9bdcf0;")?;
-    wx_status.set_text_content(Some("Regime: Clear Cirrus"));
-    wx_sec.append_child(&wx_status)?;
     phone.append_child(&wx_sec)?;
 
-    // Section 4: Destination Quick-Jump links
+    // Section 4: Destination Quick-Jump links (compact 2-column grid for all 6 links)
     let dest_sec = doc().create_element("section")?;
     dest_sec.set_attribute("aria-label", "Destination quick-jump links")?;
     let dest_head = doc().create_element("div")?;
     dest_head.set_attribute(
         "style",
-        "font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:5px;font-weight:700;",
+        "font-size:9.5px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:4px;font-weight:700;",
     )?;
     dest_head.set_text_content(Some("Destination Quick-Jump"));
     dest_sec.append_child(&dest_head)?;
 
     let dest_list = doc().create_element("div")?;
-    dest_list.set_attribute("style", "display:flex;flex-direction:column;gap:4px;")?;
+    dest_list.set_attribute("style", "display:grid;grid-template-columns:1fr 1fr;gap:4px;")?;
     let dest_item_style = "display:flex;align-items:center;justify-content:space-between;width:100%;\
-         box-sizing:border-box;padding:6px 8px;border-radius:9px;text-decoration:none;\
-         text-align:left;cursor:pointer;font-size:11px;font-weight:500;color:#e4f2ee;\
+         box-sizing:border-box;padding:4px 6px;border-radius:8px;text-decoration:none;\
+         text-align:left;cursor:pointer;font-size:10px;font-weight:500;line-height:1.18;color:#e4f2ee;\
          background:rgba(255,255,255,0.045);border:1px solid rgba(180,220,210,0.16);";
 
     for (id, label, href) in [

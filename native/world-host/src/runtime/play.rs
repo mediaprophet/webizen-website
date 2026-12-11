@@ -4174,7 +4174,12 @@ fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
     if w.scene
         .assets
         .iter()
-        .any(|a| !a.id.starts_with("ambient-") && (a.url.contains("skl1") || a.url.contains("skl2")))
+        .any(|a| {
+            !a.id.starts_with("ambient-")
+                && !a.id.contains("explorer")
+                && !a.url.contains("explorer-")
+                && (a.url.contains("skl1") || a.url.contains("skl2"))
+        })
     {
         return;
     }
@@ -4201,6 +4206,9 @@ fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
     ];
     let mut missing: Vec<Asset> = Vec::new();
     for (slug, url, sha256) in candidates {
+        if slug.is_empty() || url.is_empty() {
+            continue;
+        }
         let has_scene_asset = w.scene.assets.iter().any(|a| a.id == slug);
         let mounted = if w.resident_js_assets.is_some() {
             has_scene_asset && super::dynamic_world::resident_has_id(w, &slug)
