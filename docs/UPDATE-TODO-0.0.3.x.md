@@ -2,7 +2,8 @@
 
 **Copyright (c) 2026 Timothy Charles Holborn** — `CC BY-NC-ND 4.0` + Permissive Commons (`UDHR Art. 27(2)` / `ICESCR Art. 15(1)(c)`).  
 **Last Updated:** 2026-12-11  
-**Baseline Deployed:** `v0.0.3.3` (`webizen-website` `main`, `266 / 266` standalone repos live on `intenteco` & `qualia-poiesis`, `148 / 148` neural PBR Holographic `.10d` v2 models `SKL1`-rigged, `150` Plenum spatial zones indexed).
+**Versioning Policy:** Keep the release version number fixed (e.g. `v0.0.3.4`) until a full release milestone is completed and verified; use a separate iteration suffix (`+r1`, `+r2`, …) or commit SHA for incremental builds in between.  
+**Baseline Deployed:** `v0.0.3.4` (`webizen-website` `main` @ `6acb18f`, `266 / 266` standalone repos live on `intenteco` & `qualia-poiesis`, `148 / 148` neural PBR Holographic `.10d` v2 models `SKL1`-rigged, `150` Plenum spatial zones indexed).
 
 ---
 

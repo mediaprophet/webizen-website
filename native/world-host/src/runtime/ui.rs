@@ -548,7 +548,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4"));
+    ver.set_text_content(Some("v0.0.3.4+r1"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -560,9 +560,9 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
     const STYLE_ID: &str = "native-v034-hud-layout";
     const CSS: &str = concat!(
         "@media (min-width: 1181px) {",
-        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(57.5vw - 152px); }",
-        "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; font-size: 11px; gap: 4px; }",
-        "  #native-compass-scale { left: 57.5%; transform: translateX(-50%); min-height: 34px; padding: 5px 11px; gap: 6px; font-size: 11.5px; max-width: min(268px, 22vw); }",
+        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(60vw - 144px); }",
+        "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 6.5px; font-size: 11px; gap: 4px; }",
+        "  #native-compass-scale { left: 60%; transform: translateX(-50%); min-height: 34px; padding: 5px 10px; gap: 6px; font-size: 11px; max-width: min(268px, 21.5vw); }",
         "  #webizen-explorer-bar { right: 14px; padding: 3px; gap: 2px; }",
         "  #webizen-explorer-bar button { min-height: 28px; padding: 4px 9px; font-size: 11.5px; }",
         "}",
@@ -2865,7 +2865,7 @@ fn install_corner_minimap() -> Result<(), JsValue> {
     card.set_attribute("aria-label", "Field Studio corner mini-map")?;
     card.set_attribute(
         "style",
-        "position:fixed;right:16px;bottom:76px;z-index:42;width:152px;padding:8px;\
+        "position:fixed;right:16px;bottom:122px;z-index:42;width:152px;padding:8px;\
          border-radius:14px;background:rgba(12,18,22,0.82);backdrop-filter:blur(12px);\
          -webkit-backdrop-filter:blur(12px);border:1px solid rgba(180,220,210,0.22);\
          box-shadow:0 8px 24px rgba(0,0,0,0.42);color:#e8f1ee;\

@@ -1581,9 +1581,9 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 let fwd_z = -rig.yaw.cos();
                 let right_x = rig.yaw.cos();
                 let right_z = -rig.yaw.sin();
-                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.12;
-                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.12;
-                let seat_y = rig.y + 0.42;
+                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.28;
+                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.28;
+                let seat_y = rig.y - 0.36;
                 let hide = matches!(rig.camera_mode, DriveCameraMode::CockpitDriver);
                 br.player_explorer.facing_yaw = rig.yaw + std::f64::consts::PI;
                 (
