@@ -49,6 +49,7 @@ PLACES = (
             "prototype-eucalyptus-lush-mid",
             "car-passat-b7",
             "vintage-windup-camper",
+            "jayco-1980s-vintage-camper",
             "solar-array",
             "starlink-mini",
             "field-studio-operator",
@@ -364,8 +365,8 @@ def main() -> int:
 
     river_assets = next(row["assets"] for row in receipt if row["id"] == "river")
     studio_assets = next(row["assets"] for row in receipt if row["id"] == "field-studio")
-    if not any(id_matches(sid, ("vintage-windup-camper",)) for sid in studio_assets):
-        raise SystemExit("field-studio must keep vintage-windup-camper identities")
+    if not any(id_matches(sid, ("vintage-windup-camper", "jayco-1980s-vintage-camper")) for sid in studio_assets):
+        raise SystemExit("field-studio must keep camper identities")
     if any(id_matches(sid, ("vintage-windup-camper",)) for sid in river_assets):
         raise SystemExit("river must omit vintage-windup-camper identities")
     studio_logic = next(row["hasLogicVolume"] for row in receipt if row["id"] == "field-studio")

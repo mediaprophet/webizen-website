@@ -1,0 +1,565 @@
+{
+  "note": "Modern Jayco camper preserved in asset library (removed from active Field Studio enhancement stream)",
+  "entries": [
+    {
+      "entry_id": 7,
+      "scene_id": "vintage-windup-camper--chassis",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
+      "bytes": 117696,
+      "vertices": 230,
+      "triangles": 384,
+      "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 8,
+      "scene_id": "vintage-windup-camper--rubber",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
+      "bytes": 760384,
+      "vertices": 2344,
+      "triangles": 4608,
+      "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 9,
+      "scene_id": "vintage-windup-camper--enamel",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
+      "bytes": 280512,
+      "vertices": 760,
+      "triangles": 1472,
+      "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 10,
+      "scene_id": "vintage-windup-camper--chrome",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
+      "bytes": 178240,
+      "vertices": 452,
+      "triangles": 832,
+      "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 11,
+      "scene_id": "vintage-windup-camper--ochre",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
+      "bytes": 52736,
+      "vertices": 50,
+      "triangles": 80,
+      "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 12,
+      "scene_id": "vintage-windup-camper--olive",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
+      "bytes": 139392,
+      "vertices": 324,
+      "triangles": 592,
+      "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 13,
+      "scene_id": "vintage-windup-camper--roof",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
+      "bytes": 110016,
+      "vertices": 214,
+      "triangles": 384,
+      "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 14,
+      "scene_id": "vintage-windup-camper--canvas",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
+      "bytes": 268608,
+      "vertices": 704,
+      "triangles": 1216,
+      "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 15,
+      "scene_id": "vintage-windup-camper--screen",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
+      "bytes": 88640,
+      "vertices": 166,
+      "triangles": 280,
+      "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 16,
+      "scene_id": "vintage-windup-camper--canvas-seam",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
+      "bytes": 71360,
+      "vertices": 90,
+      "triangles": 144,
+      "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 17,
+      "scene_id": "vintage-windup-camper--screen-wire",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
+      "bytes": 57984,
+      "vertices": 70,
+      "triangles": 120,
+      "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 18,
+      "scene_id": "vintage-windup-camper--step",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
+      "bytes": 39424,
+      "vertices": 10,
+      "triangles": 16,
+      "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 19,
+      "scene_id": "vintage-windup-camper--steel",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
+      "bytes": 111040,
+      "vertices": 234,
+      "triangles": 400,
+      "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 20,
+      "scene_id": "vintage-windup-camper--canvas-roof",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
+      "bytes": 153984,
+      "vertices": 384,
+      "triangles": 640,
+      "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 21,
+      "scene_id": "vintage-windup-camper--red-lens",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
+      "bytes": 55168,
+      "vertices": 20,
+      "triangles": 32,
+      "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    },
+    {
+      "entry_id": 22,
+      "scene_id": "vintage-windup-camper--amber-lens",
+      "place_id": "canberra-public-reference",
+      "epistemic_class": "authored-artwork",
+      "family": "TenD",
+      "family_from": "inner-magic",
+      "role": "Enhancement",
+      "obligation": "Optional",
+      "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
+      "bytes": 55168,
+      "vertices": 20,
+      "triangles": 32,
+      "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
+      "shard": "enhancement",
+      "aabb": {
+        "min": [
+          -30,
+          0,
+          20
+        ],
+        "max": [
+          -10,
+          8,
+          40
+        ]
+      },
+      "tiles": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "planner_region": null
+    }
+  ]
+}
