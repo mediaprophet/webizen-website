@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A living world of human-centric computing, authored in VibeScript and Q42 and rendered natively by QualiaPortal.">
-<meta name="webizen-version" content="0.0.3.4+r4">
+<meta name="webizen-version" content="0.0.3.4+r5">
 <title>Webizen — The living world</title>
 <link rel="stylesheet" href="/world/native.css">
 <link rel="stylesheet" href="/world/loader.css">
-<style id="webizen-v034r4-responsive">
+<style id="webizen-v034r5-responsive">
 #native-mode-bar button:focus:not(:focus-visible),
 #native-explore-dock button:focus:not(:focus-visible),
 #webizen-explorer-bar button:focus:not(:focus-visible),
 #native-fly-controls button:focus:not(:focus-visible),
-#native-anatomy-drawer button:focus:not(:focus-visible) {
+#native-anatomy-drawer button:focus:not(:focus-visible),
+#native-atlas-drawer button:focus:not(:focus-visible) {
   outline: none !important;
   box-shadow: none !important;
 }
@@ -21,9 +22,26 @@
 #native-explore-dock button:focus-visible,
 #webizen-explorer-bar button:focus-visible,
 #native-fly-controls button:focus-visible,
-#native-anatomy-drawer button:focus-visible {
+#native-anatomy-drawer button:focus-visible,
+#native-atlas-drawer button:focus-visible {
   outline: 2.5px solid var(--accent-gold, #dfc077);
   outline-offset: 2px;
+}
+@media (max-width: 1400px) {
+  body > header { padding: 0 12px; gap: 8px; }
+  .brand { gap: 6px; }
+  .brand b { font-size: 22px; }
+  .brand span { font-size: 14px; }
+  .brand small { font-size: 7px; letter-spacing: 0.11em; }
+  body > header nav { gap: 4px; }
+  body > header nav a { padding: 4px 8px; font-size: 11.5px; }
+  body > header nav a.manifold-nav { padding: 4px 8px; font-size: 11.5px; }
+  .locale { padding: 3px 8px; font-size: 10px; }
+  #native-explore-dock { left: 10px; padding: 3px; gap: 2px; max-width: calc(56vw - 110px); }
+  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; gap: 3px; font-size: 11px; }
+  #native-compass-scale { left: 58.5%; transform: translateX(-50%); min-height: 32px; padding: 4px 9px; gap: 5px; font-size: 10.5px; max-width: min(244px, 20vw); }
+  #webizen-explorer-bar { right: 10px; padding: 3px; gap: 3px; max-width: none; justify-content: flex-start; }
+  #webizen-explorer-bar button { min-height: 28px; padding: 4px 8px; font-size: 11.5px; }
 }
 @media (max-width: 1120px) {
   body > header { padding: 0 10px; gap: 8px; }
@@ -40,10 +58,10 @@
   #native-mode-bar .dock-sep { margin: 0 1px; height: 16px; }
 }
 @media (min-width: 821px) and (max-width: 1120px) {
-  #native-explore-dock { left: 10px; top: 54px; padding: 3px; gap: 2px; max-width: calc(100vw - 256px); overflow-x: auto; }
+  #native-explore-dock { left: 10px; top: 54px; padding: 3px; gap: 2px; max-width: calc(100vw - 336px); overflow-x: auto; }
   #native-explore-dock .native-pill { min-height: 27px; padding: 4px 6px; font-size: 10.5px; gap: 3px; }
-  #webizen-explorer-bar { right: 10px; top: 54px; padding: 3px; gap: 2px; max-width: 232px; overflow-x: auto; }
-  #webizen-explorer-bar button { min-height: 27px; padding: 4px 8px; font-size: 10.5px; }
+  #webizen-explorer-bar { right: 10px; top: 54px; padding: 3px; gap: 2px; max-width: min(316px, calc(100vw - 20px)); justify-content: flex-start; overflow-x: auto; }
+  #webizen-explorer-bar button { min-height: 27px; padding: 4px 7px; font-size: 10.5px; }
   #native-compass-scale { top: 94px; left: 50%; transform: translateX(-50%); min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(320px, calc(100vw - 24px)); }
 }
 @media (max-width: 960px) {
@@ -53,7 +71,7 @@
 </head>
 <body>
 <a class="skip" href="#native-world-ui">Skip to world controls</a>
-<canvas id="native-world" data-env-version="0.0.3.4+r4" data-scene="/production/lush-woodland/scene.q42" data-construct="qualia://construct/webizen" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/production/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://construct/webizen/field-studio/riparian-creek" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
+<canvas id="native-world" data-env-version="0.0.3.4+r5" data-scene="/production/lush-woodland/scene.q42" data-construct="qualia://construct/webizen" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/production/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://construct/webizen/field-studio/riparian-creek" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
 <div id="creation-loader" role="presentation">
   <div class="cl-sky">
     <div class="cl-dust">
@@ -91,7 +109,7 @@
     <button type="button" class="cl-skip">Show the world</button>
   </div>
 </div>
-<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Living world regions and reading routes"><a class="manifold-nav" data-region-nav="field-studio" href="/#field-studio" aria-current="page">Field Studio &amp; Camp</a><a class="manifold-nav" data-region-nav="community-grounds" href="/#community-grounds">Cotter &amp; Community Grounds</a><a class="manifold-nav" data-region-nav="earth-solar-orbit" href="/#earth-solar-orbit">Earth &amp; Solar System</a><a href="/publication/reading.html">Read</a><a href="/atlas/">Ecosystem</a><a href="/journey/">Journey</a><a href="/lab/">Laboratory</a></nav><span class="locale" lang="en-AU">English · AU · <span class="env-ver" title="Webizen environment version" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;opacity:.85">v0.0.3.4+r4</span></span></header>
+<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Living world regions and reading routes"><a class="manifold-nav" data-region-nav="field-studio" href="/#field-studio" aria-current="page">Field Studio &amp; Camp</a><a class="manifold-nav" data-region-nav="community-grounds" href="/#community-grounds">Cotter &amp; Community Grounds</a><a class="manifold-nav" data-region-nav="earth-solar-orbit" href="/#earth-solar-orbit">Earth &amp; Solar System</a><a href="/publication/reading.html">Read</a><a href="/atlas/">Ecosystem</a><a href="/journey/">Journey</a><a href="/lab/">Laboratory</a></nav><span class="locale" lang="en-AU">English · AU · <span class="env-ver" title="Webizen environment version" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;opacity:.85">v0.0.3.4+r5</span></span></header>
 <main id="native-world-ui" hidden></main>
 <div id="native-world-status" role="status" aria-live="polite">Opening the living world…</div>
 <noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the world without scripts.</a></p></noscript>

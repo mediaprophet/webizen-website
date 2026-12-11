@@ -93,6 +93,7 @@ fn any_right_drawer_open(d: &web_sys::Document) -> bool {
     explorer_open
         || is_element_open(d, "native-dash-phone")
         || is_element_open(d, "native-anatomy-drawer")
+        || is_element_open(d, "native-atlas-drawer")
         || is_element_open(d, "webizen-explorer-drawer")
         || is_element_open(d, "native-explorer-drawer")
         || is_element_open(d, "native-inspect-dialog")
@@ -383,6 +384,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     install_compass_scale()?;
     install_mode_bar(state)?;
     install_anatomy_drawer(state)?;
+    install_atlas_drawer()?;
     install_interaction_and_help_hud(state)?;
     install_touch_joystick()?;
     install_vehicle_cluster(state)?;
@@ -433,6 +435,7 @@ pub(super) fn set_clean_view(active: bool) {
         set_active_top_drawer(None, false);
         set_help_modal_open(false);
         set_anatomy_drawer_open(false);
+        set_atlas_drawer_open(false);
     }
     sync_minimap_visibility();
     if let Some(btn) = doc().get_element_by_id("native-clean-view-toggle") {
@@ -616,7 +619,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r4"));
+    ver.set_text_content(Some("v0.0.3.4+r5"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -638,8 +641,8 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#star-taxi-hud, .star-taxi-hud { top: 116px !important; left: 16px !important; right: auto !important; width: min(300px, calc(100vw - 32px)) !important; max-width: 300px !important; max-height: calc(100vh - 200px) !important; }",
         "#native-fly-controls { right: 16px !important; left: auto !important; bottom: 316px !important; }",
         "#native-world-status, html.drive-mode #native-world-status, #native-hud-toast, #native-status-toast { left: 50% !important; right: auto !important; bottom: 60px !important; transform: translateX(-50%) !important; text-align: center !important; max-width: min(520px, calc(100vw - 440px)) !important; }",
-        "#native-mode-bar button:focus:not(:focus-visible), #native-explore-dock button:focus:not(:focus-visible), #webizen-explorer-bar button:focus:not(:focus-visible), #native-fly-controls button:focus:not(:focus-visible), #native-anatomy-drawer button:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }",
-        "#native-mode-bar button:focus-visible, #native-explore-dock button:focus-visible, #webizen-explorer-bar button:focus-visible, #native-fly-controls button:focus-visible, #native-anatomy-drawer button:focus-visible { outline: 2.5px solid var(--accent-gold, #dfc077) !important; outline-offset: 2px !important; }",
+        "#native-mode-bar button:focus:not(:focus-visible), #native-explore-dock button:focus:not(:focus-visible), #webizen-explorer-bar button:focus:not(:focus-visible), #native-fly-controls button:focus:not(:focus-visible), #native-anatomy-drawer button:focus:not(:focus-visible), #native-atlas-drawer button:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }",
+        "#native-mode-bar button:focus-visible, #native-explore-dock button:focus-visible, #webizen-explorer-bar button:focus-visible, #native-fly-controls button:focus-visible, #native-anatomy-drawer button:focus-visible, #native-atlas-drawer button:focus-visible { outline: 2.5px solid var(--accent-gold, #dfc077) !important; outline-offset: 2px !important; }",
         "#native-anatomy-drawer { position: fixed; top: 108px; right: 16px; left: auto; z-index: 13; width: min(340px, calc(100vw - 32px)); max-height: calc(100dvh - 184px); overflow-y: auto; padding: 14px 16px; border-radius: 16px; background: rgba(10, 26, 21, 0.92); border: 1px solid rgba(182, 222, 196, 0.24); box-shadow: 0 20px 56px rgba(2, 10, 8, 0.72); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); color: #f4f1e6; font-size: 12px; line-height: 1.45; pointer-events: auto; overscroll-behavior: contain; }",
         "#native-anatomy-drawer .anat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); }",
         "#native-anatomy-drawer .anat-head h2 { margin: 0; font: 700 17px/1.15 var(--font-serif, Georgia, serif); color: #fff7df; }",
@@ -659,6 +662,25 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-anatomy-drawer .anat-switch-btn { width: 100%; padding: 7px 11px; border-radius: 999px; border: 1px solid rgba(223, 192, 119, 0.55); background: rgba(223, 192, 119, 0.18); color: #fff4d2; font-size: 11.5px; font-weight: 700; cursor: pointer; }",
         "#native-anatomy-drawer .anat-switch-btn:hover { background: #dfc077; color: #10261f; }",
         "html.clean-view #native-anatomy-drawer { display: none !important; }",
+        "#native-atlas-drawer { position: fixed; top: 108px; right: 16px; left: auto; z-index: 13; width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 184px); overflow-y: auto; padding: 14px 16px; border-radius: 16px; background: rgba(10, 26, 21, 0.92); border: 1px solid rgba(182, 222, 196, 0.26); box-shadow: 0 20px 56px rgba(2, 10, 8, 0.72); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); color: #f4f1e6; font-size: 12px; line-height: 1.42; pointer-events: auto; overscroll-behavior: contain; }",
+        "#native-atlas-drawer[hidden] { display: none !important; }",
+        "#native-atlas-drawer .atlas-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 9px; margin-bottom: 8px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); }",
+        "#native-atlas-drawer .atlas-head h2 { margin: 0; font: 700 17px/1.15 var(--font-serif, Georgia, serif); color: #fff7df; }",
+        "#native-atlas-drawer .atlas-close { width: 26px; height: 26px; padding: 0; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(20, 58, 48, 0.85); color: #f4f1e6; font-size: 12px; line-height: 1; cursor: pointer; }",
+        "#native-atlas-drawer .atlas-intro { margin: 0 0 10px; font-size: 11px; color: #c4ddd1; }",
+        "#native-atlas-drawer .atlas-section-title { margin: 0 0 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #dfc077; }",
+        "#native-atlas-drawer .atlas-zone-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }",
+        "#native-atlas-drawer .atlas-zone-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 11px; border-radius: 11px; border: 1px solid rgba(158, 216, 199, 0.24); background: rgba(16, 46, 38, 0.84); color: #f4f7f3; text-align: left; cursor: pointer; transition: background-color 110ms ease, border-color 110ms ease, transform 110ms ease; }",
+        "#native-atlas-drawer .atlas-zone-btn:hover { background: rgba(26, 72, 58, 0.94); border-color: rgba(223, 192, 119, 0.62); transform: translateY(-1px); }",
+        "#native-atlas-drawer .atlas-zone-title { font-size: 12px; font-weight: 700; color: #fff8e6; }",
+        "#native-atlas-drawer .atlas-zone-coords { font: 500 10.5px/1.3 var(--font-mono, monospace); color: #9be6d2; }",
+        "#native-atlas-drawer .atlas-zone-note { font-size: 10.5px; line-height: 1.35; color: #cfe0d6; margin-top: 2px; }",
+        "#native-atlas-drawer .atlas-footer { padding-top: 9px; border-top: 1px solid rgba(182, 222, 196, 0.16); display: flex; flex-direction: column; gap: 6px; }",
+        "#native-atlas-drawer .atlas-footer-label { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: rgba(210, 232, 222, 0.72); }",
+        "#native-atlas-drawer .atlas-ref-links { display: flex; flex-wrap: wrap; gap: 5px; }",
+        "#native-atlas-drawer .atlas-ref-link { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.22); background: rgba(12, 32, 27, 0.72); color: #bfe3d3; font-size: 10.5px; text-decoration: none; }",
+        "#native-atlas-drawer .atlas-ref-link:hover { border-color: rgba(223, 192, 119, 0.55); color: #fff4d2; }",
+        "html.clean-view #native-atlas-drawer { display: none !important; }",
         "#native-minimap[hidden] { display: none !important; }",
         "#native-minimap .mm-layer, #native-minimap .mm-arrow-mode { display: none; }",
         "#native-minimap[data-minimap-mode=\"walk\"] { border-color: rgba(186,204,128,0.38) !important; background: rgba(18,22,14,0.86) !important; }",
@@ -675,11 +697,27 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-minimap[data-minimap-mode=\"orbit\"] #mm-layer-orbit, #native-minimap[data-minimap-mode=\"orbit\"] #mm-orbit-craft { display: inline; }",
         "input[type=\"range\"] { accent-color: #d2a866; }",
         "@media (min-width: 1181px) {",
-        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(60vw - 144px); }",
+        "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(58vw - 124px); }",
         "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 6.5px; font-size: 11px; gap: 4px; }",
-        "  #native-compass-scale { left: 60%; transform: translateX(-50%); min-height: 34px; padding: 5px 10px; gap: 6px; font-size: 11px; max-width: min(268px, 21.5vw); }",
-        "  #webizen-explorer-bar { right: 14px; padding: 3px; gap: 2px; }",
+        "  #native-compass-scale { left: 59%; transform: translateX(-50%); min-height: 34px; padding: 5px 10px; gap: 6px; font-size: 11px; max-width: min(260px, 21vw); }",
+        "  #webizen-explorer-bar { right: 14px; padding: 3px; gap: 2px; max-width: none; justify-content: flex-start; }",
         "  #webizen-explorer-bar button { min-height: 28px; padding: 4px 9px; font-size: 11.5px; }",
+        "}",
+        "@media (max-width: 1400px) {",
+        "  body > header { padding: 0 12px !important; gap: 8px !important; }",
+        "  .brand { gap: 6px; }",
+        "  .brand b { font-size: 22px; }",
+        "  .brand span { font-size: 14px; }",
+        "  .brand small { font-size: 7px; letter-spacing: 0.11em; }",
+        "  body > header nav { gap: 4px !important; }",
+        "  body > header nav a { padding: 4px 8px !important; font-size: 11.5px !important; }",
+        "  body > header nav a.manifold-nav { padding: 4px 8px !important; font-size: 11.5px !important; }",
+        "  .locale { padding: 3px 8px !important; font-size: 10px !important; }",
+        "  #native-explore-dock { left: 10px; padding: 3px; gap: 2px; max-width: calc(56vw - 110px); }",
+        "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; gap: 3px; font-size: 11px; }",
+        "  #native-compass-scale { left: 58.5%; transform: translateX(-50%); min-height: 32px; padding: 4px 9px; gap: 5px; font-size: 10.5px; max-width: min(244px, 20vw); }",
+        "  #webizen-explorer-bar { right: 10px; padding: 3px; gap: 3px; max-width: none; justify-content: flex-start; }",
+        "  #webizen-explorer-bar button { min-height: 28px; padding: 4px 8px; font-size: 11.5px; }",
         "}",
         "@media (max-width: 1120px) {",
         "  body > header { padding: 0 10px !important; gap: 8px !important; }",
@@ -696,12 +734,12 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #native-mode-bar .dock-sep { margin: 0 1px !important; height: 16px !important; }",
         "}",
         "@media (min-width: 821px) and (max-width: 1180px) {",
-        "  #native-explore-dock { left: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: calc(100vw - 256px) !important; overflow-x: auto; flex-wrap: nowrap; }",
+        "  #native-explore-dock { left: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: calc(100vw - 336px) !important; overflow-x: auto; flex-wrap: nowrap; }",
         "  #native-explore-dock .native-pill { min-height: 27px; padding: 4px 6px; font-size: 10.5px; gap: 3px; }",
-        "  #webizen-explorer-bar { right: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: 232px !important; overflow-x: auto; }",
-        "  #webizen-explorer-bar button { min-height: 27px; padding: 4px 8px; font-size: 10.5px; }",
+        "  #webizen-explorer-bar { right: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: min(316px, calc(100vw - 20px)) !important; justify-content: flex-start !important; overflow-x: auto; }",
+        "  #webizen-explorer-bar button { min-height: 27px; padding: 4px 7px; font-size: 10.5px; }",
         "  #native-compass-scale { top: 94px !important; left: 50% !important; transform: translateX(-50%) !important; min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(320px, calc(100vw - 24px)) !important; }",
-        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer { top: 132px !important; max-height: calc(100vh - 202px) !important; }",
+        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer, #native-atlas-drawer { top: 132px !important; max-height: calc(100vh - 202px) !important; }",
         "  #star-taxi-hud, .star-taxi-hud { top: 134px !important; }",
         "}",
         "@media (max-width: 960px) {",
@@ -710,13 +748,13 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "@media (max-width: 820px) {",
         "  #native-fly-controls { right: 12px !important; bottom: 62px !important; }",
         "  #native-world-status, html.drive-mode #native-world-status { left: 12px !important; right: 12px !important; bottom: 56px !important; transform: none !important; max-width: none !important; }",
-        "  #native-anatomy-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
+        "  #native-anatomy-drawer, #native-atlas-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
         "}",
-        "#native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
-        "#native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
-        "#native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track, #native-anatomy-drawer::-webkit-scrollbar-track { background: transparent; }",
-        "#native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb, #native-anatomy-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
-        "#native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover, #native-anatomy-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
+        "#native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer, #native-atlas-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
+        "#native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar, #native-atlas-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
+        "#native-tour-drawer::-webkit-scrollbar-track, #native-field-guide::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-guide::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #native-explorer-drawer::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track, #native-inspect-dialog::-webkit-scrollbar-track, #native-play-toolbox::-webkit-scrollbar-track, #native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track, #native-anatomy-drawer::-webkit-scrollbar-track, #native-atlas-drawer::-webkit-scrollbar-track { background: transparent; }",
+        "#native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-guide::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #native-explorer-drawer::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb, #native-inspect-dialog::-webkit-scrollbar-thumb, #native-play-toolbox::-webkit-scrollbar-thumb, #native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb, #native-anatomy-drawer::-webkit-scrollbar-thumb, #native-atlas-drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.28); border-radius: 999px; }",
+        "#native-tour-drawer::-webkit-scrollbar-thumb:hover, #native-field-guide::-webkit-scrollbar-thumb:hover, #native-field-guide-drawer::-webkit-scrollbar-thumb:hover, #native-world-guide::-webkit-scrollbar-thumb:hover, #native-world-ui::-webkit-scrollbar-thumb:hover, #native-explorer-drawer::-webkit-scrollbar-thumb:hover, #webizen-explorer-drawer::-webkit-scrollbar-thumb:hover, #native-inspect-dialog::-webkit-scrollbar-thumb:hover, #native-play-toolbox::-webkit-scrollbar-thumb:hover, #native-dash-phone::-webkit-scrollbar-thumb:hover, #native-stats-drawer::-webkit-scrollbar-thumb:hover, #native-debug-drawer::-webkit-scrollbar-thumb:hover, #native-anatomy-drawer::-webkit-scrollbar-thumb:hover, #native-atlas-drawer::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.44); }",
     );
     let d = doc();
     if let Some(existing) = d.get_element_by_id(STYLE_ID) {
@@ -746,6 +784,7 @@ fn set_help_modal_open(open: bool) {
     HUD_UI.with(|h| h.borrow_mut().help_open = open);
     if open {
         set_active_top_drawer(None, false);
+        set_atlas_drawer_open(false);
         #[cfg(target_arch = "wasm32")]
         super::explorer_ui::close_drawer();
     }
@@ -1128,7 +1167,7 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     Ok(())
 }
 
-const ANATOMY_DEFAULT_SUBJECT_ID: &str = "tim-homo-sapiens";
+const ANATOMY_DEFAULT_SUBJECT_ID: &str = "explorer-tim";
 const ANATOMY_DEFAULT_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult Male XY)";
 const ANATOMY_DEFAULT_ORGAN: &str = "whole-body-ecorche";
 const ANATOMY_ORGANS: [(&str, &str); 9] = [
@@ -1170,6 +1209,7 @@ fn set_anatomy_drawer_open(open: bool) {
     if open {
         #[cfg(target_arch = "wasm32")]
         super::explorer_ui::close_drawer();
+        set_atlas_drawer_open(false);
         if is_element_open(&d, "native-dash-phone") {
             set_active_top_drawer(None, false);
         }
@@ -1189,28 +1229,43 @@ fn set_anatomy_drawer_open(open: bool) {
 
 fn sync_anatomy_organ_buttons(selected_slug: &str) {
     let d = doc();
+    let norm = selected_slug.trim().to_ascii_lowercase();
+    let mut matched_label: Option<&str> = None;
     for (slug, label) in ANATOMY_ORGANS {
         let btn_id = format!("native-anatomy-organ-{slug}");
-        if let Some(btn) = d.get_element_by_id(&btn_id) {
-            let active = slug == selected_slug;
-            let _ = btn.set_attribute("aria-pressed", if active { "true" } else { "false" });
-            if active {
-                text(
-                    "native-anatomy-organ-status",
-                    &format!("Active anatomical focus: {label} ({slug})."),
-                );
-            }
+        let active = slug == norm.as_str();
+        if active {
+            matched_label = Some(label);
         }
+        if let Some(btn) = d.get_element_by_id(&btn_id) {
+            let _ = btn.set_attribute("aria-pressed", if active { "true" } else { "false" });
+        }
+    }
+    if let Some(label) = matched_label {
+        text(
+            "native-anatomy-organ-status",
+            &format!("Active anatomical focus: {label} ({norm})."),
+        );
     }
 }
 
 fn select_anatomy_organ(slug: &str, label: &str) {
+    set_anatomy_drawer_subject_view(
+        false,
+        ANATOMY_DEFAULT_SUBJECT_ID,
+        ANATOMY_DEFAULT_SUBJECT_LABEL,
+        None,
+    );
     HUD_UI.with(|h| {
         let mut st = h.borrow_mut();
         st.anatomy_subject_id = ANATOMY_DEFAULT_SUBJECT_ID.to_string();
         st.anatomy_selected_organ = slug.to_string();
     });
     sync_anatomy_organ_buttons(slug);
+    text(
+        "native-anatomy-organ-status",
+        &format!("Active anatomical focus: {label} ({slug})."),
+    );
     emit_custom_event(
         "webizen:anatomy-select-organ",
         &json!({
@@ -1285,13 +1340,15 @@ fn reset_anatomy_to_tim() {
 
 fn apply_anatomy_state(detail: &JsValue) {
     let kind = read_js_string(detail, "kind");
+    let species_class = read_js_string(detail, "species_class");
     let taxon_raw = read_js_string(detail, "taxon")
         .or_else(|| read_js_string(detail, "species"))
         .or_else(|| read_js_string(detail, "uri"))
         .or_else(|| read_js_string(detail, "subject_id"))
         .or_else(|| read_js_string(detail, "id"))
         .unwrap_or_default();
-    let label_raw = read_js_string(detail, "label")
+    let label_raw = read_js_string(detail, "subject_label")
+        .or_else(|| read_js_string(detail, "label"))
         .or_else(|| read_js_string(detail, "name"))
         .or_else(|| read_js_string(detail, "subject"))
         .unwrap_or_default();
@@ -1301,14 +1358,28 @@ fn apply_anatomy_state(detail: &JsValue) {
     let organ_raw = read_js_string(detail, "organ");
     let open_opt = read_js_bool(detail, "open").or_else(|| read_js_bool(detail, "active"));
 
-    let is_species = kind.as_deref() == Some("species")
-        || taxon_raw.starts_with("intenteco/")
-        || label_raw.starts_with("intenteco/")
-        || (!taxon_raw.is_empty()
-            && !taxon_raw.eq_ignore_ascii_case("tim")
-            && !taxon_raw.eq_ignore_ascii_case(ANATOMY_DEFAULT_SUBJECT_ID)
-            && !taxon_raw.eq_ignore_ascii_case("homo-sapiens")
-            && !taxon_raw.eq_ignore_ascii_case("homo_sapiens"));
+    let taxon_norm = taxon_raw.trim().to_ascii_lowercase();
+    let is_tim_subject = species_class
+        .as_deref()
+        .map(|s| s.eq_ignore_ascii_case("homo-sapiens-male"))
+        .unwrap_or(false)
+        || matches!(
+            taxon_norm.as_str(),
+            "explorer-tim"
+                | "tim"
+                | "tim-homo-sapiens"
+                | "homo-sapiens"
+                | "homo_sapiens"
+                | "homo-sapiens-male"
+                | "self"
+        );
+
+    let is_species = !is_tim_subject
+        && (kind.as_deref() == Some("species")
+            || species_class.as_deref() == Some("species")
+            || taxon_raw.starts_with("intenteco/")
+            || label_raw.starts_with("intenteco/")
+            || !taxon_raw.is_empty());
 
     if is_species {
         let id = if !taxon_raw.is_empty() {
@@ -1322,7 +1393,7 @@ fn apply_anatomy_state(detail: &JsValue) {
             id.clone()
         };
         set_anatomy_drawer_subject_view(true, &id, &label, status_raw.as_deref());
-    } else if !taxon_raw.is_empty() || !label_raw.is_empty() {
+    } else if is_tim_subject || !taxon_raw.is_empty() || !label_raw.is_empty() {
         let label = if !label_raw.is_empty() {
             clean_label(&label_raw).to_string()
         } else {
@@ -1472,6 +1543,205 @@ fn install_anatomy_drawer(state: &Shared) -> Result<(), JsValue> {
         reset_anatomy_to_tim();
     })?;
     drawer.append_child(&species_card)?;
+
+    Ok(())
+}
+
+fn set_atlas_drawer_open(open: bool) {
+    let d = doc();
+    if open {
+        #[cfg(target_arch = "wasm32")]
+        super::explorer_ui::close_drawer();
+        set_anatomy_drawer_open(false);
+        set_active_top_drawer(None, false);
+        HUD_UI.with(|h| h.borrow_mut().help_open = false);
+        if let Some(modal) = d.get_element_by_id("native-help-modal") {
+            let _ = modal.set_attribute("hidden", "");
+        }
+        if let Some(btn) = d.get_element_by_id("native-help-toggle") {
+            let _ = btn.set_attribute("aria-expanded", "false");
+            let _ = btn.set_attribute("aria-pressed", "false");
+        }
+    }
+    if let Some(drawer) = d.get_element_by_id("native-atlas-drawer") {
+        let _ = if open {
+            drawer.remove_attribute("hidden")
+        } else {
+            drawer.set_attribute("hidden", "")
+        };
+    }
+    if let Some(btn) = d.get_element_by_id("native-world-map-link") {
+        let _ = btn.set_attribute("aria-expanded", if open { "true" } else { "false" });
+        let _ = btn.set_attribute("aria-pressed", if open { "true" } else { "false" });
+    }
+    sync_minimap_visibility();
+}
+
+fn toggle_atlas_drawer() -> bool {
+    let d = doc();
+    let next = !is_element_open(&d, "native-atlas-drawer");
+    set_atlas_drawer_open(next);
+    next
+}
+
+fn navigate_world_zone(zone_id: &str, label: &str, lat: f64, lon: f64) {
+    set_atlas_drawer_open(false);
+    set_active_top_drawer(None, false);
+    emit_custom_event(
+        "webizen:navigate-zone",
+        &json!({
+            "zone_id": zone_id,
+            "label": label,
+            "lat": lat,
+            "lon": lon,
+        }),
+    );
+    text("native-world-status", &format!("Navigating to {label}…"));
+}
+
+fn install_atlas_drawer() -> Result<(), JsValue> {
+    let drawer = element("native-atlas-drawer", "aside")?;
+    drawer.set_attribute("role", "region")?;
+    drawer.set_attribute(
+        "aria-label",
+        "In-World 3D Atlas and Coordinate Navigator",
+    )?;
+    drawer.set_attribute("hidden", "")?;
+    drawer.set_text_content(None);
+
+    let head = doc().create_element("div")?;
+    head.set_class_name("atlas-head");
+    let title = doc().create_element("h2")?;
+    title.set_text_content(Some("3D Atlas & Coordinate Navigator"));
+    head.append_child(&title)?;
+
+    let close_btn = button(&head, "✕")?;
+    close_btn.set_id("native-atlas-close");
+    close_btn.set_class_name("atlas-close");
+    close_btn.set_attribute("aria-label", "Close 3D Atlas and Coordinate Navigator")?;
+    event(close_btn.unchecked_ref(), "click", move |_| {
+        set_atlas_drawer_open(false);
+    })?;
+    drawer.append_child(&head)?;
+
+    let intro = doc().create_element("p")?;
+    intro.set_class_name("atlas-intro");
+    intro.set_text_content(Some(
+        "Navigate directly between live 3D coordinate zones over WGS84 / OCS / ICRF without leaving the world browser.",
+    ));
+    drawer.append_child(&intro)?;
+
+    let sec_title = doc().create_element("h3")?;
+    sec_title.set_class_name("atlas-section-title");
+    sec_title.set_text_content(Some("In-World 3D Coordinate Zones"));
+    drawer.append_child(&sec_title)?;
+
+    let zone_list = doc().create_element("div")?;
+    zone_list.set_id("native-atlas-zone-list");
+    zone_list.set_class_name("atlas-zone-list");
+
+    const ATLAS_ZONES: [(&str, &str, &str, &str, f64, f64); 5] = [
+        (
+            "field-studio",
+            "Field Studio & Camp",
+            "-35.3250°, 148.9516°",
+            "Bushland clearing · Solar camper · 30 native species",
+            -35.3250,
+            148.9516,
+        ),
+        (
+            "community-grounds",
+            "Cotter Campground & Community Grounds",
+            "-35.3250°, 148.9516°",
+            "BBQ shelters, pre-Jan dome tent, River Access steps, fire hearth & civics.au cooperative modules",
+            -35.3250,
+            148.9516,
+        ),
+        (
+            "talbingo-jounama",
+            "Talbingo / Jounama Pondage",
+            "-35.5850°, 148.3000°",
+            "Snowy Mountains pondage · Alpine catchment waypoint",
+            -35.5850,
+            148.3000,
+        ),
+        (
+            "murrumbidgee-corridor",
+            "Murrumbidgee Corridor",
+            "-35.3400°, 148.9600°",
+            "Riparian woodland corridor · River terrace & wetlands",
+            -35.3400,
+            148.9600,
+        ),
+        (
+            "earth-solar-orbit",
+            "Earth & Solar System",
+            "WGS84 / ICRF",
+            "Planetary globe · Moon · Sun · Deep-space navigation",
+            0.0,
+            0.0,
+        ),
+    ];
+
+    for (zone_id, label, coords, note, lat, lon) in ATLAS_ZONES {
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
+        btn.set_id(&format!("native-atlas-zone-{zone_id}"));
+        btn.set_class_name("atlas-zone-btn");
+        btn.set_attribute("data-zone-id", zone_id)?;
+        btn.set_attribute(
+            "aria-label",
+            &format!("Navigate in 3D world to {label} ({coords})"),
+        )?;
+
+        let title_el = doc().create_element("span")?;
+        title_el.set_class_name("atlas-zone-title");
+        title_el.set_text_content(Some(&format!("{label} · {coords}")));
+        btn.append_child(&title_el)?;
+
+        let coords_el = doc().create_element("span")?;
+        coords_el.set_class_name("atlas-zone-coords");
+        coords_el.set_text_content(Some(&format!("zone_id: {zone_id}")));
+        btn.append_child(&coords_el)?;
+
+        if !note.is_empty() {
+            let note_el = doc().create_element("span")?;
+            note_el.set_class_name("atlas-zone-note");
+            note_el.set_text_content(Some(note));
+            btn.append_child(&note_el)?;
+        }
+
+        event(btn.unchecked_ref(), "click", move |_| {
+            navigate_world_zone(zone_id, label, lat, lon);
+        })?;
+        zone_list.append_child(&btn)?;
+    }
+    drawer.append_child(&zone_list)?;
+
+    let footer = doc().create_element("footer")?;
+    footer.set_class_name("atlas-footer");
+    let footer_label = doc().create_element("span")?;
+    footer_label.set_class_name("atlas-footer-label");
+    footer_label.set_text_content(Some("External Reference Docs (opens new tab)"));
+    footer.append_child(&footer_label)?;
+
+    let ref_links = doc().create_element("div")?;
+    ref_links.set_class_name("atlas-ref-links");
+    for (href, text_lbl) in [
+        ("/atlas/world-zones.html", "World Zones Doc ↗"),
+        ("/atlas/world-expansion.html", "World Expansion Doc ↗"),
+        ("/atlas/", "Atlas Index ↗"),
+    ] {
+        let a = doc().create_element("a")?;
+        a.set_class_name("atlas-ref-link");
+        a.set_attribute("href", href)?;
+        a.set_attribute("target", "_blank")?;
+        a.set_attribute("rel", "noopener")?;
+        a.set_text_content(Some(text_lbl));
+        ref_links.append_child(&a)?;
+    }
+    footer.append_child(&ref_links)?;
+    drawer.append_child(&footer)?;
 
     Ok(())
 }
@@ -2357,6 +2627,7 @@ fn set_active_top_drawer(target: Option<TopDrawer>, restore_focus: bool) {
     if target.is_some() {
         #[cfg(target_arch = "wasm32")]
         super::explorer_ui::close_drawer();
+        set_atlas_drawer_open(false);
         if dash_open {
             set_anatomy_drawer_open(false);
         }
@@ -2573,7 +2844,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.3.4+r4",
+        "version": "0.0.3.4+r5",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
@@ -2945,17 +3216,20 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     tour_toggle.set_attribute("title", "Regions, guided stops & time of day")?;
     tour_toggle.set_attribute("aria-label", "Toggle guided places and lighting")?;
 
-    let world_map_link = doc().create_element("a")?;
-    world_map_link.set_id("native-world-map-link");
-    world_map_link.set_class_name("native-pill");
-    world_map_link.set_attribute("href", "/atlas/world-zones.html")?;
-    world_map_link.set_attribute("title", "150-Zone Australian Timeline & World Map")?;
-    world_map_link.set_attribute(
+    let world_map_btn = button(&dock, "World Map")?;
+    world_map_btn.set_id("native-world-map-link");
+    world_map_btn.set_class_name("native-pill");
+    world_map_btn.set_attribute("aria-controls", "native-atlas-drawer")?;
+    world_map_btn.set_attribute("aria-expanded", "false")?;
+    world_map_btn.set_attribute("aria-pressed", "false")?;
+    world_map_btn.set_attribute("title", "In-World 3D Atlas & Coordinate Navigator")?;
+    world_map_btn.set_attribute(
         "aria-label",
-        "Open 150-Zone Australian Timeline and World Map",
+        "Toggle In-World 3D Atlas and Coordinate Navigator",
     )?;
-    world_map_link.set_text_content(Some("World Map"));
-    dock.append_child(&world_map_link)?;
+    event(world_map_btn.unchecked_ref(), "click", move |_| {
+        let _ = toggle_atlas_drawer();
+    })?;
 
     let dash_toggle = button(&dock, "Sat-Nav")?;
     dash_toggle.set_id("native-dash-phone-toggle");
@@ -3131,39 +3405,70 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
 
     let atlas_pills = doc().create_element("div")?;
     atlas_pills.set_class_name("construct-pills");
-    for (id, short_label, sub_label, href, aria) in [
-        (
-            "native-atlas-talbingo-jounama",
-            "Talbingo / Jounama · -35.5850°, 148.3000°",
-            "Snowy Mountains pondage · Semantic Hypermedia Bookmark",
-            "/atlas/world-zones.html#talbingo-jounama",
-            "Open Talbingo and Jounama Pondage Semantic Hypermedia Bookmark at WGS84 -35.5850 degrees, 148.3000 degrees",
-        ),
-        (
-            "native-atlas-world-zones",
-            "150-Zone Australian Timeline Map",
-            "Interactive 150-zone continental timeline & bioregions (WGS84)",
-            "/atlas/world-zones.html",
-            "Open 150-Zone Australian Timeline Map",
-        ),
-        (
-            "native-atlas-world-expansion",
-            "148-Model World Expansion Gallery",
-            "148-model catalog & world expansion archive",
-            "/atlas/world-expansion.html",
-            "Open 148-Model World Expansion Gallery",
-        ),
-    ] {
-        let link = doc().create_element("a")?;
-        link.set_id(id);
-        link.set_class_name("native-pill manifold-pill");
-        link.set_attribute("href", href)?;
-        link.set_attribute("aria-label", aria)?;
+    {
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
+        btn.set_id("native-atlas-talbingo-jounama");
+        btn.set_class_name("native-pill manifold-pill");
+        btn.set_attribute(
+            "aria-label",
+            "Navigate in 3D world to Talbingo and Jounama Pondage at WGS84 -35.5850 degrees, 148.3000 degrees",
+        )?;
         let lbl_el = doc().create_element("span")?;
         lbl_el.set_class_name("tour-stop-title");
-        lbl_el.set_text_content(Some(short_label));
+        lbl_el.set_text_content(Some("Talbingo / Jounama · -35.5850°, 148.3000°"));
         let sub_el = doc().create_element("small")?;
-        sub_el.set_text_content(Some(sub_label));
+        sub_el.set_text_content(Some("Snowy Mountains pondage · In-World Coordinate Jump"));
+        btn.append_child(&lbl_el)?;
+        btn.append_child(&sub_el)?;
+        event(btn.unchecked_ref(), "click", move |_| {
+            navigate_world_zone(
+                "talbingo-jounama",
+                "Talbingo / Jounama Pondage",
+                -35.5850,
+                148.3000,
+            );
+        })?;
+        atlas_pills.append_child(&btn)?;
+    }
+    {
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
+        btn.set_id("native-atlas-world-zones");
+        btn.set_class_name("native-pill manifold-pill");
+        btn.set_attribute(
+            "aria-label",
+            "Open In-World 3D Atlas and 150-Zone Coordinate Navigator",
+        )?;
+        let lbl_el = doc().create_element("span")?;
+        lbl_el.set_class_name("tour-stop-title");
+        lbl_el.set_text_content(Some("150-Zone Australian Timeline Map"));
+        let sub_el = doc().create_element("small")?;
+        sub_el.set_text_content(Some("Open In-World 3D Atlas & Coordinate Navigator (WGS84)"));
+        btn.append_child(&lbl_el)?;
+        btn.append_child(&sub_el)?;
+        event(btn.unchecked_ref(), "click", move |_| {
+            set_active_top_drawer(None, false);
+            set_atlas_drawer_open(true);
+        })?;
+        atlas_pills.append_child(&btn)?;
+    }
+    {
+        let link = doc().create_element("a")?;
+        link.set_id("native-atlas-world-expansion");
+        link.set_class_name("native-pill manifold-pill");
+        link.set_attribute("href", "/atlas/world-expansion.html")?;
+        link.set_attribute("target", "_blank")?;
+        link.set_attribute("rel", "noopener")?;
+        link.set_attribute(
+            "aria-label",
+            "Open 148-Model World Expansion Gallery reference doc in a new tab",
+        )?;
+        let lbl_el = doc().create_element("span")?;
+        lbl_el.set_class_name("tour-stop-title");
+        lbl_el.set_text_content(Some("148-Model World Expansion Gallery ↗"));
+        let sub_el = doc().create_element("small")?;
+        sub_el.set_text_content(Some("Reference catalog (opens new tab)"));
         link.append_child(&lbl_el)?;
         link.append_child(&sub_el)?;
         atlas_pills.append_child(&link)?;
@@ -3565,18 +3870,26 @@ fn install_corner_minimap() -> Result<(), JsValue> {
     ));
     body.append_child(&svg_wrap)?;
 
-    let expand_link = doc().create_element("a")?;
-    expand_link.set_id("native-minimap-expand");
-    expand_link.set_attribute("href", "/atlas/world-zones.html")?;
-    expand_link.set_attribute(
+    let expand_btn = doc().create_element("button")?;
+    expand_btn.set_attribute("type", "button")?;
+    expand_btn.set_id("native-minimap-expand");
+    expand_btn.set_attribute("aria-controls", "native-atlas-drawer")?;
+    expand_btn.set_attribute(
+        "aria-label",
+        "Open In-World 3D Atlas and 150-Zone Coordinate Navigator",
+    )?;
+    expand_btn.set_attribute(
         "style",
         "display:block;width:100%;box-sizing:border-box;text-align:center;\
-         padding:4px 6px;border-radius:8px;text-decoration:none;\
+         padding:4px 6px;border-radius:8px;cursor:pointer;\
          background:rgba(94,196,170,0.16);border:1px solid rgba(132,220,196,0.34);\
          color:#d8fff2;font-size:10.5px;font-weight:600;",
     )?;
-    expand_link.set_text_content(Some("Expand 150-Zone Map →"));
-    body.append_child(&expand_link)?;
+    expand_btn.set_text_content(Some("Expand 150-Zone Map →"));
+    event(expand_btn.unchecked_ref(), "click", move |_| {
+        set_atlas_drawer_open(true);
+    })?;
+    body.append_child(&expand_btn)?;
     card.append_child(&body)?;
 
     event(toggle.unchecked_ref(), "click", move |_| {
@@ -3696,7 +4009,7 @@ fn install_dash_phone() -> Result<(), JsValue> {
         "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.3.4+r4"));
+    ver_badge.set_text_content(Some("v0.0.3.4+r5"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;
@@ -3935,31 +4248,58 @@ fn install_dash_phone() -> Result<(), JsValue> {
         })?;
     }
 
+    {
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
+        btn.set_id("native-dash-jump-talbingo");
+        btn.set_attribute("style", dest_item_style)?;
+        let title_el = doc().create_element("span")?;
+        title_el.set_text_content(Some("Talbingo / Jounama →"));
+        let coord_el = doc().create_element("small")?;
+        coord_el.set_attribute("style", dest_coord_style)?;
+        coord_el.set_text_content(Some("-35.5850°, 148.3000°"));
+        btn.append_child(&title_el)?;
+        btn.append_child(&coord_el)?;
+        event(btn.unchecked_ref(), "click", move |_| {
+            navigate_world_zone(
+                "talbingo-jounama",
+                "Talbingo / Jounama Pondage",
+                -35.5850,
+                148.3000,
+            );
+        })?;
+        dest_list.append_child(&btn)?;
+    }
+    {
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
+        btn.set_id("native-dash-jump-zones");
+        btn.set_attribute("style", dest_item_style)?;
+        let title_el = doc().create_element("span")?;
+        title_el.set_text_content(Some("150-Zone Timeline Map →"));
+        let coord_el = doc().create_element("small")?;
+        coord_el.set_attribute("style", dest_coord_style)?;
+        coord_el.set_text_content(Some("In-World 3D Atlas · WGS84"));
+        btn.append_child(&title_el)?;
+        btn.append_child(&coord_el)?;
+        event(btn.unchecked_ref(), "click", move |_| {
+            set_active_top_drawer(None, false);
+            set_atlas_drawer_open(true);
+        })?;
+        dest_list.append_child(&btn)?;
+    }
+
     for (id, label, coord, href, external) in [
         (
-            "native-dash-jump-talbingo",
-            "Talbingo / Jounama →",
-            "-35.5850°, 148.3000°",
-            "/atlas/world-zones.html#talbingo-jounama",
-            false,
-        ),
-        (
-            "native-dash-jump-zones",
-            "150-Zone Timeline Map →",
-            "Australia · WGS84",
-            "/atlas/world-zones.html",
-            false,
-        ),
-        (
             "native-dash-jump-gallery",
-            "148-Model Neural Gallery →",
-            "World Expansion",
+            "148-Model Neural Gallery ↗",
+            "Reference Doc",
             "/atlas/world-expansion.html",
-            false,
+            true,
         ),
         (
             "native-dash-jump-civics",
-            "civics.au Grounds →",
+            "civics.au Grounds ↗",
             "Community Realm",
             "https://civics.au/",
             true,
@@ -4107,6 +4447,7 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
         event(win.unchecked_ref(), "webizen:explorer-drawer-open", move |_| {
             set_active_top_drawer(None, false);
             set_anatomy_drawer_open(false);
+            set_atlas_drawer_open(false);
             sync_minimap_visibility();
         })?;
 
@@ -4146,6 +4487,7 @@ fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
             if let Some(region_slug) = el.get_attribute("data-region-nav") {
                 e.prevent_default();
                 set_active_top_drawer(None, false);
+                set_atlas_drawer_open(false);
                 #[cfg(target_arch = "wasm32")]
                 super::explorer_ui::close_drawer();
                 if let Some(win) = web_sys::window() {

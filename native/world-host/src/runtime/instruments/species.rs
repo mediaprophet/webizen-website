@@ -1605,6 +1605,84 @@ pub fn format_species_en_au_summary(entry: &SpeciesCatalogEntry) -> String {
     }
 }
 
+/// Supplemental SE Australian riparian Field Guide entries authored in the
+/// Cotter / Murrumbidgee lush-woodland scene (River She-oak and Pacific Black Duck).
+pub fn supplemental_riparian_field_guide_entries() -> Vec<SpeciesCatalogEntry> {
+    vec![
+        SpeciesCatalogEntry {
+            taxon_iri: "did:q42:taxon:casuarina-cunninghamiana".into(),
+            slug: "casuarina-cunninghamiana".into(),
+            scientific_name: "Casuarina cunninghamiana Miq. subsp. cunninghamiana".into(),
+            vernacular_name: "River She-oak".into(),
+            kingdom: "flora".into(),
+            ecological_zone: "Riparian corridors & cobble riverbanks (SE Australian tablelands & coast)".into(),
+            catchment_zone: "riparian-cobble-bank".into(),
+            locomotion_class: "sessile_flora".into(),
+            custodial_country: "Ngunnawal & Ngambri Country (Murrumbidgee & Cotter River corridors); Wiradjuri Country (Western Slopes rivers)".into(),
+            mycorrhizal_type: "Actinorhizal Frankia N2-fixing root nodules & ectomycorrhizae (ECM)".into(),
+            rhizosphere_signaling: "0.1-50 Hz bio-electric root potentials; Frankia nitrogen fixation & riparian bank stabilisation".into(),
+            natural_sway_freq_hz: 0.72,
+            url: "/production/cotter-drive/assets/casuarina-cunninghamiana-d606aca93b32.10d".into(),
+            remote_url: "https://raw.githubusercontent.com/intenteco/casuarina-cunninghamiana/main/dist/casuarina-cunninghamiana.10d".into(),
+            sha256: "d606aca93b32027c2dffbf42b9355e109083fe33c17d4e368ccc143a467575be".into(),
+            taxon_q42_url: "/intenteco/casuarina-cunninghamiana/dist/taxon.q42".into(),
+            field_emf_url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-field.emf".into(),
+            substrate_m64_url: None,
+            call_qac_url: None,
+            call_qac_remote_url: None,
+            call_name: String::new(),
+            call_fundamental_hz: 0.0,
+            aboveground_lod1_url: None,
+            rhizosphere_url: None,
+            lod0_url: None,
+            intenteco_repo_url: "https://github.com/intenteco/casuarina-cunninghamiana".into(),
+            hmc_package_url: "https://github.com/intenteco/casuarina-cunninghamiana/tree/main/dist".into(),
+        },
+        SpeciesCatalogEntry {
+            taxon_iri: "did:q42:taxon:anas-superciliosa".into(),
+            slug: "anas-superciliosa".into(),
+            scientific_name: "Anas superciliosa Gmelin, 1789".into(),
+            vernacular_name: "Pacific Black Duck".into(),
+            kingdom: "fauna".into(),
+            ecological_zone: "Freshwater rivers, billabongs & shaded riparian pools (SE Australia)".into(),
+            catchment_zone: "riparian-pool".into(),
+            locomotion_class: "semi_aquatic".into(),
+            custodial_country: "Ngunnawal & Ngambri Country (Murrumbidgee & Cotter wetlands); pan-Australian freshwater Country".into(),
+            mycorrhizal_type: String::new(),
+            rhizosphere_signaling: String::new(),
+            natural_sway_freq_hz: 0.0,
+            url: "/production/cotter-drive/assets/anas-superciliosa-b7e6d8d0ce8b.10d".into(),
+            remote_url: "https://raw.githubusercontent.com/intenteco/anas-superciliosa/main/dist/anas-superciliosa.10d".into(),
+            sha256: "b7e6d8d0ce8b0058fe75b695a52ffbac017632ac81d6269f945664e079fb30f4".into(),
+            taxon_q42_url: "/intenteco/anas-superciliosa/dist/taxon.q42".into(),
+            field_emf_url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-field.emf".into(),
+            substrate_m64_url: None,
+            call_qac_url: None,
+            call_qac_remote_url: None,
+            call_name: "Resonant descending decrescendo quack".into(),
+            call_fundamental_hz: 680.0,
+            aboveground_lod1_url: None,
+            rhizosphere_url: None,
+            lod0_url: None,
+            intenteco_repo_url: "https://github.com/intenteco/anas-superciliosa".into(),
+            hmc_package_url: "https://github.com/intenteco/anas-superciliosa/tree/main/dist".into(),
+        },
+    ]
+}
+
+/// Append River She-oak and Pacific Black Duck into a Field Guide entry list
+/// when not already hydrated from an admitted `.q42` catalog volume.
+pub fn merge_supplemental_riparian_entries(entries: &mut Vec<SpeciesCatalogEntry>) {
+    for extra in supplemental_riparian_field_guide_entries() {
+        if !entries
+            .iter()
+            .any(|existing| existing.slug.eq_ignore_ascii_case(&extra.slug))
+        {
+            entries.push(extra);
+        }
+    }
+}
+
 /// Render an accessible, HTML-escaped Species Field Guide drawer body from admitted Q42 entries.
 pub fn render_field_guide_drawer_html(
     entries: &[SpeciesCatalogEntry],
@@ -2200,10 +2278,11 @@ pub(crate) fn discovery_badge_text() -> String {
 }
 
 #[cfg(target_arch = "wasm32")]
-pub fn hydrate_entries(entries: Vec<SpeciesCatalogEntry>) {
+pub fn hydrate_entries(mut entries: Vec<SpeciesCatalogEntry>) {
     if entries.is_empty() {
         return;
     }
+    merge_supplemental_riparian_entries(&mut entries);
     FIELD_GUIDE.with(|fg| {
         let mut ctrl = fg.borrow_mut();
         ctrl.discovery.total_species = entries.len().max(17);
@@ -2590,6 +2669,7 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
                 }
             }
         }
+        merge_supplemental_riparian_entries(&mut entries);
         entries.sort_by(|a, b| a.slug.cmp(&b.slug));
 
         let mut placements = Vec::new();
@@ -3173,5 +3253,31 @@ mod tests {
         assert!(fauna_drawer.contains("<dt>Habitat &amp; Ecology</dt>"));
         assert!(fauna_drawer.contains("Biocultural Provenance Notice"));
         assert!(!fauna_drawer.contains("BC_Notice_Biocultural_Provenance"));
+    }
+
+    #[test]
+    fn riparian_field_guide_includes_river_she_oak_and_pacific_black_duck() {
+        let mut entries = vec![sample_flora_entry()];
+        merge_supplemental_riparian_entries(&mut entries);
+        // Deduplication on repeat merge
+        merge_supplemental_riparian_entries(&mut entries);
+        assert_eq!(entries.len(), 3);
+        assert!(entries.iter().any(|e| e.slug == "casuarina-cunninghamiana" && e.kingdom == "flora"));
+        assert!(entries.iter().any(|e| e.slug == "anas-superciliosa" && e.kingdom == "fauna"));
+
+        let discovery = FieldGuideDiscovery::new(entries.len());
+        let all_html = render_field_guide_drawer_html(&entries, &discovery, None);
+        assert!(all_html.contains("River She-oak"));
+        assert!(all_html.contains("Casuarina cunninghamiana Miq. subsp. cunninghamiana"));
+        assert!(all_html.contains("Pacific Black Duck"));
+        assert!(all_html.contains("Anas superciliosa Gmelin, 1789"));
+
+        let flora_html = render_field_guide_drawer_html(&entries, &discovery, Some("flora"));
+        assert!(flora_html.contains("River She-oak"));
+        assert!(!flora_html.contains("Pacific Black Duck"));
+
+        let fauna_html = render_field_guide_drawer_html(&entries, &discovery, Some("fauna"));
+        assert!(fauna_html.contains("Pacific Black Duck"));
+        assert!(!fauna_html.contains("River She-oak"));
     }
 }

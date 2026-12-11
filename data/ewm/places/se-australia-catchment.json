@@ -325,15 +325,15 @@
       "canonical": {
         "local_url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.10d",
         "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/eucalyptus-dalrympleana.10d",
-        "sha256": "14b186043659a9ee2b59dc4f7bb36846679f754c1f96b7df51cc78013ad5d21c",
-        "bytes": 4520768,
+        "sha256": "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d",
+        "bytes": 822656,
         "triangles": 224940,
         "vertices": 120082
       },
       "lods": {
         "lod0": {
-          "bytes": 950080,
-          "sha256": "1119f5442cf5b8e11cae0ffafe71984a20d43b11f3cecf6b676b781a380a094c",
+          "bytes": 905344,
+          "sha256": "f8ea365dbd41bc97b8f80a8232a848f253c72f556b62c7d73ca08bdd639001ab",
           "vertices": 38845,
           "triangles": 64999,
           "bounds_min": [
@@ -354,14 +354,14 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-dalrympleana-lod0-1119f5442cf5.10d",
+          "file": "eucalyptus-dalrympleana-lod0-f8ea365dbd41.10d",
           "distance_band_m": "0-25m",
-          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod0-1119f5442cf5.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod0-1119f5442cf5.10d"
+          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod0-f8ea365dbd41.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod0-f8ea365dbd41.10d"
         },
         "lod1": {
-          "bytes": 321600,
-          "sha256": "d2b870a1cc08b32a7eba147c87f707cedbaa551887c735543e0f270d47f29d6f",
+          "bytes": 279680,
+          "sha256": "2be0b40f4f7ba8bf22c54f19da4efab7445c714ffb0efe4a552d667e581316fd",
           "vertices": 14376,
           "triangles": 17798,
           "bounds_min": [
@@ -382,14 +382,14 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-dalrympleana-lod1-d2b870a1cc08.10d",
+          "file": "eucalyptus-dalrympleana-lod1-2be0b40f4f7b.10d",
           "distance_band_m": "25-90m",
-          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod1-d2b870a1cc08.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod1-d2b870a1cc08.10d"
+          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod1-2be0b40f4f7b.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod1-2be0b40f4f7b.10d"
         },
         "lod2": {
-          "bytes": 87808,
-          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
+          "bytes": 248832,
+          "sha256": "77e1aac339bbfb8ac3b039f85e197e05664913a6f9b80875dcf8bb2661cbb9b3",
           "vertices": 3188,
           "triangles": 3900,
           "bounds_min": [
@@ -410,14 +410,14 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-dalrympleana-lod2-20e59c875065.10d",
+          "file": "eucalyptus-dalrympleana-lod2-77e1aac339bb.10d",
           "distance_band_m": ">90m",
-          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod2-20e59c875065.10d"
+          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod2-77e1aac339bb.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod2-77e1aac339bb.10d"
         },
         "aboveground_lod1": {
-          "bytes": 358720,
-          "sha256": "1c4c96775c8d5d679ff032e4afa8430e58e30467730c45729b330401475b7541",
+          "bytes": 346684,
+          "sha256": "be1a2b5de7c1f8d2136e8cba1606faf385546919c9b6251ce6b2b014e59a42f4",
           "vertices": 16125,
           "triangles": 20112,
           "bounds_min": [
@@ -438,14 +438,14 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
+          "file": "eucalyptus-dalrympleana-aboveground-lod1.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d"
+          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d"
         },
         "rhizosphere": {
-          "bytes": 97088,
-          "sha256": "68b7cb809d80cc76e9bd0f365d09080ec8ecb36a9534f741e3b0e0340475f205",
+          "bytes": 84336,
+          "sha256": "6f9f4a44dcb569fe173073191259b0f5036976405d236c25d4a1a4f1d91747e8",
           "vertices": 3674,
           "triangles": 5440,
           "bounds_min": [
@@ -466,10 +466,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-dalrympleana-rhizosphere-68b7cb809d80.10d",
+          "file": "eucalyptus-dalrympleana-rhizosphere.10d",
           "distance_band_m": "xray-subterranean (y <= 0.15m)",
-          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-rhizosphere-68b7cb809d80.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-rhizosphere-68b7cb809d80.10d"
+          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-rhizosphere.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-rhizosphere.10d"
         }
       },
       "sidecars": {

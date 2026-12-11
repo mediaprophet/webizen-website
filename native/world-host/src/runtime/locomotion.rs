@@ -210,10 +210,74 @@ pub fn terrain_datum_at(x: f64, z: f64) -> f64 {
     }
 }
 
-/// Safe walkable ground height with dry-ground floor clamps (`P0-05`):
-/// - Inside the visible pale clearing behind the camper (`x in [-34.0..-8.0], z in [16.0..40.0]`),
+/// Compact zero-sink bilinear upper-envelope (`17 x 21`, millimetres) of the mounted
+/// `canberra-reference-terrain` mesh (`reference-terrain-model.10d`, SHA-256 `bb895e81...`),
+/// which overlaps the woodland catchment across `x in [-30.68..30.16], z in [-36.91..37.43]`
+/// and forms the pale beige clearing surface rising up to `4.53 m` behind the camper (`B4-04`).
+const REF_TERRAIN_X0: f64 = -30.675497;
+const REF_TERRAIN_X1: f64 = 30.155573;
+const REF_TERRAIN_Z0: f64 = -36.914577;
+const REF_TERRAIN_Z1: f64 = 37.434505;
+const REF_TERRAIN_NX: usize = 17;
+const REF_TERRAIN_NZ: usize = 21;
+const REF_TERRAIN_MM: [[u16; REF_TERRAIN_NX]; REF_TERRAIN_NZ] = [
+    [ 934, 1101, 1167, 1201, 1446, 1757, 2130, 1895, 2242, 2334, 2267, 2267, 2367, 2400, 2334, 2167, 2034],
+    [1134, 1167, 1401, 1401, 1464, 1767, 1965, 2403, 2350, 2483, 2639, 2618, 2632, 2702, 2567, 2067, 1934],
+    [1367, 1534, 2034, 2151, 1875, 1933, 1883, 2101, 2364, 2600, 2768, 2953, 3010, 2872, 2534, 2034, 1934],
+    [1734, 1934, 2300, 2486, 2017, 1972, 1975, 2061, 2287, 2608, 2996, 3125, 3010, 2605, 2300, 1967, 1701],
+    [1867, 2501, 2534, 2519, 2151, 2117, 2362, 2403, 2447, 2701, 3122, 2985, 2845, 2300, 2100, 1667, 1401],
+    [2034, 2534, 2634, 2478, 2312, 2256, 2429, 2511, 2712, 3118, 3346, 3309, 3042, 2435, 2067, 1634, 1467],
+    [2434, 2567, 2801, 2750, 2620, 2545, 2600, 2694, 2860, 2968, 3151, 3481, 3683, 2963, 2434, 2300, 1834],
+    [2001, 2467, 2701, 2931, 3067, 2992, 3145, 2898, 2770, 2686, 2624, 3330, 3642, 3517, 2734, 2434, 1967],
+    [2334, 2600, 2934, 3142, 3523, 3700, 3495, 3414, 2917, 2185, 2223, 2582, 2791, 2919, 2400, 2100, 1500],
+    [2801, 2967, 3213, 3180, 3796, 4202, 3767, 3053, 2551, 2084, 1804, 1934, 2167, 2067, 1901, 1434, 1534],
+    [3334, 3334, 3370, 3687, 4023, 4242, 3771, 3071, 2928, 2213, 1774, 1502, 1500, 1401, 1401, 1867, 1600],
+    [3200, 3322, 3481, 4115, 4330, 4095, 3545, 2859, 2616, 2293, 1607, 1277, 1267, 1067, 1367, 1534, 1600],
+    [3001, 3387, 4037, 4584, 4705, 3776, 3363, 3044, 2386, 1973, 1760, 1439, 1544, 1334, 1401, 1467, 1434],
+    [3167, 3516, 4055, 4283, 4286, 3487, 2916, 2911, 2009, 1999, 1685, 2090, 1517,  935,  901,  800,  800],
+    [2867, 3411, 4251, 3722, 3296, 2622, 2316, 1777, 1306, 1399, 1666, 1940, 1499,  970,  734,  567,  800],
+    [3001, 3181, 3561, 2980, 2367, 1934, 1667, 1267, 1034, 1323, 2010, 1937, 1107,  684,  434,  567,  834],
+    [2300, 2400, 2334, 2267, 1967, 1834, 1667, 1300,  934, 1363, 1554, 1769, 1082,  509,  430,  567,  767],
+    [1867, 1934, 1800, 1800, 1734, 1534, 1534, 1167,  967, 1479, 1023,  997,  676,  428,  407,  468,  634],
+    [1467, 1634, 1667, 1467, 1500, 1367, 1134, 1034, 1034, 1188,  867,  600,  615,  509,  411,  404,  487],
+    [1467, 1800, 1434, 1234, 1300,  967,  767,  934,  767,  401,  688,  648,  940,  636,  485,  414,  436],
+    [1534, 1767, 1500, 1234, 1101,  867,  934,  601,  500,  291,  588,  719, 1102,  777,  650,  555,  488],
+];
+
+/// Sample the bilinear upper-envelope elevation (metres) of `canberra-reference-terrain`
+/// (`reference-terrain-model.10d`) when `(x, z)` lies inside its footprint.
+pub fn reference_terrain_surface_y(x: f64, z: f64) -> Option<f64> {
+    if !(REF_TERRAIN_X0..=REF_TERRAIN_X1).contains(&x)
+        || !(REF_TERRAIN_Z0..=REF_TERRAIN_Z1).contains(&z)
+    {
+        return None;
+    }
+    let dx = (REF_TERRAIN_X1 - REF_TERRAIN_X0) / ((REF_TERRAIN_NX - 1) as f64);
+    let dz = (REF_TERRAIN_Z1 - REF_TERRAIN_Z0) / ((REF_TERRAIN_NZ - 1) as f64);
+    let fx = (x - REF_TERRAIN_X0) / dx;
+    let fz = (z - REF_TERRAIN_Z0) / dz;
+    let ix = (fx.floor() as usize).min(REF_TERRAIN_NX - 2);
+    let iz = (fz.floor() as usize).min(REF_TERRAIN_NZ - 2);
+    let tx = (fx - ix as f64).clamp(0.0, 1.0);
+    let tz = (fz - iz as f64).clamp(0.0, 1.0);
+    let h00 = REF_TERRAIN_MM[iz][ix] as f64;
+    let h10 = REF_TERRAIN_MM[iz][ix + 1] as f64;
+    let h01 = REF_TERRAIN_MM[iz + 1][ix] as f64;
+    let h11 = REF_TERRAIN_MM[iz + 1][ix + 1] as f64;
+    let y_mm = (h00 * (1.0 - tx) + h10 * tx) * (1.0 - tz)
+        + (h01 * (1.0 - tx) + h11 * tx) * tz;
+    Some(y_mm * 0.001)
+}
+
+/// Safe walkable ground height with dry-ground floor clamps (`P0-05` / `B4-04`):
+/// - Inside the camp terrace (`x in [-34.0..-8.0], z in [16.0..40.0]`),
 ///   clamps the floor to at least the campsite terrace elevation (with a smooth 2.5 m outer
 ///   feather) so the explorer never sinks below the clearing ground surface.
+/// - Across the overlapping pale beige `canberra-reference-terrain` clearing behind the camper
+///   (`x in [-30.68..30.16], z in [-36.91..37.43]`, where `reference-terrain-model.10d` rises
+///   up to `4.53 m` above `habitat-terrain`'s `2.0..3.1 m` dip), clamps feet to at least
+///   `reference_terrain_surface_y(x, z)` when on the woodland catchment (`h < 20.0 m`) and outside
+///   the low wading channel (`river_dist > 7.5 || ref_y >= 2.2`).
 /// - On dry camp/bank zones outside the active creek channel (`|x - river_x(z)| > 7.5 m`),
 ///   clamps the floor to at least `CATCHMENT_WATER_LEVEL_M + 0.05` so the explorer only wades
 ///   when genuinely in the creek channel.
@@ -249,6 +313,13 @@ pub fn safe_walk_ground_height(x: f64, z: f64, raw_h: f64) -> f64 {
         }
     }
     let river_dist = (x - catchment_river_x(z)).abs();
+    if h < 20.0 {
+        if let Some(ref_y) = reference_terrain_surface_y(x, z) {
+            if river_dist > 7.5 || ref_y >= 2.2 {
+                h = h.max(ref_y);
+            }
+        }
+    }
     if river_dist > 7.5 {
         h = h.max(CATCHMENT_WATER_LEVEL_M + 0.05);
     }
@@ -2067,5 +2138,32 @@ mod tests {
         let rx16 = catchment_river_x(16.0);
         let bed16 = catchment_height_at(rx16, 16.0);
         assert!(safe_walk_ground_height(rx16, 16.0, bed16) < CREEK_WATER_LEVEL_M);
+    }
+
+    #[test]
+    fn pale_beige_clearing_behind_camper_matches_rendered_reference_terrain() {
+        // B4-04: Behind the camper (z < 16), canberra-reference-terrain (reference-terrain-model.10d)
+        // pokes up to 4.53 m above habitat-terrain's 2.0..3.1 m dip. Feet must stand on top of the
+        // rendered pale beige surface with zero waist/chest sink.
+        let clearing_samples: &[(f64, f64, f64)] = &[
+            (-22.0, 16.0, 3.85),
+            (-18.0, 12.0, 4.10),
+            (-18.0, 8.0, 4.53),
+            (-14.0, 12.0, 3.80),
+            (-14.0, 4.0, 4.20),
+            (-10.0, 12.0, 3.05),
+            (-6.0, 8.0, 3.10),
+            (-18.0, 0.0, 3.70),
+        ];
+        for &(x, z, rendered_min_y) in clearing_samples {
+            let raw = catchment_height_at(x, z);
+            let safe = safe_walk_ground_height(x, z, raw);
+            assert!(
+                safe >= rendered_min_y,
+                "pale beige clearing ({x}, {z}): safe_walk_ground_height={safe:.3} < rendered {rendered_min_y:.3} (raw habitat-terrain={raw:.3})"
+            );
+        }
+        // High-elevation GIS DriveRegion tablelands (y >= 20 m) are never altered by the woodland envelope.
+        assert!((safe_walk_ground_height(-18.0, 8.0, 540.0) - 540.0).abs() < 1e-9);
     }
 }

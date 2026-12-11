@@ -35,18 +35,64 @@ const CATCHMENT_ORIGIN_LAT_DEG: f64 = -35.29;
 const CATCHMENT_ORIGIN_LON_DEG: f64 = 149.07;
 const CATCHMENT_ORIGIN_ALT_M: f64 = 541.0;
 const EXPLORER_TIM_SUBJECT_ID: &str = "explorer-tim";
-const EXPLORER_TIM_SUBJECT_LABEL: &str = "Explorer Tim (Homo sapiens, adult male XY)";
+const EXPLORER_TIM_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult Male XY)";
 const HUMANCENTRICHEALTH_RAW_BASE: &str = "https://raw.githubusercontent.com/humancentrichealth";
+
+fn is_explorer_tim_subject(raw: &str) -> bool {
+    let clean = raw.trim().to_ascii_lowercase();
+    clean.is_empty()
+        || matches!(
+            clean.as_str(),
+            "explorer-tim"
+                | "tim"
+                | "tim-homo-sapiens"
+                | "explorer-male-v3-skl1"
+                | "player-explorer-male"
+                | "player-explorer-female"
+                | "homo-sapiens"
+                | "homo_sapiens"
+                | "homo-sapiens-male"
+                | "self"
+        )
+}
+
+fn clean_anatomy_organ_slug(raw: &str) -> String {
+    let trimmed = raw.trim().to_ascii_lowercase();
+    if trimmed.is_empty() {
+        return "whole-body-ecorche".to_string();
+    }
+    let clean: String = trimmed
+        .chars()
+        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '-')
+        .collect();
+    if clean.is_empty() {
+        "whole-body-ecorche".to_string()
+    } else {
+        clean
+    }
+}
 
 fn sanitize_anatomy_organ(raw: &str) -> String {
     let trimmed = raw.trim().to_ascii_lowercase();
     if trimmed.is_empty()
         || matches!(
             trimmed.as_str(),
-            "adult-male" | "adult-male-hero" | "hero" | "full" | "body" | "all"
+            "whole-body-ecorche"
+                | "adult-male"
+                | "adult-male-hero"
+                | "hero"
+                | "full"
+                | "body"
+                | "all"
         )
     {
         return "adult-male-hero".to_string();
+    }
+    if trimmed == "lungs" {
+        return "lung-left".to_string();
+    }
+    if trimmed == "kidneys" {
+        return "kidney-left".to_string();
     }
     let clean: String = trimmed
         .chars()
@@ -346,6 +392,7 @@ struct LivePlayBridge {
     celestial_sky: super::celestial_sky::SkySession,
     active_era_vehicle_asset_id: Option<String>,
     era_vehicle_stream_inflight: BTreeSet<String>,
+    community_grounds_streamed: bool,
     plenum: PlenumRuntimeState,
 }
 
@@ -376,7 +423,7 @@ impl LivePlayBridge {
             last_inspected_placement: None,
             active_subject_id: EXPLORER_TIM_SUBJECT_ID.into(),
             active_subject_label: EXPLORER_TIM_SUBJECT_LABEL.into(),
-            active_anatomy_organ: "adult-male-hero".into(),
+            active_anatomy_organ: "whole-body-ecorche".into(),
             anatomy_stream_inflight: BTreeSet::new(),
             vehicle,
             vehicle_camera,
@@ -444,6 +491,7 @@ impl LivePlayBridge {
             celestial_sky: super::celestial_sky::SkySession::new(),
             active_era_vehicle_asset_id: None,
             era_vehicle_stream_inflight: BTreeSet::new(),
+            community_grounds_streamed: false,
             plenum: PlenumRuntimeState::default(),
         }
     }
@@ -1545,11 +1593,167 @@ fn resolve_place_coords(raw: &str) -> Option<(f64, f64, f64, &'static str)> {
         "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds" | "cotter"
         | "cotter-bend" | "cotter-bend-picnic" | "cotter-campground"
         | "cotter-bend-campground" => Some((52.0, 148.0, -0.85, "Cotter & Community Grounds")),
+        "talbingo-jounama" | "talbingo" | "jounama" | "jounama-pondage" => {
+            Some((18.5, 22.0, 0.72, "Talbingo / Jounama Pondage"))
+        }
         "star-taxi-pad" | "field-studio/star-taxi-pad" => {
             Some((-18.0, 28.6, std::f64::consts::PI, "Star Taxi Pad"))
         }
         _ => None,
     }
+}
+
+fn is_community_grounds_place(slug: &str) -> bool {
+    matches!(
+        slug.trim().trim_start_matches('#').to_ascii_lowercase().as_str(),
+        "community"
+            | "community-grounds"
+            | "town"
+            | "townoutskirtscommunitygrounds"
+            | "cotter"
+            | "cotter-bend"
+            | "cotter-bend-picnic"
+            | "cotter-campground"
+            | "cotter-bend-campground"
+    )
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn request_community_grounds_stream(_state: &Shared, _cx: f64, _cz: f64) {}
+
+#[cfg(target_arch = "wasm32")]
+fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
+    let already_streamed = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        if br.community_grounds_streamed {
+            true
+        } else {
+            br.community_grounds_streamed = true;
+            false
+        }
+    });
+    if already_streamed {
+        return;
+    }
+
+    let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+    let ground = |px: f64, pz: f64| -> f64 { live_ground_at(px, pz, region.as_deref()) };
+
+    let mk_placement = |id: String, dx: f64, dz: f64, yaw: f64, sc: f64| {
+        let px = cx + dx;
+        let pz = cz + dz;
+        let py = ground(px, pz);
+        super::instances::Placement {
+            id,
+            translation: [px, py, pz],
+            rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
+            scale: [sc, sc, sc],
+        }
+    };
+
+    let assets: Vec<Asset> = vec![
+        // 2 Galvanised Skillion BBQ Shelters flanking the campground clearing
+        Asset {
+            id: "cotter-cg-bbq-shelter".into(),
+            url: "/production/cotter-drive/assets/cotter-bbq-shelter-72f87ceea811.10d".into(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: String::new(),
+            placements: vec![
+                mk_placement("cotter-cg-bbq-shelter-west".into(), -6.5, -4.0, 0.35, 1.0),
+                mk_placement("cotter-cg-bbq-shelter-east".into(), 7.5, -7.5, -0.55, 1.0),
+            ],
+        },
+        // Pre-January Grey/Orange Dome Tent pitched right beside the main BBQ shelter
+        Asset {
+            id: "cotter-cg-dome-tent".into(),
+            url: "/production/cotter-drive/assets/cotter-dome-tent-0fc2424ebb09.10d".into(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: String::new(),
+            placements: vec![mk_placement(
+                "cotter-cg-dome-tent-main".into(),
+                -2.2,
+                -6.2,
+                0.65,
+                1.0,
+            )],
+        },
+        // River Access Timber Steps & Bollard descending toward the creek/river
+        Asset {
+            id: "cotter-cg-river-steps".into(),
+            url: "/production/cotter-drive/assets/cotter-river-access-steps-43936e0e3983.10d"
+                .into(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: String::new(),
+            placements: vec![mk_placement(
+                "cotter-cg-river-steps-main".into(),
+                4.0,
+                6.5,
+                2.35,
+                1.0,
+            )],
+        },
+        // Weathered Dark Granite Border Boulders ringing the campground loop
+        Asset {
+            id: "cotter-cg-granite-boulder".into(),
+            url: "/production/cotter-drive/assets/cotter-dark-granite-boulder-84e4eaca87ae.10d"
+                .into(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: String::new(),
+            placements: vec![
+                mk_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
+                mk_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
+                mk_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
+                mk_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96),
+                mk_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
+                mk_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
+            ],
+        },
+        // River She-oaks (Casuarina cunninghamiana) framing the riverside
+        Asset {
+            id: "cotter-cg-she-oak".into(),
+            url: "/production/cotter-drive/assets/casuarina-cunninghamiana-d606aca93b32.10d"
+                .into(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: String::new(),
+            placements: vec![
+                mk_placement("cotter-cg-she-oak-01".into(), 10.5, 9.5, 0.25, 1.0),
+                mk_placement("cotter-cg-she-oak-02".into(), 1.5, 12.5, 1.9, 1.1),
+                mk_placement("cotter-cg-she-oak-03".into(), -7.5, 11.0, 3.4, 0.95),
+                mk_placement("cotter-cg-she-oak-04".into(), 14.0, 2.0, 4.8, 1.05),
+            ],
+        },
+        // Pacific Black Ducks (Anas superciliosa) on the water edge
+        Asset {
+            id: "cotter-cg-pacific-black-duck".into(),
+            url: "/production/cotter-drive/assets/anas-superciliosa-b7e6d8d0ce8b.10d".into(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: String::new(),
+            placements: vec![
+                mk_placement("cotter-cg-duck-01".into(), 5.8, 10.2, 0.8, 1.0),
+                mk_placement("cotter-cg-duck-02".into(), 7.2, 11.4, -1.2, 0.95),
+                mk_placement("cotter-cg-duck-03".into(), 3.4, 11.0, 2.1, 1.0),
+            ],
+        },
+    ];
+
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    wasm_bindgen_futures::spawn_local(async move {
+        for asset in assets {
+            let _ = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                "community-grounds",
+                asset,
+                0,
+                &s,
+                &dw,
+            )
+            .await;
+        }
+        if let Ok(mut w) = s.try_borrow_mut() {
+            flush_resident_instances(&mut w);
+            publish_ewm_state(&mut w);
+        }
+    });
 }
 
 /// Compute a safe viewing/landing point ~3.5 m back along the approach vector from a visited
@@ -1722,6 +1926,10 @@ fn relocate_to_place(
         br.vehicle_camera.snap_to_rig(&rig);
         (rig, gy)
     });
+    let is_community_grounds = place_slug.map(is_community_grounds_place).unwrap_or(false);
+    if is_community_grounds {
+        request_community_grounds_stream(state, x, z);
+    }
     if let Ok(mut w) = state.try_borrow_mut() {
         let (safe_wx, safe_wz) = clamp_outside_camp_obstacles(x + 2.0, z + 1.5, 0.55);
         let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
@@ -1739,6 +1947,15 @@ fn relocate_to_place(
                 true,
             );
             apply_vehicle_scene_placements(&mut w, &rig);
+        } else if is_community_grounds {
+            // Aim cleanly across the Cotter Campground BBQ shelter, dome tent, granite boulders & river steps
+            w.camera.target = [(x - 1.5) as f32, (safe_y + 1.8) as f32, (z - 2.5) as f32];
+            w.camera.yaw = 0.55;
+            w.camera.pitch = 0.24;
+            w.camera.zoom = 16.5;
+            w.goal = w.camera.clone();
+            let _ = set_camera(&mut w);
+            apply_vehicle_scene_placements(&mut w, &rig);
         } else {
             w.camera.target = [x as f32, (safe_y + 1.5) as f32, z as f32];
             w.goal.target = w.camera.target;
@@ -1751,13 +1968,21 @@ fn relocate_to_place(
         publish_ewm_state(&mut w);
     }
     publish_vehicle_state(&rig);
-    text("native-world-status", &format!("Arrived at {label}."));
+    if is_community_grounds {
+        text(
+            "native-world-status",
+            "Cotter Campground & Community Grounds (-35.3250°, 148.9516°) — BBQ shelter, dome tent & river access streaming",
+        );
+    } else {
+        text("native-world-status", &format!("Arrived at {label}."));
+    }
 }
 
 fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     let has_vehicle_assets = w.scene.assets.iter().any(|a| {
         a.id.starts_with("car-passat-b7--")
             || a.id.starts_with("vintage-windup-camper--")
+            || a.id == "jayco-1980s-vintage-camper"
             || a.id.starts_with("era-vehicle-")
     });
     if !has_vehicle_assets || w.upload.is_null() {
@@ -1847,6 +2072,41 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 )
             } else {
                 ([rig.x, car_ground_y - 500.0, rig.z], [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
+            };
+            if asset.placements.is_empty() {
+                asset.placements.push(super::instances::Placement {
+                    id: format!("live-{}", asset.id),
+                    translation: t,
+                    rotation: q,
+                    scale: sc,
+                });
+            } else {
+                asset.placements[0].translation = t;
+                asset.placements[0].rotation = q;
+                asset.placements[0].scale = sc;
+            }
+            changed = true;
+        } else if asset.id == "jayco-1980s-vintage-camper" {
+            let (t, q, sc) = if hide_trailer {
+                (
+                    [rig.trailer.x, camper_ground_y - 500.0, rig.trailer.z],
+                    [0.0, 0.0, 0.0, 1.0],
+                    [0.01, 0.01, 0.01],
+                )
+            } else {
+                (
+                    [
+                        rig.trailer.x,
+                        camper_ground_y + hitch_jack_lift,
+                        rig.trailer.z,
+                    ],
+                    quat_yaw_pitch_roll(
+                        rig.trailer.yaw,
+                        camper_pitch + hitch_drawbar_pitch,
+                        camper_roll,
+                    ),
+                    [1.0, 1.0, 1.0],
+                )
             };
             if asset.placements.is_empty() {
                 asset.placements.push(super::instances::Placement {
@@ -2332,7 +2592,7 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
     let anatomy_active_asset_id = if super::locomotion::anatomy_xray_active() {
         PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
-            if br.active_subject_id == EXPLORER_TIM_SUBJECT_ID {
+            if is_explorer_tim_subject(&br.active_subject_id) {
                 Some(humancentrichealth_asset_spec(&br.active_anatomy_organ).0)
             } else {
                 None
@@ -2341,13 +2601,18 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
     } else {
         None
     };
+    let anatomy_mesh_mounted = anatomy_active_asset_id
+        .as_deref()
+        .map(|aid| w.scene.assets.iter().any(|a| a.id == aid))
+        .unwrap_or(false);
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
         if asset.id == "player-explorer-male" || asset.id == "player-explorer-female" {
             let show = asset.id == active_asset_id
                 && !hide_in_cockpit
-                && !super::space_taxi::walk_avatar_hidden();
+                && !super::space_taxi::walk_avatar_hidden()
+                && !anatomy_mesh_mounted;
             let aid = asset.id.clone();
             if show {
                 changed |= upsert_single_placement(
@@ -3934,6 +4199,102 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         })?;
     }
 
+    // In-World 3D Zone Navigator Listener (B4-02): keeps every zone jump inside the 3D world.
+    let s_zone = state.clone();
+    event(win.unchecked_ref(), "webizen:navigate-zone", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let zone_raw = detail_str(&detail, "zone_id")
+            .or_else(|| detail_str(&detail, "id"))
+            .or_else(|| detail_str(&detail, "zone"))
+            .unwrap_or_default();
+        let zone_key = zone_raw.trim().trim_start_matches('#').to_ascii_lowercase();
+        let label = detail_str(&detail, "label")
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| {
+                if zone_key.is_empty() {
+                    "Coordinate Bookmark".to_string()
+                } else {
+                    zone_key.replace('-', " ")
+                }
+            });
+        let lat = detail_f64(&detail, "lat");
+        let lon = detail_f64(&detail, "lon");
+
+        match zone_key.as_str() {
+            "field-studio" | "cotter-field-studio" | "campsite" | "campsite-clearing" => {
+                relocate_to_place(
+                    &s_zone,
+                    CAMPSITE_SPAWN_X,
+                    CAMPSITE_SPAWN_Z,
+                    CAMPSITE_SPAWN_YAW_RAD,
+                    "Field Studio & Camp",
+                    Some("field-studio"),
+                    true,
+                );
+            }
+            "cotter-campground" | "community-grounds" | "cotter-bend" | "cotter-bend-campground"
+            | "community" => {
+                relocate_to_place(
+                    &s_zone,
+                    52.0,
+                    148.0,
+                    -0.85,
+                    "Cotter Campground & Community Grounds",
+                    Some("community-grounds"),
+                    true,
+                );
+            }
+            "talbingo-jounama" | "talbingo" | "jounama" | "jounama-pondage" => {
+                relocate_to_place(
+                    &s_zone,
+                    18.5,
+                    22.0,
+                    0.72,
+                    "Talbingo / Jounama Pondage",
+                    Some("talbingo-jounama"),
+                    true,
+                );
+                text(
+                    "native-world-status",
+                    "Talbingo / Jounama Pondage (-35.5850°, 148.3000°) — streaming coordinate bookmark",
+                );
+            }
+            "earth-solar-orbit" | "space" | "orbit" | "solar-orbit" => {
+                if let Some(win) = web_sys::window() {
+                    let _ = win.location().set_hash("#earth-solar-orbit");
+                }
+                super::ui::emit_custom_event(
+                    "webizen:manifold-select",
+                    &json!({ "hash": "earth-solar-orbit" }),
+                );
+                text("native-world-status", "Switching to Earth & Solar Orbit.");
+            }
+            _ => {
+                let (vx, vz, vyaw, vlabel) = resolve_place_coords(&zone_key)
+                    .map(|(x, z, y, l)| (x, z, y, l.to_string()))
+                    .unwrap_or_else(|| (16.8, 18.3, 0.45, label.clone()));
+                relocate_to_place(
+                    &s_zone,
+                    vx,
+                    vz,
+                    vyaw,
+                    &vlabel,
+                    if zone_key.is_empty() { None } else { Some(&zone_key) },
+                    true,
+                );
+                let toast = match (lat, lon) {
+                    (Some(la), Some(lo)) => {
+                        format!("{label} ({la:.4}°, {lo:.4}°) — streaming coordinate bookmark")
+                    }
+                    _ => format!("{label} — streaming coordinate bookmark"),
+                };
+                text("native-world-status", &toast);
+            }
+        }
+    })?;
+
     // Subject-Aware Anatomy CustomEvents:
     // - webizen:anatomy-toggle (+ legacy webizen:anatomy-xray-toggle)
     // - webizen:anatomy-select-organ (streams discrete humancentrichealth .10d organ onto Tim)
@@ -3956,7 +4317,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         let organ = detail
             .as_ref()
             .and_then(|d| detail_str(d, "organ").or_else(|| detail_str(d, "id")))
-            .unwrap_or_else(|| "adult-male-hero".to_string());
+            .unwrap_or_else(|| "whole-body-ecorche".to_string());
         apply_subject_aware_anatomy(
             &s_organ,
             Some(true),
@@ -5411,12 +5772,7 @@ fn apply_subject_aware_anatomy(
             let mut br = b.borrow_mut();
             if let Some(raw_sub) = explicit_subject {
                 let clean = raw_sub.trim().to_ascii_lowercase();
-                if clean.is_empty()
-                    || matches!(
-                        clean.as_str(),
-                        "explorer-tim" | "tim" | "homo-sapiens" | "homo-sapiens-male" | "self"
-                    )
-                {
+                if is_explorer_tim_subject(&clean) {
                     br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
                     br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
                 } else {
@@ -5435,19 +5791,28 @@ fn apply_subject_aware_anatomy(
                     br.active_subject_id = clean;
                     br.active_subject_label = label;
                 }
-            } else if explicit_organ.is_some() {
+            } else if explicit_organ.is_some() || is_explorer_tim_subject(&br.active_subject_id) {
                 br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
                 br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
             }
 
             if let Some(raw_org) = explicit_organ {
-                br.active_anatomy_organ = sanitize_anatomy_organ(&raw_org);
+                br.active_anatomy_organ = clean_anatomy_organ_slug(&raw_org);
             }
 
-            let sub_id = br.active_subject_id.clone();
-            let sub_label = br.active_subject_label.clone();
+            let is_tim_now = is_explorer_tim_subject(&br.active_subject_id);
+            let sub_id = if is_tim_now {
+                EXPLORER_TIM_SUBJECT_ID.to_string()
+            } else {
+                br.active_subject_id.clone()
+            };
+            let sub_label = if is_tim_now {
+                EXPLORER_TIM_SUBJECT_LABEL.to_string()
+            } else {
+                br.active_subject_label.clone()
+            };
             let org = br.active_anatomy_organ.clone();
-            let species_pos = if sub_id != EXPLORER_TIM_SUBJECT_ID {
+            let species_pos = if !is_tim_now {
                 br.last_inspected_placement
                     .as_ref()
                     .and_then(|pid| br.placements.iter().find(|p| &p.id == pid))
@@ -5456,7 +5821,7 @@ fn apply_subject_aware_anatomy(
             } else {
                 None
             };
-            let has_rhizo = if sub_id != EXPLORER_TIM_SUBJECT_ID {
+            let has_rhizo = if !is_tim_now {
                 br.species_entries
                     .iter()
                     .find(|s| s.slug == sub_id)
@@ -5476,22 +5841,33 @@ fn apply_subject_aware_anatomy(
             )
         });
 
-    let is_tim = subject_id == EXPLORER_TIM_SUBJECT_ID;
-    let species_class = if is_tim { "homo-sapiens-male" } else { "species" };
-    let organ_val = if is_tim {
-        json!(organ)
+    let is_tim = is_explorer_tim_subject(&subject_id);
+    let payload = if is_tim {
+        json!({
+            "active": next_active,
+            "kind": "personal",
+            "taxon": "tim-homo-sapiens",
+            "subject_id": EXPLORER_TIM_SUBJECT_ID,
+            "subject_label": EXPLORER_TIM_SUBJECT_LABEL,
+            "label": EXPLORER_TIM_SUBJECT_LABEL,
+            "species_class": "homo-sapiens-male",
+            "organ": organ,
+            "custody": "sanctuary-private",
+            "clinical_gate": "held-pending-qualified-review",
+        })
     } else {
-        serde_json::Value::Null
+        json!({
+            "active": next_active,
+            "kind": "species",
+            "subject_id": subject_id,
+            "subject_label": subject_label,
+            "label": subject_label,
+            "species_class": "species",
+            "organ": serde_json::Value::Null,
+            "custody": "sanctuary-private",
+            "clinical_gate": "held-pending-qualified-review",
+        })
     };
-    let payload = json!({
-        "active": next_active,
-        "subject_id": subject_id,
-        "subject_label": subject_label,
-        "species_class": species_class,
-        "organ": organ_val,
-        "custody": "sanctuary-private",
-        "clinical_gate": "held-pending-qualified-review",
-    });
 
     if let Ok(mut w) = state.try_borrow_mut() {
         super::locomotion::set_anatomy_xray(&mut w, next_active);
@@ -7941,6 +8317,28 @@ mod tests {
             lung_url,
             "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-lung-left/main/dist/lung-left-v2-emf.10d"
         );
+        let (ecorche_id, ecorche_url) = humancentrichealth_asset_spec("whole-body-ecorche");
+        assert_eq!(ecorche_id, "humancentrichealth-adult-male-hero");
+        assert_eq!(ecorche_url, hero_url);
+        let (lungs_id, lungs_url) = humancentrichealth_asset_spec("lungs");
+        assert_eq!(lungs_id, "humancentrichealth-organ-lung-left");
+        assert_eq!(lungs_url, lung_url);
+        let (kidneys_id, kidneys_url) = humancentrichealth_asset_spec("kidneys");
+        assert_eq!(kidneys_id, "humancentrichealth-organ-kidney-left");
+        assert_eq!(
+            kidneys_url,
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-kidney-left/main/dist/kidney-left-v2-emf.10d"
+        );
+        assert!(is_explorer_tim_subject(""));
+        assert!(is_explorer_tim_subject("explorer-tim"));
+        assert!(is_explorer_tim_subject("tim"));
+        assert!(is_explorer_tim_subject("tim-homo-sapiens"));
+        assert!(is_explorer_tim_subject("explorer-male-v3-skl1"));
+        assert!(is_explorer_tim_subject("homo-sapiens"));
+        assert!(!is_explorer_tim_subject("macropus-giganteus"));
+        assert!(is_community_grounds_place("#community-grounds"));
+        assert!(is_community_grounds_place("cotter-campground"));
+        assert!(resolve_place_coords("talbingo-jounama").is_some());
         assert_eq!(sanitize_anatomy_organ("../evil/path"), "evilpath");
     }
 }

@@ -67,13 +67,13 @@ place:se-australia-catchment
     rel:intentecoRepo "https://github.com/intenteco/eucalyptus-dalrympleana" ;
     rel:canonicalUrl "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/eucalyptus-dalrympleana.10d" ;
-    rel:canonicalSha256 "14b186043659a9ee2b59dc4f7bb36846679f754c1f96b7df51cc78013ad5d21c" ;
+    rel:canonicalSha256 "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d" ;
     rel:sidecarTaxonQ42 "/intenteco/eucalyptus-dalrympleana/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-field.emf" ;
     rel:placementCount 22 ;
-    rel:rhizosphereUrl "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-rhizosphere-68b7cb809d80.10d" ;
-    rel:abovegroundLod1Url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground_lod1-1c4c96775c8d.10d" ;
-    rel:lod0Url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod0-1119f5442cf5.10d" .
+    rel:rhizosphereUrl "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-rhizosphere.10d" ;
+    rel:abovegroundLod1Url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d" ;
+    rel:lod0Url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod0-f8ea365dbd41.10d" .
 
 <did:q42:taxon:eucalyptus-regnans>
     a dwc:Taxon , dcat:Dataset ;
