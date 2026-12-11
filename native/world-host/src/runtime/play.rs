@@ -296,6 +296,9 @@ struct LivePlayBridge {
     last_flight_speed_mps: f64,
     space_clock_s: f64,
     star_dome: super::hyg_star_dome::HygStarDome,
+    celestial_sky: super::celestial_sky::SkySession,
+    active_era_vehicle_asset_id: Option<String>,
+    era_vehicle_stream_inflight: BTreeSet<String>,
     plenum: PlenumRuntimeState,
 }
 
@@ -387,6 +390,9 @@ impl LivePlayBridge {
             last_flight_speed_mps: 0.0,
             space_clock_s: 0.0,
             star_dome: super::hyg_star_dome::HygStarDome::fallback_seed(),
+            celestial_sky: super::celestial_sky::SkySession::new(),
+            active_era_vehicle_asset_id: None,
+            era_vehicle_stream_inflight: BTreeSet::new(),
             plenum: PlenumRuntimeState::default(),
         }
     }
@@ -1301,9 +1307,406 @@ fn clamp_outside_camp_obstacles(x: f64, z: f64, radius: f64) -> (f64, f64) {
     })
 }
 
+fn parse_weather_regime(raw: &str) -> Option<super::celestial_sky::WeatherRegime> {
+    use super::celestial_sky::WeatherRegime;
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "clear" | "clear-cirrus" | "clear_cirrus" | "clearcirrus" | "cirrus" | "sunny" => {
+            Some(WeatherRegime::ClearCirrus)
+        }
+        "cumulus" | "fair" | "fair-cumulus" | "fair_cumulus" | "faircumulus" => {
+            Some(WeatherRegime::FairCumulus)
+        }
+        "overcast" | "stratus" | "overcast-stratus" | "overcast_stratus" | "overcaststratus"
+        | "cloudy" => Some(WeatherRegime::OvercastStratus),
+        "rain" | "squall" | "squall-rain" | "squall_rain" | "squallrain" | "rain-squall"
+        | "rain_squall" => Some(WeatherRegime::SquallRain),
+        "thunderstorm" | "storm" | "lightning" | "supercell" => Some(WeatherRegime::Thunderstorm),
+        _ => None,
+    }
+}
+
+fn weather_regime_sky_params(
+    regime: super::celestial_sky::WeatherRegime,
+) -> (u32, [f64; 4], f32) {
+    use super::celestial_sky::WeatherRegime;
+    match regime {
+        WeatherRegime::ClearCirrus => (0, [0.38, 0.62, 0.88, 1.0], 0.10),
+        WeatherRegime::FairCumulus => (1, [0.42, 0.60, 0.80, 1.0], 0.00),
+        WeatherRegime::OvercastStratus => (2, [0.44, 0.49, 0.54, 1.0], -0.22),
+        WeatherRegime::SquallRain => (3, [0.28, 0.34, 0.40, 1.0], -0.42),
+        WeatherRegime::Thunderstorm => (3, [0.18, 0.22, 0.29, 1.0], -0.58),
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct EraVehicleSpec {
+    canonical_id: &'static str,
+    asset_id: Option<&'static str>,
+    asset_url: Option<&'static str>,
+    toast_label: &'static str,
+    kerb_mass_kg: f64,
+    top_speed_kmh: f64,
+    accel_mps2: f64,
+    brake_mps2: f64,
+    max_steer_deg: f64,
+    length_m: f64,
+    wheelbase_m: f64,
+    drivetrain: super::vehicle::Drivetrain,
+}
+
+impl EraVehicleSpec {
+    fn to_descriptor(&self) -> VehicleDescriptor {
+        let mut desc = VehicleDescriptor::default_passat_b7_jayco();
+        desc.id = self.canonical_id.to_string();
+        desc.title = self.toast_label.to_string();
+        desc.tow_vehicle.asset_10d_url = self.asset_url.map(str::to_string);
+        desc.tow_vehicle.kerb_mass_kg = self.kerb_mass_kg;
+        desc.tow_vehicle.top_speed_kmh = self.top_speed_kmh;
+        desc.tow_vehicle.accel_mps2 = self.accel_mps2;
+        desc.tow_vehicle.brake_mps2 = self.brake_mps2;
+        desc.tow_vehicle.max_steer_deg = self.max_steer_deg;
+        desc.tow_vehicle.length_m = self.length_m;
+        desc.tow_vehicle.wheelbase_m = self.wheelbase_m;
+        desc.tow_vehicle.drivetrain = self.drivetrain;
+        desc
+    }
+}
+
+fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
+    use super::vehicle::Drivetrain;
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "peugeot-306-cabriolet-red" | "peugeot-306-cabriolet" | "peugeot" => Some(EraVehicleSpec {
+            canonical_id: "peugeot-306-cabriolet-red",
+            asset_id: Some("era-vehicle-peugeot-306-cabriolet-red"),
+            asset_url: Some(
+                "/production/cotter-drive/assets/peugeot-306-cabriolet-red-neural-skl1-805ba18581cf.10d",
+            ),
+            toast_label: "1998 Peugeot 306 Cabriolet (FWD)",
+            kerb_mass_kg: 1215.0,
+            top_speed_kmh: 138.0,
+            accel_mps2: 3.9,
+            brake_mps2: 9.2,
+            max_steer_deg: 36.0,
+            length_m: 4.18,
+            wheelbase_m: 2.58,
+            drivetrain: Drivetrain::Fwd,
+        }),
+        "subaru-liberty-wagon-1996-white" | "subaru-liberty-1996" | "subaru" => {
+            Some(EraVehicleSpec {
+                canonical_id: "subaru-liberty-wagon-1996-white",
+                asset_id: Some("era-vehicle-subaru-liberty-wagon-1996-white"),
+                asset_url: Some(
+                    "/production/cotter-drive/assets/subaru-liberty-wagon-1996-white-neural-skl1-a43d3524db46.10d",
+                ),
+                toast_label: "1996 Subaru Liberty Wagon (AWD)",
+                kerb_mass_kg: 1365.0,
+                top_speed_kmh: 132.0,
+                accel_mps2: 3.6,
+                brake_mps2: 8.8,
+                max_steer_deg: 34.0,
+                length_m: 4.67,
+                wheelbase_m: 2.63,
+                drivetrain: Drivetrain::Awd,
+            })
+        }
+        "volvo-xc70-2006-grey" | "volvo-xc70-2006" | "volvo" => Some(EraVehicleSpec {
+            canonical_id: "volvo-xc70-2006-grey",
+            asset_id: Some("era-vehicle-volvo-xc70-2006-grey"),
+            asset_url: Some(
+                "/production/cotter-drive/assets/volvo-xc70-2006-grey-neural-skl1-7d41824a8717.10d",
+            ),
+            toast_label: "2006 Volvo XC70 (AWD)",
+            kerb_mass_kg: 1715.0,
+            top_speed_kmh: 130.0,
+            accel_mps2: 3.2,
+            brake_mps2: 8.4,
+            max_steer_deg: 31.5,
+            length_m: 4.73,
+            wheelbase_m: 2.76,
+            drivetrain: Drivetrain::Awd,
+        }),
+        "audi-a4-avant-2009-silver" | "audi-a4-avant-2009" | "audi" => Some(EraVehicleSpec {
+            canonical_id: "audi-a4-avant-2009-silver",
+            asset_id: Some("era-vehicle-audi-a4-avant-2009-silver"),
+            asset_url: Some(
+                "/production/cotter-drive/assets/audi-a4-avant-2009-silver-neural-skl1-43594c3f9c5d.10d",
+            ),
+            toast_label: "2009 Audi A4 Avant (Quattro AWD)",
+            kerb_mass_kg: 1580.0,
+            top_speed_kmh: 140.0,
+            accel_mps2: 4.2,
+            brake_mps2: 9.5,
+            max_steer_deg: 33.0,
+            length_m: 4.70,
+            wheelbase_m: 2.81,
+            drivetrain: Drivetrain::Awd,
+        }),
+        "vw-transporter-van" | "van" | "vw-transporter" | "transporter" | "touring-campervan" => {
+            Some(EraVehicleSpec {
+                canonical_id: "vw-transporter-van",
+                asset_id: Some("era-vehicle-vw-transporter-van"),
+                asset_url: Some(
+                    "/production/cotter-drive/assets/touring-campervan-8f6a4e846f45.10d",
+                ),
+                toast_label: "VW Transporter Touring Van (RWD)",
+                kerb_mass_kg: 2180.0,
+                top_speed_kmh: 118.0,
+                accel_mps2: 2.5,
+                brake_mps2: 7.6,
+                max_steer_deg: 30.0,
+                length_m: 4.90,
+                wheelbase_m: 3.00,
+                drivetrain: Drivetrain::Rwd,
+            })
+        }
+        "passat-b7-jayco" | "passat-b7" | "car-passat-b7" | "passat" | "default" => {
+            Some(EraVehicleSpec {
+                canonical_id: "passat-b7-jayco",
+                asset_id: None,
+                asset_url: None,
+                toast_label: "VW Passat B7 Wagon (FWD)",
+                kerb_mass_kg: 1620.0,
+                top_speed_kmh: 135.0,
+                accel_mps2: 3.4,
+                brake_mps2: 8.5,
+                max_steer_deg: 32.0,
+                length_m: 4.77,
+                wheelbase_m: 2.71,
+                drivetrain: Drivetrain::Fwd,
+            })
+        }
+        _ => None,
+    }
+}
+
+fn resolve_place_coords(raw: &str) -> Option<(f64, f64, f64, &'static str)> {
+    match raw.trim().trim_start_matches('#').to_ascii_lowercase().as_str() {
+        "cotter-field-studio" | "field-studio" | "campsite" | "campsite-clearing" | "forest"
+        | "forestcampsite" | "forest-campsite" => Some((
+            CAMPSITE_SPAWN_X,
+            CAMPSITE_SPAWN_Z,
+            CAMPSITE_SPAWN_YAW_RAD,
+            "Field Studio",
+        )),
+        "road" | "corridor" | "roadcorridor" | "road-corridor" | "riparian-creek"
+        | "creek-crossing" => Some((16.8, 18.3, 0.45, "Riparian Creek Crossing")),
+        "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds" | "cotter"
+        | "cotter-bend" | "cotter-bend-picnic" | "cotter-campground"
+        | "cotter-bend-campground" => Some((52.0, 148.0, -0.85, "Cotter & Community Grounds")),
+        "star-taxi-pad" | "field-studio/star-taxi-pad" => {
+            Some((-18.0, 28.6, std::f64::consts::PI, "Star Taxi Pad"))
+        }
+        _ => None,
+    }
+}
+
+/// Compute a safe viewing/landing point ~3.5 m back along the approach vector from a visited
+/// species or camp object, clamped outside camp obstacles and raised above water level + 0.35 m.
+fn compute_safe_visit_landing<G, C>(
+    target_x: f64,
+    target_z: f64,
+    from_x: f64,
+    from_z: f64,
+    ground_at: G,
+    clamp_obstacles: C,
+) -> (f64, f64, f64, f64)
+where
+    G: Fn(f64, f64) -> f64,
+    C: Fn(f64, f64, f64) -> (f64, f64),
+{
+    const VISIT_OFFSET_M: f64 = 3.5;
+    const OBSTACLE_CLEARANCE_M: f64 = 0.55;
+    let min_dry_y = super::vehicle::CATCHMENT_WATER_LEVEL_M + 0.35;
+
+    let dx = from_x - target_x;
+    let dz = from_z - target_z;
+    let dist = dx.hypot(dz);
+    let (nx, nz) = if dist > 0.25 {
+        (dx / dist, dz / dist)
+    } else {
+        (0.0, 1.0)
+    };
+
+    let (mut best_x, mut best_z) = clamp_obstacles(
+        target_x + nx * VISIT_OFFSET_M,
+        target_z + nz * VISIT_OFFSET_M,
+        OBSTACLE_CLEARANCE_M,
+    );
+    let mut best_ground = ground_at(best_x, best_z);
+
+    // If the approach side falls over water, probe surrounding bearings at 3.5 m for a dry bank.
+    if best_ground < min_dry_y {
+        let bearings: [(f64, f64); 8] = [
+            (0.0, 1.0),
+            (1.0, 0.0),
+            (0.0, -1.0),
+            (-1.0, 0.0),
+            (0.7071, 0.7071),
+            (-0.7071, 0.7071),
+            (0.7071, -0.7071),
+            (-0.7071, -0.7071),
+        ];
+        for (bx, bz) in bearings {
+            let (cx, cz) = clamp_obstacles(
+                target_x + bx * VISIT_OFFSET_M,
+                target_z + bz * VISIT_OFFSET_M,
+                OBSTACLE_CLEARANCE_M,
+            );
+            let gy = ground_at(cx, cz);
+            if gy > best_ground {
+                best_x = cx;
+                best_z = cz;
+                best_ground = gy;
+            }
+        }
+    }
+
+    let safe_y = best_ground.max(min_dry_y);
+    let facing_yaw = (best_x - target_x).atan2(best_z - target_z);
+    (best_x, safe_y, best_z, facing_yaw)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn request_era_vehicle_stream(_state: &Shared, _asset_id: String, _asset_url: String) {}
+
+#[cfg(target_arch = "wasm32")]
+fn request_era_vehicle_stream(state: &Shared, asset_id: String, asset_url: String) {
+    let already_mounted = state
+        .try_borrow()
+        .ok()
+        .map(|w| {
+            let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
+            if w.resident_js_assets.is_some() {
+                has_scene_asset && super::dynamic_world::resident_has_id(&w, &asset_id)
+            } else {
+                has_scene_asset
+            }
+        })
+        .unwrap_or(false);
+    if already_mounted {
+        let rig = PLAY_BRIDGE.with(|b| b.borrow().vehicle.clone());
+        if let Ok(mut w) = state.try_borrow_mut() {
+            sync_vehicle_scene_placements(&mut w, &rig);
+        }
+        return;
+    }
+    let inflight = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        if br.era_vehicle_stream_inflight.contains(&asset_id) {
+            true
+        } else {
+            br.era_vehicle_stream_inflight.insert(asset_id.clone());
+            false
+        }
+    });
+    if inflight {
+        return;
+    }
+    let asset = Asset {
+        id: asset_id.clone(),
+        url: asset_url,
+        colour: [1.0, 1.0, 1.0, 1.0],
+        sha256: String::new(),
+        placements: vec![super::instances::Placement {
+            id: format!("live-{asset_id}"),
+            translation: [0.0, -500.0, 0.0],
+            rotation: [0.0, 0.0, 0.0, 1.0],
+            scale: [0.01, 0.01, 0.01],
+        }],
+    };
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+            "era-vehicle-swap",
+            asset,
+            0,
+            &s,
+            &dw,
+        )
+        .await;
+        let rig = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            br.era_vehicle_stream_inflight.remove(&asset_id);
+            br.vehicle.clone()
+        });
+        if let Ok(mut w) = s.try_borrow_mut() {
+            sync_vehicle_scene_placements(&mut w, &rig);
+        }
+    });
+}
+
+fn relocate_to_place(
+    state: &Shared,
+    x: f64,
+    z: f64,
+    yaw: f64,
+    label: &str,
+    place_slug: Option<&str>,
+    teleport_vehicle: bool,
+) {
+    let min_dry_y = super::vehicle::CATCHMENT_WATER_LEVEL_M + 0.35;
+    let (rig, safe_y) = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let region = br.drive_region.clone();
+        let gy = if let Some(region) = region {
+            let h = region.height(x, z).max(min_dry_y);
+            if teleport_vehicle || br.vehicle.active {
+                br.vehicle.teleport_to(x, z, yaw, |px, pz| region.height(px, pz));
+            }
+            h
+        } else {
+            let h = live_ground_at(x, z, None).max(min_dry_y);
+            if teleport_vehicle || br.vehicle.active {
+                br.vehicle
+                    .teleport_to(x, z, yaw, |px, pz| live_ground_at(px, pz, None));
+            }
+            h
+        };
+        if let Some(slug) = place_slug {
+            br.telemetry.active_place = slug.to_string();
+        }
+        let rig = br.vehicle.clone();
+        br.vehicle_camera.snap_to_rig(&rig);
+        (rig, gy)
+    });
+    if let Ok(mut w) = state.try_borrow_mut() {
+        let (safe_wx, safe_wz) = clamp_outside_camp_obstacles(x + 2.0, z + 1.5, 0.55);
+        let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+        let safe_wy = live_ground_at(safe_wx, safe_wz, region.as_deref()).max(min_dry_y);
+        if rig.active {
+            apply_vehicle_scene_placements(&mut w, &rig);
+            apply_vehicle_camera(&mut w, &rig);
+        } else if current_mode() == MovementMode::WalkExplore {
+            super::locomotion::place_walker_at(
+                &mut w,
+                safe_wx,
+                safe_wy,
+                safe_wz,
+                yaw as f32,
+                true,
+            );
+            apply_vehicle_scene_placements(&mut w, &rig);
+        } else {
+            w.camera.target = [x as f32, (safe_y + 1.5) as f32, z as f32];
+            w.goal.target = w.camera.target;
+            let _ = set_camera(&mut w);
+            apply_vehicle_scene_placements(&mut w, &rig);
+        }
+        let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+        let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+        flush_resident_instances(&mut w);
+        publish_ewm_state(&mut w);
+    }
+    publish_vehicle_state(&rig);
+    text("native-world-status", &format!("Arrived at {label}."));
+}
+
 fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     let has_vehicle_assets = w.scene.assets.iter().any(|a| {
-        a.id.starts_with("car-passat-b7--") || a.id.starts_with("vintage-windup-camper--")
+        a.id.starts_with("car-passat-b7--")
+            || a.id.starts_with("vintage-windup-camper--")
+            || a.id.starts_with("era-vehicle-")
     });
     if !has_vehicle_assets || w.upload.is_null() {
         return false;
@@ -1314,7 +1717,14 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     const CAMPER_BAKED_ORIGIN: [f64; 3] = [-21.0, 4.490922, 28.0];
     const CAMPER_BAKED_YAW: f64 = 0.0;
 
-    let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+    let (region, active_era_asset) = PLAY_BRIDGE.with(|b| {
+        let br = b.borrow();
+        (br.drive_region.clone(), br.active_era_vehicle_asset_id.clone())
+    });
+    let active_era_ready = active_era_asset
+        .as_deref()
+        .map(|id| w.scene.assets.iter().any(|a| a.id == id))
+        .unwrap_or(false);
     let car_fallback_y = rig.wheels.contact_y.iter().sum::<f64>() * 0.25;
     let (car_plane_y, car_pitch, car_roll) = sample_footprint_plane(
         rig.x,
@@ -1340,11 +1750,14 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     let camper_ground_y = camper_plane_y + 0.06;
     let hide_car_for_cockpit = rig.camera_mode == DriveCameraMode::CockpitDriver;
     let hide_trailer = !rig.trailer_present;
+    // Retracted stabilizer jacks lift the trailer +0.04 m with a slight hitched drawbar pitch.
+    let hitch_jack_lift = if rig.trailer.hitch_attached { 0.04 } else { 0.0 };
+    let hitch_drawbar_pitch = if rig.trailer.hitch_attached { 0.015 } else { 0.0 };
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
         if asset.id.starts_with("car-passat-b7--") {
-            let (t, q, sc) = if hide_car_for_cockpit {
+            let (t, q, sc) = if hide_car_for_cockpit || active_era_ready {
                 ([rig.x, car_ground_y - 500.0, rig.z], [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
             } else {
                 baked_mesh_placement_3d(
@@ -1356,6 +1769,32 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                     car_roll,
                     [1.0, 1.0, 1.0],
                 )
+            };
+            if asset.placements.is_empty() {
+                asset.placements.push(super::instances::Placement {
+                    id: format!("live-{}", asset.id),
+                    translation: t,
+                    rotation: q,
+                    scale: sc,
+                });
+            } else {
+                asset.placements[0].translation = t;
+                asset.placements[0].rotation = q;
+                asset.placements[0].scale = sc;
+            }
+            changed = true;
+        } else if asset.id.starts_with("era-vehicle-") {
+            let is_selected = active_era_ready
+                && active_era_asset.as_deref() == Some(asset.id.as_str())
+                && !hide_car_for_cockpit;
+            let (t, q, sc) = if is_selected {
+                (
+                    [rig.x, car_ground_y, rig.z],
+                    quat_yaw_pitch_roll(rig.yaw + std::f64::consts::PI, car_pitch, car_roll),
+                    [1.0, 1.0, 1.0],
+                )
+            } else {
+                ([rig.x, car_ground_y - 500.0, rig.z], [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
             };
             if asset.placements.is_empty() {
                 asset.placements.push(super::instances::Placement {
@@ -1394,9 +1833,13 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
-                    [rig.trailer.x, camper_ground_y + y_offset, rig.trailer.z],
+                    [
+                        rig.trailer.x,
+                        camper_ground_y + y_offset + hitch_jack_lift,
+                        rig.trailer.z,
+                    ],
                     rig.trailer.yaw,
-                    camper_pitch,
+                    camper_pitch + hitch_drawbar_pitch,
                     camper_roll,
                     [1.0, 1.0, 1.0],
                 )
@@ -2317,14 +2760,17 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 let attached = br.vehicle.toggle_hitch();
                 (was_hitched, false, attached, br.vehicle.clone())
             });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                sync_vehicle_scene_placements(&mut w, &rig);
+            }
             text(
                 "native-world-status",
                 if too_far || (!was_hitched && !attached) {
                     "Move closer to camper hitch."
                 } else if attached {
-                    "Camper/trailer hitched."
+                    "Camper trailer hitched — stabilizer jacks retracted (+4 cm clearance)."
                 } else {
-                    "Camper/trailer unhitched."
+                    "Camper trailer unhitched — stabilizer jacks lowered."
                 },
             );
             publish_vehicle_state(&rig);
@@ -2442,12 +2888,18 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 let on = br.vehicle.toggle_headlights();
                 (on, br.vehicle.clone())
             });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                w.receipt["vehicle_headlights"] = json!({
+                    "on": on,
+                    "vehicle_id": rig.descriptor.id,
+                });
+            }
             text(
                 "native-world-status",
                 if on {
-                    "Passat headlights ON."
+                    "Headlights ON"
                 } else {
-                    "Passat headlights OFF."
+                    "Headlights OFF"
                 },
             );
             publish_vehicle_state(&rig);
@@ -2594,6 +3046,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     })?;
 
     // CustomEvent: webizen:hitch-toggle
+    let s_hitch = state.clone();
     event(win.unchecked_ref(), "webizen:hitch-toggle", move |e| {
         let desired = event_detail(&e).and_then(|d| detail_bool(&d, "attached"));
         let (was_hitched, too_far, attached, rig) = PLAY_BRIDGE.with(|b| {
@@ -2624,20 +3077,24 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             };
             (was_hitched, false, attached, br.vehicle.clone())
         });
+        if let Ok(mut w) = s_hitch.try_borrow_mut() {
+            sync_vehicle_scene_placements(&mut w, &rig);
+        }
         text(
             "native-world-status",
             if too_far || (!was_hitched && !attached) {
                 "Move closer to camper hitch."
             } else if attached {
-                "Jayco camper hitched to VW Passat B7."
+                "Camper trailer hitched — stabilizer jacks retracted (+4 cm clearance)."
             } else {
-                "Jayco camper unhitched."
+                "Camper trailer unhitched — stabilizer jacks lowered."
             },
         );
         publish_vehicle_state(&rig);
     })?;
 
     // CustomEvent: webizen:headlights-toggle
+    let s_lights = state.clone();
     event(win.unchecked_ref(), "webizen:headlights-toggle", move |e| {
         let desired = event_detail(&e)
             .and_then(|d| detail_bool(&d, "on").or_else(|| detail_bool(&d, "active")));
@@ -2652,12 +3109,18 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             };
             (on, br.vehicle.clone())
         });
+        if let Ok(mut w) = s_lights.try_borrow_mut() {
+            w.receipt["vehicle_headlights"] = json!({
+                "on": on,
+                "vehicle_id": rig.descriptor.id,
+            });
+        }
         text(
             "native-world-status",
             if on {
-                "Headlights ON."
+                "Headlights ON"
             } else {
-                "Headlights OFF."
+                "Headlights OFF"
             },
         );
         publish_vehicle_state(&rig);
@@ -2694,73 +3157,73 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         let Some(detail) = event_detail(&e) else {
             return;
         };
-        let stop_coords = if let (Some(x), Some(z)) = (detail_f64(&detail, "x"), detail_f64(&detail, "z")) {
-            let yaw = detail_f64(&detail, "yaw").unwrap_or(CAMPSITE_SPAWN_YAW_RAD);
+        if let (Some(x), Some(z)) = (detail_f64(&detail, "x"), detail_f64(&detail, "z")) {
             let custom_lbl = detail_str(&detail, "label").unwrap_or_else(|| "Selected station".into());
-            Some((x, z, yaw, custom_lbl))
-        } else {
-            let key = detail_str(&detail, "stop")
-                .or_else(|| detail_str(&detail, "id"))
-                .or_else(|| detail_str(&detail, "zone"))
-                .unwrap_or_default()
-                .trim()
-                .to_ascii_lowercase();
-            match key.as_str() {
-                "cotter-field-studio" | "field-studio" | "campsite" | "campsite-clearing"
-                | "forest" | "forestcampsite" | "forest-campsite" => {
-                    Some((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z, CAMPSITE_SPAWN_YAW_RAD, "Field Studio".into()))
-                }
-                "road" | "corridor" | "roadcorridor" | "road-corridor" => {
-                    Some((16.8, 18.3, 0.45, "Riparian Creek Crossing".into()))
-                }
-                "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds"
-                | "cotter" | "cotter-bend" | "cotter-bend-picnic" | "cotter-campground"
-                | "cotter-bend-campground" => {
-                    Some((52.0, 148.0, -0.85, "Community Grounds".into()))
-                }
-                "star-taxi-pad" | "field-studio/star-taxi-pad" => {
-                    Some((-18.0, 28.6, std::f64::consts::PI, "Star Taxi Pad".into()))
-                }
-                _ => None,
-            }
-        };
-        let Some((x, z, yaw, label)) = stop_coords else {
-            return;
-        };
-        let (rig, ground_y) = PLAY_BRIDGE.with(|b| {
-            let mut br = b.borrow_mut();
-            let region = br.drive_region.clone();
-            let gy = if let Some(region) = region {
-                let h = region.height(x, z);
-                br.vehicle.teleport_to(x, z, yaw, |px, pz| region.height(px, pz));
-                h
+            let (from_x, from_z) = if current_mode() == MovementMode::WalkExplore {
+                let (pos, _, _, _) = super::locomotion::walker_pose();
+                (pos[0], pos[2])
             } else {
-                let h = live_ground_at(x, z, None);
-                br.vehicle.teleport_to(x, z, yaw, |px, pz| live_ground_at(px, pz, None));
-                h
+                s.try_borrow()
+                    .map(|w| (w.camera.target[0] as f64, w.camera.target[2] as f64))
+                    .unwrap_or((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z))
             };
-            let rig = br.vehicle.clone();
-            br.vehicle_camera.snap_to_rig(&rig);
-            (rig, gy)
-        });
-        if let Ok(mut w) = s.try_borrow_mut() {
-            if rig.active {
-                apply_vehicle_scene_placements(&mut w, &rig);
-                apply_vehicle_camera(&mut w, &rig);
-            } else if current_mode() == MovementMode::WalkExplore {
-                super::locomotion::place_walker_at(&mut w, x + 2.0, ground_y, z + 1.5, yaw as f32, true);
-            } else {
-                w.camera.target = [x as f32, ground_y as f32 + 1.5, z as f32];
-                w.goal.target = w.camera.target;
-                let _ = set_camera(&mut w);
+            let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+            let (land_x, land_y, land_z, facing_yaw) = compute_safe_visit_landing(
+                x,
+                z,
+                from_x,
+                from_z,
+                |px, pz| live_ground_at(px, pz, region.as_deref()),
+                |px, pz, r| clamp_outside_camp_obstacles(px, pz, r),
+            );
+            let rig = PLAY_BRIDGE.with(|b| {
+                let mut br = b.borrow_mut();
+                if br.vehicle.active {
+                    br.vehicle.teleport_to(land_x, land_z, facing_yaw, |px, pz| {
+                        live_ground_at(px, pz, region.as_deref())
+                    });
+                    let rig = br.vehicle.clone();
+                    br.vehicle_camera.snap_to_rig(&rig);
+                    rig
+                } else {
+                    br.vehicle.clone()
+                }
+            });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                if rig.active {
+                    apply_vehicle_scene_placements(&mut w, &rig);
+                    apply_vehicle_camera(&mut w, &rig);
+                } else if current_mode() == MovementMode::WalkExplore {
+                    super::locomotion::place_walker_at(
+                        &mut w,
+                        land_x,
+                        land_y,
+                        land_z,
+                        facing_yaw as f32,
+                        true,
+                    );
+                } else {
+                    w.camera.target = [land_x as f32, (land_y + 1.5) as f32, land_z as f32];
+                    w.goal.target = w.camera.target;
+                    let _ = set_camera(&mut w);
+                }
+                let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+                let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+                flush_resident_instances(&mut w);
+                publish_ewm_state(&mut w);
             }
-            let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
-            let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
-            flush_resident_instances(&mut w);
-            publish_ewm_state(&mut w);
+            publish_vehicle_state(&rig);
+            text("native-world-status", &format!("Arrived at {custom_lbl}."));
+            return;
         }
-        publish_vehicle_state(&rig);
-        text("native-world-status", &format!("Arrived at {label}."));
+        let key = detail_str(&detail, "stop")
+            .or_else(|| detail_str(&detail, "id"))
+            .or_else(|| detail_str(&detail, "zone"))
+            .unwrap_or_default();
+        if let Some((x, z, yaw, label)) = resolve_place_coords(&key) {
+            let slug = key.trim().trim_start_matches('#').to_ascii_lowercase();
+            relocate_to_place(&s, x, z, yaw, label, Some(&slug), true);
+        }
     })?;
 
     // CustomEvent: webizen:pedal-input (mobile touch pedals & steering buttons)
@@ -3283,6 +3746,162 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 "native-world-status",
                 &format!("OCS Star Taxi charted route engaged: {clean}. WASD/Arrows yield to free-fly."),
             );
+        }
+    })?;
+
+    // CustomEvent: webizen:select-weather-regime (live weather regime & sky dome update)
+    let s_wx = state.clone();
+    event(win.unchecked_ref(), "webizen:select-weather-regime", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let raw = detail_str(&detail, "id")
+            .or_else(|| detail_str(&detail, "regime"))
+            .or_else(|| detail_str(&detail, "weather"))
+            .unwrap_or_default();
+        let Some(regime) = parse_weather_regime(&raw) else {
+            return;
+        };
+        let pressure_hpa = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            br.celestial_sky.weather_model_mut().set_regime(regime);
+            let p = regime.nominal_pressure_hpa();
+            br.celestial_sky.set_barometric_pressure_hpa(p);
+            p
+        });
+        let (sky_preset, clear_color, exposure_ev) = weather_regime_sky_params(regime);
+        if let Ok(mut w) = s_wx.try_borrow_mut() {
+            w.portal.set_sky_preset(sky_preset);
+            w.portal.set_clear_color(
+                clear_color[0],
+                clear_color[1],
+                clear_color[2],
+                clear_color[3],
+            );
+            w.portal.set_exposure_compensation(exposure_ev);
+            w.receipt["weather_regime"] = json!({
+                "regime": format!("{regime:?}"),
+                "label": regime.label_en_au(),
+                "pressure_hpa": pressure_hpa,
+                "sky_preset": sky_preset,
+            });
+        }
+        text(
+            "native-world-status",
+            &format!("Weather: {} — {:.0} hPa", regime.label_en_au(), pressure_hpa),
+        );
+    })?;
+
+    // CustomEvent: webizen:select-era-vehicle (live 3D era vehicle physics & .10d mesh swap)
+    let s_era = state.clone();
+    event(win.unchecked_ref(), "webizen:select-era-vehicle", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let raw = detail_str(&detail, "id")
+            .or_else(|| detail_str(&detail, "vehicle_id"))
+            .or_else(|| detail_str(&detail, "slug"))
+            .unwrap_or_default();
+        let Some(spec) = resolve_era_vehicle_spec(&raw) else {
+            return;
+        };
+        let desc = spec.to_descriptor();
+        let rig = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            br.vehicle.apply_descriptor(&desc);
+            br.active_era_vehicle_asset_id = spec.asset_id.map(str::to_string);
+            let rig = br.vehicle.clone();
+            br.vehicle_camera = GtaChaseCamera::from_camera_spec(desc.camera.clone());
+            br.vehicle_camera.snap_to_rig(&rig);
+            rig
+        });
+        if let (Some(asset_id), Some(asset_url)) = (spec.asset_id, spec.asset_url) {
+            request_era_vehicle_stream(&s_era, asset_id.to_string(), asset_url.to_string());
+        } else if let Ok(mut w) = s_era.try_borrow_mut() {
+            sync_vehicle_scene_placements(&mut w, &rig);
+        }
+        publish_vehicle_state(&rig);
+        text(
+            "native-world-status",
+            &format!("Era Vehicle: {}", spec.toast_label),
+        );
+    })?;
+
+    // Places & Hash Navigation: ensure #community-grounds / Cotter & Community Grounds and
+    // named places reliably relocate the camera/avatar to safe dry ground (P0-08).
+    for ev_name in ["hashchange", "webizen:manifold-select"] {
+        let s_nav = state.clone();
+        event(win.unchecked_ref(), ev_name, move |e| {
+            let slug = event_detail(&e)
+                .and_then(|d| detail_str(&d, "hash").or_else(|| detail_str(&d, "place")))
+                .or_else(|| web_sys::window().and_then(|w| w.location().hash().ok()))
+                .unwrap_or_default();
+            let clean = slug.trim().trim_start_matches('#').to_ascii_lowercase();
+            if clean.is_empty() || clean == "earth-solar-orbit" {
+                return;
+            }
+            if let Some((x, z, yaw, label)) = resolve_place_coords(&clean) {
+                relocate_to_place(&s_nav, x, z, yaw, label, Some(&clean), true);
+            }
+        })?;
+    }
+
+    // Field Guide -> Visit safe landing (P0-09): after ui.rs's focus_species_in_world sets
+    // w.goal.target, offset Tim ~3.5 m back along the approach vector, clamped outside camp
+    // obstacles and above water level + 0.35 m.
+    let s_visit = state.clone();
+    event(doc().unchecked_ref(), "click", move |e| {
+        let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
+            return;
+        };
+        let mut cur = Some(target);
+        let mut focus_slug: Option<String> = None;
+        while let Some(el) = cur {
+            if let Some(slug) = el.get_attribute("data-focus-species") {
+                if !slug.is_empty() {
+                    focus_slug = Some(slug);
+                    break;
+                }
+            }
+            cur = el.parent_element();
+        }
+        if focus_slug.is_none() {
+            return;
+        }
+        let (from_x, from_z) = if current_mode() == MovementMode::WalkExplore {
+            let (pos, _, _, _) = super::locomotion::walker_pose();
+            (pos[0], pos[2])
+        } else {
+            s_visit
+                .try_borrow()
+                .map(|w| (w.camera.target[0] as f64, w.camera.target[2] as f64))
+                .unwrap_or((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z))
+        };
+        let (region, rig, anim_s) = PLAY_BRIDGE.with(|b| {
+            let br = b.borrow();
+            (br.drive_region.clone(), br.vehicle.clone(), br.wildlife_clock_s)
+        });
+        if let Ok(mut w) = s_visit.try_borrow_mut() {
+            let [tx, ty, tz] = w.goal.target;
+            let (land_x, land_y, land_z, facing_yaw) = compute_safe_visit_landing(
+                tx as f64,
+                tz as f64,
+                from_x,
+                from_z,
+                |px, pz| live_ground_at(px, pz, region.as_deref()),
+                |px, pz, r| clamp_outside_camp_obstacles(px, pz, r),
+            );
+            super::locomotion::place_walker_at(
+                &mut w,
+                land_x,
+                land_y,
+                land_z,
+                facing_yaw as f32,
+                true,
+            );
+            w.goal.target = [tx, ty.max((land_y + 1.0) as f32), tz];
+            let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+            flush_resident_instances(&mut w);
         }
     })?;
 
@@ -6833,5 +7452,71 @@ mod tests {
         let b = (40.0, 0.1, "b".into(), "tree".into());
         assert!(better_hit(&a, Some(&b)));
         assert!(!better_hit(&b, Some(&a)));
+    }
+
+    #[test]
+    fn parse_weather_regime_maps_all_five_regimes() {
+        use super::super::celestial_sky::WeatherRegime;
+        assert_eq!(parse_weather_regime("clear-cirrus"), Some(WeatherRegime::ClearCirrus));
+        assert_eq!(parse_weather_regime("clear"), Some(WeatherRegime::ClearCirrus));
+        assert_eq!(parse_weather_regime("fair-cumulus"), Some(WeatherRegime::FairCumulus));
+        assert_eq!(parse_weather_regime("cumulus"), Some(WeatherRegime::FairCumulus));
+        assert_eq!(parse_weather_regime("overcast"), Some(WeatherRegime::OvercastStratus));
+        assert_eq!(parse_weather_regime("stratus"), Some(WeatherRegime::OvercastStratus));
+        assert_eq!(parse_weather_regime("squall-rain"), Some(WeatherRegime::SquallRain));
+        assert_eq!(parse_weather_regime("rain"), Some(WeatherRegime::SquallRain));
+        assert_eq!(parse_weather_regime("thunderstorm"), Some(WeatherRegime::Thunderstorm));
+        assert_eq!(parse_weather_regime("storm"), Some(WeatherRegime::Thunderstorm));
+        assert_eq!(parse_weather_regime("unknown"), None);
+    }
+
+    #[test]
+    fn era_vehicle_specs_resolve_and_validate() {
+        for id in [
+            "peugeot-306-cabriolet-red",
+            "peugeot-306-cabriolet",
+            "subaru-liberty-wagon-1996-white",
+            "subaru-liberty-1996",
+            "volvo-xc70-2006-grey",
+            "volvo-xc70-2006",
+            "audi-a4-avant-2009-silver",
+            "audi-a4-avant-2009",
+            "vw-transporter-van",
+            "van",
+            "passat-b7-jayco",
+        ] {
+            let spec = resolve_era_vehicle_spec(id).unwrap_or_else(|| panic!("missing spec for {id}"));
+            let desc = spec.to_descriptor();
+            assert!(
+                desc.validate().is_ok(),
+                "descriptor for {id} failed validate(): {:?}",
+                desc.validate()
+            );
+        }
+    }
+
+    #[test]
+    fn resolve_place_coords_handles_community_grounds_and_field_studio() {
+        let (cx, cz, _, clbl) = resolve_place_coords("#community-grounds").unwrap();
+        assert!((cx - 52.0).abs() < 1e-6);
+        assert!((cz - 148.0).abs() < 1e-6);
+        assert!(clbl.contains("Community Grounds"));
+        assert!(resolve_place_coords("field-studio").is_some());
+        assert!(resolve_place_coords("star-taxi-pad").is_some());
+    }
+
+    #[test]
+    fn safe_visit_landing_offsets_and_stays_above_water_and_outside_obstacles() {
+        let (lx, ly, lz, _yaw) = compute_safe_visit_landing(
+            10.0,
+            20.0,
+            10.0,
+            30.0,
+            |_x, _z| 0.2, // below water level
+            |x, z, _r| (x, z),
+        );
+        assert!((lx - 10.0).abs() < 1e-6);
+        assert!((lz - 23.5).abs() < 1e-6);
+        assert!(ly >= super::super::vehicle::CATCHMENT_WATER_LEVEL_M + 0.35 - 1e-6);
     }
 }

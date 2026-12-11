@@ -611,7 +611,7 @@ fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r2"));
+    ver.set_text_content(Some("v0.0.3.4+r3"));
     pill.append_child(&ver)?;
 
     install_hud_layout_styles()?;
@@ -631,6 +631,19 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-vehicle-cluster .veh-gear-box { display: inline-flex; align-items: baseline; gap: 6px !important; }",
         "#native-tour-drawer { top: 104px !important; }",
         "#native-minimap[hidden] { display: none !important; }",
+        "#native-minimap .mm-layer, #native-minimap .mm-arrow-mode { display: none; }",
+        "#native-minimap[data-minimap-mode=\"walk\"] { border-color: rgba(186,204,128,0.38) !important; background: rgba(18,22,14,0.86) !important; }",
+        "#native-minimap[data-minimap-mode=\"walk\"] #native-minimap-title { color: #cfd990 !important; }",
+        "#native-minimap[data-minimap-mode=\"walk\"] #mm-layer-walk, #native-minimap[data-minimap-mode=\"walk\"] #mm-base-chevron { display: inline; }",
+        "#native-minimap[data-minimap-mode=\"drive\"] { border-color: rgba(88,196,248,0.42) !important; background: rgba(10,16,24,0.88) !important; }",
+        "#native-minimap[data-minimap-mode=\"drive\"] #native-minimap-title { color: #6ad4ff !important; }",
+        "#native-minimap[data-minimap-mode=\"drive\"] #mm-layer-drive, #native-minimap[data-minimap-mode=\"drive\"] #mm-drive-cone, #native-minimap[data-minimap-mode=\"drive\"] #mm-base-chevron { display: inline; }",
+        "#native-minimap[data-minimap-mode=\"fly\"] { border-color: rgba(126,238,154,0.42) !important; background: rgba(8,19,22,0.88) !important; }",
+        "#native-minimap[data-minimap-mode=\"fly\"] #native-minimap-title { color: #8ff5a4 !important; }",
+        "#native-minimap[data-minimap-mode=\"fly\"] #mm-layer-fly, #native-minimap[data-minimap-mode=\"fly\"] #mm-fly-vector { display: inline; }",
+        "#native-minimap[data-minimap-mode=\"orbit\"] { border-color: rgba(164,170,255,0.46) !important; background: rgba(9,10,24,0.90) !important; }",
+        "#native-minimap[data-minimap-mode=\"orbit\"] #native-minimap-title { color: #b8beff !important; }",
+        "#native-minimap[data-minimap-mode=\"orbit\"] #mm-layer-orbit, #native-minimap[data-minimap-mode=\"orbit\"] #mm-orbit-craft { display: inline; }",
         "input[type=\"range\"] { accent-color: #d2a866; }",
         "@media (min-width: 1181px) {",
         "  #native-explore-dock { left: 14px; padding: 3px; gap: 2px; flex-wrap: nowrap; max-width: calc(60vw - 144px); }",
@@ -2123,7 +2136,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.3.4",
+        "version": "0.0.3.4+r3",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {
@@ -2594,33 +2607,43 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     let construct_head = doc().create_element("div")?;
     construct_head.set_class_name("construct-head");
     let construct_title = doc().create_element("strong")?;
-    construct_title.set_text_content(Some("World Regions"));
+    construct_title.set_text_content(Some("World Regions · Semantic Hypermedia Bookmarks"));
     construct_head.append_child(&construct_title)?;
     construct_box.append_child(&construct_head)?;
+
+    let coord_note = doc().create_element("p")?;
+    coord_note.set_attribute(
+        "style",
+        "margin:2px 0 6px;font-size:10.5px;line-height:1.32;color:rgba(210,234,226,0.78);",
+    )?;
+    coord_note.set_text_content(Some(
+        "Coordinate-first world: place names are Semantic Hypermedia Bookmarks anchored over WGS84 / OCS coordinates.",
+    ));
+    construct_box.append_child(&coord_note)?;
 
     let manifold_pills = doc().create_element("div")?;
     manifold_pills.set_class_name("construct-pills");
     for (mid, short_label, sub_label, href, aria) in [
         (
             "M2",
-            "Field Studio & Camp",
+            "Field Studio & Camp · -35.3250°, 148.9516°",
             "Bushland clearing · Solar camper · 30 species",
             "#field-studio",
-            "Move to Field Studio and Space Camp",
+            "Move to Field Studio and Space Camp at WGS84 -35.3250 degrees, 148.9516 degrees",
         ),
         (
             "M1",
-            "Cotter & Community Grounds",
-            "River terrace · Cooperative bays · 5 epochs",
+            "Cotter Campground · -35.3250°, 148.9516°",
+            "Community Grounds · River terrace · 5 epochs",
             "#community-grounds",
-            "Move to Cotter and Community Grounds",
+            "Move to Cotter Campground and Community Grounds at WGS84 -35.3250 degrees, 148.9516 degrees",
         ),
         (
             "M0",
-            "Earth & Solar System",
+            "Earth & Solar System · WGS84 / ICRF",
             "Earth globe · Moon · Sun · Starman",
             "#earth-solar-orbit",
-            "Move to Earth and Solar System",
+            "Move to Earth and Solar System in WGS84 and ICRF coordinates",
         ),
     ] {
         let mb = doc().create_element("button")?;
@@ -2645,6 +2668,17 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         manifold_pills.append_child(&mb)?;
     }
     construct_box.append_child(&manifold_pills)?;
+    let cotter_timeline_note = doc().create_element("p")?;
+    cotter_timeline_note.set_id("native-cotter-timeline-note");
+    cotter_timeline_note.set_attribute(
+        "style",
+        "margin:6px 0 0;padding:6px 8px;border-radius:8px;font-size:10.5px;line-height:1.35;\
+         color:#f4e6c8;background:rgba(210,168,102,0.12);border:1px solid rgba(210,168,102,0.3);",
+    )?;
+    cotter_timeline_note.set_text_content(Some(
+        "Cotter Campground (-35.3250°, 148.9516°) — Oct–Dec: Grey/orange dome tent pitched beside the Cotter BBQ shelter — before acquiring the Jayco camper trailer in January.",
+    ));
+    construct_box.append_child(&cotter_timeline_note)?;
     tour_drawer.append_child(&construct_box)?;
     sync_construct_manifold_pills();
 
@@ -2662,9 +2696,16 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     atlas_pills.set_class_name("construct-pills");
     for (id, short_label, sub_label, href, aria) in [
         (
+            "native-atlas-talbingo-jounama",
+            "Talbingo / Jounama · -35.5850°, 148.3000°",
+            "Snowy Mountains pondage · Semantic Hypermedia Bookmark",
+            "/atlas/world-zones.html#talbingo-jounama",
+            "Open Talbingo and Jounama Pondage Semantic Hypermedia Bookmark at WGS84 -35.5850 degrees, 148.3000 degrees",
+        ),
+        (
             "native-atlas-world-zones",
             "150-Zone Australian Timeline Map",
-            "Interactive 150-zone continental timeline & bioregions",
+            "Interactive 150-zone continental timeline & bioregions (WGS84)",
             "/atlas/world-zones.html",
             "Open 150-Zone Australian Timeline Map",
         ),
@@ -2943,7 +2984,8 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
 
 fn install_corner_minimap() -> Result<(), JsValue> {
     let card = element("native-minimap", "aside")?;
-    card.set_attribute("aria-label", "Field Studio corner mini-map")?;
+    card.set_attribute("aria-label", "Mode-adaptive corner mini-map")?;
+    card.set_attribute("data-minimap-mode", "walk")?;
     card.set_attribute(
         "style",
         "position:fixed;right:16px;bottom:122px;z-index:42;width:152px;padding:8px;\
@@ -2995,22 +3037,93 @@ fn install_corner_minimap() -> Result<(), JsValue> {
          border:1px solid rgba(158,216,199,0.22);background:rgba(8,14,18,0.9);",
     )?;
     svg_wrap.set_inner_html(concat!(
-        r##"<svg viewBox="0 0 128 128" width="128" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic map of Field Studio clearing, curving billabong river, camp pad, and live heading">"##,
-        r##"<defs><radialGradient id="mm-clear" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#224234" stop-opacity="0.9"/><stop offset="100%" stop-color="#0d1a16" stop-opacity="0.95"/></radialGradient></defs>"##,
-        r##"<rect width="128" height="128" fill="url(#mm-clear)"/>"##,
-        r##"<circle cx="64" cy="64" r="46" fill="none" stroke="rgba(148,204,182,0.14)" stroke-width="1" stroke-dasharray="3 3"/>"##,
-        r##"<ellipse cx="58" cy="64" rx="28" ry="22" fill="rgba(78,136,104,0.24)" stroke="rgba(154,224,188,0.34)" stroke-width="1"/>"##,
-        r##"<path d="M 8 108 Q 34 94, 54 74 T 94 42 Q 108 32, 122 18" fill="none" stroke="rgba(56,178,214,0.32)" stroke-width="10" stroke-linecap="round"/>"##,
-        r##"<path d="M 8 108 Q 34 94, 54 74 T 94 42 Q 108 32, 122 18" fill="none" stroke="#4cc9e6" stroke-width="3.2" stroke-linecap="round"/>"##,
-        r##"<ellipse cx="86" cy="54" rx="10" ry="5" transform="rotate(-28 86 54)" fill="rgba(76,201,230,0.45)" stroke="#7ce0f5" stroke-width="0.9"/>"##,
-        r##"<rect x="38" y="48" width="14" height="9" rx="2.5" fill="rgba(244,186,88,0.28)" stroke="#f5ba58" stroke-width="1.2"/>"##,
-        r##"<circle cx="45" cy="52.5" r="2.2" fill="#f7c86a"/>"##,
-        r##"<text x="45" y="44" text-anchor="middle" fill="#f7cf82" font-size="6.5" font-weight="600" letter-spacing="0.4">CAMP</text>"##,
-        r##"<text x="64" y="84" text-anchor="middle" fill="#a8dec9" font-size="6.5" font-weight="600" letter-spacing="0.4">STUDIO</text>"##,
-        r##"<text x="64" y="11" text-anchor="middle" fill="#9ed8c7" font-size="7.5" font-weight="700">N</text>"##,
+        r##"<svg viewBox="0 0 128 128" width="128" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mode-adaptive schematic mini-map: Walk Topo, Drive Sat-Nav, Fly VFR, or Orbit Space">"##,
+        r##"<defs>"##,
+        r##"<radialGradient id="mm-walk-bg" cx="50%" cy="50%" r="58%"><stop offset="0%" stop-color="#2c331f" stop-opacity="0.96"/><stop offset="100%" stop-color="#141910" stop-opacity="0.98"/></radialGradient>"##,
+        r##"<linearGradient id="mm-drive-cone-grad" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#39d5ff" stop-opacity="0.46"/><stop offset="100%" stop-color="#39d5ff" stop-opacity="0.0"/></linearGradient>"##,
+        r##"<radialGradient id="mm-orbit-bg" cx="42%" cy="58%" r="65%"><stop offset="0%" stop-color="#101533" stop-opacity="1"/><stop offset="100%" stop-color="#050611" stop-opacity="1"/></radialGradient>"##,
+        r##"<radialGradient id="mm-earth-grad" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#58b9ff"/><stop offset="60%" stop-color="#2168b5"/><stop offset="100%" stop-color="#0d2547"/></radialGradient>"##,
+        r##"</defs>"##,
+        // Layer 1: WALK · TOPO (warm-olive topographic contour rings, creek curve, camp/tent/camper waypoints)
+        r##"<g id="mm-layer-walk" class="mm-layer">"##,
+        r##"<rect width="128" height="128" fill="url(#mm-walk-bg)"/>"##,
+        r##"<ellipse cx="58" cy="64" rx="52" ry="44" fill="none" stroke="rgba(196,208,134,0.16)" stroke-width="0.9" stroke-dasharray="4 3"/>"##,
+        r##"<ellipse cx="56" cy="64" rx="39" ry="32" fill="none" stroke="rgba(196,208,134,0.24)" stroke-width="1"/>"##,
+        r##"<ellipse cx="54" cy="62" rx="24" ry="19" fill="rgba(132,148,86,0.18)" stroke="rgba(210,222,150,0.34)" stroke-width="1"/>"##,
+        r##"<path d="M 8 110 Q 34 95, 56 75 T 96 42 Q 110 31, 122 18" fill="none" stroke="rgba(56,178,214,0.26)" stroke-width="9" stroke-linecap="round"/>"##,
+        r##"<path d="M 8 110 Q 34 95, 56 75 T 96 42 Q 110 31, 122 18" fill="none" stroke="#4cc9e6" stroke-width="2.8" stroke-linecap="round"/>"##,
+        r##"<ellipse cx="86" cy="54" rx="9" ry="4.5" transform="rotate(-28 86 54)" fill="rgba(76,201,230,0.42)" stroke="#7ce0f5" stroke-width="0.8"/>"##,
+        r##"<rect x="38" y="39" width="13" height="8" rx="2" fill="rgba(245,186,88,0.28)" stroke="#f5ba58" stroke-width="1.1"/>"##,
+        r##"<circle cx="44.5" cy="43" r="1.8" fill="#f7c86a"/>"##,
+        r##"<text x="44.5" y="35" text-anchor="middle" fill="#f6d186" font-size="6" font-weight="700" letter-spacing="0.4">CAMPER</text>"##,
+        r##"<polygon points="31,61 36,69 26,69" fill="rgba(244,132,64,0.45)" stroke="#f48c42" stroke-width="1.1"/>"##,
+        r##"<text x="31" y="76" text-anchor="middle" fill="#f7b37e" font-size="5.8" font-weight="700" letter-spacing="0.3">TENT</text>"##,
+        r##"<text x="72" y="92" text-anchor="middle" fill="#cfd99a" font-size="6" font-weight="600" letter-spacing="0.4">COTTER CAMP</text>"##,
+        r##"<text x="64" y="11" text-anchor="middle" fill="#cfd990" font-size="7.2" font-weight="700">N</text>"##,
+        r##"</g>"##,
+        // Layer 2: DRIVE · SAT-NAV (dark road-map, Cotter loop road curve, active route line)
+        r##"<g id="mm-layer-drive" class="mm-layer">"##,
+        r##"<rect width="128" height="128" fill="#0b1118"/>"##,
+        r##"<path d="M 0 32 H 128 M 0 64 H 128 M 0 96 H 128 M 32 0 V 128 M 64 0 V 128 M 96 0 V 128" stroke="rgba(120,164,204,0.08)" stroke-width="0.8"/>"##,
+        r##"<path d="M 10 112 Q 36 96, 56 76 T 102 44" fill="none" stroke="rgba(48,144,186,0.34)" stroke-width="3" stroke-linecap="round"/>"##,
+        r##"<path d="M 16 120 C 16 86, 26 42, 56 26 C 84 12, 112 28, 108 60 C 104 90, 74 108, 48 102 C 30 98, 22 86, 26 70" fill="none" stroke="#2c3d4f" stroke-width="8.5" stroke-linecap="round"/>"##,
+        r##"<path d="M 16 120 C 16 86, 26 42, 56 26 C 84 12, 112 28, 108 60 C 104 90, 74 108, 48 102 C 30 98, 22 86, 26 70" fill="none" stroke="#18232e" stroke-width="5.6" stroke-linecap="round"/>"##,
+        r##"<path d="M 16 120 C 16 86, 26 42, 56 26 C 84 12, 112 28, 108 60 C 104 90, 74 108, 48 102" fill="none" stroke="rgba(218,236,250,0.32)" stroke-width="0.9" stroke-dasharray="3 3"/>"##,
+        r##"<path d="M 48 102 C 74 108, 104 90, 108 60 C 110 42, 102 28, 86 24" fill="none" stroke="rgba(57,213,255,0.28)" stroke-width="6" stroke-linecap="round"/>"##,
+        r##"<path d="M 48 102 C 74 108, 104 90, 108 60 C 110 42, 102 28, 86 24" fill="none" stroke="#39d5ff" stroke-width="2.4" stroke-linecap="round"/>"##,
+        r##"<circle cx="86" cy="24" r="3.4" fill="#ffb84d" stroke="#08141c" stroke-width="1"/>"##,
+        r##"<text x="86" y="16" text-anchor="middle" fill="#ffd28a" font-size="6" font-weight="700" letter-spacing="0.4">COTTER LOOP</text>"##,
+        r##"<text x="12" y="12" fill="#6ad4ff" font-size="6.5" font-weight="700">N</text>"##,
+        r##"<text x="118" y="121" text-anchor="end" fill="rgba(164,218,244,0.78)" font-size="5.8" font-family="ui-monospace,monospace">WGS84</text>"##,
+        r##"</g>"##,
+        // Layer 3: FLY · VFR (aviation VFR chart, compass cardinal ticks N/E/S/W, 100m/500m range rings)
+        r##"<g id="mm-layer-fly" class="mm-layer">"##,
+        r##"<rect width="128" height="128" fill="#071419"/>"##,
+        r##"<line x1="64" y1="16" x2="64" y2="112" stroke="rgba(141,245,158,0.14)" stroke-width="0.8"/>"##,
+        r##"<line x1="16" y1="64" x2="112" y2="64" stroke="rgba(141,245,158,0.14)" stroke-width="0.8"/>"##,
+        r##"<circle cx="64" cy="64" r="52" fill="none" stroke="rgba(141,245,158,0.36)" stroke-width="1"/>"##,
+        r##"<circle cx="64" cy="64" r="40" fill="none" stroke="rgba(141,245,158,0.28)" stroke-width="0.9" stroke-dasharray="3 3"/>"##,
+        r##"<circle cx="64" cy="64" r="20" fill="none" stroke="rgba(141,245,158,0.36)" stroke-width="0.9" stroke-dasharray="2 2"/>"##,
+        r##"<path d="M 64 12 V 16 M 64 112 V 116 M 12 64 H 16 M 112 64 H 116 M 90 19 L 88 23 M 109 38 L 105 40 M 109 90 L 105 88 M 90 109 L 88 105 M 38 109 L 40 105 M 19 90 L 23 88 M 19 38 L 23 40 M 38 19 L 40 23" stroke="rgba(141,245,158,0.58)" stroke-width="1"/>"##,
+        r##"<text x="64" y="10" text-anchor="middle" fill="#9effb0" font-size="7.2" font-weight="700">N</text>"##,
+        r##"<text x="121" y="66.5" text-anchor="middle" fill="#8df59e" font-size="6.8" font-weight="700">E</text>"##,
+        r##"<text x="64" y="124" text-anchor="middle" fill="#8df59e" font-size="6.8" font-weight="700">S</text>"##,
+        r##"<text x="7" y="66.5" text-anchor="middle" fill="#8df59e" font-size="6.8" font-weight="700">W</text>"##,
+        r##"<text x="84" y="54" fill="rgba(164,248,180,0.8)" font-size="5.5" font-family="ui-monospace,monospace">100m</text>"##,
+        r##"<text x="95" y="34" fill="rgba(164,248,180,0.72)" font-size="5.5" font-family="ui-monospace,monospace">500m</text>"##,
+        r##"</g>"##,
+        // Layer 4: ORBIT · SPACE (deep-space orbital reticle, Earth-Moon trajectory arc, celestial coordinates)
+        r##"<g id="mm-layer-orbit" class="mm-layer">"##,
+        r##"<rect width="128" height="128" fill="url(#mm-orbit-bg)"/>"##,
+        r##"<circle cx="16" cy="22" r="0.9" fill="#d8e2ff" opacity="0.7"/><circle cx="34" cy="14" r="0.7" fill="#ffffff" opacity="0.55"/><circle cx="84" cy="18" r="0.8" fill="#c6d4ff" opacity="0.65"/><circle cx="112" cy="54" r="0.9" fill="#ffffff" opacity="0.6"/><circle cx="106" cy="96" r="0.8" fill="#b8c4ff" opacity="0.65"/><circle cx="22" cy="102" r="0.7" fill="#ffffff" opacity="0.5"/><circle cx="72" cy="110" r="0.9" fill="#d2dbff" opacity="0.55"/>"##,
+        r##"<circle cx="64" cy="64" r="46" fill="none" stroke="rgba(164,174,255,0.22)" stroke-width="0.9"/>"##,
+        r##"<circle cx="64" cy="64" r="26" fill="none" stroke="rgba(164,174,255,0.18)" stroke-width="0.8" stroke-dasharray="2 3"/>"##,
+        r##"<path d="M 64 14 V 22 M 64 106 V 114 M 14 64 H 22 M 106 64 H 114" stroke="rgba(182,190,255,0.44)" stroke-width="1"/>"##,
+        r##"<path d="M 46 76 Q 66 30, 96 36" fill="none" stroke="#9aa8ff" stroke-width="1.3" stroke-dasharray="3 2.5"/>"##,
+        r##"<circle cx="46" cy="76" r="12.5" fill="none" stroke="rgba(96,196,255,0.34)" stroke-width="1.4"/>"##,
+        r##"<circle cx="46" cy="76" r="10.2" fill="url(#mm-earth-grad)"/>"##,
+        r##"<text x="46" y="96" text-anchor="middle" fill="#9cd2ff" font-size="5.8" font-weight="700" letter-spacing="0.4">EARTH</text>"##,
+        r##"<circle cx="96" cy="36" r="4.4" fill="#d8e0ec" stroke="#8a96b2" stroke-width="0.8"/>"##,
+        r##"<text x="96" y="28" text-anchor="middle" fill="#dce4f2" font-size="5.8" font-weight="700" letter-spacing="0.4">MOON</text>"##,
+        r##"<text x="8" y="12" fill="#b8beff" font-size="5.8" font-family="ui-monospace,monospace">ICRF · E-M ARC</text>"##,
+        r##"<text id="native-minimap-celestial" x="64" y="122" text-anchor="middle" fill="#cdd4ff" font-size="5.6" font-family="ui-monospace,monospace">RA 00h00m · Dec +00.0°</text>"##,
+        r##"</g>"##,
+        // Live heading & mode-adaptive craft/walker arrow
         r##"<g id="native-minimap-arrow" transform="translate(64,64) rotate(0)">"##,
+        r##"<path id="mm-drive-cone" class="mm-arrow-mode" d="M 0,0 L -13,-28 A 30,30 0 0,1 13,-28 Z" fill="url(#mm-drive-cone-grad)"/>"##,
+        r##"<g id="mm-fly-vector" class="mm-arrow-mode">"##,
+        r##"<line x1="0" y1="0" x2="0" y2="-44" stroke="#8df59e" stroke-width="1.3" stroke-dasharray="3 2"/>"##,
+        r##"<polygon points="0,-10 6,6 0,2.5 -6,6" fill="#8df59e" stroke="#061412" stroke-width="1"/>"##,
+        r##"<circle cx="0" cy="0" r="1.6" fill="#ffffff"/>"##,
+        r##"</g>"##,
+        r##"<g id="mm-orbit-craft" class="mm-arrow-mode">"##,
+        r##"<circle cx="0" cy="0" r="6.5" fill="none" stroke="#c8ceff" stroke-width="1"/>"##,
+        r##"<polygon points="0,-9 3.6,0 0,3.6 -3.6,0" fill="#e6eaff" stroke="#080a1c" stroke-width="0.9"/>"##,
+        r##"</g>"##,
+        r##"<g id="mm-base-chevron" class="mm-arrow-mode">"##,
         r##"<polygon points="0,-9 5.5,6 0,2.6 -5.5,6" fill="#6fffe0" stroke="#081418" stroke-width="1"/>"##,
         r##"<circle cx="0" cy="0" r="1.8" fill="#ffffff"/>"##,
+        r##"</g>"##,
         r##"</g></svg>"##,
     ));
     body.append_child(&svg_wrap)?;
@@ -3146,7 +3259,7 @@ fn install_dash_phone() -> Result<(), JsValue> {
         "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.3.4+r2"));
+    ver_badge.set_text_content(Some("v0.0.3.4+r3"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;
@@ -3333,35 +3446,51 @@ fn install_dash_phone() -> Result<(), JsValue> {
     wx_sec.append_child(&wx_pills)?;
     phone.append_child(&wx_sec)?;
 
-    // Section 4: Destination Quick-Jump links (compact 2-column grid for all 6 links)
+    // Section 4: Coordinate-First Semantic Hypermedia Bookmarks (compact 2-column grid)
     let dest_sec = doc().create_element("section")?;
-    dest_sec.set_attribute("aria-label", "Destination quick-jump links")?;
+    dest_sec.set_attribute("aria-label", "Semantic Hypermedia Bookmarks over WGS84 coordinates")?;
     let dest_head = doc().create_element("div")?;
     dest_head.set_attribute(
         "style",
         "font-size:9.5px;text-transform:uppercase;letter-spacing:0.07em;color:#8ecab8;margin-bottom:4px;font-weight:700;",
     )?;
-    dest_head.set_text_content(Some("Destination Quick-Jump"));
+    dest_head.set_text_content(Some("Semantic Hypermedia Bookmarks · WGS84"));
     dest_sec.append_child(&dest_head)?;
 
     let dest_list = doc().create_element("div")?;
     dest_list.set_attribute("style", "display:grid;grid-template-columns:1fr 1fr;gap:4px;")?;
-    let dest_item_style = "display:flex;align-items:center;justify-content:space-between;width:100%;\
+    let dest_item_style = "display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:100%;\
          box-sizing:border-box;padding:4px 6px;border-radius:8px;text-decoration:none;\
-         text-align:left;cursor:pointer;font-size:10px;font-weight:500;line-height:1.18;color:#e4f2ee;\
+         text-align:left;cursor:pointer;font-size:10px;font-weight:600;line-height:1.18;color:#e4f2ee;\
          background:rgba(255,255,255,0.045);border:1px solid rgba(180,220,210,0.16);";
+    let dest_coord_style = "font-size:8.6px;font-weight:500;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#9ed4c4;";
 
-    for (id, label, href) in [
-        ("native-dash-jump-studio", "Field Studio & Camp", "#field-studio"),
+    for (id, label, coord, href) in [
+        (
+            "native-dash-jump-studio",
+            "Field Studio & Camp →",
+            "-35.3250°, 148.9516°",
+            "#field-studio",
+        ),
         (
             "native-dash-jump-cotter",
-            "Cotter & Community Grounds",
+            "Cotter Campground →",
+            "-35.3250°, 148.9516°",
             "#community-grounds",
         ),
     ] {
-        let btn = button(&dest_list, &format!("{label} →"))?;
+        let btn = doc().create_element("button")?;
+        btn.set_attribute("type", "button")?;
         btn.set_id(id);
         btn.set_attribute("style", dest_item_style)?;
+        let title_el = doc().create_element("span")?;
+        title_el.set_text_content(Some(label));
+        let coord_el = doc().create_element("small")?;
+        coord_el.set_attribute("style", dest_coord_style)?;
+        coord_el.set_text_content(Some(coord));
+        btn.append_child(&title_el)?;
+        btn.append_child(&coord_el)?;
+        dest_list.append_child(&btn)?;
         let target_href = href.to_string();
         event(btn.unchecked_ref(), "click", move |_| {
             set_active_top_drawer(None, false);
@@ -3369,28 +3498,32 @@ fn install_dash_phone() -> Result<(), JsValue> {
         })?;
     }
 
-    for (id, label, href, external) in [
+    for (id, label, coord, href, external) in [
         (
             "native-dash-jump-talbingo",
-            "Talbingo / Jounama Pondage",
+            "Talbingo / Jounama →",
+            "-35.5850°, 148.3000°",
             "/atlas/world-zones.html#talbingo-jounama",
             false,
         ),
         (
             "native-dash-jump-zones",
-            "150-Zone Australia Timeline Map",
+            "150-Zone Timeline Map →",
+            "Australia · WGS84",
             "/atlas/world-zones.html",
             false,
         ),
         (
             "native-dash-jump-gallery",
-            "148-Model Neural Gallery",
+            "148-Model Neural Gallery →",
+            "World Expansion",
             "/atlas/world-expansion.html",
             false,
         ),
         (
             "native-dash-jump-civics",
-            "civics.au Community Grounds Realm",
+            "civics.au Grounds →",
+            "Community Realm",
             "https://civics.au/",
             true,
         ),
@@ -3403,11 +3536,28 @@ fn install_dash_phone() -> Result<(), JsValue> {
             a.set_attribute("rel", "noopener noreferrer")?;
         }
         a.set_attribute("style", dest_item_style)?;
-        a.set_text_content(Some(&format!("{label} →")));
+        let title_el = doc().create_element("span")?;
+        title_el.set_text_content(Some(label));
+        let coord_el = doc().create_element("small")?;
+        coord_el.set_attribute("style", dest_coord_style)?;
+        coord_el.set_text_content(Some(coord));
+        a.append_child(&title_el)?;
+        a.append_child(&coord_el)?;
         dest_list.append_child(&a)?;
     }
 
     dest_sec.append_child(&dest_list)?;
+    let dash_cotter_note = doc().create_element("p")?;
+    dash_cotter_note.set_id("native-dash-cotter-note");
+    dash_cotter_note.set_attribute(
+        "style",
+        "margin:5px 0 0;padding:5px 7px;border-radius:8px;font-size:9.3px;line-height:1.3;\
+         color:#f2e2c4;background:rgba(210,168,102,0.11);border:1px solid rgba(210,168,102,0.26);",
+    )?;
+    dash_cotter_note.set_text_content(Some(
+        "Cotter Campground · -35.3250°, 148.9516° — Oct–Dec: Grey/orange dome tent pitched beside the Cotter BBQ shelter — before acquiring the Jayco camper trailer in January.",
+    ));
+    dest_sec.append_child(&dash_cotter_note)?;
     phone.append_child(&dest_sec)?;
 
     Ok(())
@@ -3671,14 +3821,14 @@ fn sync_dynamic_hud(state: &Shared) {
     };
 
     let craft_flying_now = super::play::is_convertible_craft_flying();
-    let minimap_title = if safe_alt > 2_000.0 {
-        "ORBIT · SPACE"
+    let (minimap_mode, minimap_title) = if safe_alt > 2_000.0 {
+        ("orbit", "ORBIT · SPACE")
     } else if mode == super::locomotion::MovementMode::FlyGlide || craft_flying_now {
-        "FLY · VFR"
+        ("fly", "FLY · VFR")
     } else if is_driving {
-        "DRIVE · SAT-NAV"
+        ("drive", "DRIVE · SAT-NAV")
     } else {
-        "WALK · TOPO"
+        ("walk", "WALK · TOPO")
     };
 
     let taxi_boarded = super::space_taxi::is_boarded();
@@ -3691,6 +3841,9 @@ fn sync_dynamic_hud(state: &Shared) {
         let mut st = h.borrow_mut();
         if st.last_heading_text != heading_text {
             text("native-compass-heading", &heading_text);
+            if minimap_mode == "orbit" {
+                text("native-minimap-celestial", &heading_text);
+            }
             st.last_heading_text = heading_text;
         }
         if st.last_zone_text != zone_text {
@@ -3703,16 +3856,28 @@ fn sync_dynamic_hud(state: &Shared) {
         }
         if st.last_minimap_title != minimap_title {
             text("native-minimap-title", minimap_title);
+            if let Some(card) = doc().get_element_by_id("native-minimap") {
+                let _ = card.set_attribute("data-minimap-mode", minimap_mode);
+            }
+            if minimap_mode == "orbit" {
+                text("native-minimap-celestial", &st.last_heading_text);
+            }
             st.last_minimap_title = minimap_title.to_string();
         }
-        let mm_x = (64.0 + (cur_x + 22.0) * 0.35).clamp(16.0, 112.0).round() as i32;
-        let mm_y = (64.0 + (cur_z - 28.0) * 0.35).clamp(16.0, 112.0).round() as i32;
+        let (mm_x, mm_y) = if minimap_mode == "orbit" {
+            (64, 64)
+        } else {
+            (
+                (64.0 + (cur_x + 22.0) * 0.35).clamp(16.0, 112.0).round() as i32,
+                (64.0 + (cur_z - 28.0) * 0.35).clamp(16.0, 112.0).round() as i32,
+            )
+        };
         let mm_hdg = if bearing_deg.is_finite() {
             bearing_deg.rem_euclid(360.0).round() as i32
         } else {
             0
         };
-        let mm_sig = format!("{mm_x},{mm_y},{mm_hdg}");
+        let mm_sig = format!("{minimap_mode}:{mm_x},{mm_y},{mm_hdg}");
         if st.last_minimap_sig != mm_sig {
             if let Some(arrow) = doc().get_element_by_id("native-minimap-arrow") {
                 let _ = arrow.set_attribute(
