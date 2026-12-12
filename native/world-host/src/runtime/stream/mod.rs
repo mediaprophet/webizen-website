@@ -47,19 +47,22 @@ thread_local! {
         RefCell::new(HashMap::new());
 }
 
-const DEFAULT_TERRAIN_LOD0_URL: &str = "/production/terrain-v2/catchment-600m-lod0.10d";
+const DEFAULT_TERRAIN_LOD0_URL: &str =
+    "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m-lod0.10d";
 const DEFAULT_TERRAIN_LOD0_SHA: &str =
     "7b36d3fb49b746eb780781d464986e4e64e551cddb889697331d0d2cb30b9b2f";
 const DEFAULT_TERRAIN_LOD0_BYTES: u64 = 7_375_288;
 const DEFAULT_TERRAIN_LOD0_TRIS: u64 = 115_200;
 
-const DEFAULT_TERRAIN_LOD1_URL: &str = "/production/terrain-v2/catchment-600m-lod1.10d";
+const DEFAULT_TERRAIN_LOD1_URL: &str =
+    "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m-lod1.10d";
 const DEFAULT_TERRAIN_LOD1_SHA: &str =
     "5cfe9b46cd0bfc18ff2ae256d0b1f78d211da179a6b993d7e77d24d4ec6a362f";
 const DEFAULT_TERRAIN_LOD1_BYTES: u64 = 1_851_896;
 const DEFAULT_TERRAIN_LOD1_TRIS: u64 = 28_800;
 
-const DEFAULT_WATER_URL: &str = "/production/terrain-v2/catchment-600m-water.10d";
+const DEFAULT_WATER_URL: &str =
+    "/intenteco/cotter-bend-river/dist/variants/catchment-600m-water.10d";
 const DEFAULT_WATER_SHA: &str =
     "77ecb761d87db501cfb311d0b73b8778add76835df6d840c6ffc4837bd8d0f7d";
 const DEFAULT_WATER_BYTES: u64 = 352_728;
@@ -1930,8 +1933,8 @@ pub(super) fn spawn_catchment_streaming_loop(
                     .assets
                     .iter()
                     .filter(|a| {
-                        let is_hmc_zone_kit = (a.url.starts_with("/production/civics-kit/")
-                            || a.url.starts_with("/production/zones/"))
+                        let is_hmc_zone_kit = (a.id.starts_with("cg-kit-")
+                            || a.url.ends_with(".hmc"))
                             && !a.placements.is_empty()
                             && min_distance_to_placements(cam_target, &a.placements) <= hmc_horizon_m;
                         !super::celestial_bodies::is_celestial_mesh_id(&a.id)
@@ -1941,7 +1944,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                                 || a.id == "player-explorer-female"
                                 || a.id.starts_with("catchment-river-")
                                 || a.id.starts_with("ambient-")
-                                || a.url.starts_with(super::celestial_bodies::STATIC_PREFIX)
+                                || super::celestial_bodies::is_celestial_or_space_enhancement_url(
+                                    &a.url,
+                                )
                                 || is_hmc_zone_kit)
                             && !ewm.selection.ids.iter().any(|id| id == &a.id)
                             && !ewm.catalog.species.iter().any(|sp| sp.slug == a.id)

@@ -29,7 +29,7 @@
 @prefix log:     <http://www.w3.org/2000/10/swap/log#> .
 @prefix grid:    <https://ns.webcivics.net/world-grid/> .
 @prefix tile:    <https://ns.webcivics.net/base-tile/> .
-@prefix tile10d: <https://webizen.au/production/base-tiles/neutral/> .
+@prefix tile10d: <https://webizen.au/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/> .
 
 # ---------------------------------------------------------------------------
 # 1. Ontology Header & Architectural Invariant

@@ -1,4 +1,11 @@
 {
-  "prefixes": ["/packages/", "/production/"],
+  "prefixes": [
+    "/packages/",
+    "/data/ewm/",
+    "/intenteco/",
+    "/poiesis/",
+    "/realms/",
+    "/manifolds/"
+  ],
   "live_gis_default": "deny"
 }

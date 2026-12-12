@@ -2,7 +2,7 @@
  "schema": "webizen.loader-art/v1",
  "producer": "Synth native locus/glyph morphisms via MCP produce",
  "strict_replay_verified": true,
- "recipe": "/production/loader/loader-art.vibe",
+ "recipe": "/poiesis/webizen-loader-emblem/source/webizen-loader-emblem.vibe",
  "recipe_sha256": "f5d22b23e0f13c3741da13ab5fdd30d3e8235011cd370bfda3c22da2fd2248f1",
  "package_sha256": "c75ca0992228cf570d97602c85e1225b404090502ee932fac3d6dac391317e4e",
  "marks": [

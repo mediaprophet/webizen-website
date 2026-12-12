@@ -23,15 +23,8 @@ const WGS84_F: f64 = 1.0 / 298.257_223_563;
 /// WGS84 first eccentricity squared (`e^2 = f * (2 - f)`).
 const WGS84_E2: f64 = WGS84_F * (2.0 - WGS84_F);
 
-/// Canonical Starlink Mini roof mount offset in the 1980s Jayco vintage camper's local frame
-/// (`+X = starboard/right`, `+Y = up`, `+Z = aft/rear`, metres).
-pub const JAYCO_1980S_STARLINK_ROOF_SOCKET: [f64; 3] = [0.0, 2.71, -0.35];
-
-/// Canonical Cotter Reserve WGS84 OCS grid origin (ACT, Australia).
-pub const COTTER_RESERVE_ANCHOR: OcsGridAnchor = OcsGridAnchor::new(-35.3247, 148.9438, 494.0, 16);
-
 // ─────────────────────────────────────────────────────────────────────────────
-// 1. Epistemic Classification
+// 1. Epistemic Classification (Data-Driven from `.10d` CBLD/EMF Schema 134 & `.q42`)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Non-destructive epistemic provenance class for any asset placed over OCS coordinates.
@@ -94,68 +87,57 @@ impl EpistemicClass {
             Self::Fictional,
         ]
     }
+
+    /// Decode an [`EpistemicClass`] from a `.q42` / `CBLD` / EMF Schema 134 vocabulary token.
+    pub fn from_token(raw: &str) -> Option<Self> {
+        match raw.trim().to_ascii_lowercase().replace('_', "-").as_str() {
+            "empirical"
+            | "measured-gis"
+            | "calibratedmeasurement"
+            | "calibrated-measurement" => Some(Self::Empirical),
+            "model-estimate"
+            | "model estimate"
+            | "modelestimate"
+            | "vis-only"
+            | "biophysical-prospect"
+            | "authored-artwork" => Some(Self::ModelEstimate),
+            "hypothesis" | "proposal" => Some(Self::Hypothesis),
+            "counterfactual" => Some(Self::Counterfactual),
+            "fictional" | "fiction" => Some(Self::Fictional),
+            _ => None,
+        }
+    }
+
+    /// Map an EMF Schema 134 binary epistemic band code (`0..=7`) to [`EpistemicClass`].
+    pub const fn from_emf_schema_134_code(code: u8) -> Self {
+        match code {
+            2 | 3 => Self::Empirical,      // CalibratedMeasurement | EMPIRICAL
+            0 | 1 | 4 => Self::ModelEstimate, // VIS_ONLY | BIOPHYSICAL_PROSPECT | MODEL_ESTIMATE
+            5 => Self::Hypothesis,         // HYPOTHESIS
+            6 => Self::Counterfactual,     // COUNTERFACTUAL
+            7 => Self::Fictional,          // FICTIONAL
+            _ => Self::ModelEstimate,
+        }
+    }
 }
 
-/// Deterministically classify an asset identifier into its [`EpistemicClass`].
+/// Resolve an asset's [`EpistemicClass`] strictly from its `.q42` / `.10d` (`CBLD` or EMF Schema 134)
+/// metadata rather than hardcoded Rust vehicle/asset ID prefixes.
 ///
-/// Unrecognized identifiers default conservatively to [`EpistemicClass::ModelEstimate`] so
+/// Unrecognized or omitted tokens default conservatively to [`EpistemicClass::ModelEstimate`] so
 /// unverified assets are never falsely elevated to [`EpistemicClass::Empirical`].
-pub fn classify_asset_epistemic(asset_id: &str) -> EpistemicClass {
-    let id = asset_id.trim().to_ascii_lowercase();
-
-    // Fictional realm segregation checked first so thruster/space-taxi variants never leak
-    // into empirical or hypothesis layers.
-    if id.starts_with("ocs-star-taxi")
-        || id.contains("thruster")
-        || id.starts_with("space-taxi")
-    {
-        return EpistemicClass::Fictional;
+pub fn resolve_asset_epistemic(
+    declared_token: Option<&str>,
+    emf_schema_134_code: Option<u8>,
+) -> EpistemicClass {
+    if let Some(tok) = declared_token {
+        if let Some(cls) = EpistemicClass::from_token(tok) {
+            return cls;
+        }
     }
-
-    if id.starts_with("counterfactual-") {
-        return EpistemicClass::Counterfactual;
+    if let Some(code) = emf_schema_134_code {
+        return EpistemicClass::from_emf_schema_134_code(code);
     }
-
-    if id.starts_with("poiesis-community-")
-        || id.starts_with("civics-")
-        || id.starts_with("station-")
-    {
-        return EpistemicClass::Hypothesis;
-    }
-
-    if id.starts_with("car-passat-b7")
-        || id == "jayco-1980s-vintage-camper"
-        || id.starts_with("jayco-1980s-vintage-camper-")
-        || id.starts_with("vintage-windup-camper")
-        || id.starts_with("starlink-mini")
-        || id.starts_with("solar-array")
-        || id.starts_with("cotter-dome-tent")
-        || id.starts_with("cotter-bbq-shelter")
-        || id.starts_with("cotter-river-access-steps")
-        || id == "habitat-terrain"
-        || id.starts_with("habitat-terrain-")
-        || id == "canberra-reference-terrain"
-        || id.starts_with("canberra-reference-terrain-")
-        || id.starts_with("explorer-")
-        || id.starts_with("player-explorer-")
-        || id.starts_with("field-studio-operator")
-    {
-        return EpistemicClass::Empirical;
-    }
-
-    if id.starts_with("eucalyptus")
-        || id.starts_with("casuarina")
-        || id.starts_with("anas-superciliosa")
-        || id.starts_with("prototype-")
-        || id.starts_with("lush-")
-        || id.starts_with("cotter-dark-")
-        || id.starts_with("kangaroo")
-        || id.starts_with("magpie")
-        || id.starts_with("ambient-")
-    {
-        return EpistemicClass::ModelEstimate;
-    }
-
     EpistemicClass::ModelEstimate
 }
 
@@ -181,6 +163,25 @@ impl OcsGridAnchor {
             elev_m,
             hilbert_level,
         }
+    }
+
+    /// Construct and validate an [`OcsGridAnchor`] decoded from `.q42` / `CBLD` spatial triples.
+    pub fn from_graph_record(
+        lat_deg: f64,
+        lon_deg: f64,
+        elev_m: f64,
+        hilbert_level: u8,
+    ) -> Result<Self, &'static str> {
+        if !lat_deg.is_finite() || !(-90.0..=90.0).contains(&lat_deg) {
+            return Err("OCS anchor latitude out of [-90, 90] bounds");
+        }
+        if !lon_deg.is_finite() || !(-180.0..=180.0).contains(&lon_deg) {
+            return Err("OCS anchor longitude out of [-180, 180] bounds");
+        }
+        if !elev_m.is_finite() {
+            return Err("OCS anchor elevation must be finite");
+        }
+        Ok(Self::new(lat_deg, lon_deg, elev_m, hilbert_level.min(30)))
     }
 
     /// Meridional (`R_M`) and prime-vertical (`R_N`) radii of curvature on WGS84 at `self.lat_deg`.
@@ -444,14 +445,21 @@ impl ParentSocketMount {
         }
     }
 
-    /// Canonical Starlink Mini roof socket on the 1980s Jayco vintage camper.
-    pub fn jayco_starlink_roof() -> Self {
-        Self::new(
-            "jayco-1980s-vintage-camper",
-            "starlink-mini-dish",
-            JAYCO_1980S_STARLINK_ROOF_SOCKET,
-            true,
-        )
+    /// Construct a parent-child socket mount directly from `.10d` `AREF`/`INST` or `.q42` socket metadata.
+    pub fn from_socket_descriptor(
+        parent_id: impl Into<String>,
+        child_id: impl Into<String>,
+        local_offset: [f64; 3],
+        local_yaw_offset_rad: f64,
+        require_camp_deployed: bool,
+    ) -> Self {
+        Self {
+            parent_id: parent_id.into(),
+            child_id: child_id.into(),
+            local_offset,
+            local_yaw_offset_rad,
+            require_camp_deployed,
+        }
     }
 
     /// Resolve the child's exact world-space position `[cx, cy, cz]` and visibility from the
@@ -604,81 +612,39 @@ mod tests {
     use std::f64::consts::{FRAC_PI_2, PI};
 
     #[test]
-    fn classify_asset_epistemic_maps_all_domains() {
-        let empirical_ids = [
-            "car-passat-b7-wagon",
-            "jayco-1980s-vintage-camper",
-            "vintage-windup-camper-01",
-            "starlink-mini-dish",
-            "solar-array-folding",
-            "cotter-dome-tent-a",
-            "cotter-bbq-shelter-north",
-            "cotter-river-access-steps-01",
-            "habitat-terrain",
-            "canberra-reference-terrain",
-            "explorer-01",
-            "player-explorer-main",
-            "field-studio-operator-1",
-        ];
-        for id in empirical_ids {
-            let cls = classify_asset_epistemic(id);
-            assert_eq!(cls, EpistemicClass::Empirical, "expected Empirical for {id}");
+    fn resolve_asset_epistemic_decodes_q42_tokens_and_emf_schema_134() {
+        for tok in ["EMPIRICAL", "measured-gis", "CalibratedMeasurement"] {
+            let cls = resolve_asset_epistemic(Some(tok), None);
+            assert_eq!(cls, EpistemicClass::Empirical, "expected Empirical for {tok}");
             assert_eq!(cls.label(), "EMPIRICAL");
             assert!(cls.is_objective_base_coat());
         }
 
-        let hypothesis_ids = [
-            "poiesis-community-hall",
-            "civics-assembly-deck",
-            "station-hydrology-01",
-        ];
-        for id in hypothesis_ids {
-            let cls = classify_asset_epistemic(id);
-            assert_eq!(
-                cls,
-                EpistemicClass::Hypothesis,
-                "expected Hypothesis for {id}"
-            );
+        for tok in ["HYPOTHESIS", "proposal"] {
+            let cls = resolve_asset_epistemic(Some(tok), None);
+            assert_eq!(cls, EpistemicClass::Hypothesis);
             assert_eq!(cls.label(), "HYPOTHESIS");
         }
 
-        let fictional_ids = ["ocs-star-taxi-mk1", "ion-thruster-pack", "space-taxi-02"];
-        for id in fictional_ids {
-            let cls = classify_asset_epistemic(id);
-            assert_eq!(cls, EpistemicClass::Fictional, "expected Fictional for {id}");
-            assert_eq!(cls.label(), "FICTIONAL");
-            assert!(cls.is_segregated_fiction());
-        }
-
-        let model_estimate_ids = [
-            "eucalyptus-blakelyi",
-            "casuarina-cunninghamiana",
-            "anas-superciliosa-pair",
-            "prototype-grass-01",
-            "lush-tussock-03",
-            "cotter-dark-eucalypt",
-            "kangaroo-eastern-grey",
-            "magpie-gymnorhina",
-            "ambient-river-cicada",
-        ];
-        for id in model_estimate_ids {
-            let cls = classify_asset_epistemic(id);
-            assert_eq!(
-                cls,
-                EpistemicClass::ModelEstimate,
-                "expected ModelEstimate for {id}"
-            );
-            assert_eq!(cls.label(), "MODEL ESTIMATE");
-        }
-
-        let cf = classify_asset_epistemic("counterfactual-2050-drought");
+        let cf = resolve_asset_epistemic(Some("COUNTERFACTUAL"), None);
         assert_eq!(cf, EpistemicClass::Counterfactual);
         assert_eq!(cf.label(), "COUNTERFACTUAL");
+
+        let fic = resolve_asset_epistemic(None, Some(7));
+        assert_eq!(fic, EpistemicClass::Fictional);
+        assert_eq!(fic.label(), "FICTIONAL");
+        assert!(fic.is_segregated_fiction());
+
+        let fallback = resolve_asset_epistemic(Some("unrecognized-token"), None);
+        assert_eq!(fallback, EpistemicClass::ModelEstimate);
+        assert_eq!(fallback.label(), "MODEL ESTIMATE");
     }
 
     #[test]
     fn ocs_grid_anchor_roundtrips_wgs84_and_local_enu() {
-        let anchor = COTTER_RESERVE_ANCHOR;
+        let anchor = OcsGridAnchor::from_graph_record(-35.3247, 148.9438, 494.0, 16)
+            .expect("valid graph anchor");
+        assert!(OcsGridAnchor::from_graph_record(95.0, 148.9, 0.0, 16).is_err());
         let origin = anchor.wgs84_to_local_xz(anchor.lat_deg, anchor.lon_deg);
         assert!(origin[0].abs() < 1.0e-9);
         assert!(origin[1].abs() < 1.0e-9);
@@ -695,7 +661,13 @@ mod tests {
 
     #[test]
     fn parent_socket_mount_rotates_and_gates_visibility_on_camp_deployed() {
-        let mount = ParentSocketMount::jayco_starlink_roof();
+        let mount = ParentSocketMount::from_socket_descriptor(
+            "parent-camper",
+            "child-terminal",
+            [0.0, 2.71, -0.35],
+            0.0,
+            true,
+        );
 
         // Deployed at yaw = 0: direct translation of [0.0, 2.71, -0.35]
         let deployed_0 = mount.resolve(10.0, 2.0, 20.0, 0.0, 0.0, 0.0, true);

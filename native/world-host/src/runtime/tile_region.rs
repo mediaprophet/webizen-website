@@ -415,14 +415,22 @@ impl WorldTileIndex {
     }
 }
 
-/// Validate a same-origin safe artifact URL matching `^/(?:data|production)/[a-zA-Z0-9._/-]+$`.
+/// Validate a same-origin safe artifact URL matching `^/(?:data|intenteco|poiesis|packages|manifolds|realms)/[a-zA-Z0-9._/-]+$`.
 pub fn is_safe_tile_url(url: &str) -> bool {
     if url.contains("..") || url.contains("//") || url.contains('\\') {
         return false;
     }
     let rest = if let Some(r) = url.strip_prefix("/data/") {
         r
-    } else if let Some(r) = url.strip_prefix("/production/") {
+    } else if let Some(r) = url.strip_prefix("/intenteco/") {
+        r
+    } else if let Some(r) = url.strip_prefix("/poiesis/") {
+        r
+    } else if let Some(r) = url.strip_prefix("/packages/") {
+        r
+    } else if let Some(r) = url.strip_prefix("/manifolds/") {
+        r
+    } else if let Some(r) = url.strip_prefix("/realms/") {
         r
     } else {
         return false;
@@ -1457,7 +1465,7 @@ mod tests {
         // Exceeds 24 MiB tile asset byte cap
         let mut bad_bytes = sample_index(vec![base_tile.clone()]);
         bad_bytes.tiles[0].terrain_mesh_10d = Some(TileMeshRef {
-            url: "/production/tile_0_0.10d".into(),
+            url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_0.10d".into(),
             sha256: SAMPLE_SHA.into(),
             bytes: MAX_TILE_ASSET_BYTES + 1,
         });

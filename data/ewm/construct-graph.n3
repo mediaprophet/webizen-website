@@ -1,0 +1,579 @@
+# Canonical Webizen Construct Directory (Zero-JSON / Standalone HMC v2 Mounts)
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix ocs:  <https://webizen.au/ontology/ocs#> .
+@prefix rel:  <https://webizen.au/relation/> .
+
+<qualia://construct/webizen>
+    a ocs:ConstructDirectory, ocs:ConstructGraph ;
+    skos:exactMatch <qualia://chora/universe> ;
+    rdfs:label "The Construct · Webizen Unified Spatial-Epistemic Graph" ;
+    dct:title "Canonical qualia://construct/webizen Construct & Manifold Graph" ;
+    ocs:zoneCount "17"^^xsd:integer ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/community-grounds> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/skid-plant> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/living-water> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/river-pontoon> ;
+    ocs:hasZone <qualia://construct/webizen/cotter-corridor/stromlo-ridge> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/riparian-creek> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/star-taxi-pad> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/canopy-pavilion> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/commons-crossing> ;
+    ocs:hasZone <qualia://construct/webizen/plenum/canberra-parliamentary-triangle> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/earth-orbit> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/moon> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/venus> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/mars> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/jupiter> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/saturn> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/starman> .
+
+<qualia://construct/webizen/cotter-corridor/community-grounds>
+    a ocs:ConstructZone ;
+    rdfs:label "Community Grounds" ;
+    ocs:zoneSlug "cotter-corridor/community-grounds" ;
+    ocs:httpsRoute "/p/cotter-corridor/community-grounds/" ;
+    ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
+    ocs:spawnX "330.00"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "55.10"^^xsd:double ;
+    ocs:yawRad "-1.25"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "CalibratedMeasurement" ;
+    ocs:streamTriggerRadiusM "650.0"^^xsd:double ;
+    ocs:evictRadiusM "975.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/skid-plant>
+    a ocs:ConstructZone ;
+    rdfs:label "ISO-Skid Plant & Microgrid Row" ;
+    ocs:zoneSlug "cotter-corridor/skid-plant" ;
+    ocs:httpsRoute "/p/cotter-corridor/skid-plant/" ;
+    ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
+    ocs:spawnX "335.00"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "36.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "nearFuture" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Counterfactual" ;
+    ocs:streamTriggerRadiusM "450.0"^^xsd:double ;
+    ocs:evictRadiusM "675.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/living-water>
+    a ocs:ConstructZone ;
+    rdfs:label "Living Water & Reed-Bed Loop" ;
+    ocs:zoneSlug "cotter-corridor/living-water" ;
+    ocs:httpsRoute "/p/cotter-corridor/living-water/" ;
+    ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
+    ocs:spawnX "355.00"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "62.00"^^xsd:double ;
+    ocs:yawRad "0.40"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "nearFuture" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Counterfactual" ;
+    ocs:streamTriggerRadiusM "450.0"^^xsd:double ;
+    ocs:evictRadiusM "675.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/river-pontoon>
+    a ocs:ConstructZone ;
+    rdfs:label "Cotter River Pontoon" ;
+    ocs:zoneSlug "cotter-corridor/river-pontoon" ;
+    ocs:httpsRoute "/p/cotter-corridor/river-pontoon/" ;
+    ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
+    ocs:spawnX "336.00"^^xsd:double ;
+    ocs:spawnY "0.22"^^xsd:double ;
+    ocs:spawnZ "80.00"^^xsd:double ;
+    ocs:yawRad "1.57"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "CalibratedMeasurement" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
+
+<qualia://construct/webizen/cotter-corridor/stromlo-ridge>
+    a ocs:ConstructZone ;
+    rdfs:label "Mount Stromlo & Cotter Bend Overlook" ;
+    ocs:zoneSlug "cotter-corridor/stromlo-ridge" ;
+    ocs:httpsRoute "/p/cotter-corridor/stromlo-ridge/" ;
+    ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
+    ocs:spawnX "-1014.71"^^xsd:double ;
+    ocs:spawnY "0.00"^^xsd:double ;
+    ocs:spawnZ "187.27"^^xsd:double ;
+    ocs:yawRad "0.78"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "800.0"^^xsd:double ;
+    ocs:evictRadiusM "1200.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter.hmc" .
+
+<qualia://construct/webizen/field-studio/riparian-creek>
+    a ocs:ConstructZone ;
+    rdfs:label "Field Studio Riparian Creek" ;
+    ocs:zoneSlug "field-studio/riparian-creek" ;
+    ocs:httpsRoute "/p/field-studio/riparian-creek/" ;
+    ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
+    ocs:spawnX "0.00"^^xsd:double ;
+    ocs:spawnY "2.00"^^xsd:double ;
+    ocs:spawnZ "16.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "ModelEstimate" ;
+    ocs:streamTriggerRadiusM "500.0"^^xsd:double ;
+    ocs:evictRadiusM "750.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
+
+<qualia://construct/webizen/field-studio/star-taxi-pad>
+    a ocs:ConstructZone ;
+    rdfs:label "OCS Star Taxi Pad" ;
+    ocs:zoneSlug "field-studio/star-taxi-pad" ;
+    ocs:httpsRoute "/p/field-studio/star-taxi-pad/" ;
+    ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
+    ocs:spawnX "-18.00"^^xsd:double ;
+    ocs:spawnY "4.49"^^xsd:double ;
+    ocs:spawnZ "31.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Fictional" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/poiesis/ocs-star-taxi/dist/ocs-star-taxi.hmc" .
+
+<qualia://construct/webizen/field-studio/canopy-pavilion>
+    a ocs:ConstructZone ;
+    rdfs:label "Woodland Canopy Timber Pavilion" ;
+    ocs:zoneSlug "field-studio/canopy-pavilion" ;
+    ocs:httpsRoute "/p/field-studio/canopy-pavilion/" ;
+    ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
+    ocs:spawnX "-20.00"^^xsd:double ;
+    ocs:spawnY "6.00"^^xsd:double ;
+    ocs:spawnZ "-16.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "ModelEstimate" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/poiesis/canopy-timber-pavilion/dist/canopy-timber-pavilion.hmc" .
+
+<qualia://construct/webizen/field-studio/commons-crossing>
+    a ocs:ConstructZone ;
+    rdfs:label "Commons Creek Footbridge Crossing" ;
+    ocs:zoneSlug "field-studio/commons-crossing" ;
+    ocs:httpsRoute "/p/field-studio/commons-crossing/" ;
+    ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
+    ocs:spawnX "-17.00"^^xsd:double ;
+    ocs:spawnY "5.00"^^xsd:double ;
+    ocs:spawnZ "6.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "ModelEstimate" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc" .
+
+<qualia://construct/webizen/plenum/canberra-parliamentary-triangle>
+    a ocs:ConstructZone ;
+    rdfs:label "Canberra Parliamentary Triangle & Civics Spine" ;
+    ocs:zoneSlug "plenum/canberra-parliamentary-triangle" ;
+    ocs:httpsRoute "/p/plenum/canberra-parliamentary-triangle/" ;
+    ocs:manifoldId "M3" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M3> ;
+    ocs:spawnX "16120.00"^^xsd:double ;
+    ocs:spawnY "575.00"^^xsd:double ;
+    ocs:spawnZ "-2100.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "1200.0"^^xsd:double ;
+    ocs:evictRadiusM "1800.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/public-construct.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/public-construct.q42" ;
+    ocs:zoneBundleUrl "/poiesis/canberra-parliament-house/dist/canberra-parliament-house.hmc" .
+
+<qualia://construct/webizen/heliosphere/earth-orbit>
+    a ocs:ConstructZone ;
+    rdfs:label "Earth Orbit (12,500 km)" ;
+    ocs:zoneSlug "heliosphere/earth-orbit" ;
+    ocs:httpsRoute "/p/heliosphere/earth-orbit/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "0.00"^^xsd:double ;
+    ocs:spawnY "12500000.00"^^xsd:double ;
+    ocs:spawnZ "0.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "PlanetaryWgs84" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "50000000.0"^^xsd:double ;
+    ocs:evictRadiusM "75000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-earth/dist/celestial-earth.hmc" .
+
+<qualia://construct/webizen/heliosphere/moon>
+    a ocs:ConstructZone ;
+    rdfs:label "Moon (Luna / JPL 301)" ;
+    ocs:zoneSlug "heliosphere/moon" ;
+    ocs:httpsRoute "/p/heliosphere/moon/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "241295645.76"^^xsd:double ;
+    ocs:spawnY "-291327786.48"^^xsd:double ;
+    ocs:spawnZ "-138211424.17"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "500000000.0"^^xsd:double ;
+    ocs:evictRadiusM "750000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-moon/dist/celestial-moon.hmc" .
+
+<qualia://construct/webizen/heliosphere/venus>
+    a ocs:ConstructZone ;
+    rdfs:label "Venus (JPL 299)" ;
+    ocs:zoneSlug "heliosphere/venus" ;
+    ocs:httpsRoute "/p/heliosphere/venus/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "-65421000000.00"^^xsd:double ;
+    ocs:spawnY "84215000000.00"^^xsd:double ;
+    ocs:spawnZ "38120000000.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "5000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "7500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-venus/dist/celestial-venus.hmc" .
+
+<qualia://construct/webizen/heliosphere/mars>
+    a ocs:ConstructZone ;
+    rdfs:label "Mars (JPL 499)" ;
+    ocs:zoneSlug "heliosphere/mars" ;
+    ocs:httpsRoute "/p/heliosphere/mars/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "-72391939208.31"^^xsd:double ;
+    ocs:spawnY "208026428048.87"^^xsd:double ;
+    ocs:spawnZ "97369318095.57"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "5000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "7500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-mars/dist/celestial-mars.hmc" .
+
+<qualia://construct/webizen/heliosphere/jupiter>
+    a ocs:ConstructZone ;
+    rdfs:label "Jupiter (JPL 599)" ;
+    ocs:zoneSlug "heliosphere/jupiter" ;
+    ocs:httpsRoute "/p/heliosphere/jupiter/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "-560795605487.64"^^xsd:double ;
+    ocs:spawnY "514290106885.72"^^xsd:double ;
+    ocs:spawnZ "234089644457.49"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "25000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "37500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-jupiter/dist/celestial-jupiter.hmc" .
+
+<qualia://construct/webizen/heliosphere/saturn>
+    a ocs:ConstructZone ;
+    rdfs:label "Saturn (JPL 699)" ;
+    ocs:zoneSlug "heliosphere/saturn" ;
+    ocs:httpsRoute "/p/heliosphere/saturn/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "1375309264216.08"^^xsd:double ;
+    ocs:spawnY "300767025613.41"^^xsd:double ;
+    ocs:spawnZ "65000023618.90"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "25000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "37500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-saturn/dist/celestial-saturn.hmc" .
+
+<qualia://construct/webizen/heliosphere/starman>
+    a ocs:ConstructZone ;
+    rdfs:label "Starman Roadster Exhibit (JPL -143205)" ;
+    ocs:zoneSlug "heliosphere/starman" ;
+    ocs:httpsRoute "/p/heliosphere/starman/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "198522702615.15"^^xsd:double ;
+    ocs:spawnY "58694433521.34"^^xsd:double ;
+    ocs:spawnZ "29199239553.39"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Fictional" ;
+    ocs:streamTriggerRadiusM "1000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "1500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.hmc" .
+
+# --- Manifolds (M0 Heliosphere, M1 Cotter Corridor, M2 Field Studio, M3 Continental Plenum & Civics) ---
+@prefix log:    <http://www.w3.org/2000/10/swap/log#> .
+@prefix math:   <http://www.w3.org/2000/10/swap/math#> .
+@prefix plenum: <https://ns.webcivics.net/plenum#> .
+@prefix dcat:   <http://www.w3.org/ns/dcat#> .
+@prefix stat:   <https://ns.webcivics.net/statistics/> .
+
+<qualia://construct/webizen>
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0>,
+                    <qualia://construct/webizen/manifold/M1>,
+                    <qualia://construct/webizen/manifold/M2>,
+                    <qualia://construct/webizen/manifold/M3> ;
+    ocs:defaultPublicRealmVibe "/realms/public-construct.vibe" ;
+    ocs:defaultPublicRealmQ42 "/data/ewm/realms/public-construct.q42" ;
+    ocs:worldTilesVolume "/data/ewm/world-tiles.q42" ;
+    ocs:worldGridOntologyVolume "/data/ewm/ontologies/world-grid-suite.q42" ;
+    ocs:plenumWorldIndexVolume "/data/ewm/plenum-world-index.q42" ;
+    ocs:orbitalCatalogVolume "/data/ewm/space-camp/orbital-catalog.q42" ;
+    ocs:spaceWeatherVolume "/data/ewm/space-camp/space-weather-coupling.q42" ;
+    ocs:statisticsCatalogVolume "/data/ewm/statistics-catalog.q42" ;
+    ocs:publicAnonymousAccess "true"^^xsd:boolean ;
+    ocs:sanctuaryStagingQuarantine <sanctuary://qap/staging/collected> ;
+    ocs:collectDoesNotActivate "true"^^xsd:boolean ;
+    ocs:credentialGateMorphism "shacl_credential_gate" ;
+    ocs:pqSelectiveDisclosureSuite "SD-CBOR-LD-ML-DSA-87" ;
+    ocs:permissiveCommonsCharter "REQ-CIVICS-001" ;
+    ocs:humanRightsBasis "UDHR-Art-27-2_ICESCR-Art-15-1-c" .
+
+<qualia://construct/webizen/manifold/M0>
+    a ocs:ConstructManifold ;
+    ocs:manifoldId "M0" ;
+    rdfs:label "M0 · Heliosphere, Magnetosphere & Planetary ICRF" ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:coldBootSynthesis "ProceduralWgs84AndIcrfSpheres" ;
+    ocs:accessPolicy "public_anonymous" .
+
+<qualia://construct/webizen/manifold/M1>
+    a ocs:ConstructManifold ;
+    ocs:manifoldId "M1" ;
+    rdfs:label "M1 · Cotter Corridor, Community Grounds & 8-Tile Regional Catchment" ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:coldBootSynthesis "Procedural30cmLatticeAndHeightfieldClipmap" ;
+    ocs:accessPolicy "public_anonymous_with_optional_credential_overlays" .
+
+<qualia://construct/webizen/manifold/M2>
+    a ocs:ConstructManifold ;
+    ocs:manifoldId "M2" ;
+    rdfs:label "M2 · Woodland Field Studio, Creek Sculptures & Star Taxi Pad" ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:coldBootSynthesis "Procedural30cmLatticeAndWaterPlane" ;
+    ocs:accessPolicy "public_anonymous" .
+
+<qualia://construct/webizen/manifold/M3>
+    a ocs:ConstructManifold ;
+    ocs:manifoldId "M3" ;
+    rdfs:label "M3 · Australian Timeline Plenum Biomes, Canberra Spine & Civics Counterfactuals" ;
+    ocs:ocsRegime "PlanetaryWgs84" ;
+    ocs:coldBootSynthesis "Plenum150ZoneProximityStreamer" ;
+    ocs:civicsCounterfactualManifest "/data/ewm/plenum/civics-au-zone-manifest.json" ;
+    ocs:statisticalSphere <https://data.webizen.au/catalog/statistical-sphere> ;
+    ocs:accessPolicy "public_anonymous_with_shacl_credential_gate_for_staged_packs" .
+
+# --- Navigation, Scale, Stillness & Credential Hydration Rules (N3Logic) ---
+{ ?z a ocs:ConstructZone . ?z ocs:streamTriggerRadiusM ?r . ?obs ocs:distanceToZoneM ?d . ?d math:notGreaterThan ?r . } => { ?z ocs:hydrationState ocs:LoadedHmcPayload . } .
+{ ?z a ocs:ConstructZone . ?z ocs:evictRadiusM ?er . ?obs ocs:distanceToZoneM ?d . ?d math:greaterThan ?er . } => { ?z ocs:hydrationState ocs:WireframeStub . } .
+{ ?obs ocs:ambientMotionState "Moving" . } => { ?obs ocs:activeStreamTier "TierTerrainAndLod2" . } .
+{ ?obs ocs:ambientMotionState "Calm" . } => { ?obs ocs:activeStreamTier "TierNearField30cmAndFlora" . } .
+{ ?obs ocs:ambientMotionState "Idle" . } => { ?obs ocs:activeStreamTier "TierAmbientFaunaAndActuation" . } .
+{ ?pack stat:reviewLane "community_governance_review_required" . } => { ?pack ocs:requiresCredentialGate "shacl_credential_gate" . } .
+
+# --- Embedded Statistical Sphere Datasets ---
+
+# ===========================================================================
+# statistics-catalog.n3 — World Statistical Sphere Catalog (webizen.au / civics.au)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)
+# ===========================================================================
+
+<https://data.webizen.au/catalog/statistical-sphere> a dcat:Catalog ;
+    dcterms:title "Webizen & Civics Statistical Sphere Catalog"@en ;
+    dcterms:publisher "Webizen / QualiaDB Statistical Sphere" ;
+    dcat:dataset
+        <https://data.webizen.au/statistics/abs-erp-asgs2016-act-sa2>,
+        <https://data.webizen.au/statistics/abs-erp-asgs2021-act-sa2>,
+        <https://data.webizen.au/statistics/abs-cpi-canberra-quarterly>,
+        <https://data.webizen.au/statistics/wb-aus-gdp-pcap>,
+        <https://data.webizen.au/statistics/who-gho-aus-life-exp>,
+        <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2>,
+        <https://data.webizen.au/statistics/abs-iloc-indigenous-staged> .
+
+<https://data.webizen.au/statistics/abs-erp-asgs2016-act-sa2> a dcat:Dataset ;
+    dcterms:title "ABS ERP — ACT SA2 (ASGS 2016 Edition 2)"@en ;
+    dcterms:publisher "ABS" ;
+    stat:dataflow "ABS:ABS_ANNUAL_ERP_ASGS2016(1.2.0)" ;
+    stat:spatialEdition "ASGS_2016" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2021-12-31T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/abs/abs-erp-asgs2016-act-sa2.q42" ;
+    stat:q42Sha256 "b844ad0ff4094e7d446758ca2d83bc201a652d71874f657497f9bf18a08799dc" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/abs-erp-asgs2021-act-sa2> a dcat:Dataset ;
+    dcterms:title "ABS ERP — ACT SA2 (ASGS 2021 Edition 3)"@en ;
+    dcterms:publisher "ABS" ;
+    stat:dataflow "ABS:ABS_ANNUAL_ERP_ASGS2021(1.2.0)" ;
+    stat:spatialEdition "ASGS_2021" ;
+    stat:validFrom "2021-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2025-12-31T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/abs/abs-erp-asgs2021-act-sa2.q42" ;
+    stat:q42Sha256 "9c9a982c9c3f7a552c4f64d9d7e3a277202b7cf0b0c5168a349c81aafaa70f73" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/abs-cpi-canberra-quarterly> a dcat:Dataset ;
+    dcterms:title "ABS Consumer Price Index — Canberra Quarterly"@en ;
+    dcterms:publisher "ABS" ;
+    stat:dataflow "ABS:CPI(1.1.0)" ;
+    stat:spatialEdition "ABS_CPI_REGION_2021" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2025-09-30T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/abs/abs-cpi-canberra-quarterly.q42" ;
+    stat:q42Sha256 "96a1fc9358104f8d73bce680f526d5fe3a27dfa84118b8ef8819dc4011e1805f" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap> a dcat:Dataset ;
+    dcterms:title "World Bank WDI — Australia GDP per capita"@en ;
+    dcterms:publisher "World Bank" ;
+    stat:spatialEdition "ISO3166_1_ALPHA3" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2024-12-31T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/international/wb-aus-gdp-pcap.q42" ;
+    stat:q42Sha256 "ad730b75afc91af8241c919c833bbb0b0351ce4ae43ff3cb55409cadc0b733db" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp> a dcat:Dataset ;
+    dcterms:title "WHO GHO — Australia Life Expectancy at Birth"@en ;
+    dcterms:publisher "World Health Organization" ;
+    stat:spatialEdition "ISO3166_1_ALPHA3" ;
+    stat:q42Path "data/ewm/international/who-gho-aus-life-exp.q42" ;
+    stat:q42Sha256 "45d3d848fd095a97d873d2b4f4ac4c522d96472f28e4ff17e0a4898451ca09a7" ;
+    dcterms:license <https://creativecommons.org/licenses/by-nc-sa/3.0/igo/> ;
+    stat:reviewLane "open_igo" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> a dcat:Dataset ;
+    dcterms:title "DBnomics (Two-Hop OECD) — Australia CPI Sample (Rev 2)"@en ;
+    dcterms:publisher "OECD" ;
+    stat:viaAggregator "dbnomics" ;
+    prov:wasRevisionOf <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r1> ;
+    stat:spatialEdition "ISO3166_1_ALPHA3" ;
+    stat:q42Path "data/ewm/international/dbnomics-oecd-aus-cpi-r2.q42" ;
+    stat:q42Sha256 "b6423b728d912f2d1390ae01dbfe60c119f9aadd6228e2de89d4ab805c2c699b" ;
+    dcterms:license <https://www.oecd.org/termsandconditions/> ;
+    stat:reviewLane "open_oecd" ;
+    stat:publicationState "published" .
+
+# Governance gate exemplar: Indigenous geography packs remain staged until community review
+<https://data.webizen.au/statistics/abs-iloc-indigenous-staged> a dcat:Dataset ;
+    dcterms:title "ABS Indigenous Locations (ILOC/IARE/IREG) — Staged Pending Community Governance Review"@en ;
+    dcterms:publisher "ABS" ;
+    stat:spatialEdition "ASGS_2021_INDIGENOUS" ;
+    stat:reviewLane "community_governance_review_required" ;
+    stat:publicationState "staged_not_published" .

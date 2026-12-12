@@ -3,7 +3,6 @@
 Matches the path routing of tooling/world_server.py and tooling/aaa_review_server.py:
 - /             -> site/*
 - /publication/ -> publication/generated/*
-- /production/  -> production/*
 - /data/        -> data/*
 - /evidence/    -> evidence/*
 - /plans/       -> plans/*
@@ -32,7 +31,6 @@ OUT = ROOT / "_site"
 MAX_ASSET_BYTES = 25 * 1024 * 1024
 
 MOUNT_DIRS = [
-    ("production", "production"),
     ("data", "data"),
     ("evidence", "evidence"),
     ("plans", "plans"),
@@ -73,7 +71,19 @@ HEADERS = """\
 /packages/*
   Accept-Ranges: bytes
 
-/production/*
+/intenteco/*
+  Accept-Ranges: bytes
+
+/poiesis/*
+  Accept-Ranges: bytes
+
+/realms/*
+  Accept-Ranges: bytes
+
+/manifolds/*
+  Accept-Ranges: bytes
+
+/data/ewm/*
   Accept-Ranges: bytes
 """
 

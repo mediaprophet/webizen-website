@@ -24,13 +24,13 @@ pure fn convertible_wagon_spec() -> Record {
         karman_line_m: 80000.0,
         min_warp_altitude_m: 2500.0,
         pods_slug: "passat-mib-pods",
-        pods_url: "/production/space-camp/passat-mib-pods.10d",
+        pods_url: "/poiesis/station-wagon-field-car/dist/variants/passat-mib-pods.10d",
         ion_plume_slug: "passat-ion-plume",
-        ion_plume_url: "/production/space-camp/passat-ion-plume.10d",
+        ion_plume_url: "/poiesis/station-wagon-field-car/dist/variants/passat-ion-plume.10d",
         warp_bubble_slug: "passat-warp-bubble",
-        warp_bubble_url: "/production/space-camp/passat-warp-bubble.10d",
+        warp_bubble_url: "/poiesis/station-wagon-field-car/dist/variants/passat-warp-bubble.10d",
         nav_guide_slug: "passat-nav-guide",
-        nav_guide_url: "/production/space-camp/passat-nav-guide.10d"
+        nav_guide_url: "/poiesis/station-wagon-field-car/dist/variants/passat-nav-guide.10d"
     };
 }
 

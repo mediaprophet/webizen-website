@@ -462,7 +462,7 @@ pub fn plan_multi_tile_ring_transition(
 /// This function aborts `controller` on any error.
 ///
 /// `scene_colours` is `(scene_id, rgba)` from the authored scene; unknown ids
-/// use the woodland default. Same-origin `/packages/`, `/production/`, or
+/// use the woodland default. Same-origin `/packages/`, `/intenteco/`, `/poiesis/`, or
 /// `/data/ewm/places/` via [`FetchRangeService`] whole-entry Range.
 /// Does not enable `streaming.default`. Does not scrape live GIS.
 #[cfg(target_arch = "wasm32")]
@@ -615,7 +615,7 @@ async fn prepare_window_inner(
         let url = row.url.as_str();
         if !static_member_url(url) {
             return Err(err(
-                "Live-window url must be same-origin /packages/, /production/, /intenteco/, or /data/ewm/places/",
+                "Live-window url must be same-origin /packages/, /intenteco/, /poiesis/, /realms/, /manifolds/, or /data/ewm/places/",
             ));
         }
         plan_specs.push(PlanEntrySpec {
@@ -797,7 +797,7 @@ mod tests {
             entry_id: 1,
             scene_id: scene_id.into(),
             place_id: place_id.into(),
-            url: format!("/production/{scene_id}.10d"),
+            url: format!("/intenteco/cotter-bend-terrain/dist/{scene_id}.10d"),
             sha256: "00".into(),
             bytes: 1,
             triangles: 1,

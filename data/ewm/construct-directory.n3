@@ -1,15 +1,19 @@
+# Canonical Webizen Construct Directory (Zero-JSON / Standalone HMC v2 Mounts)
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix ocs:  <https://webizen.au/ontology/ocs#> .
 @prefix rel:  <https://webizen.au/relation/> .
 
 <qualia://construct/webizen>
-    a ocs:ConstructDirectory ;
-    rdfs:label "The Construct · Webizen Zone Directory" ;
-    dct:title "Canonical qualia://construct/webizen Place & Zone Directory" ;
-    ocs:zoneCount "13"^^xsd:integer ;
+    a ocs:ConstructDirectory, ocs:ConstructGraph ;
+    skos:exactMatch <qualia://chora/universe> ;
+    rdfs:label "The Construct · Webizen Unified Spatial-Epistemic Graph" ;
+    dct:title "Canonical qualia://construct/webizen Construct & Manifold Graph" ;
+    ocs:zoneCount "17"^^xsd:integer ;
     ocs:hasZone <qualia://construct/webizen/cotter-corridor/community-grounds> ;
     ocs:hasZone <qualia://construct/webizen/cotter-corridor/skid-plant> ;
     ocs:hasZone <qualia://construct/webizen/cotter-corridor/living-water> ;
@@ -17,8 +21,12 @@
     ocs:hasZone <qualia://construct/webizen/cotter-corridor/stromlo-ridge> ;
     ocs:hasZone <qualia://construct/webizen/field-studio/riparian-creek> ;
     ocs:hasZone <qualia://construct/webizen/field-studio/star-taxi-pad> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/canopy-pavilion> ;
+    ocs:hasZone <qualia://construct/webizen/field-studio/commons-crossing> ;
+    ocs:hasZone <qualia://construct/webizen/plenum/canberra-parliamentary-triangle> ;
     ocs:hasZone <qualia://construct/webizen/heliosphere/earth-orbit> ;
     ocs:hasZone <qualia://construct/webizen/heliosphere/moon> ;
+    ocs:hasZone <qualia://construct/webizen/heliosphere/venus> ;
     ocs:hasZone <qualia://construct/webizen/heliosphere/mars> ;
     ocs:hasZone <qualia://construct/webizen/heliosphere/jupiter> ;
     ocs:hasZone <qualia://construct/webizen/heliosphere/saturn> ;
@@ -30,13 +38,21 @@
     ocs:zoneSlug "cotter-corridor/community-grounds" ;
     ocs:httpsRoute "/p/cotter-corridor/community-grounds/" ;
     ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
     ocs:spawnX "330.00"^^xsd:double ;
     ocs:spawnY "0.00"^^xsd:double ;
     ocs:spawnZ "55.10"^^xsd:double ;
     ocs:yawRad "-1.25"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
     ocs:defaultEpoch "present" ;
-    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "CalibratedMeasurement" ;
+    ocs:streamTriggerRadiusM "650.0"^^xsd:double ;
+    ocs:evictRadiusM "975.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
 
 <qualia://construct/webizen/cotter-corridor/skid-plant>
     a ocs:ConstructZone ;
@@ -44,13 +60,21 @@
     ocs:zoneSlug "cotter-corridor/skid-plant" ;
     ocs:httpsRoute "/p/cotter-corridor/skid-plant/" ;
     ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
     ocs:spawnX "335.00"^^xsd:double ;
     ocs:spawnY "0.00"^^xsd:double ;
     ocs:spawnZ "36.00"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
     ocs:defaultEpoch "nearFuture" ;
-    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Counterfactual" ;
+    ocs:streamTriggerRadiusM "450.0"^^xsd:double ;
+    ocs:evictRadiusM "675.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
 
 <qualia://construct/webizen/cotter-corridor/living-water>
     a ocs:ConstructZone ;
@@ -58,13 +82,21 @@
     ocs:zoneSlug "cotter-corridor/living-water" ;
     ocs:httpsRoute "/p/cotter-corridor/living-water/" ;
     ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
     ocs:spawnX "355.00"^^xsd:double ;
     ocs:spawnY "0.00"^^xsd:double ;
     ocs:spawnZ "62.00"^^xsd:double ;
     ocs:yawRad "0.40"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
     ocs:defaultEpoch "nearFuture" ;
-    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Counterfactual" ;
+    ocs:streamTriggerRadiusM "450.0"^^xsd:double ;
+    ocs:evictRadiusM "675.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
 
 <qualia://construct/webizen/cotter-corridor/river-pontoon>
     a ocs:ConstructZone ;
@@ -72,26 +104,43 @@
     ocs:zoneSlug "cotter-corridor/river-pontoon" ;
     ocs:httpsRoute "/p/cotter-corridor/river-pontoon/" ;
     ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
     ocs:spawnX "336.00"^^xsd:double ;
     ocs:spawnY "0.22"^^xsd:double ;
     ocs:spawnZ "80.00"^^xsd:double ;
     ocs:yawRad "1.57"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
     ocs:defaultEpoch "present" ;
-    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" .
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "CalibratedMeasurement" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
 
 <qualia://construct/webizen/cotter-corridor/stromlo-ridge>
     a ocs:ConstructZone ;
-    rdfs:label "Mount Stromlo Observatory Ridge" ;
+    rdfs:label "Mount Stromlo & Cotter Bend Overlook" ;
     ocs:zoneSlug "cotter-corridor/stromlo-ridge" ;
     ocs:httpsRoute "/p/cotter-corridor/stromlo-ridge/" ;
     ocs:manifoldId "M1" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M1> ;
     ocs:spawnX "-1014.71"^^xsd:double ;
     ocs:spawnY "0.00"^^xsd:double ;
     ocs:spawnZ "187.27"^^xsd:double ;
     ocs:yawRad "0.78"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "800.0"^^xsd:double ;
+    ocs:evictRadiusM "1200.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/cotter-community-grounds.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/cotter-community-grounds.q42" ;
+    ocs:zoneBundleUrl "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter.hmc" .
 
 <qualia://construct/webizen/field-studio/riparian-creek>
     a ocs:ConstructZone ;
@@ -99,12 +148,21 @@
     ocs:zoneSlug "field-studio/riparian-creek" ;
     ocs:httpsRoute "/p/field-studio/riparian-creek/" ;
     ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
     ocs:spawnX "0.00"^^xsd:double ;
     ocs:spawnY "2.00"^^xsd:double ;
     ocs:spawnZ "16.00"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "ModelEstimate" ;
+    ocs:streamTriggerRadiusM "500.0"^^xsd:double ;
+    ocs:evictRadiusM "750.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 
 <qualia://construct/webizen/field-studio/star-taxi-pad>
     a ocs:ConstructZone ;
@@ -112,12 +170,87 @@
     ocs:zoneSlug "field-studio/star-taxi-pad" ;
     ocs:httpsRoute "/p/field-studio/star-taxi-pad/" ;
     ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
     ocs:spawnX "-18.00"^^xsd:double ;
     ocs:spawnY "4.49"^^xsd:double ;
     ocs:spawnZ "31.00"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "LocalEnu" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Fictional" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/poiesis/ocs-star-taxi/dist/ocs-star-taxi.hmc" .
+
+<qualia://construct/webizen/field-studio/canopy-pavilion>
+    a ocs:ConstructZone ;
+    rdfs:label "Woodland Canopy Timber Pavilion" ;
+    ocs:zoneSlug "field-studio/canopy-pavilion" ;
+    ocs:httpsRoute "/p/field-studio/canopy-pavilion/" ;
+    ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
+    ocs:spawnX "-20.00"^^xsd:double ;
+    ocs:spawnY "6.00"^^xsd:double ;
+    ocs:spawnZ "-16.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "ModelEstimate" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/poiesis/canopy-timber-pavilion/dist/canopy-timber-pavilion.hmc" .
+
+<qualia://construct/webizen/field-studio/commons-crossing>
+    a ocs:ConstructZone ;
+    rdfs:label "Commons Creek Footbridge Crossing" ;
+    ocs:zoneSlug "field-studio/commons-crossing" ;
+    ocs:httpsRoute "/p/field-studio/commons-crossing/" ;
+    ocs:manifoldId "M2" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M2> ;
+    ocs:spawnX "-17.00"^^xsd:double ;
+    ocs:spawnY "5.00"^^xsd:double ;
+    ocs:spawnZ "6.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "ModelEstimate" ;
+    ocs:streamTriggerRadiusM "350.0"^^xsd:double ;
+    ocs:evictRadiusM "525.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/field-studio-camp.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/field-studio-camp.q42" ;
+    ocs:zoneBundleUrl "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc" .
+
+<qualia://construct/webizen/plenum/canberra-parliamentary-triangle>
+    a ocs:ConstructZone ;
+    rdfs:label "Canberra Parliamentary Triangle & Civics Spine" ;
+    ocs:zoneSlug "plenum/canberra-parliamentary-triangle" ;
+    ocs:httpsRoute "/p/plenum/canberra-parliamentary-triangle/" ;
+    ocs:manifoldId "M3" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M3> ;
+    ocs:spawnX "16120.00"^^xsd:double ;
+    ocs:spawnY "575.00"^^xsd:double ;
+    ocs:spawnZ "-2100.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "LocalEnu" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "1200.0"^^xsd:double ;
+    ocs:evictRadiusM "1800.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/public-construct.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/public-construct.q42" ;
+    ocs:zoneBundleUrl "/poiesis/canberra-parliament-house/dist/canberra-parliament-house.hmc" .
 
 <qualia://construct/webizen/heliosphere/earth-orbit>
     a ocs:ConstructZone ;
@@ -125,12 +258,21 @@
     ocs:zoneSlug "heliosphere/earth-orbit" ;
     ocs:httpsRoute "/p/heliosphere/earth-orbit/" ;
     ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
     ocs:spawnX "0.00"^^xsd:double ;
     ocs:spawnY "12500000.00"^^xsd:double ;
     ocs:spawnZ "0.00"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "PlanetaryWgs84" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "50000000.0"^^xsd:double ;
+    ocs:evictRadiusM "75000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-earth/dist/celestial-earth.hmc" .
 
 <qualia://construct/webizen/heliosphere/moon>
     a ocs:ConstructZone ;
@@ -138,12 +280,43 @@
     ocs:zoneSlug "heliosphere/moon" ;
     ocs:httpsRoute "/p/heliosphere/moon/" ;
     ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
     ocs:spawnX "241295645.76"^^xsd:double ;
     ocs:spawnY "-291327786.48"^^xsd:double ;
     ocs:spawnZ "-138211424.17"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "HeliocentricIcrf" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "500000000.0"^^xsd:double ;
+    ocs:evictRadiusM "750000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-moon/dist/celestial-moon.hmc" .
+
+<qualia://construct/webizen/heliosphere/venus>
+    a ocs:ConstructZone ;
+    rdfs:label "Venus (JPL 299)" ;
+    ocs:zoneSlug "heliosphere/venus" ;
+    ocs:httpsRoute "/p/heliosphere/venus/" ;
+    ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
+    ocs:spawnX "-65421000000.00"^^xsd:double ;
+    ocs:spawnY "84215000000.00"^^xsd:double ;
+    ocs:spawnZ "38120000000.00"^^xsd:double ;
+    ocs:yawRad "0.00"^^xsd:double ;
+    ocs:ocsRegime "HeliocentricIcrf" ;
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "5000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "7500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-venus/dist/celestial-venus.hmc" .
 
 <qualia://construct/webizen/heliosphere/mars>
     a ocs:ConstructZone ;
@@ -151,12 +324,21 @@
     ocs:zoneSlug "heliosphere/mars" ;
     ocs:httpsRoute "/p/heliosphere/mars/" ;
     ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
     ocs:spawnX "-72391939208.31"^^xsd:double ;
     ocs:spawnY "208026428048.87"^^xsd:double ;
     ocs:spawnZ "97369318095.57"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "HeliocentricIcrf" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "5000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "7500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-mars/dist/celestial-mars.hmc" .
 
 <qualia://construct/webizen/heliosphere/jupiter>
     a ocs:ConstructZone ;
@@ -164,12 +346,21 @@
     ocs:zoneSlug "heliosphere/jupiter" ;
     ocs:httpsRoute "/p/heliosphere/jupiter/" ;
     ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
     ocs:spawnX "-560795605487.64"^^xsd:double ;
     ocs:spawnY "514290106885.72"^^xsd:double ;
     ocs:spawnZ "234089644457.49"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "HeliocentricIcrf" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "25000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "37500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-jupiter/dist/celestial-jupiter.hmc" .
 
 <qualia://construct/webizen/heliosphere/saturn>
     a ocs:ConstructZone ;
@@ -177,12 +368,21 @@
     ocs:zoneSlug "heliosphere/saturn" ;
     ocs:httpsRoute "/p/heliosphere/saturn/" ;
     ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
     ocs:spawnX "1375309264216.08"^^xsd:double ;
     ocs:spawnY "300767025613.41"^^xsd:double ;
     ocs:spawnZ "65000023618.90"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "HeliocentricIcrf" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Empirical" ;
+    ocs:streamTriggerRadiusM "25000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "37500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/intenteco/celestial-saturn/dist/celestial-saturn.hmc" .
 
 <qualia://construct/webizen/heliosphere/starman>
     a ocs:ConstructZone ;
@@ -190,9 +390,18 @@
     ocs:zoneSlug "heliosphere/starman" ;
     ocs:httpsRoute "/p/heliosphere/starman/" ;
     ocs:manifoldId "M0" ;
+    ocs:hasManifold <qualia://construct/webizen/manifold/M0> ;
     ocs:spawnX "198522702615.15"^^xsd:double ;
     ocs:spawnY "58694433521.34"^^xsd:double ;
     ocs:spawnZ "29199239553.39"^^xsd:double ;
     ocs:yawRad "0.00"^^xsd:double ;
     ocs:ocsRegime "HeliocentricIcrf" ;
-    ocs:defaultEpoch "present" .
+    ocs:defaultEpoch "present" ;
+    ocs:supportedEpoch "palaeo,pastoral,recent,present,nearFuture" ;
+    ocs:epistemicClass "Fictional" ;
+    ocs:streamTriggerRadiusM "1000000000.0"^^xsd:double ;
+    ocs:evictRadiusM "1500000000.0"^^xsd:double ;
+    ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
+    ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
+    ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
+    ocs:zoneBundleUrl "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.hmc" .

@@ -3,15 +3,15 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 14063554,
-    "sha256": "8b7174552f8e96477ad644ba6413be7aa0f0836b87a4670787a145f73ad2009c"
+    "bytes": 14118431,
+    "sha256": "e21202b06cec051640324ee14fe7e916f68a3c0ea1233626f5b1f0da2b4ce867"
   },
-  "generated_loader_sha256": "922091303f829d7d3a9b3f147bc1c94969e8a868a3698bcc2633ff86cf958d1c",
-  "host_source_fingerprint": "1fd975d15f95fe7ef523c17f7a1a2685c664e391ad83e732060449d4477e812c",
+  "generated_loader_sha256": "8cac162b790177ecfaee6028f8333b626e26d44448ca1686650c6c6b0c450003",
+  "host_source_fingerprint": "3a8abc89b5eb7ff9a26a4f77162cae3d78a3ac4a9f4f232d53374edff50f6d8d",
   "cargo_lock_sha256": "da726ca18672fae0c7ebc66ad0436ebe49af0eedb9ebb22087ffaf80bb3bd588",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "c91ad7318dde45109900701c49b23d4f658a7b91",
+    "revision": "419c0684b7b3f97899312aab5be61a54f19f6e77",
     "source_kind": "local preview path patches",
     "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
     "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
@@ -166,15 +166,13 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "254b6b8a7e24369e4d8ed94558eae4a9e51a52ba",
-    "tracked_dirty": [],
-    "untracked_source_files": [
-      "src/inference/p64_model_library.rs",
-      "src/mcp/mcp_tool_impls/logic_legal.rs",
-      "src/mcp/mcp_tool_impls/logic_modalities.rs",
-      "src/semantic_instruments/statistical_sphere.rs"
+    "revision": "37e309a99b2da3a30ddfda003ef26461d1c9c7b5",
+    "tracked_dirty": [
+      " M crates/qualia-core-db/src/net/fetch_range_wasm.rs",
+      " M crates/qualia-core-db/src/net/fetch_range_wasm_tests.rs"
     ],
-    "source_fingerprint": "290a385e70a3d59fcca32e2b4f420a2dabccc34cf00bdbb36af688f281d406c3",
+    "untracked_source_files": [],
+    "source_fingerprint": "1da8e12e40c80c3e5035cbbeaf6c6927017b417a1f82b24ec57da92fe441adc7",
     "source_file_count": 4029
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",

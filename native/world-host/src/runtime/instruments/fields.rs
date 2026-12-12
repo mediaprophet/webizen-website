@@ -141,7 +141,7 @@ async fn open(s: &State, lab: &Lab) -> Result<(), JsValue> {
         "native-lab-status",
         "Opening and verifying the field model...",
     );
-    let manifest = json_file("/production/aaa-field/manifest.json", 1024 * 1024).await?;
+    let manifest = json_file("/data/ewm/fields/manifest.json", 1024 * 1024).await?;
     if manifest["schema"] != "webizen.emf-proof/v1" {
         return Err(err("Unsupported field publication"));
     }

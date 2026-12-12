@@ -184,11 +184,11 @@
         ],
         "asset": {
           "title": "Download Woodland Park’s compact waymarker (.10d)",
-          "url": "/production/journeys/camp-route-marker-low-4c9ff01e3b38.10d",
+          "url": "/poiesis/camp-route-marker/dist/lods/lod2.10d",
           "owner": "https://github.com/qualia-poiesis/camp-route-marker",
           "iri": "https://webizen.au/scene/asset/camp-route-marker",
-          "sha256": "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045",
-          "preview": "/production/journeys/camp-route-marker-three-quarter.png"
+          "sha256": "b5b39b5034d010d390fbdf41c1fa977ccdfa93f256ddf6b419260e017dafb72d",
+          "preview": "/poiesis/camp-route-marker/previews/three-quarter-view-assumed.png"
         }
       }
     },
@@ -264,10 +264,10 @@
         ],
         "asset": {
           "title": "Open the Cotter shelter model (.10d)",
-          "preview": "/production/cotter-drive/cotter-shelter-preview-e600e42806b8.png",
+          "preview": "/poiesis/cotter-picnic-shelter/previews/three-quarter-view-assumed.png",
           "alt": "Gabled picnic shelter model",
-          "url": "/production/cotter-drive/cotter-picnic-shelter-1ec858c18d2f.10d",
-          "sha256": "1ec858c18d2fd243986e029db45ef8d287f85c1682d2c224e30d6e3b8d288220",
+          "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
+          "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
           "owner": "https://github.com/qualia-poiesis/cotter-picnic-shelter",
           "iri": "https://webizen.au/scenes/cotter/cotter-picnic-shelter"
         }

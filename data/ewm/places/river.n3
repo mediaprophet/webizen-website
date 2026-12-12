@@ -50,7 +50,7 @@ asset:habitat-terrain rel:index 1 .
 asset:habitat-terrain rel:kind scene:asset .
 asset:habitat-terrain rel:role "Base" .
 asset:habitat-terrain rel:sha256 "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d" .
-asset:habitat-terrain rel:url "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
+asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
 asset:prototype-bank-rock-mid rel:bytes 41920 .
 asset:prototype-bank-rock-mid rel:forPlace place:river .
 asset:prototype-bank-rock-mid rel:id "prototype-bank-rock-mid" .
@@ -58,7 +58,7 @@ asset:prototype-bank-rock-mid rel:index 5 .
 asset:prototype-bank-rock-mid rel:kind scene:asset .
 asset:prototype-bank-rock-mid rel:role "Base" .
 asset:prototype-bank-rock-mid rel:sha256 "84e4eaca87ae109da35b72296be6d7f3f37c608495c9045fce6571b07a0ad1f7" .
-asset:prototype-bank-rock-mid rel:url "/production/cotter-drive/assets/cotter-dark-granite-boulder-84e4eaca87ae.10d" .
+asset:prototype-bank-rock-mid rel:url "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d" .
 asset:prototype-bank-rock-near rel:bytes 34880 .
 asset:prototype-bank-rock-near rel:forPlace place:river .
 asset:prototype-bank-rock-near rel:id "prototype-bank-rock-near" .
@@ -66,7 +66,7 @@ asset:prototype-bank-rock-near rel:index 6 .
 asset:prototype-bank-rock-near rel:kind scene:asset .
 asset:prototype-bank-rock-near rel:role "Base" .
 asset:prototype-bank-rock-near rel:sha256 "da6b489d431565b7ed93840f2f6b037c184f87efea188cd4d9d5d467df13e2c6" .
-asset:prototype-bank-rock-near rel:url "/production/cotter-drive/assets/cotter-dark-ironstone-rock-da6b489d4315.10d" .
+asset:prototype-bank-rock-near rel:url "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-ironstone-rock-da6b489d4315.10d" .
 asset:prototype-grass-mid rel:bytes 468416 .
 asset:prototype-grass-mid rel:forPlace place:river .
 asset:prototype-grass-mid rel:id "prototype-grass-mid" .
@@ -74,7 +74,7 @@ asset:prototype-grass-mid rel:index 7 .
 asset:prototype-grass-mid rel:kind scene:asset .
 asset:prototype-grass-mid rel:role "Base" .
 asset:prototype-grass-mid rel:sha256 "660e0105aedc6b3f7f79b61d56057c179e6a56ef046f951379cedc2a361b56e1" .
-asset:prototype-grass-mid rel:url "/production/holographic-v2/660e0105aedc6b3f7f79b61d56057c179e6a56ef046f951379cedc2a361b56e1.10d" .
+asset:prototype-grass-mid rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/660e0105aedc6b3f7f79b61d56057c179e6a56ef046f951379cedc2a361b56e1.10d" .
 asset:prototype-grass-near rel:bytes 1133376 .
 asset:prototype-grass-near rel:forPlace place:river .
 asset:prototype-grass-near rel:id "prototype-grass-near" .
@@ -82,7 +82,7 @@ asset:prototype-grass-near rel:index 8 .
 asset:prototype-grass-near rel:kind scene:asset .
 asset:prototype-grass-near rel:role "Base" .
 asset:prototype-grass-near rel:sha256 "e26726def23151b59800d71342ae5a26af05cc470bb04f83e0dbf277444aab42" .
-asset:prototype-grass-near rel:url "/production/holographic-v2/e26726def23151b59800d71342ae5a26af05cc470bb04f83e0dbf277444aab42.10d" .
+asset:prototype-grass-near rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/e26726def23151b59800d71342ae5a26af05cc470bb04f83e0dbf277444aab42.10d" .
 asset:tidal-vessel--bronze rel:bytes 1495616 .
 asset:tidal-vessel--bronze rel:forPlace place:river .
 asset:tidal-vessel--bronze rel:id "tidal-vessel--bronze" .
@@ -90,7 +90,7 @@ asset:tidal-vessel--bronze rel:index 2 .
 asset:tidal-vessel--bronze rel:kind scene:asset .
 asset:tidal-vessel--bronze rel:role "Base" .
 asset:tidal-vessel--bronze rel:sha256 "7893f9456cb34a0f07217440c4dcb6ecdbe23ee41f1aa4e26e7a0681fa6156e7" .
-asset:tidal-vessel--bronze rel:url "/production/holographic-v2/7893f9456cb34a0f07217440c4dcb6ecdbe23ee41f1aa4e26e7a0681fa6156e7.10d" .
+asset:tidal-vessel--bronze rel:url "/poiesis/tidal-vessel-sculpture/dist/variants/7893f9456cb34a0f07217440c4dcb6ecdbe23ee41f1aa4e26e7a0681fa6156e7.10d" .
 asset:tidal-vessel--limestone rel:bytes 298048 .
 asset:tidal-vessel--limestone rel:forPlace place:river .
 asset:tidal-vessel--limestone rel:id "tidal-vessel--limestone" .
@@ -98,7 +98,7 @@ asset:tidal-vessel--limestone rel:index 3 .
 asset:tidal-vessel--limestone rel:kind scene:asset .
 asset:tidal-vessel--limestone rel:role "Base" .
 asset:tidal-vessel--limestone rel:sha256 "4de68be8724082c87c4687f07f4d584c5bedd2994656589d9add405fe492c985" .
-asset:tidal-vessel--limestone rel:url "/production/holographic-v2/4de68be8724082c87c4687f07f4d584c5bedd2994656589d9add405fe492c985.10d" .
+asset:tidal-vessel--limestone rel:url "/poiesis/tidal-vessel-sculpture/dist/variants/4de68be8724082c87c4687f07f4d584c5bedd2994656589d9add405fe492c985.10d" .
 asset:tidal-vessel--verdigris rel:bytes 3008576 .
 asset:tidal-vessel--verdigris rel:forPlace place:river .
 asset:tidal-vessel--verdigris rel:id "tidal-vessel--verdigris" .
@@ -106,4 +106,4 @@ asset:tidal-vessel--verdigris rel:index 4 .
 asset:tidal-vessel--verdigris rel:kind scene:asset .
 asset:tidal-vessel--verdigris rel:role "Base" .
 asset:tidal-vessel--verdigris rel:sha256 "495de5da784ae8f617630b9b0227b2241484b5f44301ebdad287aeedad44a9c2" .
-asset:tidal-vessel--verdigris rel:url "/production/holographic-v2/495de5da784ae8f617630b9b0227b2241484b5f44301ebdad287aeedad44a9c2.10d" .
+asset:tidal-vessel--verdigris rel:url "/poiesis/tidal-vessel-sculpture/dist/variants/495de5da784ae8f617630b9b0227b2241484b5f44301ebdad287aeedad44a9c2.10d" .

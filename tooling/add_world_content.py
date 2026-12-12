@@ -29,6 +29,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+ECO_INTENT_ROOT = ROOT.parent / "eco-intent"
+POIESIS_ROOT = ROOT.parent / "poiesis"
 DATA_EWM = ROOT / "data" / "ewm"
 SCHEMAS_DIR = ROOT / "schemas" / "open-world"
 PACKS_DIR = DATA_EWM / "packs"
@@ -95,7 +97,24 @@ def repo_rel(path: Path) -> str:
 
 
 def repo_url(path: Path) -> str:
+    resolved = path.resolve()
+    for sibling_root, url_prefix in ((ECO_INTENT_ROOT, "/intenteco"), (POIESIS_ROOT, "/poiesis")):
+        if sibling_root.is_dir():
+            try:
+                rel = str(resolved.relative_to(sibling_root.resolve())).replace("\\", "/")
+                return f"{url_prefix}/{rel}"
+            except ValueError:
+                pass
     return "/" + repo_rel(path)
+
+
+def resolve_served_url(url: str) -> Path:
+    clean = url.split("#", 1)[0].split("?", 1)[0]
+    if clean.startswith("/intenteco/"):
+        return ECO_INTENT_ROOT / clean[len("/intenteco/") :]
+    if clean.startswith("/poiesis/"):
+        return POIESIS_ROOT / clean[len("/poiesis/") :]
+    return ROOT / clean.lstrip("/")
 
 
 def check_no_forbidden_vocab(text: str, label: str) -> list[str]:
@@ -300,13 +319,19 @@ def _tokenize_ttl(text: str) -> list[tuple[str, str]]:
             tokens.append(("DIR" if word.lower() in ("@prefix", "@base") else "LANG", word))
             i = j
             continue
-        if ch in ".;,[]()":
+        if ch in ";,[]()":
             tokens.append(("PUNC", ch))
             i += 1
             continue
+        if ch == "." and not (i + 1 < n and text[i + 1].isdigit()):
+            tokens.append(("PUNC", "."))
+            i += 1
+            continue
         j = i
-        while j < n and not text[j].isspace() and text[j] not in "#.;,[]()<>\"'":
+        while j < n and not text[j].isspace() and text[j] not in "#;,[]()<>\"'":
             if text[j : j + 2] == "^^":
+                break
+            if text[j] == "." and not (j + 1 < n and (text[j + 1].isdigit() or text[j + 1].isalnum() or text[j + 1] in "-_")):
                 break
             j += 1
         word = text[i:j]
@@ -340,7 +365,7 @@ def parse_n3_ttl_triples(text: str, base_iri: str = "https://webizen.au/") -> li
         return word
 
     def resolve_iri(iri: str) -> str:
-        if iri.startswith(("http://", "https://", "urn:", "did:")):
+        if iri.startswith(("http://", "https://", "urn:", "did:", "qualia://", "sanctuary://")):
             return iri
         return base.rstrip("/") + "/" + iri.lstrip("/")
 
@@ -513,7 +538,7 @@ def validate_pack_manifest(pack_json_path: Path, verify_files: bool = True) -> t
     artifacts = manifest.get("artifacts", {})
     for key, ref in artifacts.items():
         url = ref.get("url", "")
-        local_path = ROOT / url.lstrip("/")
+        local_path = resolve_served_url(url)
         if not verify_files:
             continue
         if not local_path.is_file():
@@ -721,7 +746,7 @@ def cmd_add_vehicle(args: argparse.Namespace) -> int:
     for part_key in ("tow_vehicle", "trailer"):
         part = data.get(part_key)
         if isinstance(part, dict) and part.get("asset_10d_url"):
-            asset_path = ROOT / part["asset_10d_url"].lstrip("/")
+            asset_path = resolve_served_url(part["asset_10d_url"])
             if not asset_path.is_file():
                 errors.append(f"{src}: missing {part_key}.asset_10d_url at {asset_path}")
             else:
@@ -806,7 +831,7 @@ def validate_layer_entry(layer: dict[str, Any], label: str) -> list[str]:
     elif scope == "local":
         ep = str(layer.get("endpoint", ""))
         if ep.startswith("/"):
-            local_path = ROOT / ep.lstrip("/")
+            local_path = resolve_served_url(ep)
             if not local_path.is_file():
                 errors.append(f"{label}: local endpoint missing on disk: {local_path}")
             else:
@@ -936,15 +961,29 @@ def cmd_add_asset(args: argparse.Namespace) -> int:
         print(f"FAIL: Invalid asset id {asset_id!r}; supply --id with [a-z0-9-] slug", file=sys.stderr)
         return 1
 
-    try:
-        rel = src.relative_to(ROOT.resolve())
-        url = args.url or ("/" + str(rel).replace("\\", "/"))
+    resolved_src = src.resolve()
+    sibling_url: str | None = None
+    for sibling_root, url_prefix in ((ECO_INTENT_ROOT, "/intenteco"), (POIESIS_ROOT, "/poiesis")):
+        if sibling_root.is_dir():
+            try:
+                rel_sib = str(resolved_src.relative_to(sibling_root.resolve())).replace("\\", "/")
+                sibling_url = f"{url_prefix}/{rel_sib}"
+                break
+            except ValueError:
+                pass
+
+    if sibling_url is not None:
+        url = args.url or sibling_url
         copy_needed = False
-    except ValueError:
-        dest_name = f"{asset_id}-{digest[:12]}{ext}"
-        dest_path = ROOT / "production" / "assets" / dest_name
-        url = args.url or f"/production/assets/{dest_name}"
-        copy_needed = True
+    else:
+        try:
+            rel = resolved_src.relative_to(ROOT.resolve())
+            url = args.url or ("/" + str(rel).replace("\\", "/"))
+            copy_needed = False
+        except ValueError:
+            dest_name = f"{asset_id}-{digest[:12]}{ext}"
+            url = args.url or f"/data/ewm/assets/{dest_name}"
+            copy_needed = True
 
     entry = {
         "id": asset_id,
@@ -972,7 +1011,7 @@ def cmd_add_asset(args: argparse.Namespace) -> int:
         return 0
 
     if copy_needed:
-        dest = ROOT / url.lstrip("/")
+        dest = resolve_served_url(url)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dest)
 
@@ -1005,7 +1044,7 @@ def validate_tile_manifest_data(manifest: dict[str, Any], label: str) -> tuple[l
         tid = tile.get("tile_id", "<unknown>")
         tiles_by_id[tid] = tile
         hf = tile.get("heightfield", {})
-        hf_path = ROOT / hf.get("url", "").lstrip("/")
+        hf_path = resolve_served_url(hf.get("url", ""))
         if not hf_path.is_file():
             errors.append(f"{label}: {tid}: missing heightfield {hf_path}")
             continue
@@ -1031,7 +1070,7 @@ def validate_tile_manifest_data(manifest: dict[str, Any], label: str) -> tuple[l
                     heights_by_id[tid] = (nx, nz, vals)
 
         for sc in tile.get("scenery", []):
-            sc_path = ROOT / sc.get("url", "").lstrip("/")
+            sc_path = resolve_served_url(sc.get("url", ""))
             if not sc_path.is_file():
                 errors.append(f"{label}: {tid}: missing scenery {sc_path}")
                 continue
@@ -1186,7 +1225,7 @@ def cmd_check_all(_args: argparse.Namespace) -> int:
     indexed_ids = set()
     for vref in v_index.get("vehicles", []):
         indexed_ids.add(vref.get("id"))
-        vpath = ROOT / str(vref.get("url", "")).lstrip("/")
+        vpath = resolve_served_url(str(vref.get("url", "")))
         if not vpath.is_file():
             errors.append(f"{VEHICLES_INDEX_JSON}: missing vehicle file {vpath}")
     vehicle_files = sorted(p for p in VEHICLES_DIR.glob("*.json") if p.name != "vehicles-index.json")
@@ -1274,7 +1313,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ast.add_argument("--file", required=True, help="Path to .10d or .hmc file.")
     p_ast.add_argument("--id", help="Slug identifier for the asset entry.")
     p_ast.add_argument("--title", help="Human-readable asset title.")
-    p_ast.add_argument("--url", help="Served site URL (e.g. /production/assets/...).")
+    p_ast.add_argument("--url", help="Served site URL (e.g. /intenteco/<slug>/dist/... or /poiesis/<slug>/dist/...).")
     p_ast.add_argument("--catalog", help="Optional JSON catalog file to register the pinned entry into.")
     p_ast.add_argument("--from-source-repo", action="store_true", help="Treat as external eco-intent/poiesis source.")
     p_ast.add_argument("--allow-large-derivative", action="store_true", help="Permit reviewed derivatives > 8 MiB (< 24 MiB).")

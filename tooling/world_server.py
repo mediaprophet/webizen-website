@@ -10,29 +10,27 @@ ROOT=Path(__file__).resolve().parents[1];DOCS=ROOT.parent/'qualiaDB'/'docs'
 if not DOCS.exists():DOCS=Path('C:/github/qualiaDB/docs')
 INTENTECO_ROOT=ROOT.parent/'eco-intent'
 if not INTENTECO_ROOT.exists():INTENTECO_ROOT=Path('C:/github/eco-intent')
-INTENTECO_SLUGS=frozenset({
- 'eucalyptus-camaldulensis','eucalyptus-dalrympleana','eucalyptus-regnans','eucalyptus-melliodora',
- 'banksia-integrifolia','acacia-pycnantha','dicksonia-antarctica',
- 'poa-labillardierei','themeda-triandra','lomandra-longifolia','bursaria-spinosa',
- 'rytidosperma-caespitosum','microlaena-stipoides','austrostipa-scabra','lolium-perenne',
- 'taraxacum-officinale','hypochaeris-radicata','microseris-walteri','plantago-lanceolata',
- 'trifolium-repens','dichondra-repens','wahlenbergia-capillaris','bulbine-bulbosa','chrysocephalum-apiculatum',
- 'wallabia-bicolor','phascolarctos-cinereus','vombatus-ursinus','macropus-giganteus',
- 'ornithorhynchus-anatinus','dacelo-novaeguineae',
- 'citrus-sinensis','gallus-gallus-domesticus',
- 'homo-sapiens',
-})
-def _resolve_intenteco(raw_path):
- """Resolve a read-only /intenteco/<slug>/<subpath> URL to an allowlisted eco-intent file."""
+POIESIS_ROOT=ROOT.parent/'poiesis'
+if not POIESIS_ROOT.exists():POIESIS_ROOT=Path('C:/github/poiesis')
+EXCLUDED_POIESIS_SLUGS=frozenset({'website'})
+def _resolve_sibling_repo(raw_path):
+ """Resolve a read-only /intenteco/<slug>/<subpath> or /poiesis/<slug>/<subpath> URL to its standalone repo file."""
  if '\\' in raw_path:return None
  unq=unquote(raw_path)
- if '\\' in unq or not unq.startswith('/intenteco/'):return None
- rest=unq[11:]
+ if '\\' in unq:return None
+ if unq.startswith('/intenteco/'):
+  mount_root=INTENTECO_ROOT;rest=unq[11:];excluded=frozenset()
+ elif unq.startswith('/poiesis/'):
+  mount_root=POIESIS_ROOT;rest=unq[9:];excluded=EXCLUDED_POIESIS_SLUGS
+ else:
+  return None
  slug,sep,sub=rest.partition('/')
- if not sep or not sub or slug not in INTENTECO_SLUGS:return None
+ if not sep or not sub or not slug or slug.startswith('.') or slug in excluded:return None
+ if not all(c.isalnum() or c in '-_' for c in slug):return None
  parts=sub.split('/')
- if any(p in ('','.','..') for p in parts):return None
- base=(INTENTECO_ROOT/slug).resolve()
+ if any(p in ('','.','..') or p.startswith('.git') for p in parts):return None
+ base=(mount_root/slug).resolve()
+ if not base.is_dir():return None
  dest=(base/sub).resolve()
  if not dest.is_relative_to(base) or not dest.is_file():return None
  return dest
@@ -65,19 +63,20 @@ def recipe(kind,value):
 class Handler(SimpleHTTPRequestHandler):
  def translate_path(self,path):
   raw=urlsplit(path).path
-  if raw.startswith('/intenteco/') or unquote(raw).startswith('/intenteco/'):
-   dest=_resolve_intenteco(raw)
-   return str(dest) if dest is not None else str(INTENTECO_ROOT/'__refused__')
-  rel=unquote(raw)
+  unq=unquote(raw)
+  if unq.startswith(('/intenteco/','/poiesis/')):
+   dest=_resolve_sibling_repo(raw)
+   return str(dest) if dest is not None else str(ROOT/'__refused__')
+  rel=unq
   if rel.startswith('/source/'):base=DOCS;rel=rel[8:]
   elif rel.startswith('/publication/'):base=ROOT/'publication/generated';rel=rel[13:]
-  elif rel.startswith(('/data/','/plans/','/evidence/','/artifacts/','/recipes/','/production/','/publication/','/migration/','/schemas/','/packages/')):base=ROOT;rel=rel.lstrip('/')
+  elif rel.startswith(('/data/','/plans/','/evidence/','/artifacts/','/recipes/','/publication/','/migration/','/schemas/','/packages/')):base=ROOT;rel=rel.lstrip('/')
   else:base=ROOT/'site';rel=rel.lstrip('/') or 'index.html'
   dest=(base/rel).resolve()
   return str(dest if dest.is_relative_to(base.resolve()) else base/'__refused__')
  def end_headers(self):
   clean_path=unquote(urlsplit(self.path).path)
-  is_cors_asset=clean_path.startswith(('/intenteco/','/production/terrain-v2/'))
+  is_cors_asset=clean_path.startswith(('/intenteco/','/poiesis/','/data/ewm/','/realms/'))
   self.send_header('Cache-Control','no-store')
   self.send_header('Cross-Origin-Resource-Policy','cross-origin' if is_cors_asset else 'same-origin')
   self.send_header('Cross-Origin-Opener-Policy','same-origin')
@@ -86,7 +85,7 @@ class Handler(SimpleHTTPRequestHandler):
   if is_cors_asset:self.send_header('Access-Control-Allow-Origin','*')
   super().end_headers()
  def do_OPTIONS(self):
-  if unquote(urlsplit(self.path).path).startswith(('/intenteco/','/production/terrain-v2/')):
+  if unquote(urlsplit(self.path).path).startswith(('/intenteco/','/poiesis/','/data/ewm/','/realms/')):
    self.send_response(204);self.send_header('Access-Control-Allow-Methods','GET, HEAD, OPTIONS');self.send_header('Access-Control-Allow-Headers','Range');self.end_headers();return
   self.send_error(405)
  def json_response(self,data,status=200):

@@ -106,7 +106,7 @@
     rdfs:label "aaa-environment" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/aaa-environment" ;
+    plenum:relativeDir "/intenteco/cotter-woodland-foliage-assemblage" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -120,7 +120,7 @@
     rdfs:label "aaa-field" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/aaa-field" ;
+    plenum:relativeDir "/data/ewm/fields" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -134,7 +134,7 @@
     rdfs:label "aaa-instancing" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/aaa-instancing" ;
+    plenum:relativeDir "/intenteco/cotter-woodland-foliage-assemblage" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -148,7 +148,7 @@
     rdfs:label "aaa-proof" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/aaa-proof" ;
+    plenum:relativeDir "/data/ewm/realms" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -162,7 +162,7 @@
     rdfs:label "aaa-terrain" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/aaa-terrain" ;
+    plenum:relativeDir "/intenteco/cotter-bend-terrain" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -176,7 +176,7 @@
     rdfs:label "artifacts" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/artifacts" ;
+    plenum:relativeDir "/poiesis/community-grounds-kit" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -190,7 +190,7 @@
     rdfs:label "assets" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/assets" ;
+    plenum:relativeDir "/poiesis/field-studio-explorer-kit" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -204,7 +204,7 @@
     rdfs:label "base-tiles" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/base-tiles" ;
+    plenum:relativeDir "/intenteco/cotter-bend-terrain/dist/base-tiles" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -218,7 +218,7 @@
     rdfs:label "campsite" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/campsite" ;
+    plenum:relativeDir "/data/ewm/realms" ;
     geo:lat -35.3242 ;
     geo:long 148.9445 ;
     geo:alt 499.0 ;
@@ -232,7 +232,7 @@
     rdfs:label "civics-kit" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/civics-kit" ;
+    plenum:relativeDir "/poiesis/community-grounds-kit" ;
     geo:lat -35.3235 ;
     geo:long 148.9452 ;
     geo:alt 500.0 ;
@@ -246,7 +246,7 @@
     rdfs:label "cotter-drive" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/cotter-drive" ;
+    plenum:relativeDir "/intenteco/cotter-bend-terrain/dist/world-tiles" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -260,7 +260,7 @@
     rdfs:label "ground" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/ground" ;
+    plenum:relativeDir "/intenteco/cotter-bend-terrain" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -274,7 +274,7 @@
     rdfs:label "holographic-v2" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/holographic-v2" ;
+    plenum:relativeDir "/poiesis/station-wagon-field-car/dist/variants" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -288,7 +288,7 @@
     rdfs:label "journeys" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/journeys" ;
+    plenum:relativeDir "/poiesis/camp-route-marker" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -302,7 +302,7 @@
     rdfs:label "loader" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/loader" ;
+    plenum:relativeDir "/poiesis/webizen-loader-emblem" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -316,7 +316,7 @@
     rdfs:label "lush-woodland" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/lush-woodland" ;
+    plenum:relativeDir "/data/ewm/realms" ;
     geo:lat -35.3258 ;
     geo:long 148.9422 ;
     geo:alt 504.0 ;
@@ -330,7 +330,7 @@
     rdfs:label "native-world" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/native-world" ;
+    plenum:relativeDir "/data/ewm/realms" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -344,7 +344,7 @@
     rdfs:label "previews" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/previews" ;
+    plenum:relativeDir "/poiesis/community-grounds-kit/previews" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -358,7 +358,7 @@
     rdfs:label "recipes" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/recipes" ;
+    plenum:relativeDir "/data/ewm/realms" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -372,7 +372,7 @@
     rdfs:label "river-habitat" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/river-habitat" ;
+    plenum:relativeDir "/intenteco/cotter-bend-river" ;
     geo:lat -35.325 ;
     geo:long 148.9432 ;
     geo:alt 495.0 ;
@@ -386,7 +386,7 @@
     rdfs:label "space-camp" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/space-camp" ;
+    plenum:relativeDir "/poiesis/ocs-star-taxi" ;
     geo:lat -35.322 ;
     geo:long 148.9465 ;
     geo:alt 502.0 ;
@@ -400,7 +400,7 @@
     rdfs:label "species-cohort" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/species-cohort" ;
+    plenum:relativeDir "/intenteco/macropus-giganteus" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -414,7 +414,7 @@
     rdfs:label "terrain-v2" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/terrain-v2" ;
+    plenum:relativeDir "/intenteco/cotter-bend-terrain/dist/variants" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -428,7 +428,7 @@
     rdfs:label "world-tiles" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/world-tiles" ;
+    plenum:relativeDir "/intenteco/cotter-bend-terrain/dist/world-tiles" ;
     geo:lat -35.3247 ;
     geo:long 148.9438 ;
     geo:alt 498.0 ;
@@ -442,7 +442,7 @@
     rdfs:label "zones" ;
     plenum:zoneCategory "production_zone" ;
     plenum:regionGroup "Cotter & Canberra Core Production" ;
-    plenum:relativeDir "/production/zones" ;
+    plenum:relativeDir "/poiesis/community-grounds-kit/dist/zones" ;
     geo:lat -35.3245 ;
     geo:long 148.944 ;
     geo:alt 498.0 ;

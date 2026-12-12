@@ -14,16 +14,20 @@ pub const MAGIC_QAC_BYTES: [u8; 8] = *b"qac\0\0\0\0\0";
 /// Trusted multi-source resolution prefixes mirroring `data/ewm/origins-allowlist.json`.
 /// Tier 1 (zero-CORS same-origin) precedes Tier 2 (CORS-enabled HTTPS mirrors).
 pub const DEFAULT_ALLOWED_ORIGINS: &[&str] = &[
-    "/production/",
     "/packages/",
     "/data/ewm/",
     "/intenteco/",
+    "/poiesis/",
+    "/realms/",
+    "/manifolds/",
     "https://raw.githubusercontent.com/intenteco/",
+    "https://raw.githubusercontent.com/qualia-poiesis/",
     "https://raw.githubusercontent.com/humancentrichealth/",
     "https://assets.webizen.au/",
 ];
 
 const RAW_INTENTECO_PREFIX: &str = "https://raw.githubusercontent.com/intenteco/";
+const RAW_QUALIA_POIESIS_PREFIX: &str = "https://raw.githubusercontent.com/qualia-poiesis/";
 const RAW_HUMANCENTRICHEALTH_PREFIX: &str = "https://raw.githubusercontent.com/humancentrichealth/";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -141,6 +145,7 @@ pub fn resolve_asset_candidates(
             if !is_safe_allowlist_prefix(prefix)
                 || !prefix.starts_with("https://")
                 || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+                || prefix == RAW_QUALIA_POIESIS_PREFIX
             {
                 continue;
             }
@@ -149,6 +154,30 @@ pub fn resolve_asset_candidates(
                 push_unique_allowed(&mut candidates, raw_url, allowlist);
             } else {
                 let mirror_url = format!("{prefix}intenteco/{slug}/{sub_path}");
+                push_unique_allowed(&mut candidates, mirror_url, allowlist);
+            }
+        }
+    } else if let Some(rest) = logical_url.strip_prefix("/poiesis/") {
+        let mut parts = rest.splitn(2, '/');
+        let slug = parts.next().unwrap_or("");
+        let sub_path = parts.next().unwrap_or("");
+        if slug.is_empty() || sub_path.is_empty() {
+            return Err(format!("Incomplete /poiesis/ asset path: {logical_url}"));
+        }
+        push_unique_allowed(&mut candidates, logical_url.to_string(), allowlist);
+        for prefix in allowlist {
+            if !is_safe_allowlist_prefix(prefix)
+                || !prefix.starts_with("https://")
+                || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+                || prefix == RAW_INTENTECO_PREFIX
+            {
+                continue;
+            }
+            if prefix == RAW_QUALIA_POIESIS_PREFIX {
+                let raw_url = format!("{RAW_QUALIA_POIESIS_PREFIX}{slug}/main/{sub_path}");
+                push_unique_allowed(&mut candidates, raw_url, allowlist);
+            } else {
+                let mirror_url = format!("{prefix}poiesis/{slug}/{sub_path}");
                 push_unique_allowed(&mut candidates, mirror_url, allowlist);
             }
         }
@@ -168,6 +197,7 @@ pub fn resolve_asset_candidates(
                 if !is_safe_allowlist_prefix(prefix)
                     || !prefix.starts_with("https://")
                     || prefix == RAW_INTENTECO_PREFIX
+                    || prefix == RAW_QUALIA_POIESIS_PREFIX
                     || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
                 {
                     continue;
@@ -176,14 +206,39 @@ pub fn resolve_asset_candidates(
                 push_unique_allowed(&mut candidates, mirror_url, allowlist);
             }
         }
+    } else if let Some(rest) = logical_url.strip_prefix(RAW_QUALIA_POIESIS_PREFIX) {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let branch = parts.next().unwrap_or("");
+        let sub_path = parts.next().unwrap_or("");
+        if !slug.is_empty() && !branch.is_empty() && !sub_path.is_empty() {
+            let local_url = format!("/poiesis/{slug}/{sub_path}");
+            push_unique_allowed(&mut candidates, local_url, allowlist);
+        }
+        push_unique_allowed(&mut candidates, logical_url.to_string(), allowlist);
+        if !slug.is_empty() && !sub_path.is_empty() {
+            for prefix in allowlist {
+                if !is_safe_allowlist_prefix(prefix)
+                    || !prefix.starts_with("https://")
+                    || prefix == RAW_INTENTECO_PREFIX
+                    || prefix == RAW_QUALIA_POIESIS_PREFIX
+                    || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+                {
+                    continue;
+                }
+                let mirror_url = format!("{prefix}poiesis/{slug}/{sub_path}");
+                push_unique_allowed(&mut candidates, mirror_url, allowlist);
+            }
+        }
     } else if logical_url.starts_with('/') {
-        // Tier 1 same-origin (/production/, /packages/, /data/ewm/).
+        // Tier 1 same-origin (/packages/, /data/ewm/, /realms/, /manifolds/).
         push_unique_allowed(&mut candidates, logical_url.to_string(), allowlist);
         let rel = logical_url.trim_start_matches('/');
         for prefix in allowlist {
             if !is_safe_allowlist_prefix(prefix)
                 || !prefix.starts_with("https://")
                 || prefix == RAW_INTENTECO_PREFIX
+                || prefix == RAW_QUALIA_POIESIS_PREFIX
                 || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
             {
                 continue;
@@ -499,7 +554,15 @@ mod tests {
     fn allows_tier1_same_origin_and_tier2_cors_mirrors() {
         let allow = default_allowlist();
         assert!(is_allowed_asset_url(
-            "/production/lush-woodland/scene.q42",
+            "/data/ewm/realms/field-studio-camp.q42",
+            &allow
+        ));
+        assert!(is_allowed_asset_url(
+            "/poiesis/station-wagon-field-car/dist/station-wagon-field-car-pbr.10d",
+            &allow
+        ));
+        assert!(is_allowed_asset_url(
+            "https://raw.githubusercontent.com/qualia-poiesis/station-wagon-field-car/main/dist/station-wagon-field-car-pbr.10d",
             &allow
         ));
         assert!(is_allowed_asset_url(
@@ -623,7 +686,7 @@ mod tests {
             &allow
         )
         .is_err());
-        assert!(resolve_asset_candidates("/production/../secret.q42", SAMPLE_SHA, &allow).is_err());
+        assert!(resolve_asset_candidates("/packages/../secret.q42", SAMPLE_SHA, &allow).is_err());
     }
 
     #[test]

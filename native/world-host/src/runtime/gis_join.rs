@@ -732,7 +732,7 @@ mod tests {
             entry_id: 1,
             scene_id: "unit".into(),
             place_id: "canberra-public-reference".into(),
-            url: "/production/unit.10d".into(),
+            url: "/intenteco/cotter-bend-terrain/dist/unit.10d".into(),
             sha256: "00".into(),
             bytes: 1,
             triangles: 1,

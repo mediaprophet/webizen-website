@@ -134,7 +134,7 @@
         -35.3169869
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_m2_m1.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_m1.f32",
         "sha256": "894a16358fa99cd42f653810c400fc577dd1969482abacb515a094cecff8237a",
         "bytes": 252004,
         "encoding": "f32le",
@@ -145,7 +145,7 @@
       "scenery": [
         {
           "id": "cotter-river",
-          "url": "/production/cotter-drive/cotter-river-gis-f031820d7b10.10d",
+          "url": "/intenteco/cotter-bend-river/dist/variants/cotter-river-gis-f031820d7b10.10d",
           "sha256": "f031820d7b10837b6cb1459b27a194773666593ac1fe6b82490be8cd5a18f69f",
           "bytes": 370752,
           "centre_enu_m": [
@@ -186,7 +186,7 @@
         -35.3169869
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_m1_m1.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_m1.f32",
         "sha256": "ac74de0e2529b7e68e8c09d4e97c739d5151bccdbab37bb7df4d400142ef2f6e",
         "bytes": 252004,
         "encoding": "f32le",
@@ -1596,9 +1596,9 @@
       "scenery": [
         {
           "id": "cotter-offgrid-solar-battery-station",
-          "url": "/production/cotter-drive/assets/offgrid-solar-battery-station-6059ca102494.10d",
-          "sha256": "6059ca1024941afb7326f73692f79d73e0868f165d9dc087e10a9835683e29fa",
-          "bytes": 48960,
+          "url": "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d",
+          "sha256": "e96000b64782824d604a5409d147a19964eca53d79aedab1c286cbd69578567d",
+          "bytes": 259904,
           "centre_enu_m": [
             -202.0,
             -72.0
@@ -1608,9 +1608,9 @@
         },
         {
           "id": "cotter-touring-campervan",
-          "url": "/production/cotter-drive/assets/touring-campervan-8f6a4e846f45.10d",
-          "sha256": "8f6a4e846f4543de8ef4bb01fdb3ce8693bcfb5450a56863543839c91f96c885",
-          "bytes": 79040,
+          "url": "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
+          "sha256": "0040816b7216027643d1d8a0c425a70371b57f1fe0043598b1da9c05b132e29a",
+          "bytes": 492672,
           "centre_enu_m": [
             -172.0,
             -90.0
@@ -1620,9 +1620,9 @@
         },
         {
           "id": "cotter-camp-route-marker",
-          "url": "/production/cotter-drive/assets/camp-route-marker-4c9ff01e3b38.10d",
-          "sha256": "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045",
-          "bytes": 10112,
+          "url": "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d",
+          "sha256": "b91e6673647298f5674ffcb6de6a3f3d0c93f34aab6dd484aea0c11ee24c47eb",
+          "bytes": 82112,
           "centre_enu_m": [
             -706.0,
             -175.0
@@ -1632,9 +1632,9 @@
         },
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
-          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
+          "sha256": "cd19296e36d34bd55d27b42ed0d046ec53177cf167dcb8f42d6abb27c3ee32d1",
+          "bytes": 1424448,
           "centre_enu_m": [
             -318.732,
             -94.257
@@ -1644,9 +1644,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
-          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
+          "sha256": "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d",
+          "bytes": 822656,
           "centre_enu_m": [
             -683.412,
             -39.285
@@ -1656,9 +1656,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
-          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
-          "bytes": 81472,
+          "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
+          "sha256": "be6f7d83b80ea20ec1c700c2aa1878a7f9a251b0606139bc1b859658fee63189",
+          "bytes": 1286720,
           "centre_enu_m": [
             -371.611,
             -88.764
@@ -1668,9 +1668,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
-          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
-          "bytes": 18304,
+          "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
+          "sha256": "ea9f21ddf2629094e03dd2e698afc19a4c1e0689cd418666dd1a680f32edb744",
+          "bytes": 506560,
           "centre_enu_m": [
             -366.688,
             -83.912
@@ -1680,9 +1680,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
-          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
-          "bytes": 17024,
+          "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
+          "sha256": "d179a39f40cb61813ec9dcaa435bc7cdb3ea5527b22afdb03c6cbd19fe1f372f",
+          "bytes": 503936,
           "centre_enu_m": [
             -452.221,
             -144.234
@@ -1692,9 +1692,9 @@
         },
         {
           "id": "cotter-vombatus-ursinus",
-          "url": "/production/cotter-drive/assets/vombatus-ursinus-v2-skl1-lod1-605a8b788e25.10d",
-          "sha256": "605a8b788e25125166deee157885a2ccc1366b867da3a6fc99f0ecbe07c8599b",
-          "bytes": 220544,
+          "url": "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d",
+          "sha256": "6ffe3dbaf0c513febf1d8e54ca9cb5a86a89e122f0d9d9b563b0d1bba44294ea",
+          "bytes": 752960,
           "centre_enu_m": [
             -446.25,
             -145.125
@@ -1704,9 +1704,9 @@
         },
         {
           "id": "cotter-cacatua-galerita",
-          "url": "/production/cotter-drive/assets/cacatua-galerita-neural-skl1-3189ddb2de93.10d",
-          "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
-          "bytes": 1438464,
+          "url": "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d",
+          "sha256": "d99d708f8292844b04ffdc28670b3a8e3e18c79cc89e8474c9a1617b24ddd4b2",
+          "bytes": 2181568,
           "centre_enu_m": [
             -180.0,
             -56.0
@@ -1716,9 +1716,9 @@
         },
         {
           "id": "cotter-dacelo-novaeguineae",
-          "url": "/production/cotter-drive/assets/dacelo-novaeguineae-neural-skl1-36f310113026.10d",
-          "sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
-          "bytes": 1465152,
+          "url": "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d",
+          "sha256": "a3914f0293b4cbe03e494843d4f60958d46e76a413f44acf4aa311367da6f51d",
+          "bytes": 750848,
           "centre_enu_m": [
             -186.468,
             -55.24
@@ -1728,9 +1728,9 @@
         },
         {
           "id": "cotter-corvus-coronoides",
-          "url": "/production/cotter-drive/assets/corvus-coronoides-neural-skl1-7699b9ef0b77.10d",
-          "sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
-          "bytes": 1574336,
+          "url": "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d",
+          "sha256": "1ba24425955c4ee80e161d55fdba292aad4e323b881fa7f9288358a46f464960",
+          "bytes": 290304,
           "centre_enu_m": [
             -174.65,
             -63.25
@@ -1740,9 +1740,9 @@
         },
         {
           "id": "cotter-cotter-picnic-shelter",
-          "url": "/production/cotter-drive/assets/cotter-picnic-shelter-v2-c164716a9293.10d",
-          "sha256": "c164716a9293face94c8487f43977c823955dec243c49de8ef0e2440661cd3a7",
-          "bytes": 36416,
+          "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
+          "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
+          "bytes": 56320,
           "centre_enu_m": [
             -434.0,
             -125.0
@@ -1752,7 +1752,7 @@
         },
         {
           "id": "car-passat-b7--gold",
-          "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
           "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
           "bytes": 891072,
           "centre_enu_m": [
@@ -1764,7 +1764,7 @@
         },
         {
           "id": "car-passat-b7--glass",
-          "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
           "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
           "bytes": 451840,
           "centre_enu_m": [
@@ -1776,7 +1776,7 @@
         },
         {
           "id": "car-passat-b7--chrome",
-          "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
           "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
           "bytes": 1118656,
           "centre_enu_m": [
@@ -1788,7 +1788,7 @@
         },
         {
           "id": "car-passat-b7--trim",
-          "url": "/production/holographic-v2/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
           "sha256": "3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222",
           "bytes": 2108992,
           "centre_enu_m": [
@@ -1800,7 +1800,7 @@
         },
         {
           "id": "car-passat-b7--rubber",
-          "url": "/production/holographic-v2/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
           "sha256": "a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952",
           "bytes": 942080,
           "centre_enu_m": [
@@ -1812,7 +1812,7 @@
         },
         {
           "id": "car-passat-b7--brake",
-          "url": "/production/holographic-v2/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
           "sha256": "fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a",
           "bytes": 199872,
           "centre_enu_m": [
@@ -1824,7 +1824,7 @@
         },
         {
           "id": "car-passat-b7--alloy",
-          "url": "/production/holographic-v2/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
           "sha256": "f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5",
           "bytes": 945216,
           "centre_enu_m": [
@@ -1836,7 +1836,7 @@
         },
         {
           "id": "car-passat-b7--red",
-          "url": "/production/holographic-v2/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
           "sha256": "ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387",
           "bytes": 414848,
           "centre_enu_m": [
@@ -1848,7 +1848,7 @@
         },
         {
           "id": "car-passat-b7--lamp",
-          "url": "/production/holographic-v2/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
           "sha256": "46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226",
           "bytes": 261888,
           "centre_enu_m": [
@@ -1860,7 +1860,7 @@
         },
         {
           "id": "car-passat-b7--plate",
-          "url": "/production/holographic-v2/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
           "sha256": "af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6",
           "bytes": 229184,
           "centre_enu_m": [
@@ -1872,7 +1872,7 @@
         },
         {
           "id": "car-passat-b7--lamp-interior",
-          "url": "/production/holographic-v2/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
           "sha256": "bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997",
           "bytes": 772672,
           "centre_enu_m": [
@@ -1884,7 +1884,7 @@
         },
         {
           "id": "car-passat-b7--projector",
-          "url": "/production/holographic-v2/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
           "sha256": "43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268",
           "bytes": 393408,
           "centre_enu_m": [
@@ -1896,7 +1896,7 @@
         },
         {
           "id": "car-passat-b7--roofbox-base",
-          "url": "/production/holographic-v2/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
           "sha256": "f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793",
           "bytes": 205952,
           "centre_enu_m": [
@@ -1908,7 +1908,7 @@
         },
         {
           "id": "car-passat-b7--roofbox",
-          "url": "/production/holographic-v2/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
           "sha256": "1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50",
           "bytes": 105280,
           "centre_enu_m": [
@@ -1920,7 +1920,7 @@
         },
         {
           "id": "vintage-windup-camper--chassis",
-          "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
           "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
           "bytes": 117696,
           "centre_enu_m": [
@@ -1932,7 +1932,7 @@
         },
         {
           "id": "vintage-windup-camper--rubber",
-          "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
           "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
           "bytes": 760384,
           "centre_enu_m": [
@@ -1944,7 +1944,7 @@
         },
         {
           "id": "vintage-windup-camper--enamel",
-          "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
           "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
           "bytes": 280512,
           "centre_enu_m": [
@@ -1956,7 +1956,7 @@
         },
         {
           "id": "vintage-windup-camper--chrome",
-          "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
           "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
           "bytes": 178240,
           "centre_enu_m": [
@@ -1968,7 +1968,7 @@
         },
         {
           "id": "vintage-windup-camper--ochre",
-          "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
           "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
           "bytes": 52736,
           "centre_enu_m": [
@@ -1980,7 +1980,7 @@
         },
         {
           "id": "vintage-windup-camper--olive",
-          "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
           "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
           "bytes": 139392,
           "centre_enu_m": [
@@ -1992,7 +1992,7 @@
         },
         {
           "id": "vintage-windup-camper--roof",
-          "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
           "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
           "bytes": 110016,
           "centre_enu_m": [
@@ -2004,7 +2004,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas",
-          "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
           "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
           "bytes": 268608,
           "centre_enu_m": [
@@ -2016,7 +2016,7 @@
         },
         {
           "id": "vintage-windup-camper--screen",
-          "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
           "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
           "bytes": 88640,
           "centre_enu_m": [
@@ -2028,7 +2028,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-seam",
-          "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
           "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
           "bytes": 71360,
           "centre_enu_m": [
@@ -2040,7 +2040,7 @@
         },
         {
           "id": "vintage-windup-camper--screen-wire",
-          "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
           "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
           "bytes": 57984,
           "centre_enu_m": [
@@ -2052,7 +2052,7 @@
         },
         {
           "id": "vintage-windup-camper--step",
-          "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
           "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
           "bytes": 39424,
           "centre_enu_m": [
@@ -2064,7 +2064,7 @@
         },
         {
           "id": "vintage-windup-camper--steel",
-          "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
           "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
           "bytes": 111040,
           "centre_enu_m": [
@@ -2076,7 +2076,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-roof",
-          "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
           "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
           "bytes": 153984,
           "centre_enu_m": [
@@ -2088,7 +2088,7 @@
         },
         {
           "id": "vintage-windup-camper--red-lens",
-          "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
           "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -2100,7 +2100,7 @@
         },
         {
           "id": "vintage-windup-camper--amber-lens",
-          "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
           "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -2112,7 +2112,7 @@
         },
         {
           "id": "cotter-river-granite-boulder-cluster",
-          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d",
           "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
           "bytes": 341760,
           "centre_enu_m": [
@@ -2124,7 +2124,7 @@
         },
         {
           "id": "cotter-river-cobble-shingle-bar",
-          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d",
           "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
           "bytes": 166528,
           "centre_enu_m": [
@@ -2136,7 +2136,7 @@
         },
         {
           "id": "cotter-river-riffle-foam-rocks",
-          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d",
           "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
           "bytes": 229760,
           "centre_enu_m": [
@@ -2148,7 +2148,7 @@
         },
         {
           "id": "cotter-river",
-          "url": "/production/cotter-drive/cotter-river-gis-f031820d7b10.10d",
+          "url": "/intenteco/cotter-bend-river/dist/variants/cotter-river-gis-f031820d7b10.10d",
           "sha256": "f031820d7b10837b6cb1459b27a194773666593ac1fe6b82490be8cd5a18f69f",
           "bytes": 370752,
           "centre_enu_m": [
@@ -2189,7 +2189,7 @@
         -35.3169869
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_0_m1.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_m1.f32",
         "sha256": "1947a40debf1618a5628cbc3247095a9be50b11f74e2a74faae35795e5ce375f",
         "bytes": 252004,
         "encoding": "f32le",
@@ -4115,9 +4115,9 @@
       "scenery": [
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
-          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
+          "sha256": "cd19296e36d34bd55d27b42ed0d046ec53177cf167dcb8f42d6abb27c3ee32d1",
+          "bytes": 1424448,
           "centre_enu_m": [
             396.965,
             -58.668
@@ -4127,9 +4127,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
-          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
-          "bytes": 81472,
+          "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
+          "sha256": "be6f7d83b80ea20ec1c700c2aa1878a7f9a251b0606139bc1b859658fee63189",
+          "bytes": 1286720,
           "centre_enu_m": [
             393.421,
             -64.813
@@ -4139,9 +4139,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
-          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
-          "bytes": 18304,
+          "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
+          "sha256": "ea9f21ddf2629094e03dd2e698afc19a4c1e0689cd418666dd1a680f32edb744",
+          "bytes": 506560,
           "centre_enu_m": [
             389.016,
             -64.063
@@ -4151,9 +4151,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
-          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
-          "bytes": 17024,
+          "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
+          "sha256": "d179a39f40cb61813ec9dcaa435bc7cdb3ea5527b22afdb03c6cbd19fe1f372f",
+          "bytes": 503936,
           "centre_enu_m": [
             383.95,
             -63.404
@@ -4163,7 +4163,7 @@
         },
         {
           "id": "car-passat-b7--gold",
-          "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
           "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
           "bytes": 891072,
           "centre_enu_m": [
@@ -4175,7 +4175,7 @@
         },
         {
           "id": "car-passat-b7--glass",
-          "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
           "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
           "bytes": 451840,
           "centre_enu_m": [
@@ -4187,7 +4187,7 @@
         },
         {
           "id": "car-passat-b7--chrome",
-          "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
           "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
           "bytes": 1118656,
           "centre_enu_m": [
@@ -4199,7 +4199,7 @@
         },
         {
           "id": "car-passat-b7--trim",
-          "url": "/production/holographic-v2/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
           "sha256": "3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222",
           "bytes": 2108992,
           "centre_enu_m": [
@@ -4211,7 +4211,7 @@
         },
         {
           "id": "car-passat-b7--rubber",
-          "url": "/production/holographic-v2/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
           "sha256": "a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952",
           "bytes": 942080,
           "centre_enu_m": [
@@ -4223,7 +4223,7 @@
         },
         {
           "id": "car-passat-b7--brake",
-          "url": "/production/holographic-v2/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
           "sha256": "fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a",
           "bytes": 199872,
           "centre_enu_m": [
@@ -4235,7 +4235,7 @@
         },
         {
           "id": "car-passat-b7--alloy",
-          "url": "/production/holographic-v2/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
           "sha256": "f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5",
           "bytes": 945216,
           "centre_enu_m": [
@@ -4247,7 +4247,7 @@
         },
         {
           "id": "car-passat-b7--red",
-          "url": "/production/holographic-v2/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
           "sha256": "ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387",
           "bytes": 414848,
           "centre_enu_m": [
@@ -4259,7 +4259,7 @@
         },
         {
           "id": "car-passat-b7--lamp",
-          "url": "/production/holographic-v2/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
           "sha256": "46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226",
           "bytes": 261888,
           "centre_enu_m": [
@@ -4271,7 +4271,7 @@
         },
         {
           "id": "car-passat-b7--plate",
-          "url": "/production/holographic-v2/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
           "sha256": "af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6",
           "bytes": 229184,
           "centre_enu_m": [
@@ -4283,7 +4283,7 @@
         },
         {
           "id": "car-passat-b7--lamp-interior",
-          "url": "/production/holographic-v2/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
           "sha256": "bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997",
           "bytes": 772672,
           "centre_enu_m": [
@@ -4295,7 +4295,7 @@
         },
         {
           "id": "car-passat-b7--projector",
-          "url": "/production/holographic-v2/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
           "sha256": "43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268",
           "bytes": 393408,
           "centre_enu_m": [
@@ -4307,7 +4307,7 @@
         },
         {
           "id": "car-passat-b7--roofbox-base",
-          "url": "/production/holographic-v2/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
           "sha256": "f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793",
           "bytes": 205952,
           "centre_enu_m": [
@@ -4319,7 +4319,7 @@
         },
         {
           "id": "car-passat-b7--roofbox",
-          "url": "/production/holographic-v2/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
           "sha256": "1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50",
           "bytes": 105280,
           "centre_enu_m": [
@@ -4331,7 +4331,7 @@
         },
         {
           "id": "vintage-windup-camper--chassis",
-          "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
           "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
           "bytes": 117696,
           "centre_enu_m": [
@@ -4343,7 +4343,7 @@
         },
         {
           "id": "vintage-windup-camper--rubber",
-          "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
           "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
           "bytes": 760384,
           "centre_enu_m": [
@@ -4355,7 +4355,7 @@
         },
         {
           "id": "vintage-windup-camper--enamel",
-          "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
           "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
           "bytes": 280512,
           "centre_enu_m": [
@@ -4367,7 +4367,7 @@
         },
         {
           "id": "vintage-windup-camper--chrome",
-          "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
           "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
           "bytes": 178240,
           "centre_enu_m": [
@@ -4379,7 +4379,7 @@
         },
         {
           "id": "vintage-windup-camper--ochre",
-          "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
           "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
           "bytes": 52736,
           "centre_enu_m": [
@@ -4391,7 +4391,7 @@
         },
         {
           "id": "vintage-windup-camper--olive",
-          "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
           "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
           "bytes": 139392,
           "centre_enu_m": [
@@ -4403,7 +4403,7 @@
         },
         {
           "id": "vintage-windup-camper--roof",
-          "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
           "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
           "bytes": 110016,
           "centre_enu_m": [
@@ -4415,7 +4415,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas",
-          "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
           "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
           "bytes": 268608,
           "centre_enu_m": [
@@ -4427,7 +4427,7 @@
         },
         {
           "id": "vintage-windup-camper--screen",
-          "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
           "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
           "bytes": 88640,
           "centre_enu_m": [
@@ -4439,7 +4439,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-seam",
-          "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
           "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
           "bytes": 71360,
           "centre_enu_m": [
@@ -4451,7 +4451,7 @@
         },
         {
           "id": "vintage-windup-camper--screen-wire",
-          "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
           "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
           "bytes": 57984,
           "centre_enu_m": [
@@ -4463,7 +4463,7 @@
         },
         {
           "id": "vintage-windup-camper--step",
-          "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
           "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
           "bytes": 39424,
           "centre_enu_m": [
@@ -4475,7 +4475,7 @@
         },
         {
           "id": "vintage-windup-camper--steel",
-          "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
           "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
           "bytes": 111040,
           "centre_enu_m": [
@@ -4487,7 +4487,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-roof",
-          "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
           "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
           "bytes": 153984,
           "centre_enu_m": [
@@ -4499,7 +4499,7 @@
         },
         {
           "id": "vintage-windup-camper--red-lens",
-          "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
           "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -4511,7 +4511,7 @@
         },
         {
           "id": "vintage-windup-camper--amber-lens",
-          "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
           "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -4523,7 +4523,7 @@
         },
         {
           "id": "cotter-river-granite-boulder-cluster",
-          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d",
           "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
           "bytes": 341760,
           "centre_enu_m": [
@@ -4535,7 +4535,7 @@
         },
         {
           "id": "cotter-river-cobble-shingle-bar",
-          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d",
           "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
           "bytes": 166528,
           "centre_enu_m": [
@@ -4547,7 +4547,7 @@
         },
         {
           "id": "cotter-river-riffle-foam-rocks",
-          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d",
           "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
           "bytes": 229760,
           "centre_enu_m": [
@@ -4588,7 +4588,7 @@
         -35.3169869
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_1_m1.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_m1.f32",
         "sha256": "98f2e3eb2b370a38628dfe747809eb3ccbac90d84a8a7b6f6020da81610caa38",
         "bytes": 252004,
         "encoding": "f32le",
@@ -4627,7 +4627,7 @@
         -35.326
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_m2_0.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_0.f32",
         "sha256": "82a30fcbca8da2b817d0b789f9c98232e8f0ec786f89e9d2975210a713ce26fa",
         "bytes": 252004,
         "encoding": "f32le",
@@ -4689,9 +4689,9 @@
       "scenery": [
         {
           "id": "cotter-ornithorhynchus-anatinus",
-          "url": "/production/cotter-drive/assets/ornithorhynchus-anatinus-v2-skl1-lod1-34e649b00752.10d",
-          "sha256": "34e649b00752445e46e35fe2b37f63a9af736fcd97c6afc42bd481959bdd1c27",
-          "bytes": 271616,
+          "url": "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d",
+          "sha256": "9be6b8d536b1a7a4eec3c322b54c8956f6ec4b2dba997addf759c238108342d2",
+          "bytes": 758976,
           "centre_enu_m": [
             -1046.453,
             305.623
@@ -4701,7 +4701,7 @@
         },
         {
           "id": "cotter-river-granite-boulder-cluster",
-          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d",
           "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
           "bytes": 341760,
           "centre_enu_m": [
@@ -4713,7 +4713,7 @@
         },
         {
           "id": "cotter-river-cobble-shingle-bar",
-          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d",
           "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
           "bytes": 166528,
           "centre_enu_m": [
@@ -4725,7 +4725,7 @@
         },
         {
           "id": "cotter-river-riffle-foam-rocks",
-          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d",
           "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
           "bytes": 229760,
           "centre_enu_m": [
@@ -4737,9 +4737,9 @@
         },
         {
           "id": "cotter-picnic-shelter",
-          "url": "/production/cotter-drive/cotter-picnic-shelter-1ec858c18d2f.10d",
-          "sha256": "1ec858c18d2fd243986e029db45ef8d287f85c1682d2c224e30d6e3b8d288220",
-          "bytes": 14592,
+          "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
+          "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
+          "bytes": 56320,
           "centre_enu_m": [
             -1014.705,
             187.268
@@ -4749,7 +4749,7 @@
         },
         {
           "id": "cotter-river",
-          "url": "/production/cotter-drive/cotter-river-gis-f031820d7b10.10d",
+          "url": "/intenteco/cotter-bend-river/dist/variants/cotter-river-gis-f031820d7b10.10d",
           "sha256": "f031820d7b10837b6cb1459b27a194773666593ac1fe6b82490be8cd5a18f69f",
           "bytes": 370752,
           "centre_enu_m": [
@@ -4790,7 +4790,7 @@
         -35.326
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_m1_0.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_0.f32",
         "sha256": "416067bd4ca414d8ee4cee40b4f20e5d7db7e252a09493e7134f1bc0fee2a098",
         "bytes": 252004,
         "encoding": "f32le",
@@ -5278,9 +5278,9 @@
       "scenery": [
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
-          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
+          "sha256": "cd19296e36d34bd55d27b42ed0d046ec53177cf167dcb8f42d6abb27c3ee32d1",
+          "bytes": 1424448,
           "centre_enu_m": [
             -327.919,
             5.739
@@ -5290,9 +5290,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
-          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
+          "sha256": "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d",
+          "bytes": 822656,
           "centre_enu_m": [
             -783.669,
             16.094
@@ -5302,9 +5302,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
-          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
-          "bytes": 17024,
+          "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
+          "sha256": "d179a39f40cb61813ec9dcaa435bc7cdb3ea5527b22afdb03c6cbd19fe1f372f",
+          "bytes": 503936,
           "centre_enu_m": [
             -193.155,
             50.633
@@ -5314,9 +5314,9 @@
         },
         {
           "id": "cotter-ornithorhynchus-anatinus",
-          "url": "/production/cotter-drive/assets/ornithorhynchus-anatinus-v2-skl1-lod1-34e649b00752.10d",
-          "sha256": "34e649b00752445e46e35fe2b37f63a9af736fcd97c6afc42bd481959bdd1c27",
-          "bytes": 271616,
+          "url": "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d",
+          "sha256": "9be6b8d536b1a7a4eec3c322b54c8956f6ec4b2dba997addf759c238108342d2",
+          "bytes": 758976,
           "centre_enu_m": [
             -735.575,
             128.911
@@ -5326,7 +5326,7 @@
         },
         {
           "id": "car-passat-b7--gold",
-          "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
           "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
           "bytes": 891072,
           "centre_enu_m": [
@@ -5338,7 +5338,7 @@
         },
         {
           "id": "car-passat-b7--glass",
-          "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
           "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
           "bytes": 451840,
           "centre_enu_m": [
@@ -5350,7 +5350,7 @@
         },
         {
           "id": "car-passat-b7--chrome",
-          "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
           "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
           "bytes": 1118656,
           "centre_enu_m": [
@@ -5362,7 +5362,7 @@
         },
         {
           "id": "car-passat-b7--trim",
-          "url": "/production/holographic-v2/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
           "sha256": "3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222",
           "bytes": 2108992,
           "centre_enu_m": [
@@ -5374,7 +5374,7 @@
         },
         {
           "id": "car-passat-b7--rubber",
-          "url": "/production/holographic-v2/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
           "sha256": "a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952",
           "bytes": 942080,
           "centre_enu_m": [
@@ -5386,7 +5386,7 @@
         },
         {
           "id": "car-passat-b7--brake",
-          "url": "/production/holographic-v2/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
           "sha256": "fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a",
           "bytes": 199872,
           "centre_enu_m": [
@@ -5398,7 +5398,7 @@
         },
         {
           "id": "car-passat-b7--alloy",
-          "url": "/production/holographic-v2/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
           "sha256": "f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5",
           "bytes": 945216,
           "centre_enu_m": [
@@ -5410,7 +5410,7 @@
         },
         {
           "id": "car-passat-b7--red",
-          "url": "/production/holographic-v2/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
           "sha256": "ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387",
           "bytes": 414848,
           "centre_enu_m": [
@@ -5422,7 +5422,7 @@
         },
         {
           "id": "car-passat-b7--lamp",
-          "url": "/production/holographic-v2/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
           "sha256": "46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226",
           "bytes": 261888,
           "centre_enu_m": [
@@ -5434,7 +5434,7 @@
         },
         {
           "id": "car-passat-b7--plate",
-          "url": "/production/holographic-v2/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
           "sha256": "af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6",
           "bytes": 229184,
           "centre_enu_m": [
@@ -5446,7 +5446,7 @@
         },
         {
           "id": "car-passat-b7--lamp-interior",
-          "url": "/production/holographic-v2/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
           "sha256": "bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997",
           "bytes": 772672,
           "centre_enu_m": [
@@ -5458,7 +5458,7 @@
         },
         {
           "id": "car-passat-b7--projector",
-          "url": "/production/holographic-v2/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
           "sha256": "43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268",
           "bytes": 393408,
           "centre_enu_m": [
@@ -5470,7 +5470,7 @@
         },
         {
           "id": "car-passat-b7--roofbox-base",
-          "url": "/production/holographic-v2/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
           "sha256": "f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793",
           "bytes": 205952,
           "centre_enu_m": [
@@ -5482,7 +5482,7 @@
         },
         {
           "id": "car-passat-b7--roofbox",
-          "url": "/production/holographic-v2/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
           "sha256": "1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50",
           "bytes": 105280,
           "centre_enu_m": [
@@ -5494,7 +5494,7 @@
         },
         {
           "id": "vintage-windup-camper--chassis",
-          "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
           "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
           "bytes": 117696,
           "centre_enu_m": [
@@ -5506,7 +5506,7 @@
         },
         {
           "id": "vintage-windup-camper--rubber",
-          "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
           "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
           "bytes": 760384,
           "centre_enu_m": [
@@ -5518,7 +5518,7 @@
         },
         {
           "id": "vintage-windup-camper--enamel",
-          "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
           "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
           "bytes": 280512,
           "centre_enu_m": [
@@ -5530,7 +5530,7 @@
         },
         {
           "id": "vintage-windup-camper--chrome",
-          "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
           "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
           "bytes": 178240,
           "centre_enu_m": [
@@ -5542,7 +5542,7 @@
         },
         {
           "id": "vintage-windup-camper--ochre",
-          "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
           "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
           "bytes": 52736,
           "centre_enu_m": [
@@ -5554,7 +5554,7 @@
         },
         {
           "id": "vintage-windup-camper--olive",
-          "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
           "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
           "bytes": 139392,
           "centre_enu_m": [
@@ -5566,7 +5566,7 @@
         },
         {
           "id": "vintage-windup-camper--roof",
-          "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
           "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
           "bytes": 110016,
           "centre_enu_m": [
@@ -5578,7 +5578,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas",
-          "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
           "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
           "bytes": 268608,
           "centre_enu_m": [
@@ -5590,7 +5590,7 @@
         },
         {
           "id": "vintage-windup-camper--screen",
-          "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
           "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
           "bytes": 88640,
           "centre_enu_m": [
@@ -5602,7 +5602,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-seam",
-          "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
           "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
           "bytes": 71360,
           "centre_enu_m": [
@@ -5614,7 +5614,7 @@
         },
         {
           "id": "vintage-windup-camper--screen-wire",
-          "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
           "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
           "bytes": 57984,
           "centre_enu_m": [
@@ -5626,7 +5626,7 @@
         },
         {
           "id": "vintage-windup-camper--step",
-          "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
           "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
           "bytes": 39424,
           "centre_enu_m": [
@@ -5638,7 +5638,7 @@
         },
         {
           "id": "vintage-windup-camper--steel",
-          "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
           "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
           "bytes": 111040,
           "centre_enu_m": [
@@ -5650,7 +5650,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-roof",
-          "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
           "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
           "bytes": 153984,
           "centre_enu_m": [
@@ -5662,7 +5662,7 @@
         },
         {
           "id": "vintage-windup-camper--red-lens",
-          "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
           "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -5674,7 +5674,7 @@
         },
         {
           "id": "vintage-windup-camper--amber-lens",
-          "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
           "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -5686,7 +5686,7 @@
         },
         {
           "id": "cotter-river-granite-boulder-cluster",
-          "url": "/production/cotter-drive/assets/river-granite-boulder-cluster-f642b8b25929.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d",
           "sha256": "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc",
           "bytes": 341760,
           "centre_enu_m": [
@@ -5698,7 +5698,7 @@
         },
         {
           "id": "cotter-river-cobble-shingle-bar",
-          "url": "/production/cotter-drive/assets/river-cobble-shingle-bar-d7f490431800.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d",
           "sha256": "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833",
           "bytes": 166528,
           "centre_enu_m": [
@@ -5710,7 +5710,7 @@
         },
         {
           "id": "cotter-river-riffle-foam-rocks",
-          "url": "/production/cotter-drive/assets/river-riffle-foam-rocks-ab640af692d2.10d",
+          "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d",
           "sha256": "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595",
           "bytes": 229760,
           "centre_enu_m": [
@@ -5722,7 +5722,7 @@
         },
         {
           "id": "cotter-river",
-          "url": "/production/cotter-drive/cotter-river-gis-f031820d7b10.10d",
+          "url": "/intenteco/cotter-bend-river/dist/variants/cotter-river-gis-f031820d7b10.10d",
           "sha256": "f031820d7b10837b6cb1459b27a194773666593ac1fe6b82490be8cd5a18f69f",
           "bytes": 370752,
           "centre_enu_m": [
@@ -5763,7 +5763,7 @@
         -35.326
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_0_0.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_0.f32",
         "sha256": "f2bcb165c1708f8c579092457cf065b35c5084783c28761c89506353b782c134",
         "bytes": 252004,
         "encoding": "f32le",
@@ -6677,9 +6677,9 @@
       "scenery": [
         {
           "id": "cotter-commons-rig-workshop",
-          "url": "/production/cotter-drive/assets/commons-rig-workshop-v2-07198313c140.10d",
-          "sha256": "07198313c14078b09aec7096c308e7bb4dfe4d251c704761eb59588860fadd57",
-          "bytes": 91264,
+          "url": "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d",
+          "sha256": "b8f4a04bc518fb2a37f0b9be0d368f5452f8017edaa7e91143955d313ff79f15",
+          "bytes": 604416,
           "centre_enu_m": [
             318.0,
             38.0
@@ -6689,9 +6689,9 @@
         },
         {
           "id": "cotter-offgrid-solar-battery-station",
-          "url": "/production/cotter-drive/assets/offgrid-solar-battery-station-6059ca102494.10d",
-          "sha256": "6059ca1024941afb7326f73692f79d73e0868f165d9dc087e10a9835683e29fa",
-          "bytes": 48960,
+          "url": "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d",
+          "sha256": "e96000b64782824d604a5409d147a19964eca53d79aedab1c286cbd69578567d",
+          "bytes": 259904,
           "centre_enu_m": [
             310.0,
             62.0
@@ -6701,9 +6701,9 @@
         },
         {
           "id": "cotter-community-mesh-comms-mast",
-          "url": "/production/cotter-drive/assets/community-mesh-comms-mast-9f490d3dd687.10d",
-          "sha256": "9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103",
-          "bytes": 38656,
+          "url": "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d",
+          "sha256": "c2c93dd7b3c4e2ac80df9d6eeb4f71a572032cd8ed2447a590be9d8e502dfbc6",
+          "bytes": 181376,
           "centre_enu_m": [
             352.0,
             28.0
@@ -6713,9 +6713,9 @@
         },
         {
           "id": "cotter-touring-campervan",
-          "url": "/production/cotter-drive/assets/touring-campervan-8f6a4e846f45.10d",
-          "sha256": "8f6a4e846f4543de8ef4bb01fdb3ce8693bcfb5450a56863543839c91f96c885",
-          "bytes": 79040,
+          "url": "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
+          "sha256": "0040816b7216027643d1d8a0c425a70371b57f1fe0043598b1da9c05b132e29a",
+          "bytes": 492672,
           "centre_enu_m": [
             322.0,
             66.0
@@ -6725,9 +6725,9 @@
         },
         {
           "id": "cotter-camp-route-marker",
-          "url": "/production/cotter-drive/assets/camp-route-marker-4c9ff01e3b38.10d",
-          "sha256": "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045",
-          "bytes": 10112,
+          "url": "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d",
+          "sha256": "b91e6673647298f5674ffcb6de6a3f3d0c93f34aab6dd484aea0c11ee24c47eb",
+          "bytes": 82112,
           "centre_enu_m": [
             332.0,
             49.0
@@ -6737,9 +6737,9 @@
         },
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
-          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
+          "sha256": "cd19296e36d34bd55d27b42ed0d046ec53177cf167dcb8f42d6abb27c3ee32d1",
+          "bytes": 1424448,
           "centre_enu_m": [
             810.188,
             255.379
@@ -6749,9 +6749,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
-          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
+          "sha256": "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d",
+          "bytes": 822656,
           "centre_enu_m": [
             502.374,
             42.117
@@ -6761,9 +6761,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
-          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
-          "bytes": 81472,
+          "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
+          "sha256": "be6f7d83b80ea20ec1c700c2aa1878a7f9a251b0606139bc1b859658fee63189",
+          "bytes": 1286720,
           "centre_enu_m": [
             763.903,
             227.968
@@ -6773,9 +6773,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
-          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
-          "bytes": 18304,
+          "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
+          "sha256": "ea9f21ddf2629094e03dd2e698afc19a4c1e0689cd418666dd1a680f32edb744",
+          "bytes": 506560,
           "centre_enu_m": [
             773.877,
             234.167
@@ -6785,9 +6785,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
-          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
-          "bytes": 17024,
+          "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
+          "sha256": "d179a39f40cb61813ec9dcaa435bc7cdb3ea5527b22afdb03c6cbd19fe1f372f",
+          "bytes": 503936,
           "centre_enu_m": [
             818.509,
             264.065
@@ -6797,9 +6797,9 @@
         },
         {
           "id": "cotter-macropus-giganteus",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
-          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
-          "bytes": 1541376,
+          "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+          "sha256": "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c",
+          "bytes": 749056,
           "centre_enu_m": [
             324.9,
             81.12
@@ -6809,9 +6809,9 @@
         },
         {
           "id": "cotter-macropus-giganteus-bounder",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
-          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
-          "bytes": 1541376,
+          "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+          "sha256": "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c",
+          "bytes": 749056,
           "centre_enu_m": [
             336.5,
             72.9
@@ -6821,9 +6821,9 @@
         },
         {
           "id": "cotter-wallabia-bicolor",
-          "url": "/production/cotter-drive/assets/wallabia-bicolor-v2-skl1-lod1-556a29c9267d.10d",
-          "sha256": "556a29c9267d8c2dce01673ec91662438d8dfd3a4f8a72bccb8d12ad686537e2",
-          "bytes": 254976,
+          "url": "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d",
+          "sha256": "513be71892b6ddb412aa179dc22de586331e4ece67704df21f5f48cb89dc13ea",
+          "bytes": 750848,
           "centre_enu_m": [
             302.972,
             72.262
@@ -6833,9 +6833,9 @@
         },
         {
           "id": "cotter-cacatua-galerita",
-          "url": "/production/cotter-drive/assets/cacatua-galerita-neural-skl1-3189ddb2de93.10d",
-          "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
-          "bytes": 1438464,
+          "url": "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d",
+          "sha256": "d99d708f8292844b04ffdc28670b3a8e3e18c79cc89e8474c9a1617b24ddd4b2",
+          "bytes": 2181568,
           "centre_enu_m": [
             326.25,
             77.6
@@ -6845,9 +6845,9 @@
         },
         {
           "id": "cotter-gymnorhina-tibicen",
-          "url": "/production/cotter-drive/assets/gymnorhina-tibicen-neural-skl1-4b703ebd5416.10d",
-          "sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
-          "bytes": 1437120,
+          "url": "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
+          "sha256": "4cd23a25f05b8f979b870c3ee64d089b4778b5cd0011449950610b9ead863fad",
+          "bytes": 1790720,
           "centre_enu_m": [
             324.9,
             75.575
@@ -6857,9 +6857,9 @@
         },
         {
           "id": "cotter-cotter-picnic-shelter",
-          "url": "/production/cotter-drive/assets/cotter-picnic-shelter-v2-c164716a9293.10d",
-          "sha256": "c164716a9293face94c8487f43977c823955dec243c49de8ef0e2440661cd3a7",
-          "bytes": 36416,
+          "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
+          "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
+          "bytes": 56320,
           "centre_enu_m": [
             342.0,
             44.0
@@ -6869,7 +6869,7 @@
         },
         {
           "id": "car-passat-b7--gold",
-          "url": "/production/holographic-v2/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d",
           "sha256": "84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73",
           "bytes": 891072,
           "centre_enu_m": [
@@ -6881,7 +6881,7 @@
         },
         {
           "id": "car-passat-b7--glass",
-          "url": "/production/holographic-v2/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d",
           "sha256": "33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af",
           "bytes": 451840,
           "centre_enu_m": [
@@ -6893,7 +6893,7 @@
         },
         {
           "id": "car-passat-b7--chrome",
-          "url": "/production/holographic-v2/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d",
           "sha256": "4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f",
           "bytes": 1118656,
           "centre_enu_m": [
@@ -6905,7 +6905,7 @@
         },
         {
           "id": "car-passat-b7--trim",
-          "url": "/production/holographic-v2/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d",
           "sha256": "3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222",
           "bytes": 2108992,
           "centre_enu_m": [
@@ -6917,7 +6917,7 @@
         },
         {
           "id": "car-passat-b7--rubber",
-          "url": "/production/holographic-v2/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d",
           "sha256": "a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952",
           "bytes": 942080,
           "centre_enu_m": [
@@ -6929,7 +6929,7 @@
         },
         {
           "id": "car-passat-b7--brake",
-          "url": "/production/holographic-v2/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d",
           "sha256": "fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a",
           "bytes": 199872,
           "centre_enu_m": [
@@ -6941,7 +6941,7 @@
         },
         {
           "id": "car-passat-b7--alloy",
-          "url": "/production/holographic-v2/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d",
           "sha256": "f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5",
           "bytes": 945216,
           "centre_enu_m": [
@@ -6953,7 +6953,7 @@
         },
         {
           "id": "car-passat-b7--red",
-          "url": "/production/holographic-v2/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d",
           "sha256": "ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387",
           "bytes": 414848,
           "centre_enu_m": [
@@ -6965,7 +6965,7 @@
         },
         {
           "id": "car-passat-b7--lamp",
-          "url": "/production/holographic-v2/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d",
           "sha256": "46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226",
           "bytes": 261888,
           "centre_enu_m": [
@@ -6977,7 +6977,7 @@
         },
         {
           "id": "car-passat-b7--plate",
-          "url": "/production/holographic-v2/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d",
           "sha256": "af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6",
           "bytes": 229184,
           "centre_enu_m": [
@@ -6989,7 +6989,7 @@
         },
         {
           "id": "car-passat-b7--lamp-interior",
-          "url": "/production/holographic-v2/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d",
           "sha256": "bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997",
           "bytes": 772672,
           "centre_enu_m": [
@@ -7001,7 +7001,7 @@
         },
         {
           "id": "car-passat-b7--projector",
-          "url": "/production/holographic-v2/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d",
           "sha256": "43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268",
           "bytes": 393408,
           "centre_enu_m": [
@@ -7013,7 +7013,7 @@
         },
         {
           "id": "car-passat-b7--roofbox-base",
-          "url": "/production/holographic-v2/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d",
           "sha256": "f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793",
           "bytes": 205952,
           "centre_enu_m": [
@@ -7025,7 +7025,7 @@
         },
         {
           "id": "car-passat-b7--roofbox",
-          "url": "/production/holographic-v2/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
+          "url": "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d",
           "sha256": "1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50",
           "bytes": 105280,
           "centre_enu_m": [
@@ -7037,7 +7037,7 @@
         },
         {
           "id": "vintage-windup-camper--chassis",
-          "url": "/production/holographic-v2/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d",
           "sha256": "8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf",
           "bytes": 117696,
           "centre_enu_m": [
@@ -7049,7 +7049,7 @@
         },
         {
           "id": "vintage-windup-camper--rubber",
-          "url": "/production/holographic-v2/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d",
           "sha256": "aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a",
           "bytes": 760384,
           "centre_enu_m": [
@@ -7061,7 +7061,7 @@
         },
         {
           "id": "vintage-windup-camper--enamel",
-          "url": "/production/holographic-v2/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d",
           "sha256": "d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef",
           "bytes": 280512,
           "centre_enu_m": [
@@ -7073,7 +7073,7 @@
         },
         {
           "id": "vintage-windup-camper--chrome",
-          "url": "/production/holographic-v2/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d",
           "sha256": "5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020",
           "bytes": 178240,
           "centre_enu_m": [
@@ -7085,7 +7085,7 @@
         },
         {
           "id": "vintage-windup-camper--ochre",
-          "url": "/production/holographic-v2/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d",
           "sha256": "737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22",
           "bytes": 52736,
           "centre_enu_m": [
@@ -7097,7 +7097,7 @@
         },
         {
           "id": "vintage-windup-camper--olive",
-          "url": "/production/holographic-v2/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d",
           "sha256": "9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da",
           "bytes": 139392,
           "centre_enu_m": [
@@ -7109,7 +7109,7 @@
         },
         {
           "id": "vintage-windup-camper--roof",
-          "url": "/production/holographic-v2/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d",
           "sha256": "357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286",
           "bytes": 110016,
           "centre_enu_m": [
@@ -7121,7 +7121,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas",
-          "url": "/production/holographic-v2/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d",
           "sha256": "325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64",
           "bytes": 268608,
           "centre_enu_m": [
@@ -7133,7 +7133,7 @@
         },
         {
           "id": "vintage-windup-camper--screen",
-          "url": "/production/holographic-v2/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d",
           "sha256": "75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab",
           "bytes": 88640,
           "centre_enu_m": [
@@ -7145,7 +7145,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-seam",
-          "url": "/production/holographic-v2/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d",
           "sha256": "7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0",
           "bytes": 71360,
           "centre_enu_m": [
@@ -7157,7 +7157,7 @@
         },
         {
           "id": "vintage-windup-camper--screen-wire",
-          "url": "/production/holographic-v2/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d",
           "sha256": "bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4",
           "bytes": 57984,
           "centre_enu_m": [
@@ -7169,7 +7169,7 @@
         },
         {
           "id": "vintage-windup-camper--step",
-          "url": "/production/holographic-v2/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d",
           "sha256": "67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0",
           "bytes": 39424,
           "centre_enu_m": [
@@ -7181,7 +7181,7 @@
         },
         {
           "id": "vintage-windup-camper--steel",
-          "url": "/production/holographic-v2/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d",
           "sha256": "efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777",
           "bytes": 111040,
           "centre_enu_m": [
@@ -7193,7 +7193,7 @@
         },
         {
           "id": "vintage-windup-camper--canvas-roof",
-          "url": "/production/holographic-v2/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d",
           "sha256": "859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956",
           "bytes": 153984,
           "centre_enu_m": [
@@ -7205,7 +7205,7 @@
         },
         {
           "id": "vintage-windup-camper--red-lens",
-          "url": "/production/holographic-v2/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d",
           "sha256": "7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -7217,7 +7217,7 @@
         },
         {
           "id": "vintage-windup-camper--amber-lens",
-          "url": "/production/holographic-v2/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
+          "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d",
           "sha256": "db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4",
           "bytes": 55168,
           "centre_enu_m": [
@@ -7229,9 +7229,9 @@
         },
         {
           "id": "cotter-community-grounds-hall",
-          "url": "/production/cotter-drive/assets/community-grounds-hall-07e72ede91ab.10d",
-          "sha256": "07e72ede91abbc12c8c8ff1ed1fbd033d82883ba8313ecef1f60244cf401bdf8",
-          "bytes": 47104,
+          "url": "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d",
+          "sha256": "ff20f362d2bf155db4e10904ae83d6f5393cd3a1395edbf127ec21d3ac6c7c9d",
+          "bytes": 358848,
           "centre_enu_m": [
             336.0,
             56.0
@@ -7241,9 +7241,9 @@
         },
         {
           "id": "cotter-community-grounds-garden",
-          "url": "/production/cotter-drive/assets/community-grounds-garden-ff233c2ca709.10d",
-          "sha256": "ff233c2ca70929b706690a7e3e2a774f4006314d05c6f834685310861b87e2af",
-          "bytes": 52288,
+          "url": "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d",
+          "sha256": "9afaa7d34f3ef9ca6c0401c4dad41d1fbc12e983ac3dcf0774a5f366ab999822",
+          "bytes": 750720,
           "centre_enu_m": [
             324.0,
             64.0
@@ -7253,9 +7253,9 @@
         },
         {
           "id": "cotter-strepera-graculina",
-          "url": "/production/cotter-drive/assets/strepera-graculina-neural-skl1-5153d64ab71c.10d",
-          "sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
-          "bytes": 1551808,
+          "url": "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d",
+          "sha256": "5542373a4ea27d721ab04816ff4bc64dac1c2650d273460dc0869805a83e75bf",
+          "bytes": 1791296,
           "centre_enu_m": [
             318.5,
             72.0
@@ -7265,9 +7265,9 @@
         },
         {
           "id": "cotter-platycercus-elegans",
-          "url": "/production/cotter-drive/assets/platycercus-elegans-neural-skl1-7386ec1b20f7.10d",
-          "sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
-          "bytes": 1425280,
+          "url": "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d",
+          "sha256": "141613c436d6332d91bb4b5cf28f6d04f7399356be487c8aef8d00b0b686cb13",
+          "bytes": 2179840,
           "centre_enu_m": [
             331.0,
             80.5
@@ -7277,9 +7277,9 @@
         },
         {
           "id": "cotter-cygnus-atratus",
-          "url": "/production/cotter-drive/assets/cygnus-atratus-neural-skl1-22b70d7851d7.10d",
-          "sha256": "22b70d7851d76fb6c4aa299d2a5b8f8eea2d441cf56c86fc60052f0396b677bb",
-          "bytes": 1438144,
+          "url": "/intenteco/cygnus-atratus/dist/cygnus-atratus-pbr.10d",
+          "sha256": "25d4d5e0be5a405d331acbaf4935b676bc5abffed39dc651b1c974c882d21f14",
+          "bytes": 2097280,
           "centre_enu_m": [
             314.25,
             53.25
@@ -7318,7 +7318,7 @@
         -35.326
       ],
       "heightfield": {
-        "url": "/production/world-tiles/tile_1_0.f32",
+        "url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_0.f32",
         "sha256": "43213d8ee0a8d01cb2d7d2a4e49901c302aa0f2416657e3a8f7426511e154457",
         "bytes": 252004,
         "encoding": "f32le",
@@ -8004,9 +8004,9 @@
       "scenery": [
         {
           "id": "cotter-commons-rig-workshop",
-          "url": "/production/cotter-drive/assets/commons-rig-workshop-v2-07198313c140.10d",
-          "sha256": "07198313c14078b09aec7096c308e7bb4dfe4d251c704761eb59588860fadd57",
-          "bytes": 91264,
+          "url": "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d",
+          "sha256": "b8f4a04bc518fb2a37f0b9be0d368f5452f8017edaa7e91143955d313ff79f15",
+          "bytes": 604416,
           "centre_enu_m": [
             1508.0,
             480.0
@@ -8016,9 +8016,9 @@
         },
         {
           "id": "cotter-offgrid-solar-battery-station",
-          "url": "/production/cotter-drive/assets/offgrid-solar-battery-station-6059ca102494.10d",
-          "sha256": "6059ca1024941afb7326f73692f79d73e0868f165d9dc087e10a9835683e29fa",
-          "bytes": 48960,
+          "url": "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d",
+          "sha256": "e96000b64782824d604a5409d147a19964eca53d79aedab1c286cbd69578567d",
+          "bytes": 259904,
           "centre_enu_m": [
             1516.5,
             488.0
@@ -8028,9 +8028,9 @@
         },
         {
           "id": "cotter-community-mesh-comms-mast",
-          "url": "/production/cotter-drive/assets/community-mesh-comms-mast-9f490d3dd687.10d",
-          "sha256": "9f490d3dd687bd67ba34ab3d275ac9ba08b0024e4a56cdbfb4ba8b6693b92103",
-          "bytes": 38656,
+          "url": "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d",
+          "sha256": "c2c93dd7b3c4e2ac80df9d6eeb4f71a572032cd8ed2447a590be9d8e502dfbc6",
+          "bytes": 181376,
           "centre_enu_m": [
             1536.0,
             482.0
@@ -8040,9 +8040,9 @@
         },
         {
           "id": "cotter-touring-campervan",
-          "url": "/production/cotter-drive/assets/touring-campervan-8f6a4e846f45.10d",
-          "sha256": "8f6a4e846f4543de8ef4bb01fdb3ce8693bcfb5450a56863543839c91f96c885",
-          "bytes": 79040,
+          "url": "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
+          "sha256": "0040816b7216027643d1d8a0c425a70371b57f1fe0043598b1da9c05b132e29a",
+          "bytes": 492672,
           "centre_enu_m": [
             1534.0,
             452.0
@@ -8052,9 +8052,9 @@
         },
         {
           "id": "cotter-rover-field-utility-4wd",
-          "url": "/production/cotter-drive/assets/rover-field-utility-4wd-a8c0ce05abcf.10d",
-          "sha256": "a8c0ce05abcf96e51deafe676728fd32bd7a935848e4bd0dd6c7f612df308ed1",
-          "bytes": 84416,
+          "url": "/poiesis/rover-field-utility-4wd/dist/rover-field-utility-4wd-pbr.10d",
+          "sha256": "b4652fb29d5f271866fdd3a6e4a4191d9c1c61fbe215c93a28ea8d43bc6f10b2",
+          "bytes": 528384,
           "centre_enu_m": [
             1498.0,
             474.0
@@ -8064,9 +8064,9 @@
         },
         {
           "id": "cotter-camp-route-marker",
-          "url": "/production/cotter-drive/assets/camp-route-marker-4c9ff01e3b38.10d",
-          "sha256": "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045",
-          "bytes": 10112,
+          "url": "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d",
+          "sha256": "b91e6673647298f5674ffcb6de6a3f3d0c93f34aab6dd484aea0c11ee24c47eb",
+          "bytes": 82112,
           "centre_enu_m": [
             1511.5,
             468.5
@@ -8076,9 +8076,9 @@
         },
         {
           "id": "cotter-eucalyptus-melliodora",
-          "url": "/production/cotter-drive/assets/eucalyptus-melliodora-lod2-567fd0240e94.10d",
-          "sha256": "567fd0240e94c499f3e399abc08957d4ff050b813dbdc6995b3d809839d89e51",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
+          "sha256": "cd19296e36d34bd55d27b42ed0d046ec53177cf167dcb8f42d6abb27c3ee32d1",
+          "bytes": 1424448,
           "centre_enu_m": [
             1431.526,
             422.206
@@ -8088,9 +8088,9 @@
         },
         {
           "id": "cotter-eucalyptus-dalrympleana",
-          "url": "/production/cotter-drive/assets/eucalyptus-dalrympleana-lod2-20e59c875065.10d",
-          "sha256": "20e59c8750650a6ea826b56f823dce650ad59e8a0aaf9f115f7522b039c6ff1c",
-          "bytes": 87808,
+          "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
+          "sha256": "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d",
+          "bytes": 822656,
           "centre_enu_m": [
             1542.0,
             468.0
@@ -8100,9 +8100,9 @@
         },
         {
           "id": "cotter-acacia-pycnantha",
-          "url": "/production/cotter-drive/assets/acacia-pycnantha-lod2-762e0ae5da8e.10d",
-          "sha256": "762e0ae5da8e4a5b8f6a375bd1cfc4f1f44972cdee9484741a9e53ada4fd5005",
-          "bytes": 81472,
+          "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
+          "sha256": "be6f7d83b80ea20ec1c700c2aa1878a7f9a251b0606139bc1b859658fee63189",
+          "bytes": 1286720,
           "centre_enu_m": [
             1445.807,
             431.531
@@ -8112,9 +8112,9 @@
         },
         {
           "id": "cotter-themeda-triandra",
-          "url": "/production/cotter-drive/assets/themeda-triandra-lod2-56c36f7e9786.10d",
-          "sha256": "56c36f7e9786b65826d4de219ee508799dcd8e7c50ede0e650dad41828d3bdd4",
-          "bytes": 18304,
+          "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
+          "sha256": "ea9f21ddf2629094e03dd2e698afc19a4c1e0689cd418666dd1a680f32edb744",
+          "bytes": 506560,
           "centre_enu_m": [
             1452.746,
             436.865
@@ -8124,9 +8124,9 @@
         },
         {
           "id": "cotter-lomandra-longifolia",
-          "url": "/production/cotter-drive/assets/lomandra-longifolia-lod2-027682b19375.10d",
-          "sha256": "027682b193751b16f38087f5b6d938af8a3b84fb912359dc5e6814965d3d8792",
-          "bytes": 17024,
+          "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
+          "sha256": "d179a39f40cb61813ec9dcaa435bc7cdb3ea5527b22afdb03c6cbd19fe1f372f",
+          "bytes": 503936,
           "centre_enu_m": [
             1464.794,
             438.446
@@ -8136,9 +8136,9 @@
         },
         {
           "id": "cotter-macropus-giganteus",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
-          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
-          "bytes": 1541376,
+          "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+          "sha256": "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c",
+          "bytes": 749056,
           "centre_enu_m": [
             1455.189,
             437.333
@@ -8148,9 +8148,9 @@
         },
         {
           "id": "cotter-macropus-giganteus-bounder",
-          "url": "/production/cotter-drive/assets/macropus-giganteus-neural-skl1-9b966417421b.10d",
-          "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
-          "bytes": 1541376,
+          "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+          "sha256": "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c",
+          "bytes": 749056,
           "centre_enu_m": [
             1461.125,
             448.125
@@ -8160,9 +8160,9 @@
         },
         {
           "id": "cotter-wallabia-bicolor",
-          "url": "/production/cotter-drive/assets/wallabia-bicolor-v2-skl1-lod1-556a29c9267d.10d",
-          "sha256": "556a29c9267d8c2dce01673ec91662438d8dfd3a4f8a72bccb8d12ad686537e2",
-          "bytes": 254976,
+          "url": "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d",
+          "sha256": "513be71892b6ddb412aa179dc22de586331e4ece67704df21f5f48cb89dc13ea",
+          "bytes": 750848,
           "centre_enu_m": [
             1374.21,
             398.014
@@ -8172,9 +8172,9 @@
         },
         {
           "id": "cotter-vombatus-ursinus",
-          "url": "/production/cotter-drive/assets/vombatus-ursinus-v2-skl1-lod1-605a8b788e25.10d",
-          "sha256": "605a8b788e25125166deee157885a2ccc1366b867da3a6fc99f0ecbe07c8599b",
-          "bytes": 220544,
+          "url": "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d",
+          "sha256": "6ffe3dbaf0c513febf1d8e54ca9cb5a86a89e122f0d9d9b563b0d1bba44294ea",
+          "bytes": 752960,
           "centre_enu_m": [
             1487.65,
             470.15
@@ -8184,9 +8184,9 @@
         },
         {
           "id": "cotter-cacatua-galerita",
-          "url": "/production/cotter-drive/assets/cacatua-galerita-neural-skl1-3189ddb2de93.10d",
-          "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
-          "bytes": 1438464,
+          "url": "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d",
+          "sha256": "d99d708f8292844b04ffdc28670b3a8e3e18c79cc89e8474c9a1617b24ddd4b2",
+          "bytes": 2181568,
           "centre_enu_m": [
             1507.9,
             468.3
@@ -8196,9 +8196,9 @@
         },
         {
           "id": "cotter-dacelo-novaeguineae",
-          "url": "/production/cotter-drive/assets/dacelo-novaeguineae-neural-skl1-36f310113026.10d",
-          "sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
-          "bytes": 1465152,
+          "url": "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d",
+          "sha256": "a3914f0293b4cbe03e494843d4f60958d46e76a413f44acf4aa311367da6f51d",
+          "bytes": 750848,
           "centre_enu_m": [
             1505.667,
             465.0
@@ -8208,9 +8208,9 @@
         },
         {
           "id": "cotter-gymnorhina-tibicen",
-          "url": "/production/cotter-drive/assets/gymnorhina-tibicen-neural-skl1-4b703ebd5416.10d",
-          "sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
-          "bytes": 1437120,
+          "url": "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
+          "sha256": "4cd23a25f05b8f979b870c3ee64d089b4778b5cd0011449950610b9ead863fad",
+          "bytes": 1790720,
           "centre_enu_m": [
             1472.612,
             448.125
@@ -8220,9 +8220,9 @@
         },
         {
           "id": "cotter-corvus-coronoides",
-          "url": "/production/cotter-drive/assets/corvus-coronoides-neural-skl1-7699b9ef0b77.10d",
-          "sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
-          "bytes": 1574336,
+          "url": "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d",
+          "sha256": "1ba24425955c4ee80e161d55fdba292aad4e323b881fa7f9288358a46f464960",
+          "bytes": 290304,
           "centre_enu_m": [
             1486.267,
             456.0
@@ -8232,9 +8232,9 @@
         },
         {
           "id": "cotter-malurus-cyaneus-male",
-          "url": "/production/cotter-drive/assets/malurus-cyaneus-neural-skl1-94f5066c9467.10d",
-          "sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
-          "bytes": 1349760,
+          "url": "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d",
+          "sha256": "87b89b9b6dabe1e35fc4d18b7d211792c5c0965423524fd8b3f219f280296df7",
+          "bytes": 1787648,
           "centre_enu_m": [
             1508.409,
             466.985
@@ -8244,9 +8244,9 @@
         },
         {
           "id": "cotter-malurus-cyaneus-female",
-          "url": "/production/cotter-drive/assets/malurus-cyaneus-neural-skl1-94f5066c9467.10d",
-          "sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
-          "bytes": 1349760,
+          "url": "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d",
+          "sha256": "87b89b9b6dabe1e35fc4d18b7d211792c5c0965423524fd8b3f219f280296df7",
+          "bytes": 1787648,
           "centre_enu_m": [
             1506.954,
             465.523
@@ -8256,9 +8256,9 @@
         },
         {
           "id": "cotter-cotter-picnic-shelter",
-          "url": "/production/cotter-drive/assets/cotter-picnic-shelter-v2-c164716a9293.10d",
-          "sha256": "c164716a9293face94c8487f43977c823955dec243c49de8ef0e2440661cd3a7",
-          "bytes": 36416,
+          "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
+          "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
+          "bytes": 56320,
           "centre_enu_m": [
             1500.5,
             483.5
@@ -8268,7 +8268,7 @@
         },
         {
           "id": "player-explorer-male",
-          "url": "/production/cotter-drive/assets/explorer-male-v3-skl1-8645eee1a005.10d",
+          "url": "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d",
           "sha256": "8645eee1a005bde3a136a9b8ff90dc8187b7fdbcebd439756ab803ae52a4ae83",
           "bytes": 491456,
           "centre_enu_m": [
@@ -8280,7 +8280,7 @@
         },
         {
           "id": "player-explorer-female",
-          "url": "/production/cotter-drive/assets/explorer-female-v3-skl1-dcdeb30eca08.10d",
+          "url": "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d",
           "sha256": "dcdeb30eca08c77d62bd8f47dd90f0c44ac8be0508e726cdee6658230e4b7857",
           "bytes": 516864,
           "centre_enu_m": [
@@ -8292,9 +8292,9 @@
         },
         {
           "id": "cotter-buddy-border-collie",
-          "url": "/production/cotter-drive/assets/canis-lupus-familiaris-border-collie-neural-skl1-42711ce81ed5.10d",
-          "sha256": "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7",
-          "bytes": 1491456,
+          "url": "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d",
+          "sha256": "0abc8c645794a8d28c9bdf6694cb17cc9dac9cc1ab90ef068124b9cbc0686e4c",
+          "bytes": 3700160,
           "centre_enu_m": [
             1519.2,
             465.2
@@ -8304,9 +8304,9 @@
         },
         {
           "id": "cotter-strepera-graculina",
-          "url": "/production/cotter-drive/assets/strepera-graculina-neural-skl1-5153d64ab71c.10d",
-          "sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
-          "bytes": 1551808,
+          "url": "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d",
+          "sha256": "5542373a4ea27d721ab04816ff4bc64dac1c2650d273460dc0869805a83e75bf",
+          "bytes": 1791296,
           "centre_enu_m": [
             1515.533,
             467.933
@@ -8316,9 +8316,9 @@
         },
         {
           "id": "cotter-ptilonorhynchus-violaceus",
-          "url": "/production/cotter-drive/assets/ptilonorhynchus-violaceus-neural-skl1-ce579d376029.10d",
-          "sha256": "ce579d376029a7f0c341cbcef65c08291ade344d3858d899ecb5f666b9fb3197",
-          "bytes": 1468928,
+          "url": "/intenteco/ptilonorhynchus-violaceus/dist/ptilonorhynchus-violaceus-pbr.10d",
+          "sha256": "5a8b79034d44aa1bf39ee72130c67bbea008b96483cd40fccd0499475aa3a16e",
+          "bytes": 322944,
           "centre_enu_m": [
             1503.45,
             466.6
@@ -8328,9 +8328,9 @@
         },
         {
           "id": "cotter-platycercus-elegans",
-          "url": "/production/cotter-drive/assets/platycercus-elegans-neural-skl1-7386ec1b20f7.10d",
-          "sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
-          "bytes": 1425280,
+          "url": "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d",
+          "sha256": "141613c436d6332d91bb4b5cf28f6d04f7399356be487c8aef8d00b0b686cb13",
+          "bytes": 2179840,
           "centre_enu_m": [
             1506.567,
             453.867
@@ -8340,9 +8340,9 @@
         },
         {
           "id": "cotter-platycercus-eximius",
-          "url": "/production/cotter-drive/assets/platycercus-eximius-neural-skl1-bdc6524ec095.10d",
-          "sha256": "bdc6524ec09587b355cac6632223d7781c6e3b3c98e30b7632bdc7cf8cc32208",
-          "bytes": 1555072,
+          "url": "/intenteco/platycercus-eximius/dist/platycercus-eximius-pbr.10d",
+          "sha256": "9c16e4219b296c26ce7f92c14d1163f438fc68f79a0b1cf6ab426b4dd3ce58f2",
+          "bytes": 2180672,
           "centre_enu_m": [
             1485.6,
             455.4
@@ -8352,9 +8352,9 @@
         },
         {
           "id": "cotter-trichoglossus-moluccanus",
-          "url": "/production/cotter-drive/assets/trichoglossus-moluccanus-neural-skl1-6cd8b923ed86.10d",
-          "sha256": "6cd8b923ed86319d9c8f08546b8f8e690a175cca540ee1aa83827845356a972d",
-          "bytes": 1457856,
+          "url": "/intenteco/trichoglossus-moluccanus/dist/trichoglossus-moluccanus-pbr.10d",
+          "sha256": "3931178c5b48c561b1cfbd532f204168eb2995b0d0ad3be71b90ad3ffb9472a9",
+          "bytes": 2180352,
           "centre_enu_m": [
             1504.6,
             458.9
@@ -8364,9 +8364,9 @@
         },
         {
           "id": "cotter-eolophus-roseicapilla",
-          "url": "/production/cotter-drive/assets/eolophus-roseicapilla-neural-skl1-50a1542610c3.10d",
-          "sha256": "50a1542610c3175342699c6066e52f31bdf804c1d7e2592f8709ba89a36d7587",
-          "bytes": 1561792,
+          "url": "/intenteco/eolophus-roseicapilla/dist/eolophus-roseicapilla-pbr.10d",
+          "sha256": "a4604d2da4cd581537a75ea60a3793cc9245a233d5afddf48aee954f2f68360e",
+          "bytes": 2179392,
           "centre_enu_m": [
             1490.65,
             462.625
@@ -8376,9 +8376,9 @@
         },
         {
           "id": "cotter-callocephalon-fimbriatum",
-          "url": "/production/cotter-drive/assets/callocephalon-fimbriatum-neural-skl1-45e443e57b85.10d",
-          "sha256": "45e443e57b853bbf338f5ddb80a12ac50b1644d3b0a246ff2d9756619c7fdb35",
-          "bytes": 1495104,
+          "url": "/intenteco/callocephalon-fimbriatum/dist/callocephalon-fimbriatum-pbr.10d",
+          "sha256": "0bdfcfdec6c36b1fddbf24f19e32f63834370c8a5eda6a0ed4e3abf3c762c542",
+          "bytes": 2180096,
           "centre_enu_m": [
             1499.9,
             453.85
@@ -8388,9 +8388,9 @@
         },
         {
           "id": "cotter-aquila-audax",
-          "url": "/production/cotter-drive/assets/aquila-audax-neural-skl1-ff1b1ae5e1e2.10d",
-          "sha256": "ff1b1ae5e1e22003ac8e16fa4d1885a00a30fca04645452db4167114f51ee224",
-          "bytes": 1453376,
+          "url": "/intenteco/aquila-audax/dist/aquila-audax-pbr.10d",
+          "sha256": "2ac1529d69cd6e882507bd5794cd4c7a5ce9c44a0b668af8ad60c6ee46e6796a",
+          "bytes": 1834048,
           "centre_enu_m": [
             1412.5,
             420.0
@@ -8400,9 +8400,9 @@
         },
         {
           "id": "cotter-phascolarctos-cinereus",
-          "url": "/production/cotter-drive/assets/phascolarctos-cinereus-neural-skl1-a9700f32d0e2.10d",
-          "sha256": "a9700f32d0e2b8534dcb2840cec17a4c357cb3522f8c019609a1e8384095f224",
-          "bytes": 1464320,
+          "url": "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-pbr.10d",
+          "sha256": "6eaa4e7a90fe6d52d0acda0008d840a12842e4bbca3071d3d02b7e5b60214104",
+          "bytes": 750528,
           "centre_enu_m": [
             1500.2,
             453.25
@@ -8412,9 +8412,9 @@
         },
         {
           "id": "cotter-trichosurus-vulpecula",
-          "url": "/production/cotter-drive/assets/trichosurus-vulpecula-neural-skl1-f3dcfc29d82f.10d",
-          "sha256": "f3dcfc29d82fe91b7d947a97e1548d7b1c0dc67f02b7d378bf277fa8a651d74e",
-          "bytes": 1376256,
+          "url": "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d",
+          "sha256": "ae16d7159262155046b8e3a76b32b8629dc784e4636b7643a475906b76f08aa7",
+          "bytes": 1766080,
           "centre_enu_m": [
             1504.15,
             463.2
@@ -8424,9 +8424,9 @@
         },
         {
           "id": "cotter-pseudocheirus-peregrinus",
-          "url": "/production/cotter-drive/assets/pseudocheirus-peregrinus-neural-skl1-a0ad6679395d.10d",
-          "sha256": "a0ad6679395d493bc11a38c88d66e100abf68219a3c83fea5f9f0be88f106b68",
-          "bytes": 1438720,
+          "url": "/intenteco/pseudocheirus-peregrinus/dist/pseudocheirus-peregrinus-pbr.10d",
+          "sha256": "269af354c35f2903d53036aad4bca3339fb16f860de23accea80e1e5485e5b78",
+          "bytes": 1766208,
           "centre_enu_m": [
             1516.5,
             471.55
@@ -8436,9 +8436,9 @@
         },
         {
           "id": "cotter-tachyglossus-aculeatus",
-          "url": "/production/cotter-drive/assets/tachyglossus-aculeatus-neural-skl1-46e1223f190d.10d",
-          "sha256": "46e1223f190d32d9907310775864928d1e5f176f965b2be04f923a9d6e7f927b",
-          "bytes": 2177536,
+          "url": "/intenteco/tachyglossus-aculeatus/dist/tachyglossus-aculeatus-pbr.10d",
+          "sha256": "577cd5fa1dc698c54cf85ac932347d06215f6a33d46e3af907a5802b029b79c4",
+          "bytes": 2339904,
           "centre_enu_m": [
             1498.15,
             460.9
@@ -8448,9 +8448,9 @@
         },
         {
           "id": "cotter-osphranter-rufus",
-          "url": "/production/cotter-drive/assets/osphranter-rufus-neural-skl1-8053b88a488c.10d",
-          "sha256": "8053b88a488c9ad444786c9a24d07a3c0b79f79ed36cf6e877ec4268e18cd7ae",
-          "bytes": 1346496,
+          "url": "/intenteco/osphranter-rufus/dist/osphranter-rufus-pbr.10d",
+          "sha256": "70d97c77f96b06953210c619b425677640ae092f9318948f89e13a791d3a8642",
+          "bytes": 2293376,
           "centre_enu_m": [
             1444.25,
             435.1
@@ -8460,9 +8460,9 @@
         },
         {
           "id": "cotter-canis-dingo",
-          "url": "/production/cotter-drive/assets/canis-dingo-neural-skl1-db615fd8f145.10d",
-          "sha256": "db615fd8f1456a73bee368896b3525bfa925f7446358e20a35243e51abc912cc",
-          "bytes": 1359488,
+          "url": "/intenteco/canis-dingo/dist/canis-dingo-pbr.10d",
+          "sha256": "e900eac6b4ea96f2d29a68737f0d334b79a79c1346bc7a511a46dcbdd0a15125",
+          "bytes": 1891072,
           "centre_enu_m": [
             1468.0,
             488.0
@@ -8472,9 +8472,9 @@
         },
         {
           "id": "cotter-peugeot-306-cabriolet-red",
-          "url": "/production/cotter-drive/assets/peugeot-306-cabriolet-red-neural-skl1-805ba18581cf.10d",
-          "sha256": "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414",
-          "bytes": 1416256,
+          "url": "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
+          "sha256": "d43b4a052ef505aa34b51ea423bd5b74b19565902dd0c984127e9dc58be28e25",
+          "bytes": 2826048,
           "centre_enu_m": [
             1528.5,
             455.2
@@ -8484,9 +8484,9 @@
         },
         {
           "id": "cotter-subaru-liberty-wagon-1996-white",
-          "url": "/production/cotter-drive/assets/subaru-liberty-wagon-1996-white-neural-skl1-a43d3524db46.10d",
-          "sha256": "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e",
-          "bytes": 1464256,
+          "url": "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
+          "sha256": "66562efdc603f4a47e43b99a766d32b39a52cadfd3f33a76b6d5b4ef5442f799",
+          "bytes": 2765504,
           "centre_enu_m": [
             1524.0,
             451.8
@@ -8496,9 +8496,9 @@
         },
         {
           "id": "cotter-volvo-xc70-2006-grey",
-          "url": "/production/cotter-drive/assets/volvo-xc70-2006-grey-neural-skl1-7d41824a8717.10d",
-          "sha256": "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa",
-          "bytes": 1378944,
+          "url": "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
+          "sha256": "b42856515c28f6110b59773e52f3b38cfa229d490c99e3bf9c292ca7a3a4b56d",
+          "bytes": 2298944,
           "centre_enu_m": [
             1519.2,
             448.6
@@ -8508,9 +8508,9 @@
         },
         {
           "id": "cotter-audi-a4-avant-2009-silver",
-          "url": "/production/cotter-drive/assets/audi-a4-avant-2009-silver-neural-skl1-43594c3f9c5d.10d",
-          "sha256": "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702",
-          "bytes": 1438784,
+          "url": "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
+          "sha256": "025203ae44d133f75883222881ef2ebc848643793d20e49663606ce13953aad7",
+          "bytes": 2302464,
           "centre_enu_m": [
             1514.4,
             445.4
@@ -8529,9 +8529,9 @@
   ],
   "provenance": {
     "sources": [
-      "/production/cotter-drive/region.json",
-      "/production/cotter-drive/cotter-height-0875c12b9118.f32",
-      "/production/cotter-drive/scene.json",
+      "/data/ewm/gis/cotter-region.json",
+      "/intenteco/cotter-bend-terrain/dist/world-tiles/cotter-height-0875c12b9118.f32",
+      "/data/ewm/gis/cotter-scene.json",
       "/data/ewm/journeys.json"
     ],
     "licence": "CC BY-NC-ND 4.0 (Copyright (c) 2026 Timothy Charles Holborn); ACTmapi roads CC BY 4.0; Copernicus GLO-30 terrain"

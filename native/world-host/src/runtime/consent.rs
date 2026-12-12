@@ -1,6 +1,6 @@
-//! EWM-07: auditable `ewm_static` prefixes. Same-origin `/packages/` and
-//! `/production/` already bypass inside FetchRangeService. Live GIS stays
-//! default-deny until opt-in.
+//! EWM-07: auditable `ewm_static` prefixes. Same-origin `/packages/`,
+//! `/intenteco/`, `/poiesis/`, `/manifolds/`, `/realms/`, and `/data/ewm/`
+//! already bypass inside FetchRangeService. Live GIS stays default-deny until opt-in.
 #![allow(dead_code)]
 
 use qualia_core_db::net::disclosure::NetworkDisclosureRegistry;
@@ -188,6 +188,10 @@ mod tests {
         assert!(live_gis_denied("https://tile.openstreetmap.org/0/0/0.png"));
         assert!(!live_gis_denied("/packages/by-sha256/0123456789abcdef"));
         assert!(ewm_static_prefixes().contains(&"/packages/"));
-        assert!(ewm_static_prefixes().contains(&"/production/"));
+        assert!(ewm_static_prefixes().contains(&"/intenteco/"));
+        assert!(ewm_static_prefixes().contains(&"/poiesis/"));
+        assert!(ewm_static_prefixes().contains(&"/manifolds/"));
+        assert!(ewm_static_prefixes().contains(&"/realms/"));
+        assert!(ewm_static_prefixes().contains(&"/data/ewm/"));
     }
 }

@@ -12,13 +12,13 @@ place:se-australia-catchment
     rel:id "se-australia-catchment" ;
     rel:title "SE Australia Living Catchment (600 m x 600 m)" ;
     rel:hasSceneVolume "/data/ewm/places/se-australia-catchment.q42" ;
-    rel:terrainLod0Url "/production/holographic-v2/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d" ;
+    rel:terrainLod0Url "/intenteco/cotter-bend-terrain/dist/variants/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d" ;
     rel:terrainLod0Sha256 "36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570" ;
-    rel:terrainLod1Url "/production/holographic-v2/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d" ;
+    rel:terrainLod1Url "/intenteco/cotter-bend-terrain/dist/variants/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d" ;
     rel:terrainLod1Sha256 "c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99" ;
-    rel:waterUrl "/production/holographic-v2/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d" ;
+    rel:waterUrl "/intenteco/cotter-bend-river/dist/variants/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d" ;
     rel:waterSha256 "aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783" ;
-    rel:terrainM64Url "/production/terrain-v2/catchment-600m.m64" ;
+    rel:terrainM64Url "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m.m64" ;
     rel:terrainM64Sha256 "9010dc9ae5a3badfbec0ab2204eb5fe08c9ef766e3d55e056f75c6c2e1c3ec73" ;
     rel:speciesCount 30 ;
     rel:totalPlacements 1483 ;

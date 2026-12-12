@@ -7,10 +7,12 @@
       "name": "same-origin",
       "cors_mode": "same-origin",
       "prefixes": [
-        "/production/",
         "/packages/",
         "/data/ewm/",
-        "/intenteco/"
+        "/intenteco/",
+        "/poiesis/",
+        "/realms/",
+        "/manifolds/"
       ]
     },
     {
@@ -19,16 +21,20 @@
       "cors_mode": "cors",
       "prefixes": [
         "https://raw.githubusercontent.com/intenteco/",
+        "https://raw.githubusercontent.com/qualia-poiesis/",
         "https://assets.webizen.au/"
       ]
     }
   ],
   "allowed_prefixes": [
-    "/production/",
     "/packages/",
     "/data/ewm/",
     "/intenteco/",
+    "/poiesis/",
+    "/realms/",
+    "/manifolds/",
     "https://raw.githubusercontent.com/intenteco/",
+    "https://raw.githubusercontent.com/qualia-poiesis/",
     "https://assets.webizen.au/"
   ],
   "rejected_patterns": [

@@ -67,13 +67,16 @@ Because `webizen.au` serves `Cross-Origin-Opener-Policy: same-origin` and `Cross
 ></iframe>
 ```
 
-### Canvas Metadata Contract (`data-*`)
+### Canvas Metadata & Zero-JSON Realm Boot Contract (`data-*`)
 
-Each entry shell declares its Place context directly on `<canvas id="native-world">`:
+Each entry shell declares its Place and Realm context directly on `<canvas id="native-world">` using QualiaDB VibeScript (`.vibe`) and Q42 (`.q42`) volumes — zero JSON scene files and no user login required:
+- `data-boot-vibe="/realms/cotter-community-grounds.vibe"` *(or `data-boot-vibe="inline"` with `<script id="webizen-realm-vibe" type="application/vnd.qualia.vibescript">`)*
+- `data-boot-q42="/data/ewm/realms/cotter-community-grounds.q42"`
 - `data-construct="qualia://construct/webizen"`
 - `data-place-uri="..."` — Canonical `qualia://` or `urn:omni:v1:` Place URI
+- `data-construct-graph="/data/ewm/construct-graph.q42"`
 - `data-construct-dir="/data/ewm/construct-directory.q42"`
-- `data-hmc-zone="/production/zones/community-grounds.hmc"` *(Cotter Community Grounds zones)*
+- `data-hmc-zone="/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc"` *(Cotter Community Grounds compositional `.hmc` zone)*
 - `data-default-epoch="nearFuture"` *(optional initial epoch)*
 - `data-focus-slug="..."` *(optional initial object/zone focus)*
 - `data-default-path="camp-to-saturn"` *(optional Heliosphere charted path)*

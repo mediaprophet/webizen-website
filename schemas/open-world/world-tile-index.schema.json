@@ -68,7 +68,7 @@
     },
     "safe_url": {
       "type": "string",
-      "pattern": "^/(?:data|production)/[a-zA-Z0-9._/-]+$"
+      "pattern": "^/(?:data|intenteco|poiesis|packages|realms|manifolds)/[a-zA-Z0-9._/-]+$"
     },
     "spawn": {
       "type": "object",

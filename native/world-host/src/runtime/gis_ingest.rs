@@ -75,7 +75,12 @@ fn member_url_ok(url: &str) -> bool {
     if url.starts_with("//") || url.contains("..") || url.contains('\\') {
         return false;
     }
-    url.starts_with("/packages/") || url.starts_with("/production/")
+    url.starts_with("/packages/")
+        || url.starts_with("/intenteco/")
+        || url.starts_with("/poiesis/")
+        || url.starts_with("/data/ewm/")
+        || url.starts_with("/manifolds/")
+        || url.starts_with("/realms/")
 }
 
 fn validate_measured_member(catalog_row_json: &str) -> Result<Value, String> {
@@ -106,7 +111,7 @@ fn validate_measured_member(catalog_row_json: &str) -> Result<Value, String> {
         .and_then(Value::as_str)
         .ok_or_else(|| "measured GIS member url is required".to_string())?;
     if !member_url_ok(url) {
-        return Err("measured GIS member url must start with /packages/ or /production/".into());
+        return Err("measured GIS member url must start with an allowlisted same-origin prefix (/packages/, /intenteco/, /poiesis/, /data/ewm/)".into());
     }
     let sha = obj
         .get("sha256")

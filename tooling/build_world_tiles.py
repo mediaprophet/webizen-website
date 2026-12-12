@@ -6,7 +6,7 @@ Cotter Bend, Cotter Campground, and Stromlo Gateway into 1 km x 1 km seamless
 heightfield (.f32 little-endian) and road chunks (< 4 MiB each, SHA-256 pinned).
 
 Outputs (owned paths):
-  - production/world-tiles/*.f32
+  - ../eco-intent/cotter-bend-terrain/dist/world-tiles/*.f32
   - data/ewm/world-tiles.json
   - data/ewm/world-tiles.ttl
   - data/ewm/world-tiles.q42
@@ -31,18 +31,29 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-COTTER_REGION_JSON = ROOT / "production" / "cotter-drive" / "region.json"
-COTTER_SCENE_JSON = ROOT / "production" / "cotter-drive" / "scene.json"
+ECO_INTENT_ROOT = ROOT.parent / "eco-intent"
+POIESIS_ROOT = ROOT.parent / "poiesis"
+COTTER_REGION_JSON = DATA_COTTER_REGION = ROOT / "data" / "ewm" / "gis" / "cotter-region.json"
+COTTER_SCENE_JSON = ROOT / "data" / "ewm" / "gis" / "cotter-scene.json"
 JOURNEYS_JSON = ROOT / "data" / "ewm" / "journeys.json"
 SCHEMA_JSON = ROOT / "schemas" / "open-world" / "world-tile-index.schema.json"
 Q42_HELPER = ROOT / "adapters" / "qualiadb" / "q42_web.exe"
 
-TILES_DIR = ROOT / "production" / "world-tiles"
+TILES_DIR = ECO_INTENT_ROOT / "cotter-bend-terrain" / "dist" / "world-tiles"
 OUT_JSON = ROOT / "data" / "ewm" / "world-tiles.json"
 OUT_TTL = ROOT / "data" / "ewm" / "world-tiles.ttl"
 OUT_Q42 = ROOT / "data" / "ewm" / "world-tiles.q42"
 
-# ENU <-> WGS84 anchor matching production/cotter-drive/region.json and data/ewm/journeys.json
+
+def resolve_served_url(url: str) -> Path:
+    clean = url.split("#", 1)[0].split("?", 1)[0]
+    if clean.startswith("/intenteco/"):
+        return ECO_INTENT_ROOT / clean[len("/intenteco/") :]
+    if clean.startswith("/poiesis/"):
+        return POIESIS_ROOT / clean[len("/poiesis/") :]
+    return ROOT / clean.lstrip("/")
+
+# ENU <-> WGS84 anchor matching data/ewm/gis/cotter-region.json and data/ewm/journeys.json
 # +X = East (m), +Z = South (m), -Z = North (m)
 ANCHOR_LAT = -35.326
 ANCHOR_LON = 148.95
@@ -113,7 +124,7 @@ class CotterElevationSampler:
 
     def __init__(self, region: dict[str, Any]) -> None:
         terrain = region["terrain"]
-        f32_path = ROOT / terrain["url"].lstrip("/")
+        f32_path = resolve_served_url(terrain["url"])
         raw = f32_path.read_bytes()
         digest = sha256_bytes(raw)
         if digest != terrain["sha256"]:
@@ -365,11 +376,11 @@ def collect_scenery_for_tile(
     xmax: float,
     zmax: float,
 ) -> list[dict[str, Any]]:
-    """Reference small <= 4 MiB .10d assets from production/cotter-drive by SHA-256 pointer."""
+    """Reference small <= 4 MiB .10d assets from intenteco/* and poiesis/* by SHA-256 pointer."""
     verified_assets: dict[str, tuple[str, int]] = {}
     for asset in scene.get("assets", []):
         url = asset["url"]
-        disk = ROOT / url.lstrip("/")
+        disk = resolve_served_url(url)
         if not disk.is_file():
             continue
         raw = disk.read_bytes()
@@ -415,8 +426,8 @@ def collect_scenery_for_tile(
         )
 
     # Cotter Bend picnic shelter (referenced in journeys.json, intersects tile_m2_0)
-    picnic_url = "/production/cotter-drive/cotter-picnic-shelter-1ec858c18d2f.10d"
-    picnic_path = ROOT / picnic_url.lstrip("/")
+    picnic_url = "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d"
+    picnic_path = resolve_served_url(picnic_url)
     if picnic_path.is_file() and xmin <= -1014.705 <= xmax and zmin <= 187.268 <= zmax:
         raw = picnic_path.read_bytes()
         if len(raw) <= MAX_SCENERY_BYTES:
@@ -791,7 +802,7 @@ def build_all() -> int:
                         round(n_lat, 7),
                     ],
                     "heightfield": {
-                        "url": f"/production/world-tiles/{tid}.f32",
+                        "url": f"/intenteco/cotter-bend-terrain/dist/world-tiles/{tid}.f32",
                         "sha256": digest,
                         "bytes": nbytes,
                         "encoding": "f32le",
@@ -823,9 +834,9 @@ def build_all() -> int:
         "tiles": tiles,
         "provenance": {
             "sources": [
-                "/production/cotter-drive/region.json",
-                "/production/cotter-drive/cotter-height-0875c12b9118.f32",
-                "/production/cotter-drive/scene.json",
+                "/data/ewm/gis/cotter-region.json",
+                "/intenteco/cotter-bend-terrain/dist/world-tiles/cotter-height-0875c12b9118.f32",
+                "/data/ewm/gis/cotter-scene.json",
                 "/data/ewm/journeys.json",
             ],
             "licence": "CC BY-NC-ND 4.0 (Copyright (c) 2026 Timothy Charles Holborn); ACTmapi roads CC BY 4.0; Copernicus GLO-30 terrain",
@@ -886,7 +897,7 @@ def check_all() -> int:
         tid = tile["tile_id"]
         tiles_by_id[tid] = tile
         hf = tile["heightfield"]
-        f32_path = ROOT / hf["url"].lstrip("/")
+        f32_path = resolve_served_url(hf["url"])
         if not f32_path.is_file():
             raise SystemExit(f"Missing tile file: {f32_path}")
         raw = f32_path.read_bytes()
@@ -908,7 +919,7 @@ def check_all() -> int:
         heights_by_id[tid] = (nx, nz, vals)
 
         for sc in tile.get("scenery", []):
-            sc_path = ROOT / sc["url"].lstrip("/")
+            sc_path = resolve_served_url(sc["url"])
             if not sc_path.is_file():
                 raise SystemExit(f"{tid}: missing scenery file {sc_path}")
             sc_raw = sc_path.read_bytes()

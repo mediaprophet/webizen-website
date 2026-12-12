@@ -33,7 +33,7 @@
 @prefix tile:    <https://ns.webcivics.net/base-tile/> .
 @prefix soil:    <https://ns.webcivics.net/soil-strata/> .
 @prefix emf:     <https://ns.webcivics.net/emf-surface/> .
-@prefix emfres:  <https://webizen.au/production/emf/> .
+@prefix emfres:  <https://webizen.au/intenteco/cotter-bend-terrain/dist/variants/> .
 
 # ---------------------------------------------------------------------------
 # 1. Ontology Header

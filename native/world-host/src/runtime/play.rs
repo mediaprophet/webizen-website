@@ -1531,7 +1531,7 @@ fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
             canonical_id: "peugeot-306-cabriolet-red",
             asset_id: Some("era-vehicle-peugeot-306-cabriolet-red"),
             asset_url: Some(
-                "/production/cotter-drive/assets/peugeot-306-cabriolet-red-neural-skl1-805ba18581cf.10d",
+                "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
             ),
             toast_label: "1998 Peugeot 306 Cabriolet (FWD)",
             kerb_mass_kg: 1215.0,
@@ -1548,7 +1548,7 @@ fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
                 canonical_id: "subaru-liberty-wagon-1996-white",
                 asset_id: Some("era-vehicle-subaru-liberty-wagon-1996-white"),
                 asset_url: Some(
-                    "/production/cotter-drive/assets/subaru-liberty-wagon-1996-white-neural-skl1-a43d3524db46.10d",
+                    "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
                 ),
                 toast_label: "1996 Subaru Liberty Wagon (AWD)",
                 kerb_mass_kg: 1365.0,
@@ -1565,7 +1565,7 @@ fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
             canonical_id: "volvo-xc70-2006-grey",
             asset_id: Some("era-vehicle-volvo-xc70-2006-grey"),
             asset_url: Some(
-                "/production/cotter-drive/assets/volvo-xc70-2006-grey-neural-skl1-7d41824a8717.10d",
+                "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
             ),
             toast_label: "2006 Volvo XC70 (AWD)",
             kerb_mass_kg: 1715.0,
@@ -1581,7 +1581,7 @@ fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
             canonical_id: "audi-a4-avant-2009-silver",
             asset_id: Some("era-vehicle-audi-a4-avant-2009-silver"),
             asset_url: Some(
-                "/production/cotter-drive/assets/audi-a4-avant-2009-silver-neural-skl1-43594c3f9c5d.10d",
+                "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
             ),
             toast_label: "2009 Audi A4 Avant (Quattro AWD)",
             kerb_mass_kg: 1580.0,
@@ -1598,7 +1598,7 @@ fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
                 canonical_id: "vw-transporter-van",
                 asset_id: Some("era-vehicle-vw-transporter-van"),
                 asset_url: Some(
-                    "/production/cotter-drive/assets/touring-campervan-8f6a4e846f45.10d",
+                    "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
                 ),
                 toast_label: "VW Transporter Touring Van (RWD)",
                 kerb_mass_kg: 2180.0,
@@ -1707,7 +1707,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         // 2 Galvanised Skillion BBQ Shelters flanking the campground clearing
         Asset {
             id: "cotter-cg-bbq-shelter".into(),
-            url: "/production/cotter-drive/assets/cotter-bbq-shelter-72f87ceea811.10d".into(),
+            url: "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d".into(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
             placements: vec![
@@ -1718,7 +1718,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         // Pre-January Grey/Orange Dome Tent pitched right beside the main BBQ shelter
         Asset {
             id: "cotter-cg-dome-tent".into(),
-            url: "/production/cotter-drive/assets/cotter-dome-tent-0fc2424ebb09.10d".into(),
+            url: "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d".into(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
             placements: vec![mk_placement(
@@ -1732,7 +1732,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         // River Access Timber Steps & Bollard descending toward the creek/river
         Asset {
             id: "cotter-cg-river-steps".into(),
-            url: "/production/cotter-drive/assets/cotter-river-access-steps-43936e0e3983.10d"
+            url: "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d"
                 .into(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
@@ -1747,7 +1747,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         // Weathered Dark Granite Border Boulders ringing the campground loop
         Asset {
             id: "cotter-cg-granite-boulder".into(),
-            url: "/production/cotter-drive/assets/cotter-dark-granite-boulder-84e4eaca87ae.10d"
+            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d"
                 .into(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
@@ -1763,7 +1763,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         // River She-oaks (Casuarina cunninghamiana) framing the riverside
         Asset {
             id: "cotter-cg-she-oak".into(),
-            url: "/production/cotter-drive/assets/casuarina-cunninghamiana-d606aca93b32.10d"
+            url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
                 .into(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
@@ -1777,7 +1777,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         // Pacific Black Ducks (Anas superciliosa) on the water edge
         Asset {
             id: "cotter-cg-pacific-black-duck".into(),
-            url: "/production/cotter-drive/assets/anas-superciliosa-b7e6d8d0ce8b.10d".into(),
+            url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d".into(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
             placements: vec![
@@ -5436,7 +5436,7 @@ fn request_celestial_stream(state: &Shared, w: &World) {
             let sha256 = existing.map(|a| a.sha256.clone()).unwrap_or_default();
             let url = existing
                 .map(|a| a.url.clone())
-                .unwrap_or_else(|| "/production/space-camp/ocs-star-taxi.10d".to_string());
+                .unwrap_or_else(|| "/poiesis/ocs-star-taxi/dist/ocs-star-taxi.10d".to_string());
             missing.push(Asset {
                 id: super::space_taxi::PLAYABLE_SLUG.to_string(),
                 url,
@@ -6020,21 +6020,21 @@ fn request_local_river_habitat_stream(state: &Shared, w: &World) {
     let assets = vec![
         Asset {
             id: BOULDER_ID.to_string(),
-            url: "/production/river-habitat/river-granite-boulder-cluster.10d".to_string(),
+            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster.10d".to_string(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
             placements: boulder_pl,
         },
         Asset {
             id: COBBLE_ID.to_string(),
-            url: "/production/river-habitat/river-cobble-shingle-bar.10d".to_string(),
+            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar.10d".to_string(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
             placements: cobble_pl,
         },
         Asset {
             id: RIFFLE_ID.to_string(),
-            url: "/production/river-habitat/river-riffle-foam-rocks.10d".to_string(),
+            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks.10d".to_string(),
             colour: [1.0, 1.0, 1.0, 1.0],
             sha256: String::new(),
             placements: riffle_pl,
@@ -6064,7 +6064,7 @@ fn request_local_jayco_stream(_state: &Shared, _w: &mut World) {}
 fn request_local_jayco_stream(state: &Shared, w: &mut World) {
     const JAYCO_ID: &str = "jayco-1980s-vintage-camper";
     const JAYCO_URL: &str =
-        "/production/cotter-drive/assets/jayco-1980s-vintage-camper-36903009079c.10d";
+        "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d";
 
     if w.resident_js_assets.is_none() && w.ewm.is_none() {
         return;
@@ -6164,11 +6164,11 @@ fn request_local_explorer_stream(state: &Shared, w: &World) {
     const EXPLORERS: [(&str, &str); 2] = [
         (
             "player-explorer-male",
-            "/production/cotter-drive/assets/explorer-male-v3-skl1-8645eee1a005.10d",
+            "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d",
         ),
         (
             "player-explorer-female",
-            "/production/cotter-drive/assets/explorer-female-v3-skl1-dcdeb30eca08.10d",
+            "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d",
         ),
     ];
     let mut missing: Vec<Asset> = Vec::new();

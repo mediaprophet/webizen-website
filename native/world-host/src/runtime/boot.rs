@@ -2,13 +2,14 @@ use super::*;
 use super::stream::selection::unload;
 use std::sync::atomic::AtomicBool;
 
-const WOODLAND_SCENE_VOLUME: &str = "/production/lush-woodland/scene.q42";
-const WOODLAND_LOGIC_VOLUME: &str = "/data/ewm/camp.q42";
-const SPACE_CAMP_TAXI_PARK: &str = "/data/ewm/space-camp/taxi-park.q42";
-const SPACE_CAMP_TAXI_PARK_FRAGMENT: &str = "https://webizen.au/catalog/space-camp-taxi-park";
+const CONSTRUCT_GRAPH_VOLUME: &str = "/data/ewm/construct-graph.q42";
+const DEFAULT_PUBLIC_REALM_VOLUME: &str = "/data/ewm/realms/field-studio-camp.q42";
+const DEFAULT_CAMP_LOGIC_VOLUME: &str = "/data/ewm/camp.q42";
+const DEFAULT_TAXI_PARK_VOLUME: &str = "/data/ewm/space-camp/taxi-park.q42";
+const TAXI_PARK_FRAGMENT_IRI: &str = "https://webizen.au/catalog/space-camp-taxi-park";
 const SCENE_PLACEMENT_KIND: &str = "https://webizen.au/scene/placement";
 
-/// LW-06: one-line fetch of `/data/ewm/places/<id>.q42` when it is not the woodland scene.
+/// LW-06: one-line fetch of `/data/ewm/places/<id>.q42` when it differs from the default realm.
 pub(super) fn place_scene_volume_if_differs(place_id: &str) -> Option<String> {
     if place_id.is_empty()
         || !place_id
@@ -18,28 +19,49 @@ pub(super) fn place_scene_volume_if_differs(place_id: &str) -> Option<String> {
         return None;
     }
     let url = format!("/data/ewm/places/{place_id}.q42");
-    if url == WOODLAND_SCENE_VOLUME {
+    if url == DEFAULT_PUBLIC_REALM_VOLUME {
         None
     } else {
         Some(url)
     }
 }
 
-/// LW-06: admit a logic volume only when it is not woodland camp.q42.
+/// LW-06: admit a logic volume only when it is not the default camp logic volume.
 #[allow(dead_code)]
 pub(super) fn place_logic_volume_if_differs(url: Option<&str>) -> Option<String> {
-    let url = url.filter(|u| !u.is_empty() && *u != WOODLAND_LOGIC_VOLUME)?;
+    let url = url.filter(|u| !u.is_empty() && *u != DEFAULT_CAMP_LOGIC_VOLUME)?;
     Some(url.to_string())
 }
 
+/// Resolve inline `<script type="application/vnd.qualia.vibescript">` (or `application/x-vibe`)
+/// when a public website embeds its no-login realm boot script directly in HTML.
+fn read_inline_realm_vibescript() -> Option<String> {
+    let doc = super::doc();
+    if let Some(el) = doc.get_element_by_id("webizen-realm-vibe") {
+        let txt = el.text_content().unwrap_or_default();
+        if !txt.trim().is_empty() {
+            return Some(txt);
+        }
+    }
+    if let Ok(Some(el)) = doc.query_selector(
+        "script[type='application/vnd.qualia.vibescript'], script[type='application/x-vibe']",
+    ) {
+        let txt = el.text_content().unwrap_or_default();
+        if !txt.trim().is_empty() {
+            return Some(txt);
+        }
+    }
+    None
+}
+
 /// SPACE-06 sidecar: Enhancement members from taxi-park.q42 as extra static scene assets.
-/// Project the woodland scene graph first so taxi index 0 cannot reorder first-paint organs.
+/// Project the realm scene graph first so taxi index 0 cannot reorder first-paint organs.
 fn append_space_camp_enhancement_assets(host: &PoetSnapshot, scene: &mut Scene) {
     let Ok(index) = super::knowledge::QuinIndex::from_host(host) else {
         return;
     };
     let kind_pred = format!("{}kind", super::knowledge::REL);
-    for uri in index.rel(SPACE_CAMP_TAXI_PARK_FRAGMENT, "hasEnhancementAsset") {
+    for uri in index.rel(TAXI_PARK_FRAGMENT_IRI, "hasEnhancementAsset") {
         let kind = index
             .many(&uri, &kind_pred)
             .into_iter()
@@ -122,10 +144,26 @@ pub async fn boot() -> Result<(), JsValue> {
     element("native-world-status", "p")?.set_attribute("role", "status")?;
     text("native-world-status", "Opening the native living world…");
     let canvas = element("native-world", "canvas")?.dyn_into::<HtmlCanvasElement>()?;
-    let source_url = canvas
-        .get_attribute("data-vibe")
-        .unwrap_or("/world/living-world.vibe".into());
-    let source_bytes = bytes(&source_url, 512 * 1024).await?;
+    let explicit_vibe_attr = canvas
+        .get_attribute("data-boot-vibe")
+        .or_else(|| canvas.get_attribute("data-vibe"))
+        .filter(|s| !s.trim().is_empty());
+    let (source_origin, source_bytes) = if explicit_vibe_attr.as_deref() == Some("inline") {
+        let inline_src = read_inline_realm_vibescript()
+            .ok_or_else(|| err("data-boot-vibe='inline' specified but no inline VibeScript <script> found"))?;
+        ("inline:application/vnd.qualia.vibescript".to_string(), inline_src.into_bytes())
+    } else if let Some(url) = explicit_vibe_attr {
+        let raw = bytes(&url, 512 * 1024).await?;
+        (url, raw)
+    } else if let Some(inline_src) = read_inline_realm_vibescript() {
+        ("inline:application/vnd.qualia.vibescript".to_string(), inline_src.into_bytes())
+    } else if let Ok(raw) = bytes("/realms/public-construct.vibe", 512 * 1024).await {
+        ("/realms/public-construct.vibe".to_string(), raw)
+    } else {
+        let fallback = "/world/living-world.vibe".to_string();
+        let raw = bytes(&fallback, 512 * 1024).await?;
+        (fallback, raw)
+    };
     let runtime_identity = json_file("/pkg/native-world/runtime-identity.json", 512 * 1024).await?;
     if runtime_identity["schema"] != "webizen.native-runtime-identity/v1" {
         return Err(err("Unsupported served native build identity"));
@@ -150,8 +188,22 @@ pub async fn boot() -> Result<(), JsValue> {
     let q42_hash = hash(&q42);
     let mut host = PoetSnapshot::default();
     super::knowledge::admit(&mut host, &q42, "publication", "world.q42").map_err(err)?;
+    let mut construct_graph_sha256 = String::new();
+    let mut construct_graph_admitted = false;
+    if let Ok(cg_bytes) = bytes(CONSTRUCT_GRAPH_VOLUME, 4 * 1024 * 1024).await {
+        construct_graph_sha256 = hash(&cg_bytes);
+        construct_graph_admitted = super::knowledge::admit(
+            &mut host,
+            &cg_bytes,
+            "construct-graph",
+            "construct-graph.q42",
+        )
+        .is_ok();
+    }
     let graph = graph::from_host(&host).map_err(err)?;
     let settings = policy::evaluate(&mut host, &source, "world_settings", &[]).map_err(err)?;
+    let realm_descriptor = policy::evaluate(&mut host, &source, "realm_boot", &[])
+        .unwrap_or_else(|_| Value::Null);
     let camera: Camera = serde_json::from_value(settings["camera"].clone()).map_err(err)?;
     camera.validate().map_err(err)?;
     let location = js_sys::Reflect::get(&web_sys::window().unwrap(), &"location".into())?;
@@ -164,7 +216,6 @@ pub async fn boot() -> Result<(), JsValue> {
         .any(|p| p == "gpu-timing=1");
     let ewm_streaming = super::stream::ewm_query_enabled(&query, &canvas);
     super::creation_loader::set_ewm_mode(ewm_streaming);
-    let preview_scene = canvas.get_attribute("data-scene").unwrap_or_default();
     let region_url = canvas.get_attribute("data-drive-region");
     let regional_drive = if !ewm_streaming {
         if let Some(url) = region_url.as_deref() {
@@ -175,11 +226,6 @@ pub async fn boot() -> Result<(), JsValue> {
     } else {
         None
     };
-    if preview_scene.ends_with(".q42") && !ewm_streaming {
-        return Err(err(
-            "The woodland streams when you add ?ewm=1. The reading view remains available.",
-        ));
-    }
     let raw_dpr = web_sys::window().unwrap().device_pixel_ratio();
     let settings_max_dpr = settings["max_dpr"].as_f64();
     let pre_requested =
@@ -281,7 +327,12 @@ pub async fn boot() -> Result<(), JsValue> {
             let _ = js_sys::Reflect::set(&win, &"__webizenPlenum".into(), &val);
         }
     }
-    let mut scene_url = if (backend == "webgl2"
+    let mut scene_url = if let Some(boot_q42) = canvas
+        .get_attribute("data-boot-q42")
+        .filter(|s| !s.trim().is_empty())
+    {
+        boot_q42
+    } else if (backend == "webgl2"
         || graphics_init.requested_backend == "webgl2"
         || graphics_init.is_mobile)
         && canvas.has_attribute("data-scene-mobile")
@@ -291,52 +342,56 @@ pub async fn boot() -> Result<(), JsValue> {
         canvas.get_attribute("data-scene").unwrap_or_default()
     };
     if scene_url.is_empty() {
-        scene_url = if ewm_streaming {
-            "/production/lush-woodland/scene.q42".into()
-        } else {
-            "/production/native-world/scene.json".into()
-        };
+        scene_url = realm_descriptor["realm_q42"]
+            .as_str()
+            .or_else(|| settings["realm_q42"].as_str())
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or(DEFAULT_PUBLIC_REALM_VOLUME)
+            .to_string();
     }
-    let mut scene_graph_receipt = Value::Null;
-    let mut admitted_catalog = None;
-    let mut logic_url = None;
-    let scene: Scene = if scene_url.ends_with(".q42") {
-        if !ewm_streaming {
-            return Err(err(
-                "The woodland streams when you add ?ewm=1. The reading view remains available.",
-            ));
-        }
-        let catalog_bytes = bytes("/data/ewm/catalog.q42", 2 * 1024 * 1024).await?;
-        super::knowledge::admit(&mut host, &catalog_bytes, "catalog", "catalog.q42").map_err(err)?;
-        if let Ok(species_bytes) = bytes("/data/ewm/species-catalog.q42", 2 * 1024 * 1024).await {
-            let _ = super::knowledge::admit(
-                &mut host,
-                &species_bytes,
-                "species-catalog",
-                "species-catalog.q42",
-            );
-        }
-        if let Ok(cosmos_bytes) = bytes("/data/ewm/cosmos-catalog.q42", 1024 * 1024).await {
-            let _ = super::knowledge::admit(
-                &mut host,
-                &cosmos_bytes,
-                "cosmos-catalog",
-                "cosmos-catalog.q42",
-            );
-        }
-        if let Ok(construct_dir_bytes) = bytes("/data/ewm/construct-directory.q42", 512 * 1024).await {
-            let _ = super::knowledge::admit(
-                &mut host,
-                &construct_dir_bytes,
-                "construct-directory",
-                "construct-directory.q42",
-            );
-        }
-        let q42_bytes = bytes(&scene_url, 16 * 1024 * 1024).await?;
-        let scene_hash = hash(&q42_bytes);
-        super::knowledge::admit(&mut host, &q42_bytes, "scene", "scene.q42").map_err(err)?;
-        let projected = super::scene_q42::from_host(&host).map_err(err)?;
-        if let Ok(taxi_park_bytes) = bytes(SPACE_CAMP_TAXI_PARK, 1024 * 1024).await {
+    if scene_url.ends_with(".json") {
+        return Err(err(
+            "JSON scene manifests are retired; point the Construct runtime at a .q42 realm volume and .vibe boot script",
+        ));
+    }
+    if !scene_url.ends_with(".q42") {
+        return Err(err("Unsupported native world realm volume (expected .q42)"));
+    }
+    let catalog_bytes = bytes("/data/ewm/catalog.q42", 2 * 1024 * 1024).await?;
+    super::knowledge::admit(&mut host, &catalog_bytes, "catalog", "catalog.q42").map_err(err)?;
+    if let Ok(species_bytes) = bytes("/data/ewm/species-catalog.q42", 2 * 1024 * 1024).await {
+        let _ = super::knowledge::admit(
+            &mut host,
+            &species_bytes,
+            "species-catalog",
+            "species-catalog.q42",
+        );
+    }
+    if let Ok(cosmos_bytes) = bytes("/data/ewm/cosmos-catalog.q42", 1024 * 1024).await {
+        let _ = super::knowledge::admit(
+            &mut host,
+            &cosmos_bytes,
+            "cosmos-catalog",
+            "cosmos-catalog.q42",
+        );
+    }
+    if let Ok(construct_dir_bytes) = bytes("/data/ewm/construct-directory.q42", 512 * 1024).await {
+        let _ = super::knowledge::admit(
+            &mut host,
+            &construct_dir_bytes,
+            "construct-directory",
+            "construct-directory.q42",
+        );
+    }
+    let q42_bytes = bytes(&scene_url, 16 * 1024 * 1024).await?;
+    let scene_hash = hash(&q42_bytes);
+    super::knowledge::admit(&mut host, &q42_bytes, "scene", "scene.q42").map_err(err)?;
+    let projected = super::scene_q42::from_host(&host).map_err(err)?;
+    let taxi_park_url = realm_descriptor["taxi_park_q42"]
+        .as_str()
+        .unwrap_or(DEFAULT_TAXI_PARK_VOLUME);
+    if !taxi_park_url.is_empty() {
+        if let Ok(taxi_park_bytes) = bytes(taxi_park_url, 1024 * 1024).await {
             let _ = super::knowledge::admit(
                 &mut host,
                 &taxi_park_bytes,
@@ -344,45 +399,34 @@ pub async fn boot() -> Result<(), JsValue> {
                 "taxi-park.q42",
             );
         }
-        let catalog = super::catalog::Catalog::from_host(&mut host).map_err(err)?;
-        let water_raw = bytes(&projected.water_url, 1024 * 1024).await?;
-        if hash(&water_raw) != projected.water_sha256 {
-            return Err(err("Water geometry digest mismatch"));
-        }
-        let mut scene = projected.scene;
-        append_space_camp_enhancement_assets(&host, &mut scene);
-        // Celestial globes Range in when ScaleRegime leaves LocalEnu.
-        // Do not fetch them at woodland boot or package them into wasm.
-        scene.water = Some(super::scene_q42::water_from_bytes(&water_raw).map_err(err)?);
-        scene_graph_receipt = json!({
-            "format":"q42",
-            "url":scene_url,
-            "sha256":scene_hash,
-            "reader":"PoetSnapshot::admit_q42_slice",
-            "encoding":"q42vol-v4-cbor-ld",
-            "engine":"GraphDatabase.sparql",
-            "catalog_url":"/data/ewm/catalog.q42",
-            "catalog_sha256":hash(&catalog_bytes),
-            "gis_terrain":catalog.join.gis_terrain,
-            "sparql_hits":catalog.join.sparql_hits,
-            "first_paint":catalog.join.first_paint,
-            "water_url":projected.water_url,
-            "water_sha256":projected.water_sha256,
-            "logic_url":projected.logic_url.clone()
-        });
-        logic_url = projected.logic_url;
-        admitted_catalog = Some(catalog);
-        scene
-    } else if scene_url.ends_with(".json") {
-        if ewm_streaming {
-            return Err(err(
-                "Streaming woodland uses a Q42 scene graph, not a JSON catalog",
-            ));
-        }
-        serde_json::from_value(json_file(&scene_url, 16 * 1024 * 1024).await?).map_err(err)?
-    } else {
-        return Err(err("Unsupported native world scene"));
-    };
+    }
+    let catalog = super::catalog::Catalog::from_host(&mut host).map_err(err)?;
+    let water_raw = bytes(&projected.water_url, 1024 * 1024).await?;
+    if hash(&water_raw) != projected.water_sha256 {
+        return Err(err("Water geometry digest mismatch"));
+    }
+    let mut scene = projected.scene;
+    append_space_camp_enhancement_assets(&host, &mut scene);
+    // Celestial globes Range in when ScaleRegime leaves LocalEnu (with mathematical cold-boot sphere synthesis).
+    scene.water = Some(super::scene_q42::water_from_bytes(&water_raw).map_err(err)?);
+    let scene_graph_receipt = json!({
+        "format":"q42",
+        "url":scene_url,
+        "sha256":scene_hash,
+        "reader":"PoetSnapshot::admit_q42_slice",
+        "encoding":"q42vol-v4-cbor-ld",
+        "engine":"GraphDatabase.sparql",
+        "catalog_url":"/data/ewm/catalog.q42",
+        "catalog_sha256":hash(&catalog_bytes),
+        "gis_terrain":catalog.join.gis_terrain,
+        "sparql_hits":catalog.join.sparql_hits,
+        "first_paint":catalog.join.first_paint,
+        "water_url":projected.water_url,
+        "water_sha256":projected.water_sha256,
+        "logic_url":projected.logic_url.clone()
+    });
+    let logic_url = projected.logic_url;
+    let admitted_catalog = Some(catalog);
     if scene.schema != "webizen.native-world/v1"
         || scene.assets.is_empty()
         || scene.assets.len() > 512
@@ -423,7 +467,9 @@ pub async fn boot() -> Result<(), JsValue> {
             // Catchment streaming loop replaces legacy 64-asset white-trunk enhancement
             // immediately after first paint without stalling `ewm.busy` for 30+ seconds.
             enhancement_pending: false,
-            catchment_owns_window: scene_url == WOODLAND_SCENE_VOLUME,
+            catchment_owns_window: settings["catchment_owns_window"]
+                .as_bool()
+                .unwrap_or_else(|| scene_url.starts_with("/data/ewm/realms/")),
             place_volume_pending: false,
             busy: Rc::new(AtomicBool::new(false)),
             abort: Rc::new(RefCell::new(None)),
@@ -615,7 +661,40 @@ pub async fn boot() -> Result<(), JsValue> {
         is_mobile: graphics_init.is_mobile,
         reading_fallback: super::graphics::READING_FALLBACK_URL,
     };
-    let receipt = json!({"schema":"webizen.native-world-receipt/v1","gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":scene_graph_receipt,"served_build_identity":runtime_identity,"renderer":backend,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":q42_hash,"q42_rows":graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
+    let sanctuary_quarantine = crate::port_4242_bridge::SanctuaryQuarantineLedger::new()
+        .public_status_json(crate::port_4242_bridge::BridgeExecutionMode::StandaloneWasmFallback);
+    let permissive_commons =
+        super::dynamic_world::PermissiveCommonsContractSummary::for_context(
+            super::dynamic_world::CommonsUsageContext::PeopleLedCivicsNoCharge,
+        );
+    let construct_runtime = json!({
+        "construct_iri": "qualia://construct/webizen",
+        "chora_compatible_iri": "qualia://chora/universe",
+        "construct_graph_q42": {
+            "url": CONSTRUCT_GRAPH_VOLUME,
+            "sha256": construct_graph_sha256,
+            "admitted": construct_graph_admitted,
+        },
+        "boot_vibe_origin": source_origin,
+        "realm_q42_url": scene_url,
+        "realm_descriptor": realm_descriptor,
+        "login_required": false,
+        "zero_json_boot": true,
+        "sanctuary_quarantine": sanctuary_quarantine,
+        "social_credential_seams": [
+            "shacl_credential_gate",
+            "SD-CBOR-LD",
+            "SD-NQuin48",
+            "QECP-Ed25519-ML-DSA-87"
+        ],
+        "permissive_commons": permissive_commons,
+    });
+    if let Some(win) = web_sys::window() {
+        if let Ok(js_construct) = js_sys::JSON::parse(&construct_runtime.to_string()) {
+            let _ = js_sys::Reflect::set(&win, &"__webizenConstruct".into(), &js_construct);
+        }
+    }
+    let receipt = json!({"schema":"webizen.native-world-receipt/v1","construct_runtime":construct_runtime,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":scene_graph_receipt,"served_build_identity":runtime_identity,"renderer":backend,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":q42_hash,"q42_rows":graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
     let state = Rc::new(RefCell::new(World {
         portal,
         canvas: canvas.clone(),

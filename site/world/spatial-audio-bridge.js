@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 // Opt-in spatial WebAudio bridge enforcing AcousticSPLCap <= -6.0 dBFS and -12 dB narrator ducking.
 
-const MANIFEST_URL = "/production/world-expansion-neural/audio/audio-cues.json";
+const MANIFEST_URL = "/data/ewm/plenum/audio-cues.json";
 const MAX_MASTER_GAIN = 0.50; // <= -6.02 dBFS ceiling
 const NARRATOR_DUCK_GAIN = Math.pow(10, -12.0 / 20.0); // -12 dB (~0.251)
 const BIRD_CHORUS_IDS = [

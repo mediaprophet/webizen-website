@@ -1289,9 +1289,9 @@ async fn sleep_zone_ms(ms: i32) {
     let _ = wasm_bindgen_futures::JsFuture::from(p).await;
 }
 
-/// Progressively byte-range `/production/zones/community-grounds.hmc` and active-epoch
-/// `/production/civics-kit/*.hmc` leaf bundles onto the downstream Cotter River terrace
-/// inside the unified 600 m world whenever the visitor visits Community Grounds or switches epochs.
+/// Progressively byte-range `/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc`
+/// and active-epoch `/poiesis/<slug>/dist/<slug>.hmc` / `/intenteco/<slug>/dist/<slug>.hmc`
+/// leaf bundles onto the downstream Cotter River terrace inside the unified 600 m world.
 #[cfg(target_arch = "wasm32")]
 pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
     use std::rc::Rc;
@@ -1316,7 +1316,9 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
             .get_element_by_id("native-world")
             .and_then(|el| el.get_attribute("data-hmc-zone"))
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "/production/zones/community-grounds.hmc".to_string());
+            .unwrap_or_else(|| {
+                "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc".to_string()
+            });
 
         let mut loaded_manifest: Option<ZoneManifest> = None;
         let mut mounted_slugs: Vec<String> = Vec::new();
@@ -1354,10 +1356,12 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                 {
                     Ok((_pkg, manifest)) => {
                         if let Ok(mut w) = state.try_borrow_mut() {
-                            // Merge authored Community Grounds /intenteco/ riparian & avenue flora
-                            // placements directly into the corresponding streamed species assets.
+                            // Merge authored Community Grounds permanent /intenteco/ riparian & avenue
+                            // flora placements directly into matching streamed species assets.
                             for rec in &manifest.placements {
-                                if !rec.hmc_url.starts_with("/intenteco/") {
+                                if !rec.hmc_url.starts_with("/intenteco/")
+                                    || rec.epoch_viewport != "all"
+                                {
                                     continue;
                                 }
                                 let mapped = place_zone_record_on_ground(rec);
@@ -1409,7 +1413,16 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                     let mut by_slug: BTreeMap<String, (String, Vec<super::instances::Placement>)> =
                         BTreeMap::new();
                     for rec in active_recs {
-                        if !rec.hmc_url.starts_with("/production/civics-kit/") {
+                        let is_merged_riparian = rec.hmc_url.starts_with("/intenteco/")
+                            && rec.epoch_viewport == "all"
+                            && state
+                                .try_borrow()
+                                .ok()
+                                .is_some_and(|w| w.scene.assets.iter().any(|a| a.id == rec.slug));
+                        if is_merged_riparian
+                            || (!rec.hmc_url.starts_with("/poiesis/")
+                                && !rec.hmc_url.starts_with("/intenteco/"))
+                        {
                             continue;
                         }
                         let mapped = place_zone_record_on_ground(rec);
@@ -1626,7 +1639,7 @@ mod tests {
         clear_hmc_package_cache();
         let pkg = LoadedHmcPackage {
             id: "powered-site-bay".into(),
-            url: "/production/civics-kit/powered-site-bay.hmc".into(),
+            url: "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc".into(),
             total_bundle_bytes: 65_536,
             transferred_bytes: 12_288,
             q42_volumes: vec![("ontology/artefact.q42".into(), b"Q42V".to_vec())],
@@ -1636,11 +1649,11 @@ mod tests {
         };
         cache_hmc_package(pkg.clone());
         assert_eq!(
-            cached_hmc_package("/production/civics-kit/powered-site-bay.hmc"),
+            cached_hmc_package("/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc"),
             Some(pkg)
         );
         clear_hmc_package_cache();
-        assert!(cached_hmc_package("/production/civics-kit/powered-site-bay.hmc").is_none());
+        assert!(cached_hmc_package("/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc").is_none());
     }
 
     #[test]
@@ -1685,7 +1698,7 @@ mod tests {
         );
         idx.insert(
             (bay.into(), format!("<{OCS_NS}hmcUrl>")),
-            vec!["\"/production/civics-kit/powered-site-bay.hmc\"".into()],
+            vec!["\"/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc\"".into()],
         );
         idx.insert(
             (bay.into(), format!("<{OCS_NS}epochViewport>")),
@@ -1794,7 +1807,7 @@ mod tests {
         );
         idx.insert(
             (item.into(), format!("<{OCS_NS}hmcUrl>")),
-            vec!["\"/production/zones/community-grounds.hmc\"".into()],
+            vec!["\"/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc\"".into()],
         );
         idx.insert(
             (item.into(), format!("<{OCS_NS}hasEpoch>")),
@@ -1811,7 +1824,7 @@ mod tests {
         assert_eq!(parsed.entries[0].id, "community-grounds");
         assert_eq!(
             parsed.entries[0].hmc_url.as_deref(),
-            Some("/production/zones/community-grounds.hmc")
+            Some("/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc")
         );
         assert_eq!(parsed.entries[0].epochs, vec!["present", "nearFuture"]);
     }

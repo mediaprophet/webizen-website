@@ -22,21 +22,27 @@ use std::collections::{BTreeMap, BTreeSet};
 pub const V1_UNLOAD: &str = "omit-and-rebuild";
 
 const PACKAGES: &str = "/packages/";
-const PRODUCTION: &str = "/production/";
 const PLACE_VOLUMES: &str = "/data/ewm/places/";
+const REALM_VOLUMES: &str = "/data/ewm/realms/";
 const INTENTECO: &str = "/intenteco/";
+const POIESIS: &str = "/poiesis/";
+const REALMS: &str = "/realms/";
+const MANIFOLDS: &str = "/manifolds/";
 
-/// Same-origin static members: organs under `/packages/`, `/production/`, or
-/// `/intenteco/`, and place volumes under `/data/ewm/places/`.
-/// Rejects `..`, `//`, and `\`.
+/// Same-origin static members: organs under `/packages/`, `/intenteco/`, `/poiesis/`,
+/// `/realms/`, or `/manifolds/`, and place/realm volumes under `/data/ewm/places/`
+/// or `/data/ewm/realms/`. Rejects `..`, `//`, and `\`.
 pub fn static_member_url(url: &str) -> bool {
     if !url.starts_with('/') || url.starts_with("//") || url.contains("..") || url.contains('\\') {
         return false;
     }
     url.starts_with(PACKAGES)
-        || url.starts_with(PRODUCTION)
         || url.starts_with(PLACE_VOLUMES)
+        || url.starts_with(REALM_VOLUMES)
         || url.starts_with(INTENTECO)
+        || url.starts_with(POIESIS)
+        || url.starts_with(REALMS)
+        || url.starts_with(MANIFOLDS)
 }
 
 /// Resident ids that are absent from the next window. They leave the GPU on rebuild.
@@ -550,14 +556,15 @@ mod tests {
     }
 
     #[test]
-    fn static_member_url_allows_packages_production_place_volumes_and_intenteco() {
+    fn static_member_url_allows_packages_poiesis_place_volumes_and_intenteco() {
         assert!(static_member_url(
             "/packages/by-sha256/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         ));
         assert!(static_member_url(
-            "/production/native-world/assets/habitat-terrain.10d"
+            "/poiesis/station-wagon-field-car/dist/station-wagon-field-car-pbr.10d"
         ));
         assert!(static_member_url("/data/ewm/places/river.q42"));
+        assert!(static_member_url("/data/ewm/realms/field-studio-camp.q42"));
         assert!(static_member_url(
             "/intenteco/eucalyptus-blakelyi/aboveground_lod1.10d"
         ));

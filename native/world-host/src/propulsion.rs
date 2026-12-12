@@ -70,13 +70,13 @@ impl CraftPropulsionSpec {
             karman_line_m: DEFAULT_KARMAN_LINE_ALTITUDE_M,
             min_warp_altitude_m: DEFAULT_MIN_WARP_ALTITUDE_M,
             pods_slug: "passat-mib-pods".into(),
-            pods_url: "/production/space-camp/passat-mib-pods.10d".into(),
+            pods_url: "/poiesis/station-wagon-field-car/dist/variants/passat-mib-pods.10d".into(),
             ion_plume_slug: "passat-ion-plume".into(),
-            ion_plume_url: "/production/space-camp/passat-ion-plume.10d".into(),
+            ion_plume_url: "/poiesis/station-wagon-field-car/dist/variants/passat-ion-plume.10d".into(),
             warp_bubble_slug: "passat-warp-bubble".into(),
-            warp_bubble_url: "/production/space-camp/passat-warp-bubble.10d".into(),
+            warp_bubble_url: "/poiesis/station-wagon-field-car/dist/variants/passat-warp-bubble.10d".into(),
             nav_guide_slug: "passat-nav-guide".into(),
-            nav_guide_url: "/production/space-camp/passat-nav-guide.10d".into(),
+            nav_guide_url: "/poiesis/station-wagon-field-car/dist/variants/passat-nav-guide.10d".into(),
         }
     }
 

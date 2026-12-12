@@ -30,7 +30,7 @@
     swx:cosmicRayModulationFactor "1.0040361881256104"^^xsd:double ;
     swx:thermosphereClimateIndex10e10W "18.11747169494629"^^xsd:double ;
     swx:decadalDroughtPropensity "0.7791467905044556"^^xsd:double ;
-    swx:emfContainer <https://webizen.au/production/space-camp/heliosphere-coupling.emf> ;
+    swx:emfContainer <https://webizen.au/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf> ;
     swx:emfSha256 "001b1c30d9ae4128d6a9d3a5bd16efa6b8c86a02afaac43d47d96b22998c0a56" ;
     swx:emfBytes "4205952"^^xsd:integer ;
     swx:emfFormatProfile "Q42EMF64-v4" ;
@@ -63,7 +63,7 @@ swx:Cycle25_CME_Benchmark
     swx:halfAngleDeg "42.0"^^xsd:double ;
     swx:euvWavelengthNm "30.4"^^xsd:double ;
     swx:hAlphaWavelengthNm "656.3"^^xsd:double ;
-    swx:emfStreamChunk <https://webizen.au/production/space-camp/heliosphere-coupling.emf> .
+    swx:emfStreamChunk <https://webizen.au/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf> .
 
 # Stage 2: L1 Solar Wind & Dayside Reconnection (Shue Magnetopause Standoff)
 swx:Stage2_L1DaysideReconnection
@@ -86,7 +86,7 @@ swx:Stage2_L1DaysideReconnection
     swx:observedRegion spase:Magnetosheath, spase:Magnetosphere ;
     swx:measurementType spase:MagneticField, spase:ElectricField, spase:ThermalPlasma ;
     skos:related uat:planetary-magnetosphere ;
-    swx:emfStreamChunk <https://webizen.au/production/space-camp/heliosphere-coupling.emf> .
+    swx:emfStreamChunk <https://webizen.au/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf> .
 
 swx:DSCOVR_L1
     a swx:ObservatoryNode, spase:Observatory ;
@@ -123,7 +123,7 @@ swx:Stage4_GaecCloudMicrophysics
     swx:forbushDecreasePct "4.8"^^xsd:double ;
     swx:troposphereConductivitySm "3.0e-14"^^xsd:double ;
     skos:related uat:cosmic-rays, uat:earth-atmosphere ;
-    swx:emfStreamChunk <https://webizen.au/production/space-camp/heliosphere-coupling.emf> .
+    swx:emfStreamChunk <https://webizen.au/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf> .
 
 # Stage 5: Regional BoM Canberra/ACT Geomagnetic Induction -> Local Terrain .emf
 swx:Stage5_CanberraBomGroundInduction
@@ -134,8 +134,8 @@ swx:Stage5_CanberraBomGroundInduction
     swx:coupledPlace <did:q42:place:canberra-public-reference> ;
     swx:coupledBioregion <did:q42:bioregion:snowy-mountains-alpine> ;
     swx:coupledTerrainAsset <https://webizen.au/scene/asset/canberra-reference-terrain> ;
-    swx:coupledTerrainEmf <https://webizen.au/production/aaa-field/assets/light-field.emf> ;
-    swx:heliosphereEmf <https://webizen.au/production/space-camp/heliosphere-coupling.emf> ;
+    swx:coupledTerrainEmf <https://webizen.au/intenteco/cotter-bend-terrain/dist/variants/light-field.emf> ;
+    swx:heliosphereEmf <https://webizen.au/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf> ;
     swx:regionalKIndex "6"^^xsd:integer ;
     swx:groundDbDtNtS "42.5"^^xsd:double ;
     swx:telluricGeoelectricFieldVm "1.85"^^xsd:double ;
@@ -157,4 +157,4 @@ swx:Stage5_CanberraBomGroundInduction
 { swx:Stage4_GaecCloudMicrophysics swx:forbushDecreasePct ?fd . ?fd math:greaterThan 2.0 . swx:Stage4_GaecCloudMicrophysics swx:gaecJzPaM2 ?jz . } => { swx:Stage4_GaecCloudMicrophysics swx:state swx:GaecConductivityModulated . swx:Stage4_GaecCloudMicrophysics swx:cloudMicrophysics swx:CloudTopSpaceChargePerturbed . swx:Stage4_GaecCloudMicrophysics swx:energizes swx:Stage5_CanberraBomGroundInduction . } .
 
 # Rule 5: Elevated BoM Canberra K-index & rapid dB/dt couple heliospheric EMF to Canberra/Cotter terrain
-{ swx:Stage5_CanberraBomGroundInduction swx:regionalKIndex ?k . ?k math:notLessThan 5 . swx:Stage5_CanberraBomGroundInduction swx:coupledPlace <did:q42:place:canberra-public-reference> . } => { swx:Stage5_CanberraBomGroundInduction swx:state swx:CanberraTelluricInductionActive . <did:q42:place:canberra-public-reference> swx:groundEmfBoundary <https://webizen.au/production/space-camp/heliosphere-coupling.emf> . <https://webizen.au/scene/asset/canberra-reference-terrain> swx:telluricCouplingActive "true"^^xsd:boolean . } .
+{ swx:Stage5_CanberraBomGroundInduction swx:regionalKIndex ?k . ?k math:notLessThan 5 . swx:Stage5_CanberraBomGroundInduction swx:coupledPlace <did:q42:place:canberra-public-reference> . } => { swx:Stage5_CanberraBomGroundInduction swx:state swx:CanberraTelluricInductionActive . <did:q42:place:canberra-public-reference> swx:groundEmfBoundary <https://webizen.au/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf> . <https://webizen.au/scene/asset/canberra-reference-terrain> swx:telluricCouplingActive "true"^^xsd:boolean . } .

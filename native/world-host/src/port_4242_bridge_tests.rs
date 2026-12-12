@@ -181,3 +181,34 @@ fn loopback_client_falls_back_when_port_is_unreachable() {
     assert!(state.wasm_fallback_active);
     assert!(state.fallback_reason.is_some());
 }
+
+#[test]
+fn sanctuary_quarantine_enforces_collect_not_equal_activate_and_qar_archival() {
+    let mut ledger = SanctuaryQuarantineLedger::new();
+    let iri = "qualia://construct/manifold/peer-proposal-01";
+    ledger.collect_into_quarantine(
+        iri,
+        "/manifolds/peer-proposal-01.q42",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        1_765_000_000,
+        1_765_000_120,
+    );
+    // Collected != Activated!
+    assert!(!ledger.is_activated(iri));
+    // Activation before policy verification fails closed.
+    assert!(ledger.activate_with_user_consent(iri).is_err());
+    assert!(!ledger.is_activated(iri));
+
+    // Policy verification alone still does not activate without user consent.
+    ledger.record_policy_verification(iri, true).unwrap();
+    assert!(!ledger.is_activated(iri));
+
+    // Explicit natural-person consent after policy verification activates cleanly.
+    ledger.activate_with_user_consent(iri).unwrap();
+    assert!(ledger.is_activated(iri));
+
+    // Archiving to .qar prunes hot activation while preserving 4 bitemporal timestamps.
+    let ts = ledger.archive_superseded_to_qar(iri, 1_765_003_600).unwrap();
+    assert!(!ledger.is_activated(iri));
+    assert_eq!(ts.archived_superseded_at_unix, Some(1_765_003_600));
+}

@@ -21,11 +21,11 @@
     ocs:centerY "0.0"^^xsd:double ;
     ocs:centerZ "55.1"^^xsd:double ;
     ocs:waterlineY "0.22"^^xsd:double ;
-    ocs:zoneBundleUrl "/production/zones/community-grounds.hmc" ;
+    ocs:zoneBundleUrl "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" ;
     ocs:zoneVibeKey "logic/zone.vibe" ;
     ocs:zoneEmfKey "fields/water-and-grade.emf" ;
     ocs:kitBundleKey "ontology/community-grounds-kit.q42" ;
-    ocs:kitSealedSha256 "79ffab9a3eb0168b79365513d68236e80cae0229247d4f0b1cfcf348cce15ca2" ;
+    ocs:kitSealedSha256 "9b5f1b08a461e3abae510f95dbc179b0f088372c6279c4e5b5048b5c6397b464" ;
     made:notAPlaceUpgradeClaim "true"^^xsd:boolean ;
     ocs:hasPlacement zone:tree-melliodora-1 ;
     ocs:hasPlacement zone:tree-melliodora-2 ;
@@ -238,7 +238,7 @@ zone:pastoral-stockyard-rail
     ocs:assetSlug "pastoral-stockyard-rail" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "pastoral" ;
-    ocs:hmcUrl "/production/civics-kit/pastoral-stockyard-rail.hmc" ;
+    ocs:hmcUrl "/poiesis/pastoral-stockyard-rail/dist/pastoral-stockyard-rail.hmc" ;
     ocs:posX "318.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -254,7 +254,7 @@ zone:pastoral-rainwater-tank
     ocs:assetSlug "rainwater-tank-stand" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "pastoral" ;
-    ocs:hmcUrl "/production/civics-kit/rainwater-tank-stand.hmc" ;
+    ocs:hmcUrl "/poiesis/rainwater-tank-stand/dist/rainwater-tank-stand.hmc" ;
     ocs:posX "329.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -270,7 +270,7 @@ zone:recent-diesel-genset
     ocs:assetSlug "showground-diesel-genset" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "recent" ;
-    ocs:hmcUrl "/production/civics-kit/showground-diesel-genset.hmc" ;
+    ocs:hmcUrl "/poiesis/showground-diesel-genset/dist/showground-diesel-genset.hmc" ;
     ocs:posX "315.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "46.0000"^^xsd:double ;
@@ -286,7 +286,7 @@ zone:recent-potable-standpipe
     ocs:assetSlug "community-potable-standpipe" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "recent" ;
-    ocs:hmcUrl "/production/civics-kit/community-potable-standpipe.hmc" ;
+    ocs:hmcUrl "/poiesis/community-potable-standpipe/dist/community-potable-standpipe.hmc" ;
     ocs:posX "325.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "54.0000"^^xsd:double ;
@@ -302,7 +302,7 @@ zone:recent-ablution-block
     ocs:assetSlug "community-ablution-block" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "recent" ;
-    ocs:hmcUrl "/production/civics-kit/community-ablution-block.hmc" ;
+    ocs:hmcUrl "/poiesis/community-ablution-block/dist/community-ablution-block.hmc" ;
     ocs:posX "315.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -318,7 +318,7 @@ zone:present-noticeboard
     ocs:assetSlug "community-noticeboard" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/community-noticeboard.hmc" ;
+    ocs:hmcUrl "/poiesis/community-noticeboard/dist/community-noticeboard.hmc" ;
     ocs:posX "330.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "52.0000"^^xsd:double ;
@@ -334,7 +334,7 @@ zone:present-powered-bay-1
     ocs:assetSlug "community-powered-site-bay" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:hmcUrl "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc" ;
     ocs:posX "303.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -350,7 +350,7 @@ zone:present-powered-bay-2
     ocs:assetSlug "community-powered-site-bay" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:hmcUrl "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc" ;
     ocs:posX "303.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -366,7 +366,7 @@ zone:present-potable-standpipe
     ocs:assetSlug "community-potable-standpipe" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/community-potable-standpipe.hmc" ;
+    ocs:hmcUrl "/poiesis/community-potable-standpipe/dist/community-potable-standpipe.hmc" ;
     ocs:posX "311.5000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "52.0000"^^xsd:double ;
@@ -382,7 +382,7 @@ zone:present-ablution-block
     ocs:assetSlug "community-ablution-block" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/community-ablution-block.hmc" ;
+    ocs:hmcUrl "/poiesis/community-ablution-block/dist/community-ablution-block.hmc" ;
     ocs:posX "318.5000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -398,7 +398,7 @@ zone:present-rainwater-tank
     ocs:assetSlug "rainwater-tank-stand" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/rainwater-tank-stand.hmc" ;
+    ocs:hmcUrl "/poiesis/rainwater-tank-stand/dist/rainwater-tank-stand.hmc" ;
     ocs:posX "325.5000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -414,7 +414,7 @@ zone:present-river-pontoon
     ocs:assetSlug "river-pontoon" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "present" ;
-    ocs:hmcUrl "/production/civics-kit/river-pontoon.hmc" ;
+    ocs:hmcUrl "/poiesis/river-pontoon/dist/river-pontoon.hmc" ;
     ocs:posX "336.0000"^^xsd:double ;
     ocs:posY "0.2200"^^xsd:double ;
     ocs:posZ "80.0000"^^xsd:double ;
@@ -430,7 +430,7 @@ zone:nf-powered-bay-1
     ocs:assetSlug "community-powered-site-bay" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:hmcUrl "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc" ;
     ocs:posX "302.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -447,7 +447,7 @@ zone:nf-powered-bay-2
     ocs:assetSlug "community-powered-site-bay" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-powered-site-bay.hmc" ;
+    ocs:hmcUrl "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc" ;
     ocs:posX "302.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -464,7 +464,7 @@ zone:nf-solar-shade-canopy
     ocs:assetSlug "community-solar-shade-canopy" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-solar-shade-canopy.hmc" ;
+    ocs:hmcUrl "/poiesis/community-solar-shade-canopy/dist/community-solar-shade-canopy.hmc" ;
     ocs:posX "313.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -481,7 +481,7 @@ zone:nf-ablution-block
     ocs:assetSlug "community-ablution-block" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-ablution-block.hmc" ;
+    ocs:hmcUrl "/poiesis/community-ablution-block/dist/community-ablution-block.hmc" ;
     ocs:posX "323.5000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -498,7 +498,7 @@ zone:nf-laundry-block
     ocs:assetSlug "community-laundry-block" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-laundry-block.hmc" ;
+    ocs:hmcUrl "/poiesis/community-laundry-block/dist/community-laundry-block.hmc" ;
     ocs:posX "334.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -515,7 +515,7 @@ zone:nf-kitchen-block
     ocs:assetSlug "community-kitchen-block" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-kitchen-block.hmc" ;
+    ocs:hmcUrl "/poiesis/community-kitchen-block/dist/community-kitchen-block.hmc" ;
     ocs:posX "344.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -532,7 +532,7 @@ zone:nf-potable-standpipe
     ocs:assetSlug "community-potable-standpipe" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-potable-standpipe.hmc" ;
+    ocs:hmcUrl "/poiesis/community-potable-standpipe/dist/community-potable-standpipe.hmc" ;
     ocs:posX "312.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "49.0000"^^xsd:double ;
@@ -549,7 +549,7 @@ zone:nf-noticeboard
     ocs:assetSlug "community-noticeboard" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-noticeboard.hmc" ;
+    ocs:hmcUrl "/poiesis/community-noticeboard/dist/community-noticeboard.hmc" ;
     ocs:posX "320.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "49.0000"^^xsd:double ;
@@ -566,7 +566,7 @@ zone:nf-project-connect
     ocs:assetSlug "project-connect-node" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/project-connect-node.hmc" ;
+    ocs:hmcUrl "/poiesis/project-connect-node/dist/project-connect-node.hmc" ;
     ocs:posX "327.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -583,7 +583,7 @@ zone:nf-edge-databox
     ocs:assetSlug "community-edge-databox" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-edge-databox.hmc" ;
+    ocs:hmcUrl "/poiesis/community-edge-databox/dist/community-edge-databox.hmc" ;
     ocs:posX "332.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -600,7 +600,7 @@ zone:nf-pv-farm-row
     ocs:assetSlug "community-pv-farm-row" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-pv-farm-row.hmc" ;
+    ocs:hmcUrl "/poiesis/community-pv-farm-row/dist/community-pv-farm-row.hmc" ;
     ocs:posX "307.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -617,7 +617,7 @@ zone:nf-battery-bank
     ocs:assetSlug "community-battery-bank" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-battery-bank.hmc" ;
+    ocs:hmcUrl "/poiesis/community-battery-bank/dist/community-battery-bank.hmc" ;
     ocs:posX "319.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -634,7 +634,7 @@ zone:nf-microgrid-switchgear
     ocs:assetSlug "community-microgrid-switchgear" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/community-microgrid-switchgear.hmc" ;
+    ocs:hmcUrl "/poiesis/community-microgrid-switchgear/dist/community-microgrid-switchgear.hmc" ;
     ocs:posX "326.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -651,7 +651,7 @@ zone:nf-skid-plant
     ocs:assetSlug "skid-iso-20-plant" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-iso-20-plant.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-iso-20-plant/dist/skid-iso-20-plant.hmc" ;
     ocs:posX "333.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -668,7 +668,7 @@ zone:nf-skid-rack-2
     ocs:assetSlug "skid-iso-20" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-iso-20.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-iso-20/dist/skid-iso-20.hmc" ;
     ocs:posX "341.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -685,7 +685,7 @@ zone:nf-mod-pyrolysis
     ocs:assetSlug "skid-mod-pyrolysis" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-mod-pyrolysis.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-mod-pyrolysis/dist/skid-mod-pyrolysis.hmc" ;
     ocs:posX "339.2000"^^xsd:double ;
     ocs:posY "0.3000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -705,7 +705,7 @@ zone:nf-mod-water
     ocs:assetSlug "skid-mod-water" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-mod-water.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-mod-water/dist/skid-mod-water.hmc" ;
     ocs:posX "341.0000"^^xsd:double ;
     ocs:posY "0.3000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -725,7 +725,7 @@ zone:nf-mod-urea
     ocs:assetSlug "skid-mod-urea-recovery" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-mod-urea-recovery.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-mod-urea-recovery/dist/skid-mod-urea-recovery.hmc" ;
     ocs:posX "342.8000"^^xsd:double ;
     ocs:posY "0.3000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -745,7 +745,7 @@ zone:nf-skid-materials
     ocs:assetSlug "skid-iso-20-materials" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-iso-20-materials.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-iso-20-materials/dist/skid-iso-20-materials.hmc" ;
     ocs:posX "349.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -762,7 +762,7 @@ zone:nf-rainwater-tank
     ocs:assetSlug "rainwater-tank-stand" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/rainwater-tank-stand.hmc" ;
+    ocs:hmcUrl "/poiesis/rainwater-tank-stand/dist/rainwater-tank-stand.hmc" ;
     ocs:posX "356.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "39.0000"^^xsd:double ;
@@ -779,7 +779,7 @@ zone:nf-skid-synfuel
     ocs:assetSlug "skid-iso-20-synfuel" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-iso-20-synfuel.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-iso-20-synfuel/dist/skid-iso-20-synfuel.hmc" ;
     ocs:posX "306.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -796,7 +796,7 @@ zone:nf-mod-oil-press
     ocs:assetSlug "skid-mod-oil-press" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-mod-oil-press.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-mod-oil-press/dist/skid-mod-oil-press.hmc" ;
     ocs:posX "312.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -813,7 +813,7 @@ zone:nf-mod-oil-blend
     ocs:assetSlug "skid-mod-oil-blend" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/skid-mod-oil-blend.hmc" ;
+    ocs:hmcUrl "/poiesis/skid-mod-oil-blend/dist/skid-mod-oil-blend.hmc" ;
     ocs:posX "315.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -830,7 +830,7 @@ zone:nf-jatropha-stand
     ocs:assetSlug "jatropha-stand" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/jatropha-stand.hmc" ;
+    ocs:hmcUrl "/intenteco/jatropha-curcas/dist/jatropha-curcas.hmc" ;
     ocs:posX "319.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -847,7 +847,7 @@ zone:nf-pongamia-tree
     ocs:assetSlug "pongamia-tree" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/pongamia-tree.hmc" ;
+    ocs:hmcUrl "/intenteco/millettia-pinnata/dist/millettia-pinnata.hmc" ;
     ocs:posX "323.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -864,7 +864,7 @@ zone:nf-camelina-plot
     ocs:assetSlug "camelina-plot" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/camelina-plot.hmc" ;
+    ocs:hmcUrl "/poiesis/camelina-plot/dist/camelina-plot.hmc" ;
     ocs:posX "328.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -881,7 +881,7 @@ zone:nf-sunflower-phyto
     ocs:assetSlug "sunflower-phytoremediation" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/sunflower-phytoremediation.hmc" ;
+    ocs:hmcUrl "/poiesis/sunflower-phytoremediation/dist/sunflower-phytoremediation.hmc" ;
     ocs:posX "334.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -898,7 +898,7 @@ zone:nf-compost-bay
     ocs:assetSlug "compost-bay" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/compost-bay.hmc" ;
+    ocs:hmcUrl "/poiesis/compost-bay/dist/compost-bay.hmc" ;
     ocs:posX "341.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -915,7 +915,7 @@ zone:nf-worm-farm
     ocs:assetSlug "worm-farm" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/worm-farm.hmc" ;
+    ocs:hmcUrl "/poiesis/worm-farm/dist/worm-farm.hmc" ;
     ocs:posX "346.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -932,7 +932,7 @@ zone:nf-market-garden
     ocs:assetSlug "market-garden-bed" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/market-garden-bed.hmc" ;
+    ocs:hmcUrl "/poiesis/market-garden-bed/dist/market-garden-bed.hmc" ;
     ocs:posX "351.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -949,7 +949,7 @@ zone:nf-tomato-trellis
     ocs:assetSlug "tomato-trellis-bed" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/tomato-trellis-bed.hmc" ;
+    ocs:hmcUrl "/poiesis/tomato-trellis-bed/dist/tomato-trellis-bed.hmc" ;
     ocs:posX "356.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -966,7 +966,7 @@ zone:nf-orchard-tree
     ocs:assetSlug "orchard-fruit-tree" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/orchard-fruit-tree.hmc" ;
+    ocs:hmcUrl "/intenteco/malus-domestica/dist/malus-domestica.hmc" ;
     ocs:posX "361.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -983,7 +983,7 @@ zone:nf-citrus-tree
     ocs:assetSlug "citrus-tree" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/citrus-tree.hmc" ;
+    ocs:hmcUrl "/intenteco/citrus-sinensis/dist/citrus-sinensis.hmc" ;
     ocs:posX "365.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "29.0000"^^xsd:double ;
@@ -1000,7 +1000,7 @@ zone:nf-poultry-house
     ocs:assetSlug "poultry-house-and-run" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/poultry-house-and-run.hmc" ;
+    ocs:hmcUrl "/poiesis/poultry-house-and-run/dist/poultry-house-and-run.hmc" ;
     ocs:posX "357.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "48.0000"^^xsd:double ;
@@ -1017,7 +1017,7 @@ zone:nf-livestock-shelter
     ocs:assetSlug "small-livestock-shelter" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/small-livestock-shelter.hmc" ;
+    ocs:hmcUrl "/poiesis/small-livestock-shelter/dist/small-livestock-shelter.hmc" ;
     ocs:posX "357.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "56.0000"^^xsd:double ;
@@ -1034,7 +1034,7 @@ zone:nf-reed-bed-wetland
     ocs:assetSlug "reed-bed-wetland" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/reed-bed-wetland.hmc" ;
+    ocs:hmcUrl "/poiesis/reed-bed-wetland/dist/reed-bed-wetland.hmc" ;
     ocs:posX "351.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "66.0000"^^xsd:double ;
@@ -1051,7 +1051,7 @@ zone:nf-natural-pool
     ocs:assetSlug "natural-pool" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/natural-pool.hmc" ;
+    ocs:hmcUrl "/poiesis/natural-pool/dist/natural-pool.hmc" ;
     ocs:posX "358.0000"^^xsd:double ;
     ocs:posY "0.0000"^^xsd:double ;
     ocs:posZ "66.0000"^^xsd:double ;
@@ -1068,7 +1068,7 @@ zone:nf-river-pontoon
     ocs:assetSlug "river-pontoon" ;
     ocs:assetKind "kit" ;
     ocs:epochViewport "nearFuture" ;
-    ocs:hmcUrl "/production/civics-kit/river-pontoon.hmc" ;
+    ocs:hmcUrl "/poiesis/river-pontoon/dist/river-pontoon.hmc" ;
     ocs:posX "336.0000"^^xsd:double ;
     ocs:posY "0.2200"^^xsd:double ;
     ocs:posZ "80.0000"^^xsd:double ;

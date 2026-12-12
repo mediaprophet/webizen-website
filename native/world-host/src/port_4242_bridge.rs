@@ -289,6 +289,150 @@ pub fn reconcile_discovery(
     }
 }
 
+/// Sanctuary Staging Quarantine IRI (`collect != activate`).
+pub const SANCTUARY_STAGING_COLLECTION_IRI: &str = "sanctuary://qap/staging/collected";
+/// Personal Sanctuary bitemporal Construct graph overlay IRI.
+pub const SANCTUARY_CONSTRUCT_OVERLAY_IRI: &str = "sanctuary://construct/overlay";
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SanctuaryManifoldState {
+    /// Discovered via website or peer link and placed in quarantine (`collect != activate`).
+    CollectedQuarantined,
+    /// Cryptographic SHA-256 / QECP and SHACL policy checks passed; still awaiting user consent.
+    PolicyVerified,
+    /// Explicit natural-person consent granted; permitted to mount into Construct runtime.
+    ActivatedConsented,
+    /// Superseded historical snapshot pruned from 42 MiB hot runtime into `.qar` cold archive.
+    ArchivedSupersededQar,
+}
+
+/// Bitemporal 4-timestamp record matching `.qar` (`QAR\0` v1) evidentiary archive semantics.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QarBitemporalTimestamps {
+    pub original_created_at_unix: i64,
+    pub original_modified_at_unix: i64,
+    pub sanctuary_ingested_at_unix: i64,
+    pub archived_superseded_at_unix: Option<i64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StagedManifoldEntry {
+    pub manifold_iri: String,
+    pub q42_url: String,
+    pub sha256: String,
+    pub state: SanctuaryManifoldState,
+    pub policy_passed: bool,
+    pub user_consented: bool,
+    pub timestamps: QarBitemporalTimestamps,
+}
+
+/// Enforces the Sanctuary Staging Quarantine invariant (`collect != activate` in
+/// `sanctuary://qap/staging/collected`) across standalone WASM, Chora, and `:4242` native modes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SanctuaryQuarantineLedger {
+    entries: std::collections::BTreeMap<String, StagedManifoldEntry>,
+}
+
+impl SanctuaryQuarantineLedger {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Stage a discovered manifold descriptor into quarantine without activating or mounting it.
+    pub fn collect_into_quarantine(
+        &mut self,
+        manifold_iri: impl Into<String>,
+        q42_url: impl Into<String>,
+        sha256: impl Into<String>,
+        created_unix: i64,
+        ingested_unix: i64,
+    ) -> &StagedManifoldEntry {
+        let iri = manifold_iri.into();
+        let entry = StagedManifoldEntry {
+            manifold_iri: iri.clone(),
+            q42_url: q42_url.into(),
+            sha256: sha256.into(),
+            state: SanctuaryManifoldState::CollectedQuarantined,
+            policy_passed: false,
+            user_consented: false,
+            timestamps: QarBitemporalTimestamps {
+                original_created_at_unix: created_unix,
+                original_modified_at_unix: created_unix,
+                sanctuary_ingested_at_unix: ingested_unix,
+                archived_superseded_at_unix: None,
+            },
+        };
+        self.entries.insert(iri.clone(), entry);
+        self.entries.get(&iri).expect("inserted entry")
+    }
+
+    pub fn record_policy_verification(&mut self, manifold_iri: &str, passed: bool) -> Result<(), String> {
+        let entry = self
+            .entries
+            .get_mut(manifold_iri)
+            .ok_or_else(|| format!("Unknown staged manifold: {manifold_iri}"))?;
+        entry.policy_passed = passed;
+        if passed && entry.state == SanctuaryManifoldState::CollectedQuarantined {
+            entry.state = SanctuaryManifoldState::PolicyVerified;
+        }
+        Ok(())
+    }
+
+    /// Activate a staged manifold strictly iff both policy verification and explicit natural-person
+    /// user consent have been granted (`collect != activate`).
+    pub fn activate_with_user_consent(&mut self, manifold_iri: &str) -> Result<(), String> {
+        let entry = self
+            .entries
+            .get_mut(manifold_iri)
+            .ok_or_else(|| format!("Unknown staged manifold: {manifold_iri}"))?;
+        if !entry.policy_passed {
+            return Err("Refusing manifold activation before SHACL/QECP policy verification".into());
+        }
+        if entry.state == SanctuaryManifoldState::ArchivedSupersededQar {
+            return Err("Superseded .qar archive entry cannot be directly activated".into());
+        }
+        entry.user_consented = true;
+        entry.state = SanctuaryManifoldState::ActivatedConsented;
+        Ok(())
+    }
+
+    pub fn is_activated(&self, manifold_iri: &str) -> bool {
+        self.entries.get(manifold_iri).is_some_and(|e| {
+            e.policy_passed
+                && e.user_consented
+                && e.state == SanctuaryManifoldState::ActivatedConsented
+        })
+    }
+
+    pub fn archive_superseded_to_qar(
+        &mut self,
+        manifold_iri: &str,
+        superseded_unix: i64,
+    ) -> Result<QarBitemporalTimestamps, String> {
+        let entry = self
+            .entries
+            .get_mut(manifold_iri)
+            .ok_or_else(|| format!("Unknown staged manifold: {manifold_iri}"))?;
+        entry.state = SanctuaryManifoldState::ArchivedSupersededQar;
+        entry.timestamps.archived_superseded_at_unix = Some(superseded_unix);
+        Ok(entry.timestamps)
+    }
+
+    pub fn public_status_json(&self, execution_mode: BridgeExecutionMode) -> Value {
+        serde_json::json!({
+            "staging_collection_iri": SANCTUARY_STAGING_COLLECTION_IRI,
+            "overlay_iri": SANCTUARY_CONSTRUCT_OVERLAY_IRI,
+            "collect_implies_activate": false,
+            "execution_mode": execution_mode,
+            "local_daemon_base_url": DEFAULT_DAEMON_BASE_URL,
+            "local_fallback_store": "LocalFieldJournal",
+            "cold_archive_container": "QAR\\0 v1",
+            "staged_count": self.entries.len(),
+        })
+    }
+}
+
 #[cfg(test)]
 #[path = "port_4242_bridge_tests.rs"]
 mod tests;

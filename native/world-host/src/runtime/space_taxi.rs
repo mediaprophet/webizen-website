@@ -25,11 +25,11 @@ pub const PLAYABLE_SLUG: &str = "ocs-star-taxi";
 /// Seated EVA spacesuit pilot mesh paired with the roadster in 3rd-person Chase View.
 pub const EVA_PILOT_SLUG: &str = "eva-pilot-seated";
 pub const EVA_PILOT_DID: &str = "did:q42:design:eva_pilot_seated";
-pub const EVA_PILOT_URL: &str = "/production/space-camp/eva-pilot-seated.10d";
+pub const EVA_PILOT_URL: &str = "/poiesis/eva-orbital-flight-suit/dist/variants/eva-pilot-seated.10d";
 /// Throttle-reactive booster plume mesh trailing the roadster in 3rd-person Chase View.
 pub const BOOSTER_PLUME_SLUG: &str = "ocs-booster-plume";
 pub const BOOSTER_PLUME_DID: &str = "did:q42:design:ocs_booster_plume";
-pub const BOOSTER_PLUME_URL: &str = "/production/space-camp/ocs-booster-plume.10d";
+pub const BOOSTER_PLUME_URL: &str = "/poiesis/ocs-star-taxi/dist/variants/ocs-booster-plume.10d";
 /// SPACE-06 park pad (4 m east, 3 m north of CAMPSITE_SPAWN).
 pub const TAXI_PARK_X: f64 = -18.0;
 pub const TAXI_PARK_Z: f64 = 31.0;

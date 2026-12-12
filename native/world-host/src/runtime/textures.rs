@@ -278,7 +278,7 @@ pub(super) fn collect_material_texture_refs(bytes: &[u8]) -> Vec<([u8; 32], u8, 
 
 /// Fetch unhydrated content-addressed PBR textures referenced by streamed catchment `.10d`
 /// assets (`catchment-600m-lod0`, `catchment-600m-lod1`, `catchment-600m-water`) from
-/// `/production/terrain-v2/textures/sha256/<hex>` (with named PNG fallback) and verify SHA-256.
+/// `/intenteco/cotter-bend-terrain/dist/textures/sha256/<hex>` (with named PNG fallback) and verify SHA-256.
 pub(super) async fn fetch_catchment_textures(
     refs: &[([u8; 32], u8, f32)],
     already_loaded: &BTreeSet<([u8; 32], u8)>,
@@ -290,25 +290,27 @@ pub(super) async fn fetch_catchment_textures(
             continue;
         }
         let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
-        let mut candidates = vec![format!("/production/terrain-v2/textures/sha256/{hex}")];
+        let mut candidates = vec![format!(
+            "/intenteco/cotter-bend-terrain/dist/textures/sha256/{hex}"
+        )];
         match hex.as_str() {
             "cbfbdc9f89885b2390146928156051a8d1262f89218f100f7f422e329bf016b0" => {
-                candidates.push("/production/terrain-v2/terrain-albedo.png".into());
+                candidates.push("/intenteco/cotter-bend-terrain/dist/textures/terrain-albedo.png".into());
             }
             "46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d" => {
-                candidates.push("/production/terrain-v2/terrain-normal.png".into());
+                candidates.push("/intenteco/cotter-bend-terrain/dist/textures/terrain-normal.png".into());
             }
             "76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba" => {
-                candidates.push("/production/terrain-v2/terrain-orm.png".into());
+                candidates.push("/intenteco/cotter-bend-terrain/dist/textures/terrain-orm.png".into());
             }
             "7e878f0e92d3170e8b772ebc1a1c154cfc08ebb05ad46fafa09dc4ca541667e1" => {
-                candidates.push("/production/terrain-v2/textures/water-albedo.png".into());
+                candidates.push("/intenteco/cotter-bend-river/dist/textures/water-albedo.png".into());
             }
             "0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d" => {
-                candidates.push("/production/terrain-v2/textures/water-normal.png".into());
+                candidates.push("/intenteco/cotter-bend-river/dist/textures/water-normal.png".into());
             }
             "0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca" => {
-                candidates.push("/production/terrain-v2/textures/water-orm.png".into());
+                candidates.push("/intenteco/cotter-bend-river/dist/textures/water-orm.png".into());
             }
             _ => {}
         }

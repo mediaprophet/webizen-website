@@ -50,7 +50,7 @@ asset:canopy--bronze rel:index 3 .
 asset:canopy--bronze rel:kind scene:asset .
 asset:canopy--bronze rel:role "Base" .
 asset:canopy--bronze rel:sha256 "a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4" .
-asset:canopy--bronze rel:url "/production/holographic-v2/a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4.10d" .
+asset:canopy--bronze rel:url "/poiesis/canopy-timber-pavilion/dist/variants/a45766b3d6aada4658219dcf99135265befb2e46250ca2928289a6b41290a6e4.10d" .
 asset:canopy--limestone rel:bytes 331072 .
 asset:canopy--limestone rel:forPlace place:canopy .
 asset:canopy--limestone rel:id "canopy--limestone" .
@@ -58,7 +58,7 @@ asset:canopy--limestone rel:index 4 .
 asset:canopy--limestone rel:kind scene:asset .
 asset:canopy--limestone rel:role "Base" .
 asset:canopy--limestone rel:sha256 "0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3" .
-asset:canopy--limestone rel:url "/production/holographic-v2/0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3.10d" .
+asset:canopy--limestone rel:url "/poiesis/canopy-timber-pavilion/dist/variants/0b3458c4c4df3636d38d85d40f2684a63a902537369e97d7c1644f0dbe8911e3.10d" .
 asset:canopy--timber rel:bytes 2362752 .
 asset:canopy--timber rel:forPlace place:canopy .
 asset:canopy--timber rel:id "canopy--timber" .
@@ -66,7 +66,7 @@ asset:canopy--timber rel:index 5 .
 asset:canopy--timber rel:kind scene:asset .
 asset:canopy--timber rel:role "Base" .
 asset:canopy--timber rel:sha256 "05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38" .
-asset:canopy--timber rel:url "/production/holographic-v2/05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38.10d" .
+asset:canopy--timber rel:url "/poiesis/canopy-timber-pavilion/dist/variants/05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38.10d" .
 asset:habitat-terrain rel:bytes 8732480 .
 asset:habitat-terrain rel:forPlace place:canopy .
 asset:habitat-terrain rel:id "habitat-terrain" .
@@ -74,7 +74,7 @@ asset:habitat-terrain rel:index 1 .
 asset:habitat-terrain rel:kind scene:asset .
 asset:habitat-terrain rel:role "Base" .
 asset:habitat-terrain rel:sha256 "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d" .
-asset:habitat-terrain rel:url "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
+asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
 asset:memory-frond--bronze rel:bytes 202560 .
 asset:memory-frond--bronze rel:forPlace place:canopy .
 asset:memory-frond--bronze rel:id "memory-frond--bronze" .
@@ -82,7 +82,7 @@ asset:memory-frond--bronze rel:index 6 .
 asset:memory-frond--bronze rel:kind scene:asset .
 asset:memory-frond--bronze rel:role "Enhancement" .
 asset:memory-frond--bronze rel:sha256 "f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f" .
-asset:memory-frond--bronze rel:url "/production/holographic-v2/f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f.10d" .
+asset:memory-frond--bronze rel:url "/poiesis/memory-frond-sculpture/dist/variants/f792a4aa7952d786abbb69a6848fe5e0aa082a30484fe969416d5b26cd25a17f.10d" .
 asset:memory-frond--leaf rel:bytes 1951232 .
 asset:memory-frond--leaf rel:forPlace place:canopy .
 asset:memory-frond--leaf rel:id "memory-frond--leaf" .
@@ -90,7 +90,7 @@ asset:memory-frond--leaf rel:index 7 .
 asset:memory-frond--leaf rel:kind scene:asset .
 asset:memory-frond--leaf rel:role "Enhancement" .
 asset:memory-frond--leaf rel:sha256 "25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e" .
-asset:memory-frond--leaf rel:url "/production/holographic-v2/25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e.10d" .
+asset:memory-frond--leaf rel:url "/poiesis/memory-frond-sculpture/dist/variants/25f3e3161db24956417c540e835373f256af0390af6cc021f736cbda7ccc241e.10d" .
 asset:memory-frond--limestone rel:bytes 211520 .
 asset:memory-frond--limestone rel:forPlace place:canopy .
 asset:memory-frond--limestone rel:id "memory-frond--limestone" .
@@ -98,7 +98,7 @@ asset:memory-frond--limestone rel:index 8 .
 asset:memory-frond--limestone rel:kind scene:asset .
 asset:memory-frond--limestone rel:role "Enhancement" .
 asset:memory-frond--limestone rel:sha256 "dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc" .
-asset:memory-frond--limestone rel:url "/production/holographic-v2/dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc.10d" .
+asset:memory-frond--limestone rel:url "/poiesis/memory-frond-sculpture/dist/variants/dd3f7dceee8284f61da3d13e7281558cb9ffe7f2841ee1ab83837bcd6c3cdefc.10d" .
 asset:prototype-eucalyptus-lush-mid rel:bytes 1049472 .
 asset:prototype-eucalyptus-lush-mid rel:forPlace place:canopy .
 asset:prototype-eucalyptus-lush-mid rel:id "prototype-eucalyptus-lush-mid" .
@@ -106,7 +106,7 @@ asset:prototype-eucalyptus-lush-mid rel:index 2 .
 asset:prototype-eucalyptus-lush-mid rel:kind scene:asset .
 asset:prototype-eucalyptus-lush-mid rel:role "Enhancement" .
 asset:prototype-eucalyptus-lush-mid rel:sha256 "0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf" .
-asset:prototype-eucalyptus-lush-mid rel:url "/production/holographic-v2/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d" .
+asset:prototype-eucalyptus-lush-mid rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d" .
 asset:prototype-eucalyptus-lush-near rel:bytes 11487424 .
 asset:prototype-eucalyptus-lush-near rel:forPlace place:canopy .
 asset:prototype-eucalyptus-lush-near rel:id "prototype-eucalyptus-lush-near" .
@@ -114,7 +114,7 @@ asset:prototype-eucalyptus-lush-near rel:index 12 .
 asset:prototype-eucalyptus-lush-near rel:kind scene:asset .
 asset:prototype-eucalyptus-lush-near rel:role "Enhancement" .
 asset:prototype-eucalyptus-lush-near rel:sha256 "d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858" .
-asset:prototype-eucalyptus-lush-near rel:url "/production/holographic-v2/d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858.10d" .
+asset:prototype-eucalyptus-lush-near rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/d82a5281161ae60289b6433550f0f2a51532e0777dd9d6fe896d76ceb2030858.10d" .
 asset:prototype-leaf-litter rel:bytes 287744 .
 asset:prototype-leaf-litter rel:forPlace place:canopy .
 asset:prototype-leaf-litter rel:id "prototype-leaf-litter" .
@@ -122,7 +122,7 @@ asset:prototype-leaf-litter rel:index 9 .
 asset:prototype-leaf-litter rel:kind scene:asset .
 asset:prototype-leaf-litter rel:role "Enhancement" .
 asset:prototype-leaf-litter rel:sha256 "c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67" .
-asset:prototype-leaf-litter rel:url "/production/holographic-v2/c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67.10d" .
+asset:prototype-leaf-litter rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/c771ef72feb3acb81ad0c8f6fa36938ceda26638ed11c8cb8886eb4b42bb6a67.10d" .
 asset:prototype-shrub-branches rel:bytes 475456 .
 asset:prototype-shrub-branches rel:forPlace place:canopy .
 asset:prototype-shrub-branches rel:id "prototype-shrub-branches" .
@@ -130,7 +130,7 @@ asset:prototype-shrub-branches rel:index 10 .
 asset:prototype-shrub-branches rel:kind scene:asset .
 asset:prototype-shrub-branches rel:role "Enhancement" .
 asset:prototype-shrub-branches rel:sha256 "4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea" .
-asset:prototype-shrub-branches rel:url "/production/holographic-v2/4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea.10d" .
+asset:prototype-shrub-branches rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/4b5d7573be101367bbe9041257ad83b5400fb2b09a70f3611da5fad3622250ea.10d" .
 asset:prototype-shrub-leaves rel:bytes 1713920 .
 asset:prototype-shrub-leaves rel:forPlace place:canopy .
 asset:prototype-shrub-leaves rel:id "prototype-shrub-leaves" .
@@ -138,4 +138,4 @@ asset:prototype-shrub-leaves rel:index 11 .
 asset:prototype-shrub-leaves rel:kind scene:asset .
 asset:prototype-shrub-leaves rel:role "Enhancement" .
 asset:prototype-shrub-leaves rel:sha256 "fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746" .
-asset:prototype-shrub-leaves rel:url "/production/holographic-v2/fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746.10d" .
+asset:prototype-shrub-leaves rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/fb4956ea2c6f2ba6db219ca6f316b27f3857008b2ea9d1d4fda71ce371aac746.10d" .

@@ -6,10 +6,10 @@
 //! Typed `serde` / `serde_json` loaders and spatial/epoch/audio/civics query
 //! surfaces for the five Wave 1 published world-expansion manifests:
 //! - `data/ewm/plenum-world-index.json` (`UnifiedWorldIndex`, `SpatialZoneEntry`)
-//! - `production/cotter-drive/era-fleet-descriptors.json` (`EraFleetRegistry`, `EraVehicleDescriptor`)
-//! - `production/cotter-drive/buddy-companion-profile.json` (`BuddyCompanionProfile`)
-//! - `production/world-expansion-neural/audio/audio-cues.json` (`AudioCueRegistry`)
-//! - `production/civics-au/civics-au-zone-manifest.json` (`CivicsCounterfactualZone`)
+//! - `data/ewm/plenum/era-fleet-descriptors.json` (`EraFleetRegistry`, `EraVehicleDescriptor`)
+//! - `data/ewm/plenum/buddy-companion-profile.json` (`BuddyCompanionProfile`)
+//! - `data/ewm/plenum/audio-cues.json` (`AudioCueRegistry`)
+//! - `data/ewm/plenum/civics-au-zone-manifest.json` (`CivicsCounterfactualZone`)
 
 #![allow(dead_code)]
 
@@ -239,7 +239,7 @@ pub struct CotterAssetRef {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Era Fleet Descriptors (`production/cotter-drive/era-fleet-descriptors.json`)
+// 2. Era Fleet Descriptors (`data/ewm/plenum/era-fleet-descriptors.json`)
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -378,7 +378,7 @@ impl EraFleetRegistry {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Buddy Companion Profile (`production/cotter-drive/buddy-companion-profile.json`)
+// 3. Buddy Companion Profile (`data/ewm/plenum/buddy-companion-profile.json`)
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -499,7 +499,7 @@ impl BuddyCompanionProfile {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Spatial Audio Cue Registry (`production/world-expansion-neural/audio/audio-cues.json`)
+// 4. Spatial Audio Cue Registry (`data/ewm/plenum/audio-cues.json`)
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -625,7 +625,7 @@ impl AudioCueRegistry {
 }
 
 // ---------------------------------------------------------------------------
-// 5. civics.au Counterfactual Zone (`production/civics-au/civics-au-zone-manifest.json`)
+// 5. civics.au Counterfactual Zone (`data/ewm/plenum/civics-au-zone-manifest.json`)
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -808,7 +808,7 @@ mod tests {
 
     #[test]
     fn loads_era_fleet_registry_4_vehicles() {
-        let raw = read_manifest("production/cotter-drive/era-fleet-descriptors.json");
+        let raw = read_manifest("data/ewm/plenum/era-fleet-descriptors.json");
         let fleet =
             EraFleetRegistry::from_json_str(&raw).expect("parse era-fleet-descriptors.json");
 
@@ -831,7 +831,7 @@ mod tests {
 
     #[test]
     fn loads_buddy_companion_profile_and_sockets() {
-        let raw = read_manifest("production/cotter-drive/buddy-companion-profile.json");
+        let raw = read_manifest("data/ewm/plenum/buddy-companion-profile.json");
         let buddy =
             BuddyCompanionProfile::from_json_str(&raw).expect("parse buddy-companion-profile.json");
 
@@ -862,7 +862,7 @@ mod tests {
 
     #[test]
     fn loads_audio_cue_registry_8_cues_within_spl_cap() {
-        let raw = read_manifest("production/world-expansion-neural/audio/audio-cues.json");
+        let raw = read_manifest("data/ewm/plenum/audio-cues.json");
         let registry = AudioCueRegistry::from_json_str(&raw).expect("parse audio-cues.json");
 
         assert_eq!(registry.cues.len(), 8, "expected 8 spatial audio cues");
@@ -903,7 +903,7 @@ mod tests {
 
     #[test]
     fn loads_civics_counterfactual_zone_2_branches_4_charters() {
-        let raw = read_manifest("production/civics-au/civics-au-zone-manifest.json");
+        let raw = read_manifest("data/ewm/plenum/civics-au-zone-manifest.json");
         let zone = CivicsCounterfactualZone::from_json_str(&raw)
             .expect("parse civics-au-zone-manifest.json");
 

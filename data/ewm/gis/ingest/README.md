@@ -13,7 +13,7 @@ This is the public Canberra reference bbox, not a personal campsite.
 `job.json` and `jobs/river-osm.json` keep `opt_in: false`. Wasm public boot keeps
 `public_boot_calls_live_adapters() == false` and
 `wasm_ingest_opt_in_allowed() == false`. The browser only Ranges packed members
-under `/packages/` or `/production/`. Live GBIF JSON parse stays deferred.
+under `/packages/` or `/intenteco/cotter-bend-terrain/dist/`. Live GBIF JSON parse stays deferred.
 
 ## Opt-in command
 

@@ -98,7 +98,7 @@ asset:car-passat-b7--alloy rel:index 15 .
 asset:car-passat-b7--alloy rel:kind scene:asset .
 asset:car-passat-b7--alloy rel:role "Enhancement" .
 asset:car-passat-b7--alloy rel:sha256 "bfe63285dc87f98cc3711d2483ab3f7bcdf34a1d3c244804e22108afe46e7b4d" .
-asset:car-passat-b7--alloy rel:url "/production/cotter-drive/assets/passat-b7-upgraded-alloy-bfe63285dc87.10d" .
+asset:car-passat-b7--alloy rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-alloy-bfe63285dc87.10d" .
 asset:car-passat-b7--brake rel:bytes 199872 .
 asset:car-passat-b7--brake rel:forPlace place:field-studio .
 asset:car-passat-b7--brake rel:id "car-passat-b7--brake" .
@@ -106,7 +106,7 @@ asset:car-passat-b7--brake rel:index 16 .
 asset:car-passat-b7--brake rel:kind scene:asset .
 asset:car-passat-b7--brake rel:role "Base" .
 asset:car-passat-b7--brake rel:sha256 "961a32e282f35c21a325ffb43818c283bda41256a31f5970be79d7fd9ebf8407" .
-asset:car-passat-b7--brake rel:url "/production/cotter-drive/assets/passat-b7-upgraded-brake-961a32e282f3.10d" .
+asset:car-passat-b7--brake rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-brake-961a32e282f3.10d" .
 asset:car-passat-b7--chrome rel:bytes 1118656 .
 asset:car-passat-b7--chrome rel:forPlace place:field-studio .
 asset:car-passat-b7--chrome rel:id "car-passat-b7--chrome" .
@@ -114,7 +114,7 @@ asset:car-passat-b7--chrome rel:index 5 .
 asset:car-passat-b7--chrome rel:kind scene:asset .
 asset:car-passat-b7--chrome rel:role "Base" .
 asset:car-passat-b7--chrome rel:sha256 "388927dc94662541cb136bb63fa66183e8c4d19626020d80120600908e0082bb" .
-asset:car-passat-b7--chrome rel:url "/production/cotter-drive/assets/passat-b7-upgraded-chrome-388927dc9466.10d" .
+asset:car-passat-b7--chrome rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-chrome-388927dc9466.10d" .
 asset:car-passat-b7--glass rel:bytes 451840 .
 asset:car-passat-b7--glass rel:forPlace place:field-studio .
 asset:car-passat-b7--glass rel:id "car-passat-b7--glass" .
@@ -122,7 +122,7 @@ asset:car-passat-b7--glass rel:index 4 .
 asset:car-passat-b7--glass rel:kind scene:asset .
 asset:car-passat-b7--glass rel:role "Base" .
 asset:car-passat-b7--glass rel:sha256 "d9d51e36719c90c9f829c06550c1e34bb82a6412dd6b827971814b09057152f0" .
-asset:car-passat-b7--glass rel:url "/production/cotter-drive/assets/passat-b7-upgraded-glass-d9d51e36719c.10d" .
+asset:car-passat-b7--glass rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-glass-d9d51e36719c.10d" .
 asset:car-passat-b7--gold rel:bytes 891072 .
 asset:car-passat-b7--gold rel:forPlace place:field-studio .
 asset:car-passat-b7--gold rel:id "car-passat-b7--gold" .
@@ -130,7 +130,7 @@ asset:car-passat-b7--gold rel:index 3 .
 asset:car-passat-b7--gold rel:kind scene:asset .
 asset:car-passat-b7--gold rel:role "Base" .
 asset:car-passat-b7--gold rel:sha256 "820594d422b1cbf618ed34f3a475724319a394884d345353882b61d1a2f5630b" .
-asset:car-passat-b7--gold rel:url "/production/cotter-drive/assets/passat-b7-upgraded-gold-820594d422b1.10d" .
+asset:car-passat-b7--gold rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-gold-820594d422b1.10d" .
 asset:car-passat-b7--lamp rel:bytes 261888 .
 asset:car-passat-b7--lamp rel:forPlace place:field-studio .
 asset:car-passat-b7--lamp rel:id "car-passat-b7--lamp" .
@@ -138,7 +138,7 @@ asset:car-passat-b7--lamp rel:index 17 .
 asset:car-passat-b7--lamp rel:kind scene:asset .
 asset:car-passat-b7--lamp rel:role "Base" .
 asset:car-passat-b7--lamp rel:sha256 "b2c1acc6f7800a6dbb13e55937ba81027a19ea2b7f5ce1f784d2c1869f71c1e9" .
-asset:car-passat-b7--lamp rel:url "/production/cotter-drive/assets/passat-b7-upgraded-lamp-b2c1acc6f780.10d" .
+asset:car-passat-b7--lamp rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-lamp-b2c1acc6f780.10d" .
 asset:car-passat-b7--lamp-interior rel:bytes 772672 .
 asset:car-passat-b7--lamp-interior rel:forPlace place:field-studio .
 asset:car-passat-b7--lamp-interior rel:id "car-passat-b7--lamp-interior" .
@@ -146,7 +146,7 @@ asset:car-passat-b7--lamp-interior rel:index 18 .
 asset:car-passat-b7--lamp-interior rel:kind scene:asset .
 asset:car-passat-b7--lamp-interior rel:role "Enhancement" .
 asset:car-passat-b7--lamp-interior rel:sha256 "9ee4261f2dd0289bde3a0446b3dec0d7004efd612fdd938527f2591c2ddd8328" .
-asset:car-passat-b7--lamp-interior rel:url "/production/cotter-drive/assets/passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d" .
+asset:car-passat-b7--lamp-interior rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d" .
 asset:car-passat-b7--plate rel:bytes 229184 .
 asset:car-passat-b7--plate rel:forPlace place:field-studio .
 asset:car-passat-b7--plate rel:id "car-passat-b7--plate" .
@@ -154,7 +154,7 @@ asset:car-passat-b7--plate rel:index 19 .
 asset:car-passat-b7--plate rel:kind scene:asset .
 asset:car-passat-b7--plate rel:role "Base" .
 asset:car-passat-b7--plate rel:sha256 "c6b1f8f33fe7324c5f440ea3c328360734b517beac33b2a3a2247397c3e8d238" .
-asset:car-passat-b7--plate rel:url "/production/cotter-drive/assets/passat-b7-upgraded-plate-c6b1f8f33fe7.10d" .
+asset:car-passat-b7--plate rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-plate-c6b1f8f33fe7.10d" .
 asset:car-passat-b7--projector rel:bytes 393408 .
 asset:car-passat-b7--projector rel:forPlace place:field-studio .
 asset:car-passat-b7--projector rel:id "car-passat-b7--projector" .
@@ -162,7 +162,7 @@ asset:car-passat-b7--projector rel:index 20 .
 asset:car-passat-b7--projector rel:kind scene:asset .
 asset:car-passat-b7--projector rel:role "Base" .
 asset:car-passat-b7--projector rel:sha256 "c808478e438242eb3dd4814e22a1377e1aed77b364646ad87e06ba50bbdfe286" .
-asset:car-passat-b7--projector rel:url "/production/cotter-drive/assets/passat-b7-upgraded-projector-c808478e4382.10d" .
+asset:car-passat-b7--projector rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-projector-c808478e4382.10d" .
 asset:car-passat-b7--red rel:bytes 414848 .
 asset:car-passat-b7--red rel:forPlace place:field-studio .
 asset:car-passat-b7--red rel:id "car-passat-b7--red" .
@@ -170,7 +170,7 @@ asset:car-passat-b7--red rel:index 21 .
 asset:car-passat-b7--red rel:kind scene:asset .
 asset:car-passat-b7--red rel:role "Enhancement" .
 asset:car-passat-b7--red rel:sha256 "8eaeea273ba8e6520287c8856b19f17bdb23855bad4eb01473d4d3f79a07fd93" .
-asset:car-passat-b7--red rel:url "/production/cotter-drive/assets/passat-b7-upgraded-red-8eaeea273ba8.10d" .
+asset:car-passat-b7--red rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-red-8eaeea273ba8.10d" .
 asset:car-passat-b7--roofbox rel:bytes 105280 .
 asset:car-passat-b7--roofbox rel:forPlace place:field-studio .
 asset:car-passat-b7--roofbox rel:id "car-passat-b7--roofbox" .
@@ -178,7 +178,7 @@ asset:car-passat-b7--roofbox rel:index 22 .
 asset:car-passat-b7--roofbox rel:kind scene:asset .
 asset:car-passat-b7--roofbox rel:role "Base" .
 asset:car-passat-b7--roofbox rel:sha256 "edf0f83154d5ecc79a672de8ff0844fcd1549de615fa6620affaa179c3fd028d" .
-asset:car-passat-b7--roofbox rel:url "/production/cotter-drive/assets/passat-b7-upgraded-roofbox-edf0f83154d5.10d" .
+asset:car-passat-b7--roofbox rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-roofbox-edf0f83154d5.10d" .
 asset:car-passat-b7--roofbox-base rel:bytes 205952 .
 asset:car-passat-b7--roofbox-base rel:forPlace place:field-studio .
 asset:car-passat-b7--roofbox-base rel:id "car-passat-b7--roofbox-base" .
@@ -186,7 +186,7 @@ asset:car-passat-b7--roofbox-base rel:index 23 .
 asset:car-passat-b7--roofbox-base rel:kind scene:asset .
 asset:car-passat-b7--roofbox-base rel:role "Base" .
 asset:car-passat-b7--roofbox-base rel:sha256 "0ad5a988c913d76b3d951785c0829ec8881c0463b85c5e4f4fcfb5e9955678db" .
-asset:car-passat-b7--roofbox-base rel:url "/production/cotter-drive/assets/passat-b7-upgraded-roofbox-base-0ad5a988c913.10d" .
+asset:car-passat-b7--roofbox-base rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-roofbox-base-0ad5a988c913.10d" .
 asset:car-passat-b7--rubber rel:bytes 942080 .
 asset:car-passat-b7--rubber rel:forPlace place:field-studio .
 asset:car-passat-b7--rubber rel:id "car-passat-b7--rubber" .
@@ -194,7 +194,7 @@ asset:car-passat-b7--rubber rel:index 24 .
 asset:car-passat-b7--rubber rel:kind scene:asset .
 asset:car-passat-b7--rubber rel:role "Enhancement" .
 asset:car-passat-b7--rubber rel:sha256 "8bca686fbc3d75b319523d8ac3010f32f866ce0e26da3a481dd1c3f1e9d1bd86" .
-asset:car-passat-b7--rubber rel:url "/production/cotter-drive/assets/passat-b7-upgraded-rubber-8bca686fbc3d.10d" .
+asset:car-passat-b7--rubber rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-rubber-8bca686fbc3d.10d" .
 asset:car-passat-b7--trim rel:bytes 2108992 .
 asset:car-passat-b7--trim rel:forPlace place:field-studio .
 asset:car-passat-b7--trim rel:id "car-passat-b7--trim" .
@@ -202,7 +202,7 @@ asset:car-passat-b7--trim rel:index 25 .
 asset:car-passat-b7--trim rel:kind scene:asset .
 asset:car-passat-b7--trim rel:role "Enhancement" .
 asset:car-passat-b7--trim rel:sha256 "b297bf678926dc7ae65f55b36705eaeeba778e0db69a881b4c1a37788887897f" .
-asset:car-passat-b7--trim rel:url "/production/cotter-drive/assets/passat-b7-upgraded-trim-b297bf678926.10d" .
+asset:car-passat-b7--trim rel:url "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-trim-b297bf678926.10d" .
 asset:field-studio-operator-desk rel:bytes 377472 .
 asset:field-studio-operator-desk rel:forPlace place:field-studio .
 asset:field-studio-operator-desk rel:id "field-studio-operator-desk" .
@@ -210,7 +210,7 @@ asset:field-studio-operator-desk rel:index 9 .
 asset:field-studio-operator-desk rel:kind scene:asset .
 asset:field-studio-operator-desk rel:role "Enhancement" .
 asset:field-studio-operator-desk rel:sha256 "0b0ce5c394f2baa50ae7cfca9758e4a1667c3cb12c461df7a362bc36e2b4951b" .
-asset:field-studio-operator-desk rel:url "/production/holographic-v2/0b0ce5c394f2baa50ae7cfca9758e4a1667c3cb12c461df7a362bc36e2b4951b.10d" .
+asset:field-studio-operator-desk rel:url "/poiesis/field-studio-explorer-kit/dist/variants/0b0ce5c394f2baa50ae7cfca9758e4a1667c3cb12c461df7a362bc36e2b4951b.10d" .
 asset:field-studio-operator-hair rel:bytes 211136 .
 asset:field-studio-operator-hair rel:forPlace place:field-studio .
 asset:field-studio-operator-hair rel:id "field-studio-operator-hair" .
@@ -218,7 +218,7 @@ asset:field-studio-operator-hair rel:index 14 .
 asset:field-studio-operator-hair rel:kind scene:asset .
 asset:field-studio-operator-hair rel:role "Enhancement" .
 asset:field-studio-operator-hair rel:sha256 "5f1f2553ac25c75d4122b26d28909b89bc53b12430a27d1c52ea2b0b955055e8" .
-asset:field-studio-operator-hair rel:url "/production/holographic-v2/5f1f2553ac25c75d4122b26d28909b89bc53b12430a27d1c52ea2b0b955055e8.10d" .
+asset:field-studio-operator-hair rel:url "/poiesis/field-studio-explorer-kit/dist/variants/5f1f2553ac25c75d4122b26d28909b89bc53b12430a27d1c52ea2b0b955055e8.10d" .
 asset:field-studio-operator-laptop rel:bytes 126656 .
 asset:field-studio-operator-laptop rel:forPlace place:field-studio .
 asset:field-studio-operator-laptop rel:id "field-studio-operator-laptop" .
@@ -226,7 +226,7 @@ asset:field-studio-operator-laptop rel:index 10 .
 asset:field-studio-operator-laptop rel:kind scene:asset .
 asset:field-studio-operator-laptop rel:role "Enhancement" .
 asset:field-studio-operator-laptop rel:sha256 "8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141" .
-asset:field-studio-operator-laptop rel:url "/production/holographic-v2/8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141.10d" .
+asset:field-studio-operator-laptop rel:url "/poiesis/field-studio-explorer-kit/dist/variants/8dd735c61ddf65f9df0bdb5b82b4ec67914ea5699dd7ef4f572cfa9fecb4b141.10d" .
 asset:field-studio-operator-laptop-lid rel:bytes 126720 .
 asset:field-studio-operator-laptop-lid rel:forPlace place:field-studio .
 asset:field-studio-operator-laptop-lid rel:id "field-studio-operator-laptop-lid" .
@@ -234,7 +234,7 @@ asset:field-studio-operator-laptop-lid rel:index 11 .
 asset:field-studio-operator-laptop-lid rel:kind scene:asset .
 asset:field-studio-operator-laptop-lid rel:role "Enhancement" .
 asset:field-studio-operator-laptop-lid rel:sha256 "54d56555edc87fb9fbea2ca2563bf2c8da7a61b6d77f748370cbd9c75960fb9e" .
-asset:field-studio-operator-laptop-lid rel:url "/production/holographic-v2/54d56555edc87fb9fbea2ca2563bf2c8da7a61b6d77f748370cbd9c75960fb9e.10d" .
+asset:field-studio-operator-laptop-lid rel:url "/poiesis/field-studio-explorer-kit/dist/variants/54d56555edc87fb9fbea2ca2563bf2c8da7a61b6d77f748370cbd9c75960fb9e.10d" .
 asset:field-studio-operator-opt rel:bytes 694400 .
 asset:field-studio-operator-opt rel:forPlace place:field-studio .
 asset:field-studio-operator-opt rel:id "field-studio-operator-opt" .
@@ -242,7 +242,7 @@ asset:field-studio-operator-opt rel:index 8 .
 asset:field-studio-operator-opt rel:kind scene:asset .
 asset:field-studio-operator-opt rel:role "Enhancement" .
 asset:field-studio-operator-opt rel:sha256 "5b3ea380dcd78165c0fed16e5ce8af5afa222220496961866fec116f39a7d6b9" .
-asset:field-studio-operator-opt rel:url "/production/holographic-v2/5b3ea380dcd78165c0fed16e5ce8af5afa222220496961866fec116f39a7d6b9.10d" .
+asset:field-studio-operator-opt rel:url "/poiesis/field-studio-explorer-kit/dist/variants/5b3ea380dcd78165c0fed16e5ce8af5afa222220496961866fec116f39a7d6b9.10d" .
 asset:field-studio-operator-shirt rel:bytes 288768 .
 asset:field-studio-operator-shirt rel:forPlace place:field-studio .
 asset:field-studio-operator-shirt rel:id "field-studio-operator-shirt" .
@@ -250,7 +250,7 @@ asset:field-studio-operator-shirt rel:index 12 .
 asset:field-studio-operator-shirt rel:kind scene:asset .
 asset:field-studio-operator-shirt rel:role "Enhancement" .
 asset:field-studio-operator-shirt rel:sha256 "b194b00b5a1a0f6b3432cd2a381851c53f4db8725e18a6e23d5d1504908541df" .
-asset:field-studio-operator-shirt rel:url "/production/holographic-v2/b194b00b5a1a0f6b3432cd2a381851c53f4db8725e18a6e23d5d1504908541df.10d" .
+asset:field-studio-operator-shirt rel:url "/poiesis/field-studio-explorer-kit/dist/variants/b194b00b5a1a0f6b3432cd2a381851c53f4db8725e18a6e23d5d1504908541df.10d" .
 asset:field-studio-operator-shorts rel:bytes 453056 .
 asset:field-studio-operator-shorts rel:forPlace place:field-studio .
 asset:field-studio-operator-shorts rel:id "field-studio-operator-shorts" .
@@ -258,7 +258,7 @@ asset:field-studio-operator-shorts rel:index 13 .
 asset:field-studio-operator-shorts rel:kind scene:asset .
 asset:field-studio-operator-shorts rel:role "Enhancement" .
 asset:field-studio-operator-shorts rel:sha256 "1bc2c97754e346c5f5ebfa4bd7e1202ab749c75babbe4275b0e40e2d23ea4767" .
-asset:field-studio-operator-shorts rel:url "/production/holographic-v2/1bc2c97754e346c5f5ebfa4bd7e1202ab749c75babbe4275b0e40e2d23ea4767.10d" .
+asset:field-studio-operator-shorts rel:url "/poiesis/field-studio-explorer-kit/dist/variants/1bc2c97754e346c5f5ebfa4bd7e1202ab749c75babbe4275b0e40e2d23ea4767.10d" .
 asset:habitat-terrain rel:bytes 8732480 .
 asset:habitat-terrain rel:forPlace place:field-studio .
 asset:habitat-terrain rel:id "habitat-terrain" .
@@ -266,7 +266,7 @@ asset:habitat-terrain rel:index 1 .
 asset:habitat-terrain rel:kind scene:asset .
 asset:habitat-terrain rel:role "Base" .
 asset:habitat-terrain rel:sha256 "0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d" .
-asset:habitat-terrain rel:url "/production/holographic-v2/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
+asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
 asset:jayco-1980s-vintage-camper rel:bytes 182016 .
 asset:jayco-1980s-vintage-camper rel:forPlace place:field-studio .
 asset:jayco-1980s-vintage-camper rel:id "jayco-1980s-vintage-camper" .
@@ -274,7 +274,7 @@ asset:jayco-1980s-vintage-camper rel:index 40 .
 asset:jayco-1980s-vintage-camper rel:kind scene:asset .
 asset:jayco-1980s-vintage-camper rel:role "Base" .
 asset:jayco-1980s-vintage-camper rel:sha256 "36903009079cdf153ddb9595039ba3b78833e034c2384bf473dc04c5e1397f6a" .
-asset:jayco-1980s-vintage-camper rel:url "/production/cotter-drive/assets/jayco-1980s-vintage-camper-36903009079c.10d" .
+asset:jayco-1980s-vintage-camper rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d" .
 asset:prototype-eucalyptus-lush-mid rel:bytes 1049472 .
 asset:prototype-eucalyptus-lush-mid rel:forPlace place:field-studio .
 asset:prototype-eucalyptus-lush-mid rel:id "prototype-eucalyptus-lush-mid" .
@@ -282,7 +282,7 @@ asset:prototype-eucalyptus-lush-mid rel:index 2 .
 asset:prototype-eucalyptus-lush-mid rel:kind scene:asset .
 asset:prototype-eucalyptus-lush-mid rel:role "Base" .
 asset:prototype-eucalyptus-lush-mid rel:sha256 "0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf" .
-asset:prototype-eucalyptus-lush-mid rel:url "/production/holographic-v2/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d" .
+asset:prototype-eucalyptus-lush-mid rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/0ca064cec760798395c1d6b9209b3db40e23469e037e90a48876ce7bb6affdbf.10d" .
 asset:solar-array-three--aluminium rel:bytes 265088 .
 asset:solar-array-three--aluminium rel:forPlace place:field-studio .
 asset:solar-array-three--aluminium rel:id "solar-array-three--aluminium" .
@@ -290,7 +290,7 @@ asset:solar-array-three--aluminium rel:index 26 .
 asset:solar-array-three--aluminium rel:kind scene:asset .
 asset:solar-array-three--aluminium rel:role "Base" .
 asset:solar-array-three--aluminium rel:sha256 "8ea0c5974b335e33bebb6e7e99cb5b92db83c9f4b313a20bba0ddcc9e46c628b" .
-asset:solar-array-three--aluminium rel:url "/production/holographic-v2/8ea0c5974b335e33bebb6e7e99cb5b92db83c9f4b313a20bba0ddcc9e46c628b.10d" .
+asset:solar-array-three--aluminium rel:url "/poiesis/portable-folding-solar-array/dist/variants/8ea0c5974b335e33bebb6e7e99cb5b92db83c9f4b313a20bba0ddcc9e46c628b.10d" .
 asset:solar-array-three--backing rel:bytes 78464 .
 asset:solar-array-three--backing rel:forPlace place:field-studio .
 asset:solar-array-three--backing rel:id "solar-array-three--backing" .
@@ -298,7 +298,7 @@ asset:solar-array-three--backing rel:index 27 .
 asset:solar-array-three--backing rel:kind scene:asset .
 asset:solar-array-three--backing rel:role "Base" .
 asset:solar-array-three--backing rel:sha256 "6aeea4346743770350e499982ac406b9fbb4293dabff1fb5f55e84b1ea172699" .
-asset:solar-array-three--backing rel:url "/production/holographic-v2/6aeea4346743770350e499982ac406b9fbb4293dabff1fb5f55e84b1ea172699.10d" .
+asset:solar-array-three--backing rel:url "/poiesis/portable-folding-solar-array/dist/variants/6aeea4346743770350e499982ac406b9fbb4293dabff1fb5f55e84b1ea172699.10d" .
 asset:solar-array-three--cell-line rel:bytes 296064 .
 asset:solar-array-three--cell-line rel:forPlace place:field-studio .
 asset:solar-array-three--cell-line rel:id "solar-array-three--cell-line" .
@@ -306,7 +306,7 @@ asset:solar-array-three--cell-line rel:index 28 .
 asset:solar-array-three--cell-line rel:kind scene:asset .
 asset:solar-array-three--cell-line rel:role "Base" .
 asset:solar-array-three--cell-line rel:sha256 "d0c97a46b640ac3a3a9671145daf127bedc35c12175c8848c161cde70b02cf35" .
-asset:solar-array-three--cell-line rel:url "/production/holographic-v2/d0c97a46b640ac3a3a9671145daf127bedc35c12175c8848c161cde70b02cf35.10d" .
+asset:solar-array-three--cell-line rel:url "/poiesis/portable-folding-solar-array/dist/variants/d0c97a46b640ac3a3a9671145daf127bedc35c12175c8848c161cde70b02cf35.10d" .
 asset:solar-array-three--panel rel:bytes 78464 .
 asset:solar-array-three--panel rel:forPlace place:field-studio .
 asset:solar-array-three--panel rel:id "solar-array-three--panel" .
@@ -314,7 +314,7 @@ asset:solar-array-three--panel rel:index 6 .
 asset:solar-array-three--panel rel:kind scene:asset .
 asset:solar-array-three--panel rel:role "Base" .
 asset:solar-array-three--panel rel:sha256 "98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733" .
-asset:solar-array-three--panel rel:url "/production/holographic-v2/98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733.10d" .
+asset:solar-array-three--panel rel:url "/poiesis/portable-folding-solar-array/dist/variants/98e04fef6ed8ef8b3badbfd8e79a311b43ea0f548063eaa543496451bbb1d733.10d" .
 asset:solar-array-three--rubber rel:bytes 232832 .
 asset:solar-array-three--rubber rel:forPlace place:field-studio .
 asset:solar-array-three--rubber rel:id "solar-array-three--rubber" .
@@ -322,7 +322,7 @@ asset:solar-array-three--rubber rel:index 29 .
 asset:solar-array-three--rubber rel:kind scene:asset .
 asset:solar-array-three--rubber rel:role "Base" .
 asset:solar-array-three--rubber rel:sha256 "e5c4324f77af68a7caf0410ee160aaec61b64593bcd0a15ddaae7aac9e64273d" .
-asset:solar-array-three--rubber rel:url "/production/holographic-v2/e5c4324f77af68a7caf0410ee160aaec61b64593bcd0a15ddaae7aac9e64273d.10d" .
+asset:solar-array-three--rubber rel:url "/poiesis/portable-folding-solar-array/dist/variants/e5c4324f77af68a7caf0410ee160aaec61b64593bcd0a15ddaae7aac9e64273d.10d" .
 asset:solar-array-two--aluminium rel:bytes 129728 .
 asset:solar-array-two--aluminium rel:forPlace place:field-studio .
 asset:solar-array-two--aluminium rel:id "solar-array-two--aluminium" .
@@ -330,7 +330,7 @@ asset:solar-array-two--aluminium rel:index 30 .
 asset:solar-array-two--aluminium rel:kind scene:asset .
 asset:solar-array-two--aluminium rel:role "Enhancement" .
 asset:solar-array-two--aluminium rel:sha256 "a08110865f9ca3204b441dcc2421b2df4b080350365e1598b87422d009b75c6c" .
-asset:solar-array-two--aluminium rel:url "/production/holographic-v2/a08110865f9ca3204b441dcc2421b2df4b080350365e1598b87422d009b75c6c.10d" .
+asset:solar-array-two--aluminium rel:url "/poiesis/portable-folding-solar-array/dist/variants/a08110865f9ca3204b441dcc2421b2df4b080350365e1598b87422d009b75c6c.10d" .
 asset:solar-array-two--backing rel:bytes 56832 .
 asset:solar-array-two--backing rel:forPlace place:field-studio .
 asset:solar-array-two--backing rel:id "solar-array-two--backing" .
@@ -338,7 +338,7 @@ asset:solar-array-two--backing rel:index 31 .
 asset:solar-array-two--backing rel:kind scene:asset .
 asset:solar-array-two--backing rel:role "Enhancement" .
 asset:solar-array-two--backing rel:sha256 "77a1e8201367dc24023a4c20ec9fa8dff517b51dc3aaeb679398845d54e33b4a" .
-asset:solar-array-two--backing rel:url "/production/holographic-v2/77a1e8201367dc24023a4c20ec9fa8dff517b51dc3aaeb679398845d54e33b4a.10d" .
+asset:solar-array-two--backing rel:url "/poiesis/portable-folding-solar-array/dist/variants/77a1e8201367dc24023a4c20ec9fa8dff517b51dc3aaeb679398845d54e33b4a.10d" .
 asset:solar-array-two--cell-line rel:bytes 146368 .
 asset:solar-array-two--cell-line rel:forPlace place:field-studio .
 asset:solar-array-two--cell-line rel:id "solar-array-two--cell-line" .
@@ -346,7 +346,7 @@ asset:solar-array-two--cell-line rel:index 32 .
 asset:solar-array-two--cell-line rel:kind scene:asset .
 asset:solar-array-two--cell-line rel:role "Enhancement" .
 asset:solar-array-two--cell-line rel:sha256 "bbc8d22c5c08561896e049cd5050010d7ef4bdfa4e9552a2ad622cb184d36e25" .
-asset:solar-array-two--cell-line rel:url "/production/holographic-v2/bbc8d22c5c08561896e049cd5050010d7ef4bdfa4e9552a2ad622cb184d36e25.10d" .
+asset:solar-array-two--cell-line rel:url "/poiesis/portable-folding-solar-array/dist/variants/bbc8d22c5c08561896e049cd5050010d7ef4bdfa4e9552a2ad622cb184d36e25.10d" .
 asset:solar-array-two--panel rel:bytes 61440 .
 asset:solar-array-two--panel rel:forPlace place:field-studio .
 asset:solar-array-two--panel rel:id "solar-array-two--panel" .
@@ -354,7 +354,7 @@ asset:solar-array-two--panel rel:index 33 .
 asset:solar-array-two--panel rel:kind scene:asset .
 asset:solar-array-two--panel rel:role "Enhancement" .
 asset:solar-array-two--panel rel:sha256 "d536a66c8c3bb056d76c20e385d9ad740e3237fe750e5047e8f8611d84e39525" .
-asset:solar-array-two--panel rel:url "/production/holographic-v2/d536a66c8c3bb056d76c20e385d9ad740e3237fe750e5047e8f8611d84e39525.10d" .
+asset:solar-array-two--panel rel:url "/poiesis/portable-folding-solar-array/dist/variants/d536a66c8c3bb056d76c20e385d9ad740e3237fe750e5047e8f8611d84e39525.10d" .
 asset:solar-array-two--rubber rel:bytes 122048 .
 asset:solar-array-two--rubber rel:forPlace place:field-studio .
 asset:solar-array-two--rubber rel:id "solar-array-two--rubber" .
@@ -362,7 +362,7 @@ asset:solar-array-two--rubber rel:index 34 .
 asset:solar-array-two--rubber rel:kind scene:asset .
 asset:solar-array-two--rubber rel:role "Enhancement" .
 asset:solar-array-two--rubber rel:sha256 "f1c985c6ae249350cfd4d76802fcd7617433f0d3d29aab68112cd79a8fd69842" .
-asset:solar-array-two--rubber rel:url "/production/holographic-v2/f1c985c6ae249350cfd4d76802fcd7617433f0d3d29aab68112cd79a8fd69842.10d" .
+asset:solar-array-two--rubber rel:url "/poiesis/portable-folding-solar-array/dist/variants/f1c985c6ae249350cfd4d76802fcd7617433f0d3d29aab68112cd79a8fd69842.10d" .
 asset:starlink-mini--aluminium rel:bytes 69056 .
 asset:starlink-mini--aluminium rel:forPlace place:field-studio .
 asset:starlink-mini--aluminium rel:id "starlink-mini--aluminium" .
@@ -370,7 +370,7 @@ asset:starlink-mini--aluminium rel:index 35 .
 asset:starlink-mini--aluminium rel:kind scene:asset .
 asset:starlink-mini--aluminium rel:role "Base" .
 asset:starlink-mini--aluminium rel:sha256 "aab9fb5c195e5e701f3c9d4b5c49107f5146ecd31129d7886e62f7d7f5dc3ce3" .
-asset:starlink-mini--aluminium rel:url "/production/holographic-v2/aab9fb5c195e5e701f3c9d4b5c49107f5146ecd31129d7886e62f7d7f5dc3ce3.10d" .
+asset:starlink-mini--aluminium rel:url "/poiesis/starlink-mini-field-terminal/dist/variants/aab9fb5c195e5e701f3c9d4b5c49107f5146ecd31129d7886e62f7d7f5dc3ce3.10d" .
 asset:starlink-mini--backing rel:bytes 47296 .
 asset:starlink-mini--backing rel:forPlace place:field-studio .
 asset:starlink-mini--backing rel:id "starlink-mini--backing" .
@@ -378,7 +378,7 @@ asset:starlink-mini--backing rel:index 36 .
 asset:starlink-mini--backing rel:kind scene:asset .
 asset:starlink-mini--backing rel:role "Base" .
 asset:starlink-mini--backing rel:sha256 "3911c8d9ff65e882e6aece9b4a101dfb0af17746bf3ed66aa1d1eaaa197d447a" .
-asset:starlink-mini--backing rel:url "/production/holographic-v2/3911c8d9ff65e882e6aece9b4a101dfb0af17746bf3ed66aa1d1eaaa197d447a.10d" .
+asset:starlink-mini--backing rel:url "/poiesis/starlink-mini-field-terminal/dist/variants/3911c8d9ff65e882e6aece9b4a101dfb0af17746bf3ed66aa1d1eaaa197d447a.10d" .
 asset:starlink-mini--dish-back rel:bytes 92160 .
 asset:starlink-mini--dish-back rel:forPlace place:field-studio .
 asset:starlink-mini--dish-back rel:id "starlink-mini--dish-back" .
@@ -386,7 +386,7 @@ asset:starlink-mini--dish-back rel:index 37 .
 asset:starlink-mini--dish-back rel:kind scene:asset .
 asset:starlink-mini--dish-back rel:role "Base" .
 asset:starlink-mini--dish-back rel:sha256 "7a6f7e81075b7c7a1bd57082e76b2057b79e46239470ce9dbecd4d088a05767b" .
-asset:starlink-mini--dish-back rel:url "/production/holographic-v2/7a6f7e81075b7c7a1bd57082e76b2057b79e46239470ce9dbecd4d088a05767b.10d" .
+asset:starlink-mini--dish-back rel:url "/poiesis/starlink-mini-field-terminal/dist/variants/7a6f7e81075b7c7a1bd57082e76b2057b79e46239470ce9dbecd4d088a05767b.10d" .
 asset:starlink-mini--dish-front rel:bytes 70208 .
 asset:starlink-mini--dish-front rel:forPlace place:field-studio .
 asset:starlink-mini--dish-front rel:id "starlink-mini--dish-front" .
@@ -394,7 +394,7 @@ asset:starlink-mini--dish-front rel:index 7 .
 asset:starlink-mini--dish-front rel:kind scene:asset .
 asset:starlink-mini--dish-front rel:role "Base" .
 asset:starlink-mini--dish-front rel:sha256 "3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a" .
-asset:starlink-mini--dish-front rel:url "/production/holographic-v2/3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a.10d" .
+asset:starlink-mini--dish-front rel:url "/poiesis/starlink-mini-field-terminal/dist/variants/3e9d30465f70a6de131c2b5ceddda93b28a4b1d7a1fe984ebd948ef6678d771a.10d" .
 asset:starlink-mini--mount rel:bytes 65728 .
 asset:starlink-mini--mount rel:forPlace place:field-studio .
 asset:starlink-mini--mount rel:id "starlink-mini--mount" .
@@ -402,7 +402,7 @@ asset:starlink-mini--mount rel:index 38 .
 asset:starlink-mini--mount rel:kind scene:asset .
 asset:starlink-mini--mount rel:role "Base" .
 asset:starlink-mini--mount rel:sha256 "1c80d4a2415d4698dba5e7342e3c3359544c4fd8af31a3d8106b4437802f385b" .
-asset:starlink-mini--mount rel:url "/production/holographic-v2/1c80d4a2415d4698dba5e7342e3c3359544c4fd8af31a3d8106b4437802f385b.10d" .
+asset:starlink-mini--mount rel:url "/poiesis/starlink-mini-field-terminal/dist/variants/1c80d4a2415d4698dba5e7342e3c3359544c4fd8af31a3d8106b4437802f385b.10d" .
 asset:starlink-mini--rubber rel:bytes 75072 .
 asset:starlink-mini--rubber rel:forPlace place:field-studio .
 asset:starlink-mini--rubber rel:id "starlink-mini--rubber" .
@@ -410,4 +410,4 @@ asset:starlink-mini--rubber rel:index 39 .
 asset:starlink-mini--rubber rel:kind scene:asset .
 asset:starlink-mini--rubber rel:role "Base" .
 asset:starlink-mini--rubber rel:sha256 "7131b9f5eb5b998458a68fc479e324962c4ac55a43208e2a1f88550b82413c32" .
-asset:starlink-mini--rubber rel:url "/production/holographic-v2/7131b9f5eb5b998458a68fc479e324962c4ac55a43208e2a1f88550b82413c32.10d" .
+asset:starlink-mini--rubber rel:url "/poiesis/starlink-mini-field-terminal/dist/variants/7131b9f5eb5b998458a68fc479e324962c4ac55a43208e2a1f88550b82413c32.10d" .

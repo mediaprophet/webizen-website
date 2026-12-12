@@ -1,4 +1,0 @@
-requires [capability("capability.invoke")];
-let geometry=capability.invoke("hypermedia.manifold.import_mesh",{input:"assembly.obj",format:"obj"});
-let native=capability.invoke("hypermedia.manifold.compile_10d_pbr",{mesh:geometry});
-let mut asset={files:[{key:"solar-array.10d",resource:native}]};

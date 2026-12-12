@@ -6,9 +6,10 @@
 //! LocalEnu emits nothing so the 500 m ENU rebase is unchanged.
 //!
 //! Integrator: `mod celestial_bodies;` in `runtime.rs`. Celestial `.10d` are
-//! Enhancement files under `/production/space-camp/`. They Range in when
-//! `ScaleRegime != LocalEnu` (`play.rs` + `dynamic_world::fetch_and_mount_dynamic_mesh`).
-//! Do not fetch them at woodland boot. Do not compile them into wasm.
+//! Enhancement files under `/intenteco/celestial-*` and `/poiesis/starman-roadster-exhibit/`.
+//! On cold boot before `.10d` streams arrive, [`synthesize_cold_boot_globe_mesh`] provides
+//! mathematical WGS84/ICRF ellipsoid/sphere geometry directly from geodetic parameters.
+//! Do not fetch `.10d` globes at woodland boot. Do not compile `.10d` bytes into wasm.
 //! `play.rs` calls [`instance_celestial_bodies`] each frame after they admit.
 //! Do not teleport `earth-solar-orbit` to 420 m.
 
@@ -70,15 +71,15 @@ pub const USRI_MARS: &str = "urn:omni:v1:physical:observable:standard:mars:icrf"
 pub const USRI_JUPITER: &str = "urn:omni:v1:physical:observable:standard:jupiter:icrf";
 pub const USRI_SATURN: &str = "urn:omni:v1:physical:observable:standard:saturn:icrf";
 
-pub const URL_EARTH: &str = "/production/space-camp/celestial-earth.10d";
-pub const URL_EARTH_ATMOSPHERE: &str = "/production/space-camp/celestial-earth-atmosphere.10d";
-pub const URL_MOON: &str = "/production/space-camp/celestial-moon.10d";
-pub const URL_SUN: &str = "/production/space-camp/celestial-sun.10d";
-pub const URL_STARMAN: &str = "/production/space-camp/starman-roadster-exhibit.10d";
-pub const URL_VENUS: &str = "/production/space-camp/celestial-venus.10d";
-pub const URL_MARS: &str = "/production/space-camp/celestial-mars.10d";
-pub const URL_JUPITER: &str = "/production/space-camp/celestial-jupiter.10d";
-pub const URL_SATURN: &str = "/production/space-camp/celestial-saturn.10d";
+pub const URL_EARTH: &str = "/intenteco/celestial-earth/dist/celestial-earth.10d";
+pub const URL_EARTH_ATMOSPHERE: &str = "/intenteco/celestial-earth/dist/variants/celestial-earth-atmosphere.10d";
+pub const URL_MOON: &str = "/intenteco/celestial-moon/dist/celestial-moon.10d";
+pub const URL_SUN: &str = "/intenteco/celestial-sun/dist/celestial-sun.10d";
+pub const URL_STARMAN: &str = "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.10d";
+pub const URL_VENUS: &str = "/intenteco/celestial-venus/dist/celestial-venus.10d";
+pub const URL_MARS: &str = "/intenteco/celestial-mars/dist/celestial-mars.10d";
+pub const URL_JUPITER: &str = "/intenteco/celestial-jupiter/dist/celestial-jupiter.10d";
+pub const URL_SATURN: &str = "/intenteco/celestial-saturn/dist/celestial-saturn.10d";
 
 /// Atmosphere shell is a second mesh with vertices at radius 1.016.
 pub const ATMOSPHERE_AUTHORED_RADIUS: f64 = 1.016;
@@ -97,7 +98,93 @@ pub const OPTION_B_TELEPORT_ALTITUDE_M: f64 = 420.0;
 pub const FIRST_PAINT_FOUR_TUPLE: usize = 24;
 
 pub const ROLE_ENHANCEMENT: &str = "Enhancement";
-pub const STATIC_PREFIX: &str = "/production/space-camp/";
+
+/// True when `url` points to a standalone celestial or space-camp Enhancement artifact
+/// under `/intenteco/` or `/poiesis/`.
+pub fn is_celestial_or_space_enhancement_url(url: &str) -> bool {
+    url.starts_with("/intenteco/celestial-")
+        || url.starts_with("/intenteco/earth-magnetosphere/")
+        || url.starts_with("/poiesis/starman-roadster-exhibit/")
+        || url.starts_with("/poiesis/ocs-star-taxi/")
+        || url.starts_with("/poiesis/eva-orbital-flight-suit/")
+        || url.starts_with("/poiesis/orbital-")
+        || url.contains("/variants/passat-")
+}
+
+/// Analytical cold-boot WGS84/ICRF ellipsoid/sphere mesh synthesized mathematically
+/// before `.10d` Byte-Range streams complete (zero embedded asset bytes in WASM).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ColdBootGlobeMesh {
+    pub positions: Vec<[f32; 3]>,
+    pub normals: Vec<[f32; 3]>,
+    pub uvs: Vec<[f32; 2]>,
+    pub indices: Vec<u32>,
+}
+
+/// Synthesize a closed analytical WGS84/ICRF ellipsoid/sphere mesh at `radius` with polar
+/// flattening `flattening` (`1.0 / 298.257_223_563` for WGS84 Earth, `0.0` for spherical ICRF bodies).
+pub fn synthesize_cold_boot_globe_mesh(
+    lat_rings: u32,
+    lon_segments: u32,
+    radius: f32,
+    flattening: f32,
+) -> ColdBootGlobeMesh {
+    let rings = lat_rings.clamp(4, 128);
+    let segs = lon_segments.clamp(8, 256);
+    let r_eq = radius.max(1.0e-4);
+    let f = flattening.clamp(0.0, 0.5);
+    let r_pol = r_eq * (1.0 - f);
+
+    let v_count = ((rings + 1) * (segs + 1)) as usize;
+    let mut positions = Vec::with_capacity(v_count);
+    let mut normals = Vec::with_capacity(v_count);
+    let mut uvs = Vec::with_capacity(v_count);
+
+    for r in 0..=rings {
+        let v = r as f32 / rings as f32;
+        let theta = v * core::f32::consts::PI;
+        let (sin_t, cos_t) = theta.sin_cos();
+        for s in 0..=segs {
+            let u = s as f32 / segs as f32;
+            let phi = u * core::f32::consts::TAU;
+            let (sin_p, cos_p) = phi.sin_cos();
+
+            let px = r_eq * sin_t * cos_p;
+            let py = r_pol * cos_t;
+            let pz = r_eq * sin_t * sin_p;
+
+            let nx_raw = (sin_t * cos_p) / r_eq;
+            let ny_raw = cos_t / r_pol.max(1.0e-4);
+            let nz_raw = (sin_t * sin_p) / r_eq;
+            let n_len = (nx_raw * nx_raw + ny_raw * ny_raw + nz_raw * nz_raw)
+                .sqrt()
+                .max(1.0e-9);
+
+            positions.push([px, py, pz]);
+            normals.push([nx_raw / n_len, ny_raw / n_len, nz_raw / n_len]);
+            uvs.push([u, v]);
+        }
+    }
+
+    let stride = segs + 1;
+    let mut indices = Vec::with_capacity((rings * segs * 6) as usize);
+    for r in 0..rings {
+        for s in 0..segs {
+            let i0 = r * stride + s;
+            let i1 = i0 + 1;
+            let i2 = i0 + stride;
+            let i3 = i2 + 1;
+            indices.extend_from_slice(&[i0, i2, i1, i1, i2, i3]);
+        }
+    }
+
+    ColdBootGlobeMesh {
+        positions,
+        normals,
+        uvs,
+        indices,
+    }
+}
 
 const AU_M: f64 = 149_597_870_700.0;
 const MOON_MEAN_M: f64 = 384_400_000.0;
@@ -156,7 +243,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_EARTH,
         usri: USRI_EARTH,
         url: URL_EARTH,
-        sha256: "bb30379966a4e60a260c44a3e77591385ab3c4791261054fac6f5e0533898a3e",
+        sha256: "6d6cab3ea134c911828fd1e6eee3b3a81c068df1ef52a3371d9f85b721d0e4b3",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -180,7 +267,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_MOON,
         usri: USRI_MOON,
         url: URL_MOON,
-        sha256: "e175464504f27ad5980b0b608ab1f25d30fd942939faca5a0ccbb670042f27af",
+        sha256: "281a60304403190f5f636319b4782312f1e54c3c736cb4ea002a84677f42f949",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -192,7 +279,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_SUN,
         usri: USRI_SUN,
         url: URL_SUN,
-        sha256: "572cde9e61fe840c6f71553a72766830bdf7f34a87869179949fca92df68748c",
+        sha256: "244c687f7c4eb51d7b196df209596410c99f740810d903d895c7b633e210c544",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -204,7 +291,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_STARMAN,
         usri: USRI_STARMAN,
         url: URL_STARMAN,
-        sha256: "e56a3049688f6e322b4ac3cd7966141f79095623554c1a0a4f61276b3f14b41a",
+        sha256: "e81aa9e8ac37c41b16fcb60431c1584743a9d4f460e296e87be3c43775e3348d",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: false,
         role: ROLE_ENHANCEMENT,
@@ -216,7 +303,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_VENUS,
         usri: USRI_VENUS,
         url: URL_VENUS,
-        sha256: "72f78ad520ab7c62c069d1fd5f5667f6be2610d572efbb19ffb7dd8d42d5f356",
+        sha256: "178c6c594d7fadafddfd0ff6e9cc3573454f611c05b1651977c83a55a8852883",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -228,7 +315,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_MARS,
         usri: USRI_MARS,
         url: URL_MARS,
-        sha256: "751f960b40b74ad4d539397d13c398283f676a71b663231276314ac7d0ec859b",
+        sha256: "0f523ddfa4af1b1e875ea1f19b7ba5b0b852a7c68fe6af0f270dd9d726b32194",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -240,7 +327,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_JUPITER,
         usri: USRI_JUPITER,
         url: URL_JUPITER,
-        sha256: "49c1bd23878e0d59075cb2f55df828c52db3eb34a9c0688ca8b11074c0cf271b",
+        sha256: "37749e4d4a355f778dbab09701551b3808ebe01bbb4cdabc5e46f5445025fc79",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -252,7 +339,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_SATURN,
         usri: USRI_SATURN,
         url: URL_SATURN,
-        sha256: "6e5ba01cd7686026c5219b1f54818ab4cac973dccfae6aca9d9c451517aa9f9c",
+        sha256: "acb08f5714fa5b295a9e62a7e27c939d1038da2201bbefbcc5c618ffd9474f09",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -847,7 +934,7 @@ mod tests {
         assert_eq!(FIRST_PAINT_FOUR_TUPLE, 24);
         for spec in CELESTIAL_ASSETS {
             assert_eq!(spec.role, ROLE_ENHANCEMENT);
-            assert!(spec.url.starts_with(STATIC_PREFIX));
+            assert!(is_celestial_or_space_enhancement_url(spec.url));
             assert!(!spec.url.contains(".json"));
             assert!(spec.url.ends_with(".10d"));
             if matches!(spec.instance_id, ID_VENUS | ID_MARS | ID_JUPITER | ID_SATURN) {
@@ -971,6 +1058,20 @@ mod tests {
         };
         let close_p = horizon_gpu_placement_with_spin(&close_inst, EARTH_SOLAR_ORBIT_ALTITUDE_M, ScaleRegime::HeliocentricIcrf, 10.0);
         assert!(close_p.scale[0] > 500.0 && close_p.scale[0] <= 620.0);
+    }
+
+    #[test]
+    fn cold_boot_wgs84_globe_synthesizes_finite_closed_mesh() {
+        let globe = synthesize_cold_boot_globe_mesh(16, 32, 1.0, 1.0 / 298.257_223_563);
+        assert_eq!(globe.positions.len(), 17 * 33);
+        assert_eq!(globe.normals.len(), globe.positions.len());
+        assert_eq!(globe.uvs.len(), globe.positions.len());
+        assert_eq!(globe.indices.len(), 16 * 32 * 6);
+        assert!(globe.positions.iter().all(|p| p.iter().all(|c| c.is_finite())));
+        assert!(globe.normals.iter().all(|n| {
+            let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+            (len - 1.0).abs() < 1e-4
+        }));
     }
 
     fn is_woodland_first_paint_id(id: &str) -> bool {

@@ -4,7 +4,7 @@
 //! Licensed under Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0).
 //!
 //! Hydrates Cycle 25 telemetry from `/data/ewm/space-camp/space-weather-coupling.q42`,
-//! verifies `/production/space-camp/heliosphere-coupling.emf` (`Q42EMF64` v4 header),
+//! verifies `/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf` (`Q42EMF64` v4 header),
 //! provides interactive Quiet Solar Wind vs G5 Cycle 25 Storm comparison state,
 //! and drives the non-blocking CSS/SVG Aurora Australis curtain (`#webizen-aurora-australis`).
 
@@ -22,7 +22,7 @@ use web_sys::Element;
 /// Sealed Q42VOL v4 volume encoding the 5-stage Sun-to-Canberra space-weather circuit.
 pub const VOLUME_URL: &str = "/data/ewm/space-camp/space-weather-coupling.q42";
 /// Sealed Q42EMF64 v4 Hilbert-brick field container for heliosphere-to-ground coupling.
-pub const EMF_URL: &str = "/production/space-camp/heliosphere-coupling.emf";
+pub const EMF_URL: &str = "/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf";
 /// Magic identifier for `.emf` containers.
 pub const EMF_MAGIC: &[u8; 8] = b"Q42EMF64";
 

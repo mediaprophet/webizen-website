@@ -12,7 +12,9 @@
 //!      functions inside `PoetSnapshot` covering 2x LoD + toroidal clipmap, rivers, lakes,
 //!      bays, coastlines, soil horizons, and fail-closed social/burrow gates.
 //!   3. Verifies on-demand neutral grey 30 cm `.10d` base-tile prototypes under
-//!      `/production/base-tiles/neutral/*.10d` (Holographic 10D v2).
+//!      `/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/*.10d` (Holographic 10D v2),
+//!      with [`synthesize_cold_boot_grid_cell_mesh`] providing mathematical 30 cm fallback cells
+//!      before any `.10d` prototypes stream.
 //!   4. Defines exact 64-byte WebGPU + WebGL2 uniform `SoilSpectralProfileGpu` (16 profiles)
 //!      and `M64StrataCell` reserved-bytes hydro-geomechanical accessors.
 
@@ -29,6 +31,44 @@ pub const WORLD_GRID_WGSL_SOURCE: &str = include_str!("../shaders/etalon_tile_em
 
 /// Canonical 30 cm atomic cell edge length in metres.
 pub const ATOMIC_CELL_SIZE_M: f32 = 0.30;
+
+/// Mathematical cold-boot 30 cm procedural grid cell geometry synthesized when zero `.10d`
+/// base-tile prototypes have streamed yet.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ColdBootGridCellMesh {
+    pub positions: [[f32; 3]; 4],
+    pub normals: [[f32; 3]; 4],
+    pub uvs: [[f32; 2]; 4],
+    pub indices: [u32; 6],
+}
+
+/// Synthesize a deterministic 30 cm (`ATOMIC_CELL_SIZE_M`) world-grid cell quad in Local ENU
+/// (`+X = East`, `+Y = Up`, `+Z = South`) from corner height offsets `[nw, ne, sw, se]`.
+pub fn synthesize_cold_boot_grid_cell_mesh(
+    corner_dy_nw_ne_sw_se: [f32; 4],
+) -> ColdBootGridCellMesh {
+    let half = ATOMIC_CELL_SIZE_M * 0.5;
+    let [nw, ne, sw, se] = corner_dy_nw_ne_sw_se;
+    let p_nw = [-half, nw, -half];
+    let p_ne = [half, ne, -half];
+    let p_sw = [-half, sw, half];
+    let p_se = [half, se, half];
+
+    let dx = ((ne - nw) + (se - sw)) * 0.5 / ATOMIC_CELL_SIZE_M;
+    let dz = ((sw - nw) + (se - ne)) * 0.5 / ATOMIC_CELL_SIZE_M;
+    let nx = -dx;
+    let ny = 1.0_f32;
+    let nz = -dz;
+    let n_len = (nx * nx + ny * ny + nz * nz).sqrt().max(1.0e-9);
+    let n = [nx / n_len, ny / n_len, nz / n_len];
+
+    ColdBootGridCellMesh {
+        positions: [p_nw, p_ne, p_sw, p_se],
+        normals: [n; 4],
+        uvs: [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]],
+        indices: [0, 2, 1, 1, 2, 3],
+    }
+}
 
 /// 64-byte WebGPU + WebGL2 uniform table entry derived from `emf-surface-appearance.n3` (`gpuProfileId` `0..15`).
 /// Explicitly distinct from scientific `Q42EMF64` (`EmfCellRecord64`) in `emf_spectrum.rs`.
@@ -323,7 +363,7 @@ pub(super) async fn boot_world_grid_runtime(
     ];
     let mut verified_neutral_tiles = Vec::with_capacity(sample_slugs.len());
     for slug in sample_slugs {
-        let url = format!("/production/base-tiles/neutral/{slug}.10d");
+        let url = format!("/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/{slug}.10d");
         if let Ok(raw) = super::bytes(&url, 256 * 1024).await {
             let sha256 = super::hash(&raw);
             let admitted = super::admission::check(slug, &raw).is_ok();
@@ -414,5 +454,16 @@ mod tests {
         assert!(WORLD_GRID_WGSL_SOURCE.contains("var<uniform> spectral_table"));
         assert!(!WORLD_GRID_WGSL_SOURCE.contains("var<storage"));
         assert!(WORLD_GRID_WGSL_SOURCE.contains("+Z = South"));
+    }
+
+    #[test]
+    fn cold_boot_30cm_grid_cell_synthesizes_unit_normals() {
+        let cell = synthesize_cold_boot_grid_cell_mesh([0.0, 0.03, 0.01, 0.04]);
+        assert_eq!(cell.indices, [0, 2, 1, 1, 2, 3]);
+        assert!((cell.positions[1][0] - cell.positions[0][0] - ATOMIC_CELL_SIZE_M).abs() < 1e-6);
+        let n = cell.normals[0];
+        let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+        assert!((len - 1.0).abs() < 1e-5);
+        assert!(n[1] > 0.9);
     }
 }

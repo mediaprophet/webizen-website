@@ -83,8 +83,8 @@
   },
   "skl1_neural_manifest": {
     "schema": "webizen.skl1-rig-manifest/v1",
-    "source_path": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json",
-    "web_path": "/production/world-expansion-neural/skl1-rig-manifest.json",
+    "source_path": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json",
+    "web_path": "/data/ewm/plenum/world-expansion-neural/skl1-rig-manifest.json",
     "total_models": 148,
     "rigged_ok": 148,
     "archetype_counts": {
@@ -288,7 +288,7 @@
     {
       "zone_id": "aaa-environment",
       "zone_uri": "qualia://plenum/zone/aaa-environment",
-      "relative_dir": "/production/aaa-environment",
+      "relative_dir": "/intenteco/cotter-woodland-foliage-assemblage",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -314,7 +314,7 @@
     {
       "zone_id": "aaa-field",
       "zone_uri": "qualia://plenum/zone/aaa-field",
-      "relative_dir": "/production/aaa-field",
+      "relative_dir": "/data/ewm/fields",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -340,7 +340,7 @@
     {
       "zone_id": "aaa-instancing",
       "zone_uri": "qualia://plenum/zone/aaa-instancing",
-      "relative_dir": "/production/aaa-instancing",
+      "relative_dir": "/intenteco/cotter-woodland-foliage-assemblage",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -366,7 +366,7 @@
     {
       "zone_id": "aaa-proof",
       "zone_uri": "qualia://plenum/zone/aaa-proof",
-      "relative_dir": "/production/aaa-proof",
+      "relative_dir": "/data/ewm/realms",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -392,7 +392,7 @@
     {
       "zone_id": "aaa-terrain",
       "zone_uri": "qualia://plenum/zone/aaa-terrain",
-      "relative_dir": "/production/aaa-terrain",
+      "relative_dir": "/intenteco/cotter-bend-terrain",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -418,7 +418,7 @@
     {
       "zone_id": "artifacts",
       "zone_uri": "qualia://plenum/zone/artifacts",
-      "relative_dir": "/production/artifacts",
+      "relative_dir": "/poiesis/community-grounds-kit",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -458,7 +458,7 @@
     {
       "zone_id": "assets",
       "zone_uri": "qualia://plenum/zone/assets",
-      "relative_dir": "/production/assets",
+      "relative_dir": "/poiesis/field-studio-explorer-kit",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -484,7 +484,7 @@
     {
       "zone_id": "base-tiles",
       "zone_uri": "qualia://plenum/zone/base-tiles",
-      "relative_dir": "/production/base-tiles",
+      "relative_dir": "/intenteco/cotter-bend-terrain/dist/base-tiles",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -510,7 +510,7 @@
     {
       "zone_id": "campsite",
       "zone_uri": "qualia://plenum/zone/campsite",
-      "relative_dir": "/production/campsite",
+      "relative_dir": "/data/ewm/realms",
       "wgs84_anchor": {
         "lat_deg": -35.3242,
         "lon_deg": 148.9445,
@@ -574,7 +574,7 @@
     {
       "zone_id": "civics-kit",
       "zone_uri": "qualia://plenum/zone/civics-kit",
-      "relative_dir": "/production/civics-kit",
+      "relative_dir": "/poiesis/community-grounds-kit",
       "wgs84_anchor": {
         "lat_deg": -35.3235,
         "lon_deg": 148.9452,
@@ -651,7 +651,7 @@
     {
       "zone_id": "cotter-drive",
       "zone_uri": "qualia://plenum/zone/cotter-drive",
-      "relative_dir": "/production/cotter-drive",
+      "relative_dir": "/intenteco/cotter-bend-terrain/dist/world-tiles",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -677,7 +677,7 @@
     {
       "zone_id": "ground",
       "zone_uri": "qualia://plenum/zone/ground",
-      "relative_dir": "/production/ground",
+      "relative_dir": "/intenteco/cotter-bend-terrain",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -703,7 +703,7 @@
     {
       "zone_id": "holographic-v2",
       "zone_uri": "qualia://plenum/zone/holographic-v2",
-      "relative_dir": "/production/holographic-v2",
+      "relative_dir": "/poiesis/station-wagon-field-car/dist/variants",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -729,7 +729,7 @@
     {
       "zone_id": "journeys",
       "zone_uri": "qualia://plenum/zone/journeys",
-      "relative_dir": "/production/journeys",
+      "relative_dir": "/poiesis/camp-route-marker",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -755,7 +755,7 @@
     {
       "zone_id": "loader",
       "zone_uri": "qualia://plenum/zone/loader",
-      "relative_dir": "/production/loader",
+      "relative_dir": "/poiesis/webizen-loader-emblem",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -786,7 +786,7 @@
     {
       "zone_id": "lush-woodland",
       "zone_uri": "qualia://plenum/zone/lush-woodland",
-      "relative_dir": "/production/lush-woodland",
+      "relative_dir": "/data/ewm/realms",
       "wgs84_anchor": {
         "lat_deg": -35.3258,
         "lon_deg": 148.9422,
@@ -944,7 +944,7 @@
     {
       "zone_id": "native-world",
       "zone_uri": "qualia://plenum/zone/native-world",
-      "relative_dir": "/production/native-world",
+      "relative_dir": "/data/ewm/realms",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -1023,7 +1023,7 @@
     {
       "zone_id": "previews",
       "zone_uri": "qualia://plenum/zone/previews",
-      "relative_dir": "/production/previews",
+      "relative_dir": "/poiesis/community-grounds-kit/previews",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -1049,7 +1049,7 @@
     {
       "zone_id": "recipes",
       "zone_uri": "qualia://plenum/zone/recipes",
-      "relative_dir": "/production/recipes",
+      "relative_dir": "/data/ewm/realms",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -1075,7 +1075,7 @@
     {
       "zone_id": "river-habitat",
       "zone_uri": "qualia://plenum/zone/river-habitat",
-      "relative_dir": "/production/river-habitat",
+      "relative_dir": "/intenteco/cotter-bend-river",
       "wgs84_anchor": {
         "lat_deg": -35.325,
         "lon_deg": 148.9432,
@@ -1101,7 +1101,7 @@
     {
       "zone_id": "space-camp",
       "zone_uri": "qualia://plenum/zone/space-camp",
-      "relative_dir": "/production/space-camp",
+      "relative_dir": "/poiesis/ocs-star-taxi",
       "wgs84_anchor": {
         "lat_deg": -35.322,
         "lon_deg": 148.9465,
@@ -1127,7 +1127,7 @@
     {
       "zone_id": "species-cohort",
       "zone_uri": "qualia://plenum/zone/species-cohort",
-      "relative_dir": "/production/species-cohort",
+      "relative_dir": "/intenteco/macropus-giganteus",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -1153,7 +1153,7 @@
     {
       "zone_id": "terrain-v2",
       "zone_uri": "qualia://plenum/zone/terrain-v2",
-      "relative_dir": "/production/terrain-v2",
+      "relative_dir": "/intenteco/cotter-bend-terrain/dist/variants",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -1179,7 +1179,7 @@
     {
       "zone_id": "world-tiles",
       "zone_uri": "qualia://plenum/zone/world-tiles",
-      "relative_dir": "/production/world-tiles",
+      "relative_dir": "/intenteco/cotter-bend-terrain/dist/world-tiles",
       "wgs84_anchor": {
         "lat_deg": -35.3247,
         "lon_deg": 148.9438,
@@ -1205,7 +1205,7 @@
     {
       "zone_id": "zones",
       "zone_uri": "qualia://plenum/zone/zones",
-      "relative_dir": "/production/zones",
+      "relative_dir": "/poiesis/community-grounds-kit/dist/zones",
       "wgs84_anchor": {
         "lat_deg": -35.3245,
         "lon_deg": 148.944,
@@ -7945,8 +7945,8 @@
         ],
         "bytes": 1574336,
         "sha256": "7699b9ef0b775e4715446faa420b67f106402e827a1244641b351d8fdb55a345",
-        "neural_10d_v2_path": "/production/world-expansion-neural/corvus-coronoides/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -7975,8 +7975,8 @@
         ],
         "bytes": 1557632,
         "sha256": "449b644ad4770bff4d03ad65b266d21800243e4da3db284f9effc809432db727",
-        "neural_10d_v2_path": "/production/world-expansion-neural/corymbia-aparrerinja/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/corymbia-aparrerinja/dist/corymbia-aparrerinja-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -8038,8 +8038,8 @@
         ],
         "bytes": 1465152,
         "sha256": "36f310113026841ad99f7b0d0b08a61b8af4a370e775a00b5b1e4593b63be520",
-        "neural_10d_v2_path": "/production/world-expansion-neural/dacelo-novaeguineae/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -8325,8 +8325,8 @@
         ],
         "bytes": 1541376,
         "sha256": "9b966417421b4f9adf7e33b95612204fd73ab5a862fca62e53610d185b72f1ef",
-        "neural_10d_v2_path": "/production/world-expansion-neural/macropus-giganteus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -8452,8 +8452,8 @@
         ],
         "bytes": 1464320,
         "sha256": "a9700f32d0e2b8534dcb2840cec17a4c357cb3522f8c019609a1e8384095f224",
-        "neural_10d_v2_path": "/production/world-expansion-neural/phascolarctos-cinereus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -9900,8 +9900,8 @@
         ],
         "bytes": 1491456,
         "sha256": "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7",
-        "neural_10d_v2_path": "/production/world-expansion-neural/canis-lupus-familiaris-border-collie/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -9953,8 +9953,8 @@
         ],
         "bytes": 1416256,
         "sha256": "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414",
-        "neural_10d_v2_path": "/production/world-expansion-neural/peugeot-306-cabriolet-red/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -10006,8 +10006,8 @@
         ],
         "bytes": 1464256,
         "sha256": "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/subaru-liberty-wagon-1996-white/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -10059,8 +10059,8 @@
         ],
         "bytes": 1378944,
         "sha256": "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa",
-        "neural_10d_v2_path": "/production/world-expansion-neural/volvo-xc70-2006-grey/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -10112,8 +10112,8 @@
         ],
         "bytes": 1438784,
         "sha256": "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702",
-        "neural_10d_v2_path": "/production/world-expansion-neural/audi-a4-avant-2009-silver/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -10735,8 +10735,8 @@
         ],
         "bytes": 1562752,
         "sha256": "0224eb8bb79fd36bc251effe94e65de2854c2b62eb1c819ac8ddb35ea082b804",
-        "neural_10d_v2_path": "/production/world-expansion-neural/canberra-metro-lrv-tram/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/poiesis/canberra-metro-lrv-tram/dist/canberra-metro-lrv-tram-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -15995,8 +15995,8 @@
         ],
         "bytes": 1420352,
         "sha256": "8d22e6075a1f4eef956690c9282cef14be1afa2c0c41a1c6a8836466b309f311",
-        "neural_10d_v2_path": "/production/world-expansion-neural/agrotis-infusa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/agrotis-infusa/dist/agrotis-infusa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16049,8 +16049,8 @@
         ],
         "bytes": 1475072,
         "sha256": "57bd6f4857714b1d9887ba919784cc5328390717b82817ea0fd02f8cb3bccb84",
-        "neural_10d_v2_path": "/production/world-expansion-neural/papilio-ulysses/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/papilio-ulysses/dist/papilio-ulysses-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16103,8 +16103,8 @@
         ],
         "bytes": 1409216,
         "sha256": "3ab5ea7816ce3c0a99bc4137be3458d0b90c7f64ebf47a1a2ad3ba2723ebc12a",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ornithoptera-euphorion/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ornithoptera-euphorion/dist/ornithoptera-euphorion-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16157,8 +16157,8 @@
         ],
         "bytes": 1392768,
         "sha256": "e2733c539be711e0cf6763520a411cea9db72583f791fc65e9513d35db47bd08",
-        "neural_10d_v2_path": "/production/world-expansion-neural/vanessa-kershawi/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/vanessa-kershawi/dist/vanessa-kershawi-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16211,8 +16211,8 @@
         ],
         "bytes": 1332480,
         "sha256": "abdd5a8b601060c526bda069b91b80bc01b3ce03ef9578090587292938909375",
-        "neural_10d_v2_path": "/production/world-expansion-neural/opodiphthera-eucalypti/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/opodiphthera-eucalypti/dist/opodiphthera-eucalypti-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16265,8 +16265,8 @@
         ],
         "bytes": 1386048,
         "sha256": "a57aeb42dd16d9118d96b59780de8cab6ec2540e32599b1cbf1fa360955b0781",
-        "neural_10d_v2_path": "/production/world-expansion-neural/endoxyla-cinereus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/endoxyla-cinereus/dist/endoxyla-cinereus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16319,8 +16319,8 @@
         ],
         "bytes": 1438784,
         "sha256": "72f0058c17bea9872c62b782f3850b5c76af77ad67ef9ab928058bf87eb84006",
-        "neural_10d_v2_path": "/production/world-expansion-neural/danaus-plexippus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/danaus-plexippus/dist/danaus-plexippus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16373,8 +16373,8 @@
         ],
         "bytes": 1394112,
         "sha256": "7509d68cb8a652b70da0dcb85ecb11d8ca6d7f7542429b49857d4d2641dd25ee",
-        "neural_10d_v2_path": "/production/world-expansion-neural/papilio-aegeus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/papilio-aegeus/dist/papilio-aegeus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16427,8 +16427,8 @@
         ],
         "bytes": 1543680,
         "sha256": "16ed01c156aa608a81222ec73998194dbe2b7e0d9322c5799d019a04af143970",
-        "neural_10d_v2_path": "/production/world-expansion-neural/cyclochila-australasiae/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/cyclochila-australasiae/dist/cyclochila-australasiae-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16481,8 +16481,8 @@
         ],
         "bytes": 1248576,
         "sha256": "63d2dc66e5f36b7307820ec836223b1ceacdf6ce872a55ec33d06c529563a0b3",
-        "neural_10d_v2_path": "/production/world-expansion-neural/psaltoda-plaga/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/psaltoda-plaga/dist/psaltoda-plaga-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16535,8 +16535,8 @@
         ],
         "bytes": 1544256,
         "sha256": "60e0561ca69118eeab01d3e4dbfc6217c8b056239928c1420704f35bb511824d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/thopha-saccata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/thopha-saccata/dist/thopha-saccata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16589,8 +16589,8 @@
         ],
         "bytes": 1738368,
         "sha256": "3e54844406332cee2867fe61a4ab7b3d6d2256ab9fad47de4b9441e1623a1196",
-        "neural_10d_v2_path": "/production/world-expansion-neural/amegilla-cingulata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/amegilla-cingulata/dist/amegilla-cingulata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16643,8 +16643,8 @@
         ],
         "bytes": 504512,
         "sha256": "6bc77ab70a0af7c21fe4a529a0a6ce2010004938a3ad99f923969ff5538dbac7",
-        "neural_10d_v2_path": "/production/world-expansion-neural/amegilla-bombiformis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/amegilla-bombiformis/dist/amegilla-bombiformis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16697,8 +16697,8 @@
         ],
         "bytes": 1227136,
         "sha256": "99fcc4abe6240813d94206605f15003c3269e3e4ca85c225788d11f9dabcb838",
-        "neural_10d_v2_path": "/production/world-expansion-neural/tetragonula-carbonaria/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/tetragonula-carbonaria/dist/tetragonula-carbonaria-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16751,8 +16751,8 @@
         ],
         "bytes": 1390912,
         "sha256": "9ee34df63a75166042e9cc3e1f386db9f302bf282fe969732f9ff2bb72a87911",
-        "neural_10d_v2_path": "/production/world-expansion-neural/xylocopa-aruana/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/xylocopa-aruana/dist/xylocopa-aruana-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16805,8 +16805,8 @@
         ],
         "bytes": 1426048,
         "sha256": "3c9eef54138f4de70da94250e35a432acfaec3e8e9980e1d9e8777a5f8a20e64",
-        "neural_10d_v2_path": "/production/world-expansion-neural/anoplognathus-pallidicollis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/anoplognathus-pallidicollis/dist/anoplognathus-pallidicollis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16859,8 +16859,8 @@
         ],
         "bytes": 1505536,
         "sha256": "785dd868c896eddfe74c7fd81640d1554c174baa74924ad3415445d208279d08",
-        "neural_10d_v2_path": "/production/world-expansion-neural/lamprima-aurata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/lamprima-aurata/dist/lamprima-aurata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16913,8 +16913,8 @@
         ],
         "bytes": 1388928,
         "sha256": "6660d57ee7a1642c91e52039b2824eeb53194db84975364f96d3191d5128c6cc",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eupoecila-australasiae/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eupoecila-australasiae/dist/eupoecila-australasiae-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -16967,8 +16967,8 @@
         ],
         "bytes": 1481344,
         "sha256": "65092e4ab3a91e7fb502449773bd1eb7fc5a387b004513f73c7cc5826d5aeeaf",
-        "neural_10d_v2_path": "/production/world-expansion-neural/myrmecia-gulosa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/myrmecia-gulosa/dist/myrmecia-gulosa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17021,8 +17021,8 @@
         ],
         "bytes": 1479680,
         "sha256": "8f1f4785713112ea0c77f9c15c7da06004ff8afd1856bb38a3adffbae1144e95",
-        "neural_10d_v2_path": "/production/world-expansion-neural/myrmecia-pilosula/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/myrmecia-pilosula/dist/myrmecia-pilosula-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17075,8 +17075,8 @@
         ],
         "bytes": 1485760,
         "sha256": "275d9e2ec2090b34a0121afc96fd144366e6ae61ae043f2a5920d23ddc8a680f",
-        "neural_10d_v2_path": "/production/world-expansion-neural/oecophylla-smaragdina/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/oecophylla-smaragdina/dist/oecophylla-smaragdina-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17129,8 +17129,8 @@
         ],
         "bytes": 1555136,
         "sha256": "822e0aeaadf3eb81b45434a5958f8ad214b19a913dd38a327ace47169bc39e85",
-        "neural_10d_v2_path": "/production/world-expansion-neural/nasutitermes-triodiae/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/nasutitermes-triodiae/dist/nasutitermes-triodiae-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17183,8 +17183,8 @@
         ],
         "bytes": 1411328,
         "sha256": "be121531bd0d09557f83057c41f5ac577deb273840acad13f0770443702e91a4",
-        "neural_10d_v2_path": "/production/world-expansion-neural/diplacodes-bipunctata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/diplacodes-bipunctata/dist/diplacodes-bipunctata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17237,8 +17237,8 @@
         ],
         "bytes": 1544768,
         "sha256": "01aed800a4fdad98db22b5b8beeff2d110d75485c9392e145782ee114c9b92a6",
-        "neural_10d_v2_path": "/production/world-expansion-neural/anax-papuensis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/anax-papuensis/dist/anax-papuensis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17291,8 +17291,8 @@
         ],
         "bytes": 1591744,
         "sha256": "07364451a81b168f4212f2791b0235b14f9cc756eaa0637217913702bb9d0897",
-        "neural_10d_v2_path": "/production/world-expansion-neural/austrolestes-annulosus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/austrolestes-annulosus/dist/austrolestes-annulosus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17345,8 +17345,8 @@
         ],
         "bytes": 1525760,
         "sha256": "f4f2cbfce55726827f316061df06237d7c45c4d3c26a8aa14f6e6d66dc9af60b",
-        "neural_10d_v2_path": "/production/world-expansion-neural/archimantis-latistyla/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/archimantis-latistyla/dist/archimantis-latistyla-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17399,8 +17399,8 @@
         ],
         "bytes": 1448320,
         "sha256": "ec84761225adf8c47425d725f0e0b19d26de977ae1a7107b3e47a06243546d4e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/caedicia-simplex/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/caedicia-simplex/dist/caedicia-simplex-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17453,8 +17453,8 @@
         ],
         "bytes": 1721408,
         "sha256": "b82a1fbb28bb641a7c2f432248030810e3ba032661cf9513f793c0c6e0fd0b59",
-        "neural_10d_v2_path": "/production/world-expansion-neural/austracantha-minax/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/austracantha-minax/dist/austracantha-minax-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17507,8 +17507,8 @@
         ],
         "bytes": 1563968,
         "sha256": "642dcc78e2d7d0d08c562eb0ca28e025e851c5fe15257ec3a80e1f53fb16e7da",
-        "neural_10d_v2_path": "/production/world-expansion-neural/trichonephila-edulis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/trichonephila-edulis/dist/trichonephila-edulis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17561,8 +17561,8 @@
         ],
         "bytes": 1761152,
         "sha256": "a8a06caf22edde332ce42439b62cc6e8afcab83f592412a1bbcd0de16c090715",
-        "neural_10d_v2_path": "/production/world-expansion-neural/maratus-volans/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/maratus-volans/dist/maratus-volans-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17615,8 +17615,8 @@
         ],
         "bytes": 1472448,
         "sha256": "ffe4e110603c9ee1dd1f973c62789bfdd43f9df921307ee4b9663333118e07b6",
-        "neural_10d_v2_path": "/production/world-expansion-neural/cherax-destructor/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/cherax-destructor/dist/cherax-destructor-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17669,8 +17669,8 @@
         ],
         "bytes": 1419712,
         "sha256": "657c089de9332b529c6ae6132f5921583a94bf2b195b04877c7e185c0cf1a801",
-        "neural_10d_v2_path": "/production/world-expansion-neural/scylla-serrata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/scylla-serrata/dist/scylla-serrata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17723,8 +17723,8 @@
         ],
         "bytes": 1495104,
         "sha256": "45e443e57b853bbf338f5ddb80a12ac50b1644d3b0a246ff2d9756619c7fdb35",
-        "neural_10d_v2_path": "/production/world-expansion-neural/callocephalon-fimbriatum/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/callocephalon-fimbriatum/dist/callocephalon-fimbriatum-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17777,8 +17777,8 @@
         ],
         "bytes": 1425280,
         "sha256": "7386ec1b20f78d7da1e1c3aa7163755acf94484d75cd869c22f731cb4641d143",
-        "neural_10d_v2_path": "/production/world-expansion-neural/platycercus-elegans/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17831,8 +17831,8 @@
         ],
         "bytes": 1555072,
         "sha256": "bdc6524ec09587b355cac6632223d7781c6e3b3c98e30b7632bdc7cf8cc32208",
-        "neural_10d_v2_path": "/production/world-expansion-neural/platycercus-eximius/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/platycercus-eximius/dist/platycercus-eximius-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17885,8 +17885,8 @@
         ],
         "bytes": 1438464,
         "sha256": "3189ddb2de93289ebbd7f5337150cf23370d6ce01bba03f16099f2835f5e0afd",
-        "neural_10d_v2_path": "/production/world-expansion-neural/cacatua-galerita/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17939,8 +17939,8 @@
         ],
         "bytes": 1561792,
         "sha256": "50a1542610c3175342699c6066e52f31bdf804c1d7e2592f8709ba89a36d7587",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eolophus-roseicapilla/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eolophus-roseicapilla/dist/eolophus-roseicapilla-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -17993,8 +17993,8 @@
         ],
         "bytes": 1362368,
         "sha256": "05f797818f1f832855e22fb4ab6858e79903a7f8bf03883c4ee7b771f9e72e79",
-        "neural_10d_v2_path": "/production/world-expansion-neural/cacatua-leadbeateri/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/cacatua-leadbeateri/dist/cacatua-leadbeateri-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18047,8 +18047,8 @@
         ],
         "bytes": 1457856,
         "sha256": "6cd8b923ed86319d9c8f08546b8f8e690a175cca540ee1aa83827845356a972d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/trichoglossus-moluccanus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/trichoglossus-moluccanus/dist/trichoglossus-moluccanus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18101,8 +18101,8 @@
         ],
         "bytes": 1426112,
         "sha256": "638e45a26f584b488e65465bdfb11285b71611c2682006738e611e62c6914e70",
-        "neural_10d_v2_path": "/production/world-expansion-neural/alisterus-scapularis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/alisterus-scapularis/dist/alisterus-scapularis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18155,8 +18155,8 @@
         ],
         "bytes": 1675328,
         "sha256": "90f23efe01b3fb56a9e774a6f254f5c7f6a5f0a9ea3b9780d0f8aaeb99793310",
-        "neural_10d_v2_path": "/production/world-expansion-neural/calyptorhynchus-banksii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/calyptorhynchus-banksii/dist/calyptorhynchus-banksii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18209,8 +18209,8 @@
         ],
         "bytes": 1556416,
         "sha256": "90b79cc7eb95b73ee1e36581e814dd5e40cc3dd1e9655d9da0b9d46b7e33f372",
-        "neural_10d_v2_path": "/production/world-expansion-neural/zanda-funerea/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/zanda-funerea/dist/zanda-funerea-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18263,8 +18263,8 @@
         ],
         "bytes": 1424000,
         "sha256": "76f99a939f18567443a0aaa74957c8635093ae48176398f04690e39ef7c43186",
-        "neural_10d_v2_path": "/production/world-expansion-neural/melopsittacus-undulatus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/melopsittacus-undulatus/dist/melopsittacus-undulatus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18317,8 +18317,8 @@
         ],
         "bytes": 1437120,
         "sha256": "4b703ebd541654fd8699d5566ca2b7fa60841b1bb56ccf15c5dbcebf3364545d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/gymnorhina-tibicen/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18371,8 +18371,8 @@
         ],
         "bytes": 1349760,
         "sha256": "94f5066c946738211618c86d9b15ff50597557b75c8053ecfac819c9b17807d5",
-        "neural_10d_v2_path": "/production/world-expansion-neural/malurus-cyaneus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18425,8 +18425,8 @@
         ],
         "bytes": 1662720,
         "sha256": "7795b89ba0d2c177c77008d1043190d3ea5be59430630dbb04d8682270a3ae31",
-        "neural_10d_v2_path": "/production/world-expansion-neural/menura-novaehollandiae/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/menura-novaehollandiae/dist/menura-novaehollandiae-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18479,8 +18479,8 @@
         ],
         "bytes": 1551808,
         "sha256": "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb",
-        "neural_10d_v2_path": "/production/world-expansion-neural/strepera-graculina/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18533,8 +18533,8 @@
         ],
         "bytes": 1311936,
         "sha256": "4854b79069cdeda9525a0bbdd2e2b817151e99dbe6ddeeee00a6dd92c617b854",
-        "neural_10d_v2_path": "/production/world-expansion-neural/rhipidura-leucophrys/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/rhipidura-leucophrys/dist/rhipidura-leucophrys-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18587,8 +18587,8 @@
         ],
         "bytes": 1460480,
         "sha256": "1d8e2b705eef56071b93bccd70c8105a3cfa31fbcea60d61d818a52ecdbe78c4",
-        "neural_10d_v2_path": "/production/world-expansion-neural/grallina-cyanoleuca/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/grallina-cyanoleuca/dist/grallina-cyanoleuca-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18641,8 +18641,8 @@
         ],
         "bytes": 1354944,
         "sha256": "552872fca9d76927de5a5c3125057bdc297be806d4f67e5fbbbcc92ffef95e09",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eopsaltria-australis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eopsaltria-australis/dist/eopsaltria-australis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18695,8 +18695,8 @@
         ],
         "bytes": 1349376,
         "sha256": "33d2d253f50def80a52dd7ab54d7a3ff35f9bb265e639917d9cc25299cbfb83a",
-        "neural_10d_v2_path": "/production/world-expansion-neural/podargus-strigoides/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/podargus-strigoides/dist/podargus-strigoides-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18749,8 +18749,8 @@
         ],
         "bytes": 1453376,
         "sha256": "ff1b1ae5e1e22003ac8e16fa4d1885a00a30fca04645452db4167114f51ee224",
-        "neural_10d_v2_path": "/production/world-expansion-neural/aquila-audax/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/aquila-audax/dist/aquila-audax-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18803,8 +18803,8 @@
         ],
         "bytes": 1395072,
         "sha256": "068565cebe2f2fa6c0f0fb3da7567c49014551373e6becc3bda9a818883cdf91",
-        "neural_10d_v2_path": "/production/world-expansion-neural/casuarius-casuarius/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/casuarius-casuarius/dist/casuarius-casuarius-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18857,8 +18857,8 @@
         ],
         "bytes": 1705600,
         "sha256": "f38cb79e7ecba862e00cafd7cf9565ca7ff2d74fc6210644a8a99b180f391274",
-        "neural_10d_v2_path": "/production/world-expansion-neural/alectura-lathami/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/alectura-lathami/dist/alectura-lathami-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18911,8 +18911,8 @@
         ],
         "bytes": 1488320,
         "sha256": "0e243d67ae2530d0e6072bfdbdb155e06eac0ce9330c9d6f3626f2dd822263e5",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ptilinopus-magnificus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ptilinopus-magnificus/dist/ptilinopus-magnificus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -18965,8 +18965,8 @@
         ],
         "bytes": 1438144,
         "sha256": "22b70d7851d76fb6c4aa299d2a5b8f8eea2d441cf56c86fc60052f0396b677bb",
-        "neural_10d_v2_path": "/production/world-expansion-neural/cygnus-atratus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/cygnus-atratus/dist/cygnus-atratus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19019,8 +19019,8 @@
         ],
         "bytes": 1378880,
         "sha256": "8951687578ee1567cc50ee756126962df9bcc49a54b573e88fba736854112bcc",
-        "neural_10d_v2_path": "/production/world-expansion-neural/chenonetta-jubata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/chenonetta-jubata/dist/chenonetta-jubata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19073,8 +19073,8 @@
         ],
         "bytes": 1368384,
         "sha256": "c145275dbaf98784ef08e2fbed75439750664b01d91a5ee957d6aee6ec699ab7",
-        "neural_10d_v2_path": "/production/world-expansion-neural/anas-superciliosa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19127,8 +19127,8 @@
         ],
         "bytes": 1422656,
         "sha256": "3c21fb12ee1c6f04f1aab08bdbe38993a4fac41b364bdaa84257a86249a28dca",
-        "neural_10d_v2_path": "/production/world-expansion-neural/vanellus-miles/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/vanellus-miles/dist/vanellus-miles-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19181,8 +19181,8 @@
         ],
         "bytes": 1557504,
         "sha256": "b0af2124de6b3634a3cf6f02222f719d6ebb5be1ab42d608cdc967c4def58760",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pelecanus-conspicillatus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pelecanus-conspicillatus/dist/pelecanus-conspicillatus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19235,8 +19235,8 @@
         ],
         "bytes": 1497664,
         "sha256": "bbfbb41dcdf7cc35da61ad49ba90eaf890facc4bc969f62b715c63b427d5de1d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/threskiornis-molucca/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/threskiornis-molucca/dist/threskiornis-molucca-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19289,8 +19289,8 @@
         ],
         "bytes": 1428416,
         "sha256": "7dbb29c9c4d37df5217303a0c971e29f9ee99c6e41baff894403091cb2020c4b",
-        "neural_10d_v2_path": "/production/world-expansion-neural/antigone-rubicunda/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/antigone-rubicunda/dist/antigone-rubicunda-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19343,8 +19343,8 @@
         ],
         "bytes": 1413632,
         "sha256": "ef7a279786ece27ffa99d7e33423d8c289b775be524b052be0577d5130dc1c6c",
-        "neural_10d_v2_path": "/production/world-expansion-neural/platalea-regia/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/platalea-regia/dist/platalea-regia-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19397,8 +19397,8 @@
         ],
         "bytes": 1655808,
         "sha256": "3786ffd522291301da647692c592d039f85d72ee5bc8dfdb169b952d6592a46d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pandion-cristatus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pandion-cristatus/dist/pandion-cristatus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19451,8 +19451,8 @@
         ],
         "bytes": 1569408,
         "sha256": "d229908aa59f663f90c21e0ce9f04f23fa7a4acf89c36406212b36b8741f6317",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ceyx-azureus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ceyx-azureus/dist/ceyx-azureus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19505,8 +19505,8 @@
         ],
         "bytes": 1483328,
         "sha256": "50a708db7b76603c570c9e806cd5e99d9d18380d9542604ff2c2bba7b211fa36",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eudyptula-minor/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eudyptula-minor/dist/eudyptula-minor-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19559,8 +19559,8 @@
         ],
         "bytes": 2177536,
         "sha256": "46e1223f190d32d9907310775864928d1e5f176f965b2be04f923a9d6e7f927b",
-        "neural_10d_v2_path": "/production/world-expansion-neural/tachyglossus-aculeatus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/tachyglossus-aculeatus/dist/tachyglossus-aculeatus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19613,8 +19613,8 @@
         ],
         "bytes": 1376256,
         "sha256": "f3dcfc29d82fe91b7d947a97e1548d7b1c0dc67f02b7d378bf277fa8a651d74e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/trichosurus-vulpecula/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19667,8 +19667,8 @@
         ],
         "bytes": 1438720,
         "sha256": "a0ad6679395d493bc11a38c88d66e100abf68219a3c83fea5f9f0be88f106b68",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pseudocheirus-peregrinus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pseudocheirus-peregrinus/dist/pseudocheirus-peregrinus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19721,8 +19721,8 @@
         ],
         "bytes": 1562944,
         "sha256": "d92688f4bca45079dcc053c4633b34309fae94fccb808608bbc3d13855b01693",
-        "neural_10d_v2_path": "/production/world-expansion-neural/petaurus-breviceps/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/petaurus-breviceps/dist/petaurus-breviceps-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19775,8 +19775,8 @@
         ],
         "bytes": 1390848,
         "sha256": "bad97c502ab0b22b8e006536755d63b2017a401c70ec987084661b17c8bc175a",
-        "neural_10d_v2_path": "/production/world-expansion-neural/petauroides-volans/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/petauroides-volans/dist/petauroides-volans-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19829,8 +19829,8 @@
         ],
         "bytes": 1457408,
         "sha256": "8842b0e63abbb46b17bf68c16a9b36f65d7ca77a3ff4d88d8022b32c1b06bc42",
-        "neural_10d_v2_path": "/production/world-expansion-neural/dasyurus-maculatus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/dasyurus-maculatus/dist/dasyurus-maculatus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19883,8 +19883,8 @@
         ],
         "bytes": 1500352,
         "sha256": "a36f524267b15c6e2209f7cf24f2f5825119439fc74f5b9ce6911fb57eee1868",
-        "neural_10d_v2_path": "/production/world-expansion-neural/antechinus-agilis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/antechinus-agilis/dist/antechinus-agilis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19937,8 +19937,8 @@
         ],
         "bytes": 1293376,
         "sha256": "b7776c1b68d717e6d314f81168fe8f0ccfb4d99cc9d6d354a0b8547d929f25ea",
-        "neural_10d_v2_path": "/production/world-expansion-neural/perameles-nasuta/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/perameles-nasuta/dist/perameles-nasuta-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -19991,8 +19991,8 @@
         ],
         "bytes": 1672832,
         "sha256": "271db644a781adb44cf78838179c1c2fca62acd7cfa25c7d16c8d73d74adc7ac",
-        "neural_10d_v2_path": "/production/world-expansion-neural/hydromys-chrysogaster/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/hydromys-chrysogaster/dist/hydromys-chrysogaster-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20045,8 +20045,8 @@
         ],
         "bytes": 1397248,
         "sha256": "ec4dbe612231484db0f387e445e842c6f03324b7ca3b38cdccacdd5825e099a7",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pteropus-poliocephalus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pteropus-poliocephalus/dist/pteropus-poliocephalus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20099,8 +20099,8 @@
         ],
         "bytes": 1397440,
         "sha256": "742bdf771836329c1354db3fd05112feff8e8bbdaf6cbf340985d04c2b35453d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pteropus-conspicillatus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pteropus-conspicillatus/dist/pteropus-conspicillatus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20153,8 +20153,8 @@
         ],
         "bytes": 1366080,
         "sha256": "54a4b6f60ae5bdc638fa468a40572cc2784b42b020e315e9449cca517a428ac3",
-        "neural_10d_v2_path": "/production/world-expansion-neural/notamacropus-rufogriseus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/notamacropus-rufogriseus/dist/notamacropus-rufogriseus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20207,8 +20207,8 @@
         ],
         "bytes": 1346496,
         "sha256": "8053b88a488c9ad444786c9a24d07a3c0b79f79ed36cf6e877ec4268e18cd7ae",
-        "neural_10d_v2_path": "/production/world-expansion-neural/osphranter-rufus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/osphranter-rufus/dist/osphranter-rufus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20261,8 +20261,8 @@
         ],
         "bytes": 1644544,
         "sha256": "291fdc2f508d3451a089b63f81da49d85a66f0b5f10b0c3690d5c12378c7c908",
-        "neural_10d_v2_path": "/production/world-expansion-neural/dendrolagus-lumholtzi/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/dendrolagus-lumholtzi/dist/dendrolagus-lumholtzi-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20315,8 +20315,8 @@
         ],
         "bytes": 1354752,
         "sha256": "c5cc7d08f8b55cfde1151a00de7a8db0ffd115bc557b706540f983f7636cf08b",
-        "neural_10d_v2_path": "/production/world-expansion-neural/thylogale-thetis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/thylogale-thetis/dist/thylogale-thetis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20369,8 +20369,8 @@
         ],
         "bytes": 1697024,
         "sha256": "884258d4dc0496773e9c1b3b4a2bd045aae8c894b19326b457b057c47ebc6a80",
-        "neural_10d_v2_path": "/production/world-expansion-neural/setonix-brachyurus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/setonix-brachyurus/dist/setonix-brachyurus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20423,8 +20423,8 @@
         ],
         "bytes": 1374272,
         "sha256": "9db32576e0edf05c38e0aeed5803cf1dcdaf647b978be913a5e0b2d9c05430cb",
-        "neural_10d_v2_path": "/production/world-expansion-neural/notamacropus-irma/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/notamacropus-irma/dist/notamacropus-irma-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20477,8 +20477,8 @@
         ],
         "bytes": 1495296,
         "sha256": "ad6ac6f68090fc3535dd4bed8283cdca1381e412b1468c8c8106e997eda9f98c",
-        "neural_10d_v2_path": "/production/world-expansion-neural/chalinolobus-gouldii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/chalinolobus-gouldii/dist/chalinolobus-gouldii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20531,8 +20531,8 @@
         ],
         "bytes": 1359488,
         "sha256": "db615fd8f1456a73bee368896b3525bfa925f7446358e20a35243e51abc912cc",
-        "neural_10d_v2_path": "/production/world-expansion-neural/canis-dingo/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/canis-dingo/dist/canis-dingo-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20585,8 +20585,8 @@
         ],
         "bytes": 1397568,
         "sha256": "fb01e14eabd3c55755afc6e4163be00d4d5513cede1ef463ef9796e615200d2e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eubalaena-australis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eubalaena-australis/dist/eubalaena-australis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20639,8 +20639,8 @@
         ],
         "bytes": 1403520,
         "sha256": "b5133c169942c4c3932b9366c83a9f08a2dd70b05217325b53ed5d5dbb5ba436",
-        "neural_10d_v2_path": "/production/world-expansion-neural/megaptera-novaeangliae/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/megaptera-novaeangliae/dist/megaptera-novaeangliae-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20693,8 +20693,8 @@
         ],
         "bytes": 1353088,
         "sha256": "d0d39be506e4e9aa19e63ef7665dd3d27ffb683c3b5369ed0f68940d8be1b808",
-        "neural_10d_v2_path": "/production/world-expansion-neural/tursiops-aduncus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/tursiops-aduncus/dist/tursiops-aduncus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20747,8 +20747,8 @@
         ],
         "bytes": 1419136,
         "sha256": "d5f716c4ac298e94ced7f3566107e940290b06bec49b862ba4470c2a7901779d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/intellagama-lesueurii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/intellagama-lesueurii/dist/intellagama-lesueurii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20801,8 +20801,8 @@
         ],
         "bytes": 1392384,
         "sha256": "a74d1c3a0ab87cfe193bc53403c94038e57d7e2edb5233286a945b66ca7042e8",
-        "neural_10d_v2_path": "/production/world-expansion-neural/tiliqua-scincoides/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/tiliqua-scincoides/dist/tiliqua-scincoides-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20855,8 +20855,8 @@
         ],
         "bytes": 1363008,
         "sha256": "e1a22dce866fed1be0c4da24108c600b2608a8100aa1e853b765675a483ab165",
-        "neural_10d_v2_path": "/production/world-expansion-neural/tiliqua-rugosa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/tiliqua-rugosa/dist/tiliqua-rugosa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20909,8 +20909,8 @@
         ],
         "bytes": 1696512,
         "sha256": "3cdbd8ee59b6291a3d714acb17fb9eac8b0064c66aeb8f95cc730e1a3d205b5e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/egernia-cunninghami/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/egernia-cunninghami/dist/egernia-cunninghami-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -20963,8 +20963,8 @@
         ],
         "bytes": 1498496,
         "sha256": "6db684ed479032989d92fc2ec17d40d2f68ca6a23a4819e93fa4094d42cbd496",
-        "neural_10d_v2_path": "/production/world-expansion-neural/lophosaurus-boydii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/lophosaurus-boydii/dist/lophosaurus-boydii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21017,8 +21017,8 @@
         ],
         "bytes": 1463104,
         "sha256": "408773f06ecf1fb18eaeddc97c40a3f441cd373c0066709124272fbe9f295a15",
-        "neural_10d_v2_path": "/production/world-expansion-neural/chlamydosaurus-kingii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/chlamydosaurus-kingii/dist/chlamydosaurus-kingii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21071,8 +21071,8 @@
         ],
         "bytes": 1218688,
         "sha256": "cf70504b2108628aaba914e11d654df83e7c4191748621a443bb8cee63ca1b3b",
-        "neural_10d_v2_path": "/production/world-expansion-neural/morelia-spilota/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/morelia-spilota/dist/morelia-spilota-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21125,8 +21125,8 @@
         ],
         "bytes": 1386496,
         "sha256": "355b1ad5fad9cdd03d27f03ffb17d6819c998f8bf3698b2a9a77e5e12d1afbd3",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pseudechis-porphyriacus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pseudechis-porphyriacus/dist/pseudechis-porphyriacus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21179,8 +21179,8 @@
         ],
         "bytes": 1390016,
         "sha256": "c90e656c9bc7f6e45e07a4d48e2aceff2eaaccbb684b9a36c3ea98c7df0c58ab",
-        "neural_10d_v2_path": "/production/world-expansion-neural/crocodylus-porosus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/crocodylus-porosus/dist/crocodylus-porosus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21233,8 +21233,8 @@
         ],
         "bytes": 1286272,
         "sha256": "3ae6a62b06ad3bea753b3853d236d5b35e928d3e45273b58c07cad4823254428",
-        "neural_10d_v2_path": "/production/world-expansion-neural/chelonia-mydas/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/chelonia-mydas/dist/chelonia-mydas-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21287,8 +21287,8 @@
         ],
         "bytes": 1313920,
         "sha256": "7de6f61ba99041df064cd33189a2e4e7f5bbbabe97f5e98eeceb07a26840d30c",
-        "neural_10d_v2_path": "/production/world-expansion-neural/chelodina-longicollis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/chelodina-longicollis/dist/chelodina-longicollis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21341,8 +21341,8 @@
         ],
         "bytes": 1488448,
         "sha256": "eeab8dbeadcf2cfb59c58aa6ef4560149a23336c37ca5c4f5b0989d525375e50",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pseudophryne-corroboree/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pseudophryne-corroboree/dist/pseudophryne-corroboree-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21395,8 +21395,8 @@
         ],
         "bytes": 1383104,
         "sha256": "8ce0e52fac2086a047e4afab31d93438ff20872e9fc6ad759588d845a034bdde",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ranoidea-caerulea/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ranoidea-caerulea/dist/ranoidea-caerulea-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21449,8 +21449,8 @@
         ],
         "bytes": 1465856,
         "sha256": "390c363f38b19df8c9b902155f24bb84d58969ad2d354910e3e07847847da20f",
-        "neural_10d_v2_path": "/production/world-expansion-neural/limnodynastes-dumerilii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/limnodynastes-dumerilii/dist/limnodynastes-dumerilii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21503,8 +21503,8 @@
         ],
         "bytes": 1264000,
         "sha256": "c8dfdb2127309e69e23068d2634b5972fe14b7aba6c915ee28dc6b6769944784",
-        "neural_10d_v2_path": "/production/world-expansion-neural/litoria-peronii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/litoria-peronii/dist/litoria-peronii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21557,8 +21557,8 @@
         ],
         "bytes": 1269952,
         "sha256": "19cf474b11a4ae827b0dd21778fb61078e8288888b3eeddc9f47062fbd677bca",
-        "neural_10d_v2_path": "/production/world-expansion-neural/limnodynastes-peronii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/limnodynastes-peronii/dist/limnodynastes-peronii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21611,8 +21611,8 @@
         ],
         "bytes": 1359360,
         "sha256": "c044f9661f82903cbebeb71e771b122c26059a146f16447cbc985c8c52327fa6",
-        "neural_10d_v2_path": "/production/world-expansion-neural/maccullochella-peelii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/maccullochella-peelii/dist/maccullochella-peelii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21665,8 +21665,8 @@
         ],
         "bytes": 1363328,
         "sha256": "6cfa8926a87eb9067fb1eb84d70fb27e0aed474be243347bfb167b4b615a9bfd",
-        "neural_10d_v2_path": "/production/world-expansion-neural/macquaria-australasica/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/macquaria-australasica/dist/macquaria-australasica-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21719,8 +21719,8 @@
         ],
         "bytes": 1410112,
         "sha256": "b4db4766cda32a2509e46efb2450dfc10a1b28688c1d969fdd16e2ef6a0add54",
-        "neural_10d_v2_path": "/production/world-expansion-neural/lates-calcarifer/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/lates-calcarifer/dist/lates-calcarifer-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21773,8 +21773,8 @@
         ],
         "bytes": 1507840,
         "sha256": "a10438fe739a078fd9d8ea9da5af2c3ddbd09cfaa747aa0a7de4fbef88c14637",
-        "neural_10d_v2_path": "/production/world-expansion-neural/neoceratodus-forsteri/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/neoceratodus-forsteri/dist/neoceratodus-forsteri-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21826,8 +21826,8 @@
         ],
         "bytes": 1424064,
         "sha256": "017cbab952bd5507d52aad75a69a9511c19c41753fa912033774b6424e54a44b",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eucalyptus-mannifera/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eucalyptus-mannifera/dist/eucalyptus-mannifera-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21879,8 +21879,8 @@
         ],
         "bytes": 1309440,
         "sha256": "1a4082adef29a1a13d61a4f943660c1540b9fdfc45f1b0b5f8c674cda6b32744",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eucalyptus-rossii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eucalyptus-rossii/dist/eucalyptus-rossii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21932,8 +21932,8 @@
         ],
         "bytes": 1571648,
         "sha256": "4b4d0a0dd2a7f43d5a8289d5c0d0ff4972be7159f0e986ce19a3dded329a12f4",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eucalyptus-pauciflora/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eucalyptus-pauciflora/dist/eucalyptus-pauciflora-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -21985,8 +21985,8 @@
         ],
         "bytes": 1208960,
         "sha256": "437915a4c1db9b0d88cf618c49a8376bfe35bb3bd89eff9f2bcec2c5138f68e3",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eucalyptus-blakelyi/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eucalyptus-blakelyi/dist/eucalyptus-blakelyi-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22038,8 +22038,8 @@
         ],
         "bytes": 1544384,
         "sha256": "b89bc2182add1ce604daa71106a4265c0610b7433e747932e0c9bb325883b017",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eucalyptus-viminalis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eucalyptus-viminalis/dist/eucalyptus-viminalis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22091,8 +22091,8 @@
         ],
         "bytes": 1577664,
         "sha256": "a0f0db839f1cf7e91cef0cba1f54a8334c763b15a1f0361de6cab143c208ed78",
-        "neural_10d_v2_path": "/production/world-expansion-neural/corymbia-maculata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/corymbia-maculata/dist/corymbia-maculata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22144,8 +22144,8 @@
         ],
         "bytes": 1435264,
         "sha256": "89c93f16862b657ede0fed4072b56dfb875b73a741ffc7b4cfcfe2fe30caaf0e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/angophora-costata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/angophora-costata/dist/angophora-costata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22197,8 +22197,8 @@
         ],
         "bytes": 1448320,
         "sha256": "4437cf64153dc51442186f69f83b3fc37446b4d83347aa9683b740565b485f23",
-        "neural_10d_v2_path": "/production/world-expansion-neural/eucalyptus-diversicolor/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/eucalyptus-diversicolor/dist/eucalyptus-diversicolor-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22250,8 +22250,8 @@
         ],
         "bytes": 1425920,
         "sha256": "95dc5d04d726d422f81a3fe315f26ef6983881343bf98fe521cbd828ca4902b7",
-        "neural_10d_v2_path": "/production/world-expansion-neural/casuarina-cunninghamiana/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22303,8 +22303,8 @@
         ],
         "bytes": 1346880,
         "sha256": "e441d7980b0e61f82ed8e18c30520c97e236a39c85d7b688a9360c63ad6e4c0c",
-        "neural_10d_v2_path": "/production/world-expansion-neural/acacia-dealbata/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/acacia-dealbata/dist/acacia-dealbata-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22356,8 +22356,8 @@
         ],
         "bytes": 1277632,
         "sha256": "42c63ad0e60cd0e0abe98c7e0e08a722eadd9e49dd376c14bc65cbaa3b990f3e",
-        "neural_10d_v2_path": "/production/world-expansion-neural/brachychiton-populneus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/brachychiton-populneus/dist/brachychiton-populneus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22409,8 +22409,8 @@
         ],
         "bytes": 1583872,
         "sha256": "2808e9bf86b5012ac71c7d0de73c60d9d779994d9d2fda04ad8207d59b68aaca",
-        "neural_10d_v2_path": "/production/world-expansion-neural/araucaria-cunninghamii/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/araucaria-cunninghamii/dist/araucaria-cunninghamii-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22462,8 +22462,8 @@
         ],
         "bytes": 1220672,
         "sha256": "bc23032ef12897173e9d3205cab41c03f1a943f23ffae97accbfc498aeb5bc15",
-        "neural_10d_v2_path": "/production/world-expansion-neural/nothofagus-moorei/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/nothofagus-moorei/dist/nothofagus-moorei-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22515,8 +22515,8 @@
         ],
         "bytes": 1505216,
         "sha256": "b1b179b16de80d5d31990e90a5b59d041b8e530dd40ee995e2d3810942db5ca4",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ficus-macrophylla/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ficus-macrophylla/dist/ficus-macrophylla-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22568,8 +22568,8 @@
         ],
         "bytes": 1222912,
         "sha256": "e8a3c9ea114285c565e38c6b6d7568cab1142ff56b1784ca8e2209d759b4ab6c",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ficus-virens/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ficus-virens/dist/ficus-virens-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22621,8 +22621,8 @@
         ],
         "bytes": 1672320,
         "sha256": "7719176bc1f1393da55d87215c6e15acd6e855d11f296de232d07d0dd26e87e2",
-        "neural_10d_v2_path": "/production/world-expansion-neural/melaleuca-quinquenervia/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/melaleuca-quinquenervia/dist/melaleuca-quinquenervia-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22674,8 +22674,8 @@
         ],
         "bytes": 1334848,
         "sha256": "2bccaa9724177ac667412c8304d2fe49c1fd97a11cfdeda10415684fa1343abb",
-        "neural_10d_v2_path": "/production/world-expansion-neural/licuala-ramsayi/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/licuala-ramsayi/dist/licuala-ramsayi-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22727,8 +22727,8 @@
         ],
         "bytes": 1402176,
         "sha256": "1d09cf5942f5144714f484bb3a517ac7a077ad1c96d5190b974e7ac473ea468c",
-        "neural_10d_v2_path": "/production/world-expansion-neural/archontophoenix-cunninghamiana/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/archontophoenix-cunninghamiana/dist/archontophoenix-cunninghamiana-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22780,8 +22780,8 @@
         ],
         "bytes": 1887232,
         "sha256": "74fc032f3a158576ee91f8b3cc8ff00a1421b81ff288cde1e0d165b5d647817d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pandanus-tectorius/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pandanus-tectorius/dist/pandanus-tectorius-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22833,8 +22833,8 @@
         ],
         "bytes": 1263232,
         "sha256": "695a422f8fa94b8297f0a21ef3276d5ad8907bea2a3155e96366dcd0bad7a9ec",
-        "neural_10d_v2_path": "/production/world-expansion-neural/rhizophora-stylosa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/rhizophora-stylosa/dist/rhizophora-stylosa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22886,8 +22886,8 @@
         ],
         "bytes": 1409088,
         "sha256": "795dbef36f3b27a8b4b9122241508aefb696219f2b7a0230a1976fbd3fad204f",
-        "neural_10d_v2_path": "/production/world-expansion-neural/wahlenbergia-gloriosa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/wahlenbergia-gloriosa/dist/wahlenbergia-gloriosa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22939,8 +22939,8 @@
         ],
         "bytes": 1594624,
         "sha256": "8e0712513023230f25051dd34c26c696b57c17ad9b56a1fb52798eaa16d49b94",
-        "neural_10d_v2_path": "/production/world-expansion-neural/telopea-speciosissima/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/telopea-speciosissima/dist/telopea-speciosissima-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -22992,8 +22992,8 @@
         ],
         "bytes": 1803840,
         "sha256": "70261568e6bff4bbdfd6ef77836565a2f58dc86b49171367b50999175ddadb3a",
-        "neural_10d_v2_path": "/production/world-expansion-neural/swainsona-formosa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/swainsona-formosa/dist/swainsona-formosa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -23045,8 +23045,8 @@
         ],
         "bytes": 1261184,
         "sha256": "cae54654ede551c8e842dcd511dfe472af16f55b75d9dd2d6ea01f38e6873265",
-        "neural_10d_v2_path": "/production/world-expansion-neural/nuytsia-floribunda/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/nuytsia-floribunda/dist/nuytsia-floribunda-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -23098,8 +23098,8 @@
         ],
         "bytes": 1212032,
         "sha256": "fcc01bbe5014237f5ce535b1fe35ba62648b20ba7d69b7c9291a00f29db81d2d",
-        "neural_10d_v2_path": "/production/world-expansion-neural/doryanthes-excelsa/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/doryanthes-excelsa/dist/doryanthes-excelsa-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -23151,8 +23151,8 @@
         ],
         "bytes": 1345280,
         "sha256": "37932782e8101a2c898c874e8d28374c3b83276bbd34752708a58ba29abee976",
-        "neural_10d_v2_path": "/production/world-expansion-neural/pterostylis-nutans/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/pterostylis-nutans/dist/pterostylis-nutans-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -23204,8 +23204,8 @@
         ],
         "bytes": 1344192,
         "sha256": "391b18d0479d96edadb62474003a02bf2f6c030eb19c970839e06b0d1e27bc20",
-        "neural_10d_v2_path": "/production/world-expansion-neural/omphalotus-nidiformis/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/omphalotus-nidiformis/dist/omphalotus-nidiformis-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -23257,8 +23257,8 @@
         ],
         "bytes": 1334400,
         "sha256": "29bf8ccf2424cfbc83dc3e31c0519f947a8fa58eeb10ebd587791fae57b54500",
-        "neural_10d_v2_path": "/production/world-expansion-neural/mycena-interrupta/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/mycena-interrupta/dist/mycena-interrupta-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       }
     },
     {
@@ -23280,8 +23280,8 @@
         ],
         "bytes": 1468928,
         "sha256": "ce579d376029a7f0c341cbcef65c08291ade344d3858d899ecb5f666b9fb3197",
-        "neural_10d_v2_path": "/production/world-expansion-neural/ptilonorhynchus-violaceus/output-archetype.10d",
-        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json"
+        "neural_10d_v2_path": "/intenteco/ptilonorhynchus-violaceus/dist/ptilonorhynchus-violaceus-pbr.10d",
+        "source_manifest": "C:/github/synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
       },
       "epoch_tags": [
         "Pre-2013",

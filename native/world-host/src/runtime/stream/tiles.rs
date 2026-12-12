@@ -492,7 +492,7 @@ mod tests {
             },
             terrain_mesh_10d: if mesh_bytes > 0 {
                 Some(TileMeshRef {
-                    url: format!("/production/open-world/{tile_id}.10d"),
+                    url: format!("/intenteco/cotter-bend-terrain/dist/world-tiles/{tile_id}.10d"),
                     sha256: SAMPLE_SHA.into(),
                     bytes: mesh_bytes,
                 })
