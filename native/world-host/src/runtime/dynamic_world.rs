@@ -1088,7 +1088,16 @@ pub(super) fn mount_10d_into_world(
                 }
             }
         }
-        let uploaded = world.portal.load_scene_assets(&assets)?;
+        let uploaded = match world.portal.load_scene_assets(&assets) {
+            Ok(uploaded) => uploaded,
+            Err(error) => {
+                assets.set_length(old_js_len);
+                if pushed_scene_asset {
+                    world.scene.assets.truncate(old_len);
+                }
+                return Err(error);
+            }
+        };
         let receipt: Value = serde_json::from_str(
             &js_sys::JSON::stringify(&uploaded)?
                 .as_string()
@@ -1123,6 +1132,29 @@ pub(super) fn mount_10d_into_world(
                     if pushed_scene_asset {
                         world.scene.assets.truncate(old_len);
                     }
+                    if old_js_len > 0 {
+                        if let Ok(restored) = world.portal.load_scene_assets(&assets) {
+                            if let Ok(Some(restored_str)) =
+                                js_sys::JSON::stringify(&restored).map(|s| s.as_string())
+                            {
+                                if let Ok(restored_receipt) =
+                                    serde_json::from_str::<Value>(&restored_str)
+                                {
+                                    let restored_scene = world.scene.clone();
+                                    if let Ok(instances) = super::instances::bind_resident(
+                                        &mut world.portal,
+                                        &restored_scene,
+                                        &restored_receipt,
+                                        None,
+                                    ) {
+                                        world.receipt["instances"] = instances;
+                                    }
+                                    world.receipt["upload"] = restored_receipt.clone();
+                                    world.upload = restored_receipt;
+                                }
+                            }
+                        }
+                    }
                 }
             }
         } else {
@@ -1136,6 +1168,27 @@ pub(super) fn mount_10d_into_world(
             assets.set_length(old_js_len);
             if pushed_scene_asset {
                 world.scene.assets.truncate(old_len);
+            }
+            if old_js_len > 0 {
+                if let Ok(restored) = world.portal.load_scene_assets(&assets) {
+                    if let Ok(Some(restored_str)) =
+                        js_sys::JSON::stringify(&restored).map(|s| s.as_string())
+                    {
+                        if let Ok(restored_receipt) = serde_json::from_str::<Value>(&restored_str) {
+                            let restored_scene = world.scene.clone();
+                            if let Ok(instances) = super::instances::bind_resident(
+                                &mut world.portal,
+                                &restored_scene,
+                                &restored_receipt,
+                                None,
+                            ) {
+                                world.receipt["instances"] = instances;
+                            }
+                            world.receipt["upload"] = restored_receipt.clone();
+                            world.upload = restored_receipt;
+                        }
+                    }
+                }
             }
         }
     } else {

@@ -5938,6 +5938,9 @@ fn request_local_river_habitat_stream(_state: &Shared, _w: &World) {}
 
 #[cfg(target_arch = "wasm32")]
 fn request_local_river_habitat_stream(state: &Shared, w: &World) {
+    if super::locomotion::current_regime() != ScaleRegime::LocalEnu {
+        return;
+    }
     // Cotter GIS region already embeds its own 129 river boulder/cobble/riffle placements in scene.json
     let is_gis_region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_some());
     if is_gis_region {
@@ -6062,6 +6065,9 @@ fn request_local_jayco_stream(_state: &Shared, _w: &mut World) {}
 
 #[cfg(target_arch = "wasm32")]
 fn request_local_jayco_stream(state: &Shared, w: &mut World) {
+    if super::locomotion::current_regime() != ScaleRegime::LocalEnu {
+        return;
+    }
     const JAYCO_ID: &str = "jayco-1980s-vintage-camper";
     const JAYCO_URL: &str =
         "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d";
@@ -6158,6 +6164,9 @@ fn request_local_explorer_stream(_state: &Shared, _w: &World) {}
 
 #[cfg(target_arch = "wasm32")]
 fn request_local_explorer_stream(state: &Shared, w: &World) {
+    if super::locomotion::current_regime() != ScaleRegime::LocalEnu {
+        return;
+    }
     if w.resident_js_assets.is_none() && w.ewm.is_none() {
         return;
     }
@@ -6501,6 +6510,9 @@ fn request_local_ambient_wildlife_stream(_state: &Shared, _w: &World) {}
 
 #[cfg(target_arch = "wasm32")]
 fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
+    if super::locomotion::current_regime() != ScaleRegime::LocalEnu {
+        return;
+    }
     if w.resident_js_assets.is_none() && w.ewm.is_none() {
         return;
     }

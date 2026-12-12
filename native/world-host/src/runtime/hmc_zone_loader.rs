@@ -1327,6 +1327,10 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
         let mut last_cam_anchor = [f64::MAX; 2];
 
         loop {
+            if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
+                sleep_zone_ms(500).await;
+                continue;
+            }
             let (cam_near, cam_xz) = state
                 .try_borrow()
                 .ok()

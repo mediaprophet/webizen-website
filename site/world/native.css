@@ -1121,7 +1121,7 @@ html.pointer-locked #native-world { cursor: none; }
 #native-proof-lab { position: fixed; z-index: 15; left: 20px; top: 56px; width: min(760px, calc(100vw - 40px)); max-height: calc(100dvh - 140px); padding: 0 20px; background: #f5f0e4; color: #24362e; border: 1px solid #d3c9ab; border-radius: 14px; box-shadow: 0 22px 64px rgba(4, 16, 20, 0.55); overflow: auto; }
 #native-proof-lab:not([open]) { width: auto; padding: 0 14px; color: #fff1d2; background: var(--glass-panel); border-color: var(--glass-border); border-radius: 999px; }
 #native-proof-lab > summary { padding: 9px 4px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
-#native-fallback { position: fixed; z-index: 20; top: 42%; left: 8%; background: #f5eedb; color: #17382f; padding: 24px; max-width: 72%; border-radius: 12px; }
+#native-fallback { position: fixed; z-index: 20; top: auto; bottom: 72px; left: 20px; background: #f5eedb; color: #17382f; padding: 14px 18px; max-width: min(460px, calc(100vw - 410px)); border-radius: 12px; }
 #webizen-gl-debug { position: fixed; z-index: 30; left: 20px; bottom: 70px; max-width: min(720px, 92vw); padding: 10px 12px; background: #102018ee; color: #ffe7b0; font: 11px/1.4 var(--font-mono); white-space: pre-wrap; pointer-events: none; }
 .terrain-source { position: fixed; z-index: 5; bottom: 95px; left: 20px; max-width: 520px; padding: 16px 20px; background: var(--glass-panel); border-left: 2px solid var(--accent-gold); border-radius: 12px; font-size: 12px; line-height: 1.55; }
 

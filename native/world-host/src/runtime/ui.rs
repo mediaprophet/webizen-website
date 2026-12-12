@@ -3445,20 +3445,6 @@ fn apply_tour_stop(
     let mode = MovementMode::from_str(stop.movement_mode).unwrap_or(MovementMode::ObserveOrbit);
     let _ = set_mode(w, mode)?;
 
-    w.goal.target = stop.target;
-    w.goal.yaw = stop.yaw;
-    w.goal.pitch = stop.pitch;
-    w.goal.zoom = stop.zoom;
-    if w.reduced {
-        w.camera = w.goal.clone();
-        set_camera(w)?;
-    }
-
-    let _ = set_rhizosphere_xray(w, stop.activate_rhizosphere);
-    if let Some(slug) = stop.focus_species_slug {
-        mark_species_discovered(slug);
-    }
-
     let alt_m = stop.altitude_m.unwrap_or_else(|| {
         let ground = super::locomotion::terrain_datum_at(
             stop.target[0] as f64,
@@ -3466,6 +3452,63 @@ fn apply_tour_stop(
         );
         (stop.target[1] as f64 - ground).max(0.0)
     });
+
+    if stop.id == "earth-solar-orbit" || stop.ocs_regime != "LocalEnu" {
+        if let Some(ewm) = w.ewm.as_mut() {
+            let prev = ewm.abort.borrow_mut().take();
+            super::stream::selection::abort_in_flight(prev.as_deref());
+            ewm.selection.place_id = stop.id.to_string();
+            ewm.enhancement_pending = false;
+            ewm.place_volume_pending = false;
+        }
+        super::set_space_water_hidden(w, true)?;
+        let flying_convertible = super::play::prepare_orbital_entry_from_place(alt_m);
+        let _ = super::locomotion::set_mode(w, MovementMode::FlyGlide)?;
+        let perspective = super::locomotion::with_core_mut(|core| {
+            core.pos = [0.0, alt_m, 0.0];
+            core.eye_y = alt_m;
+            core.yaw = stop.yaw;
+            core.pitch = stop.pitch;
+            core.regime = super::ocs_frames::select_regime_for_altitude_m(alt_m);
+            if flying_convertible {
+                core.set_third_person(true);
+            } else {
+                super::space_taxi::ensure_boarded_chase(core);
+            }
+            w.camera.yaw = core.yaw;
+            w.camera.pitch = core.pitch;
+            w.camera.zoom = if core.third_person {
+                super::space_taxi::CHASE_ZOOM
+            } else {
+                super::space_taxi::COCKPIT_FIRST_PERSON_ZOOM
+            };
+            w.camera.target = [0.0, 0.20, 0.0];
+            w.goal = w.camera.clone();
+            core.last_camera_target = w.goal.target;
+            core.perspective_str()
+        });
+        set_camera(w)?;
+        let regime_str = super::locomotion::current_regime().as_str();
+        w.receipt["movement_mode"] = json!(MovementMode::FlyGlide.as_str());
+        w.receipt["camera_perspective"] = json!(perspective);
+        w.receipt["ocs_regime"] = json!(regime_str);
+    } else {
+        super::set_space_water_hidden(w, false)?;
+        w.goal.target = stop.target;
+        w.goal.yaw = stop.yaw;
+        w.goal.pitch = stop.pitch;
+        w.goal.zoom = stop.zoom;
+        if w.reduced {
+            w.camera = w.goal.clone();
+            set_camera(w)?;
+        }
+    }
+
+    let _ = set_rhizosphere_xray(w, stop.activate_rhizosphere);
+    if let Some(slug) = stop.focus_species_slug {
+        mark_species_discovered(slug);
+    }
+
     let atmo = resolve_atmosphere_for_altitude(current_time_of_day(), alt_m);
     apply_atmosphere_spec(w, atmo);
 
