@@ -846,14 +846,62 @@ export class QualiaPortal {
      */
     set_tensor_projection_enabled(on: boolean): void;
     /**
+     * Configures slope-driven cascade/waterfall acceleration and plunge-pool boil parameters.
+     */
+    set_water_cascade(cascade_gain: number, plunge_pool_y: number, plunge_pool_radius_m: number): void;
+    /**
+     * Sets explicit CASE-2 bio-geo-optical water constituents (`CDOM` tannin g/m³,
+     * tripton clay/silt g/m³, chlorophyll mg/m³, dissolved air `[0..1]`, water
+     * temperature °C, salinity PSU, and biogenic surface thin-film thickness nm).
+     */
+    set_water_constituents(cdom_tannin_g_m3: number, tripton_clay_g_m3: number, chlorophyll_mg_m3: number, dissolved_air: number, water_temp_c: number, salinity_psu: number, thin_film_nm: number): void;
+    /**
+     * Configures the EMF observer spectrum band (`0=PhotopicVisible`,
+     * `1=RadioMicrowave`, `2=ThermalInfrared`, `3=UltravioletFluorescence`) and
+     * Maxwell-Fresnel Stokes linear polarization analyzer on the water surface.
+     */
+    set_water_emf_band(band_id: number, stokes_polarizer_gain: number, analyzer_angle_rad: number): void;
+    /**
      * Replace the water surface mesh using world-space XYZ triples and triangle indices.
      */
     set_water_geometry(positions_xyz: Float32Array, indices: Uint32Array): boolean;
+    /**
+     * Replaces the bounded analytic river/coastal obstacle list (`<= 8` records of
+     * `[center_x, crown_y, center_z, half_width_m, half_length_m, axis_x, axis_z, kind_id]`).
+     */
+    set_water_obstacles_packed(packed_f32x8: Float32Array): number;
+    /**
+     * Applies a named CASE-2 bio-geo-optical water environment profile
+     * (`"eucalyptus_blackwater"`, `"alluvial_clay_flood"`, `"intact_armored_stream"`,
+     * `"bioluminescent_surf"`, `"alpine_border_ice"`, `"monsoon_storm"`, or any
+     * `AquaRegime` name) and returns the active `AquaRegime` id.
+     */
+    set_water_profile(profile: string): number;
+    /**
+     * Applies an `AquaRegime` preset by numeric id (`0=Auto`, `1=Creek`, `2=River`,
+     * `3=RunningWater`, `4=RushingWater`, `5=Rapids`, `6=Waves`, `7=Ocean`,
+     * `8=Surf`, `9=Underwater`) with an optional flow direction angle in radians.
+     */
+    set_water_regime(regime_id: number, flow_angle_rad?: number | null): void;
+    /**
+     * Applies an `AquaRegime` preset by canonical name (`"river"`, `"creek"`,
+     * `"rapids"`, `"surf"`, `"ocean"`, `"underwater"`, etc.) and returns its `u32` id.
+     */
+    set_water_regime_named(regime: string, flow_angle_rad?: number | null): number;
     /**
      * Set water-surface appearance — RGBA colour, wave amplitude and
      * frequency, and mesh `quality` tier.
      */
     set_water_surface(r: number, g: number, b: number, alpha: number, wave_amplitude: number, wave_frequency: number, quality: number): void;
+    /**
+     * Replaces the bounded dynamic entity wake & radial splash emitters (`<= 7` records of
+     * `[origin_x, origin_z, start_time_s, radius_m, vel_x, vel_z, amplitude_m, kind_id]`).
+     */
+    set_water_wakes_packed(packed_f32x8: Float32Array): number;
+    /**
+     * Configures raindrop capillary impact ripples and travelling wind-gust catspaws.
+     */
+    set_water_weather(rain_intensity: number, wind_speed_m_s: number, wind_gustiness: number, wind_angle_rad: number): void;
     /**
      * Set linear-light temperature/tint biases in stops, each bounded to -1…+1.
      * Temperature warms red while cooling blue; positive tint favours green.
@@ -2870,8 +2918,17 @@ export interface InitOutput {
     readonly qualiaportal_set_telemetry: (a: number, b: number, c: number) => [number, number];
     readonly qualiaportal_set_temporal_slice: (a: number, b: number, c: number) => void;
     readonly qualiaportal_set_tensor_projection_enabled: (a: number, b: number) => void;
+    readonly qualiaportal_set_water_cascade: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly qualiaportal_set_water_constituents: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
+    readonly qualiaportal_set_water_emf_band: (a: number, b: number, c: number, d: number) => [number, number];
     readonly qualiaportal_set_water_geometry: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
+    readonly qualiaportal_set_water_obstacles_packed: (a: number, b: number, c: number) => [number, number, number];
+    readonly qualiaportal_set_water_profile: (a: number, b: number, c: number) => [number, number, number];
+    readonly qualiaportal_set_water_regime: (a: number, b: number, c: number) => [number, number];
+    readonly qualiaportal_set_water_regime_named: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly qualiaportal_set_water_surface: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => void;
+    readonly qualiaportal_set_water_wakes_packed: (a: number, b: number, c: number) => [number, number, number];
+    readonly qualiaportal_set_water_weather: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly qualiaportal_set_white_balance: (a: number, b: number, c: number) => number;
     readonly qualiaportal_shadows_available: (a: number) => number;
     readonly qualiaportal_sonic_token_pending: (a: number) => number;
@@ -3011,11 +3068,11 @@ export interface InitOutput {
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__462: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__463: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__471: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__472: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true__461: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true__470: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_d01a6b5a10283ad2___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_d01a6b5a10283ad2___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__true_: (a: number, b: number) => any;

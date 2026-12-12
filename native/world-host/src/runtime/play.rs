@@ -6984,7 +6984,7 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
         )
     });
 
-    // Clear terrestrial WTR1 blue river geometry whenever in space; restore on return to LocalEnu!
+    // Clear terrestrial .hmc river geometry & wakes whenever in space; restore on return to LocalEnu!
     super::set_space_water_hidden(w, regime_now != ScaleRegime::LocalEnu)?;
 
     let (

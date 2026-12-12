@@ -1746,6 +1746,87 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
         }
         let _ = w.portal.select_scene_animation_clip(joint, clip, CLIP_FADE_S);
     }
+    update_riparian_water_wakes(w)?;
+    Ok(())
+}
+
+fn update_riparian_water_wakes(w: &mut super::World) -> Result<(), JsValue> {
+    if w.water_hidden_for_space || w.reduced || w.scene.water.is_none() {
+        return Ok(());
+    }
+    let t_s = (w.last_frame * 0.001) as f64;
+    let mut wakes = Vec::with_capacity(3 * 8);
+
+    // 1. Pacific black duck (Anas superciliosa) gliding across the Field Studio billabong pool
+    let duck_phase = t_s * 0.14;
+    let duck_z = 16.5 + 7.5 * duck_phase.sin();
+    let duck_vz = 7.5 * 0.14 * duck_phase.cos();
+    let duck_x = catchment_river_x(duck_z) + 2.2 * (duck_phase * 1.7).cos();
+    let duck_vx = (catchment_river_x(duck_z + 0.5) - catchment_river_x(duck_z - 0.5)) * duck_vz
+        - 2.2 * 1.7 * 0.14 * (duck_phase * 1.7).sin();
+    wakes.extend_from_slice(&[
+        duck_x as f32,
+        duck_z as f32,
+        t_s as f32,
+        0.38_f32,
+        duck_vx as f32,
+        duck_vz as f32,
+        0.022_f32,
+        1.0_f32, // KelvinVesselOrSwimmer
+    ]);
+
+    // 2. Cotter Bend platypus (Ornithorhynchus anatinus) foraging upstream near the riffle sill
+    let plat_phase = t_s * 0.19 + 1.4;
+    let plat_z = -7.0 + 5.8 * plat_phase.cos();
+    let plat_vz = -5.8 * 0.19 * plat_phase.sin();
+    let plat_x = catchment_river_x(plat_z) - 1.6 * (plat_phase * 1.3).sin();
+    let plat_vx = (catchment_river_x(plat_z + 0.5) - catchment_river_x(plat_z - 0.5)) * plat_vz
+        - 1.6 * 1.3 * 0.19 * (plat_phase * 1.3).cos();
+    wakes.extend_from_slice(&[
+        plat_x as f32,
+        plat_z as f32,
+        t_s as f32,
+        0.32_f32,
+        plat_vx as f32,
+        plat_vz as f32,
+        0.018_f32,
+        1.0_f32,
+    ]);
+
+    // 3. Live explorer or vehicle wading/fording wake inside the active Cotter River channel
+    ENGINE.with(|e| {
+        let core = e.borrow();
+        if core.regime == ScaleRegime::LocalEnu {
+            let (px, pz) = (core.pos[0], core.pos[2]);
+            let river_dist = (px - catchment_river_x(pz)).abs();
+            let ground_y = core.ground_y();
+            if river_dist < 8.2 && ground_y <= CATCHMENT_WATER_LEVEL_M + 0.12 {
+                let speed = core.last_speed_mps;
+                if speed > 0.08 {
+                    let vx = core.last_move_dir[0] * speed;
+                    let vz = core.last_move_dir[1] * speed;
+                    let hull_r = if core.mode == MovementMode::DriveVehicle {
+                        1.35_f32
+                    } else {
+                        0.46_f32
+                    };
+                    let amp = ((speed * 0.016).clamp(0.018, 0.075)) as f32;
+                    wakes.extend_from_slice(&[
+                        px as f32,
+                        pz as f32,
+                        t_s as f32,
+                        hull_r,
+                        vx as f32,
+                        vz as f32,
+                        amp,
+                        1.0_f32,
+                    ]);
+                }
+            }
+        }
+    });
+
+    w.portal.set_water_wakes_packed(&wakes)?;
     Ok(())
 }
 

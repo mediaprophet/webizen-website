@@ -401,14 +401,35 @@ pub async fn boot() -> Result<(), JsValue> {
         }
     }
     let catalog = super::catalog::Catalog::from_host(&mut host).map_err(err)?;
-    let water_raw = bytes(&projected.water_url, 1024 * 1024).await?;
+    let water_raw = bytes(&projected.water_url, 16 * 1024 * 1024).await?;
     if hash(&water_raw) != projected.water_sha256 {
-        return Err(err("Water geometry digest mismatch"));
+        return Err(err("Water container digest mismatch"));
     }
     let mut scene = projected.scene;
     append_space_camp_enhancement_assets(&host, &mut scene);
     // Celestial globes Range in when ScaleRegime leaves LocalEnu (with mathematical cold-boot sphere synthesis).
-    scene.water = Some(super::scene_q42::water_from_bytes(&water_raw).map_err(err)?);
+    let parsed_water = super::scene_q42::water_from_bytes(&water_raw).map_err(err)?;
+    let water_format = if water_raw.starts_with(b"QBDL") {
+        "hmc"
+    } else {
+        "10d"
+    };
+    let water_regime = parsed_water
+        .hydrology
+        .as_ref()
+        .map(|h| h.regime.clone())
+        .unwrap_or_else(|| "river".into());
+    let water_profile = parsed_water
+        .hydrology
+        .as_ref()
+        .map(|h| h.profile.clone())
+        .unwrap_or_else(|| "eucalyptus_blackwater".into());
+    let water_obstacles = parsed_water
+        .hydrology
+        .as_ref()
+        .map(|h| h.obstacles_packed.len() / 8)
+        .unwrap_or(0);
+    scene.water = Some(parsed_water);
     let scene_graph_receipt = json!({
         "format":"q42",
         "url":scene_url,
@@ -423,6 +444,10 @@ pub async fn boot() -> Result<(), JsValue> {
         "first_paint":catalog.join.first_paint,
         "water_url":projected.water_url,
         "water_sha256":projected.water_sha256,
+        "water_format":water_format,
+        "water_regime":water_regime,
+        "water_profile":water_profile,
+        "water_obstacles":water_obstacles,
         "logic_url":projected.logic_url.clone()
     });
     let logic_url = projected.logic_url;
@@ -607,21 +632,7 @@ pub async fn boot() -> Result<(), JsValue> {
             && settings["markers_visible"].as_bool().unwrap_or(true),
     );
     if let Some(ref water) = scene.water {
-        let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
-        if admitted {
-            let cfg = &settings["water"];
-            let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
-            // Darker Australian eucalyptus-tannin / iron-rich olive-amber river tint with translucent shallow water
-            portal.set_water_surface(
-                0.13_f32,
-                0.16_f32,
-                0.09_f32,
-                0.62_f32,
-                cfg["amplitude"].as_f64().unwrap_or(0.025).max(0.048) as f32,
-                cfg["frequency"].as_f64().unwrap_or(1.0).max(2.1) as f32,
-                cfg["quality"].as_u64().unwrap_or(1).max(2) as u32,
-            );
-        }
+        super::apply_scene_water(&mut portal, water, &settings)?;
     }
     let reduced = web_sys::window()
         .unwrap()

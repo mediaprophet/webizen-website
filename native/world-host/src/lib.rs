@@ -66,6 +66,42 @@ pub mod pack_host {
             rustls::NamedGroup::X25519MLKEM768
         );
     }
+
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    #[test]
+    fn canonical_lush_woodland_water_hmc_passes_bundle_10d_and_q42_admission() {
+        let hmc_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../eco-intent/cotter-bend-river/dist/variants/lush-woodland-water.hmc");
+        let raw = std::fs::read(&hmc_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", hmc_path.display()));
+        assert_eq!(&raw[..4], b"QBDL");
+        let bundle = qualia_core_db::bundle::BundleReader::parse(&raw).expect("valid QBDL .hmc");
+        for entry in bundle.entries() {
+            assert!(
+                bundle.verify_entry(&entry.key),
+                "SHA-256 mismatch on {}",
+                entry.key
+            );
+        }
+        let geom = bundle
+            .get("geometry/water-surface.10d")
+            .expect("geometry/water-surface.10d present");
+        let mesh = qualia_core_db::render::compile_10d::decode_10d_mesh(geom)
+            .expect("valid Holographic 10D v2 water surface");
+        assert_eq!(mesh.positions.len(), 903);
+        assert_eq!(mesh.triangles.len(), 1536);
+        let q42 = bundle
+            .get("ontology/hydrology.q42")
+            .expect("ontology/hydrology.q42 present");
+        let vol = qualia_core_db::q42::q42_volume::WasmSliceQ42Reader::open(q42)
+            .expect("valid Q42VOL v4 hydrology graph");
+        assert_eq!(vol.version(), 4);
+        assert!(vol.collect_all_quins().expect("quins").len() >= 100);
+        let emf = bundle
+            .get("fields/water-optics.emf")
+            .expect("fields/water-optics.emf present");
+        assert_eq!(&emf[..8], b"Q42EMF64");
+    }
 }
 
 #[cfg(target_arch = "wasm32")]

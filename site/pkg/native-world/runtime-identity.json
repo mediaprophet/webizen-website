@@ -3,11 +3,11 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 14126354,
-    "sha256": "4fcecdb417dfb9d6dc47ea87ea7d808aef84b7b99b2a9e83f01cf85998b1d64c"
+    "bytes": 14156686,
+    "sha256": "4aa400d27cba557933ea2f7707e3894088e418f5429824b223aa8e9b35b22a94"
   },
-  "generated_loader_sha256": "8cac162b790177ecfaee6028f8333b626e26d44448ca1686650c6c6b0c450003",
-  "host_source_fingerprint": "12bcbf0e574f18f7b295e6fb02d33e0232712e110ab43e855d85e42b5b2caad7",
+  "generated_loader_sha256": "1c04d9ca09e0e18a1f26fe1bc076f0eeaab7cf0dc794ce6c6577fe6a4fd7765d",
+  "host_source_fingerprint": "8b5540ca421ce14b2cc55a8b5f77d78070fdf102f6b7644d3fe6148b45c61d26",
   "cargo_lock_sha256": "da726ca18672fae0c7ebc66ad0436ebe49af0eedb9ebb22087ffaf80bb3bd588",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
@@ -166,14 +166,11 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "2af555974823e583275555d9aca74d18c38c2262",
-    "tracked_dirty": [
-      " M crates/qualia-core-db/src/render/portal/scene_mesh.rs",
-      " M crates/qualia-core-db/src/render/portal/scene_mesh_tests.rs"
-    ],
+    "revision": "6dd238b3977734dda4368c62c635699accc27ef6",
+    "tracked_dirty": [],
     "untracked_source_files": [],
-    "source_fingerprint": "939b29f465c50943f3374aade52ef53cd83367924db3de9d470e5982311720a1",
-    "source_file_count": 4029
+    "source_fingerprint": "123bb36227bc8a46d81e81ad74d5931b293db65021bc3db241746d79e0b8443f",
+    "source_file_count": 4031
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "qualification": "local-preview"

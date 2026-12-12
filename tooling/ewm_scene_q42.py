@@ -1,8 +1,8 @@
 """Compile the lush-woodland scene graph to Q42VOL v4 CBOR-LD SuperBlocks.
 
 Turtle is the producer RDF. Visitors never read the Q42 file. UnifiedVolumeBuilder
-writes CBOR-LD SuperBlocks of NQuins. Water geometry is an exact binary sidecar
-(WTR1). scene.json is a producer-only historical assembler dump.
+writes CBOR-LD SuperBlocks of NQuins. Water geometry and hydrology ship in the
+canonical `.hmc` (`QBDL`) bundle `lush-woodland-water.hmc`.
 
 Literal terms are RDF-typed (IRI, number, boolean, text). Vectors are numeric
 components, not JSON arrays. streaming.default stays false. The InventoryVerifier
@@ -83,9 +83,10 @@ def main() -> int:
     if not positions or not indices:
         raise SystemExit("Woodland scene is missing water geometry")
 
-    water_path = OUT_DIR / "water.bin"
-    write_water(water_path, positions, indices)
-    water_sha = sha256(water_path)
+    water_hmc = ROOT.parent / "eco-intent/cotter-bend-river/dist/variants/lush-woodland-water.hmc"
+    if not water_hmc.is_file():
+        raise SystemExit(f"Missing canonical water .hmc bundle: {water_hmc}")
+    water_sha = sha256(water_hmc)
 
     triples: list[list[str]] = []
 
@@ -96,7 +97,7 @@ def main() -> int:
     fact(WORLD, "schema", "webizen.native-world/v1")
     fact(WORLD, "units", "metres")
     fact(WORLD, "up", "+Y")
-    fact(WORLD, "waterGeometry", "/production/lush-woodland/water.bin")
+    fact(WORLD, "waterGeometry", "/intenteco/cotter-bend-river/dist/variants/lush-woodland-water.hmc")
     fact(WORLD, "waterSha256", water_sha)
     fact(WORLD, "hasLogicVolume", "/data/ewm/camp.q42")
     if scene.get("triangle_count") is not None:

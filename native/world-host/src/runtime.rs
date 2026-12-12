@@ -105,8 +105,8 @@ struct World {
     /// Space-camp celestial globes. EWM catchment does not retain `resident_js_assets`,
     /// so these Range in as their own GPU scene once `ScaleRegime != LocalEnu`.
     celestial_js_assets: Option<js_sys::Array>,
-    /// Tracks whether the static terrestrial `WTR1` river geometry and tensor markers
-    /// have been cleared while `ScaleRegime != LocalEnu` so no blue river ribbon leaks into space.
+    /// Tracks whether terrestrial `.hmc` river geometry, wakes, and tensor markers
+    /// have been cleared while `ScaleRegime != LocalEnu` so no river ribbon leaks into space.
     water_hidden_for_space: bool,
 }
 struct EwmLive {
@@ -145,6 +145,8 @@ pub(crate) struct Asset {
 pub(crate) struct Water {
     pub(crate) positions: Vec<f32>,
     pub(crate) indices: Vec<u32>,
+    #[serde(default)]
+    pub(crate) hydrology: Option<scene_q42::WaterHydrologyConfig>,
 }
 #[derive(Clone, Deserialize)]
 pub(crate) struct Scene {
@@ -239,9 +241,62 @@ async fn json_file(path: &str, limit: usize) -> Result<Value, JsValue> {
 fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
+pub(super) fn apply_scene_water(
+    portal: &mut QualiaPortal,
+    water: &Water,
+    settings: &Value,
+) -> Result<bool, JsValue> {
+    if let Some(ref hyd) = water.hydrology {
+        portal.set_water_regime_named(&hyd.regime, hyd.flow_angle_rad)?;
+        portal.set_water_profile(&hyd.profile)?;
+        portal.set_water_surface(
+            hyd.colour_rgba[0],
+            hyd.colour_rgba[1],
+            hyd.colour_rgba[2],
+            hyd.colour_rgba[3],
+            hyd.wave_amplitude,
+            hyd.wave_frequency,
+            hyd.quality_tier,
+        );
+        portal.set_water_emf_band(
+            hyd.emf_band_id,
+            hyd.stokes_polarizer_gain,
+            hyd.stokes_analyzer_angle_rad,
+        )?;
+        portal.set_water_weather(
+            hyd.weather[0],
+            hyd.weather[1],
+            hyd.weather[2],
+            hyd.weather[3],
+        )?;
+        portal.set_water_cascade(hyd.cascade[0], hyd.cascade[1], hyd.cascade[2])?;
+        if !hyd.obstacles_packed.is_empty() {
+            portal.set_water_obstacles_packed(&hyd.obstacles_packed)?;
+        }
+    }
+    let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
+    if admitted && water.hydrology.is_none() {
+        let cfg = &settings["water"];
+        let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
+        portal.set_water_regime_named("river", Some(1.111))?;
+        portal.set_water_profile("eucalyptus_blackwater")?;
+        portal.set_water_surface(
+            0.11_f32,
+            0.16_f32,
+            0.09_f32,
+            0.66_f32,
+            cfg["amplitude"].as_f64().unwrap_or(0.025).max(0.048) as f32,
+            cfg["frequency"].as_f64().unwrap_or(1.0).max(2.15) as f32,
+            cfg["quality"].as_u64().unwrap_or(1).max(2) as u32,
+        );
+    }
+    Ok(admitted)
+}
+
 fn set_space_water_hidden(w: &mut World, hide: bool) -> Result<(), JsValue> {
     if hide {
         if !w.water_hidden_for_space {
+            w.portal.set_water_wakes_packed(&[])?;
             w.portal.set_water_geometry(&[], &[])?;
             w.water_hidden_for_space = true;
         }
