@@ -18,28 +18,40 @@ def add(relative):
     files.add(p.relative_to(ROOT).as_posix())
 
 def tree(relative, suffixes=None):
-    for directory, children, names in os.walk(ROOT / relative):
-        children[:] = [name for name in children if name not in ('target', '__pycache__', '.git')]
+    base = ROOT / relative
+    if not base.is_dir():
+        return
+    for directory, children, names in os.walk(base):
+        children[:] = [
+            name
+            for name in children
+            if not name.startswith('target') and name not in ('__pycache__', '.git')
+        ]
         for name in names:
             p=Path(directory)/name
             if suffixes is None or p.suffix in suffixes:
                 add(p.relative_to(ROOT))
 
-for r in ['site/aaa-proof.html','site/aaa-full-proof.html','site/aaa-instanced-proof.html','site/terrain-proof.html',
-          'site/atlas/index.html','site/atlas/ecosystem.css','site/journey/index.html','site/journey/journey.css',
+if (ROOT / 'production').exists():
+    raise ValueError('Legacy production/ directory must not exist in webizen-website (assets belong in standalone intenteco/* and qualia-poiesis/* repositories)')
+
+for r in ['site/index.html','site/native.html',
+          'site/aaa-proof.html','site/aaa-full-proof.html','site/aaa-instanced-proof.html','site/terrain-proof.html',
+          'site/atlas/index.html','site/atlas/world-expansion.html','site/atlas/ecosystem.css',
+          'site/journey/index.html','site/journey/journey.css',
           'site/world/native.css','site/world/living-world.vibe','site/world/terrain-proof.vibe',
-          'production/aaa-proof/scene.json','production/aaa-proof/scene-full.json',
-          'production/aaa-field/manifest.json','production/aaa-field/light-field.vibe',
-          'production/aaa-field/admission.json','production/aaa-terrain/integration.json',
-          'production/native_bridge.py']:
+          'site/realms/public-construct.vibe','site/realms/field-studio-camp.vibe',
+          'site/realms/cotter-community-grounds.vibe','site/realms/heliosphere-tour.vibe',
+          'data/ewm/construct-graph.q42','data/ewm/construct-directory.q42',
+          'data/ewm/catalog.q42','data/ewm/species-catalog.q42','data/ewm/cosmos-catalog.q42',
+          'data/ewm/realms/public-construct.q42','data/ewm/realms/field-studio-camp.q42',
+          'data/ewm/realms/cotter-community-grounds.q42','data/ewm/realms/heliosphere-tour.q42']:
     add(r)
 for p in (ROOT/'site/pkg/native-world').iterdir():
     if p.is_file() and p.name != '.gitignore':
         add(p.relative_to(ROOT))
 for r in ['native/world-host','native/data-pack-builder','publication/generated',
-          'plans/aaa-overhaul','production/aaa-field/assets',
-          'production/aaa-environment/inputs','production/aaa-terrain/inputs',
-          'production/native-world/inputs']:
+          'plans/aaa-overhaul']:
     tree(r)
 for row in json.loads((ROOT/'evidence/aaa-data/handoff.json').read_text(encoding="utf-8"))['files']:
     p=ROOT/row['relative_path']
@@ -51,9 +63,7 @@ for row in json.loads((ROOT/'tooling/native-host/production-handoff.json').read_
     if hashlib.sha256(p.read_bytes()).hexdigest()!=row['sha256']:
         raise ValueError(f'Production handoff changed: {p}')
     add(row['path'])
-for r in ['production/aaa-proof/scene.json','production/aaa-proof/scene-full.json',
-          'production/aaa-instancing/scene.json',
-          'data/publications/aaa/terrain-model-v2/scene.json']:
+for r in ['data/publications/aaa/terrain-model-v2/scene.json']:
     scene=json.loads((ROOT/r).read_text(encoding="utf-8"))
     for asset in scene['assets']+scene.get('textures',[]):
         if not isinstance(asset,dict) or 'url' not in asset: continue
@@ -65,9 +75,8 @@ for r in ['production/aaa-proof/scene.json','production/aaa-proof/scene-full.jso
             link=asset.get(key)
             if isinstance(link,str) and link.startswith('/'):
                 add(link.lstrip('/'))
-for r in ['production/aaa-proof','production/aaa-terrain','production/aaa-environment','production/aaa-instancing','production/native-world',
-          'production/aaa-field','tooling','tests']:
-    tree(r,{'.rs','.toml','.lock','.py','.ps1','.vibe','.md','.json','.cjs'})
+for r in ['tooling','tests']:
+    tree(r,{'.rs','.toml','.lock','.py','.ps1','.vibe','.md','.json','.cjs','.mjs'})
 for r in ['evidence/aaa-browser','evidence/aaa-full-browser','evidence/aaa-terrain-browser',
           'evidence/aaa-art','evidence/aaa-data','evidence/aaa-field','evidence/aaa-performance',
           'evidence/aaa-instanced-browser','evidence/aaa-production-http','evidence/aaa-production-browser']:
@@ -76,8 +85,6 @@ add('evidence/AAA-IMPLEMENTATION-REVIEW.md')
 def pin(relative,digest):
     if hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()!=digest:
         raise ValueError(f'Publication pin changed: {relative}')
-field=json.loads((ROOT/'production/aaa-field/manifest.json').read_text(encoding="utf-8"))['emf']
-pin(field['url'].lstrip('/'),field['sha256'])
 identity=json.loads((ROOT/'site/pkg/native-world/runtime-identity.json').read_text(encoding="utf-8"))
 pin('site'+identity['wasm']['url'],identity['wasm']['sha256'])
 pin('site/pkg/native-world/webizen_world.js',identity['generated_loader_sha256'])
