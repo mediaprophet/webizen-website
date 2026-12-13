@@ -667,7 +667,26 @@ pub async fn fetch_hmc_package_selective(
         return Ok(cached);
     }
 
-    let (probe, entries) = probe_remote_hmc_directory(url).await?;
+    let candidates = super::candidate_fetch_urls(url);
+    let mut resolved_url = url.to_string();
+    let mut probe_result = None;
+    let mut last_err = None;
+    for candidate in &candidates {
+        match probe_remote_hmc_directory(candidate).await {
+            Ok(ok) => {
+                resolved_url = candidate.clone();
+                probe_result = Some(ok);
+                break;
+            }
+            Err(e) => {
+                last_err = Some(e);
+            }
+        }
+    }
+    let (probe, entries) = match probe_result {
+        Some(ok) => ok,
+        None => return Err(last_err.unwrap_or_else(|| super::err("No HMC candidate URLs"))),
+    };
     let mut transferred_bytes = BUNDLE_HEADER_SIZE + probe.index_length as usize;
     let plan = plan_selective_hmc_fetches(&entries);
 
@@ -698,7 +717,7 @@ pub async fn fetch_hmc_package_selective(
             | SelectiveFetchKind::P64 => MAX_FULL_EMF_ENTRY_BYTES,
             SelectiveFetchKind::EmfHeaderPrefix => EMF_HEADER_PREFIX_BYTES as usize,
         };
-        let bytes = fetch_byte_range(url, item.start, item.end_inclusive, cap).await?;
+        let bytes = fetch_byte_range(&resolved_url, item.start, item.end_inclusive, cap).await?;
         transferred_bytes = transferred_bytes.saturating_add(bytes.len());
         if item.verify_full_sha256 {
             verify_ranged_entry_sha256(&item.entry, &bytes).map_err(super::err)?;

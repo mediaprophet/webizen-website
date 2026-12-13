@@ -37,6 +37,7 @@ pub const EWM_CACHE_NAME: &str = "webizen-ewm-v2-content-addressed";
 pub const CATCHMENT_PLACE_Q42: &str = "/data/ewm/places/se-australia-catchment.q42";
 pub const CATCHMENT_TERRAIN_LOD0_ID: &str = "catchment-600m-lod0";
 pub const CATCHMENT_TERRAIN_LOD1_ID: &str = "catchment-600m-lod1";
+pub const CATCHMENT_ROADS_ID: &str = "cotter-bend-roads";
 pub const CATCHMENT_WATER_ID: &str = "catchment-600m-water";
 
 thread_local! {
@@ -60,6 +61,13 @@ const DEFAULT_TERRAIN_LOD1_SHA: &str =
     "5cfe9b46cd0bfc18ff2ae256d0b1f78d211da179a6b993d7e77d24d4ec6a362f";
 const DEFAULT_TERRAIN_LOD1_BYTES: u64 = 1_851_896;
 const DEFAULT_TERRAIN_LOD1_TRIS: u64 = 28_800;
+
+const DEFAULT_ROADS_URL: &str =
+    "/intenteco/cotter-bend-terrain/dist/variants/cotter-bend-roads.10d";
+const DEFAULT_ROADS_SHA: &str =
+    "627ad8f6a20b3e4661bbdda76530df081df02fc42a22880ab019323a15d03d1f";
+const DEFAULT_ROADS_BYTES: u64 = 208_640;
+const DEFAULT_ROADS_TRIS: u64 = 8_400;
 
 const DEFAULT_WATER_URL: &str =
     "/intenteco/cotter-bend-river/dist/variants/catchment-600m-water.10d";
@@ -2133,6 +2141,26 @@ pub(super) fn spawn_catchment_streaming_loop(
                     colour: [0.32, 0.42, 0.24, ground_opacity],
                     bytes: terrain_bytes,
                     triangles: terrain_tris,
+                },
+            );
+
+            // 1b. Pinned Cotter Bend Valley Road, gravel camp access track, clearing pad,
+            //     roadside guide posts & riverbank granite boulders (conformed to catchment_height_at).
+            desired.push(selection::DesiredAsset {
+                id: CATCHMENT_ROADS_ID.to_string(),
+                lod_level: selection::LodLevel::Lod0,
+                bytes: DEFAULT_ROADS_BYTES,
+                triangles: DEFAULT_ROADS_TRIS,
+                pinned: true,
+            });
+            meta_map.insert(
+                CATCHMENT_ROADS_ID.to_string(),
+                StreamAssetMeta {
+                    url: DEFAULT_ROADS_URL.to_string(),
+                    sha256: DEFAULT_ROADS_SHA.to_string(),
+                    colour: [1.0, 1.0, 1.0, 1.0],
+                    bytes: DEFAULT_ROADS_BYTES,
+                    triangles: DEFAULT_ROADS_TRIS,
                 },
             );
 

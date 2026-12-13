@@ -228,8 +228,8 @@
           "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-lod2-0dfae1a76047.10d"
         },
         "aboveground_lod1": {
-          "bytes": 388864,
-          "sha256": "6d72dadb5d174ae425bc95ebf7a3884bde9cd596edcb3d2cc5cd088761a1dfb3",
+          "bytes": 849920,
+          "sha256": "668d39b7401aafe672a05a3766be5fa73cc01d30041bf79e91bc8ccc547157c2",
           "vertices": 17560,
           "triangles": 21443,
           "bounds_min": [
@@ -250,10 +250,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-camaldulensis-aboveground_lod1-6d72dadb5d17.10d",
+          "file": "eucalyptus-camaldulensis-aboveground_lod1-668d39b7401a.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-aboveground_lod1-6d72dadb5d17.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-aboveground_lod1-6d72dadb5d17.10d"
+          "local_url": "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-aboveground_lod1-668d39b7401a.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-aboveground_lod1-668d39b7401a.10d"
         },
         "rhizosphere": {
           "bytes": 103488,
@@ -416,8 +416,8 @@
           "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod2-77e1aac339bb.10d"
         },
         "aboveground_lod1": {
-          "bytes": 346684,
-          "sha256": "be1a2b5de7c1f8d2136e8cba1606faf385546919c9b6251ce6b2b014e59a42f4",
+          "bytes": 737152,
+          "sha256": "da569e6a023fb1a4f37db629475034ac8d417ec95862b640f3eabf47f0d2e5e3",
           "vertices": 16125,
           "triangles": 20112,
           "bounds_min": [
@@ -438,10 +438,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-dalrympleana-aboveground-lod1.10d",
+          "file": "eucalyptus-dalrympleana-aboveground_lod1-da569e6a023f.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d"
+          "local_url": "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground_lod1-da569e6a023f.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-aboveground_lod1-da569e6a023f.10d"
         },
         "rhizosphere": {
           "bytes": 84336,
@@ -604,8 +604,8 @@
           "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/lods/eucalyptus-regnans-lod2-b4e0b115abdf.10d"
         },
         "aboveground_lod1": {
-          "bytes": 399040,
-          "sha256": "d717d9d1fd4dc08c6abacdb8eaa6e908432ca63259af0af7d3a76529dd4ae510",
+          "bytes": 842368,
+          "sha256": "9783ec16ba26ab8e6217078674efacc30e42c3e3ee1924e1982ecc4974baad27",
           "vertices": 17751,
           "triangles": 21797,
           "bounds_min": [
@@ -626,10 +626,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-regnans-aboveground_lod1-d717d9d1fd4d.10d",
+          "file": "eucalyptus-regnans-aboveground_lod1-9783ec16ba26.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/eucalyptus-regnans/dist/lods/eucalyptus-regnans-aboveground_lod1-d717d9d1fd4d.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/lods/eucalyptus-regnans-aboveground_lod1-d717d9d1fd4d.10d"
+          "local_url": "/intenteco/eucalyptus-regnans/dist/lods/eucalyptus-regnans-aboveground_lod1-9783ec16ba26.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/lods/eucalyptus-regnans-aboveground_lod1-9783ec16ba26.10d"
         },
         "rhizosphere": {
           "bytes": 60480,
@@ -792,8 +792,8 @@
           "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/lods/eucalyptus-melliodora-lod2-567fd0240e94.10d"
         },
         "aboveground_lod1": {
-          "bytes": 382784,
-          "sha256": "b4697d98868e4f63da804e8f7aafed1a7576966f442f59fd332fbae65e32305e",
+          "bytes": 847552,
+          "sha256": "13186f6cea71351567941878cc1b4acd4c6850b759af34d517fbe5f9faa08ad9",
           "vertices": 17135,
           "triangles": 20513,
           "bounds_min": [
@@ -814,10 +814,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
+          "file": "eucalyptus-melliodora-aboveground_lod1-13186f6cea71.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/eucalyptus-melliodora/dist/lods/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/lods/eucalyptus-melliodora-aboveground_lod1-b4697d98868e.10d"
+          "local_url": "/intenteco/eucalyptus-melliodora/dist/lods/eucalyptus-melliodora-aboveground_lod1-13186f6cea71.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/lods/eucalyptus-melliodora-aboveground_lod1-13186f6cea71.10d"
         },
         "rhizosphere": {
           "bytes": 93056,
@@ -980,8 +980,8 @@
           "remote_url": "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/lods/banksia-integrifolia-lod2-0b9eb4c05725.10d"
         },
         "aboveground_lod1": {
-          "bytes": 455360,
-          "sha256": "9e2a0b966e147bc93398b78f69516e5b3722a39d69e981ede6e8d785367256c4",
+          "bytes": 733888,
+          "sha256": "1a92bdff4c3d3484946038a79844a9d8dd8b7d30edfdbeabaf9d6c1702422f07",
           "vertices": 20488,
           "triangles": 24800,
           "bounds_min": [
@@ -1002,10 +1002,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "banksia-integrifolia-aboveground_lod1-9e2a0b966e14.10d",
+          "file": "banksia-integrifolia-aboveground_lod1-1a92bdff4c3d.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/banksia-integrifolia/dist/lods/banksia-integrifolia-aboveground_lod1-9e2a0b966e14.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/lods/banksia-integrifolia-aboveground_lod1-9e2a0b966e14.10d"
+          "local_url": "/intenteco/banksia-integrifolia/dist/lods/banksia-integrifolia-aboveground_lod1-1a92bdff4c3d.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/lods/banksia-integrifolia-aboveground_lod1-1a92bdff4c3d.10d"
         },
         "rhizosphere": {
           "bytes": 164736,
@@ -1168,8 +1168,8 @@
           "remote_url": "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/lods/acacia-pycnantha-lod2-762e0ae5da8e.10d"
         },
         "aboveground_lod1": {
-          "bytes": 420288,
-          "sha256": "7b72ea15ecd704690b76ee8987d80fbcbe59f93152a42bea7069e93fc41c34fa",
+          "bytes": 734720,
+          "sha256": "cfdba07ae27711de6d3e2de1deaac87867e39c88699b05223851e3dc41ca6c5a",
           "vertices": 18813,
           "triangles": 22896,
           "bounds_min": [
@@ -1190,10 +1190,10 @@
             "ManifoldIdentityV2",
             "Section(18)"
           ],
-          "file": "acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
+          "file": "acacia-pycnantha-aboveground_lod1-cfdba07ae277.10d",
           "distance_band_m": "25-90m (y >= -0.30m)",
-          "local_url": "/intenteco/acacia-pycnantha/dist/lods/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d",
-          "remote_url": "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/lods/acacia-pycnantha-aboveground_lod1-7b72ea15ecd7.10d"
+          "local_url": "/intenteco/acacia-pycnantha/dist/lods/acacia-pycnantha-aboveground_lod1-cfdba07ae277.10d",
+          "remote_url": "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/lods/acacia-pycnantha-aboveground_lod1-cfdba07ae277.10d"
         },
         "rhizosphere": {
           "bytes": 158912,
@@ -1257,7 +1257,7 @@
       "natural_sway_freq_hz": 0.85,
       "mycorrhizal_type": "AM + Saprotrophic Bryophyte-Fungal Guild",
       "rhizosphere_signaling": "0.1-50 Hz mycelial action potentials; gully moisture buffering; glomalin & C/P/N exudate fluxes",
-      "custodial_country": "Wurundjeri Country (Yarra Ranges, Upper Yarra & Dandenong Ranges, VIC); Taungurung Country (North-Central Highlands & Goulburn Catchment, VIC); Gunai/Kurnai Country (Strzelecki Ranges, Tarra-Bulga & Gippsland, VIC); Gadubanud Country (Otway Ranges, VIC); Palawa / Lutruwita Country (Tasmania — Tarkine, Huon, Derwent & Bass Strait Islands)",
+      "custodial_country": "Wurundjeri Country (Yarra Ranges, Upper Yarra & Dandenong Ranges, VIC); Taungurung Country (North-Central Highlands & Goulburn Catchment, VIC); Gunai/Kurnai Country (Strzelecki Ranges, Tarra-Bulga & Gippsland, VIC); Gadubanud Country (Otway Ranges, VIC); Palawa / Lutruwita Country (Tasmania \u2014 Tarkine, Huon, Derwent & Bass Strait Islands)",
       "call_name": "",
       "call_fundamental_hz": 0.0,
       "placement_count": 34,
@@ -3557,7 +3557,7 @@
       "catchment_zone": "riparian-floodplain",
       "locomotion_class": "sessile_flora",
       "natural_sway_freq_hz": 2.0,
-      "mycorrhizal_type": "AM + Epichloë Endophyte Pasture Sward Symbiosis",
+      "mycorrhizal_type": "AM + Epichlo\u00eb Endophyte Pasture Sward Symbiosis",
       "rhizosphere_signaling": "0.1-30 Hz pasture sward root exudate & alkaloid defense signaling",
       "custodial_country": "Bunurong & Gunaikurnai Country (Gippsland, VIC); Bunurong & Gunaikurnai Country (Gippsland, VIC)",
       "call_name": "",

@@ -1,0 +1,39 @@
+@prefix rel: <https://webizen.au/relation/> .
+@prefix loadout: <https://webizen.au/loadout/> .
+@prefix asset: <https://webizen.au/scene/asset/> .
+@prefix place: <https://webizen.au/catalog/place/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+loadout:tim-field-camp
+    a loadout:UserCampLoadout ;
+    rdfs:label "Tim's Cotter Bend Field Camp Loadout" ;
+    rel:ownerHandle "tim" ;
+    rel:anchoredAtPlace place:field-studio ;
+    rel:separableFromPlace true ;
+    rel:hasVehicle asset:car-passat-b7 ;
+    rel:hasCamper asset:jayco-1980s-vintage-camper ;
+    rel:hasCommsUnit asset:starlink-mini ;
+    rel:hasPowerArray asset:solar-array-two, asset:solar-array-three ;
+    rel:starlinkMountRule "seated_flush_on_unpacked_jayco_roof_stowed_when_packed" ;
+    rel:solarPowerCableRule "routed_grounded_dc_cables_to_jayco_battery_box" ;
+    rel:hitchInterlockRule "pack_camper_before_hitching_to_vehicle" .
+
+asset:car-passat-b7
+    rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" ;
+    rel:role "UserOwnedVehicle" .
+
+asset:jayco-1980s-vintage-camper
+    rel:hmcArchiveUrl "/poiesis/jayco-vintage-windup-camper/dist/jayco-vintage-windup-camper.hmc" ;
+    rel:role "UserOwnedCamper" .
+
+asset:starlink-mini
+    rel:hmcArchiveUrl "/poiesis/starlink-mini-terminal/dist/starlink-mini-terminal.hmc" ;
+    rel:role "UserOwnedComms" .
+
+asset:solar-array-two
+    rel:hmcArchiveUrl "/poiesis/portable-folding-solar-array/dist/portable-folding-solar-array.hmc" ;
+    rel:role "UserOwnedPower" .
+
+asset:solar-array-three
+    rel:hmcArchiveUrl "/poiesis/portable-folding-solar-array/dist/portable-folding-solar-array.hmc" ;
+    rel:role "UserOwnedPower" .
