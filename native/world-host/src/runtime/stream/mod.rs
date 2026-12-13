@@ -548,8 +548,6 @@ pub async fn load_first_paint(
 
     let ids = catalog.first_paint.clone();
     let declared_bytes = catalog.declared_bytes;
-    let declared_tri = catalog.declared_triangles;
-    let declared_vtx = catalog.declared_vertices;
     if declared_bytes == 0 || declared_bytes > 17 * 1024 * 1024 {
         return Err(err("EWM first-paint byte budget refused"));
     }
@@ -582,6 +580,10 @@ pub async fn load_first_paint(
     let mut plan_specs = Vec::new();
     let mut selected: Vec<CatalogEntry> = Vec::new();
     for id in &ids {
+        // Never flash legacy cauliflower-blob trees on first paint; real intenteco species stream immediately.
+        if is_legacy_replaced_by_catchment(id.as_str()) && id != "habitat-terrain" {
+            continue;
+        }
         let row = catalog
             .entry(id)
             .cloned()
@@ -602,6 +604,8 @@ pub async fn load_first_paint(
         });
         selected.push(row);
     }
+    let declared_tri: u64 = selected.iter().map(|r| r.triangles).sum();
+    let declared_vtx: u64 = selected.iter().map(|r| r.vertices).sum();
     if plan_specs.len() > 64 {
         return Err(err("EWM window exceeds 64"));
     }
@@ -876,6 +880,7 @@ pub fn select_catchment_terrain_for_tier<'a>(
 /// live `intenteco` species cohort are admitted.
 pub fn is_legacy_replaced_by_catchment(id: &str) -> bool {
     id == "habitat-terrain"
+        || id == "canberra-reference-terrain"
         || id == "prototype-eucalyptus-lush-near"
         || id == "prototype-eucalyptus-lush-mid"
         || id.starts_with("lush-lush-near")
@@ -907,28 +912,25 @@ pub fn select_species_lod_asset(
     target_lod: selection::LodLevel,
     _rhizosphere_active: bool,
 ) -> Option<&SpeciesLodAsset> {
-    if species.kingdom.eq_ignore_ascii_case("flora") {
-        if let Some(aboveground) = species.aboveground_lod1.as_ref() {
-            return Some(aboveground);
-        }
-    }
     match target_lod {
         selection::LodLevel::Lod0 => species
             .lod0
             .as_ref()
+            .or(species.aboveground_lod1.as_ref())
             .or(species.lod1.as_ref())
             .or(species.lod2.as_ref()),
         selection::LodLevel::Lod1 => species
-            .lod1
+            .lod0
             .as_ref()
-            .or(species.lod2.as_ref())
-            .or(species.lod0.as_ref()),
+            .or(species.lod1.as_ref())
+            .or(species.aboveground_lod1.as_ref())
+            .or(species.lod2.as_ref()),
         selection::LodLevel::Lod2 => species
             .lod2
             .as_ref()
             .or(species.lod1.as_ref())
-            .or(species.lod0.as_ref())
-            .or(species.aboveground_lod1.as_ref()),
+            .or(species.aboveground_lod1.as_ref())
+            .or(species.lod0.as_ref()),
     }
 }
 
@@ -936,9 +938,10 @@ fn species_tint(kingdom: &str, rhizosphere: bool) -> [f32; 4] {
     if rhizosphere {
         [0.42, 0.88, 0.72, 1.0]
     } else if kingdom.eq_ignore_ascii_case("flora") {
-        [0.44, 0.58, 0.36, 1.0]
+        // Preserve authentic authored mottled bark and chlorophyll leaf vertex/PBR colours.
+        [1.0, 1.0, 1.0, 1.0]
     } else {
-        [0.64, 0.56, 0.44, 1.0]
+        [1.0, 1.0, 1.0, 1.0]
     }
 }
 
@@ -2013,7 +2016,9 @@ pub(super) fn spawn_catchment_streaming_loop(
             let mut desired: Vec<selection::DesiredAsset> = Vec::new();
             let mut meta_map: BTreeMap<String, StreamAssetMeta> = BTreeMap::new();
 
-            // 1. Pinned upgraded 600 m catchment terrain + 600 m water.
+            // 1. Pinned upgraded 600 m catchment terrain (single unified river surface is owned
+            //    exclusively by QualiaPortal's `water.wgsl` `.hmc` bundle — never mount the legacy
+            //    opaque `catchment-600m-water.10d` `mesh.wgsl` plane that caused dual-water occlusion).
             desired.push(selection::DesiredAsset {
                 id: terrain_id.to_string(),
                 lod_level: if terrain_lod_label == "lod1" {
@@ -2033,23 +2038,6 @@ pub(super) fn spawn_catchment_streaming_loop(
                     colour: [0.32, 0.42, 0.24, ground_opacity],
                     bytes: terrain_bytes,
                     triangles: terrain_tris,
-                },
-            );
-            desired.push(selection::DesiredAsset {
-                id: CATCHMENT_WATER_ID.to_string(),
-                lod_level: selection::LodLevel::Lod0,
-                bytes: terrain_spec.water_bytes,
-                triangles: terrain_spec.water_triangles,
-                pinned: true,
-            });
-            meta_map.insert(
-                CATCHMENT_WATER_ID.to_string(),
-                StreamAssetMeta {
-                    url: terrain_spec.water_url.clone(),
-                    sha256: terrain_spec.water_sha256.clone(),
-                    colour: [0.18, 0.42, 0.50, 1.0],
-                    bytes: terrain_spec.water_bytes,
-                    triangles: terrain_spec.water_triangles,
                 },
             );
 
@@ -2211,8 +2199,6 @@ pub(super) fn spawn_catchment_streaming_loop(
                 );
                 if mobile_webgl {
                     target_lod = selection::LodLevel::Lod2;
-                } else if !initial_uploaded && target_lod == selection::LodLevel::Lod0 {
-                    target_lod = selection::LodLevel::Lod1;
                 }
                 let mut chosen = select_species_lod_asset(sp, target_lod, rhizo_active);
                 if let Some(ref lod_asset) = chosen {
@@ -2292,6 +2278,11 @@ pub(super) fn spawn_catchment_streaming_loop(
             for opt in optional_exhibits {
                 let is_rig_or_camp = opt.id.starts_with("car-passat-b7--")
                     || opt.id.starts_with("camper-jayco--")
+                    || opt.id.starts_with("jayco-")
+                    || opt.id.starts_with("poiesis-community-")
+                    || opt.id.starts_with("poiesis-timber-storage-")
+                    || opt.id.starts_with("cotter-bbq-")
+                    || opt.id.starts_with("cotter-commons-")
                     || opt.id.starts_with("field-studio-operator-desk")
                     || opt.id.starts_with("field-studio-operator-laptop")
                     || opt.id.starts_with("field-studio-operator-awning");
@@ -2451,7 +2442,7 @@ pub(super) fn spawn_catchment_streaming_loop(
             let species_slug_set: BTreeSet<&str> =
                 catalog_species.iter().map(|s| s.slug.as_str()).collect();
 
-            let mut pending_tex_refs: Vec<([u8; 32], u8, f32)> = Vec::new();
+            let mut pending_tex_refs: Vec<(Option<String>, [u8; 32], u8, f32)> = Vec::new();
             for (idx, id) in ordered_ids.iter().enumerate() {
                 let Some(meta) = meta_map.get(id) else {
                     continue;
@@ -2467,9 +2458,13 @@ pub(super) fn spawn_catchment_streaming_loop(
                 if id == CATCHMENT_TERRAIN_LOD0_ID
                     || id == CATCHMENT_TERRAIN_LOD1_ID
                     || id == CATCHMENT_WATER_ID
+                    || species_slug_set.contains(id.as_str())
                 {
-                    pending_tex_refs
-                        .extend(super::textures::collect_material_texture_refs(&normalized));
+                    for (digest, role, cutoff) in
+                        super::textures::collect_material_texture_refs(&normalized)
+                    {
+                        pending_tex_refs.push((Some(meta.url.clone()), digest, role, cutoff));
+                    }
                 }
 
                 let obj = js_sys::Object::new();
@@ -2607,6 +2602,55 @@ pub(super) fn spawn_catchment_streaming_loop(
                                                         .cloned()
                                                         .collect()
                                                 };
+                                            let now_ms = super::now();
+                                            super::rdf_diagnostics::with_timeline_mut(|tl| {
+                                                let prev_ids: Vec<String> =
+                                                    tl.assets.keys().cloned().collect();
+                                                for old_id in prev_ids {
+                                                    if !mounted_part_ids.contains(&old_id) {
+                                                        let reason = if is_legacy_replaced_by_catchment(&old_id) {
+                                                            "is_legacy_replaced_by_catchment"
+                                                        } else {
+                                                            "evicted_by_catchment_stream"
+                                                        };
+                                                        tl.record_evicted(
+                                                            now_ms,
+                                                            "catchment-swap",
+                                                            &old_id,
+                                                            reason,
+                                                        );
+                                                    }
+                                                }
+                                                for id in &mounted_part_ids {
+                                                    if let Some(meta) = meta_map.get(id) {
+                                                        let inst_n = w
+                                                            .scene
+                                                            .assets
+                                                            .iter()
+                                                            .find(|a| a.id == *id)
+                                                            .map(|a| a.placements.len().max(1))
+                                                            .unwrap_or(1);
+                                                        let shader_label = if species_slug_set.contains(id.as_str())
+                                                            || super::rdf_diagnostics::is_flora_asset_id(id, &meta.url)
+                                                        {
+                                                            "mesh.wgsl+prospect_d_emf_sggx"
+                                                        } else {
+                                                            "mesh.wgsl+emf_4lane"
+                                                        };
+                                                        tl.record_admitted(
+                                                            now_ms,
+                                                            "catchment-swap",
+                                                            id,
+                                                            &meta.url,
+                                                            shader_label,
+                                                            inst_n,
+                                                            None,
+                                                            None,
+                                                        );
+                                                    }
+                                                }
+                                            });
+                                            super::rdf_diagnostics::publish_dom_n3(now_ms);
                                             if terrain_mounted {
                                                 if let Some(ewm) = w.ewm.as_mut() {
                                                     ewm.enhancement_pending = false;

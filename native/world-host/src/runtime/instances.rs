@@ -819,10 +819,18 @@ fn push_instance(
     {
         return Err(err("Invalid authored prototype placement"));
     }
+    let [qx, qy, qz, qw] = placement.rotation;
+    let q_norm_sq = qx * qx + qy * qy + qz * qz + qw * qw;
+    let unit_q = if q_norm_sq.is_finite() && q_norm_sq > 1e-12 {
+        let inv = 1.0 / q_norm_sq.sqrt();
+        [qx * inv, qy * inv, qz * inv, qw * inv]
+    } else {
+        [0.0, 0.0, 0.0, 1.0]
+    };
     let rotation = qualia_core_db::audio::qac::spatial_dsp::wigner_rotation::rotation_matrix_from_quaternion_f64(
-        placement.rotation,
+        unit_q,
     )
-    .map_err(|e| err(format!("Invalid native placement quaternion: {e:?}")))?;
+    .map_err(|e| err(format!("Invalid native placement quaternion for {}: {e:?}", placement.id)))?;
     for col in 0..3 {
         for row in 0..3 {
             transforms.push((rotation[row][col] * placement.scale[col] * extra_scale[col]) as f32);

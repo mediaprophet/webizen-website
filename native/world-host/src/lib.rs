@@ -46,6 +46,7 @@ pub mod pack_host {
     pub mod plenum_safety;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_world_expansion;
+    pub mod rdf_diagnostics;
 
     #[cfg(all(test, not(target_arch = "wasm32")))]
     #[test]
@@ -58,6 +59,65 @@ pub mod pack_host {
             provider.kx_groups[0].name(),
             rustls::NamedGroup::X25519MLKEM768
         );
+    }
+
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    #[test]
+    fn canonical_lush_woodland_water_hmc_passes_bundle_10d_and_q42_admission() {
+        let candidates = [
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../eco-intent/cotter-bend-river/dist/variants/lush-woodland-water.hmc"),
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../intenteco/cotter-bend-river/dist/variants/lush-woodland-water.hmc"),
+        ];
+        let hmc_path = candidates
+            .into_iter()
+            .find(|p| p.exists())
+            .expect("cotter-bend-river lush-woodland-water.hmc sibling repo present");
+        let raw = std::fs::read(&hmc_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", hmc_path.display()));
+        assert_eq!(&raw[..4], b"QBDL");
+        let bundle = qualia_core_db::bundle::BundleReader::parse(&raw).expect("valid QBDL .hmc");
+        for entry in bundle.entries() {
+            assert!(
+                bundle.verify_entry(&entry.key),
+                "SHA-256 mismatch on {}",
+                entry.key
+            );
+        }
+        let geom = bundle
+            .get("geometry/water-surface.10d")
+            .expect("geometry/water-surface.10d present");
+        let mesh = qualia_core_db::render::compile_10d::decode_10d_mesh(geom)
+            .expect("valid Holographic 10D v2 water surface");
+        assert_eq!(mesh.positions.len(), 903);
+        assert_eq!(mesh.triangles.len(), 1536);
+        let q42 = bundle
+            .get("ontology/hydrology.q42")
+            .expect("ontology/hydrology.q42 present");
+        let vol = qualia_core_db::q42::q42_volume::WasmSliceQ42Reader::open(q42)
+            .expect("valid Q42VOL v4 hydrology graph");
+        assert_eq!(vol.version(), 4);
+        assert!(vol.collect_all_quins().expect("quins").len() >= 100);
+        let emf = bundle
+            .get("fields/water-optics.emf")
+            .expect("fields/water-optics.emf present");
+        assert_eq!(&emf[..8], b"Q42EMF64");
+
+        // Verify Q42EMF64 v4 wave-optics admission into PortalWaterState + upgraded online viewport shaders:
+        let mut water_state = qualia_core_db::render::portal_water_state::PortalWaterState::default();
+        water_state
+            .set_profile("eucalyptus_blackwater")
+            .expect("valid eucalyptus_blackwater profile");
+        let emf_receipt = water_state
+            .admit_emf_optics_envelope(emf)
+            .expect("valid Q42EMF64 v4 water-optics.emf envelope");
+        assert_eq!(emf_receipt.entry_count, 32);
+        assert_eq!(emf_receipt.total_records, 32 * 512);
+        assert!(emf_receipt.derived_temp_c > 20.0 && emf_receipt.derived_temp_c < 30.0);
+        assert!(qualia_core_db::shaders::viewport::MESH_WGSL.contains("prospect_tau4"));
+        assert!(qualia_core_db::shaders::viewport::SKY_WGSL.contains("wyman_cie1931_xyz"));
+        assert!(qualia_core_db::shaders::viewport::TEMPORAL_RESOLVE_WGSL.contains("scene_is_cie_xyz"));
     }
 }
 

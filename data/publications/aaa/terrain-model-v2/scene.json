@@ -6,7 +6,7 @@
   "assets": [
     {
       "id": "canberra-reference-terrain",
-      "url": "/data/publications/aaa/terrain-model-v2/reference-terrain-model.10d",
+      "url": "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d",
       "sha256": "bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de",
       "bytes": 1946992,
       "colour": [

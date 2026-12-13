@@ -848,7 +848,8 @@ mod tests {
     use std::path::PathBuf;
 
     fn pack_path(slug: &str) -> PathBuf {
-        PathBuf::from("C:/github/webizen-website/data/ewm/packs")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../data/ewm/packs")
             .join(slug)
             .join("pack.json")
     }

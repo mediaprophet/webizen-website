@@ -13,6 +13,35 @@ const SCENE_WORLD: &str = "https://webizen.au/scene/world";
 const SCENE_ASSET: &str = "https://webizen.au/scene/asset";
 const SCENE_PLACEMENT: &str = "https://webizen.au/scene/placement";
 const SCENE_TEXTURE: &str = "https://webizen.au/scene/texture";
+const SCENE_HYDROLOGY: &str = "https://webizen.au/scene/hydrology";
+const SCENE_HYDROLOGY_OBSTACLE: &str = "https://webizen.au/scene/hydrology/obstacle";
+
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+pub(crate) struct WaterHydrologyConfig {
+    pub(crate) regime: String,
+    pub(crate) profile: String,
+    pub(crate) flow_angle_rad: Option<f32>,
+    pub(crate) colour_rgba: [f32; 4],
+    pub(crate) wave_amplitude: f32,
+    pub(crate) wave_frequency: f32,
+    pub(crate) quality_tier: u32,
+    pub(crate) emf_band_id: u32,
+    pub(crate) stokes_polarizer_gain: f32,
+    pub(crate) stokes_analyzer_angle_rad: f32,
+    pub(crate) weather: [f32; 4],
+    pub(crate) cascade: [f32; 3],
+    pub(crate) obstacles_packed: Vec<f32>,
+    #[serde(default)]
+    pub(crate) optics_emf_bytes: usize,
+    #[serde(default)]
+    pub(crate) optics_emf_bricks: u32,
+    #[serde(default)]
+    pub(crate) derived_water_temp_c: f32,
+    #[serde(default)]
+    pub(crate) derived_salinity_psu: f32,
+    #[serde(default)]
+    pub(crate) optics_emf_raw: Vec<u8>,
+}
 
 pub struct SceneGraph {
     pub scene: Scene,
@@ -26,13 +55,17 @@ pub fn from_host(host: &PoetSnapshot) -> Result<SceneGraph, String> {
 }
 
 pub fn project(bytes: &[u8]) -> Result<SceneGraph, String> {
+    from_index(&quin_index_from_q42_bytes(bytes)?)
+}
+
+fn quin_index_from_q42_bytes(bytes: &[u8]) -> Result<QuinIndex, String> {
     let reader = WasmSliceQ42Reader::open(bytes).map_err(|e| e.to_string())?;
     if !reader.is_unified_volume() || reader.version() != 4 {
-        return Err("Expected native Q42VOL v4 scene graph".into());
+        return Err("Expected native Q42VOL v4 graph volume".into());
     }
     let quins = reader.collect_all_quins().map_err(|e| e.to_string())?;
     if quins.is_empty() || quins.len() > 50_000 {
-        return Err("Scene graph exceeds host budget".into());
+        return Err("Q42 graph volume exceeds host budget".into());
     }
     let mut names = BTreeMap::new();
     let mut scratch = vec![0; 1024 * 1024];
@@ -61,7 +94,7 @@ pub fn project(bytes: &[u8]) -> Result<SceneGraph, String> {
             .or_default()
             .push(names[&q.object].clone());
     }
-    from_index(&QuinIndex {
+    Ok(QuinIndex {
         index,
         rows: quins.len(),
     })
@@ -167,55 +200,236 @@ fn from_index(index: &QuinIndex) -> Result<SceneGraph, String> {
     })
 }
 
-pub fn water_from_bytes(bytes: &[u8]) -> Result<Water, String> {
-    if bytes.len() < 12 || &bytes[..4] != b"WTR1" {
-        return Err("Expected WTR1 water geometry".into());
+fn decode_water_mesh_10d(container_10d: &[u8]) -> Result<(Vec<f32>, Vec<u32>), String> {
+    let mesh = qualia_core_db::render::compile_10d::decode_10d_mesh(container_10d)
+        .map_err(|e| format!("Invalid .10d water surface geometry: {e:?}"))?;
+    if mesh.positions.len() < 3 || mesh.triangles.is_empty() {
+        return Err("Water .10d surface geometry is empty".into());
     }
-    let npos = u32::from_le_bytes(bytes[4..8].try_into().map_err(|_| "Invalid water header")?)
-        as usize;
-    let pos_end = 8usize
-        .checked_add(npos.checked_mul(4).ok_or("Water positions overflow")?)
-        .ok_or("Water positions overflow")?;
-    if bytes.len() < pos_end + 4 {
-        return Err("Water geometry is truncated".into());
-    }
-    let mut positions = Vec::with_capacity(npos);
-    for i in 0..npos {
-        let start = 8 + i * 4;
-        let value = f32::from_le_bytes(
-            bytes[start..start + 4]
-                .try_into()
-                .map_err(|_| "Invalid water position")?,
-        );
-        if !value.is_finite() {
-            return Err("Water position is not finite".into());
+    let mut positions = Vec::with_capacity(mesh.positions.len() * 3);
+    for p in &mesh.positions {
+        if !p[0].is_finite() || !p[1].is_finite() || !p[2].is_finite() {
+            return Err("Water .10d vertex position is not finite".into());
         }
-        positions.push(value);
+        positions.extend_from_slice(p);
     }
-    let nidx = u32::from_le_bytes(
-        bytes[pos_end..pos_end + 4]
-            .try_into()
-            .map_err(|_| "Invalid water index count")?,
-    ) as usize;
-    let idx_end = (pos_end + 4)
-        .checked_add(nidx.checked_mul(4).ok_or("Water indices overflow")?)
-        .ok_or("Water indices overflow")?;
-    if bytes.len() != idx_end {
-        return Err("Water geometry length mismatch".into());
+    let mut indices = Vec::with_capacity(mesh.triangles.len() * 3);
+    for tri in &mesh.triangles {
+        indices.extend_from_slice(tri);
     }
-    let mut indices = Vec::with_capacity(nidx);
-    for i in 0..nidx {
-        let start = pos_end + 4 + i * 4;
-        indices.push(u32::from_le_bytes(
-            bytes[start..start + 4]
-                .try_into()
-                .map_err(|_| "Invalid water index")?,
-        ));
+    Ok((positions, indices))
+}
+
+fn hydrology_from_q42_bytes(
+    bytes: &[u8],
+    optics_emf_raw: Vec<u8>,
+    optics_emf_bricks: u32,
+    derived_water_temp_c: f32,
+    derived_salinity_psu: f32,
+) -> Result<WaterHydrologyConfig, String> {
+    let index = quin_index_from_q42_bytes(bytes)?;
+    let root = index.subject_of_kind(SCENE_HYDROLOGY)?;
+    let schema = index.text(&root, "schema")?;
+    if schema != "webizen.aqua-hydrology/v1" {
+        return Err("Unsupported water hydrology Q42 schema".into());
     }
-    if positions.len() < 9 || indices.len() < 3 {
-        return Err("Water geometry is empty".into());
+    let regime = index.text(&root, "regime").unwrap_or_else(|_| "river".into());
+    let profile = index
+        .text(&root, "profile")
+        .unwrap_or_else(|_| "eucalyptus_blackwater".into());
+    let flow_angle_rad = index.number(&root, "flowAngleRad").ok().map(|v| v as f32);
+    let colour_rgba = index
+        .f32x4(&root, ["colourR", "colourG", "colourB", "colourA"])
+        .unwrap_or([0.11, 0.16, 0.09, 0.66]);
+    let wave_amplitude = index
+        .number(&root, "waveAmplitude")
+        .map(|v| v as f32)
+        .unwrap_or(0.048);
+    let wave_frequency = index
+        .number(&root, "waveFrequency")
+        .map(|v| v as f32)
+        .unwrap_or(2.15);
+    let quality_tier = index.u64(&root, "qualityTier").unwrap_or(2) as u32;
+    let emf_band_id = index.u64(&root, "emfBandId").unwrap_or(0) as u32;
+    let stokes_polarizer_gain = index
+        .number(&root, "stokesPolarizerGain")
+        .map(|v| v as f32)
+        .unwrap_or(0.34);
+    let stokes_analyzer_angle_rad = index
+        .number(&root, "stokesAnalyzerAngleRad")
+        .map(|v| v as f32)
+        .unwrap_or(0.7854);
+    let weather = [
+        index.number(&root, "rainIntensity").unwrap_or(0.0) as f32,
+        index.number(&root, "windSpeedMs").unwrap_or(3.1) as f32,
+        index.number(&root, "windGustiness").unwrap_or(0.44) as f32,
+        index.number(&root, "windAngleRad").unwrap_or(0.58) as f32,
+    ];
+    let cascade = [
+        index.number(&root, "cascadeGain").unwrap_or(1.18) as f32,
+        index.number(&root, "plungePoolY").unwrap_or(0.94) as f32,
+        index.number(&root, "plungePoolRadiusM").unwrap_or(22.0) as f32,
+    ];
+    let mut obstacles = Vec::new();
+    for obs_uri in index.rel(&root, "hasObstacle") {
+        let kind = index
+            .many(&obs_uri, &format!("{REL}kind"))
+            .into_iter()
+            .next()
+            .unwrap_or_default();
+        if kind != SCENE_HYDROLOGY_OBSTACLE {
+            return Err("Hydrology hasObstacle must reference an obstacle subject".into());
+        }
+        let ord = index.u64(&obs_uri, "index").unwrap_or(0);
+        let rec = [
+            index.number(&obs_uri, "centerX")? as f32,
+            index.number(&obs_uri, "crownY")? as f32,
+            index.number(&obs_uri, "centerZ")? as f32,
+            index.number(&obs_uri, "halfWidthM")? as f32,
+            index.number(&obs_uri, "halfLengthM")? as f32,
+            index.number(&obs_uri, "axisX")? as f32,
+            index.number(&obs_uri, "axisZ")? as f32,
+            index.u64(&obs_uri, "kindId")? as f32,
+        ];
+        obstacles.push((ord, rec));
     }
-    Ok(Water { positions, indices })
+    obstacles.sort_by_key(|(ord, _)| *ord);
+    obstacles.truncate(8);
+    let mut obstacles_packed = Vec::with_capacity(obstacles.len() * 8);
+    for (_, rec) in obstacles {
+        obstacles_packed.extend_from_slice(&rec);
+    }
+    let optics_emf_bytes = optics_emf_raw.len();
+    Ok(WaterHydrologyConfig {
+        regime,
+        profile,
+        flow_angle_rad,
+        colour_rgba,
+        wave_amplitude,
+        wave_frequency,
+        quality_tier,
+        emf_band_id,
+        stokes_polarizer_gain,
+        stokes_analyzer_angle_rad,
+        weather,
+        cascade,
+        obstacles_packed,
+        optics_emf_bytes,
+        optics_emf_bricks,
+        derived_water_temp_c,
+        derived_salinity_psu,
+        optics_emf_raw,
+    })
+}
+
+pub fn water_from_bytes(bytes: &[u8]) -> Result<Water, String> {
+    if bytes.len() < 8 {
+        return Err("Water container is truncated".into());
+    }
+    if &bytes[..4] == b"QBDL" {
+        let bundle = qualia_core_db::bundle::BundleReader::parse(bytes)
+            .map_err(|e| format!("Invalid water .hmc bundle: {e}"))?;
+        for entry in bundle.entries() {
+            if !bundle.verify_entry(&entry.key) {
+                return Err(format!("Water .hmc entry SHA-256 mismatch: {}", entry.key));
+            }
+        }
+        let geom_entry = bundle
+            .entries()
+            .iter()
+            .find(|e| e.kind == "10d" || e.key.ends_with(".10d"))
+            .ok_or("Water .hmc bundle is missing its .10d geometry entry")?;
+        let geom_bytes = bundle
+            .get(&geom_entry.key)
+            .ok_or("Water .hmc geometry entry slice missing")?;
+        let (positions, indices) = decode_water_mesh_10d(geom_bytes)?;
+        let (optics_emf_raw, optics_emf_bricks, derived_water_temp_c, derived_salinity_psu) =
+            if let Some(emf_slice) = bundle
+                .entries()
+                .iter()
+                .find(|e| e.kind == "emf" || e.key.ends_with(".emf"))
+                .and_then(|e| bundle.get(&e.key))
+            {
+                let mut validator =
+                    qualia_core_db::render::portal_water_state::PortalWaterState::default();
+                let receipt = validator
+                    .admit_emf_optics_envelope(emf_slice)
+                    .map_err(|e| format!("Invalid water .hmc Q42EMF64 optics envelope: {e}"))?;
+                (
+                    emf_slice.to_vec(),
+                    receipt.entry_count,
+                    receipt.derived_temp_c,
+                    receipt.derived_salinity_psu,
+                )
+            } else {
+                (Vec::new(), 0, 14.0, 0.12)
+            };
+        let hydrology = if let Some(q42_entry) = bundle
+            .entries()
+            .iter()
+            .find(|e| e.kind == "q42" || e.key.ends_with(".q42"))
+        {
+            let q42_bytes = bundle
+                .get(&q42_entry.key)
+                .ok_or("Water .hmc hydrology Q42 slice missing")?;
+            Some(hydrology_from_q42_bytes(
+                q42_bytes,
+                optics_emf_raw,
+                optics_emf_bricks,
+                derived_water_temp_c,
+                derived_salinity_psu,
+            )?)
+        } else {
+            None
+        };
+        return Ok(Water {
+            positions,
+            indices,
+            hydrology,
+        });
+    }
+    if &bytes[..4] == b"10d\0" {
+        let (positions, indices) = decode_water_mesh_10d(bytes)?;
+        return Ok(Water {
+            positions,
+            indices,
+            hydrology: None,
+        });
+    }
+    Err("Expected canonical .hmc (QBDL) or .10d water container; legacy raw .bin/WTR1 is retired".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn lush_woodland_water_hmc_decodes_mesh_hydrology_and_obstacles() {
+        let hmc_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../eco-intent/cotter-bend-river/dist/variants/lush-woodland-water.hmc");
+        let raw = std::fs::read(&hmc_path)
+            .unwrap_or_else(|e| panic!("failed to read {}: {e}", hmc_path.display()));
+        let water = water_from_bytes(&raw).expect("valid lush-woodland-water.hmc");
+        assert_eq!(water.positions.len(), 903 * 3);
+        assert_eq!(water.indices.len(), 1536 * 3);
+        let hyd = water.hydrology.expect("embedded hydrology.q42");
+        assert_eq!(hyd.regime, "river");
+        assert_eq!(hyd.profile, "eucalyptus_blackwater");
+        assert_eq!(hyd.quality_tier, 2);
+        assert_eq!(hyd.obstacles_packed.len(), 8 * 8);
+        assert_eq!(hyd.optics_emf_bytes, 2_103_744);
+        assert_eq!(hyd.optics_emf_bricks, 32);
+        assert!(hyd.derived_water_temp_c > 20.0 && hyd.derived_water_temp_c < 30.0);
+    }
+
+    #[test]
+    fn legacy_wtr1_bin_is_rejected_fail_closed() {
+        let mut fake = Vec::from(&b"WTR1"[..]);
+        fake.extend_from_slice(&9u32.to_le_bytes());
+        fake.resize(64, 0);
+        assert!(water_from_bytes(&fake).is_err());
+    }
 }
 
 

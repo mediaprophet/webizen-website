@@ -49,14 +49,18 @@ place:commons rel:streamingDefault false .
 place:commons rel:title "The commons" .
 asset:canberra-reference-terrain rel:bytes 1946992 .
 asset:canberra-reference-terrain rel:forPlace place:commons .
+asset:canberra-reference-terrain rel:hmcArchiveSha256 "2d69b8b57cab52003701fb2199ec59816723d2f5471a843aa3380499fc05721f" .
+asset:canberra-reference-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:canberra-reference-terrain rel:id "canberra-reference-terrain" .
 asset:canberra-reference-terrain rel:index 0 .
 asset:canberra-reference-terrain rel:kind scene:asset .
 asset:canberra-reference-terrain rel:role "Base" .
 asset:canberra-reference-terrain rel:sha256 "bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de" .
-asset:canberra-reference-terrain rel:url "/packages/by-sha256/bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de" .
+asset:canberra-reference-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d" .
 asset:footbridge--bridge-heartwood rel:bytes 242368 .
 asset:footbridge--bridge-heartwood rel:forPlace place:commons .
+asset:footbridge--bridge-heartwood rel:hmcArchiveSha256 "c8132697f45eff620095f11f7f0d36180470d6220076d9dfeb2d524c71a7837a" .
+asset:footbridge--bridge-heartwood rel:hmcArchiveUrl "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc" .
 asset:footbridge--bridge-heartwood rel:id "footbridge--bridge-heartwood" .
 asset:footbridge--bridge-heartwood rel:index 2 .
 asset:footbridge--bridge-heartwood rel:kind scene:asset .
@@ -65,6 +69,8 @@ asset:footbridge--bridge-heartwood rel:sha256 "f133eb5320c619900f6fc67397e75601c
 asset:footbridge--bridge-heartwood rel:url "/poiesis/timber-truss-footbridge/dist/variants/f133eb5320c619900f6fc67397e75601c246f003f3ab1ba47bc7fefa4062c074.10d" .
 asset:footbridge--bridge-timber rel:bytes 556224 .
 asset:footbridge--bridge-timber rel:forPlace place:commons .
+asset:footbridge--bridge-timber rel:hmcArchiveSha256 "c8132697f45eff620095f11f7f0d36180470d6220076d9dfeb2d524c71a7837a" .
+asset:footbridge--bridge-timber rel:hmcArchiveUrl "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc" .
 asset:footbridge--bridge-timber rel:id "footbridge--bridge-timber" .
 asset:footbridge--bridge-timber rel:index 3 .
 asset:footbridge--bridge-timber rel:kind scene:asset .
@@ -73,6 +79,8 @@ asset:footbridge--bridge-timber rel:sha256 "e19086ff6bc5aa2615b4ac2d2fba2a3a00ae
 asset:footbridge--bridge-timber rel:url "/poiesis/timber-truss-footbridge/dist/variants/e19086ff6bc5aa2615b4ac2d2fba2a3a00ae190c6df4e63a4a2fdc0eef93f4d7.10d" .
 asset:footbridge--pale-limestone rel:bytes 61568 .
 asset:footbridge--pale-limestone rel:forPlace place:commons .
+asset:footbridge--pale-limestone rel:hmcArchiveSha256 "c8132697f45eff620095f11f7f0d36180470d6220076d9dfeb2d524c71a7837a" .
+asset:footbridge--pale-limestone rel:hmcArchiveUrl "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc" .
 asset:footbridge--pale-limestone rel:id "footbridge--pale-limestone" .
 asset:footbridge--pale-limestone rel:index 4 .
 asset:footbridge--pale-limestone rel:kind scene:asset .
@@ -81,6 +89,8 @@ asset:footbridge--pale-limestone rel:sha256 "eb3515686b105a6a372971689594ff968fc
 asset:footbridge--pale-limestone rel:url "/poiesis/timber-truss-footbridge/dist/variants/eb3515686b105a6a372971689594ff968fc3a5d5ecfefacc97242ae11fbaf721.10d" .
 asset:footbridge--patinated-bronze rel:bytes 809024 .
 asset:footbridge--patinated-bronze rel:forPlace place:commons .
+asset:footbridge--patinated-bronze rel:hmcArchiveSha256 "c8132697f45eff620095f11f7f0d36180470d6220076d9dfeb2d524c71a7837a" .
+asset:footbridge--patinated-bronze rel:hmcArchiveUrl "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc" .
 asset:footbridge--patinated-bronze rel:id "footbridge--patinated-bronze" .
 asset:footbridge--patinated-bronze rel:index 5 .
 asset:footbridge--patinated-bronze rel:kind scene:asset .
@@ -89,6 +99,8 @@ asset:footbridge--patinated-bronze rel:sha256 "d8d8b159c57b857bac64f4cd6bcd0e0e9
 asset:footbridge--patinated-bronze rel:url "/poiesis/timber-truss-footbridge/dist/variants/d8d8b159c57b857bac64f4cd6bcd0e0e98f33629c4792ba67042d887367406b5.10d" .
 asset:habitat-terrain rel:bytes 8732480 .
 asset:habitat-terrain rel:forPlace place:commons .
+asset:habitat-terrain rel:hmcArchiveSha256 "2d69b8b57cab52003701fb2199ec59816723d2f5471a843aa3380499fc05721f" .
+asset:habitat-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:habitat-terrain rel:id "habitat-terrain" .
 asset:habitat-terrain rel:index 1 .
 asset:habitat-terrain rel:kind scene:asset .
@@ -97,6 +109,8 @@ asset:habitat-terrain rel:sha256 "0de878133e99b6621112643374e04372bd668a1920fbfa
 asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
 asset:poiesis-community-civic-hall rel:bytes 358848 .
 asset:poiesis-community-civic-hall rel:forPlace place:commons .
+asset:poiesis-community-civic-hall rel:hmcArchiveSha256 "629a40a12f80fd0b985dda35d94f4ee8806cd8afc9e49f3f00a1f1381abdeddf" .
+asset:poiesis-community-civic-hall rel:hmcArchiveUrl "/poiesis/community-civic-hall/dist/community-civic-hall.hmc" .
 asset:poiesis-community-civic-hall rel:id "poiesis-community-civic-hall" .
 asset:poiesis-community-civic-hall rel:index 6 .
 asset:poiesis-community-civic-hall rel:kind scene:asset .
@@ -105,6 +119,8 @@ asset:poiesis-community-civic-hall rel:sha256 "ff20f362d2bf155db4e10904ae83d6f53
 asset:poiesis-community-civic-hall rel:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" .
 asset:poiesis-community-grounds-growing-station rel:bytes 750720 .
 asset:poiesis-community-grounds-growing-station rel:forPlace place:commons .
+asset:poiesis-community-grounds-growing-station rel:hmcArchiveSha256 "350bd05c0e2f18d081a0a270860033d722ae9e749c3ec7e8b6ce11f7f71693f1" .
+asset:poiesis-community-grounds-growing-station rel:hmcArchiveUrl "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station.hmc" .
 asset:poiesis-community-grounds-growing-station rel:id "poiesis-community-grounds-growing-station" .
 asset:poiesis-community-grounds-growing-station rel:index 7 .
 asset:poiesis-community-grounds-growing-station rel:kind scene:asset .
@@ -113,6 +129,8 @@ asset:poiesis-community-grounds-growing-station rel:sha256 "9afaa7d34f3ef9ca6c04
 asset:poiesis-community-grounds-growing-station rel:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" .
 asset:poiesis-community-mesh-comms-mast rel:bytes 181376 .
 asset:poiesis-community-mesh-comms-mast rel:forPlace place:commons .
+asset:poiesis-community-mesh-comms-mast rel:hmcArchiveSha256 "3de7a8212490936fbe1a12121e63b34b50ed5acaf7d548252056623d1229c29c" .
+asset:poiesis-community-mesh-comms-mast rel:hmcArchiveUrl "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast.hmc" .
 asset:poiesis-community-mesh-comms-mast rel:id "poiesis-community-mesh-comms-mast" .
 asset:poiesis-community-mesh-comms-mast rel:index 8 .
 asset:poiesis-community-mesh-comms-mast rel:kind scene:asset .
@@ -121,6 +139,8 @@ asset:poiesis-community-mesh-comms-mast rel:sha256 "c2c93dd7b3c4e2ac80df9d6eeb4f
 asset:poiesis-community-mesh-comms-mast rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 asset:riparian-gum-leaf rel:bytes 8896 .
 asset:riparian-gum-leaf rel:forPlace place:commons .
+asset:riparian-gum-leaf rel:hmcArchiveSha256 "ecbe4fd609e6b89b0522c340ad6f6b15f12dbf045452ba397b6e8519abf33810" .
+asset:riparian-gum-leaf rel:hmcArchiveUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 asset:riparian-gum-leaf rel:id "riparian-gum-leaf" .
 asset:riparian-gum-leaf rel:index 10 .
 asset:riparian-gum-leaf rel:kind scene:asset .
@@ -129,6 +149,8 @@ asset:riparian-gum-leaf rel:sha256 "ec14b769c327451766d43f956346f12cea992747ae5e
 asset:riparian-gum-leaf rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/riparian-gum-leaf-ec14b769c327.10d" .
 asset:riparian-gum-stem rel:bytes 40448 .
 asset:riparian-gum-stem rel:forPlace place:commons .
+asset:riparian-gum-stem rel:hmcArchiveSha256 "ecbe4fd609e6b89b0522c340ad6f6b15f12dbf045452ba397b6e8519abf33810" .
+asset:riparian-gum-stem rel:hmcArchiveUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 asset:riparian-gum-stem rel:id "riparian-gum-stem" .
 asset:riparian-gum-stem rel:index 9 .
 asset:riparian-gum-stem rel:kind scene:asset .
@@ -137,6 +159,8 @@ asset:riparian-gum-stem rel:sha256 "a0c3bf66a064d83f22d8d0f488a281d91a7e5673c249
 asset:riparian-gum-stem rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/riparian-gum-stem-a0c3bf66a064.10d" .
 asset:riparian-gum-twig rel:bytes 9216 .
 asset:riparian-gum-twig rel:forPlace place:commons .
+asset:riparian-gum-twig rel:hmcArchiveSha256 "ecbe4fd609e6b89b0522c340ad6f6b15f12dbf045452ba397b6e8519abf33810" .
+asset:riparian-gum-twig rel:hmcArchiveUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 asset:riparian-gum-twig rel:id "riparian-gum-twig" .
 asset:riparian-gum-twig rel:index 11 .
 asset:riparian-gum-twig rel:kind scene:asset .
@@ -145,6 +169,8 @@ asset:riparian-gum-twig rel:sha256 "eec0c435e31243723e39fcdf347f272271052c945a45
 asset:riparian-gum-twig rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/riparian-gum-twig-eec0c435e312.10d" .
 asset:understorey-shrub-leaf rel:bytes 9152 .
 asset:understorey-shrub-leaf rel:forPlace place:commons .
+asset:understorey-shrub-leaf rel:hmcArchiveSha256 "ecbe4fd609e6b89b0522c340ad6f6b15f12dbf045452ba397b6e8519abf33810" .
+asset:understorey-shrub-leaf rel:hmcArchiveUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 asset:understorey-shrub-leaf rel:id "understorey-shrub-leaf" .
 asset:understorey-shrub-leaf rel:index 13 .
 asset:understorey-shrub-leaf rel:kind scene:asset .
@@ -153,6 +179,8 @@ asset:understorey-shrub-leaf rel:sha256 "742e4e985f39e7e4af354389fc8cb3694007f11
 asset:understorey-shrub-leaf rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/understorey-shrub-leaf-742e4e985f39.10d" .
 asset:understorey-shrub-stem rel:bytes 43136 .
 asset:understorey-shrub-stem rel:forPlace place:commons .
+asset:understorey-shrub-stem rel:hmcArchiveSha256 "ecbe4fd609e6b89b0522c340ad6f6b15f12dbf045452ba397b6e8519abf33810" .
+asset:understorey-shrub-stem rel:hmcArchiveUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 asset:understorey-shrub-stem rel:id "understorey-shrub-stem" .
 asset:understorey-shrub-stem rel:index 12 .
 asset:understorey-shrub-stem rel:kind scene:asset .
@@ -161,6 +189,8 @@ asset:understorey-shrub-stem rel:sha256 "23e8cda7b4650c67e4c63851d486877302eeddc
 asset:understorey-shrub-stem rel:url "/intenteco/cotter-woodland-foliage-assemblage/dist/variants/understorey-shrub-stem-23e8cda7b465.10d" .
 asset:understorey-shrub-twig rel:bytes 9216 .
 asset:understorey-shrub-twig rel:forPlace place:commons .
+asset:understorey-shrub-twig rel:hmcArchiveSha256 "ecbe4fd609e6b89b0522c340ad6f6b15f12dbf045452ba397b6e8519abf33810" .
+asset:understorey-shrub-twig rel:hmcArchiveUrl "/intenteco/cotter-woodland-foliage-assemblage/dist/cotter-woodland-foliage-assemblage.hmc" .
 asset:understorey-shrub-twig rel:id "understorey-shrub-twig" .
 asset:understorey-shrub-twig rel:index 14 .
 asset:understorey-shrub-twig rel:kind scene:asset .

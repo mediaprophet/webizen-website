@@ -298,7 +298,7 @@ def build_url_map_and_relocate() -> tuple[dict[str, dict[str, Any]], set[tuple[s
     register_copy("/production/terrain-v2/textures/water-orm.png", "eco-intent", "cotter-bend-river", "dist/textures/water-orm.png")
     register_copy("/production/cotter-drive/cotter-river-gis-f031820d7b10.10d", "eco-intent", "cotter-bend-river", "dist/variants/cotter-river-gis-f031820d7b10.10d")
     register_copy("/production/holographic-v2/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d", "eco-intent", "cotter-bend-river", "dist/variants/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d")
-    register_copy("/production/lush-woodland/water.bin", "eco-intent", "cotter-bend-river", "dist/variants/lush-woodland-water.bin")
+    register_upgraded("/production/lush-woodland/water.bin", "eco-intent", "cotter-bend-river", "dist/variants/lush-woodland-water.hmc")
 
     for fname in ("passat-ion-plume.10d", "passat-mib-pods.10d", "passat-nav-guide.10d", "passat-warp-bubble.10d"):
         register_copy(f"/production/space-camp/{fname}", "poiesis", "station-wagon-field-car", f"dist/variants/{fname}")

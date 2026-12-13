@@ -18,6 +18,10 @@ place:se-australia-catchment
     rel:terrainLod1Sha256 "c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99" ;
     rel:waterUrl "/intenteco/cotter-bend-river/dist/variants/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d" ;
     rel:waterSha256 "aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783" ;
+    rel:terrainHmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" ;
+    rel:terrainHmcArchiveSha256 "2d69b8b57cab52003701fb2199ec59816723d2f5471a843aa3380499fc05721f" ;
+    rel:waterHmcArchiveUrl "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc" ;
+    rel:waterHmcArchiveSha256 "b3d050195b734f67487e716395313e011476ca32b05c504cedabc4e8f52b04e6" ;
     rel:terrainM64Url "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m.m64" ;
     rel:terrainM64Sha256 "9010dc9ae5a3badfbec0ab2204eb5fe08c9ef766e3d55e056f75c6c2e1c3ec73" ;
     rel:speciesCount 30 ;
@@ -43,6 +47,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/eucalyptus-camaldulensis.10d" ;
     rel:canonicalSha256 "cc3a64a0353469776de571c27994425226ed92f7507b1b5c1de3bfd473777340" ;
+    rel:hmcArchiveUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc" ;
+    rel:hmcArchiveSha256 "f6ccf84e11dd9c1712db86714e0e788e39ba9504915835bb3603c1945a7439d8" ;
     rel:sidecarTaxonQ42 "/intenteco/eucalyptus-camaldulensis/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-field.emf" ;
     rel:placementCount 34 ;
@@ -68,6 +74,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/eucalyptus-dalrympleana.10d" ;
     rel:canonicalSha256 "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d" ;
+    rel:hmcArchiveUrl "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.hmc" ;
+    rel:hmcArchiveSha256 "c0b0542a7ec531abc1575d8213fe92154b814630c5aeb1e4f4516f74bdbe79a6" ;
     rel:sidecarTaxonQ42 "/intenteco/eucalyptus-dalrympleana/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-field.emf" ;
     rel:placementCount 22 ;
@@ -93,6 +101,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/eucalyptus-regnans.10d" ;
     rel:canonicalSha256 "f61aa4c3dd1c913e9d01f4faa212919830b0af970c957a3efd0e63c7628da946" ;
+    rel:hmcArchiveUrl "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans.hmc" ;
+    rel:hmcArchiveSha256 "0bfcce1ac6b6f27800894717effd35082b1477741879c7a29ffc49f400fc02db" ;
     rel:sidecarTaxonQ42 "/intenteco/eucalyptus-regnans/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans-field.emf" ;
     rel:placementCount 22 ;
@@ -118,6 +128,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/eucalyptus-melliodora.10d" ;
     rel:canonicalSha256 "12abd3cfe20c0f6519c682aac6b8a1a6e9582d12e9d99a914f4763595cd6b7a6" ;
+    rel:hmcArchiveUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.hmc" ;
+    rel:hmcArchiveSha256 "4cecaaeb02fd09b11738f0de9fe0a04a9e16e4216bdc19df52741fa8e523495c" ;
     rel:sidecarTaxonQ42 "/intenteco/eucalyptus-melliodora/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-field.emf" ;
     rel:placementCount 40 ;
@@ -143,6 +155,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/banksia-integrifolia/dist/banksia-integrifolia.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/banksia-integrifolia.10d" ;
     rel:canonicalSha256 "81fcce6f3a96ed51b613a4b169b663f096965af02015cdde76fab2ee8df49000" ;
+    rel:hmcArchiveUrl "/intenteco/banksia-integrifolia/dist/banksia-integrifolia.hmc" ;
+    rel:hmcArchiveSha256 "890bceed057526b5732b7da3ee3eddefa8a9be1f8ac34a17ca407a43fbf70311" ;
     rel:sidecarTaxonQ42 "/intenteco/banksia-integrifolia/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/banksia-integrifolia/dist/banksia-integrifolia-field.emf" ;
     rel:placementCount 22 ;
@@ -168,6 +182,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/acacia-pycnantha.10d" ;
     rel:canonicalSha256 "18f7f8f8e3f8d3bd5d573f1605618809badab0f0a3f872f910d1bb40fa02bb00" ;
+    rel:hmcArchiveUrl "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc" ;
+    rel:hmcArchiveSha256 "57357399b85eecbb885a919416d9c172f721d1ec2c8fe78030c7d21ae97a1c4c" ;
     rel:sidecarTaxonQ42 "/intenteco/acacia-pycnantha/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-field.emf" ;
     rel:placementCount 40 ;
@@ -193,6 +209,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dicksonia-antarctica/main/dist/dicksonia-antarctica.10d" ;
     rel:canonicalSha256 "cd90153a7aab6a5ebf04e3089fb847a87c720dda568e01222d6c492d3fe648d2" ;
+    rel:hmcArchiveUrl "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica.hmc" ;
+    rel:hmcArchiveSha256 "7a93f67fe514701fa089e037507894edc310362829d98000e623afa34a2b6d6a" ;
     rel:sidecarTaxonQ42 "/intenteco/dicksonia-antarctica/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica-field.emf" ;
     rel:placementCount 34 ;
@@ -218,6 +236,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/wallabia-bicolor/main/dist/wallabia-bicolor.10d" ;
     rel:canonicalSha256 "013603b6b1e7221f52cd031a7b5a6aa51cdada04e1897e8bb6ad5b1faebebe8b" ;
+    rel:hmcArchiveUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.hmc" ;
+    rel:hmcArchiveSha256 "2d7ae6a7302da61f764ad5066d56d8abec6b0e6f5bcdf644b5cc508accc08f77" ;
     rel:sidecarTaxonQ42 "/intenteco/wallabia-bicolor/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-field.emf" ;
     rel:placementCount 12 ;
@@ -246,6 +266,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/phascolarctos-cinereus/main/dist/phascolarctos-cinereus.10d" ;
     rel:canonicalSha256 "2667fd4ed50596073e6b37ceaef264a83d593bdf2f2131052bb6616b68663ea4" ;
+    rel:hmcArchiveUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.hmc" ;
+    rel:hmcArchiveSha256 "3c4ba976230bb56662e78ab79f46a53e7bd70752a80b336726327f3f6b04d8f2" ;
     rel:sidecarTaxonQ42 "/intenteco/phascolarctos-cinereus/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-field.emf" ;
     rel:placementCount 8 ;
@@ -274,6 +296,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/vombatus-ursinus/dist/vombatus-ursinus.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/vombatus-ursinus/main/dist/vombatus-ursinus.10d" ;
     rel:canonicalSha256 "e2082353c35b107a7cac79fd8938f44678965d8a27c8edd34e98fa869eda81d0" ;
+    rel:hmcArchiveUrl "/intenteco/vombatus-ursinus/dist/vombatus-ursinus.hmc" ;
+    rel:hmcArchiveSha256 "549f97db8483016a041b4dfa4450b8cae6a5c9e4f0ce424ba0da31f8e3c62f13" ;
     rel:sidecarTaxonQ42 "/intenteco/vombatus-ursinus/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-field.emf" ;
     rel:placementCount 10 ;
@@ -302,6 +326,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/macropus-giganteus/dist/macropus-giganteus.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/macropus-giganteus/main/dist/macropus-giganteus.10d" ;
     rel:canonicalSha256 "d90d0da775548e19106c7d04aa16f93ba268779f4439bd47d31c8dde9b72d634" ;
+    rel:hmcArchiveUrl "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc" ;
+    rel:hmcArchiveSha256 "61a0083b08ef1fba22a999a6a47a2be3f104df17462d64f523e90b76e0b7c410" ;
     rel:sidecarTaxonQ42 "/intenteco/macropus-giganteus/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/macropus-giganteus/dist/macropus-giganteus-field.emf" ;
     rel:placementCount 17 ;
@@ -330,6 +356,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/ornithorhynchus-anatinus/main/dist/ornithorhynchus-anatinus.10d" ;
     rel:canonicalSha256 "5f000c52462798107a8e4e5d8f2b29a196327ad998812efeafc406c52360ec2c" ;
+    rel:hmcArchiveUrl "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus.hmc" ;
+    rel:hmcArchiveSha256 "b1dd32ca752918493e25806dbaf63aea24bdf1bb7f3b12e2c5ad2ef497e45955" ;
     rel:sidecarTaxonQ42 "/intenteco/ornithorhynchus-anatinus/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-field.emf" ;
     rel:placementCount 10 ;
@@ -358,6 +386,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dacelo-novaeguineae/main/dist/dacelo-novaeguineae.10d" ;
     rel:canonicalSha256 "81eaf882df7cb1aeef8251bf5df1443ae3d402ca3e30473dbd7d7c7f350fc065" ;
+    rel:hmcArchiveUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.hmc" ;
+    rel:hmcArchiveSha256 "6137143c6e6bc544a23f57a37eb5d722b9bd29c7888bc7d4a24c67fc08f38129" ;
     rel:sidecarTaxonQ42 "/intenteco/dacelo-novaeguineae/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-field.emf" ;
     rel:placementCount 10 ;
@@ -386,6 +416,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/poa-labillardierei/dist/poa-labillardierei.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/poa-labillardierei/main/dist/poa-labillardierei.10d" ;
     rel:canonicalSha256 "385813a658080831cdd8179df29eb05a33c93e200cc2bb63a820ca56252f37e2" ;
+    rel:hmcArchiveUrl "/intenteco/poa-labillardierei/dist/poa-labillardierei.hmc" ;
+    rel:hmcArchiveSha256 "71454487feb7a77f01e8590babb84650c8ddcbe03d584829c4e177b0499988f2" ;
     rel:sidecarTaxonQ42 "/intenteco/poa-labillardierei/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/poa-labillardierei/dist/poa-labillardierei-field.emf" ;
     rel:placementCount 200 ;
@@ -411,6 +443,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/themeda-triandra/dist/themeda-triandra.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/themeda-triandra/main/dist/themeda-triandra.10d" ;
     rel:canonicalSha256 "791ab64e45e4915d8e3c6681aa24d504e57626e7a5252da5878387c0a318a6d8" ;
+    rel:hmcArchiveUrl "/intenteco/themeda-triandra/dist/themeda-triandra.hmc" ;
+    rel:hmcArchiveSha256 "2545856729c21b363d2e011160398b5a2ff847cf7ac811db5ef0f9b73e8a3613" ;
     rel:sidecarTaxonQ42 "/intenteco/themeda-triandra/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/themeda-triandra/dist/themeda-triandra-field.emf" ;
     rel:placementCount 180 ;
@@ -436,6 +470,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/lomandra-longifolia/main/dist/lomandra-longifolia.10d" ;
     rel:canonicalSha256 "40a87cd0c9a31108d99ca1a20536a01d35d8972fe207e1268aded6999bb63de8" ;
+    rel:hmcArchiveUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.hmc" ;
+    rel:hmcArchiveSha256 "f58809510ddf838f840048b7f8b941ac6c5c538ded4f7f78d1ab60ad780dbb4d" ;
     rel:sidecarTaxonQ42 "/intenteco/lomandra-longifolia/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-field.emf" ;
     rel:placementCount 120 ;
@@ -461,6 +497,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/bursaria-spinosa.10d" ;
     rel:canonicalSha256 "b7f789a6e5f1b206056cbd118b92782a2e288a574d7d4fc0bbe13162087677a9" ;
+    rel:hmcArchiveUrl "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc" ;
+    rel:hmcArchiveSha256 "67581c90162d27eb2f1bc3ccd48f8e5566dbc9fc69ea40e05adaab55091e3704" ;
     rel:sidecarTaxonQ42 "/intenteco/bursaria-spinosa/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-field.emf" ;
     rel:placementCount 90 ;
@@ -486,6 +524,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/rytidosperma-caespitosum.10d" ;
     rel:canonicalSha256 "f44e95a0b4b881f9b14fee45028f223a175fc5c7705e2c485cd77ec4f000e584" ;
+    rel:hmcArchiveUrl "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum.hmc" ;
+    rel:hmcArchiveSha256 "20d8c723f297b8aa9ce3e7062c9bbdeb52c0d7177d6c94a890b204348801b020" ;
     rel:sidecarTaxonQ42 "/intenteco/rytidosperma-caespitosum/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum-field.emf" ;
     rel:placementCount 64 ;
@@ -511,6 +551,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/microlaena-stipoides/dist/microlaena-stipoides.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/microlaena-stipoides.10d" ;
     rel:canonicalSha256 "b6da9fb9239a8dc914cb80a324a19127fd79ee9508cac2e570f698e4085a0cda" ;
+    rel:hmcArchiveUrl "/intenteco/microlaena-stipoides/dist/microlaena-stipoides.hmc" ;
+    rel:hmcArchiveSha256 "a7603595c85ed8e419f5979f005aec3ea17cd45516e4a984892e678fd1c926e2" ;
     rel:sidecarTaxonQ42 "/intenteco/microlaena-stipoides/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/microlaena-stipoides/dist/microlaena-stipoides-field.emf" ;
     rel:placementCount 64 ;
@@ -536,6 +578,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/austrostipa-scabra/dist/austrostipa-scabra.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/austrostipa-scabra.10d" ;
     rel:canonicalSha256 "d59d959eca6a51ee41921e606e57e0571ead9c7f1c28f3ce190b9a6e429c4356" ;
+    rel:hmcArchiveUrl "/intenteco/austrostipa-scabra/dist/austrostipa-scabra.hmc" ;
+    rel:hmcArchiveSha256 "55a6c6ce62753fe3adf85985e53ee2296b8923ddbbfe300713b6da6b56531467" ;
     rel:sidecarTaxonQ42 "/intenteco/austrostipa-scabra/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/austrostipa-scabra/dist/austrostipa-scabra-field.emf" ;
     rel:placementCount 56 ;
@@ -561,6 +605,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/lolium-perenne/dist/lolium-perenne.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lolium-perenne.10d" ;
     rel:canonicalSha256 "0694f4fa6a360d2bca9dfcd7d3ccadf4ffa6f92e3537d06bf89762e824bd5148" ;
+    rel:hmcArchiveUrl "/intenteco/lolium-perenne/dist/lolium-perenne.hmc" ;
+    rel:hmcArchiveSha256 "b5b88d7faa5d0caaf41e44b497003850c9f7f2c45a6d71d6e5c78cc73b281e42" ;
     rel:sidecarTaxonQ42 "/intenteco/lolium-perenne/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/lolium-perenne/dist/lolium-perenne-field.emf" ;
     rel:placementCount 48 ;
@@ -586,6 +632,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/taraxacum-officinale/dist/taraxacum-officinale.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/taraxacum-officinale.10d" ;
     rel:canonicalSha256 "4bc9b106699398d45190e05a67283994f8e83c4039d6ad22257e5b0fd8f05b4b" ;
+    rel:hmcArchiveUrl "/intenteco/taraxacum-officinale/dist/taraxacum-officinale.hmc" ;
+    rel:hmcArchiveSha256 "a8a903a236f7a79a70955a38c14b31329fbb538fdfc70b865b100af913a5a7ec" ;
     rel:sidecarTaxonQ42 "/intenteco/taraxacum-officinale/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/taraxacum-officinale/dist/taraxacum-officinale-field.emf" ;
     rel:placementCount 36 ;
@@ -611,6 +659,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/hypochaeris-radicata.10d" ;
     rel:canonicalSha256 "d4f61d9bb25a309204a2659b8c4b169bbbe9f63f0e5503c6fa60229cde104404" ;
+    rel:hmcArchiveUrl "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata.hmc" ;
+    rel:hmcArchiveSha256 "6dc3f1c8e9ddc9876f220b3358b3673e1c683227b639f73cebfded22c45b071b" ;
     rel:sidecarTaxonQ42 "/intenteco/hypochaeris-radicata/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata-field.emf" ;
     rel:placementCount 36 ;
@@ -636,6 +686,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/microseris-walteri/dist/microseris-walteri.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/microseris-walteri.10d" ;
     rel:canonicalSha256 "acf8adcd1d3e80e2f35dd322c24b4e1d53312a5b462802cc276b11d4b29b29dc" ;
+    rel:hmcArchiveUrl "/intenteco/microseris-walteri/dist/microseris-walteri.hmc" ;
+    rel:hmcArchiveSha256 "75289d4ffb0dc98031c4acc5623481f798e00c118ed3bb2202579161ef00e4c6" ;
     rel:sidecarTaxonQ42 "/intenteco/microseris-walteri/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/microseris-walteri/dist/microseris-walteri-field.emf" ;
     rel:placementCount 48 ;
@@ -661,6 +713,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/plantago-lanceolata/dist/plantago-lanceolata.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/plantago-lanceolata.10d" ;
     rel:canonicalSha256 "3ba8770a95c53ed9d9bf5647aa67fd8ebc1eb4e3bd9625cb29d0391467b56d60" ;
+    rel:hmcArchiveUrl "/intenteco/plantago-lanceolata/dist/plantago-lanceolata.hmc" ;
+    rel:hmcArchiveSha256 "57176b6b0ef597700fdf197b995f0c7dc3ff80e933e6ed525a757428bd024411" ;
     rel:sidecarTaxonQ42 "/intenteco/plantago-lanceolata/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/plantago-lanceolata/dist/plantago-lanceolata-field.emf" ;
     rel:placementCount 36 ;
@@ -686,6 +740,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/trifolium-repens/dist/trifolium-repens.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/trifolium-repens.10d" ;
     rel:canonicalSha256 "febb443804b6df05fe923f4d59a837c5c78cf39be76dcb0538d6ef5e58645d45" ;
+    rel:hmcArchiveUrl "/intenteco/trifolium-repens/dist/trifolium-repens.hmc" ;
+    rel:hmcArchiveSha256 "34c0acecd37cb206ad6e9c9c1440023023bba7510c6db5e769815fedad53318b" ;
     rel:sidecarTaxonQ42 "/intenteco/trifolium-repens/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/trifolium-repens/dist/trifolium-repens-field.emf" ;
     rel:placementCount 44 ;
@@ -711,6 +767,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/dichondra-repens/dist/dichondra-repens.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/dichondra-repens.10d" ;
     rel:canonicalSha256 "cd4b4b57f4946b092f121f4fa71881de2cbb897a3e887a27795fb42ff97b96c2" ;
+    rel:hmcArchiveUrl "/intenteco/dichondra-repens/dist/dichondra-repens.hmc" ;
+    rel:hmcArchiveSha256 "f76b037331df35c2fc159ce64f850453c03ac6c447b629e6d44b3d1b3214e97c" ;
     rel:sidecarTaxonQ42 "/intenteco/dichondra-repens/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/dichondra-repens/dist/dichondra-repens-field.emf" ;
     rel:placementCount 48 ;
@@ -736,6 +794,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/wahlenbergia-capillaris/main/dist/wahlenbergia-capillaris.10d" ;
     rel:canonicalSha256 "bca029e73b315f8d16809f8c0f1e7731a06e27d774700bd654f2445c233e580d" ;
+    rel:hmcArchiveUrl "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris.hmc" ;
+    rel:hmcArchiveSha256 "4be0a0aede9724162d4feeb5f7c81b19f4c69b7602727218a3fa19195a19d591" ;
     rel:sidecarTaxonQ42 "/intenteco/wahlenbergia-capillaris/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris-field.emf" ;
     rel:placementCount 44 ;
@@ -761,6 +821,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/bulbine-bulbosa.10d" ;
     rel:canonicalSha256 "522cde70f2c17c515a85bc14af406b7c426d94f4511301ac3ff36561766394c5" ;
+    rel:hmcArchiveUrl "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa.hmc" ;
+    rel:hmcArchiveSha256 "fbbceeb78617c22d2ffaa84b6b10a5d7101c9b1ee63a5c1af5e519e65a9a2da4" ;
     rel:sidecarTaxonQ42 "/intenteco/bulbine-bulbosa/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa-field.emf" ;
     rel:placementCount 44 ;
@@ -786,6 +848,8 @@ place:se-australia-catchment
     rel:canonicalUrl "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum.10d" ;
     rel:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/chrysocephalum-apiculatum/main/dist/chrysocephalum-apiculatum.10d" ;
     rel:canonicalSha256 "9f1240b64f5ac4c52a2c18ece9e767de1af7930e36664ca031549152b582153b" ;
+    rel:hmcArchiveUrl "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum.hmc" ;
+    rel:hmcArchiveSha256 "778ce3422eef0d678fe28eed25a88c07a196ee1bc7625b4416b27e25a12873b2" ;
     rel:sidecarTaxonQ42 "/intenteco/chrysocephalum-apiculatum/dist/taxon.q42" ;
     rel:sidecarFieldEmf "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum-field.emf" ;
     rel:placementCount 44 ;

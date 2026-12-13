@@ -34,6 +34,9 @@
     ewm:canonicalBytes 838784 ;
     ewm:canonicalTriangles 266628 ;
     ewm:canonicalVertices 142200 ;
+    ewm:hmcArchiveUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc" ;
+    ewm:hmcArchiveSha256 "f6ccf84e11dd9c1712db86714e0e788e39ba9504915835bb3603c1945a7439d8" ;
+    ewm:hmcArchiveBytes 8888311 ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-camaldulensis/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "151f5ad6e0155d534eb2965204e001eebaa950e0d0436c36a7ef106520f48e35" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-field.emf" ;
@@ -149,6 +152,9 @@
     ewm:canonicalBytes 822656 ;
     ewm:canonicalTriangles 224940 ;
     ewm:canonicalVertices 120082 ;
+    ewm:hmcArchiveUrl "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.hmc" ;
+    ewm:hmcArchiveSha256 "c0b0542a7ec531abc1575d8213fe92154b814630c5aeb1e4f4516f74bdbe79a6" ;
+    ewm:hmcArchiveBytes 7839701 ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-dalrympleana/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "9326f6f66c7a4b541473b7d62502299ccea97969816ed3a8ce1da7b7d39f9178" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-field.emf" ;
@@ -264,6 +270,9 @@
     ewm:canonicalBytes 1465472 ;
     ewm:canonicalTriangles 176312 ;
     ewm:canonicalVertices 100916 ;
+    ewm:hmcArchiveUrl "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans.hmc" ;
+    ewm:hmcArchiveSha256 "0bfcce1ac6b6f27800894717effd35082b1477741879c7a29ffc49f400fc02db" ;
+    ewm:hmcArchiveBytes 13209468 ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-regnans/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "1e448b726cc945724afe1b1a36d489e06d96a719909238731f7664eeefd6047b" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans-field.emf" ;
@@ -379,6 +388,9 @@
     ewm:canonicalBytes 1424448 ;
     ewm:canonicalTriangles 210868 ;
     ewm:canonicalVertices 117556 ;
+    ewm:hmcArchiveUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.hmc" ;
+    ewm:hmcArchiveSha256 "4cecaaeb02fd09b11738f0de9fe0a04a9e16e4216bdc19df52741fa8e523495c" ;
+    ewm:hmcArchiveBytes 13373854 ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-melliodora/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "e6f85bcc75b8e5c9b160c4e1273dddd8eecbc4b7b918a7cf0576239837cd627d" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-field.emf" ;
@@ -494,6 +506,9 @@
     ewm:canonicalBytes 844992 ;
     ewm:canonicalTriangles 282752 ;
     ewm:canonicalVertices 156350 ;
+    ewm:hmcArchiveUrl "/intenteco/banksia-integrifolia/dist/banksia-integrifolia.hmc" ;
+    ewm:hmcArchiveSha256 "890bceed057526b5732b7da3ee3eddefa8a9be1f8ac34a17ca407a43fbf70311" ;
+    ewm:hmcArchiveBytes 8921482 ;
     ewm:sidecarTaxonQ42 "/intenteco/banksia-integrifolia/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "7b4bb75414d65ee2b25f8b52b11918bc7d8ff30df1537c8503087e5ece182eb1" ;
     ewm:sidecarFieldEmf "/intenteco/banksia-integrifolia/dist/banksia-integrifolia-field.emf" ;
@@ -609,6 +624,9 @@
     ewm:canonicalBytes 1286720 ;
     ewm:canonicalTriangles 211248 ;
     ewm:canonicalVertices 118668 ;
+    ewm:hmcArchiveUrl "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc" ;
+    ewm:hmcArchiveSha256 "57357399b85eecbb885a919416d9c172f721d1ec2c8fe78030c7d21ae97a1c4c" ;
+    ewm:hmcArchiveBytes 12460383 ;
     ewm:sidecarTaxonQ42 "/intenteco/acacia-pycnantha/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "0b5eedf312f3d2595021710f7e4ca1d4921c768da669817861ca98847e22491c" ;
     ewm:sidecarFieldEmf "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-field.emf" ;
@@ -724,6 +742,9 @@
     ewm:canonicalBytes 1238400 ;
     ewm:canonicalTriangles 221064 ;
     ewm:canonicalVertices 121662 ;
+    ewm:hmcArchiveUrl "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica.hmc" ;
+    ewm:hmcArchiveSha256 "7a93f67fe514701fa089e037507894edc310362829d98000e623afa34a2b6d6a" ;
+    ewm:hmcArchiveBytes 11886992 ;
     ewm:sidecarTaxonQ42 "/intenteco/dicksonia-antarctica/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "ff62a3c9cd0e350341e23eda6fb58a836f9ce1f95b9f82252b7ed7640f9bfeb6" ;
     ewm:sidecarFieldEmf "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica-field.emf" ;
@@ -839,6 +860,9 @@
     ewm:canonicalBytes 750848 ;
     ewm:canonicalTriangles 28000 ;
     ewm:canonicalVertices 14524 ;
+    ewm:hmcArchiveUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.hmc" ;
+    ewm:hmcArchiveSha256 "2d7ae6a7302da61f764ad5066d56d8abec6b0e6f5bcdf644b5cc508accc08f77" ;
+    ewm:hmcArchiveBytes 7914033 ;
     ewm:sidecarTaxonQ42 "/intenteco/wallabia-bicolor/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "f743b0ce116d362dce1f0dcc0df92a0c34822f74b5c6154826820cd893f3bf25" ;
     ewm:sidecarFieldEmf "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-field.emf" ;
@@ -920,6 +944,9 @@
     ewm:canonicalBytes 750528 ;
     ewm:canonicalTriangles 24932 ;
     ewm:canonicalVertices 12698 ;
+    ewm:hmcArchiveUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.hmc" ;
+    ewm:hmcArchiveSha256 "3c4ba976230bb56662e78ab79f46a53e7bd70752a80b336726327f3f6b04d8f2" ;
+    ewm:hmcArchiveBytes 8094378 ;
     ewm:sidecarTaxonQ42 "/intenteco/phascolarctos-cinereus/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "4b40844e1a7d4a770a99e5af36f841a2e356eff6683aef03b4cee8c5214f870c" ;
     ewm:sidecarFieldEmf "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-field.emf" ;
@@ -1001,6 +1028,9 @@
     ewm:canonicalBytes 752960 ;
     ewm:canonicalTriangles 27799 ;
     ewm:canonicalVertices 14162 ;
+    ewm:hmcArchiveUrl "/intenteco/vombatus-ursinus/dist/vombatus-ursinus.hmc" ;
+    ewm:hmcArchiveSha256 "549f97db8483016a041b4dfa4450b8cae6a5c9e4f0ce424ba0da31f8e3c62f13" ;
+    ewm:hmcArchiveBytes 8024637 ;
     ewm:sidecarTaxonQ42 "/intenteco/vombatus-ursinus/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "c2952cf02d1bf70f1b3b1038d00ea806a165be70a17851873ece0bbf7335a54b" ;
     ewm:sidecarFieldEmf "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-field.emf" ;
@@ -1082,6 +1112,9 @@
     ewm:canonicalBytes 749056 ;
     ewm:canonicalTriangles 46152 ;
     ewm:canonicalVertices 23600 ;
+    ewm:hmcArchiveUrl "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc" ;
+    ewm:hmcArchiveSha256 "61a0083b08ef1fba22a999a6a47a2be3f104df17462d64f523e90b76e0b7c410" ;
+    ewm:hmcArchiveBytes 8086109 ;
     ewm:sidecarTaxonQ42 "/intenteco/macropus-giganteus/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "bfdef6b54b97928bfa8cf0073014140a6d9d34ec1144dd9e12cb8b7c77a74dc4" ;
     ewm:sidecarFieldEmf "/intenteco/macropus-giganteus/dist/macropus-giganteus-field.emf" ;
@@ -1163,6 +1196,9 @@
     ewm:canonicalBytes 758976 ;
     ewm:canonicalTriangles 43095 ;
     ewm:canonicalVertices 21847 ;
+    ewm:hmcArchiveUrl "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus.hmc" ;
+    ewm:hmcArchiveSha256 "b1dd32ca752918493e25806dbaf63aea24bdf1bb7f3b12e2c5ad2ef497e45955" ;
+    ewm:hmcArchiveBytes 8168143 ;
     ewm:sidecarTaxonQ42 "/intenteco/ornithorhynchus-anatinus/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "c7cb4596f4ccf0295469c980e6594d0c39747121b3ecc31de128e9a2133ac615" ;
     ewm:sidecarFieldEmf "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-field.emf" ;
@@ -1244,6 +1280,9 @@
     ewm:canonicalBytes 750848 ;
     ewm:canonicalTriangles 23046 ;
     ewm:canonicalVertices 11767 ;
+    ewm:hmcArchiveUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.hmc" ;
+    ewm:hmcArchiveSha256 "6137143c6e6bc544a23f57a37eb5d722b9bd29c7888bc7d4a24c67fc08f38129" ;
+    ewm:hmcArchiveBytes 8196711 ;
     ewm:sidecarTaxonQ42 "/intenteco/dacelo-novaeguineae/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "6b5d47bc225cb4e907dabf9ac14bf2bfdd61ddc12598c9f9d26d1a13118c9ce0" ;
     ewm:sidecarFieldEmf "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-field.emf" ;
@@ -1325,6 +1364,9 @@
     ewm:canonicalBytes 505152 ;
     ewm:canonicalTriangles 14584 ;
     ewm:canonicalVertices 7918 ;
+    ewm:hmcArchiveUrl "/intenteco/poa-labillardierei/dist/poa-labillardierei.hmc" ;
+    ewm:hmcArchiveSha256 "71454487feb7a77f01e8590babb84650c8ddcbe03d584829c4e177b0499988f2" ;
+    ewm:hmcArchiveBytes 5353810 ;
     ewm:sidecarTaxonQ42 "/intenteco/poa-labillardierei/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "cd3f703fef8fe09c9f8979d9840449c72ec0a526e6c1d7990c2a5c3a940d2973" ;
     ewm:sidecarFieldEmf "/intenteco/poa-labillardierei/dist/poa-labillardierei-field.emf" ;
@@ -1440,6 +1482,9 @@
     ewm:canonicalBytes 506560 ;
     ewm:canonicalTriangles 11932 ;
     ewm:canonicalVertices 6440 ;
+    ewm:hmcArchiveUrl "/intenteco/themeda-triandra/dist/themeda-triandra.hmc" ;
+    ewm:hmcArchiveSha256 "2545856729c21b363d2e011160398b5a2ff847cf7ac811db5ef0f9b73e8a3613" ;
+    ewm:hmcArchiveBytes 5447998 ;
     ewm:sidecarTaxonQ42 "/intenteco/themeda-triandra/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "e6fe1b81d26e8a3d5c1427d3b88c2ee5d37b4f1e80ba36ea685d3aea3cee3e80" ;
     ewm:sidecarFieldEmf "/intenteco/themeda-triandra/dist/themeda-triandra-field.emf" ;
@@ -1555,6 +1600,9 @@
     ewm:canonicalBytes 503936 ;
     ewm:canonicalTriangles 12664 ;
     ewm:canonicalVertices 6870 ;
+    ewm:hmcArchiveUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.hmc" ;
+    ewm:hmcArchiveSha256 "f58809510ddf838f840048b7f8b941ac6c5c538ded4f7f78d1ab60ad780dbb4d" ;
+    ewm:hmcArchiveBytes 5390708 ;
     ewm:sidecarTaxonQ42 "/intenteco/lomandra-longifolia/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "0d1d90d3ff8e52adc6f593d481722a7379948bad8f0c5920139a074f2e9f21ca" ;
     ewm:sidecarFieldEmf "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-field.emf" ;
@@ -1670,6 +1718,9 @@
     ewm:canonicalBytes 923648 ;
     ewm:canonicalTriangles 78236 ;
     ewm:canonicalVertices 42632 ;
+    ewm:hmcArchiveUrl "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc" ;
+    ewm:hmcArchiveSha256 "67581c90162d27eb2f1bc3ccd48f8e5566dbc9fc69ea40e05adaab55091e3704" ;
+    ewm:hmcArchiveBytes 7881013 ;
     ewm:sidecarTaxonQ42 "/intenteco/bursaria-spinosa/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "e788a6d152a24852df6104e05909fe7a7f00ae03adbcb128a8f34235bd625178" ;
     ewm:sidecarFieldEmf "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-field.emf" ;
@@ -1785,6 +1836,9 @@
     ewm:canonicalBytes 508352 ;
     ewm:canonicalTriangles 15992 ;
     ewm:canonicalVertices 8286 ;
+    ewm:hmcArchiveUrl "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum.hmc" ;
+    ewm:hmcArchiveSha256 "20d8c723f297b8aa9ce3e7062c9bbdeb52c0d7177d6c94a890b204348801b020" ;
+    ewm:hmcArchiveBytes 5255126 ;
     ewm:sidecarTaxonQ42 "/intenteco/rytidosperma-caespitosum/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "3e942de4b6a71c7983cc7e38482c0fea83fd3218f0c29d02c05368c01a4a42c4" ;
     ewm:sidecarFieldEmf "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum-field.emf" ;
@@ -1900,6 +1954,9 @@
     ewm:canonicalBytes 507200 ;
     ewm:canonicalTriangles 11996 ;
     ewm:canonicalVertices 6328 ;
+    ewm:hmcArchiveUrl "/intenteco/microlaena-stipoides/dist/microlaena-stipoides.hmc" ;
+    ewm:hmcArchiveSha256 "a7603595c85ed8e419f5979f005aec3ea17cd45516e4a984892e678fd1c926e2" ;
+    ewm:hmcArchiveBytes 5242781 ;
     ewm:sidecarTaxonQ42 "/intenteco/microlaena-stipoides/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "051befe9224c274c6a24d263733536cf24e6928facf63447b66ec366d589cad6" ;
     ewm:sidecarFieldEmf "/intenteco/microlaena-stipoides/dist/microlaena-stipoides-field.emf" ;
@@ -2015,6 +2072,9 @@
     ewm:canonicalBytes 510336 ;
     ewm:canonicalTriangles 16876 ;
     ewm:canonicalVertices 8870 ;
+    ewm:hmcArchiveUrl "/intenteco/austrostipa-scabra/dist/austrostipa-scabra.hmc" ;
+    ewm:hmcArchiveSha256 "55a6c6ce62753fe3adf85985e53ee2296b8923ddbbfe300713b6da6b56531467" ;
+    ewm:hmcArchiveBytes 5361519 ;
     ewm:sidecarTaxonQ42 "/intenteco/austrostipa-scabra/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "a9e6b3a8382fd227442bbc7679613243ab54f61993a7c5633554e691d51115a4" ;
     ewm:sidecarFieldEmf "/intenteco/austrostipa-scabra/dist/austrostipa-scabra-field.emf" ;
@@ -2130,6 +2190,9 @@
     ewm:canonicalBytes 507840 ;
     ewm:canonicalTriangles 8336 ;
     ewm:canonicalVertices 4438 ;
+    ewm:hmcArchiveUrl "/intenteco/lolium-perenne/dist/lolium-perenne.hmc" ;
+    ewm:hmcArchiveSha256 "b5b88d7faa5d0caaf41e44b497003850c9f7f2c45a6d71d6e5c78cc73b281e42" ;
+    ewm:hmcArchiveBytes 5287722 ;
     ewm:sidecarTaxonQ42 "/intenteco/lolium-perenne/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "b37111e108fea45f21d85b9da4c09572d5cc1d9aefae5de625097c85b49a82b8" ;
     ewm:sidecarFieldEmf "/intenteco/lolium-perenne/dist/lolium-perenne-field.emf" ;
@@ -2245,6 +2308,9 @@
     ewm:canonicalBytes 511808 ;
     ewm:canonicalTriangles 13138 ;
     ewm:canonicalVertices 6783 ;
+    ewm:hmcArchiveUrl "/intenteco/taraxacum-officinale/dist/taraxacum-officinale.hmc" ;
+    ewm:hmcArchiveSha256 "a8a903a236f7a79a70955a38c14b31329fbb538fdfc70b865b100af913a5a7ec" ;
+    ewm:hmcArchiveBytes 5300132 ;
     ewm:sidecarTaxonQ42 "/intenteco/taraxacum-officinale/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "6773fe4a29fe082f761a2da78e1d7d0c8ad7f0dfdfd4e8e3a21b13977ef649af" ;
     ewm:sidecarFieldEmf "/intenteco/taraxacum-officinale/dist/taraxacum-officinale-field.emf" ;
@@ -2360,6 +2426,9 @@
     ewm:canonicalBytes 529472 ;
     ewm:canonicalTriangles 23318 ;
     ewm:canonicalVertices 12185 ;
+    ewm:hmcArchiveUrl "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata.hmc" ;
+    ewm:hmcArchiveSha256 "6dc3f1c8e9ddc9876f220b3358b3673e1c683227b639f73cebfded22c45b071b" ;
+    ewm:hmcArchiveBytes 5382040 ;
     ewm:sidecarTaxonQ42 "/intenteco/hypochaeris-radicata/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "104954210986e43c47c9114c0b3c54aaa4e88d607b96ba761ab3f5e2daa99138" ;
     ewm:sidecarFieldEmf "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata-field.emf" ;
@@ -2475,6 +2544,9 @@
     ewm:canonicalBytes 506496 ;
     ewm:canonicalTriangles 8234 ;
     ewm:canonicalVertices 4321 ;
+    ewm:hmcArchiveUrl "/intenteco/microseris-walteri/dist/microseris-walteri.hmc" ;
+    ewm:hmcArchiveSha256 "75289d4ffb0dc98031c4acc5623481f798e00c118ed3bb2202579161ef00e4c6" ;
+    ewm:hmcArchiveBytes 5242742 ;
     ewm:sidecarTaxonQ42 "/intenteco/microseris-walteri/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "ece0ea3750fccff41bd010436e72cc75ae2595dfb21587da0ccdc4d73340dc88" ;
     ewm:sidecarFieldEmf "/intenteco/microseris-walteri/dist/microseris-walteri-field.emf" ;
@@ -2590,6 +2662,9 @@
     ewm:canonicalBytes 506048 ;
     ewm:canonicalTriangles 6700 ;
     ewm:canonicalVertices 3556 ;
+    ewm:hmcArchiveUrl "/intenteco/plantago-lanceolata/dist/plantago-lanceolata.hmc" ;
+    ewm:hmcArchiveSha256 "57176b6b0ef597700fdf197b995f0c7dc3ff80e933e6ed525a757428bd024411" ;
+    ewm:hmcArchiveBytes 5201807 ;
     ewm:sidecarTaxonQ42 "/intenteco/plantago-lanceolata/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "c8d0d8e6d61e582a4e78bc30f9c9c8a348f5ad88df840d72bce1cc9aadff24b9" ;
     ewm:sidecarFieldEmf "/intenteco/plantago-lanceolata/dist/plantago-lanceolata-field.emf" ;
@@ -2705,6 +2780,9 @@
     ewm:canonicalBytes 521344 ;
     ewm:canonicalTriangles 19326 ;
     ewm:canonicalVertices 10145 ;
+    ewm:hmcArchiveUrl "/intenteco/trifolium-repens/dist/trifolium-repens.hmc" ;
+    ewm:hmcArchiveSha256 "34c0acecd37cb206ad6e9c9c1440023023bba7510c6db5e769815fedad53318b" ;
+    ewm:hmcArchiveBytes 5521234 ;
     ewm:sidecarTaxonQ42 "/intenteco/trifolium-repens/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "5b6c90d7d54ffc433994621236cf1861a00c7ed22c7346cafa06cc49c799ced1" ;
     ewm:sidecarFieldEmf "/intenteco/trifolium-repens/dist/trifolium-repens-field.emf" ;
@@ -2820,6 +2898,9 @@
     ewm:canonicalBytes 515264 ;
     ewm:canonicalTriangles 14724 ;
     ewm:canonicalVertices 7700 ;
+    ewm:hmcArchiveUrl "/intenteco/dichondra-repens/dist/dichondra-repens.hmc" ;
+    ewm:hmcArchiveSha256 "f76b037331df35c2fc159ce64f850453c03ac6c447b629e6d44b3d1b3214e97c" ;
+    ewm:hmcArchiveBytes 5398382 ;
     ewm:sidecarTaxonQ42 "/intenteco/dichondra-repens/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "05994a1d6dd7fd1f731d4193750a331ff4251ff5e07e733f843aee007c025b7f" ;
     ewm:sidecarFieldEmf "/intenteco/dichondra-repens/dist/dichondra-repens-field.emf" ;
@@ -2935,6 +3016,9 @@
     ewm:canonicalBytes 503488 ;
     ewm:canonicalTriangles 8292 ;
     ewm:canonicalVertices 4360 ;
+    ewm:hmcArchiveUrl "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris.hmc" ;
+    ewm:hmcArchiveSha256 "4be0a0aede9724162d4feeb5f7c81b19f4c69b7602727218a3fa19195a19d591" ;
+    ewm:hmcArchiveBytes 5272025 ;
     ewm:sidecarTaxonQ42 "/intenteco/wahlenbergia-capillaris/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "aa403a43df2451fdb93cf7450daec2f22f12eec3e04d61b2a468bc965ed7e1ba" ;
     ewm:sidecarFieldEmf "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris-field.emf" ;
@@ -3050,6 +3134,9 @@
     ewm:canonicalBytes 510208 ;
     ewm:canonicalTriangles 8874 ;
     ewm:canonicalVertices 4729 ;
+    ewm:hmcArchiveUrl "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa.hmc" ;
+    ewm:hmcArchiveSha256 "fbbceeb78617c22d2ffaa84b6b10a5d7101c9b1ee63a5c1af5e519e65a9a2da4" ;
+    ewm:hmcArchiveBytes 5238577 ;
     ewm:sidecarTaxonQ42 "/intenteco/bulbine-bulbosa/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "bff15d13be05a56a6591c9e30b2f4aa6f96a648eec39b213fc48762dfcd47713" ;
     ewm:sidecarFieldEmf "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa-field.emf" ;
@@ -3165,6 +3252,9 @@
     ewm:canonicalBytes 512512 ;
     ewm:canonicalTriangles 61238 ;
     ewm:canonicalVertices 32335 ;
+    ewm:hmcArchiveUrl "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum.hmc" ;
+    ewm:hmcArchiveSha256 "778ce3422eef0d678fe28eed25a88c07a196ee1bc7625b4416b27e25a12873b2" ;
+    ewm:hmcArchiveBytes 5415394 ;
     ewm:sidecarTaxonQ42 "/intenteco/chrysocephalum-apiculatum/dist/taxon.q42" ;
     ewm:sidecarTaxonQ42Sha256 "287bcf5786035948091fb091aa1ee2ceca5aa3cef1d0ac43ba547cd934f5b616" ;
     ewm:sidecarFieldEmf "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum-field.emf" ;

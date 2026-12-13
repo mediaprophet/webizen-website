@@ -933,10 +933,10 @@ mod tests {
     use super::*;
 
     fn load_civics_pack() -> WorldPack {
-        let raw = std::fs::read_to_string(
-            "C:/github/webizen-website/data/ewm/packs/civics-welfare/pack.json",
-        )
-        .expect("failed reading real civics-welfare/pack.json");
+        let pack_file = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../data/ewm/packs/civics-welfare/pack.json");
+        let raw = std::fs::read_to_string(&pack_file)
+            .expect("failed reading real civics-welfare/pack.json");
         WorldPack::from_json(&raw).expect("failed parsing real civics-welfare/pack.json")
     }
 

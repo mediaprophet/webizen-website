@@ -1263,6 +1263,14 @@ impl VehicleRig {
             return false;
         }
         if attached {
+            // Require the wind-up camper to be packed down before hitching to the Passat tow-ball.
+            if self.camp_deployed {
+                self.camp_deployed = false;
+                self.last_drive_block_reason =
+                    Some("Packing Jayco camper (retracting beds, winding roof down) before hitching.");
+                self.trailer.hitch_attached = false;
+                return false;
+            }
             self.attach_trailer_now();
         } else {
             self.trailer.hitch_attached = false;
