@@ -671,7 +671,7 @@ pub async fn load_first_paint(
             (cached, true)
         } else if url.starts_with('/') {
             fetch.authorize(url).map_err(err)?;
-            let fetched = if row.bytes > 0 {
+            let local_attempt = if row.bytes > 0 {
                 match fetch
                     .get_range(
                         url,
@@ -684,23 +684,48 @@ pub async fn load_first_paint(
                     )
                     .await
                 {
-                    Ok(body) => body,
+                    Ok(body) => Ok(body),
                     Err(_) => fetch
                         .get_whole_entry(url, limit, None, Some(&signal))
                         .await
-                        .map_err(|e| {
-                            controller.abort();
-                            err(e)
-                        })?,
+                        .map_err(err),
                 }
             } else {
                 fetch
                     .get_whole_entry(url, limit, None, Some(&signal))
                     .await
-                    .map_err(|e| {
-                        controller.abort();
-                        err(e)
-                    })?
+                    .map_err(err)
+            };
+            let fetched = match local_attempt {
+                Ok(body) => body,
+                Err(local_err) => {
+                    // Fall back to Tier-2 CORS-enabled remote mirrors (raw.githubusercontent.com/intenteco|qualia-poiesis)
+                    // when hosted on static origins such as https://webizen.au where /intenteco/ & /poiesis/ are remote.
+                    let candidates =
+                        super::admission::resolve_asset_candidates(url, want, &allowlist)
+                            .unwrap_or_default();
+                    let mut remote_body = None;
+                    let mut last_err = local_err;
+                    for cand in candidates {
+                        if cand == url {
+                            continue;
+                        }
+                        match fetch_candidate_bytes(&cand, limit, Some(&signal)).await {
+                            Ok(body) => {
+                                remote_body = Some(body);
+                                break;
+                            }
+                            Err(e) => last_err = e,
+                        }
+                    }
+                    match remote_body {
+                        Some(body) => body,
+                        None => {
+                            controller.abort();
+                            return Err(last_err);
+                        }
+                    }
+                }
             };
             (fetched, false)
         } else {
