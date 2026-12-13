@@ -67,10 +67,12 @@ struct VertexOut {
 
 fn rotate_yaw_90(v: vec3<f32>, turns: u32) -> vec3<f32> {
     let t = turns & 3u;
-    if (t == 1u) { return vec3<f32>(-v.z, v.y, v.x); }
-    if (t == 2u) { return vec3<f32>(-v.x, v.y, -v.z); }
-    if (t == 3u) { return vec3<f32>(v.z, v.y, -v.x); }
-    return v;
+    let r1 = vec3<f32>(-v.z, v.y, v.x);
+    let r2 = vec3<f32>(-v.x, v.y, -v.z);
+    let r3 = vec3<f32>(v.z, v.y, -v.x);
+    let sel01 = select(v, r1, t == 1u);
+    let sel23 = select(r2, r3, t == 3u);
+    return select(sel01, sel23, t >= 2u);
 }
 
 @vertex
@@ -114,8 +116,14 @@ fn vs_main(in: VertexIn) -> VertexOut {
 }
 
 fn hash21(p: vec2<f32>) -> f32 {
-    let h = dot(p, vec2<f32>(127.1, 311.7));
-    return fract(sin(h) * 43758.5453123);
+    let u = bitcast<vec2<u32>>(vec2<i32>(floor(p)));
+    var v = vec3<u32>(u.x, u.y, u.x ^ (u.y * 0x9E3779B9u)) * 1664525u + vec3<u32>(1013904223u);
+    v.x += v.y * v.z;
+    v.y += v.z * v.x;
+    v.z += v.x * v.y;
+    v = v ^ (v >> vec3<u32>(16u));
+    v.x += v.y * v.z;
+    return f32(v.x & 0x00FFFFFFu) * (1.0 / 16777215.0);
 }
 
 fn value_noise_2d(p: vec2<f32>) -> f32 {

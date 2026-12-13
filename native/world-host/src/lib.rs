@@ -26,32 +26,25 @@ pub fn install_native_tls_provider() {
 mod runtime;
 
 #[cfg(any(all(test, not(target_arch = "wasm32")), not(feature = "qualia-runtime")))]
+#[path = "runtime"]
 pub mod pack_host {
-    #[path = "../runtime/activity.rs"]
     pub mod activity;
     #[cfg(test)]
-    #[path = "../runtime/admission.rs"]
     pub mod admission;
-    #[path = "../runtime/civics_sim.rs"]
     pub mod civics_sim;
-    #[path = "../runtime/dynamic_world.rs"]
     pub mod dynamic_world;
-    #[path = "../runtime/journal.rs"]
     pub mod journal;
     #[cfg(feature = "qualia-runtime")]
-    #[path = "../runtime/plenum_actor.rs"]
     pub mod plenum_actor;
-    #[path = "../runtime/plenum_render_governor.rs"]
     pub mod plenum_render_governor;
-    #[path = "../runtime/plenum_choreography.rs"]
+    #[cfg(feature = "qualia-runtime")]
     pub mod plenum_choreography;
-    #[path = "../runtime/plenum_world.rs"]
+    #[cfg(feature = "qualia-runtime")]
     pub mod plenum_world;
-    #[path = "../runtime/plenum_events.rs"]
+    #[cfg(feature = "qualia-runtime")]
     pub mod plenum_events;
-    #[path = "../runtime/plenum_safety.rs"]
     pub mod plenum_safety;
-    #[path = "../runtime/plenum_world_expansion.rs"]
+    #[cfg(feature = "qualia-runtime")]
     pub mod plenum_world_expansion;
 
     #[cfg(all(test, not(target_arch = "wasm32")))]

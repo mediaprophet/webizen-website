@@ -37,6 +37,14 @@ struct FsOut {
     @builtin(frag_depth) depth: f32,
 };
 
+@vertex
+fn vs_holo_proxy(@location(0) world_vertex: vec3<f32>) -> VsOut {
+    var out: VsOut;
+    out.clip_pos = u_params.view_proj * vec4<f32>(world_vertex, 1.0);
+    out.world_pos = world_vertex;
+    return out;
+}
+
 fn eval_holo_sdf(p: vec3<f32>, k_max: u32) -> vec2<f32> {
     var d_min = 1e6;
     var hit_idx = 0.0;

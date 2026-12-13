@@ -17,8 +17,8 @@ qualia-runtime = ["dep:qualia-core-db", "dep:vibe"]
 native-accelerator = []
 
 [dependencies]
-qualia-core-db = { path = "C:/github/qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal"], optional = true }
-vibe = { path = "C:/github/qualiaDB/crates/vibe", optional = true }
+qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal"], optional = true }
+vibe = { path = "../../../qualiaDB/crates/vibe", optional = true }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
 fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
 serde = { version = "1", features = ["derive"] }
@@ -26,7 +26,7 @@ serde_json = "1"
 sha2 = "0.10"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-qualia-core-db = { path = "C:/github/qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal", "sanctuary-crypto"], optional = true }
+qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal", "sanctuary-crypto"], optional = true }
 anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "10a0d68b6da66c6caa2eb1c4bc107f11034bf67c", default-features = false, features = ["vault-security"] }
 anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "10a0d68b6da66c6caa2eb1c4bc107f11034bf67c" }
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
@@ -38,43 +38,43 @@ js-sys = "0.3.106"
 web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url"] }
 
 [patch.crates-io]
-imap-proto = { path = "C:/github/qualiaDB/vendor/imap-proto" }
+imap-proto = { path = "../../../qualiaDB/vendor/imap-proto" }
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { path = "C:/github/qualiaDB/crates/vibescript-abi" }
+vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
 
 [patch."https://github.com/mediaprophet/etalon.git"]
-prism = { path = "C:/github/etalon/prism" }
-prism-types = { path = "C:/github/etalon/prism-types" }
-etalon = { path = "C:/github/etalon/etalon" }
-etalon-hal = { path = "C:/github/etalon/etalon-hal" }
-etalon-core = { path = "C:/github/etalon/etalon-core" }
-etalon-types = { path = "C:/github/etalon/etalon-types" }
-etalon-sync = { path = "C:/github/etalon/etalon-sync" }
-etalon-prism-bridge = { path = "C:/github/etalon/etalon-prism-bridge" }
-etalon-core-deps-apple = { path = "C:/github/etalon/etalon-core/platform-deps/apple" }
-etalon-core-deps-emscripten = { path = "C:/github/etalon/etalon-core/platform-deps/emscripten" }
-etalon-core-deps-linux-android-bsd = { path = "C:/github/etalon/etalon-core/platform-deps/linux-android-bsd" }
-etalon-core-deps-wasm = { path = "C:/github/etalon/etalon-core/platform-deps/wasm" }
-etalon-core-deps-windows = { path = "C:/github/etalon/etalon-core/platform-deps/windows" }
-etalon-diagnostics = { path = "C:/github/etalon/crates/etalon-diagnostics" }
-etalon-agent = { path = "C:/github/etalon/crates/etalon-agent" }
-etalon-wgsl-forge = { path = "C:/github/etalon/crates/etalon-wgsl-forge" }
-etalon-nquin = { path = "C:/github/etalon/crates/etalon-nquin" }
-etalon-tensor = { path = "C:/github/etalon/crates/etalon-tensor" }
-etalon-render = { path = "C:/github/etalon/crates/etalon-render" }
-etalon-sim = { path = "C:/github/etalon/crates/etalon-sim" }
-etalon-signal = { path = "C:/github/etalon/crates/etalon-signal" }
-etalon-wasm = { path = "C:/github/etalon/crates/etalon-wasm" }
-etalon-model = { path = "C:/github/etalon/crates/etalon-model" }
-etalon-resources = { path = "C:/github/etalon/crates/etalon-resources" }
-etalon-inference-kernel = { path = "C:/github/etalon/crates/etalon-inference-kernel" }
-etalon-inference = { path = "C:/github/etalon/crates/etalon-inference" }
-etalon-inference-contract = { path = "C:/github/etalon/crates/etalon-inference-contract" }
-etalon-model-io = { path = "C:/github/etalon/crates/etalon-model-io" }
-etalon-inference-lab = { path = "C:/github/etalon/crates/etalon-inference-lab" }
-etalon-vibe = { path = "C:/github/etalon/crates/etalon-vibe" }
-etalon-sense-core = { path = "C:/github/etalon/crates/etalon-sense-core" }
+prism = { path = "../../../etalon/prism" }
+prism-types = { path = "../../../etalon/prism-types" }
+etalon = { path = "../../../etalon/etalon" }
+etalon-hal = { path = "../../../etalon/etalon-hal" }
+etalon-core = { path = "../../../etalon/etalon-core" }
+etalon-types = { path = "../../../etalon/etalon-types" }
+etalon-sync = { path = "../../../etalon/etalon-sync" }
+etalon-prism-bridge = { path = "../../../etalon/etalon-prism-bridge" }
+etalon-core-deps-apple = { path = "../../../etalon/etalon-core/platform-deps/apple" }
+etalon-core-deps-emscripten = { path = "../../../etalon/etalon-core/platform-deps/emscripten" }
+etalon-core-deps-linux-android-bsd = { path = "../../../etalon/etalon-core/platform-deps/linux-android-bsd" }
+etalon-core-deps-wasm = { path = "../../../etalon/etalon-core/platform-deps/wasm" }
+etalon-core-deps-windows = { path = "../../../etalon/etalon-core/platform-deps/windows" }
+etalon-diagnostics = { path = "../../../etalon/crates/etalon-diagnostics" }
+etalon-agent = { path = "../../../etalon/crates/etalon-agent" }
+etalon-wgsl-forge = { path = "../../../etalon/crates/etalon-wgsl-forge" }
+etalon-nquin = { path = "../../../etalon/crates/etalon-nquin" }
+etalon-tensor = { path = "../../../etalon/crates/etalon-tensor" }
+etalon-render = { path = "../../../etalon/crates/etalon-render" }
+etalon-sim = { path = "../../../etalon/crates/etalon-sim" }
+etalon-signal = { path = "../../../etalon/crates/etalon-signal" }
+etalon-wasm = { path = "../../../etalon/crates/etalon-wasm" }
+etalon-model = { path = "../../../etalon/crates/etalon-model" }
+etalon-resources = { path = "../../../etalon/crates/etalon-resources" }
+etalon-inference-kernel = { path = "../../../etalon/crates/etalon-inference-kernel" }
+etalon-inference = { path = "../../../etalon/crates/etalon-inference" }
+etalon-inference-contract = { path = "../../../etalon/crates/etalon-inference-contract" }
+etalon-model-io = { path = "../../../etalon/crates/etalon-model-io" }
+etalon-inference-lab = { path = "../../../etalon/crates/etalon-inference-lab" }
+etalon-vibe = { path = "../../../etalon/crates/etalon-vibe" }
+etalon-sense-core = { path = "../../../etalon/crates/etalon-sense-core" }
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false

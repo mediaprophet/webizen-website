@@ -58,6 +58,40 @@ impl RenderBackendKind {
             Self::MobileWebGl2 => 256,
         }
     }
+
+    pub const fn mobile_webgl2_emf_policy(
+        self,
+        ext_color_buffer_half_float: bool,
+        ext_color_buffer_float: bool,
+    ) -> MobileWebGl2EmfPolicy {
+        let has_float_fbo = ext_color_buffer_half_float || ext_color_buffer_float;
+        let is_mobile = matches!(self, Self::MobileWebGl2 | Self::MobileWebGpu);
+        MobileWebGl2EmfPolicy {
+            glsl_es300_active: matches!(self, Self::DesktopWebGl2 | Self::MobileWebGl2),
+            max_combined_texture_units: 14,
+            max_ubo_bytes: 16_384,
+            max_holo_raymarch_steps: if is_mobile { 24 } else { 31 },
+            max_dpr_cap_hundredths: if is_mobile { 145 } else { 200 },
+            sink0_use_float_fbo: has_float_fbo,
+            sink0_fallback_rgbm8_or_dither_rgba8: !has_float_fbo,
+            sink1_ecological_use_rgba32ui_fbo: matches!(self, Self::DesktopWebGl2 | Self::MobileWebGl2),
+            sink1_pack_log2_rgba8: !has_float_fbo,
+        }
+    }
+}
+
+/// Hardware-bounded `.emf` boundary-collapse & `GLSL ES 3.00` runtime policy for `QualiaPortal` WebGL2 clients.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MobileWebGl2EmfPolicy {
+    pub glsl_es300_active: bool,
+    pub max_combined_texture_units: u8,
+    pub max_ubo_bytes: u32,
+    pub max_holo_raymarch_steps: u16,
+    pub max_dpr_cap_hundredths: u16,
+    pub sink0_use_float_fbo: bool,
+    pub sink0_fallback_rgbm8_or_dither_rgba8: bool,
+    pub sink1_ecological_use_rgba32ui_fbo: bool,
+    pub sink1_pack_log2_rgba8: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -638,5 +672,24 @@ mod tests {
         let evicted = ev.evict_lru_to_target();
         assert_eq!(evicted, vec!["old-unpinned".to_string()]);
         assert_eq!(ev.resident_bytes, 65 * 1024 * 1024);
+    }
+
+    #[test]
+    fn mobile_webgl2_emf_policy_enforces_14_tu_ubo_16kb_and_sink0_sink1_fallbacks() {
+        let p_low = RenderBackendKind::MobileWebGl2.mobile_webgl2_emf_policy(false, false);
+        assert!(p_low.glsl_es300_active);
+        assert_eq!(p_low.max_combined_texture_units, 14);
+        assert_eq!(p_low.max_ubo_bytes, 16_384);
+        assert_eq!(p_low.max_holo_raymarch_steps, 24);
+        assert_eq!(p_low.max_dpr_cap_hundredths, 145);
+        assert!(!p_low.sink0_use_float_fbo);
+        assert!(p_low.sink0_fallback_rgbm8_or_dither_rgba8);
+        assert!(p_low.sink1_ecological_use_rgba32ui_fbo);
+        assert!(p_low.sink1_pack_log2_rgba8);
+
+        let p_hf = RenderBackendKind::MobileWebGl2.mobile_webgl2_emf_policy(true, false);
+        assert!(p_hf.sink0_use_float_fbo);
+        assert!(!p_hf.sink0_fallback_rgbm8_or_dither_rgba8);
+        assert!(!p_hf.sink1_pack_log2_rgba8);
     }
 }
