@@ -32,6 +32,7 @@ pub mod plenum_safety;
 pub mod plenum_world;
 pub mod plenum_world_expansion;
 pub mod proximity_scheduler;
+pub mod rdf_diagnostics;
 mod scene_q42;
 mod celestial_bodies;
 mod celestial_sky;
@@ -756,6 +757,19 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         return Err(err("The graphics device was interrupted. Reload to restore the complete native scene, or continue with the reading view."));
     }
     w.frames += 1;
+    if w.frames == 1 || w.frames % 60 == 0 {
+        let place_id = w
+            .ewm
+            .as_ref()
+            .map(|e| e.selection.place_id.clone())
+            .unwrap_or_default();
+        let regime = format!("{:?}", locomotion::current_regime());
+        let rendered_assets = w.scene.assets.len();
+        rdf_diagnostics::with_timeline_mut(|tl| {
+            tl.update_attention(stamp, w.camera.target, &regime, &place_id, rendered_assets);
+        });
+        rdf_diagnostics::publish_dom_n3(stamp);
+    }
     if w.frames == 1 {
         let backend = w.receipt["graphics_backend"].as_str();
         graphics::mark_first_frame(backend);

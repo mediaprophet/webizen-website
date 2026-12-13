@@ -276,23 +276,24 @@ pub(super) fn collect_material_texture_refs(bytes: &[u8]) -> Vec<([u8; 32], u8, 
     out
 }
 
-/// Fetch unhydrated content-addressed PBR textures referenced by streamed catchment `.10d`
-/// assets (`catchment-600m-lod0`, `catchment-600m-lod1`, `catchment-600m-water`) from
-/// `/intenteco/cotter-bend-terrain/dist/textures/sha256/<hex>` (with named PNG fallback) and verify SHA-256.
+/// Fetch unhydrated content-addressed PBR textures referenced by streamed catchment and species `.10d`
+/// assets (terrain, water, and `intenteco` / `poiesis` species foliage/bark/surface maps) and verify SHA-256.
 pub(super) async fn fetch_catchment_textures(
-    refs: &[([u8; 32], u8, f32)],
+    refs: &[(Option<String>, [u8; 32], u8, f32)],
     already_loaded: &BTreeSet<([u8; 32], u8)>,
 ) -> Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)> {
     let mut out = Vec::new();
     let mut seen_this_batch: BTreeSet<([u8; 32], u8)> = BTreeSet::new();
-    for &(digest, role, cutoff) in refs {
+    for (asset_url, digest, role, cutoff) in refs {
+        let digest = *digest;
+        let role = *role;
+        let cutoff = *cutoff;
         if already_loaded.contains(&(digest, role)) || !seen_this_batch.insert((digest, role)) {
             continue;
         }
         let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
-        let mut candidates = vec![format!(
-            "/intenteco/cotter-bend-terrain/dist/textures/sha256/{hex}"
-        )];
+        let mut candidates: Vec<String> = Vec::new();
+        // Check known terrain & river PBR map digests first so terrain/water never probes species foliage paths.
         match hex.as_str() {
             "cbfbdc9f89885b2390146928156051a8d1262f89218f100f7f422e329bf016b0" => {
                 candidates.push("/intenteco/cotter-bend-terrain/dist/textures/terrain-albedo.png".into());
@@ -312,7 +313,31 @@ pub(super) async fn fetch_catchment_textures(
             "0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca" => {
                 candidates.push("/intenteco/cotter-bend-river/dist/textures/water-orm.png".into());
             }
-            _ => {}
+            _ => {
+                // If this texture ref came from a specific species/asset URL (e.g. `/intenteco/<slug>/dist/...`),
+                // probe that repo's `dist/` foliage & surface PBR maps based on texture role.
+                if let Some(url) = asset_url.as_deref() {
+                    if let Some(dist_pos) = url.find("/dist/") {
+                        let dist_root = &url[..dist_pos + 6];
+                        let is_fauna = url.contains("wallabia-")
+                            || url.contains("vombatus-")
+                            || url.contains("macropus-")
+                            || url.contains("phascolarctos-")
+                            || url.contains("ornithorhynchus-")
+                            || url.contains("dacelo-");
+                        if !is_fauna {
+                            let role_names: &[&str] = match role {
+                                1 => &["foliage-normal.png", "surface-normal.png"],
+                                2 => &["foliage-orm.png", "surface-orm.png"],
+                                _ => &["foliage-albedo.png", "surface-albedo.png"],
+                            };
+                            for name in role_names {
+                                candidates.push(format!("{dist_root}{name}"));
+                            }
+                        }
+                    }
+                }
+            }
         }
         for url in candidates {
             if let Ok(encoded) = bytes(&url, 8 * 1024 * 1024).await {

@@ -3,11 +3,11 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 14156686,
-    "sha256": "4aa400d27cba557933ea2f7707e3894088e418f5429824b223aa8e9b35b22a94"
+    "bytes": 14187954,
+    "sha256": "263b06921c9f21c82a9bfbe072b31329464c5c1931fc91d8c31b5d12997ea548"
   },
-  "generated_loader_sha256": "1c04d9ca09e0e18a1f26fe1bc076f0eeaab7cf0dc794ce6c6577fe6a4fd7765d",
-  "host_source_fingerprint": "8b5540ca421ce14b2cc55a8b5f77d78070fdf102f6b7644d3fe6148b45c61d26",
+  "generated_loader_sha256": "61fd89c034d410958fc57413ac60ab108748790edf6a9e528a8546d68b36fd9f",
+  "host_source_fingerprint": "122c55a81cb8d6e0b43782726148199a0eb754aa277e3b90d1b27e5b4e7078ef",
   "cargo_lock_sha256": "da726ca18672fae0c7ebc66ad0436ebe49af0eedb9ebb22087ffaf80bb3bd588",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
@@ -167,9 +167,11 @@
   "native_core": {
     "repository": "qualiaDB",
     "revision": "6dd238b3977734dda4368c62c635699accc27ef6",
-    "tracked_dirty": [],
+    "tracked_dirty": [
+      " M crates/qualia-core-db/src/render/portal/water_controls.rs"
+    ],
     "untracked_source_files": [],
-    "source_fingerprint": "123bb36227bc8a46d81e81ad74d5931b293db65021bc3db241746d79e0b8443f",
+    "source_fingerprint": "b340697f85ac5796962071e8a8d48d39cc49500096c53085aff1a59500e24c0f",
     "source_file_count": 4031
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",

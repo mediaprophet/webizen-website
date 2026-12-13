@@ -71,14 +71,10 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
     )?;
     canvas.set_attribute("style", "touch-action:none")?;
 
-    // Suppress browser context menu when right-mouse dragging to look around
+    // Always suppress browser context menu on the 3D canvas so secondary-button (right-click)
+    // cleanly owns the in-world object/scene context & action menu without browser popups.
     event(canvas.unchecked_ref(), "contextmenu", move |e| {
-        if RIGHT_DRAGGED.with(Cell::get)
-            || super::locomotion::current_mode() != MovementMode::ObserveOrbit
-            || super::play::is_vehicle_active()
-        {
-            e.prevent_default();
-        }
+        e.prevent_default();
         RIGHT_DRAGGED.with(|c| c.set(false));
     })?;
 
@@ -144,18 +140,21 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
         }
     })?;
 
-    // Single authoritative pointer tap/click picker (button 0 only, never double-fired by `click`)
+    // Authoritative pointer tap/click routing:
+    // - Secondary button (right-click, button == 2): open object/scene action & info menu
+    // - Primary button (left-click, button == 0): in Observe/Walk (NOT Drive/Fly), walk to
+    //   clicked terrain/object location, or inspect/activate if already within reach.
     let s = state.clone();
     event(canvas.unchecked_ref(), "pointerup", move |e| {
         if let Ok(p) = e.dyn_into::<PointerEvent>() {
             if is_pointer_locked() {
-                if p.button() == 0 {
+                if p.button() == 2 {
                     if let Ok(mut w) = s.try_borrow_mut() {
                         let width = w.canvas.width();
                         let height = w.canvas.height();
                         let cx = width as f32 * 0.5;
                         let cy = height as f32 * 0.5;
-                        let _ = super::play::pick_at(&mut w, cx, cy, width, height);
+                        let _ = super::play::open_context_menu_at(&mut w, cx, cy, width, height);
                     }
                 }
                 return;
@@ -163,29 +162,41 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
             let mut w = s.borrow_mut();
             if let Some((id, _, _, sx, sy)) = w.drag.take() {
                 let _ = w.canvas.release_pointer_capture(id);
-                if p.button() == 0
-                    && w.receipt["presentation_settings"]["scene_mode"] != "reference-model"
-                    && (p.client_x() as f32 - sx).abs() + (p.client_y() as f32 - sy).abs() < 12.
+                let is_tap =
+                    (p.client_x() as f32 - sx).abs() + (p.client_y() as f32 - sy).abs() < 10.;
+                if !is_tap
+                    || w.receipt["presentation_settings"]["scene_mode"] == "reference-model"
                 {
-                    let rect = w.canvas.get_bounding_client_rect();
-                    let width = w.canvas.width();
-                    let height = w.canvas.height();
-                    let x = (p.client_x() as f64 - rect.left()) * width as f64 / rect.width().max(1.0);
-                    let y = (p.client_y() as f64 - rect.top()) * height as f64 / rect.height().max(1.0);
+                    return;
+                }
+                let rect = w.canvas.get_bounding_client_rect();
+                let width = w.canvas.width();
+                let height = w.canvas.height();
+                let x =
+                    (p.client_x() as f64 - rect.left()) * width as f64 / rect.width().max(1.0);
+                let y =
+                    (p.client_y() as f64 - rect.top()) * height as f64 / rect.height().max(1.0);
+                if p.button() == 2 {
                     if let Err(e) =
-                        super::play::pick_at(&mut w, x as f32, y as f32, width, height)
+                        super::play::open_context_menu_at(&mut w, x as f32, y as f32, width, height)
                     {
-                        show_error(e)
+                        show_error(e);
                     }
-                    if !(w.play_mode
-                        || super::locomotion::current_mode() != MovementMode::ObserveOrbit)
-                    {
-                        if w.portal
-                            .select_node_at(x as f32, y as f32, width, height)
-                            .is_ok()
-                        {
-                            w.pending_pick = true;
-                            w.pending_pick_age = 0;
+                } else if p.button() == 0 {
+                    let mode = super::locomotion::current_mode();
+                    let driving_or_flying = mode == MovementMode::DriveVehicle
+                        || mode == MovementMode::FlyGlide
+                        || super::play::is_vehicle_active()
+                        || super::play::is_convertible_craft_flying();
+                    if !driving_or_flying {
+                        if let Err(e) = super::play::navigate_or_inspect_at(
+                            &mut w,
+                            x as f32,
+                            y as f32,
+                            width,
+                            height,
+                        ) {
+                            show_error(e);
                         }
                     }
                 }

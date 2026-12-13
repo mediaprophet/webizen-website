@@ -313,13 +313,6 @@ pub fn safe_walk_ground_height(x: f64, z: f64, raw_h: f64) -> f64 {
         }
     }
     let river_dist = (x - catchment_river_x(z)).abs();
-    if h < 20.0 {
-        if let Some(ref_y) = reference_terrain_surface_y(x, z) {
-            if river_dist > 7.5 || ref_y >= 2.2 {
-                h = h.max(ref_y);
-            }
-        }
-    }
     if river_dist > 7.5 {
         h = h.max(CATCHMENT_WATER_LEVEL_M + 0.05);
     }
@@ -1461,6 +1454,19 @@ pub fn apply_zoom_input(w: &mut super::World, dy: f32) -> Result<bool, JsValue> 
 }
 
 /// Ray-march screen coordinates `(x, y)` onto `catchment_height_at` and set a tap-to-walk target.
+pub fn set_walk_goal_world(x: f64, z: f64) {
+    if !x.is_finite() || !z.is_finite() {
+        return;
+    }
+    ENGINE.with(|e| {
+        let mut core = e.borrow_mut();
+        core.walk_goal = Some([
+            x.clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M),
+            z.clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M),
+        ]);
+    });
+}
+
 pub fn tap_terrain_at(
     w: &mut super::World,
     x: f32,
@@ -1468,7 +1474,12 @@ pub fn tap_terrain_at(
     width: u32,
     height: u32,
 ) -> bool {
-    if current_mode() != MovementMode::WalkExplore || width == 0 || height == 0 {
+    if !matches!(
+        current_mode(),
+        MovementMode::WalkExplore | MovementMode::ObserveOrbit
+    ) || width == 0
+        || height == 0
+    {
         return false;
     }
     let aspect = width as f32 / height as f32;

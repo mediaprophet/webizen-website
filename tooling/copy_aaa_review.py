@@ -34,6 +34,16 @@ def tree(relative, suffixes=None):
 
 if (ROOT / 'production').exists():
     raise ValueError('Legacy production/ directory must not exist in webizen-website (assets belong in standalone intenteco/* and qualia-poiesis/* repositories)')
+if (ROOT / 'packages').exists():
+    raise ValueError('Legacy packages/ directory must not exist in webizen-website (assets belong in standalone intenteco/* and qualia-poiesis/* repositories)')
+for directory, children, names in os.walk(ROOT):
+    children[:] = [
+        name for name in children
+        if not name.startswith('target') and name not in ('__pycache__', '.git', '_site', 'node_modules', 'artifacts')
+    ]
+    for name in names:
+        if Path(name).suffix.lower() in {'.10d', '.hmc', '.glb', '.bin', '.f32'}:
+            raise ValueError(f'Forbidden binary asset inside zero-asset webizen-website repo: {Path(directory, name).relative_to(ROOT)}')
 
 for r in ['site/index.html','site/native.html',
           'site/aaa-proof.html','site/aaa-full-proof.html','site/aaa-instanced-proof.html','site/terrain-proof.html',
@@ -67,6 +77,8 @@ for r in ['data/publications/aaa/terrain-model-v2/scene.json']:
     scene=json.loads((ROOT/r).read_text(encoding="utf-8"))
     for asset in scene['assets']+scene.get('textures',[]):
         if not isinstance(asset,dict) or 'url' not in asset: continue
+        if asset['url'].startswith(('/intenteco/', '/poiesis/')):
+            continue
         rel=asset['url'].lstrip('/')
         if hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()!=asset['sha256']:
             raise ValueError(f'Scene dependency changed: {rel}')

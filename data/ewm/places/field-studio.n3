@@ -90,7 +90,7 @@ asset:canberra-reference-terrain rel:index 0 .
 asset:canberra-reference-terrain rel:kind scene:asset .
 asset:canberra-reference-terrain rel:role "Base" .
 asset:canberra-reference-terrain rel:sha256 "bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de" .
-asset:canberra-reference-terrain rel:url "/packages/by-sha256/bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de" .
+asset:canberra-reference-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d" .
 asset:car-passat-b7--alloy rel:bytes 945216 .
 asset:car-passat-b7--alloy rel:forPlace place:field-studio .
 asset:car-passat-b7--alloy rel:id "car-passat-b7--alloy" .

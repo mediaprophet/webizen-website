@@ -633,6 +633,43 @@ pub async fn boot() -> Result<(), JsValue> {
     );
     if let Some(ref water) = scene.water {
         super::apply_scene_water(&mut portal, water, &settings)?;
+        let water_y = water.positions.get(1).copied().unwrap_or(0.94);
+        let mut occlusion_samples = 0usize;
+        for z_i in -80..=80 {
+            if z_i % 4 != 0 {
+                continue;
+            }
+            let z = z_i as f64;
+            let rx = super::locomotion::catchment_river_x(z);
+            if super::locomotion::catchment_height_at(rx, z) as f32 > water_y + 0.02 {
+                occlusion_samples += 1;
+            }
+        }
+        super::rdf_diagnostics::with_timeline_mut(|tl| {
+            tl.record_water(
+                super::now(),
+                &projected.water_url,
+                water_format,
+                &water_regime,
+                &water_profile,
+                water_y,
+                water_obstacles,
+                occlusion_samples,
+            );
+            for a in &scene.assets {
+                tl.record_admitted(
+                    super::now(),
+                    "first-paint",
+                    &a.id,
+                    &a.url,
+                    "mesh.wgsl",
+                    a.placements.len().max(1),
+                    None,
+                    None,
+                );
+            }
+        });
+        super::rdf_diagnostics::publish_dom_n3(super::now());
     }
     let reduced = web_sys::window()
         .unwrap()

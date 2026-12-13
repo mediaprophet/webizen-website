@@ -416,6 +416,7 @@ impl LivePlayBridge {
             CATCHMENT_ORIGIN_ALT_M,
         );
         let mut vehicle = VehicleRig::spawn_campsite();
+        vehicle.camp_deployed = true;
         ensure_parked_trailer_clearance(&mut vehicle);
         let initial_camp_deployed = vehicle.camp_deployed;
         let mut vehicle_camera = GtaChaseCamera::from_camera_spec(vehicle.descriptor.camera.clone());
@@ -525,7 +526,7 @@ fn ensure_parked_trailer_clearance(rig: &mut VehicleRig) {
     if !rig.trailer_present || rig.trailer.hitch_attached {
         return;
     }
-    const MIN_PARKED_CENTER_DIST: f64 = 5.2;
+    const MIN_PARKED_CENTER_DIST: f64 = 7.6;
     let dx = rig.trailer.x - rig.x;
     let dz = rig.trailer.z - rig.z;
     let dist = dx.hypot(dz);
@@ -2082,33 +2083,21 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     );
     let car_ground_y = car_plane_y + 0.06;
 
-    // Clean park offset for 1980s Vintage Jayco so cantilevered bed ends never clip the Passat B7.
+    // Clean park offset for 1980s Vintage Jayco so unpacked cantilevered bed ends never clip the Passat B7.
     let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);
     if !rig.trailer.hitch_attached {
-        let near_default_camper =
-            (jayco_x - CAMPER_BAKED_ORIGIN[0]).hypot(jayco_z - CAMPER_BAKED_ORIGIN[2]) < 1.2;
-        let near_passat_baked =
-            (jayco_x - CAR_BAKED_ORIGIN[0]).hypot(jayco_z - CAR_BAKED_ORIGIN[2]) < 3.8;
-        if near_default_camper
-            && (near_passat_baked
-                || (rig.x - CAR_BAKED_ORIGIN[0]).hypot(rig.z - CAR_BAKED_ORIGIN[2]) < 2.5)
-        {
-            jayco_x = -20.6;
-            jayco_z = 27.2;
-        } else {
-            let dx = jayco_x - rig.x;
-            let dz = jayco_z - rig.z;
-            let dist = dx.hypot(dz);
-            const MIN_PARKED_CENTER_DIST: f64 = 5.2;
-            if dist < MIN_PARKED_CENTER_DIST {
-                let (dir_x, dir_z) = if dist > 0.05 {
-                    (dx / dist, dz / dist)
-                } else {
-                    (rig.yaw.sin(), rig.yaw.cos())
-                };
-                jayco_x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
-                jayco_z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
-            }
+        let dx = jayco_x - rig.x;
+        let dz = jayco_z - rig.z;
+        let dist = dx.hypot(dz);
+        const MIN_PARKED_CENTER_DIST: f64 = 7.6;
+        if dist < MIN_PARKED_CENTER_DIST {
+            let (dir_x, dir_z) = if dist > 0.05 {
+                (dx / dist, dz / dist)
+            } else {
+                (rig.yaw.sin(), rig.yaw.cos())
+            };
+            jayco_x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
+            jayco_z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
         }
     }
 
@@ -2197,10 +2186,11 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                     [0.01, 0.01, 0.01],
                 )
             } else {
-                // Smoothly animate between wound-down travel profile [0.96, 0.62, 0.72] and deployed [1, 1, 1].
-                let sx = 0.96 + 0.04 * deploy_t;
-                let sy = 0.62 + 0.38 * deploy_t;
-                let sz = 0.72 + 0.28 * deploy_t;
+                // Smoothly animate between packed towing box [0.82, 0.54, 0.64] (~4.1m L x 2.0m W x 1.5m H)
+                // and full unpacked camp profile [1.04, 0.96, 1.04] (~6.5m L with cantilevered beds out, roof raised).
+                let sx = 0.82 + 0.22 * deploy_t;
+                let sy = 0.54 + 0.42 * deploy_t;
+                let sz = 0.64 + 0.40 * deploy_t;
                 (
                     [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z],
                     quat_yaw_pitch_roll(
@@ -8075,7 +8065,116 @@ fn display_label_for_picked_asset(w: &World, asset_id: &str) -> String {
         .join(" ")
 }
 
-/// Click-to-toolbox: CPU screen pick opens actions immediately; GPU pick may refine.
+/// Secondary-button (right-click) context menu: opens object information and activatable actions,
+/// or a place/ground context menu if right-clicking open terrain.
+pub(super) fn open_context_menu_at(
+    w: &mut World,
+    x: f32,
+    y: f32,
+    width: u32,
+    height: u32,
+) -> Result<(), JsValue> {
+    if nearest_asset(w, x, y, width, height).is_some() {
+        return pick_at(w, x, y, width, height);
+    }
+    close_toolbox();
+    let rect = w.canvas.get_bounding_client_rect();
+    let client_x = rect.left() + (x as f64) * rect.width() / (width.max(1) as f64);
+    let client_y = rect.top() + (y as f64) * rect.height() / (height.max(1) as f64);
+    super::ui::emit_custom_event(
+        "webizen:radial-orb-open",
+        &json!({
+            "x": client_x,
+            "y": client_y,
+            "asset_id": "cotter-bend-terrain",
+            "label": "Cotter Bend · Murrumbidgee Valley",
+            "kind": "place",
+            "epistemic": "E1",
+            "epistemic_note": "Real-world WGS-84 / LocalEnu catchment terrain. Left-click terrain to walk there; right-click any object for its actions & semantic info.",
+            "ocs_coords": "-35.3250°, 148.9516° · LocalEnu",
+        }),
+    );
+    w.receipt["play_pick"] = json!("context-place");
+    w.receipt["picked_pixel"] = json!([x, y]);
+    Ok(())
+}
+
+/// Primary-button (left-click) interaction in Observe / Walk modes (never in Drive or Fly):
+/// - Clicking terrain or a distant object (> 5.5 m) moves the character smoothly to that location.
+/// - Clicking a nearby object (<= 5.5 m) opens its semantic information and activatable actions.
+pub(super) fn navigate_or_inspect_at(
+    w: &mut World,
+    x: f32,
+    y: f32,
+    width: u32,
+    height: u32,
+) -> Result<(), JsValue> {
+    if let Some((placement_id, asset_id)) = nearest_asset(w, x, y, width, height) {
+        let obj_pos = w
+            .scene
+            .assets
+            .iter()
+            .find(|a| a.id == asset_id)
+            .and_then(|a| {
+                a.placements
+                    .iter()
+                    .find(|p| p.id == placement_id)
+                    .or_else(|| a.placements.first())
+            })
+            .map(|p| [p.translation[0], p.translation[2]]);
+        let cam_xz = [w.camera.target[0] as f64, w.camera.target[2] as f64];
+        let dist_m = obj_pos
+            .map(|p| (p[0] - cam_xz[0]).hypot(p[1] - cam_xz[1]))
+            .unwrap_or(0.0);
+        if dist_m > 5.5 {
+            if let Some([tx, tz]) = obj_pos {
+                close_toolbox();
+                if super::locomotion::current_mode() == super::locomotion::MovementMode::ObserveOrbit
+                {
+                    let _ = super::locomotion::set_mode(
+                        w,
+                        super::locomotion::MovementMode::WalkExplore,
+                    );
+                }
+                super::locomotion::set_walk_goal_world(tx, tz);
+                let label = display_label_for_picked_asset(w, &asset_id);
+                text(
+                    "native-world-status",
+                    &format!("Walking to {label}. Click when near or right-click anytime for actions & info."),
+                );
+                w.receipt["play_pick"] = json!("walk-to-object");
+                return Ok(());
+            }
+        }
+        return pick_at(w, x, y, width, height);
+    }
+    if super::locomotion::current_mode() == super::locomotion::MovementMode::ObserveOrbit {
+        if super::locomotion::tap_terrain_at(w, x, y, width, height) {
+            let _ = super::locomotion::set_mode(w, super::locomotion::MovementMode::WalkExplore);
+            close_toolbox();
+            w.receipt["play_pick"] = json!("tap-walk");
+            text(
+                "native-world-status",
+                "Walking to clicked location. Right-click any object for actions & info.",
+            );
+            return Ok(());
+        }
+    } else if super::locomotion::current_mode() == super::locomotion::MovementMode::WalkExplore
+        && super::locomotion::tap_terrain_at(w, x, y, width, height)
+    {
+        close_toolbox();
+        w.receipt["play_pick"] = json!("tap-walk");
+        text(
+            "native-world-status",
+            "Walking to clicked location. Right-click any object for actions & info.",
+        );
+        return Ok(());
+    }
+    close_toolbox();
+    w.play_focus_group = None;
+    Ok(())
+}
+
 pub(super) fn pick_at(w: &mut World, x: f32, y: f32, width: u32, height: u32) -> Result<(), JsValue> {
     if !w.pending_pick {
         if let Err(e) = w.portal.select_node_at(x, y, width, height) {

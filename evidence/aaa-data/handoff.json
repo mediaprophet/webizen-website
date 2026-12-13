@@ -113,24 +113,14 @@
       "sha256": "d42debc14d4da80724d4bd9f7123b2d4daa59dc4a301f138258fadd505f39c0c"
     },
     {
-      "relative_path": "data/publications/aaa/terrain-model-v2/reference-terrain-model.10d",
-      "bytes": 1946992,
-      "sha256": "bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"
-    },
-    {
-      "relative_path": "data/publications/aaa/terrain-model-v2/reference-terrain-model.glb",
-      "bytes": 606544,
-      "sha256": "b9664e3d6a1431c06199951a686ba1e073ca7bc0d0b21b0efcc14672b2adee1c"
-    },
-    {
       "relative_path": "data/publications/aaa/terrain-model-v2/reference-terrain-model.vibe",
       "bytes": 323,
       "sha256": "a35d59ec26e4745f4303727aab76ec1d75c3410acba64e7a8ac118dfcaf794c7"
     },
     {
       "relative_path": "data/publications/aaa/terrain-model-v2/scene.json",
-      "bytes": 899,
-      "sha256": "9b4e61393b5d2723581a9ec8c98f52121af681c9984d927b7baaa9966a07646d"
+      "bytes": 879,
+      "sha256": "de7edcd30ca6081e6d4eb01e47e7a723e541e73ce9f195411d88197350144e75"
     },
     {
       "relative_path": "data/publications/aaa/terrain/heightfield.json",
@@ -143,11 +133,6 @@
       "sha256": "560dd161123b3a3a43c7f125cda2d2f65efcf9b76dc46a6f60d28eed0594b30b"
     },
     {
-      "relative_path": "data/publications/aaa/terrain/reference-terrain.10d",
-      "bytes": 421970,
-      "sha256": "4f0e41beb1d53338a827b73f8e51021dddeaf6bb8659706200a5682d2b05aa62"
-    },
-    {
       "relative_path": "data/publications/aaa/terrain/requests.json",
       "bytes": 577,
       "sha256": "d8ddc15a764dde36dcced3697e2d7c9725384f1932a8e2cc491b75d01fd55249"
@@ -158,7 +143,7 @@
       "sha256": "3371250e38cd5233316ada6c53cee2fdf7906d39f1909797320cfd255ffc84eb"
     }
   ],
-  "total_bytes": 7186480,
+  "total_bytes": 4210954,
   "entry_catalogue": "/data/publications/aaa/catalogue.json",
   "terrain_scene": "/data/publications/aaa/terrain-model-v2/scene.json",
   "native_tests": 10,

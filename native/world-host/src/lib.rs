@@ -53,6 +53,8 @@ pub mod pack_host {
     pub mod plenum_safety;
     #[path = "../runtime/plenum_world_expansion.rs"]
     pub mod plenum_world_expansion;
+    #[path = "../runtime/rdf_diagnostics.rs"]
+    pub mod rdf_diagnostics;
 
     #[cfg(all(test, not(target_arch = "wasm32")))]
     #[test]

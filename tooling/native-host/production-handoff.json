@@ -62,12 +62,12 @@
   "build": {
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14156686,
-      "sha256": "4aa400d27cba557933ea2f7707e3894088e418f5429824b223aa8e9b35b22a94"
+      "bytes": 14182913,
+      "sha256": "71afd0098c83e549faccf14bb92b3ec7f9aa339907b710eb941c7b4aa1a2d18a"
     },
     "qualified_bundle": {
       "path": "site/pkg/native-world",
-      "identity_sha256": "4aa400d27cba557933ea2f7707e3894088e418f5429824b223aa8e9b35b22a94",
+      "identity_sha256": "71afd0098c83e549faccf14bb92b3ec7f9aa339907b710eb941c7b4aa1a2d18a",
       "publication": "universal zero-asset Construct WASM runtime verified with standalone intenteco/* and qualia-poiesis/* mounts"
     }
   },
@@ -75,7 +75,7 @@
     "origin": "http://127.0.0.1:8810",
     "recipes": 4,
     "completed_runs": 9,
-    "served_wasm_sha256": "4aa400d27cba557933ea2f7707e3894088e418f5429824b223aa8e9b35b22a94",
+    "served_wasm_sha256": "71afd0098c83e549faccf14bb92b3ec7f9aa339907b710eb941c7b4aa1a2d18a",
     "results": "evidence/aaa-production-browser/results.json"
   }
 }
