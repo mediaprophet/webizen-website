@@ -220,21 +220,60 @@ pub(crate) fn resolve_fetch_url(path: &str) -> String {
         None => path.to_string(),
     }
 }
+fn candidate_fetch_urls(path: &str) -> Vec<String> {
+    let mut urls = vec![resolve_fetch_url(path)];
+    if let Some(rest) = path.strip_prefix("/intenteco/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                urls.push(format!(
+                    "https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"
+                ));
+            }
+        }
+    } else if let Some(rest) = path.strip_prefix("/poiesis/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                urls.push(format!(
+                    "https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}"
+                ));
+            }
+        }
+    } else if let Some(rest) = path.strip_prefix("/humancentrichealth/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                urls.push(format!(
+                    "https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}"
+                ));
+            }
+        }
+    }
+    urls
+}
+
 async fn bytes(path: &str, limit: usize) -> Result<Vec<u8>, JsValue> {
     same_origin(path)?;
-    let fetch_url = resolve_fetch_url(path);
-    let response: web_sys::Response =
-        JsFuture::from(web_sys::window().unwrap().fetch_with_str(&fetch_url))
-            .await?
-            .dyn_into()?;
-    if !response.ok() {
-        return Err(err(format!("Could not load {path}: {}", response.status())));
+    let candidates = candidate_fetch_urls(path);
+    let win = web_sys::window().ok_or_else(|| err("No browser window"))?;
+    let mut last_status: u16 = 0;
+    for fetch_url in &candidates {
+        let Ok(resp_val) = JsFuture::from(win.fetch_with_str(fetch_url)).await else {
+            continue;
+        };
+        let Ok(response) = resp_val.dyn_into::<web_sys::Response>() else {
+            continue;
+        };
+        if !response.ok() {
+            last_status = response.status();
+            continue;
+        }
+        let ab = JsFuture::from(response.array_buffer()?).await?;
+        let raw = js_sys::Uint8Array::new(&ab);
+        if raw.length() as usize > limit {
+            return Err(err("Artifact exceeds native host load budget"));
+        }
+        return Ok(raw.to_vec());
     }
-    let raw = js_sys::Uint8Array::new(&JsFuture::from(response.array_buffer()?).await?);
-    if raw.length() as usize > limit {
-        return Err(err("Artifact exceeds native host load budget"));
-    }
-    Ok(raw.to_vec())
+    Err(err(format!("Could not load {path}: {last_status}")))
 }
 async fn json_file(path: &str, limit: usize) -> Result<Value, JsValue> {
     serde_json::from_slice(&bytes(path, limit).await?).map_err(err)

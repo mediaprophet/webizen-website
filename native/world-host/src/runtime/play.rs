@@ -2049,6 +2049,7 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 || a.id.starts_with("era-vehicle-")
                 || a.id.starts_with("starlink-mini--")
                 || a.id.starts_with("solar-array-three--")
+                || a.id.starts_with("solar-array-two--")
                 || is_thruster_plume_asset_id(&a.id)
         });
     if !has_vehicle_assets || w.upload.is_null() {
@@ -2269,19 +2270,21 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
             changed = true;
         } else if asset.id.starts_with("starlink-mini--") {
             let aid = asset.id.clone();
-            let (t, q, sc) = if !camp_active {
+            // Mount Starlink Mini flush on the unpacked Jayco roof ONLY when camp is set up;
+            // stow completely when packed for towing.
+            let starlink_deployed = camp_active && deploy_t >= 0.85;
+            let (t, q, sc) = if !starlink_deployed {
                 (
                     [jayco_x, camper_ground_y - 500.0, jayco_z],
                     [0.0, 0.0, 0.0, 1.0],
                     [0.001, 0.001, 0.001],
                 )
             } else {
-                // Seat Starlink Mini flush on the 1980s Vintage Jayco's 2.70 m flat fiberglass roof
-                // (y_offset = -0.32 m from old modern camper AC height; baked_mesh_placement_3d already adds +PI).
+                // Seat flush on the 1980s Vintage Jayco's unpacked 2.66 m fiberglass roof (zero float).
                 baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
-                    [jayco_x, camper_ground_y - 0.32, jayco_z],
+                    [jayco_x, camper_ground_y - 0.48, jayco_z],
                     rig.trailer.yaw,
                     camper_pitch,
                     camper_roll,
@@ -2289,7 +2292,9 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 )
             };
             changed |= upsert_single_placement(asset, &aid, t, q, sc);
-        } else if asset.id.starts_with("solar-array-three--") {
+        } else if asset.id.starts_with("solar-array-three--")
+            || asset.id.starts_with("solar-array-two--")
+        {
             let saved_homes = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
                 br.camp_gear_homes
@@ -2317,9 +2322,39 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                         }
                     }
                 }
-            } else if asset.placements != saved_homes {
-                asset.placements = saved_homes;
-                changed = true;
+            } else {
+                let mut target_placements = saved_homes;
+                // Route physical insulated DC solar power cables along the ground from the
+                // deployed solar panel array directly into the Jayco camper's battery compartment.
+                if asset.id == "solar-array-three--rubber" {
+                    let batt_x = jayco_x;
+                    let batt_z = jayco_z;
+                    let batt_y = camper_ground_y + 0.14;
+                    let panel_anchors = [
+                        ("solar-dc-cable-a", -22.5_f64, 33.1_f64),
+                        ("solar-dc-cable-b", -19.8_f64, 33.1_f64),
+                        ("solar-dc-cable-c", -17.4_f64, 32.7_f64),
+                    ];
+                    for (cable_id, px, pz) in panel_anchors {
+                        let dx = batt_x - px;
+                        let dz = batt_z - pz;
+                        let len = dx.hypot(dz).max(0.25);
+                        let yaw = dx.atan2(dz);
+                        let mx = (px + batt_x) * 0.5;
+                        let mz = (pz + batt_z) * 0.5;
+                        let my = live_ground_at(mx, mz, region.as_deref()).max(batt_y - 0.10) + 0.03;
+                        target_placements.push(super::instances::Placement {
+                            id: cable_id.to_string(),
+                            translation: [mx, my, mz],
+                            rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
+                            scale: [0.045, 0.035, len * 0.85],
+                        });
+                    }
+                }
+                if asset.placements != target_placements {
+                    asset.placements = target_placements;
+                    changed = true;
+                }
             }
         } else if in_ground_non_flight && is_thruster_plume_asset_id(&asset.id) {
             let aid = asset.id.clone();
