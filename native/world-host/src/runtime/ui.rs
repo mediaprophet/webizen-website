@@ -3488,6 +3488,7 @@ fn apply_tour_stop(
             core.perspective_str()
         });
         set_camera(w)?;
+        w.portal.invalidate_temporal_history();
         let regime_str = super::locomotion::current_regime().as_str();
         w.receipt["movement_mode"] = json!(MovementMode::FlyGlide.as_str());
         w.receipt["camera_perspective"] = json!(perspective);
@@ -3501,6 +3502,7 @@ fn apply_tour_stop(
         if w.reduced {
             w.camera = w.goal.clone();
             set_camera(w)?;
+            w.portal.invalidate_temporal_history();
         }
     }
 

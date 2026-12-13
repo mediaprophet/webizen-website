@@ -862,6 +862,12 @@ export class QualiaPortal {
      */
     set_water_emf_band(band_id: number, stokes_polarizer_gain: number, analyzer_angle_rad: number): void;
     /**
+     * Admits a canonical `Q42EMF64` v4 `.emf` water-optics field envelope (`fields/water-optics.emf`
+     * inside `.hmc` water containers), verifying CRC-32C, `QUALIA-FIELD-INDEX-v1` BLAKE3 digest,
+     * and brick payload integrity before coupling physical permittivity/conductivity into `water.wgsl`.
+     */
+    set_water_emf_envelope(emf_bytes: Uint8Array): number;
+    /**
      * Replace the water surface mesh using world-space XYZ triples and triangle indices.
      */
     set_water_geometry(positions_xyz: Float32Array, indices: Uint32Array): boolean;
@@ -910,8 +916,8 @@ export class QualiaPortal {
     set_white_balance(temperature_ev: number, tint_ev: number): boolean;
     /**
      * Returns a truthful JSON-compatible JS object describing the active Etalon WGSL
-     * render passes (`mesh.wgsl` + botanical SGGX/wind, `water.wgsl`, `sky.wgsl`,
-     * `sun_shadow.wgsl`, `ao_prepass.wgsl`, `bloom.wgsl`, `emf_volumetric.wgsl`).
+     * render passes (`mesh.wgsl` + botanical PROSPECT-D EMF/SGGX/wind, `water.wgsl` + Q42EMF64,
+     * `sky.wgsl`, `sun_shadow.wgsl`, `ao_prepass.wgsl`, `temporal_resolve.wgsl`, `output_transform.wgsl`).
      */
     shader_pipeline_receipt(): any;
     /**
@@ -2927,6 +2933,7 @@ export interface InitOutput {
     readonly qualiaportal_set_water_cascade: (a: number, b: number, c: number, d: number) => [number, number];
     readonly qualiaportal_set_water_constituents: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => [number, number];
     readonly qualiaportal_set_water_emf_band: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly qualiaportal_set_water_emf_envelope: (a: number, b: number, c: number) => [number, number, number];
     readonly qualiaportal_set_water_geometry: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly qualiaportal_set_water_obstacles_packed: (a: number, b: number, c: number) => [number, number, number];
     readonly qualiaportal_set_water_profile: (a: number, b: number, c: number) => [number, number, number];
@@ -3071,19 +3078,20 @@ export interface InitOutput {
     readonly xform_z_geometric: (a: any) => [number, number, number];
     readonly xform_z_transform: (a: any) => [number, number, number];
     readonly xform_z_unit_step: (a: any) => [number, number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__472: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__473: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true__471: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_d01a6b5a10283ad2___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_d01a6b5a10283ad2___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__true_: (a: number, b: number) => any;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke_______true_: (a: number, b: number) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___u32__f32__f32__core_d941ad8722425d2e___result__Result_wasm_bindgen_aa29f7cfd792ef22___JsValue__wasm_bindgen_aa29f7cfd792ef22___JsValue___true_: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__473: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__474: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true__472: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__true_: (a: number, b: number) => any;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke_______true_: (a: number, b: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __externref_table_alloc: () => number;

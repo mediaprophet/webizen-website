@@ -853,17 +853,21 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
             .as_string()
             .unwrap_or_default();
         w.receipt["scene_debug"] = serde_json::from_str(&debug_report).unwrap_or(Value::Null);
+        let shader_js = w.portal.shader_pipeline_receipt();
+        if let Ok(shader_str) = js_sys::JSON::stringify(&shader_js) {
+            if let Some(s) = shader_str.as_string() {
+                let _ = w.canvas.set_attribute("data-shader-pipeline", &s);
+                w.receipt["shader_pipeline"] = serde_json::from_str(&s).unwrap_or(Value::Null);
+            }
+        }
+        let _ = w
+            .canvas
+            .set_attribute("data-rendered-frames", &w.frames.to_string());
         let parsed = js_sys::JSON::parse(&w.receipt.to_string())?;
-        js_sys::Reflect::set(
-            &web_sys::window().unwrap(),
-            &"__webizenNativeWorld".into(),
-            &parsed,
-        )?;
-        js_sys::Reflect::set(
-            &web_sys::window().unwrap(),
-            &"__webizenNativeDebug".into(),
-            &debug,
-        )?;
+        let win = web_sys::window().unwrap();
+        js_sys::Reflect::set(&win, &"__webizenNativeWorld".into(), &parsed)?;
+        js_sys::Reflect::set(&win, &"__webizenNativeDebug".into(), &debug)?;
+        js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &shader_js)?;
     }
     let job = take_ewm_tile_job(&mut w)?;
     drop(w);

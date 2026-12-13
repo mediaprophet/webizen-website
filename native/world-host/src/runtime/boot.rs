@@ -321,6 +321,21 @@ pub async fn boot() -> Result<(), JsValue> {
     // Keep full-screen multi-pass SSAO on Tier A Desktop WebGPU only; skip extra full-res
     // SSAO passes on mobile/laptop WebGPU & WebGL2 to preserve interactive 60 FPS headroom.
     portal.set_screen_space_ao_enabled(!graphics_init.is_mobile && backend == "webgpu");
+    let temporal_override = query
+        .trim_start_matches('?')
+        .split('&')
+        .find_map(|p| match p {
+            "temporal=1" | "temporal=true" => Some(true),
+            "temporal=0" | "temporal=false" => Some(false),
+            _ => None,
+        });
+    let reduced_motion_pre = web_sys::window()
+        .and_then(|w| w.match_media("(prefers-reduced-motion: reduce)").ok().flatten())
+        .map(|m| m.matches())
+        .unwrap_or(false);
+    let enable_temporal_cie_xyz =
+        temporal_override.unwrap_or(backend == "webgpu" && !reduced_motion_pre);
+    portal.set_auto_temporal_enabled(enable_temporal_cie_xyz);
     super::play::configure_plenum_gpu_backend(backend == "webgpu", graphics_init.is_mobile);
     if let Some(win) = web_sys::window() {
         if let Ok(val) = js_sys::JSON::parse(&super::play::plenum_gpu_telemetry_json().to_string()) {
@@ -748,12 +763,70 @@ pub async fn boot() -> Result<(), JsValue> {
         ],
         "permissive_commons": permissive_commons,
     });
+    let query_param = |key: &str| -> Option<String> {
+        query.trim_start_matches('?').split('&').find_map(|p| {
+            let (k, v) = p.split_once('=')?;
+            if k == key {
+                Some(v.to_string())
+            } else {
+                None
+            }
+        })
+    };
+    if let Some(band_raw) = query_param("emf-band") {
+        if let Ok(band_id) = band_raw.parse::<u32>() {
+            let stokes_gain = query_param("stokes-gain")
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0);
+            let stokes_angle = query_param("stokes-angle")
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0);
+            portal.set_water_emf_band(band_id, stokes_gain, stokes_angle)?;
+        }
+    }
+    let initial_shader_js = portal.shader_pipeline_receipt();
+    let initial_shader_str = js_sys::JSON::stringify(&initial_shader_js)
+        .ok()
+        .and_then(|s| s.as_string())
+        .unwrap_or_default();
+    if !initial_shader_str.is_empty() {
+        let _ = canvas.set_attribute("data-shader-pipeline", &initial_shader_str);
+    }
+    let initial_shader_receipt: Value = serde_json::from_str(&initial_shader_str).unwrap_or(Value::Null);
+    super::rdf_diagnostics::with_timeline_mut(|tl| {
+        let t_now = super::now();
+        for (pass_id, detail) in [
+            ("etalon-sky", "sky.wgsl+emf_rayleigh_mie_4lane"),
+            ("etalon-mesh", "mesh.wgsl+prospect_d_foliar_emf_sggx_wind"),
+            ("etalon-water", "water.wgsl+quan_fry_brewster_stokes_q42emf64"),
+            (
+                "etalon-temporal-resolve",
+                if enable_temporal_cie_xyz {
+                    "temporal_resolve.wgsl+cie1931_xyz_rgba16f_r2"
+                } else {
+                    "temporal_resolve.wgsl+bypassed_mobile_or_webgl2"
+                },
+            ),
+            ("etalon-output-transform", "output_transform.wgsl+rec2020_agx"),
+        ] {
+            tl.push_event(
+                t_now,
+                "shader-bind",
+                super::rdf_diagnostics::EventKind::ShaderBound,
+                pass_id,
+                "qualia://etalon/shaders/wesl-emf-v2",
+                detail,
+            );
+        }
+    });
+    super::rdf_diagnostics::publish_dom_n3(super::now());
     if let Some(win) = web_sys::window() {
         if let Ok(js_construct) = js_sys::JSON::parse(&construct_runtime.to_string()) {
             let _ = js_sys::Reflect::set(&win, &"__webizenConstruct".into(), &js_construct);
         }
+        let _ = js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &initial_shader_js);
     }
-    let receipt = json!({"schema":"webizen.native-world-receipt/v1","construct_runtime":construct_runtime,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":scene_graph_receipt,"served_build_identity":runtime_identity,"renderer":backend,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":q42_hash,"q42_rows":graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
+    let receipt = json!({"schema":"webizen.native-world-receipt/v1","construct_runtime":construct_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":scene_graph_receipt,"served_build_identity":runtime_identity,"renderer":backend,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":q42_hash,"q42_rows":graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
     let state = Rc::new(RefCell::new(World {
         portal,
         canvas: canvas.clone(),
@@ -785,6 +858,34 @@ pub async fn boot() -> Result<(), JsValue> {
         celestial_js_assets: None,
         water_hidden_for_space: false,
     }));
+    if let Some(win) = web_sys::window() {
+        let emf_state = state.clone();
+        let emf_cb = Closure::<dyn FnMut(u32, f32, f32) -> Result<JsValue, JsValue>>::new(
+            move |band_id: u32, stokes_gain: f32, analyzer_angle_rad: f32| {
+                let mut w = emf_state
+                    .try_borrow_mut()
+                    .map_err(|_| err("world state busy"))?;
+                w.portal
+                    .set_water_emf_band(band_id, stokes_gain, analyzer_angle_rad)?;
+                w.portal.invalidate_temporal_history();
+                let updated = w.portal.shader_pipeline_receipt();
+                if let Some(win_inner) = web_sys::window() {
+                    let _ = js_sys::Reflect::set(
+                        &win_inner,
+                        &"__webizenShaderPipeline".into(),
+                        &updated,
+                    );
+                }
+                Ok(updated)
+            },
+        );
+        let _ = js_sys::Reflect::set(
+            &win,
+            &"__webizenSetEmfObserver".into(),
+            emf_cb.as_ref().unchecked_ref(),
+        );
+        emf_cb.forget();
+    }
     set_camera(&mut state.borrow_mut())?;
     ui::install_panel_toggle()?;
     play::install(&state)?;

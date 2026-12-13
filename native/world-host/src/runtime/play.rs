@@ -292,6 +292,7 @@ pub(super) fn plenum_gpu_telemetry_json() -> serde_json::Value {
             "supports_holo_raymarch": p.quality_governor.backend.supports_holo_depth_raymarch(),
             "supports_gpu_dq_skinning": p.quality_governor.backend.supports_gpu_dq_skinning(),
             "holo_wgsl_writes_frag_depth": super::plenum_render_governor::PLENUM_HOLO_RAYMARCH_WGSL.contains("@builtin(frag_depth)"),
+            "mobile_webgl2_emf_policy": p.quality_governor.backend.mobile_webgl2_emf_policy(true, false),
             "vram_resident_bytes": p.vram_evictor.resident_bytes,
             "vram_budget_bytes": p.vram_evictor.budget_bytes,
             "vram_pressure": format!("{:?}", p.vram_evictor.pressure()),

@@ -14,7 +14,7 @@ for source in (ROOT/'native/world-host/src').rglob('*.rs'):
 sources=[{'path':str(f.relative_to(ROOT)),'sha256':sha(f)} for f in sorted((ROOT/'native/world-host/src').rglob('*.rs'))]
 def tree_fingerprint(entries):
  return hashlib.sha256("\n".join(f"{e['path']}:{e['sha256']}" for e in entries).encode()).hexdigest()
-core=Path('C:/github/qualiaDB/crates/qualia-core-db')
+core=(ROOT.parent/'qualiaDB/crates/qualia-core-db') if (ROOT.parent/'qualiaDB/crates/qualia-core-db').exists() else Path('C:/github/qualiaDB/crates/qualia-core-db')
 core_sources=[{'path':str(f.relative_to(core)).replace('\\','/'),'sha256':sha(f)} for f in sorted((core/'src').rglob('*.rs'))]
 core_sources.append({'path':'Cargo.toml','sha256':sha(core/'Cargo.toml')})
 core_head=subprocess.check_output(['git','-C',str(core),'rev-parse','HEAD'],text=True).strip()
@@ -22,16 +22,16 @@ core_dirty=subprocess.check_output(['git','-C',str(core),'status','--porcelain',
 core_untracked=subprocess.check_output(['git','-C',str(core),'ls-files','--others','--exclude-standard','--','src','Cargo.toml'],text=True).splitlines()
 metadata=json.loads(subprocess.check_output(['cargo','metadata','--offline','--locked','--format-version','1','--filter-platform','wasm32-unknown-unknown'],cwd=ROOT/'native/world-host'))
 resolved=[{k:p[k] for k in ['name','version','source','manifest_path']} for p in metadata['packages'] if p['name'].startswith('etalon') or p['name'] in ['prism','prism-types']]
-expected='fbc48a3f9d6d183dbff5b727f866136ae37ed507'
-etalon_root=Path('C:/github/etalon')
+expected='7559e32d4c4802a7cfcb3cb165d9355c1a35e379'
+etalon_root=(ROOT.parent/'etalon') if (ROOT.parent/'etalon').exists() else Path('C:/github/etalon')
 etalon_head=subprocess.check_output(['git','-C',str(etalon_root),'rev-parse','HEAD'],text=True).strip()
 if not a.local_preview:
  assert etalon_head==expected, f'Local etalon HEAD {etalon_head} must be {expected}'
 # cargo metadata --offline --filter-platform wasm32-unknown-unknown: 24 etalon/prism
 # provider crates. Git pin: source ends in #expected. Path patches: source is
-# null and manifest_path is under C:/github/etalon at that HEAD. Cargo.lock
+# null and manifest_path is under sibling etalon at that HEAD. Cargo.lock
 # git providers are 31 when unpatched; 0 when every etalon/prism package is a
-# path patch (source line dropped). Counts measured 2026-11-17; do not invent.
+# path patch (source line dropped).
 if not a.local_preview:
  assert len(resolved)==24, f'expected 24 wasm etalon/prism providers, got {len(resolved)}'
 def is_local_etalon(p):
