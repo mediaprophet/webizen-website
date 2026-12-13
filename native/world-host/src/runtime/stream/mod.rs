@@ -1005,24 +1005,26 @@ pub fn select_species_lod_asset(
     target_lod: selection::LodLevel,
     _rhizosphere_active: bool,
 ) -> Option<&SpeciesLodAsset> {
+    // Prefer the verified leafy aboveground canopy mesh whenever present so canopy species
+    // never fall back to bare-trunk LODs stripped during the batch HMC v2 pass.
+    if let Some(leafy) = species.aboveground_lod1.as_ref() {
+        return Some(leafy);
+    }
     match target_lod {
         selection::LodLevel::Lod0 => species
             .lod0
             .as_ref()
-            .or(species.aboveground_lod1.as_ref())
             .or(species.lod1.as_ref())
             .or(species.lod2.as_ref()),
         selection::LodLevel::Lod1 => species
-            .lod0
+            .lod1
             .as_ref()
-            .or(species.lod1.as_ref())
-            .or(species.aboveground_lod1.as_ref())
+            .or(species.lod0.as_ref())
             .or(species.lod2.as_ref()),
         selection::LodLevel::Lod2 => species
             .lod2
             .as_ref()
             .or(species.lod1.as_ref())
-            .or(species.aboveground_lod1.as_ref())
             .or(species.lod0.as_ref()),
     }
 }

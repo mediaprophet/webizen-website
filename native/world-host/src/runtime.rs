@@ -230,37 +230,64 @@ pub(crate) fn is_local_dev_host() -> bool {
         .unwrap_or(false)
 }
 
+fn configured_asset_mirrors() -> Vec<String> {
+    let attr = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.get_element_by_id("native-world"))
+        .and_then(|el| el.get_attribute("data-asset-mirror"))
+        .unwrap_or_default();
+    attr.split(',')
+        .map(str::trim)
+        .filter(|s| s.starts_with("https://"))
+        .map(|s| s.trim_end_matches('/').to_string())
+        .collect()
+}
+
 fn candidate_fetch_urls(path: &str) -> Vec<String> {
     let local_url = resolve_fetch_url(path);
-    let remote_url = if let Some(rest) = path.strip_prefix("/intenteco/") {
-        rest.split_once('/').and_then(|(slug, sub)| {
-            (!slug.is_empty() && !sub.is_empty())
-                .then(|| format!("https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"))
-        })
+    let mut remote_urls: Vec<String> = Vec::new();
+    // 1. Honor any host/RDF-configured asset mirror base URLs first (host-agnostic).
+    if path.starts_with("/intenteco/")
+        || path.starts_with("/poiesis/")
+        || path.starts_with("/humancentrichealth/")
+    {
+        for mirror in configured_asset_mirrors() {
+            remote_urls.push(format!("{mirror}{path}"));
+        }
+    }
+    // 2. Fallback to allowlisted public repository mirrors declared in admission.rs.
+    if let Some(rest) = path.strip_prefix("/intenteco/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                remote_urls.push(format!(
+                    "https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"
+                ));
+            }
+        }
     } else if let Some(rest) = path.strip_prefix("/poiesis/") {
-        rest.split_once('/').and_then(|(slug, sub)| {
-            (!slug.is_empty() && !sub.is_empty()).then(|| {
-                format!("https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}")
-            })
-        })
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                remote_urls.push(format!(
+                    "https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}"
+                ));
+            }
+        }
     } else if let Some(rest) = path.strip_prefix("/humancentrichealth/") {
-        rest.split_once('/').and_then(|(slug, sub)| {
-            (!slug.is_empty() && !sub.is_empty()).then(|| {
-                format!("https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}")
-            })
-        })
-    } else {
-        None
-    };
-    let mut urls = Vec::with_capacity(2);
-    if let Some(remote) = remote_url {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                remote_urls.push(format!(
+                    "https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}"
+                ));
+            }
+        }
+    }
+    let mut urls = Vec::with_capacity(remote_urls.len() + 1);
+    if !remote_urls.is_empty() {
         if is_local_dev_host() {
             urls.push(local_url);
-            urls.push(remote);
+            urls.extend(remote_urls);
         } else {
-            // On production static origins (e.g. https://webizen.au), standalone asset repos live on
-            // GitHub raw mirrors — try remote first to avoid guaranteed same-origin 404 round-trips.
-            urls.push(remote);
+            urls.extend(remote_urls);
             urls.push(local_url);
         }
     } else {
@@ -328,7 +355,13 @@ pub(super) fn apply_scene_water(
             hyd.weather[2],
             hyd.weather[3],
         )?;
-        portal.set_water_cascade(hyd.cascade[0], hyd.cascade[1], hyd.cascade[2])?;
+        // Calm meandering Cotter Bend reach: disable waterfall plunge-pool whiteout unless an explicit cascade slope exists.
+        let calm_cascade = if hyd.regime == "river" && hyd.cascade[0] <= 1.25 {
+            0.0_f32
+        } else {
+            hyd.cascade[0]
+        };
+        portal.set_water_cascade(calm_cascade, hyd.cascade[1], hyd.cascade[2])?;
         if !hyd.optics_emf_raw.is_empty() {
             portal.set_water_emf_envelope(&hyd.optics_emf_raw)?;
         }
