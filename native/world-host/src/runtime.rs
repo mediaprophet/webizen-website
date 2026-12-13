@@ -220,32 +220,51 @@ pub(crate) fn resolve_fetch_url(path: &str) -> String {
         None => path.to_string(),
     }
 }
+pub(crate) fn is_local_dev_host() -> bool {
+    web_sys::window()
+        .and_then(|w| w.location().hostname().ok())
+        .map(|h| {
+            let lower = h.to_ascii_lowercase();
+            lower == "localhost" || lower == "127.0.0.1" || lower == "::1" || lower == "[::1]"
+        })
+        .unwrap_or(false)
+}
+
 fn candidate_fetch_urls(path: &str) -> Vec<String> {
-    let mut urls = vec![resolve_fetch_url(path)];
-    if let Some(rest) = path.strip_prefix("/intenteco/") {
-        if let Some((slug, sub)) = rest.split_once('/') {
-            if !slug.is_empty() && !sub.is_empty() {
-                urls.push(format!(
-                    "https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"
-                ));
-            }
-        }
+    let local_url = resolve_fetch_url(path);
+    let remote_url = if let Some(rest) = path.strip_prefix("/intenteco/") {
+        rest.split_once('/').and_then(|(slug, sub)| {
+            (!slug.is_empty() && !sub.is_empty())
+                .then(|| format!("https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"))
+        })
     } else if let Some(rest) = path.strip_prefix("/poiesis/") {
-        if let Some((slug, sub)) = rest.split_once('/') {
-            if !slug.is_empty() && !sub.is_empty() {
-                urls.push(format!(
-                    "https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}"
-                ));
-            }
-        }
+        rest.split_once('/').and_then(|(slug, sub)| {
+            (!slug.is_empty() && !sub.is_empty()).then(|| {
+                format!("https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}")
+            })
+        })
     } else if let Some(rest) = path.strip_prefix("/humancentrichealth/") {
-        if let Some((slug, sub)) = rest.split_once('/') {
-            if !slug.is_empty() && !sub.is_empty() {
-                urls.push(format!(
-                    "https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}"
-                ));
-            }
+        rest.split_once('/').and_then(|(slug, sub)| {
+            (!slug.is_empty() && !sub.is_empty()).then(|| {
+                format!("https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}")
+            })
+        })
+    } else {
+        None
+    };
+    let mut urls = Vec::with_capacity(2);
+    if let Some(remote) = remote_url {
+        if is_local_dev_host() {
+            urls.push(local_url);
+            urls.push(remote);
+        } else {
+            // On production static origins (e.g. https://webizen.au), standalone asset repos live on
+            // GitHub raw mirrors — try remote first to avoid guaranteed same-origin 404 round-trips.
+            urls.push(remote);
+            urls.push(local_url);
         }
+    } else {
+        urls.push(local_url);
     }
     urls
 }

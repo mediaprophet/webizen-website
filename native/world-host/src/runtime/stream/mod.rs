@@ -446,9 +446,12 @@ pub async fn fetch_verified_asset(
     max_bytes: usize,
     signal: Option<&web_sys::AbortSignal>,
 ) -> Result<(Vec<u8>, String), JsValue> {
-    let candidates =
+    let mut candidates =
         super::admission::resolve_asset_candidates(logical_url, expected_sha256, allowlist)
             .map_err(err)?;
+    if !super::is_local_dev_host() && logical_url.starts_with('/') {
+        candidates.sort_by_key(|u| if u.starts_with("https://raw.githubusercontent.com/") { 0 } else if u.starts_with("https://") { 1 } else { 2 });
+    }
 
     if let Some(cached) = cache_get_verified(logical_url, expected_sha256).await {
         if cached.len() <= max_bytes {
@@ -458,6 +461,10 @@ pub async fn fetch_verified_asset(
         }
     }
 
+    super::rdf_diagnostics::with_timeline_mut(|tl| {
+        tl.record_transfer_downloading(id, logical_url);
+    });
+    super::rdf_diagnostics::update_download_indicator_dom();
     let mut last_err = err(format!("No candidate succeeded for {id}"));
     for candidate in &candidates {
         match fetch_candidate_bytes(candidate, max_bytes, signal).await {
@@ -472,9 +479,18 @@ pub async fn fetch_verified_asset(
                 match admit_streamed_bytes(id, candidate, &bytes, expected_sha256) {
                     Ok(admitted) => {
                         cache_put(logical_url, &bytes).await;
+                        super::rdf_diagnostics::with_timeline_mut(|tl| {
+                            tl.record_transfer_verified(id, logical_url, candidate, admitted.len());
+                        });
+                        super::rdf_diagnostics::update_download_indicator_dom();
                         return Ok((admitted, candidate.clone()));
                     }
                     Err(e) => {
+                        let msg = e.as_string().unwrap_or_else(|| format!("{e:?}"));
+                        super::rdf_diagnostics::with_timeline_mut(|tl| {
+                            tl.record_transfer_error(id, candidate, &msg);
+                        });
+                        super::rdf_diagnostics::update_download_indicator_dom();
                         // Local/mirror bytes matched the exact SHA-256 digest; do not fail
                         // over to unreachable external DNS mirrors for the identical payload.
                         return Err(e);
@@ -486,6 +502,13 @@ pub async fn fetch_verified_asset(
             }
         }
     }
+    let err_msg = last_err
+        .as_string()
+        .unwrap_or_else(|| format!("{last_err:?}"));
+    super::rdf_diagnostics::with_timeline_mut(|tl| {
+        tl.record_transfer_error(id, logical_url, &err_msg);
+    });
+    super::rdf_diagnostics::update_download_indicator_dom();
     Err(last_err)
 }
 
@@ -654,7 +677,15 @@ pub async fn load_first_paint(
     let mut texture_bindings = 0usize;
     let mut material_registry = Vec::new();
     let mut asset_receipts = Vec::new();
+    super::rdf_diagnostics::install_download_indicator_hud();
+    super::rdf_diagnostics::with_timeline_mut(|tl| {
+        tl.set_expected_total(selected.len());
+    });
     for (n, row) in selected.iter().enumerate() {
+        super::rdf_diagnostics::with_timeline_mut(|tl| {
+            tl.record_transfer_downloading(&row.scene_id, &row.url);
+        });
+        super::rdf_diagnostics::update_download_indicator_dom();
         text(
             "native-world-status",
             &format!(
@@ -669,7 +700,7 @@ pub async fn load_first_paint(
         let signal = controller.signal();
         let (raw, from_cache) = if let Some(cached) = cache_get_verified(url, want).await {
             (cached, true)
-        } else if url.starts_with('/') {
+        } else if url.starts_with('/') && super::is_local_dev_host() {
             fetch.authorize(url).map_err(err)?;
             let local_attempt = if row.bytes > 0 {
                 match fetch
@@ -699,8 +730,6 @@ pub async fn load_first_paint(
             let fetched = match local_attempt {
                 Ok(body) => body,
                 Err(local_err) => {
-                    // Fall back to Tier-2 CORS-enabled remote mirrors (raw.githubusercontent.com/intenteco|qualia-poiesis)
-                    // when hosted on static origins such as https://webizen.au where /intenteco/ & /poiesis/ are remote.
                     let candidates =
                         super::admission::resolve_asset_candidates(url, want, &allowlist)
                             .unwrap_or_default();
@@ -725,6 +754,40 @@ pub async fn load_first_paint(
                             return Err(last_err);
                         }
                     }
+                }
+            };
+            (fetched, false)
+        } else if url.starts_with('/') {
+            // Production non-localhost host (e.g. https://webizen.au): try Tier-2 GitHub raw mirrors first
+            // so first-paint streams in seconds without waiting on guaranteed same-origin 404 probes.
+            let mut candidates =
+                super::admission::resolve_asset_candidates(url, want, &allowlist)
+                    .unwrap_or_else(|_| vec![url.to_string()]);
+            candidates.sort_by_key(|u| {
+                if u.starts_with("https://raw.githubusercontent.com/") {
+                    0
+                } else if u.starts_with("https://") {
+                    1
+                } else {
+                    2
+                }
+            });
+            let mut fetched_body = None;
+            let mut last_err = err(format!("Could not stream first-paint asset {}", row.scene_id));
+            for cand in candidates {
+                match fetch_candidate_bytes(&cand, limit, Some(&signal)).await {
+                    Ok(body) => {
+                        fetched_body = Some(body);
+                        break;
+                    }
+                    Err(e) => last_err = e,
+                }
+            }
+            let fetched = match fetched_body {
+                Some(body) => body,
+                None => {
+                    controller.abort();
+                    return Err(last_err);
                 }
             };
             (fetched, false)
@@ -753,6 +816,11 @@ pub async fn load_first_paint(
         }
         let id = row.scene_id.as_str();
         super::admission::check(id, &raw)?;
+        super::rdf_diagnostics::with_timeline_mut(|tl| {
+            let src = if from_cache { "cache" } else if super::is_local_dev_host() { "local" } else { "github-raw" };
+            tl.record_transfer_verified(id, url, src, raw.len());
+        });
+        super::rdf_diagnostics::update_download_indicator_dom();
         FIRST_PAINT_VERIFIED_CACHE.with(|cache| {
             cache.borrow_mut().insert(want.to_string(), raw.clone());
         });

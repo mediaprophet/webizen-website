@@ -382,6 +382,7 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     // On-foot keyboard locomotion & posture keys are handled centrally in capture-phase
     // by `play.rs` + `input.rs` on `window` so toggle keys (`V`/`C`/`X`) never double-fire.
     install_compass_scale()?;
+    super::rdf_diagnostics::install_download_indicator_hud();
     install_mode_bar(state)?;
     install_anatomy_drawer(state)?;
     install_atlas_drawer()?;

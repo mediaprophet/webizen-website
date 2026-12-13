@@ -793,7 +793,17 @@ pub async fn boot() -> Result<(), JsValue> {
         let _ = canvas.set_attribute("data-shader-pipeline", &initial_shader_str);
     }
     let initial_shader_receipt: Value = serde_json::from_str(&initial_shader_str).unwrap_or(Value::Null);
+    let backend_lbl = initial_shader_receipt["backend"].as_str().unwrap_or("gpu");
+    let hdr_lbl = if initial_shader_receipt["hdr_scene_rgba16f"].as_bool().unwrap_or(false) {
+        "Rgba16Float CIE-XYZ"
+    } else {
+        "SDR Dithered"
+    };
+    let shader_summary_line = format!(
+        "{backend_lbl} · {hdr_lbl} · mesh.wgsl+foliage_sggx+PROSPECT-D · water.wgsl+Q42EMF64 · sky.wgsl · emf_volumetric"
+    );
     super::rdf_diagnostics::with_timeline_mut(|tl| {
+        tl.set_gpu_shader_summary(shader_summary_line);
         let t_now = super::now();
         for (pass_id, detail) in [
             ("etalon-sky", "sky.wgsl+emf_rayleigh_mie_4lane"),
