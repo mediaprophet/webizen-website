@@ -1,0 +1,74 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix qb:      <http://purl.org/linked-data/cube#> .
+@prefix sdmx-d:  <http://purl.org/linked-data/sdmx/2009/dimension#> .
+@prefix sdmx-m:  <http://purl.org/linked-data/sdmx/2009/measure#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix stat:    <https://ns.webcivics.net/statistics/> .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> a qb:DataSet ;
+    dcterms:title "DBnomics (Two-Hop OECD) — Australia CPI Sample"@en ;
+    dcterms:publisher "OECD" ;
+    dcterms:license <https://www.oecd.org/termsandconditions/> ;
+    prov:wasDerivedFrom <https://api.db.nomics.world/v22/series/OECD/MEI?limit=2&observations=1&q=Australia+CPI> ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime ;
+    stat:sourceSha256 "f2412a5ab4647520868d7c278fb669af521035f0b047348ffa96f4496d518389" ;
+    stat:viaAggregator "dbnomics" ;
+    prov:wasRevisionOf <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r1> .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_0> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2016" ;
+    sdmx-m:obsValue "100.996014503239"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_1> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2017" ;
+    sdmx-m:obsValue "104.223422761895"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_2> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2018" ;
+    sdmx-m:obsValue "99.9214773275465"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_3> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2019" ;
+    sdmx-m:obsValue "95.3786548850078"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_4> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2020" ;
+    sdmx-m:obsValue "94.294362167709"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_5> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2021" ;
+    sdmx-m:obsValue "100.051550059407"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_6> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2022" ;
+    sdmx-m:obsValue "100.367650989328"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2/obs/0_7> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2023" ;
+    sdmx-m:obsValue "100.364422181281"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:17Z"^^xsd:dateTime .

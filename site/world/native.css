@@ -1118,9 +1118,25 @@ html.pointer-locked #native-world { cursor: none; }
 
 /* Proof Lab, Starfield & Atmospheric Veil */
 #native-stream-status { display: none !important; }
-#native-proof-lab { position: fixed; z-index: 15; left: 20px; top: 56px; width: min(760px, calc(100vw - 40px)); max-height: calc(100dvh - 140px); padding: 0 20px; background: #f5f0e4; color: #24362e; border: 1px solid #d3c9ab; border-radius: 14px; box-shadow: 0 22px 64px rgba(4, 16, 20, 0.55); overflow: auto; }
+#native-proof-lab { position: fixed; z-index: 15; left: 16px; top: 56px; width: min(420px, 34vw); max-height: calc(100dvh - 130px); padding: 0 16px 14px; background: rgba(8, 22, 18, 0.84); color: #ecf3ee; border: 1px solid rgba(182, 222, 196, 0.24); border-radius: 14px; box-shadow: 0 22px 64px rgba(2, 10, 8, 0.65); backdrop-filter: blur(18px); overflow: auto; }
 #native-proof-lab:not([open]) { width: auto; padding: 0 14px; color: #fff1d2; background: var(--glass-panel); border-color: var(--glass-border); border-radius: 999px; }
-#native-proof-lab > summary { padding: 9px 4px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+#native-proof-lab > summary { padding: 9px 4px; cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--accent-gold); }
+#native-proof-lab h2 { margin: 6px 0 6px; font: 700 18px/1.2 var(--font-serif); color: #fff7df; }
+#native-lab-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 12px; padding-bottom: 9px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); }
+#native-lab-tabs button { padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.24); background: rgba(16, 44, 36, 0.80); color: #d7e7de; font-size: 11px; font-weight: 600; cursor: pointer; }
+#native-lab-tabs button[aria-current="true"] { background: var(--accent-gold); color: var(--accent-gold-ink); border-color: #f5e5ba; font-weight: 700; }
+#native-proof-lab section h3 { margin: 12px 0 5px; font: 700 15px/1.25 var(--font-serif); color: #fff7df; }
+#native-proof-lab section p { margin: 0 0 8px; font-size: 12px; line-height: 1.48; color: #cde0d5; }
+#native-proof-lab label { display: block; margin: 7px 0 3px; font-size: 11.5px; font-weight: 600; color: var(--accent-gold); }
+#native-proof-lab select, #native-proof-lab input[type="text"], #native-proof-lab input[type="number"] { padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(7, 20, 16, 0.92); color: #f1f7f3; font-size: 12px; max-width: 100%; }
+#native-proof-lab section button { margin: 6px 6px 6px 0; padding: 6px 11px; border-radius: 8px; border: 1px solid rgba(223, 192, 119, 0.55); background: rgba(24, 68, 55, 0.92); color: #fff7df; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+#native-proof-lab section button:hover { background: var(--accent-gold); color: var(--accent-gold-ink); }
+#native-proof-lab table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 11px; background: rgba(10, 28, 22, 0.78); border: 1px solid rgba(182, 222, 196, 0.18); }
+#native-proof-lab th, #native-proof-lab td { padding: 5px 7px; border-bottom: 1px solid rgba(182, 222, 196, 0.12); text-align: left; vertical-align: top; color: #e2eee7; }
+#native-proof-lab th { background: rgba(20, 56, 46, 0.85); color: var(--accent-gold); font-weight: 700; }
+#native-proof-lab pre { padding: 8px 10px; border-radius: 8px; background: rgba(5, 14, 11, 0.92); color: #9ce6cb; font: 10.5px/1.4 var(--font-mono); overflow-x: auto; max-height: 220px; border: 1px solid rgba(156, 230, 203, 0.18); }
+#native-proof-lab svg { max-width: 100%; height: auto; display: block; margin: 8px 0; }
+#native-lab-results { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(182, 222, 196, 0.18); }
 #native-fallback { position: fixed; z-index: 20; top: auto; bottom: 72px; left: 20px; background: #f5eedb; color: #17382f; padding: 14px 18px; max-width: min(460px, calc(100vw - 410px)); border-radius: 12px; }
 #webizen-gl-debug { position: fixed; z-index: 30; left: 20px; bottom: 70px; max-width: min(720px, 92vw); padding: 10px 12px; background: #102018ee; color: #ffe7b0; font: 11px/1.4 var(--font-mono); white-space: pre-wrap; pointer-events: none; }
 .terrain-source { position: fixed; z-index: 5; bottom: 95px; left: 20px; max-width: 520px; padding: 16px 20px; background: var(--glass-panel); border-left: 2px solid var(--accent-gold); border-radius: 12px; font-size: 12px; line-height: 1.55; }

@@ -1,0 +1,97 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix qb:      <http://purl.org/linked-data/cube#> .
+@prefix sdmx-d:  <http://purl.org/linked-data/sdmx/2009/dimension#> .
+@prefix sdmx-m:  <http://purl.org/linked-data/sdmx/2009/measure#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix stat:    <https://ns.webcivics.net/statistics/> .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap> a qb:DataSet ;
+    dcterms:title "World Bank WDI — Australia GDP per capita (current US$)"@en ;
+    dcterms:publisher "World Bank" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    prov:wasDerivedFrom <https://api.worldbank.org/v2/country/AUS/indicator/NY.GDP.PCAP.CD?date=2016:2024&format=json> ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime ;
+    stat:sourceSha256 "56528968d1b677b6416f849e8dc05e842c3ce5a70a247e1598ed9796b1918976" .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/0> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2024" ;
+    stat:validFrom "2024-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2024-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "64609.9865116088"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/1> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2023" ;
+    stat:validFrom "2023-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2023-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "65058.3773146674"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/2> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2022" ;
+    stat:validFrom "2022-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2022-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "65169.5191118657"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/3> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2021" ;
+    stat:validFrom "2021-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2021-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "60758.9044397144"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/4> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2020" ;
+    stat:validFrom "2020-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2020-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "51983.4523666382"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/5> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2019" ;
+    stat:validFrom "2019-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2019-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "55194.7585097428"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/6> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2018" ;
+    stat:validFrom "2018-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2018-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "57410.1737346009"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/7> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2017" ;
+    stat:validFrom "2017-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2017-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "54117.547718609"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap/obs/8> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/wb-aus-gdp-pcap> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2016" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2016-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "50084.4440606385"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:14Z"^^xsd:dateTime .

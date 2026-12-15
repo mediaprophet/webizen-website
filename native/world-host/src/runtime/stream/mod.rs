@@ -2158,7 +2158,10 @@ pub(super) fn spawn_catchment_streaming_loop(
                 StreamAssetMeta {
                     url: DEFAULT_ROADS_URL.to_string(),
                     sha256: DEFAULT_ROADS_SHA.to_string(),
-                    colour: [1.0, 1.0, 1.0, 1.0],
+                    // `cotter-bend-roads.10d` bakes `[0.9, 0.9, 0.9]` white-grey vertices;
+                    // tint to dry Australian compacted granite/ochre gravel so the turnaround
+                    // pad beside the campsite never reads as glare or standing water.
+                    colour: [0.42, 0.35, 0.25, 1.0],
                     bytes: DEFAULT_ROADS_BYTES,
                     triangles: DEFAULT_ROADS_TRIS,
                 },

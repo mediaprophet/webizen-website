@@ -1,0 +1,31 @@
+[
+  {
+    "provider": "worldbank_v2",
+    "slug": "wb-aus-gdp-pcap",
+    "observations": 9,
+    "sha256": "56528968d1b677b6416f849e8dc05e842c3ce5a70a247e1598ed9796b1918976",
+    "n3": "C:\\github\\webizen-website\\data\\ewm\\international\\wb-aus-gdp-pcap.n3"
+  },
+  {
+    "provider": "who_gho",
+    "slug": "who-gho-aus-life-exp",
+    "observations": 10,
+    "sha256": "9cd2dd2d6f37778d1e80b572137888f044f1fae1d36361384a939b784a4d3915",
+    "n3": "C:\\github\\webizen-website\\data\\ewm\\international\\who-gho-aus-life-exp.n3"
+  },
+  {
+    "provider": "dbnomics",
+    "slug": "dbnomics-oecd-aus-cpi-r2",
+    "observations": 8,
+    "sha256": "f2412a5ab4647520868d7c278fb669af521035f0b047348ffa96f4496d518389",
+    "n3": "C:\\github\\webizen-website\\data\\ewm\\international\\dbnomics-oecd-aus-cpi-r2.n3",
+    "via_aggregator": "dbnomics",
+    "was_revision_of": "https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r1"
+  },
+  {
+    "provider": "spc_pdh",
+    "status": "live_ok",
+    "bytes": 58178,
+    "sha256": "1afd363e2c055ebcd2568bcdeb9fdd341501268bfe672ac11e1352ab0f27e542"
+  }
+]

@@ -425,13 +425,13 @@ impl DeviceTier {
 
 /// Mobile/tablet viewport heuristic combining pointer coarseness and viewport dimensions.
 pub(crate) fn is_mobile_viewport(width: f64, height: f64, coarse_pointer: bool) -> bool {
-    if coarse_pointer {
-        return true;
-    }
     if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
+        return coarse_pointer;
+    }
+    if width >= 1024.0 && height >= 640.0 {
         return false;
     }
-    width <= 900.0 || height <= 500.0
+    coarse_pointer || width <= 900.0 || height <= 500.0
 }
 
 /// Parse `?backend=webgl2` (highest priority) or `<canvas data-backend="webgl2">`.

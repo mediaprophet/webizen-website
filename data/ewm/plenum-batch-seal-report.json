@@ -1,0 +1,1074 @@
+{
+  "assets": [
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "acacia-pycnantha",
+      "vbc_bytes": 1030,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "anigozanthos-manglesii",
+      "vbc_bytes": 1330,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "atriplex-nummularia",
+      "vbc_bytes": 1049,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "austrostipa-scabra",
+      "vbc_bytes": 1326,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "banksia-integrifolia",
+      "vbc_bytes": 1034,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "brassica-oleracea",
+      "vbc_bytes": 1333,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "bulbine-bulbosa",
+      "vbc_bytes": 1339,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "bursaria-spinosa",
+      "vbc_bytes": 1030,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "callistemon-sieberi",
+      "vbc_bytes": 1033,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "camelina-sativa",
+      "vbc_bytes": 1331,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "celestial-earth",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "celestial-moon",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "celestial-sun",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "celestial-sun-activity",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "chrysocephalum-apiculatum",
+      "vbc_bytes": 1333,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "citrus-sinensis",
+      "vbc_bytes": 1038,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "corvus-coronoides",
+      "vbc_bytes": 959,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "corymbia-aparrerinja",
+      "vbc_bytes": 1034,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "cotter-bend-river",
+      "vbc_bytes": 418,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "cotter-bend-terrain",
+      "vbc_bytes": 418,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "dacelo-novaeguineae",
+      "vbc_bytes": 961,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "daucus-carota",
+      "vbc_bytes": 1329,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "dichondra-repens",
+      "vbc_bytes": 1324,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "dicksonia-antarctica",
+      "vbc_bytes": 1034,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "earth-magnetosphere",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "eisenia-fetida",
+      "vbc_bytes": 961,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "eucalyptus-camaldulensis",
+      "vbc_bytes": 1038,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "eucalyptus-dalrympleana",
+      "vbc_bytes": 1037,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "eucalyptus-melliodora",
+      "vbc_bytes": 1035,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "eucalyptus-regnans",
+      "vbc_bytes": 1032,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "gallus-gallus-domesticus",
+      "vbc_bytes": 973,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "helianthus-annuus",
+      "vbc_bytes": 1333,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "hypochaeris-radicata",
+      "vbc_bytes": 1324,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "iridomyrmex-purpureus",
+      "vbc_bytes": 963,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "jatropha-curcas",
+      "vbc_bytes": 1037,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "lolium-perenne",
+      "vbc_bytes": 1318,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "lomandra-longifolia",
+      "vbc_bytes": 1343,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "macropus-giganteus",
+      "vbc_bytes": 1438,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "malus-domestica",
+      "vbc_bytes": 1038,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "microlaena-stipoides",
+      "vbc_bytes": 1344,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "microseris-walteri",
+      "vbc_bytes": 1342,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "millettia-pinnata",
+      "vbc_bytes": 1037,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "ornithorhynchus-anatinus",
+      "vbc_bytes": 966,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "ovis-aries",
+      "vbc_bytes": 955,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "phascolarctos-cinereus",
+      "vbc_bytes": 964,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "phragmites-australis",
+      "vbc_bytes": 1328,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "plantago-lanceolata",
+      "vbc_bytes": 1323,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "poa-labillardierei",
+      "vbc_bytes": 1326,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "rytidosperma-caespitosum",
+      "vbc_bytes": 1332,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "solanum-lycopersicum",
+      "vbc_bytes": 1336,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "taraxacum-officinale",
+      "vbc_bytes": 1324,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "themeda-triandra",
+      "vbc_bytes": 1324,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "trifolium-repens",
+      "vbc_bytes": 1320,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "varanus-varius",
+      "vbc_bytes": 956,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "vombatus-ursinus",
+      "vbc_bytes": 958,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "wahlenbergia-capillaris",
+      "vbc_bytes": 1331,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "wallabia-bicolor",
+      "vbc_bytes": 958,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "eco-intent",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "xanthorrhoea-australis",
+      "vbc_bytes": 1052,
+      "vbc_mode": "compiled_from_source"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "camelina-plot",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "camp-route-marker",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "commons-rig-workshop",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-ablution-block",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-battery-bank",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-civic-hall",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-edge-databox",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-grounds-growing-station",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 0,
+      "holo_upgraded": 0,
+      "slug": "community-grounds-kit",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-kitchen-block",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-laundry-block",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-mesh-comms-mast",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-microgrid-switchgear",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-noticeboard",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-potable-standpipe",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-powered-site-bay",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-pv-farm-row",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-solar-shade-canopy",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "community-sports-lighting-pole",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "compost-bay",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "cotter-picnic-shelter",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "cotter-road-corridor",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "electric-canal-narrowboat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "farmers-market-harvest-stall",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "foldout-camp-shelter-trailer",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "market-garden-bed",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "natural-pool",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "ocs-star-taxi",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "offgrid-solar-battery-station",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-comms-sat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-cubesat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-eo-sat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-habitat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-panel-debris",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-rocket-body",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "orbital-shard-debris",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "passat-mib-aero-kit",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "pastoral-stockyard-rail",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "poultry-house-and-run",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "project-connect-node",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "rainwater-tank-stand",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "reed-bed-wetland",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "river-pontoon",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "rover-field-utility-4wd",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "showground-diesel-genset",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-iso-20",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-iso-20-materials",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-iso-20-plant",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-iso-20-synfuel",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-battery",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-biochar",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-brick-press",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-ceramic-h2",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-compute",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-filament",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-hydrotreat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-oil-blend",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-oil-press",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-power-heat",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-pyrolysis",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-sand-battery",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-urea-recovery",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-wash",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "skid-mod-water",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "small-livestock-shelter",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "starman-roadster-exhibit",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "station-wagon-field-car",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "sunflower-phytoremediation",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "timber-storage-barn",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "timber-truss-footbridge",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "tomato-trellis-bed",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "touring-campervan",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "windpump-water-tank-tower",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    },
+    {
+      "catalog": "poiesis",
+      "hmcs_resealed": 1,
+      "holo_upgraded": 0,
+      "slug": "worm-farm",
+      "vbc_bytes": 473,
+      "vbc_mode": "compiled_soa_adapter"
+    }
+  ],
+  "enforcement_mode": "advisory",
+  "human_review_status": "unreviewed_publish_as_is",
+  "schema": "webizen.plenum.batch-seal-report/v1",
+  "summary": {
+    "hmcs_checked": 131,
+    "hmcs_resealed": 131,
+    "holo_already_present": 715,
+    "holo_upgrade_skipped": 0,
+    "holo_upgraded": 0,
+    "total_manifests": 132,
+    "vbc_compiled_from_soa_adapter": 79,
+    "vbc_compiled_from_source": 53,
+    "vbc_failed": 0
+  }
+}

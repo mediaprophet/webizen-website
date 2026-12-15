@@ -31,6 +31,7 @@ pub mod pack_host {
     pub mod activity;
     #[cfg(test)]
     pub mod admission;
+    pub mod anvil_output_guard;
     pub mod civics_sim;
     pub mod dynamic_world;
     pub mod journal;

@@ -1,5 +1,6 @@
 pub mod activity;
 mod admission;
+pub mod anvil_output_guard;
 mod boot;
 mod catalog;
 pub mod character;
@@ -369,7 +370,48 @@ pub(super) fn apply_scene_water(
             portal.set_water_obstacles_packed(&hyd.obstacles_packed)?;
         }
     }
-    let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
+    // Australian summer baseflow: keep the Cotter River strictly inside its natural creek bed
+    // (`|x - catchment_river_x(z)| <= 8.5 m`) and completely dry across the campsite clearing.
+    let mut summer_positions = water.positions.clone();
+    for v in summer_positions.chunks_exact_mut(3) {
+        v[1] -= 0.34_f32;
+    }
+    let mut summer_indices = Vec::with_capacity(water.indices.len());
+    for tri in water.indices.chunks_exact(3) {
+        let mut inside_campsite_or_bank = false;
+        let mut cx = 0.0_f64;
+        let mut cz = 0.0_f64;
+        let mut count = 0.0_f64;
+        for &idx in tri {
+            let base = (idx as usize) * 3;
+            if base + 2 < summer_positions.len() {
+                let x = summer_positions[base] as f64;
+                let z = summer_positions[base + 2] as f64;
+                cx += x;
+                cz += z;
+                count += 1.0;
+                let d_camp = (x + 20.5).hypot(z - 28.5);
+                let river_dist = (x - locomotion::catchment_river_x(z)).abs();
+                if d_camp < 22.0 || river_dist > 8.5 {
+                    inside_campsite_or_bank = true;
+                    break;
+                }
+            }
+        }
+        if !inside_campsite_or_bank && count > 0.5 {
+            cx /= count;
+            cz /= count;
+            if (cx + 20.5).hypot(cz - 28.5) < 22.0
+                || (cx - locomotion::catchment_river_x(cz)).abs() > 8.5
+            {
+                inside_campsite_or_bank = true;
+            }
+        }
+        if !inside_campsite_or_bank {
+            summer_indices.extend_from_slice(tri);
+        }
+    }
+    let admitted = portal.set_water_geometry(&summer_positions, &summer_indices)?;
     if admitted && water.hydrology.is_none() {
         let cfg = &settings["water"];
         let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
@@ -803,6 +845,290 @@ async fn run_ewm_tile_job(state: Shared, job: EwmTileJob) {
     }
     job.busy.store(false, Ordering::SeqCst);
 }
+struct AnvilOutputRuntime {
+    overrides: anvil_output_guard::AnvilShaderOverrides,
+    harding_guard: anvil_output_guard::HardingFlashGuard,
+    morton_atlas: anvil_output_guard::MortonAtlas2D,
+    last_decision: anvil_output_guard::HardingFrameDecision,
+    last_regulated_rgb: [f32; 3],
+    prev_presentation_rgb: Option<[f32; 3]>,
+    profile_key: String,
+    atlas_keys: Vec<String>,
+    last_atlas_uv: [f32; 2],
+    last_subquad_uv: [f32; 2],
+    last_tile_morton_code: u32,
+    base_exposure_ev: f32,
+    base_exposure_captured: bool,
+    exposure_damped: bool,
+}
+
+impl AnvilOutputRuntime {
+    fn new() -> Self {
+        let overrides = anvil_output_guard::select_anvil_host_profile(
+            &anvil_output_guard::AnvilAdapterLimits::default(),
+        );
+        let harding_guard = anvil_output_guard::HardingFlashGuard::new(overrides.harding_max_flash_hz);
+        let morton_atlas = anvil_output_guard::MortonAtlas2D::default().with_gutter_texels(0.5);
+        let last_decision = anvil_output_guard::HardingFrameDecision {
+            requested_luminance: 0.0,
+            emitted_luminance: 0.0,
+            clamp_scale: 1.0,
+            temporal_blend: 1.0,
+            observed_flash_hz: 0.0,
+            projected_flash_hz: 0.0,
+            transitions_in_window: 0,
+            clamped: false,
+            luma_flash_clamped: false,
+            red_flash_clamped: false,
+            red_delta: 0.0,
+            emitted_red_excess: 0.0,
+            primaries: anvil_output_guard::ColorPrimaries::Bt709,
+        };
+        Self {
+            overrides,
+            harding_guard,
+            morton_atlas,
+            last_decision,
+            last_regulated_rgb: [0.0, 0.0, 0.0],
+            prev_presentation_rgb: None,
+            profile_key: String::new(),
+            atlas_keys: Vec::new(),
+            last_atlas_uv: [0.5, 0.5],
+            last_subquad_uv: [0.5, 0.5],
+            last_tile_morton_code: 0,
+            base_exposure_ev: 0.0,
+            base_exposure_captured: false,
+            exposure_damped: false,
+        }
+    }
+
+    fn sync_profile(&mut self, w: &World) {
+        let renderer = w.receipt["renderer"].as_str().unwrap_or("");
+        let is_mobile = w.receipt["is_mobile"].as_bool().unwrap_or(false);
+        let max_tex_dim = w.receipt["tier_budget"]["max_texture_dim"]
+            .as_u64()
+            .unwrap_or(0) as u32;
+        let hdr_16f = w.receipt["shader_pipeline"]["hdr_scene_rgba16f"]
+            .as_bool()
+            .unwrap_or(false);
+        let temporal_ready = w.receipt["shader_pipeline"]["temporal_cie_xyz_ready"]
+            .as_bool()
+            .unwrap_or(false);
+        let key = format!(
+            "{renderer}:{is_mobile}:{max_tex_dim}:{hdr_16f}:{temporal_ready}:{}",
+            w.scene.textures.len()
+        );
+        if self.profile_key == key {
+            return;
+        }
+        let first_sync = self.profile_key.is_empty();
+        self.profile_key = key;
+
+        let limits = match renderer {
+            "webgl2" => {
+                let mut l = anvil_output_guard::AnvilAdapterLimits::webgl2_safe();
+                if max_tex_dim > 0 {
+                    l.max_texture_dimension_2d = max_tex_dim;
+                }
+                l
+            }
+            "webgpu" if is_mobile => {
+                if temporal_ready {
+                    anvil_output_guard::AnvilAdapterLimits::mobile_tile()
+                } else {
+                    anvil_output_guard::AnvilAdapterLimits::webgpu_compat()
+                }
+            }
+            "webgpu" => {
+                if max_tex_dim >= 32768 && hdr_16f && temporal_ready {
+                    anvil_output_guard::AnvilAdapterLimits::workstation_ultra()
+                } else if hdr_16f && temporal_ready {
+                    anvil_output_guard::AnvilAdapterLimits::desktop_native()
+                } else if temporal_ready {
+                    anvil_output_guard::AnvilAdapterLimits::desktop_integrated()
+                } else {
+                    anvil_output_guard::AnvilAdapterLimits::from_core_limits(
+                        max_tex_dim.max(4096),
+                        8,
+                        false,
+                        false,
+                    )
+                }
+            }
+            _ => anvil_output_guard::AnvilAdapterLimits::default(),
+        };
+
+        self.overrides = anvil_output_guard::select_anvil_host_profile(&limits);
+        if first_sync {
+            self.harding_guard.reset();
+        }
+        self.harding_guard.max_flash_hz = self
+            .overrides
+            .harding_max_flash_hz
+            .min(anvil_output_guard::ITU_BT1702_HARDING_CEILING_HZ - 0.05);
+
+        let side_log2 = self.overrides.morton_atlas_tiles_per_side_log2.max(2);
+        self.morton_atlas =
+            anvil_output_guard::MortonAtlas2D::new(2048, 2048, side_log2).with_gutter_texels(0.5);
+        for old_key in self.atlas_keys.drain(..) {
+            let _ = self.morton_atlas.release_tile(&old_key);
+        }
+        for tex in &w.scene.textures {
+            let tex_key = if tex.sha256.is_empty() {
+                tex.url.as_str()
+            } else {
+                tex.sha256.as_str()
+            };
+            if let Some(slot) = self.morton_atlas.allocate_tile(tex_key) {
+                self.atlas_keys.push(tex_key.to_string());
+                if let Some(checked) = self.morton_atlas.tile_for_key(tex_key) {
+                    if let Some(bounds) = self.morton_atlas.tile_uv_bounds(checked) {
+                        self.last_tile_morton_code = anvil_output_guard::morton_encode_2d(
+                            bounds.coord.x,
+                            bounds.coord.y,
+                        );
+                        let _ = bounds.tile_index;
+                    }
+                    self.last_atlas_uv = self
+                        .morton_atlas
+                        .try_atlas_uv_for_tile(checked, [0.5, 0.5])
+                        .unwrap_or_else(|| self.morton_atlas.atlas_uv_for_tile(checked, [0.5, 0.5]));
+                    self.last_subquad_uv =
+                        self.morton_atlas
+                            .atlas_uv_for_subquadrant(checked, tex.role & 3, [0.5, 0.5]);
+                } else {
+                    self.last_atlas_uv = self.morton_atlas.atlas_uv_for_tile(slot, [0.5, 0.5]);
+                }
+            }
+        }
+        if w.scene.textures.is_empty() {
+            if let Some(bounds) = self.morton_atlas.tile_uv_bounds(0) {
+                self.last_tile_morton_code =
+                    anvil_output_guard::morton_encode_2d(bounds.coord.x, bounds.coord.y);
+                let _ = bounds.tile_index;
+            }
+            self.last_atlas_uv = self
+                .morton_atlas
+                .try_atlas_uv_for_tile(0, [0.5, 0.5])
+                .unwrap_or_else(|| self.morton_atlas.atlas_uv_for_tile(0, [0.5, 0.5]));
+            self.last_subquad_uv = self.morton_atlas.atlas_uv_for_subquadrant(0, 0, [0.5, 0.5]);
+        }
+    }
+
+    fn evaluate_frame(&mut self, w: &mut World, stamp_ms: f64) {
+        if !self.base_exposure_captured {
+            self.base_exposure_ev = w.receipt["presentation_settings"]["exposure_ev"]
+                .as_f64()
+                .unwrap_or(0.0)
+                .clamp(-8.0, 8.0) as f32;
+            self.base_exposure_captured = true;
+        }
+        let sky = &w.receipt["presentation_settings"]["sky_colour"];
+        let r = sky.get(0).and_then(Value::as_f64).unwrap_or(0.36) as f32;
+        let g = sky.get(1).and_then(Value::as_f64).unwrap_or(0.58) as f32;
+        let b = sky.get(2).and_then(Value::as_f64).unwrap_or(0.86) as f32;
+        let sun_gain = w.receipt["presentation_settings"]["sun"]
+            .get(3)
+            .and_then(Value::as_f64)
+            .unwrap_or(1.0)
+            .clamp(0.1, 4.0) as f32;
+        let regime_scale = match locomotion::current_regime() {
+            ocs_frames::ScaleRegime::LocalEnu => 1.0f32,
+            ocs_frames::ScaleRegime::PlanetaryWgs84 => 0.28f32,
+            ocs_frames::ScaleRegime::HeliocentricIcrf | ocs_frames::ScaleRegime::GalacticCosmos => {
+                0.08f32
+            }
+        };
+        let exp_scale = 2.0f32.powf(self.base_exposure_ev) * (0.65 + 0.35 * (sun_gain * 0.5).min(1.0));
+        let curr_rgb = [
+            (r.max(0.0) * regime_scale * exp_scale).min(4.0),
+            (g.max(0.0) * regime_scale * exp_scale).min(4.0),
+            (b.max(0.0) * regime_scale * exp_scale).min(4.0),
+        ];
+        let hdr_16f = w.receipt["shader_pipeline"]["hdr_scene_rgba16f"]
+            .as_bool()
+            .unwrap_or(false);
+        let primaries = if hdr_16f {
+            anvil_output_guard::ColorPrimaries::Bt2020
+        } else {
+            anvil_output_guard::ColorPrimaries::Bt709
+        };
+        let quad_rgba = [[curr_rgb[0], curr_rgb[1], curr_rgb[2], 1.0]; 4];
+        let decision =
+            self.harding_guard
+                .evaluate_rgba_frame(stamp_ms * 0.001, &quad_rgba, primaries);
+        let regulated = decision.apply_to_rgb(curr_rgb, self.prev_presentation_rgb);
+        self.prev_presentation_rgb = Some(regulated);
+        self.last_regulated_rgb = regulated;
+        self.last_decision = decision;
+
+        if decision.clamped {
+            let ratio = (decision.emitted_luminance / decision.requested_luminance.max(1.0e-4))
+                .clamp(0.1, 4.0);
+            w.portal
+                .set_exposure_compensation((self.base_exposure_ev + ratio.log2()).clamp(-8.0, 8.0));
+            self.exposure_damped = true;
+        } else if self.exposure_damped {
+            w.portal.set_exposure_compensation(self.base_exposure_ev);
+            self.exposure_damped = false;
+        }
+    }
+
+    fn to_receipt_json(&self) -> Value {
+        let d = &self.last_decision;
+        json!({
+            "hw_profile": self.overrides.profile.as_str(),
+            "anvil_hw_profile_u32": self.overrides.profile.as_u32(),
+            "fidelity_tier": self.overrides.fidelity_tier,
+            "assurance_class": self.overrides.assurance_class,
+            "max_texture_units": self.overrides.max_texture_units,
+            "default_max_texture_units": self.overrides.profile.default_max_texture_units(),
+            "max_texture_dimension_2d": self.overrides.max_texture_dimension_2d,
+            "max_storage_buffers": self.overrides.max_storage_buffers_per_shader_stage,
+            "compute_enabled": self.overrides.compute_enabled,
+            "supports_fragment_storage_buffers": self.overrides.profile.supports_fragment_storage_buffers(),
+            "canonical_override_count": anvil_output_guard::ETALON_ANVIL_OVERRIDE_NAMES.len(),
+            "canonical_overrides": anvil_output_guard::ETALON_ANVIL_OVERRIDE_NAMES,
+            "anvil_hw_profile_override": self.overrides.get("ANVIL_HW_PROFILE"),
+            "simd_width_override": self.overrides.get("SIMD_WIDTH"),
+            "wgsl_overrides": self.overrides.to_wgsl_override_block(),
+            "morton_atlas": {
+                "enabled": self.overrides.morton_atlas_enabled,
+                "side_log2": self.overrides.morton_atlas_tiles_per_side_log2,
+                "tiles_per_side": self.morton_atlas.tiles_per_side(),
+                "tile_capacity": self.morton_atlas.tile_capacity(),
+                "tile_pixel_size": self.morton_atlas.tile_pixel_size(),
+                "allocated_tiles": self.morton_atlas.allocated_tile_count(),
+                "last_tile_morton_code": self.last_tile_morton_code,
+                "last_atlas_uv": self.last_atlas_uv,
+                "last_subquadrant_uv": self.last_subquad_uv,
+            },
+            "out05_harding": {
+                "ceiling_hz": anvil_output_guard::ITU_BT1702_HARDING_CEILING_HZ,
+                "max_flash_hz": self.harding_guard.max_flash_hz,
+                "total_frames": self.harding_guard.total_frames,
+                "clamped_frames": self.harding_guard.clamped_frames,
+                "observed_flash_hz": d.observed_flash_hz,
+                "projected_flash_hz": d.projected_flash_hz,
+                "transitions_in_window": d.transitions_in_window,
+                "clamped": d.clamped,
+                "luma_flash_clamped": d.luma_flash_clamped,
+                "red_flash_clamped": d.red_flash_clamped,
+                "requested_luminance": d.requested_luminance,
+                "emitted_luminance": d.emitted_luminance,
+                "clamp_scale": d.clamp_scale,
+                "temporal_blend": d.temporal_blend,
+                "red_delta": d.red_delta,
+                "emitted_red_excess": d.emitted_red_excess,
+                "regulated_rgb": self.last_regulated_rgb,
+            }
+        })
+    }
+}
+
+thread_local! {
+    static ANVIL_OUTPUT_RUNTIME: RefCell<AnvilOutputRuntime> = RefCell::new(AnvilOutputRuntime::new());
+}
 fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     let mut w = state.borrow_mut();
     let interval = stamp - w.last_frame;
@@ -851,6 +1177,16 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         return Err(err("The graphics device was interrupted. Reload to restore the complete native scene, or continue with the reading view."));
     }
     w.frames += 1;
+    ANVIL_OUTPUT_RUNTIME.with(|rt| {
+        let mut rt = rt.borrow_mut();
+        rt.sync_profile(&w);
+        rt.evaluate_frame(&mut w, stamp);
+        if w.frames == 1 {
+            let _ = w
+                .canvas
+                .set_attribute("data-anvil-profile", rt.overrides.profile.as_str());
+        }
+    });
     if w.frames == 1 || w.frames % 60 == 0 {
         let place_id = w
             .ewm
@@ -951,6 +1287,14 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
                 w.receipt["shader_pipeline"] = serde_json::from_str(&s).unwrap_or(Value::Null);
             }
         }
+        ANVIL_OUTPUT_RUNTIME.with(|rt| {
+            let mut rt = rt.borrow_mut();
+            rt.sync_profile(&w);
+            let _ = w
+                .canvas
+                .set_attribute("data-anvil-profile", rt.overrides.profile.as_str());
+            w.receipt["anvil_output_guard"] = rt.to_receipt_json();
+        });
         let _ = w
             .canvas
             .set_attribute("data-rendered-frames", &w.frames.to_string());

@@ -2,9 +2,13 @@
 mod data;
 mod fields;
 mod measures;
+mod output_guard_hud;
 mod production;
 mod references;
 mod science;
+mod statistics_hud;
+mod story_studio_hud;
+mod wesl_forge_hud;
 pub mod civics_kit_hud;
 pub mod species;
 pub mod space_weather_hud;
@@ -154,35 +158,43 @@ async fn yield_browser() -> Result<(), JsValue> {
 pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
     let root = element("native-proof-lab", "details")?;
     root.set_class_name("native-proof-lab");
-    let lab_requested = {
+    let (lab_requested, lab_auto_open) = {
         let canvas_lab = doc()
             .get_element_by_id("native-world")
             .and_then(|c| c.get_attribute("data-lab"))
             .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
-        let (query_lab, hash_lab) = web_sys::window()
+        let (query_lab, hash_open) = web_sys::window()
             .map(|w| {
                 let loc = w.location();
                 let q = loc.search().unwrap_or_default();
                 let h = loc.hash().unwrap_or_default();
+                let h_trim = h.trim_start_matches('#').to_ascii_lowercase();
                 (
                     q.trim_start_matches('?')
                         .split('&')
                         .any(|p| p == "lab=1" || p == "lab=true"),
-                    h == "#native-proof-lab" || h == "#lab",
+                    matches!(
+                        h_trim.as_str(),
+                        "native-proof-lab" | "lab" | "wesl" | "output" | "story" | "statistics"
+                    ),
                 )
             })
             .unwrap_or((false, false));
-        canvas_lab || query_lab || hash_lab
+        (canvas_lab || query_lab || hash_open, hash_open)
     };
     if lab_requested {
         root.remove_attribute("hidden")?;
-        root.set_attribute("open", "")?;
+        if lab_auto_open {
+            root.set_attribute("open", "")?;
+        } else {
+            root.remove_attribute("open")?;
+        }
     } else {
         root.set_attribute("hidden", "")?;
     }
     add(&root, "summary", "", "Infosphere laboratory")?;
     add(&root, "h2", "", "Explore the evidence")?;
-    add(&root,"p","","Inspect real public data, change a query, test a permission scenario or calculate Earth and sky coordinates. Data instruments run the native QualiaDB engines in your browser; Make with Synth uses this site's native production service.")?;
+    add(&root,"p","","Inspect live Anvil H0–H5 hardware specialisation, all 256 WESL archetypes, OUT-01..06 output adaptation & Harding < 3.0 Hz flash guard, Synth Story Studio & CNSA 2.0 QECP-87 consent, Observer Standpoint .q42 statistical cubes, public queries, and native production — running directly in Rust/WASM, VibeScript, and Q42.")?;
     let status = add(
         &root,
         "p",
@@ -203,7 +215,33 @@ pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
     }));
     let nav = add(&root, "nav", "native-lab-tabs", "")?;
     nav.set_attribute("aria-label", "Laboratory instruments")?;
+    let requested_tab = web_sys::window()
+        .and_then(|w| w.location().hash().ok())
+        .map(|h| h.trim_start_matches('#').to_ascii_lowercase())
+        .unwrap_or_default();
+    let initial_tab = match requested_tab.as_str() {
+        "wesl" | "output" | "story" | "statistics" | "data" | "rights" | "space" | "checks"
+        | "fields" | "species" | "production" => requested_tab.as_str(),
+        _ => "wesl",
+    };
+    let all_tab_keys = [
+        "wesl",
+        "output",
+        "story",
+        "statistics",
+        "data",
+        "rights",
+        "space",
+        "checks",
+        "fields",
+        "species",
+        "production",
+    ];
     for (id, label) in [
+        ("wesl", "WESL & Anvil H0–H5"),
+        ("output", "OUT-01..06 & Harding"),
+        ("story", "Story Studio & QECP"),
+        ("statistics", "Statistical sphere"),
         ("data", "Data and queries"),
         ("rights", "Rights and consent"),
         ("space", "Earth and sky"),
@@ -214,14 +252,14 @@ pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
     ] {
         let b = button(&nav, &format!("native-lab-tab-{id}"), label)?;
         b.set_attribute("aria-controls", &format!("native-lab-{id}"))?;
-        b.set_attribute("aria-current", if id == "data" { "true" } else { "false" })?;
+        b.set_attribute("aria-current", if id == initial_tab { "true" } else { "false" })?;
         let section = add(&root, "section", &format!("native-lab-{id}"), "")?;
-        if id != "data" {
+        if id != initial_tab {
             section.set_attribute("hidden", "")?;
         }
         let selected = id.to_string();
         event(b.unchecked_ref(), "click", move |_| {
-            for key in ["data", "rights", "space", "checks", "fields", "species", "production"] {
+            for key in all_tab_keys {
                 if let Some(tab) = doc().get_element_by_id(&format!("native-lab-tab-{key}")) {
                     let _ = tab.set_attribute(
                         "aria-current",
@@ -240,6 +278,10 @@ pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
     }
     let results = add(&root, "section", "native-lab-results", "")?;
     results.set_attribute("aria-label", "Instrument results")?;
+    wesl_forge_hud::controls(&state)?;
+    output_guard_hud::controls(&state)?;
+    story_studio_hud::controls(&state)?;
+    statistics_hud::controls(&state)?;
     data::controls(&state)?;
     science::controls(&state)?;
     measures::controls(&state)?;

@@ -1,0 +1,47 @@
+[
+  {
+    "slug": "abs-erp-asgs2016-act-sa2",
+    "title": "ABS Estimated Resident Population \u2014 ACT SA2 (ASGS 2016 Edition 2)",
+    "provider": "ABS",
+    "dataflow": "ABS:ABS_ANNUAL_ERP_ASGS2016(1.2.0)",
+    "spatial_edition": "ASGS_2016",
+    "valid_min": "2016-01-01T00:00:00Z",
+    "valid_max": "2021-12-31T23:59:59Z",
+    "published_at": "2026-12-06T01:01:42Z",
+    "source_sha256": "9c6abf7fbe84be0a151243fdca72e79788d8afb7ce8b93cdc0213525fabcfa54",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "review_lane": "open_cc_by",
+    "observations": 18,
+    "n3_path": "C:\\github\\webizen-website\\data\\ewm\\abs\\abs-erp-asgs2016-act-sa2.n3"
+  },
+  {
+    "slug": "abs-erp-asgs2021-act-sa2",
+    "title": "ABS Estimated Resident Population \u2014 ACT SA2 (ASGS 2021 Edition 3)",
+    "provider": "ABS",
+    "dataflow": "ABS:ABS_ANNUAL_ERP_ASGS2021(1.2.0)",
+    "spatial_edition": "ASGS_2021",
+    "valid_min": "2021-01-01T00:00:00Z",
+    "valid_max": "2025-12-31T23:59:59Z",
+    "published_at": "2026-12-06T01:01:44Z",
+    "source_sha256": "97fc35c232d77f66f9a3f0353a8a044d3693838b0c3642c278ce3b9185565a43",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "review_lane": "open_cc_by",
+    "observations": 15,
+    "n3_path": "C:\\github\\webizen-website\\data\\ewm\\abs\\abs-erp-asgs2021-act-sa2.n3"
+  },
+  {
+    "slug": "abs-cpi-canberra-quarterly",
+    "title": "ABS Consumer Price Index \u2014 Canberra All Groups Quarterly",
+    "provider": "ABS",
+    "dataflow": "ABS:CPI(1.1.0)",
+    "spatial_edition": "ABS_CPI_REGION_2021",
+    "valid_min": "2016-01-01T00:00:00Z",
+    "valid_max": "2025-09-30T23:59:59Z",
+    "published_at": "2026-12-06T01:01:45Z",
+    "source_sha256": "9e63c0f9b529a7f9eb2e01e33ed98ac10825de7d553177c039b9a074b9a260fb",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "review_lane": "open_cc_by",
+    "observations": 39,
+    "n3_path": "C:\\github\\webizen-website\\data\\ewm\\abs\\abs-cpi-canberra-quarterly.n3"
+  }
+]

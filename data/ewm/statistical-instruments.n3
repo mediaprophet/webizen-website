@@ -1,0 +1,58 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix si:      <https://ns.webizen.org/semantic-instrument/> .
+@prefix obs:     <https://ns.webcivics.net/observer/> .
+@prefix stat:    <https://ns.webcivics.net/statistics/> .
+
+# ===========================================================================
+# statistical-instruments.n3 — Inaugural Statistical Sphere Semantic Instruments
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)
+# ===========================================================================
+
+# --- Instrument A: Regional Demographic & Data-Quality Gate (N3Logic / SHACL)
+<https://ns.webizen.org/si/regional-demographic-gate> a si:SemanticInstrument ;
+    skos:prefLabel "Regional Demographic & Data-Quality Gate"@en,
+                   "Porte de qualité démographique régionale"@fr,
+                   "区域人口与数据质量门"@zh ;
+    dcterms:description "Verifies non-suppressed cell ratio and evaluates regional service-demand thresholds under an explicit ObserverStandpoint."@en .
+
+<https://ns.webizen.org/si/regional-demographic-gate/1.0.0> a si:InstrumentRelease ;
+    si:releaseOf <https://ns.webizen.org/si/regional-demographic-gate> ;
+    si:entryPoint <https://ns.webizen.org/si/regional-demographic-gate/1.0.0#assess> ;
+    si:honestyPolicy <https://ns.webizen.org/si/policy/fail-closed-no-person-pivot> ;
+    si:applicability <https://ns.webizen.org/si/applicability/asgs2021-sa2> .
+
+# --- Rival Instrument B: Housing Affordability Model A (Specialist Benchmark)
+<https://ns.webizen.org/si/housing-stress-model-a> a si:SemanticInstrument ;
+    skos:prefLabel "Regional Housing Stress Model A (30/40 Benchmark)"@en ;
+    dcterms:description "Evaluates regional housing pressure using a 30/40 benchmark weight over ABS SA2 population & CPI slices."@en .
+
+<https://ns.webizen.org/si/housing-stress-model-a/1.0.0> a si:InstrumentRelease ;
+    si:releaseOf <https://ns.webizen.org/si/housing-stress-model-a> ;
+    si:entryPoint <https://ns.webizen.org/si/housing-stress-model-a/1.0.0#assess> ;
+    si:honestyPolicy <https://ns.webizen.org/si/policy/fail-closed-no-person-pivot> ;
+    si:applicability <https://ns.webizen.org/si/applicability/asgs2021-sa2> .
+
+# --- Rival Instrument B': Housing Affordability Model B (Community Living-Cost)
+<https://ns.webizen.org/si/housing-stress-model-b> a si:SemanticInstrument ;
+    skos:prefLabel "Regional Housing Stress Model B (Community Living-Cost Lens)"@en ;
+    dcterms:description "Rival community-authored composite weighting over the exact same ABS SA2 slice; coexists with Model A via distinct si:ExecutionReceipt."@en .
+
+<https://ns.webizen.org/si/housing-stress-model-b/1.0.0> a si:InstrumentRelease ;
+    si:releaseOf <https://ns.webizen.org/si/housing-stress-model-b> ;
+    si:entryPoint <https://ns.webizen.org/si/housing-stress-model-b/1.0.0#assess> ;
+    si:honestyPolicy <https://ns.webizen.org/si/policy/fail-closed-no-person-pivot> ;
+    si:applicability <https://ns.webizen.org/si/applicability/asgs2021-sa2> .
+
+# --- Shared Fail-Closed Honesty Policy & Applicability ----------------------
+<https://ns.webizen.org/si/policy/fail-closed-no-person-pivot> a si:HonestyPolicy ;
+    dcterms:description "Halt fail-closed on missing inputs, spatial edition mismatch, or any attempted join onto an identified natural person (STAT-AX-2 / INT-AX-5)."@en .
+
+<https://ns.webizen.org/si/applicability/asgs2021-sa2> a si:Applicability ;
+    stat:spatialEdition "ASGS_2021" ;
+    dcterms:description "Valid for ABS ASGS Edition 3 (2021-2026) SA2 aggregates only; cross-edition comparisons require explicit xkos:Correspondence."@en .

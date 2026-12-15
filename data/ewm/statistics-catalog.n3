@@ -1,0 +1,109 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix obs:     <https://ns.webcivics.net/observer/> .
+@prefix stat:    <https://ns.webcivics.net/statistics/> .
+
+# ===========================================================================
+# statistics-catalog.n3 — World Statistical Sphere Catalog (webizen.au / civics.au)
+#
+# Copyright (c) 2026 Timothy Charles Holborn
+# License: CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)
+# ===========================================================================
+
+<https://data.webizen.au/catalog/statistical-sphere> a dcat:Catalog ;
+    dcterms:title "Webizen & Civics Statistical Sphere Catalog"@en ;
+    dcterms:publisher "Webizen / QualiaDB Statistical Sphere" ;
+    dcat:dataset
+        <https://data.webizen.au/statistics/abs-erp-asgs2016-act-sa2>,
+        <https://data.webizen.au/statistics/abs-erp-asgs2021-act-sa2>,
+        <https://data.webizen.au/statistics/abs-cpi-canberra-quarterly>,
+        <https://data.webizen.au/statistics/wb-aus-gdp-pcap>,
+        <https://data.webizen.au/statistics/who-gho-aus-life-exp>,
+        <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2>,
+        <https://data.webizen.au/statistics/abs-iloc-indigenous-staged> .
+
+<https://data.webizen.au/statistics/abs-erp-asgs2016-act-sa2> a dcat:Dataset ;
+    dcterms:title "ABS ERP — ACT SA2 (ASGS 2016 Edition 2)"@en ;
+    dcterms:publisher "ABS" ;
+    stat:dataflow "ABS:ABS_ANNUAL_ERP_ASGS2016(1.2.0)" ;
+    stat:spatialEdition "ASGS_2016" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2021-12-31T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/abs/abs-erp-asgs2016-act-sa2.q42" ;
+    stat:q42Sha256 "b844ad0ff4094e7d446758ca2d83bc201a652d71874f657497f9bf18a08799dc" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/abs-erp-asgs2021-act-sa2> a dcat:Dataset ;
+    dcterms:title "ABS ERP — ACT SA2 (ASGS 2021 Edition 3)"@en ;
+    dcterms:publisher "ABS" ;
+    stat:dataflow "ABS:ABS_ANNUAL_ERP_ASGS2021(1.2.0)" ;
+    stat:spatialEdition "ASGS_2021" ;
+    stat:validFrom "2021-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2025-12-31T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/abs/abs-erp-asgs2021-act-sa2.q42" ;
+    stat:q42Sha256 "9c9a982c9c3f7a552c4f64d9d7e3a277202b7cf0b0c5168a349c81aafaa70f73" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/abs-cpi-canberra-quarterly> a dcat:Dataset ;
+    dcterms:title "ABS Consumer Price Index — Canberra Quarterly"@en ;
+    dcterms:publisher "ABS" ;
+    stat:dataflow "ABS:CPI(1.1.0)" ;
+    stat:spatialEdition "ABS_CPI_REGION_2021" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2025-09-30T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/abs/abs-cpi-canberra-quarterly.q42" ;
+    stat:q42Sha256 "96a1fc9358104f8d73bce680f526d5fe3a27dfa84118b8ef8819dc4011e1805f" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/wb-aus-gdp-pcap> a dcat:Dataset ;
+    dcterms:title "World Bank WDI — Australia GDP per capita"@en ;
+    dcterms:publisher "World Bank" ;
+    stat:spatialEdition "ISO3166_1_ALPHA3" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2024-12-31T23:59:59Z"^^xsd:dateTime ;
+    stat:q42Path "data/ewm/international/wb-aus-gdp-pcap.q42" ;
+    stat:q42Sha256 "ad730b75afc91af8241c919c833bbb0b0351ce4ae43ff3cb55409cadc0b733db" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    stat:reviewLane "open_cc_by" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp> a dcat:Dataset ;
+    dcterms:title "WHO GHO — Australia Life Expectancy at Birth"@en ;
+    dcterms:publisher "World Health Organization" ;
+    stat:spatialEdition "ISO3166_1_ALPHA3" ;
+    stat:q42Path "data/ewm/international/who-gho-aus-life-exp.q42" ;
+    stat:q42Sha256 "45d3d848fd095a97d873d2b4f4ac4c522d96472f28e4ff17e0a4898451ca09a7" ;
+    dcterms:license <https://creativecommons.org/licenses/by-nc-sa/3.0/igo/> ;
+    stat:reviewLane "open_igo" ;
+    stat:publicationState "published" .
+
+<https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r2> a dcat:Dataset ;
+    dcterms:title "DBnomics (Two-Hop OECD) — Australia CPI Sample (Rev 2)"@en ;
+    dcterms:publisher "OECD" ;
+    stat:viaAggregator "dbnomics" ;
+    prov:wasRevisionOf <https://data.webizen.au/statistics/dbnomics-oecd-aus-cpi-r1> ;
+    stat:spatialEdition "ISO3166_1_ALPHA3" ;
+    stat:q42Path "data/ewm/international/dbnomics-oecd-aus-cpi-r2.q42" ;
+    stat:q42Sha256 "b6423b728d912f2d1390ae01dbfe60c119f9aadd6228e2de89d4ab805c2c699b" ;
+    dcterms:license <https://www.oecd.org/termsandconditions/> ;
+    stat:reviewLane "open_oecd" ;
+    stat:publicationState "published" .
+
+# Governance gate exemplar: Indigenous geography packs remain staged until community review
+<https://data.webizen.au/statistics/abs-iloc-indigenous-staged> a dcat:Dataset ;
+    dcterms:title "ABS Indigenous Locations (ILOC/IARE/IREG) — Staged Pending Community Governance Review"@en ;
+    dcterms:publisher "ABS" ;
+    stat:spatialEdition "ASGS_2021_INDIGENOUS" ;
+    stat:reviewLane "community_governance_review_required" ;
+    stat:publicationState "staged_not_published" .

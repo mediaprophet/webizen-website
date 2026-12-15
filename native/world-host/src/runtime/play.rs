@@ -521,11 +521,20 @@ impl LivePlayBridge {
     }
 }
 
-/// Guarantee parked unhitched trailer sits cleanly behind the tow vehicle with >= 1.5 m clearance
-/// between the Passat B7 rear bumper and the 1980s Jayco drawbar/bed end (zero bounding-box overlap).
+/// Guarantee parked unhitched trailer sits cleanly on dry campsite ground with >= 1.5 m clearance
+/// from the Passat B7 and never pushed west into the Cotter River channel (`x < -24.5`).
 fn ensure_parked_trailer_clearance(rig: &mut VehicleRig) {
     if !rig.trailer_present || rig.trailer.hitch_attached {
         return;
+    }
+    // Near the Cotter Bend campsite clearing, place the unhitched Jayco camper cleanly on the
+    // dry eastern terrace beside Tim's awning instead of shoving it west into the river channel.
+    if (-34.0..=-14.0).contains(&rig.x) && (18.0..=38.0).contains(&rig.z) {
+        if rig.trailer.x < -24.0 || (rig.trailer.x - rig.x).hypot(rig.trailer.z - rig.z) < 7.2 {
+            rig.trailer.x = -14.6;
+            rig.trailer.z = 27.6;
+            return;
+        }
     }
     const MIN_PARKED_CENTER_DIST: f64 = 7.6;
     let dx = rig.trailer.x - rig.x;
@@ -2085,21 +2094,26 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     );
     let car_ground_y = car_plane_y + 0.06;
 
-    // Clean park offset for 1980s Vintage Jayco so unpacked cantilevered bed ends never clip the Passat B7.
+    // Clean park offset for 1980s Vintage Jayco on dry campsite terrace (never pushed west into Cotter River).
     let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);
     if !rig.trailer.hitch_attached {
-        let dx = jayco_x - rig.x;
-        let dz = jayco_z - rig.z;
-        let dist = dx.hypot(dz);
-        const MIN_PARKED_CENTER_DIST: f64 = 7.6;
-        if dist < MIN_PARKED_CENTER_DIST {
-            let (dir_x, dir_z) = if dist > 0.05 {
-                (dx / dist, dz / dist)
-            } else {
-                (rig.yaw.sin(), rig.yaw.cos())
-            };
-            jayco_x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
-            jayco_z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
+        if (-34.0..=-14.0).contains(&rig.x) && (18.0..=38.0).contains(&rig.z) && jayco_x < -24.0 {
+            jayco_x = -14.6;
+            jayco_z = 27.6;
+        } else {
+            let dx = jayco_x - rig.x;
+            let dz = jayco_z - rig.z;
+            let dist = dx.hypot(dz);
+            const MIN_PARKED_CENTER_DIST: f64 = 7.6;
+            if dist < MIN_PARKED_CENTER_DIST {
+                let (dir_x, dir_z) = if dist > 0.05 {
+                    (dx / dist, dz / dist)
+                } else {
+                    (rig.yaw.sin(), rig.yaw.cos())
+                };
+                jayco_x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
+                jayco_z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
+            }
         }
     }
 

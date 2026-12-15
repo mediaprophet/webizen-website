@@ -1,0 +1,106 @@
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix qb:      <http://purl.org/linked-data/cube#> .
+@prefix sdmx-d:  <http://purl.org/linked-data/sdmx/2009/dimension#> .
+@prefix sdmx-m:  <http://purl.org/linked-data/sdmx/2009/measure#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix stat:    <https://ns.webcivics.net/statistics/> .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp> a qb:DataSet ;
+    dcterms:title "WHO GHO — Australia Life Expectancy at Birth (Both Sexes)"@en ;
+    dcterms:publisher "World Health Organization" ;
+    dcterms:license <https://creativecommons.org/licenses/by-nc-sa/3.0/igo/> ;
+    prov:wasDerivedFrom <https://ghoapi.azureedge.net/api/WHOSIS_000001?$filter=SpatialDim%20eq%20%27AUS%27%20and%20Dim1%20eq%20%27SEX_BTSX%27&$top=10> ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime ;
+    stat:sourceSha256 "9cd2dd2d6f37778d1e80b572137888f044f1fae1d36361384a939b784a4d3915" .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/0> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2006" ;
+    stat:validFrom "2006-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2006-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "81.0"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/1> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2022" ;
+    stat:validFrom "2022-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2022-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "82.4"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/2> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2023" ;
+    stat:validFrom "2023-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2023-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "83.0"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/3> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2003" ;
+    stat:validFrom "2003-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2003-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "80.6"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/4> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2016" ;
+    stat:validFrom "2016-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2016-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "82.6"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/5> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2021" ;
+    stat:validFrom "2021-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2021-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "83.1"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/6> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2014" ;
+    stat:validFrom "2014-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2014-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "82.4"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/7> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2019" ;
+    stat:validFrom "2019-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2019-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "82.6"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/8> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2010" ;
+    stat:validFrom "2010-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2010-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "81.9"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .
+
+<https://data.webizen.au/statistics/who-gho-aus-life-exp/obs/9> a qb:Observation ;
+    qb:dataSet <https://data.webizen.au/statistics/who-gho-aus-life-exp> ;
+    sdmx-d:refArea <https://ns.webcivics.net/jurisdiction/iso3/AUS> ;
+    sdmx-d:timePeriod "2012" ;
+    stat:validFrom "2012-01-01T00:00:00Z"^^xsd:dateTime ;
+    stat:validTo "2012-12-31T23:59:59Z"^^xsd:dateTime ;
+    sdmx-m:obsValue "82.3"^^xsd:double ;
+    prov:generatedAtTime "2026-12-06T01:05:15Z"^^xsd:dateTime .

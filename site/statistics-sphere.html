@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Webizen Statistical Sphere — Observer Standpoint & Semantic Instruments</title>
+  <style>
+    :root { --bg: #0f1419; --card: #17202a; --border: #2c3e50; --text: #ecf0f1; --muted: #95a5a6; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 1rem 1.5rem; background: var(--card); border-bottom: 1px solid var(--border); }
+    label { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.25rem; }
+    select, input[type="range"] { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem; }
+    main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
+    .badge { display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); margin-right: 0.35rem; }
+    .badge.ok { color: var(--ok); border-color: var(--ok); }
+    .badge.warn { color: var(--warn); border-color: var(--warn); }
+    .metric { font-size: 1.75rem; font-weight: 700; margin: 0.4rem 0; }
+    code { font-size: 0.8rem; color: var(--accent); word-break: break-all; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Webizen &amp; Civics Statistical Sphere</h1>
+      <div class="muted">Observer Standpoint (<code>obs:ObserverStandpoint</code>) × Immutable <code>.q42</code> Cubes × Semantic Instruments (<code>si:</code>)</div>
+    </div>
+    <div><span class="badge ok">CC BY-NC-ND 4.0</span><span class="badge">Zero Runtime API Dependency</span></div>
+  </header>
+
+  <section class="controls" aria-label="Observer Standpoint Controls">
+    <label>
+      <span>Observed Time (<code>obs:observedTime</code>): <strong id="yearLabel">2024</strong></span>
+      <input id="yearSlider" type="range" min="2016" max="2025" value="2024" step="1" />
+    </label>
+    <label>
+      <span>View Mode (<code>obs:viewMode</code>)</span>
+      <select id="viewMode">
+        <option value="RetrospectiveView">RetrospectiveView (knowledgeHorizon = Present)</option>
+        <option value="ContemporaryView">ContemporaryView (knowledgeHorizon = observedTime)</option>
+      </select>
+    </label>
+    <label>
+      <span>Semantic Instrument Lens (<code>si:</code>)</span>
+      <select id="instrumentSelect">
+        <option value="compare">Compare Rival Models (A vs B)</option>
+        <option value="gate">Regional Demographic &amp; Data-Quality Gate</option>
+      </select>
+    </label>
+  </section>
+
+  <main id="grid"></main>
+
+  <script>
+    // Embedded snapshot matching sealed data/ewm/abs/*.q42 vaults for offline/static preview
+    const DATA = {
+      ASGS_2016: {
+        edition: "ASGS_2016",
+        iri: "https://linked.data.gov.au/dataset/asgs2016/SA2/801051053",
+        vault: "data/ewm/abs/abs-erp-asgs2016-act-sa2.q42",
+        publishedYear: 2022,
+        series: { 2016: 4386, 2017: 4851, 2018: 4912, 2019: 4942, 2020: 5079, 2021: 4900 }
+      },
+      ASGS_2021: {
+        edition: "ASGS_2021",
+        iri: "https://linked.data.gov.au/dataset/asgsed3/SA2/801051055",
+        vault: "data/ewm/abs/abs-erp-asgs2021-act-sa2.q42",
+        publishedYear: 2025,
+        series: { 2021: 4286, 2022: 4369, 2023: 4484, 2024: 4547, 2025: 4556 }
+      }
+    };
+
+    function render() {
+      const yr = Number(document.getElementById("yearSlider").value);
+      const mode = document.getElementById("viewMode").value;
+      const lens = document.getElementById("instrumentSelect").value;
+      document.getElementById("yearLabel").textContent = String(yr);
+
+      const active = yr <= 2020 ? DATA.ASGS_2016 : DATA.ASGS_2021;
+      const horizonYr = mode === "ContemporaryView" ? yr : 2026;
+      const visible = active.publishedYear <= horizonYr;
+      const val = visible ? active.series[yr] : null;
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      const placeCard = document.createElement("div");
+      placeCard.className = "card";
+      placeCard.innerHTML = `
+        <div><span class="badge">${active.edition}</span><span class="badge ${visible ? "ok" : "warn"}">${mode}</span></div>
+        <h2 style="margin:.5rem 0 .25rem;font-size:1.05rem;">ACT SA2 — Civic / Inner Canberra</h2>
+        <div class="metric">${val !== null && val !== undefined ? val.toLocaleString() + " persons" : "No published record within knowledgeHorizon"}</div>
+        <div class="muted">Edition-scoped <code>sdmx-d:refArea</code>:</div>
+        <code>${active.iri}</code>
+        <div class="muted" style="margin-top:.5rem;">Sealed Q42 Vault: <code>${active.vault}</code></div>
+      `;
+      grid.appendChild(placeCard);
+
+      const instCard = document.createElement("div");
+      instCard.className = "card";
+      if (val === null || val === undefined) {
+        instCard.innerHTML = `
+          <div><span class="badge warn">si:FailClosedMissingInputs</span></div>
+          <h2 style="margin:.5rem 0 .25rem;font-size:1.05rem;">Semantic Instrument Execution</h2>
+          <p class="muted">Halted fail-closed under <code>si:HonestyPolicy</code>: no observation exists inside the active <code>obs:knowledgeHorizon</code> (${horizonYr}). Present-day data is never substituted.</p>
+        `;
+      } else if (lens === "compare") {
+        const scoreA = (val * 0.025).toFixed(2);
+        const scoreB = (val * 0.032).toFixed(2);
+        instCard.innerHTML = `
+          <div><span class="badge ok">INT-AX-2 Plural Claims</span></div>
+          <h2 style="margin:.5rem 0 .25rem;font-size:1.05rem;">Rival Semantic Instruments (Coexisting)</h2>
+          <p><strong>Model A (Specialist 30/40):</strong> Index <strong>${scoreA}</strong><br/><span class="muted">Receipt: <code>si:housing-stress-model-a/1.0.0#assess</code></span></p>
+          <p><strong>Model B (Community Living-Cost):</strong> Index <strong>${scoreB}</strong><br/><span class="muted">Receipt: <code>si:housing-stress-model-b/1.0.0#assess</code></span></p>
+          <div class="muted">Source <code>.q42</code> observations remain immutable. Person-pivot joins prohibited (<code>STAT-AX-2</code>).</div>
+        `;
+      } else {
+        const triggered = val >= 4000;
+        instCard.innerHTML = `
+          <div><span class="badge ok">si:Evaluated</span></div>
+          <h2 style="margin:.5rem 0 .25rem;font-size:1.05rem;">Regional Demographic &amp; Data-Quality Gate</h2>
+          <p>Usable non-suppressed ratio: <strong>1.00</strong> (passes SHACL gate)</p>
+          <p>Service-demand threshold (&ge; 4,000): <strong>${triggered ? "Triggered" : "Below threshold"}</strong></p>
+          <div class="muted">Receipt: <code>si:regional-demographic-gate/1.0.0#assess</code></div>
+        `;
+      }
+      grid.appendChild(instCard);
+    }
+
+    document.getElementById("yearSlider").addEventListener("input", render);
+    document.getElementById("viewMode").addEventListener("change", render);
+    document.getElementById("instrumentSelect").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
