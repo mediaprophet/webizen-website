@@ -3,10 +3,10 @@
   "identity_kind": "local preview build identity",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 23951336,
-    "sha256": "c25c85d0e43e826b16c6c682672c9456aa2297095b2a44ea30ff76b87cc0bbf8"
+    "bytes": 25134947,
+    "sha256": "7289d4585771f6cd096df557bc76711ce281d31a1aff8e4f3c8f06ec90cd2c65"
   },
-  "generated_loader_sha256": "397c8e5157e82fc493bde27d0a1915bc2e1312a2282d1251801cec6161f51af4",
+  "generated_loader_sha256": "6f01fabb00f6898a99de0669e3d1266bafcfb9ae96af37d18c8cce2e931fd21e",
   "host_source_fingerprint": "0c98b3797e546c902777009748c81eea5f1dc7649ebc3478682dc8501322b89b",
   "cargo_lock_sha256": "922b582325f44c043807cdf268e81980f7b9b78e68372854859825df998bdea7",
   "render_provider": {

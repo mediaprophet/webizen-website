@@ -267,14 +267,39 @@ impl QuinIndex {
     }
 }
 
+pub fn lex_text_pub(raw: &str) -> String {
+    lex_text(raw)
+}
+
 fn lex_text(raw: &str) -> String {
     let t = raw.trim();
     if t.starts_with('"') {
-        if let Ok(s) = serde_json::from_str::<String>(t) {
+        let quoted = if let Some(idx) = t.rfind("\"^^") {
+            let suffix = &t[idx + 3..];
+            if !suffix.contains('"') {
+                &t[..=idx]
+            } else {
+                t
+            }
+        } else if let Some(idx) = t.rfind("\"@") {
+            let suffix = &t[idx + 2..];
+            if !suffix.is_empty()
+                && suffix
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-')
+            {
+                &t[..=idx]
+            } else {
+                t
+            }
+        } else {
+            t
+        };
+        if let Ok(s) = serde_json::from_str::<String>(quoted) {
             return s;
         }
-        if t.len() >= 2 && t.ends_with('"') {
-            return t[1..t.len() - 1].to_string();
+        if quoted.len() >= 2 && quoted.ends_with('"') {
+            return quoted[1..quoted.len() - 1].to_string();
         }
     }
     t.to_string()

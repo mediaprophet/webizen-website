@@ -410,10 +410,10 @@ export class QualiaPortal {
     /**
      * Like [`Self::load_body_from_qualia_bundle`] but honours the **mixer's per-body-system
      * channels**: `system_levels` is a JS object `{ <system_id>: <level 0..1> }`. An organ whose
-     * system level is ≤ 0 is omitted (muted); otherwise its colour alpha is scaled by the level.
-     * (The mesh pipeline is currently opaque, so a nonzero level acts as show; smooth opacity lands
-     * when the mesh pipeline gains alpha blending — mixer plan P2.) An absent/empty map shows every
-     * system at full — so `load_body_from_qualia_bundle` is exactly this with no mixer applied.
+     * system level is ≤ 0 is omitted (muted); levels in `(0, 1)` promote the layer's materials to
+     * `OpacityMode::Blend` so both WebGPU (`mesh_pipeline_blend`) and WebGL2 render translucent
+     * outer layers (such as skin) in a read-only-depth alpha pass over opaque internal organs.
+     * An absent/empty map shows every system at full opacity.
      *
      * Decodes organs **in Rust** from the pack buffer — no per-organ JS `Uint8Array` materialisation.
      * That cut peak heap by ~1–2× pack size and is the phone-safe path.

@@ -12,6 +12,56 @@ pub struct Placement {
     pub scale: [f64; 3],
 }
 
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static ACTIVE_EPOCH_BAND: std::cell::Cell<Option<(i64, i64)>> = const { std::cell::Cell::new(None) };
+    static PLACEMENT_EPOCH_BOUNDS: std::cell::RefCell<std::collections::BTreeMap<String, (i64, i64)>> =
+        const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn set_historical_epoch_year(year: Option<i64>) {
+    ACTIVE_EPOCH_BAND.with(|c| c.set(year.map(|y| (y, y))));
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn set_historical_epoch_band(band: Option<(i64, i64)>) {
+    ACTIVE_EPOCH_BAND.with(|c| {
+        c.set(band.map(|(a, b)| if a <= b { (a, b) } else { (b, a) }));
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn historical_epoch_year() -> Option<i64> {
+    ACTIVE_EPOCH_BAND.with(|c| c.get().map(|(_, end_y)| end_y))
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn historical_epoch_band() -> Option<(i64, i64)> {
+    ACTIVE_EPOCH_BAND.with(|c| c.get())
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn register_placement_epoch(placement_id: &str, from_year: i64, to_year: i64) {
+    PLACEMENT_EPOCH_BOUNDS.with(|m| {
+        m.borrow_mut()
+            .insert(placement_id.to_string(), (from_year, to_year));
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+fn is_placement_visible_in_epoch(placement_id: &str) -> bool {
+    let Some((band_start, band_end)) = ACTIVE_EPOCH_BAND.with(|c| c.get()) else {
+        return true;
+    };
+    PLACEMENT_EPOCH_BOUNDS.with(|m| {
+        m.borrow()
+            .get(placement_id)
+            .map(|(from_y, to_y)| *from_y <= band_end && *to_y >= band_start)
+            .unwrap_or(true)
+    })
+}
+
 /// 64-byte deterministic phenotype descriptor for GPU-instanced ecological individuals.
 /// Allows one shared species `.10d` asset to instantiate hundreds of unique individuals
 /// across a 600 m catchment with deterministic yaw, trunk lean, ontogenetic height,
@@ -523,11 +573,8 @@ fn bind_parts(
             _ => std::slice::from_ref(&identity),
         };
         for placement in placements {
-            push_instance(
-                &mut transforms,
-                &mut ids,
-                &mut semantic_ids,
-                placement,
+            let visible = is_placement_visible_in_epoch(&placement.id);
+            let offset = if visible {
                 overlay
                     .map(|live| {
                         live.overlay(
@@ -535,10 +582,24 @@ fn bind_parts(
                             !asset.map(|a| a.placements.is_empty()).unwrap_or(true),
                         )
                     })
-                    .unwrap_or([0.; 3]),
+                    .unwrap_or([0.; 3])
+            } else {
+                [0., -500., 0.]
+            };
+            let sc_mul = if visible {
                 overlay
                     .map(|live| live.overlay_scale(part_id))
-                    .unwrap_or([1.; 3]),
+                    .unwrap_or([1.; 3])
+            } else {
+                [0.0001, 0.0001, 0.0001]
+            };
+            push_instance(
+                &mut transforms,
+                &mut ids,
+                &mut semantic_ids,
+                placement,
+                offset,
+                sc_mul,
             )?;
         }
     }
@@ -569,10 +630,14 @@ fn bind_parts(
     if count > 10_000 {
         return Err(err("Native prototype scene exceeds 10,000 source records"));
     }
-    if !resident && scene.expanded_triangle_count != Some(expanded) {
-        return Err(err(
-            "Expanded prototype triangle count differs from its actual source geometry",
-        ));
+    if !resident {
+        if let Some(expected) = scene.expanded_triangle_count {
+            if expected != expanded {
+                return Err(err(
+                    "Expanded prototype triangle count differs from its actual source geometry",
+                ));
+            }
+        }
     }
     let mut packed = vec![0u8; count * portal.mesh_instance_record_stride() as usize];
     portal.pack_mesh_instance_records(&transforms, &ids, &mut packed)?;

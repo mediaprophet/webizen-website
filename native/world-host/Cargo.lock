@@ -91,12 +91,12 @@ dependencies = [
 [[package]]
 name = "anvil-core"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=1280ad7640b85444279f9ce16eb7c94c6635b820#1280ad7640b85444279f9ce16eb7c94c6635b820"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=4f41c2907a5ef433ab8c28d8d160a275f82c632f#4f41c2907a5ef433ab8c28d8d160a275f82c632f"
 
 [[package]]
 name = "anvil-gpu"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=1280ad7640b85444279f9ce16eb7c94c6635b820#1280ad7640b85444279f9ce16eb7c94c6635b820"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=4f41c2907a5ef433ab8c28d8d160a275f82c632f#4f41c2907a5ef433ab8c28d8d160a275f82c632f"
 dependencies = [
  "anvil-core",
 ]
@@ -1470,6 +1470,7 @@ dependencies = [
  "log",
  "prism",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "wasm-bindgen",
  "zstd",

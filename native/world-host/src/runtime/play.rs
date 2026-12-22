@@ -1270,6 +1270,9 @@ fn live_ground_at(
     z: f64,
     region: Option<&super::drive_region::DriveRegion>,
 ) -> f64 {
+    if let Some(h) = super::sample_active_terrain_height(x, z) {
+        return h.max(0.94);
+    }
     let raw = if let Some(r) = region {
         r.height(x, z)
     } else if x.abs() <= 300.0 && z.abs() <= 300.0 {
@@ -5076,7 +5079,7 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
                     false
                 }
             });
-            if announce {
+            if announce && super::instances::historical_epoch_year().is_none() {
                 text(
                     "native-world-status",
                     "Quiet bush clearing — a magpie family and eastern grey kangaroos have come out to forage and play.",
@@ -5183,11 +5186,13 @@ fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
             if let Ok(mut w) = s.try_borrow_mut() {
                 let mut instances_dirty = false;
                 if in_local_enu {
-                    // Coalesce explorer + Jayco camper + river rocks + stowed ambient wildlife in startup batch
+                if w.ewm.is_some() {
+                    // Coalesce explorer + Jayco camper + river rocks + stowed ambient wildlife in startup batch (Cotter Bend EWM realms only)
                     request_local_jayco_stream(&s, &mut w);
                     request_local_explorer_stream(&s, &w);
                     request_local_river_habitat_stream(&s, &w);
                     request_local_ambient_wildlife_stream(&s, &w);
+                }
                     let cur_assets_len = w.scene.assets.len();
                     let cur_upload_parts = w
                         .upload
@@ -7387,8 +7392,10 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
                 true
             });
         }
-        request_local_river_habitat_stream(state, w);
-        request_local_explorer_stream(state, w);
+        if w.ewm.is_some() {
+            request_local_river_habitat_stream(state, w);
+            request_local_explorer_stream(state, w);
+        }
         if taxi_boarded {
             request_local_pilot_stream(state, w);
             request_local_plume_stream(state, w);

@@ -22,6 +22,7 @@
       "prefixes": [
         "https://raw.githubusercontent.com/intenteco/",
         "https://raw.githubusercontent.com/qualia-poiesis/",
+        "https://raw.githubusercontent.com/WebCivics/australian-history/",
         "https://assets.webizen.au/"
       ]
     }
@@ -35,6 +36,7 @@
     "/manifolds/",
     "https://raw.githubusercontent.com/intenteco/",
     "https://raw.githubusercontent.com/qualia-poiesis/",
+    "https://raw.githubusercontent.com/WebCivics/australian-history/",
     "https://assets.webizen.au/"
   ],
   "rejected_patterns": [

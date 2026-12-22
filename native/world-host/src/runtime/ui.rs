@@ -193,17 +193,24 @@ pub(super) fn set_purpose(state: &Shared, purpose: &str) -> Result<(), JsValue> 
     routes(state, purpose)
 }
 
+fn install_historical_epoch_bar(state: &Shared) -> Result<(), JsValue> {
+    super::history_dossier::install_spatio_temporal_navigator(state)
+}
+
 pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
     if state.borrow().receipt["presentation_settings"]["scene_mode"] == "reference-model" {
         return reference::install(state);
     }
     let ui = element("native-world-ui", "aside")?;
-    ui.set_attribute("aria-label", "Explore the living world")?;
+    ui.set_attribute("aria-label", "Explore the spatiotemporal synthesis manifold")?;
     ui.set_class_name("native-panel");
     ui.set_attribute("hidden", "")?;
     let h = doc().create_element("h1")?;
     h.set_text_content(Some("A world we share"));
     ui.append_child(&h)?;
+    if super::instances::historical_epoch_year().is_some() {
+        install_historical_epoch_bar(state)?;
+    }
     let label = doc().create_element("label")?;
     label.set_text_content(Some("Choose a path "));
     let select = doc().create_element("select")?;
@@ -1054,7 +1061,7 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  .locale { padding: 3px 8px !important; font-size: 10px !important; }",
         "  #native-explore-dock { left: 10px; padding: 3px; gap: 2px; max-width: calc(56vw - 110px); }",
         "  #native-explore-dock .native-pill { min-height: 28px; padding: 4px 7px; gap: 3px; font-size: 11px; }",
-        "  #native-compass-scale { left: 58.5%; transform: translateX(-50%); min-height: 32px; padding: 4px 9px; gap: 5px; font-size: 10.5px; max-width: min(244px, 20vw); }",
+        "  #native-compass-scale { top: 94px !important; left: 50% !important; transform: translateX(-50%) !important; min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(340px, calc(100vw - 24px)) !important; }",
         "  #webizen-explorer-bar { right: 10px; padding: 3px; gap: 3px; max-width: none; justify-content: flex-start; }",
         "  #webizen-explorer-bar button { min-height: 28px; padding: 4px 8px; font-size: 11.5px; }",
         "}",
@@ -3839,6 +3846,24 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
     }
     {
         let link = doc().create_element("a")?;
+        link.set_id("native-atlas-history-exhibit-01");
+        link.set_class_name("native-pill manifold-pill");
+        link.set_attribute("href", "/history-beyond-the-limits.html")?;
+        link.set_attribute(
+            "aria-label",
+            "Open history.civics.au Exhibit 01 — Beyond the Limits (1834–1866)",
+        )?;
+        let lbl_el = doc().create_element("span")?;
+        lbl_el.set_class_name("tour-stop-title");
+        lbl_el.set_text_content(Some("Alps & Omeo (1834–1866) · Beyond the Limits"));
+        let sub_el = doc().create_element("small")?;
+        sub_el.set_text_content(Some("history.civics.au · Lhotsky, McFarlane & Snowy River (Native Q42/HMC)"));
+        link.append_child(&lbl_el)?;
+        link.append_child(&sub_el)?;
+        atlas_pills.append_child(&link)?;
+    }
+    {
+        let link = doc().create_element("a")?;
         link.set_id("native-atlas-world-expansion");
         link.set_class_name("native-pill manifold-pill");
         link.set_attribute("href", "/atlas/world-expansion.html")?;
@@ -4162,31 +4187,52 @@ fn install_corner_minimap() -> Result<(), JsValue> {
         "width:128px;height:128px;border-radius:10px;overflow:hidden;\
          border:1px solid rgba(158,216,199,0.22);background:rgba(8,14,18,0.9);",
     )?;
-    svg_wrap.set_inner_html(concat!(
-        r##"<svg viewBox="0 0 128 128" width="128" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mode-adaptive schematic mini-map: Walk Topo, Drive Sat-Nav, Fly VFR, or Orbit Space">"##,
-        r##"<defs>"##,
-        r##"<radialGradient id="mm-walk-bg" cx="50%" cy="50%" r="58%"><stop offset="0%" stop-color="#2c331f" stop-opacity="0.96"/><stop offset="100%" stop-color="#141910" stop-opacity="0.98"/></radialGradient>"##,
-        r##"<linearGradient id="mm-drive-cone-grad" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#39d5ff" stop-opacity="0.46"/><stop offset="100%" stop-color="#39d5ff" stop-opacity="0.0"/></linearGradient>"##,
-        r##"<radialGradient id="mm-orbit-bg" cx="42%" cy="58%" r="65%"><stop offset="0%" stop-color="#101533" stop-opacity="1"/><stop offset="100%" stop-color="#050611" stop-opacity="1"/></radialGradient>"##,
-        r##"<radialGradient id="mm-earth-grad" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#58b9ff"/><stop offset="60%" stop-color="#2168b5"/><stop offset="100%" stop-color="#0d2547"/></radialGradient>"##,
-        r##"</defs>"##,
-        // Layer 1: WALK · TOPO (warm-olive topographic contour rings, creek curve, camp/tent/camper waypoints)
-        r##"<g id="mm-layer-walk" class="mm-layer">"##,
-        r##"<rect width="128" height="128" fill="url(#mm-walk-bg)"/>"##,
-        r##"<ellipse cx="58" cy="64" rx="52" ry="44" fill="none" stroke="rgba(196,208,134,0.16)" stroke-width="0.9" stroke-dasharray="4 3"/>"##,
-        r##"<ellipse cx="56" cy="64" rx="39" ry="32" fill="none" stroke="rgba(196,208,134,0.24)" stroke-width="1"/>"##,
-        r##"<ellipse cx="54" cy="62" rx="24" ry="19" fill="rgba(132,148,86,0.18)" stroke="rgba(210,222,150,0.34)" stroke-width="1"/>"##,
-        r##"<path d="M 8 110 Q 34 95, 56 75 T 96 42 Q 110 31, 122 18" fill="none" stroke="rgba(56,178,214,0.26)" stroke-width="9" stroke-linecap="round"/>"##,
-        r##"<path d="M 8 110 Q 34 95, 56 75 T 96 42 Q 110 31, 122 18" fill="none" stroke="#4cc9e6" stroke-width="2.8" stroke-linecap="round"/>"##,
-        r##"<ellipse cx="86" cy="54" rx="9" ry="4.5" transform="rotate(-28 86 54)" fill="rgba(76,201,230,0.42)" stroke="#7ce0f5" stroke-width="0.8"/>"##,
-        r##"<rect x="38" y="39" width="13" height="8" rx="2" fill="rgba(245,186,88,0.28)" stroke="#f5ba58" stroke-width="1.1"/>"##,
-        r##"<circle cx="44.5" cy="43" r="1.8" fill="#f7c86a"/>"##,
-        r##"<text x="44.5" y="35" text-anchor="middle" fill="#f6d186" font-size="6" font-weight="700" letter-spacing="0.4">CAMPER</text>"##,
-        r##"<polygon points="31,61 36,69 26,69" fill="rgba(244,132,64,0.45)" stroke="#f48c42" stroke-width="1.1"/>"##,
-        r##"<text x="31" y="76" text-anchor="middle" fill="#f7b37e" font-size="5.8" font-weight="700" letter-spacing="0.3">TENT</text>"##,
-        r##"<text x="72" y="92" text-anchor="middle" fill="#cfd99a" font-size="6" font-weight="600" letter-spacing="0.4">COTTER CAMP</text>"##,
-        r##"<text x="64" y="11" text-anchor="middle" fill="#cfd990" font-size="7.2" font-weight="700">N</text>"##,
-        r##"</g>"##,
+    let is_hist_epoch = super::instances::historical_epoch_year().is_some();
+    let walk_labels = if is_hist_epoch {
+        concat!(
+            r##"<path d="M 106 24 Q 88 46, 74 64 T 58 58 Q 42 42, 24 26" fill="none" stroke="#f3c668" stroke-width="1.6" stroke-dasharray="3 2" stroke-linecap="round"/>"##,
+            r##"<path d="M 74 64 Q 56 64, 44 62 T 18 82" fill="none" stroke="#e4874b" stroke-width="1.4" stroke-dasharray="2 2" stroke-linecap="round"/>"##,
+            r##"<path d="M 74 64 Q 90 76, 108 94" fill="none" stroke="#98c97a" stroke-width="1.2" stroke-dasharray="2 2" stroke-linecap="round"/>"##,
+            r##"<text x="24" y="22" text-anchor="middle" fill="#f3c668" font-size="4.8" font-weight="700">MT WILLIAM</text>"##,
+            r##"<text x="44.5" y="35" text-anchor="middle" fill="#f6d186" font-size="5.6" font-weight="700" letter-spacing="0.4">OMEO</text>"##,
+            r##"<polygon points="31,61 36,69 26,69" fill="rgba(244,132,64,0.45)" stroke="#f48c42" stroke-width="1.1"/>"##,
+            r##"<text x="31" y="76" text-anchor="middle" fill="#f7b37e" font-size="5.5" font-weight="700" letter-spacing="0.3">KARIWON</text>"##,
+            r##"<text x="72" y="92" text-anchor="middle" fill="#cfd99a" font-size="5.6" font-weight="600" letter-spacing="0.4">SNOWY RIVER</text>"##,
+        )
+    } else {
+        concat!(
+            r##"<text x="44.5" y="35" text-anchor="middle" fill="#f6d186" font-size="6" font-weight="700" letter-spacing="0.4">CAMPER</text>"##,
+            r##"<polygon points="31,61 36,69 26,69" fill="rgba(244,132,64,0.45)" stroke="#f48c42" stroke-width="1.1"/>"##,
+            r##"<text x="31" y="76" text-anchor="middle" fill="#f7b37e" font-size="5.8" font-weight="700" letter-spacing="0.3">TENT</text>"##,
+            r##"<text x="72" y="92" text-anchor="middle" fill="#cfd99a" font-size="6" font-weight="600" letter-spacing="0.4">COTTER CAMP</text>"##,
+        )
+    };
+    let minimap_svg = format!(
+        concat!(
+            r##"<svg viewBox="0 0 128 128" width="128" height="128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mode-adaptive schematic mini-map: Walk Topo, Drive Sat-Nav, Fly VFR, or Orbit Space">"##,
+            r##"<defs>"##,
+            r##"<radialGradient id="mm-walk-bg" cx="50%" cy="50%" r="58%"><stop offset="0%" stop-color="#2c331f" stop-opacity="0.96"/><stop offset="100%" stop-color="#141910" stop-opacity="0.98"/></radialGradient>"##,
+            r##"<linearGradient id="mm-drive-cone-grad" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#39d5ff" stop-opacity="0.46"/><stop offset="100%" stop-color="#39d5ff" stop-opacity="0.0"/></linearGradient>"##,
+            r##"<radialGradient id="mm-orbit-bg" cx="42%" cy="58%" r="65%"><stop offset="0%" stop-color="#101533" stop-opacity="1"/><stop offset="100%" stop-color="#050611" stop-opacity="1"/></radialGradient>"##,
+            r##"<radialGradient id="mm-earth-grad" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#58b9ff"/><stop offset="60%" stop-color="#2168b5"/><stop offset="100%" stop-color="#0d2547"/></radialGradient>"##,
+            r##"</defs>"##,
+            r##"<g id="mm-layer-walk" class="mm-layer">"##,
+            r##"<rect width="128" height="128" fill="url(#mm-walk-bg)"/>"##,
+            r##"<ellipse cx="58" cy="64" rx="52" ry="44" fill="none" stroke="rgba(196,208,134,0.16)" stroke-width="0.9" stroke-dasharray="4 3"/>"##,
+            r##"<ellipse cx="56" cy="64" rx="39" ry="32" fill="none" stroke="rgba(196,208,134,0.24)" stroke-width="1"/>"##,
+            r##"<ellipse cx="54" cy="62" rx="24" ry="19" fill="rgba(132,148,86,0.18)" stroke="rgba(210,222,150,0.34)" stroke-width="1"/>"##,
+            r##"<path d="M 8 110 Q 34 95, 56 75 T 96 42 Q 110 31, 122 18" fill="none" stroke="rgba(56,178,214,0.26)" stroke-width="9" stroke-linecap="round"/>"##,
+            r##"<path d="M 8 110 Q 34 95, 56 75 T 96 42 Q 110 31, 122 18" fill="none" stroke="#4cc9e6" stroke-width="2.8" stroke-linecap="round"/>"##,
+            r##"<ellipse cx="86" cy="54" rx="9" ry="4.5" transform="rotate(-28 86 54)" fill="rgba(76,201,230,0.42)" stroke="#7ce0f5" stroke-width="0.8"/>"##,
+            r##"<rect x="38" y="39" width="13" height="8" rx="2" fill="rgba(245,186,88,0.28)" stroke="#f5ba58" stroke-width="1.1"/>"##,
+            r##"<circle cx="44.5" cy="43" r="1.8" fill="#f7c86a"/>"##,
+            "{}",
+            r##"<text x="64" y="11" text-anchor="middle" fill="#cfd990" font-size="7.2" font-weight="700">N</text>"##,
+            r##"</g>"##,
+        ),
+        walk_labels
+    );
+    svg_wrap.set_inner_html(&format!("{}{}", minimap_svg, concat!(
         // Layer 2: DRIVE · SAT-NAV (dark road-map, Cotter loop road curve, active route line)
         r##"<g id="mm-layer-drive" class="mm-layer">"##,
         r##"<rect width="128" height="128" fill="#0b1118"/>"##,
@@ -4251,7 +4297,7 @@ fn install_corner_minimap() -> Result<(), JsValue> {
         r##"<circle cx="0" cy="0" r="1.8" fill="#ffffff"/>"##,
         r##"</g>"##,
         r##"</g></svg>"##,
-    ));
+    )));
     body.append_child(&svg_wrap)?;
 
     let expand_btn = doc().create_element("button")?;
@@ -4974,7 +5020,13 @@ fn sync_dynamic_hud(state: &Shared) {
     } else {
         raw_heading
     };
-    let zone_text = if is_space {
+    let zone_text = if let Some((y0, y1)) = super::instances::historical_epoch_band() {
+        if y0 == y1 {
+            format!("Snowy River · {y0}")
+        } else {
+            format!("Snowy River · {y0}–{y1}")
+        }
+    } else if is_space {
         if alt_m < 1_000_000.0 {
             "Low & Medium Orbit".to_string()
         } else {

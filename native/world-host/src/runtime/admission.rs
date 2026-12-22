@@ -23,6 +23,7 @@ pub const DEFAULT_ALLOWED_ORIGINS: &[&str] = &[
     "https://raw.githubusercontent.com/intenteco/",
     "https://raw.githubusercontent.com/qualia-poiesis/",
     "https://raw.githubusercontent.com/humancentrichealth/",
+    "https://raw.githubusercontent.com/WebCivics/australian-history/",
     "https://assets.webizen.au/",
 ];
 

@@ -16,6 +16,8 @@ mod frame_telemetry;
 mod gis_ingest;
 mod gis_join;
 mod graphics;
+#[cfg(target_arch = "wasm32")]
+mod history_dossier;
 mod input;
 mod instances;
 mod instruments;
@@ -281,6 +283,12 @@ fn candidate_fetch_urls(path: &str) -> Vec<String> {
                 ));
             }
         }
+    } else if let Some(sub) = path.strip_prefix("/data/ewm/history-exhibit-01/assets/") {
+        if !sub.is_empty() {
+            remote_urls.push(format!(
+                "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/{sub}"
+            ));
+        }
     }
     let mut urls = Vec::with_capacity(remote_urls.len() + 1);
     if !remote_urls.is_empty() {
@@ -445,6 +453,144 @@ fn set_space_water_hidden(w: &mut World, hide: bool) -> Result<(), JsValue> {
     }
     Ok(())
 }
+struct ActiveTerrainHeightGrid {
+    min_x: f64,
+    max_x: f64,
+    min_z: f64,
+    max_z: f64,
+    n: usize,
+    heights: Vec<f32>,
+}
+
+thread_local! {
+    static ACTIVE_TERRAIN_GRID: RefCell<Option<ActiveTerrainHeightGrid>> = const { RefCell::new(None) };
+}
+
+pub(crate) fn register_terrain_height_grid_from_10d(raw: &[u8]) {
+    let Ok(mesh) = qualia_core_db::render::compile_10d::decode_10d_mesh(raw) else {
+        return;
+    };
+    if mesh.positions.len() < 16 {
+        return;
+    }
+    let (mut min_x, mut max_x, mut min_z, mut max_z) =
+        (f64::INFINITY, f64::NEG_INFINITY, f64::INFINITY, f64::NEG_INFINITY);
+    for p in &mesh.positions {
+        let x = p[0] as f64;
+        let z = p[2] as f64;
+        if x.is_finite() && z.is_finite() && p[1].is_finite() {
+            if x < min_x { min_x = x; }
+            if x > max_x { max_x = x; }
+            if z < min_z { min_z = z; }
+            if z > max_z { max_z = z; }
+        }
+    }
+    if !(max_x > min_x + 1.0 && max_z > min_z + 1.0) {
+        return;
+    }
+    const N: usize = 128;
+    let mut heights = vec![f32::NEG_INFINITY; N * N];
+    let inv_w = (N - 1) as f64 / (max_x - min_x);
+    let inv_d = (N - 1) as f64 / (max_z - min_z);
+    for p in &mesh.positions {
+        if !p[0].is_finite() || !p[1].is_finite() || !p[2].is_finite() {
+            continue;
+        }
+        let ix = (((p[0] as f64 - min_x) * inv_w).round() as isize).clamp(0, (N - 1) as isize) as usize;
+        let iz = (((p[2] as f64 - min_z) * inv_d).round() as isize).clamp(0, (N - 1) as isize) as usize;
+        let cell = &mut heights[iz * N + ix];
+        if p[1] > *cell {
+            *cell = p[1];
+        }
+    }
+    // Fill any sparse cells with nearest valid height so no hole allows underground clipping
+    for pass in 0..2 {
+        let prev = heights.clone();
+        for iz in 0..N {
+            for ix in 0..N {
+                if prev[iz * N + ix].is_finite() {
+                    continue;
+                }
+                let mut best = f32::NEG_INFINITY;
+                for dz in -1isize..=1 {
+                    for dx in -1isize..=1 {
+                        let nx = ix as isize + dx;
+                        let nz = iz as isize + dz;
+                        if nx >= 0 && nx < N as isize && nz >= 0 && nz < N as isize {
+                            let v = prev[nz as usize * N + nx as usize];
+                            if v > best {
+                                best = v;
+                            }
+                        }
+                    }
+                }
+                if best.is_finite() {
+                    heights[iz * N + ix] = best;
+                } else if pass == 1 {
+                    heights[iz * N + ix] = 2.0;
+                }
+            }
+        }
+    }
+    ACTIVE_TERRAIN_GRID.with(|g| {
+        *g.borrow_mut() = Some(ActiveTerrainHeightGrid {
+            min_x,
+            max_x,
+            min_z,
+            max_z,
+            n: N,
+            heights,
+        });
+    });
+}
+
+pub(crate) fn sample_active_terrain_height(x: f64, z: f64) -> Option<f64> {
+    ACTIVE_TERRAIN_GRID.with(|g| {
+        let borrow = g.borrow();
+        let grid = borrow.as_ref()?;
+        let u = ((x - grid.min_x) / (grid.max_x - grid.min_x) * (grid.n - 1) as f64)
+            .clamp(0.0, (grid.n - 1) as f64 - 0.0001);
+        let v = ((z - grid.min_z) / (grid.max_z - grid.min_z) * (grid.n - 1) as f64)
+            .clamp(0.0, (grid.n - 1) as f64 - 0.0001);
+        let ix = u as usize;
+        let iz = v as usize;
+        let fx = u - ix as f64;
+        let fz = v - iz as f64;
+        let n = grid.n;
+        let h00 = grid.heights[iz * n + ix] as f64;
+        let h10 = grid.heights[iz * n + ix + 1] as f64;
+        let h01 = grid.heights[(iz + 1) * n + ix] as f64;
+        let h11 = grid.heights[(iz + 1) * n + ix + 1] as f64;
+        Some(
+            h00 * (1.0 - fx) * (1.0 - fz)
+                + h10 * fx * (1.0 - fz)
+                + h01 * (1.0 - fx) * fz
+                + h11 * fx * fz,
+        )
+    })
+}
+
+fn live_terrain_or_catchment_ground_at(x: f64, z: f64) -> f64 {
+    let custom = ACTIVE_TERRAIN_GRID.with(|g| {
+        let borrow = g.borrow();
+        let grid = borrow.as_ref()?;
+        let u = ((x - grid.min_x) / (grid.max_x - grid.min_x) * (grid.n - 1) as f64)
+            .clamp(0.0, (grid.n - 1) as f64 - 0.0001);
+        let v = ((z - grid.min_z) / (grid.max_z - grid.min_z) * (grid.n - 1) as f64)
+            .clamp(0.0, (grid.n - 1) as f64 - 0.0001);
+        let ix = u as usize;
+        let iz = v as usize;
+        let n = grid.n;
+        // Conservative max of the 4 surrounding cell heights so camera never clips slopes or cliffs
+        let h00 = grid.heights[iz * n + ix] as f64;
+        let h10 = grid.heights[iz * n + ix + 1] as f64;
+        let h01 = grid.heights[(iz + 1) * n + ix] as f64;
+        let h11 = grid.heights[(iz + 1) * n + ix + 1] as f64;
+        Some(h00.max(h10).max(h01).max(h11))
+    });
+    custom.unwrap_or_else(|| play::live_camera_ground_at(x, z))
+}
+
 fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
         return;
@@ -452,7 +598,7 @@ fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     let clearance = if locomotion::rhizosphere_xray_active() {
         crate::camera_boundary::RHIZOSPHERE_CAMERA_CLEARANCE_M
     } else {
-        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M
+        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M.max(2.0)
     };
     let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
         [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
@@ -460,7 +606,7 @@ fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
         c.pitch as f64,
         c.zoom as f64,
         clearance,
-        play::live_camera_ground_at,
+        live_terrain_or_catchment_ground_at,
     );
     if clamped.clamped {
         c.target = [
@@ -1130,7 +1276,12 @@ thread_local! {
     static ANVIL_OUTPUT_RUNTIME: RefCell<AnvilOutputRuntime> = RefCell::new(AnvilOutputRuntime::new());
 }
 fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
-    let mut w = state.borrow_mut();
+    if doc().hidden() {
+        return Ok(());
+    }
+    let Ok(mut w) = state.try_borrow_mut() else {
+        return Ok(());
+    };
     let interval = stamp - w.last_frame;
     let dt = interval.clamp(0., 50.) as f32;
     w.last_frame = stamp;

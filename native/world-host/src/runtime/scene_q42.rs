@@ -129,10 +129,22 @@ fn from_index(index: &QuinIndex) -> Result<SceneGraph, String> {
                 return Err("Scene hasPlacement must name a placement".into());
             }
             let p_index = index.u64(&p_uri, "index").unwrap_or(0);
+            let p_id = index.text(&p_uri, "id")?;
+            let valid_from = index
+                .many(&p_uri, "https://ns.webcivics.net/plenum#validFromYear")
+                .first()
+                .and_then(|raw| super::knowledge::lex_text_pub(raw).parse::<i64>().ok());
+            let valid_to = index
+                .many(&p_uri, "https://ns.webcivics.net/plenum#validToYear")
+                .first()
+                .and_then(|raw| super::knowledge::lex_text_pub(raw).parse::<i64>().ok());
+            if let (Some(fy), Some(ty)) = (valid_from, valid_to) {
+                super::instances::register_placement_epoch(&p_id, fy, ty);
+            }
             placements.push((
                 p_index,
                 Placement {
-                    id: index.text(&p_uri, "id")?,
+                    id: p_id,
                     translation: index.f64x3(&p_uri, "translation")?,
                     rotation: index.f64x4(
                         &p_uri,

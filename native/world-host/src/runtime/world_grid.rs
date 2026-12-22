@@ -362,18 +362,20 @@ pub(super) async fn boot_world_grid_runtime(
         "biogenic-aperture",
     ];
     let mut verified_neutral_tiles = Vec::with_capacity(sample_slugs.len());
-    for slug in sample_slugs {
-        let url = format!("/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/{slug}.10d");
-        if let Ok(raw) = super::bytes(&url, 256 * 1024).await {
-            let sha256 = super::hash(&raw);
-            let admitted = super::admission::check(slug, &raw).is_ok();
-            verified_neutral_tiles.push(VerifiedTilePrototype {
-                slug: slug.to_string(),
-                url,
-                bytes: raw.len(),
-                sha256,
-                holographic_v2_admitted: admitted,
-            });
+    if super::instances::historical_epoch_year().is_none() {
+        for slug in sample_slugs {
+            let url = format!("/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/{slug}.10d");
+            if let Ok(raw) = super::bytes(&url, 256 * 1024).await {
+                let sha256 = super::hash(&raw);
+                let admitted = super::admission::check(slug, &raw).is_ok();
+                verified_neutral_tiles.push(VerifiedTilePrototype {
+                    slug: slug.to_string(),
+                    url,
+                    bytes: raw.len(),
+                    sha256,
+                    holographic_v2_admitted: admitted,
+                });
+            }
         }
     }
 

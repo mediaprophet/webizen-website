@@ -142,7 +142,7 @@ pub(super) fn scene_asset_object(asset: &Asset, raw: &[u8]) -> Result<JsValue, J
 pub async fn boot() -> Result<(), JsValue> {
     super::creation_loader::install(true);
     element("native-world-status", "p")?.set_attribute("role", "status")?;
-    text("native-world-status", "Opening the native living world…");
+    text("native-world-status", "Opening the spatiotemporal place-synthesis manifold…");
     let canvas = element("native-world", "canvas")?.dyn_into::<HtmlCanvasElement>()?;
     let explicit_vibe_attr = canvas
         .get_attribute("data-boot-vibe")
@@ -402,9 +402,11 @@ pub async fn boot() -> Result<(), JsValue> {
     let scene_hash = hash(&q42_bytes);
     super::knowledge::admit(&mut host, &q42_bytes, "scene", "scene.q42").map_err(err)?;
     let projected = super::scene_q42::from_host(&host).map_err(err)?;
+    // Space-taxi / space-camp sidecar is NOT placed in the Australian bush by default;
+    // assets remain preserved in the Permissive Commons library and load only if a realm explicitly requests `taxi_park_q42`.
     let taxi_park_url = realm_descriptor["taxi_park_q42"]
         .as_str()
-        .unwrap_or(DEFAULT_TAXI_PARK_VOLUME);
+        .unwrap_or("");
     if !taxi_park_url.is_empty() {
         if let Ok(taxi_park_bytes) = bytes(taxi_park_url, 1024 * 1024).await {
             let _ = super::knowledge::admit(
@@ -421,7 +423,9 @@ pub async fn boot() -> Result<(), JsValue> {
         return Err(err("Water container digest mismatch"));
     }
     let mut scene = projected.scene;
-    append_space_camp_enhancement_assets(&host, &mut scene);
+    if !taxi_park_url.is_empty() {
+        append_space_camp_enhancement_assets(&host, &mut scene);
+    }
     // Celestial globes Range in when ScaleRegime leaves LocalEnu (with mathematical cold-boot sphere synthesis).
     let parsed_water = super::scene_q42::water_from_bytes(&water_raw).map_err(err)?;
     let water_format = if water_raw.starts_with(b"QBDL") {
@@ -556,6 +560,9 @@ pub async fn boot() -> Result<(), JsValue> {
                 return Err(err(format!("Asset digest mismatch: {}", a.id)));
             }
             super::admission::check(&a.id, &raw)?;
+            if a.id.contains("terrain") {
+                super::register_terrain_height_grid_from_10d(&raw);
+            }
             texture_bindings +=
                 super::textures::verify_asset(&a.id, &raw, &scene.textures, &mut material_registry)?;
             assets.push(&scene_asset_object(a, &raw)?);
@@ -586,6 +593,16 @@ pub async fn boot() -> Result<(), JsValue> {
         .unwrap_or(0.);
     if refused != 0. {
         return Err(err(format!("Native scene refused {refused} assets")));
+    }
+    if canvas
+        .get_attribute("data-default-epoch")
+        .as_deref()
+        .map(|e| e.starts_with("1834"))
+        .unwrap_or(false)
+    {
+        super::instances::set_historical_epoch_year(Some(1834));
+    } else {
+        super::instances::set_historical_epoch_year(None);
     }
     let instance_receipt = if ewm_streaming {
         super::instances::bind_budgeted_resident(
@@ -905,13 +922,13 @@ pub async fn boot() -> Result<(), JsValue> {
         super::play::install_drive_region(&state, region.clone());
         region.stream(state.clone());
     }
-    play::init_ewm_bridge(
-        &state,
-        graphics_init.device_tier.as_str(),
-        graphics_init.tier_budget.max_resident_triangles,
-        graphics_init.tier_budget.max_gpu_memory_bytes as u64,
-    );
     if ewm_streaming {
+        play::init_ewm_bridge(
+            &state,
+            graphics_init.device_tier.as_str(),
+            graphics_init.tier_budget.max_resident_triangles,
+            graphics_init.tier_budget.max_gpu_memory_bytes as u64,
+        );
         super::stream::spawn_catchment_streaming_loop(
             state.clone(),
             graphics_init.device_tier.as_str().to_string(),
@@ -938,7 +955,11 @@ pub async fn boot() -> Result<(), JsValue> {
     )?;
     text(
         "native-world-status",
-        "Explore the world. Your chosen path changes the presentation, never your rights.",
+        if super::instances::historical_epoch_year().is_some() {
+            "1834 · Dr. John Lhotsky's Expedition across the Monaro & Snowy River — no huts, no gaol, no modern vehicles. Use the Epoch & Fire-Ecology bar below to navigate 1834–1866."
+        } else {
+            "Explore the world. Your chosen path changes the presentation, never your rights."
+        },
     );
     let lab_world = state.clone();
     wasm_bindgen_futures::spawn_local(async move {

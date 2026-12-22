@@ -42,10 +42,10 @@ pub(super) async fn hydrate(
                 textures.len()
             ),
         );
-        let encoded = bytes(&texture.url, 4 * 1024 * 1024).await?;
+        let encoded = bytes(&texture.url, 16 * 1024 * 1024).await?;
         total += encoded.len();
-        if total > 128 * 1024 * 1024 {
-            return Err(err("Native texture dependencies exceed 128 MiB"));
+        if total > 256 * 1024 * 1024 {
+            return Err(err("Native texture dependencies exceed 256 MiB"));
         }
         let digest: [u8; 32] = Sha256::digest(&encoded).into();
         if hash(&encoded) != texture.sha256 {
@@ -64,6 +64,16 @@ pub(super) async fn hydrate(
                 texture.url
             )));
         }
+        // Yield back to the browser event loop after each texture decode/upload so
+        // large multi-asset scenes never lock up the main thread or OS compositor.
+        let promise = js_sys::Promise::new(&mut |resolve, _| {
+            if let Some(win) = web_sys::window() {
+                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 0);
+            } else {
+                let _ = resolve.call0(&JsValue::NULL);
+            }
+        });
+        let _ = wasm_bindgen_futures::JsFuture::from(promise).await;
         receipts.push(json!({"url":texture.url,"sha256":texture.sha256,"mime_type":texture.mime_type,"role":texture.role,"cutoff":cutoff,"encoded_bytes":encoded.len(),"native_resident":uploaded}));
     }
     Ok(
