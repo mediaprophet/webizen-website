@@ -622,6 +622,20 @@ impl AudioCueRegistry {
                 .iter()
                 .all(|cue| cue.peak_dbfs <= max_dbfs && cue.acoustic_spl_cap_dbfs <= max_dbfs)
     }
+
+    /// Returns `true` when every cue references a canonical `.qac` container URL (zero `.wav` paths).
+    pub fn all_canonical_qac_urls(&self) -> bool {
+        !self.cues.is_empty()
+            && self.cues.iter().all(|cue| {
+                cue.filename.ends_with(".qac")
+                    && cue.url.ends_with(".qac")
+                    && !cue.url.ends_with(".wav")
+                    && (cue.url.starts_with("https://raw.githubusercontent.com/intenteco/")
+                        || cue.url.starts_with("https://raw.githubusercontent.com/qualia-poiesis/")
+                        || cue.url.starts_with("/intenteco/")
+                        || cue.url.starts_with("/poiesis/"))
+            })
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -886,18 +900,30 @@ mod tests {
             );
         }
 
+        assert!(
+            registry.all_canonical_qac_urls(),
+            "every audio cue must point to a canonical .qac URL with zero .wav paths"
+        );
+
         let magpie = registry
             .resolve_cue("gymnorhina-tibicen", "active")
             .expect("resolve magpie active cue");
         assert_eq!(magpie.cue_id, "magpie-carol");
-        assert!(magpie.url.ends_with("/magpie-carol.wav"));
+        assert!(magpie.url.ends_with("/gymnorhina-tibicen-call.qac"));
+        assert!(magpie.url.starts_with("https://raw.githubusercontent.com/intenteco/gymnorhina-tibicen/"));
         assert_eq!(magpie.attenuation_radius_m, 45.0);
         assert_eq!(magpie.acoustic_spl_cap_dbfs, -6.0);
+
+        let kookaburra = registry
+            .resolve_cue("dacelo-novaeguineae", "active")
+            .expect("resolve kookaburra active cue");
+        assert!(kookaburra.url.ends_with("/dacelo-novaeguineae-call.qac"));
 
         let vehicle_idle = registry
             .resolve_cue("peugeot-306-cabriolet-red", "idle")
             .expect("resolve era vehicle idle cue");
         assert_eq!(vehicle_idle.cue_id, "era-car-idle");
+        assert!(vehicle_idle.url.ends_with("/peugeot-306-cabriolet-red-idle.qac"));
         assert!(vehicle_idle.loop_playback);
     }
 

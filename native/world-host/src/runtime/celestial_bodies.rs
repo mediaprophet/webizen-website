@@ -119,6 +119,47 @@ pub fn recommended_camera_far_plane_m(altitude_m: f64) -> f32 {
         + smooth * (CELESTIAL_CAMERA_FAR_PLANE_M - LOCAL_ENU_CAMERA_FAR_PLANE_M)
 }
 
+#[inline]
+fn log_hermite_lerp(a: f64, b: f64, u: f64) -> f32 {
+    let t = u.clamp(0.0, 1.0);
+    let s = t * t * (3.0 - 2.0 * t);
+    (a.ln() * (1.0 - s) + b.ln() * s).exp() as f32
+}
+
+/// Adaptive `(near_m, far_m)` frustum envelope maintaining `far / near <= 2.5e6` (zero `f32`
+/// depth-buffer Z-fighting on WebGPU/WebGL2) while expanding `far_m` to `500,000 km`
+/// (`500_000_000.0 m`) to cover true metric `6,371 km` Earth + `384,400 km` Moon orbit (`WP-48`):
+/// - `altitude_m <= 1_500.0`: `(0.05, 35_000.0)`
+/// - `1_500.0 .. 10_000.0`: smooth C1 log-Hermite ramp to `(2.0, 250_000.0)`
+/// - `10_000.0 .. 250_000.0`: smooth C1 log-Hermite ramp to `(120.0, 250_000_000.0)`
+/// - `> 250_000.0`: `(250.0, 500_000_000.0)`
+pub fn recommended_camera_near_far_m(altitude_m: f64) -> (f32, f32) {
+    if !altitude_m.is_finite() || altitude_m <= 1_500.0 {
+        return (0.05, 35_000.0);
+    }
+    if altitude_m < 10_000.0 {
+        let u = (altitude_m - 1_500.0) / (10_000.0 - 1_500.0);
+        return (
+            log_hermite_lerp(0.05, 2.0, u),
+            log_hermite_lerp(35_000.0, 250_000.0, u),
+        );
+    }
+    if (altitude_m - 10_000.0).abs() <= 1.0e-6 {
+        return (2.0, 250_000.0);
+    }
+    if altitude_m < 250_000.0 {
+        let u = (altitude_m.ln() - 10_000.0_f64.ln()) / (250_000.0_f64.ln() - 10_000.0_f64.ln());
+        return (
+            log_hermite_lerp(2.0, 120.0, u),
+            log_hermite_lerp(250_000.0, 250_000_000.0, u),
+        );
+    }
+    if (altitude_m - 250_000.0).abs() <= 1.0e-6 {
+        return (120.0, 250_000_000.0);
+    }
+    (250.0, 500_000_000.0)
+}
+
 /// Smooth C1 Hermite transition factor in `[0.0, 1.0]` across `[7_500 m, 16_000 m]` straddling `10 km`.
 pub fn celestial_transition_alpha(altitude_m: f64) -> f64 {
     if !altitude_m.is_finite() || altitude_m <= ORBIT_TRANSITION_START_ALT_M {
@@ -1148,6 +1189,40 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn recommended_camera_near_far_maintains_depth_ratio_and_covers_earth_moon_500m_km() {
+        assert_eq!(recommended_camera_near_far_m(0.0), (0.05, 35_000.0));
+        assert_eq!(recommended_camera_near_far_m(1_500.0), (0.05, 35_000.0));
+        assert_eq!(recommended_camera_near_far_m(10_000.0), (2.0, 250_000.0));
+        assert_eq!(recommended_camera_near_far_m(250_000.0), (120.0, 250_000_000.0));
+        assert_eq!(recommended_camera_near_far_m(250_001.0), (250.0, 500_000_000.0));
+        assert_eq!(
+            recommended_camera_near_far_m(EARTH_SOLAR_ORBIT_ALTITUDE_M),
+            (250.0, 500_000_000.0)
+        );
+
+        // Verify strict monotonicity and `far / near <= 2.5e6` across all intermediate altitudes:
+        let mut prev_near = 0.0_f32;
+        let mut prev_far = 0.0_f32;
+        for alt in [
+            0.0, 500.0, 1_500.0, 2_500.0, 5_000.0, 8_500.0, 10_000.0, 15_000.0, 35_000.0,
+            80_000.0, 160_000.0, 250_000.0, 300_000.0, 12_500_000.0,
+        ] {
+            let (near, far) = recommended_camera_near_far_m(alt);
+            assert!(near >= prev_near, "near plane decreased at {alt}: {near} < {prev_near}");
+            assert!(far >= prev_far, "far plane decreased at {alt}: {far} < {prev_far}");
+            let ratio = (far as f64) / (near as f64);
+            assert!(
+                ratio <= 2.5e6,
+                "depth ratio far/near = {ratio:.1} exceeds 2.5e6 at altitude {alt} m"
+            );
+            prev_near = near;
+            prev_far = far;
+        }
+        // True metric Earth radius (6,371 km) + Moon orbit (384,400 km) fits inside 500,000 km:
+        assert!(500_000_000.0_f64 > MOON_MEAN_M + 6_371_010.0 * 2.0);
     }
 
     #[test]

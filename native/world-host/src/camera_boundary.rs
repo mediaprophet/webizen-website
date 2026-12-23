@@ -206,6 +206,88 @@ pub fn pose_6dof_quat_from_yaw_pitch_roll(yaw: f32, pitch: f32, roll: f32) -> [f
     }
 }
 
+/// Outer distance (metres) where 3rd-person avatar Blue-Noise proximity fade begins (`WP-42`).
+pub const AVATAR_PROXIMITY_FADE_OUTER_M: f32 = 0.85;
+
+/// Inner distance (metres) where 3rd-person avatar proximity fade reaches zero opacity (`WP-42`).
+pub const AVATAR_PROXIMITY_FADE_INNER_M: f32 = 0.35;
+
+/// C1 cubic smoothstep $3u^2 - 2u^3$ on $[0, 1]$.
+#[inline]
+pub fn smoothstep_c1_f32(u: f32) -> f32 {
+    if !u.is_finite() {
+        return 1.0;
+    }
+    let t = u.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// Smooth C1 avatar proximity opacity factor (`0.0` at `<= 0.35 m`, `1.0` at `>= 0.85 m`).
+#[inline]
+pub fn avatar_proximity_fade_alpha(camera_to_head_dist_m: f32) -> f32 {
+    if !camera_to_head_dist_m.is_finite() {
+        return 1.0;
+    }
+    let span = (AVATAR_PROXIMITY_FADE_OUTER_M - AVATAR_PROXIMITY_FADE_INNER_M).max(1.0e-4);
+    smoothstep_c1_f32((camera_to_head_dist_m - AVATAR_PROXIMITY_FADE_INNER_M) / span)
+}
+
+/// Shortest-arc unit quaternion SLERP (`dot < 0 -> negate q1`) preventing `360 deg` flips (`WP-42`).
+#[inline]
+pub fn slerp_quat_shortest_arc(q0: [f32; 4], q1: [f32; 4], t: f32) -> [f32; 4] {
+    let norm = |q: [f32; 4]| -> [f32; 4] {
+        if q.iter().any(|v| !v.is_finite()) {
+            return [0.0, 0.0, 0.0, 1.0];
+        }
+        let n2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
+        if !n2.is_finite() || n2 <= 1.0e-12 {
+            [0.0, 0.0, 0.0, 1.0]
+        } else {
+            let inv = 1.0 / n2.sqrt();
+            [q[0] * inv, q[1] * inv, q[2] * inv, q[3] * inv]
+        }
+    };
+    let a = norm(q0);
+    let mut b = norm(q1);
+    let s = if t.is_finite() {
+        t.clamp(0.0, 1.0)
+    } else {
+        1.0
+    };
+    let mut dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+    if dot < 0.0 {
+        dot = -dot;
+        b = [-b[0], -b[1], -b[2], -b[3]];
+    }
+    if s <= 0.0 {
+        return a;
+    }
+    if s >= 1.0 {
+        return b;
+    }
+    if dot > 0.9995 {
+        return norm([
+            a[0] + (b[0] - a[0]) * s,
+            a[1] + (b[1] - a[1]) * s,
+            a[2] + (b[2] - a[2]) * s,
+            a[3] + (b[3] - a[3]) * s,
+        ]);
+    }
+    let theta = dot.clamp(-1.0, 1.0).acos();
+    let sin_t = theta.sin();
+    if sin_t.abs() <= 1.0e-6 {
+        return a;
+    }
+    let w0 = ((1.0 - s) * theta).sin() / sin_t;
+    let w1 = (s * theta).sin() / sin_t;
+    norm([
+        a[0] * w0 + b[0] * w1,
+        a[1] * w0 + b[1] * w1,
+        a[2] * w0 + b[2] * w1,
+        a[3] * w0 + b[3] * w1,
+    ])
+}
+
 /// 3D Spring-Arm Whisker & Terrain Occlusion Solver:
 ///
 /// 1. Keeps `target[1]` above local terrain datum (`ground_at(tx, tz) + target_margin`).
@@ -238,13 +320,25 @@ where
         0.18
     };
     let desired_dist = if distance.is_finite() {
-        distance.clamp(0.04, 500_000.0)
+        distance.clamp(0.04, 1.0e12)
     } else {
         3.4
     };
-    let tx = if target[0].is_finite() { target[0] } else { 0.0 };
-    let mut ty = if target[1].is_finite() { target[1] } else { 1.65 };
-    let tz = if target[2].is_finite() { target[2] } else { 0.0 };
+    let tx = if target[0].is_finite() {
+        target[0]
+    } else {
+        0.0
+    };
+    let mut ty = if target[1].is_finite() {
+        target[1]
+    } else {
+        1.65
+    };
+    let tz = if target[2].is_finite() {
+        target[2]
+    } else {
+        0.0
+    };
 
     let mut clamped = false;
 
@@ -309,8 +403,8 @@ where
         }
         if earliest_t < 1.0 {
             clamped = true;
-            dist_f = (earliest_t * dist_f - SPRING_ARM_WHISKER_RADIUS_M)
-                .max(MIN_SPRING_ARM_DISTANCE_M);
+            dist_f =
+                (earliest_t * dist_f - SPRING_ARM_WHISKER_RADIUS_M).max(MIN_SPRING_ARM_DISTANCE_M);
         }
     }
 
@@ -425,7 +519,15 @@ pub fn clamp_orbit_camera_above_ground<F>(
 where
     F: Fn(f64, f64) -> f64,
 {
-    resolve_spring_arm_occlusion(target, yaw, pitch, distance, min_clearance_m, &[], ground_at)
+    resolve_spring_arm_occlusion(
+        target,
+        yaw,
+        pitch,
+        distance,
+        min_clearance_m,
+        &[],
+        ground_at,
+    )
 }
 
 #[cfg(test)]
@@ -536,7 +638,10 @@ mod tests {
             &[camper],
             |_, _| 0.0,
         );
-        assert!(res.clamped, "camper OBB blocking sightline must pull camera in");
+        assert!(
+            res.clamped,
+            "camper OBB blocking sightline must pull camera in"
+        );
         assert!(
             res.eye[2] <= 1.60,
             "camera eye Z ({:.3}) must stop in front of camper front wall at z=1.6",
@@ -567,5 +672,19 @@ mod tests {
             assert!((res.pitch - (-0.95)).abs() < 1e-6);
         }
     }
-}
 
+    #[test]
+    fn shortest_arc_slerp_and_avatar_proximity_fade_continuity() {
+        let q0 = pose_6dof_quat_from_yaw_pitch_roll(0.20, 0.0, 0.0);
+        let q1 = pose_6dof_quat_from_yaw_pitch_roll(-0.20, 0.0, 0.0);
+        let q1_neg = [-q1[0], -q1[1], -q1[2], -q1[3]];
+        let mid = slerp_quat_shortest_arc(q0, q1_neg, 0.5);
+        // Midpoint between +0.20 and -0.20 yaw is identity [0, 0, 0, 1]
+        assert!(mid[0].abs() < 1e-5 && mid[1].abs() < 1e-5 && mid[2].abs() < 1e-5);
+        assert!((mid[3] - 1.0).abs() < 1e-5);
+
+        assert_eq!(avatar_proximity_fade_alpha(0.35), 0.0);
+        assert!((avatar_proximity_fade_alpha(0.60) - 0.5).abs() < 1e-5);
+        assert_eq!(avatar_proximity_fade_alpha(0.85), 1.0);
+    }
+}

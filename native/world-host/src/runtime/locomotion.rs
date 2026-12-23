@@ -4,9 +4,11 @@
 
 use super::macros::{self, DEFAULT_HITCH_RADIUS_M};
 use super::ocs_frames::{select_regime_with_hysteresis, ScaleRegime};
-use qualia_core_db::render::camera::{orbit_view_projection_with_near, CAMERA_NEAR_PLANE};
+use qualia_core_db::render::camera::{
+    orbit_view_projection_hor_plus, CAMERA_TAN_HALF_FOV, DEFAULT_MIN_HORIZ_FOV_RAD,
+};
 use serde_json::json;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use wasm_bindgen::JsValue;
 
 /// Clip fade into SKL1 when the section is present. Missing clips are ignored.
@@ -35,6 +37,7 @@ pub const SLOPE_MIN_FACTOR: f64 = 0.22;
 pub const JUMP_IMPULSE_MPS: f64 = 4.8;
 pub const GRAVITY_MPS2: f64 = 12.0;
 pub const CATCHMENT_HALF_SPAN_M: f64 = 298.0;
+pub const OPEN_CORRIDOR_HALF_SPAN_M: f64 = 24_000.0;
 pub const JOYSTICK_MAX_RADIUS_PX: f64 = 44.0;
 pub const JOYSTICK_DEADZONE: f64 = 0.12;
 const PITCH_LIMIT_WALK: f32 = 1.35;
@@ -215,12 +218,19 @@ pub fn catchment_height_at(x: f64, z: f64) -> f64 {
     level + (natural_height(x, z) - level) * t * t * (3.0 - 2.0 * t)
 }
 
-/// Ground datum under `(x, z)` — catchment heightfield inside the 600 m basin, 0 m beyond.
+/// Ground datum under `(x, z)` — live Plenum `.m64` ground when mounted, catchment heightfield inside the valley, outer relief beyond.
 pub fn terrain_datum_at(x: f64, z: f64) -> f64 {
-    if x.abs() <= 300.0 && z.abs() <= 300.0 {
+    #[cfg(all(target_arch = "wasm32", not(test)))]
+    if let Some(sample) = super::plenum_world::sample_live_plenum_ground(x, z) {
+        let h = sample.effective_elevation_m;
+        if h.is_finite() {
+            return h;
+        }
+    }
+    if x.abs() <= 600.0 && z.abs() <= 600.0 {
         catchment_height_at(x, z)
     } else {
-        0.0
+        outer_height(x, z)
     }
 }
 
@@ -577,28 +587,52 @@ impl Default for LocomotionCore {
 
 #[cfg(target_arch = "wasm32")]
 fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
+    let span = OPEN_CORRIDOR_HALF_SPAN_M;
     if let Some((h, min_x, max_x, min_z, max_z)) = super::play::drive_region_terrain_at(x, z) {
-        (safe_walk_ground_height(x, z, h), min_x, max_x, min_z, max_z)
-    } else {
-        (
-            safe_walk_ground_height(x, z, catchment_height_at(x, z)),
-            -CATCHMENT_HALF_SPAN_M,
-            CATCHMENT_HALF_SPAN_M,
-            -CATCHMENT_HALF_SPAN_M,
-            CATCHMENT_HALF_SPAN_M,
-        )
+        let ground = if x.abs() <= 305.0 && z.abs() <= 305.0 {
+            safe_walk_ground_height(x, z, h)
+        } else {
+            h
+        };
+        return (
+            ground,
+            min_x.min(-span),
+            max_x.max(span),
+            min_z.min(-span),
+            max_z.max(span),
+        );
     }
+    #[cfg(not(test))]
+    if let Some(sample) = super::plenum_world::sample_live_plenum_ground(x, z) {
+        let plenum_h = sample.effective_elevation_m;
+        if plenum_h.is_finite() {
+            let ground = if x.abs() <= 305.0 && z.abs() <= 305.0 {
+                safe_walk_ground_height(x, z, plenum_h)
+            } else {
+                plenum_h
+            };
+            return (ground, -span, span, -span, span);
+        }
+    }
+    let fallback_raw = catchment_height_at(x, z);
+    let ground = if x.abs() <= 305.0 && z.abs() <= 305.0 {
+        safe_walk_ground_height(x, z, fallback_raw)
+    } else {
+        fallback_raw
+    };
+    (ground, -span, span, -span, span)
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
-    (
-        safe_walk_ground_height(x, z, catchment_height_at(x, z)),
-        -CATCHMENT_HALF_SPAN_M,
-        CATCHMENT_HALF_SPAN_M,
-        -CATCHMENT_HALF_SPAN_M,
-        CATCHMENT_HALF_SPAN_M,
-    )
+    let span = OPEN_CORRIDOR_HALF_SPAN_M;
+    let fallback_raw = catchment_height_at(x, z);
+    let ground = if x.abs() <= 305.0 && z.abs() <= 305.0 {
+        safe_walk_ground_height(x, z, fallback_raw)
+    } else {
+        fallback_raw
+    };
+    (ground, -span, span, -span, span)
 }
 
 impl LocomotionCore {
@@ -1216,13 +1250,13 @@ impl LocomotionCore {
         let cand_x = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
         let cand_z = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
         #[cfg(not(test))]
-        let [next_x, next_z] = if self.regime == ScaleRegime::LocalEnu {
-            super::hmc_physics::resolve_walker_obb_collision([cand_x, cand_z], 0.35, h0)
+        let ([next_x, next_z], supported_deck_y) = if self.regime == ScaleRegime::LocalEnu {
+            super::hmc_physics::resolve_walker_obb_and_deck([cand_x, cand_z], 0.35, h0)
         } else {
-            [cand_x, cand_z]
+            ([cand_x, cand_z], None)
         };
         #[cfg(test)]
-        let [next_x, next_z] = [cand_x, cand_z];
+        let ([next_x, next_z], supported_deck_y): ([f64; 2], Option<f64>) = ([cand_x, cand_z], None);
         self.pos[0] = next_x.clamp(min_x, max_x);
         self.pos[2] = next_z.clamp(min_z, max_z);
         self.last_speed_mps = if dt > 1e-5 {
@@ -1231,7 +1265,12 @@ impl LocomotionCore {
             0.0
         };
 
-        let (ground_y, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
+        let (raw_ground_y, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
+        let ground_y = if let Some(deck_y) = supported_deck_y {
+            raw_ground_y.max(deck_y)
+        } else {
+            raw_ground_y
+        };
         if !self.grounded {
             self.vel_y -= GRAVITY_MPS2 * dt;
             self.pos[1] += self.vel_y * dt;
@@ -1260,14 +1299,18 @@ impl LocomotionCore {
         // Evaluate deterministic 28-joint `SKL2` pose & 2-bone terrain foot IK (`character.rs`).
         let right_x = (self.yaw as f64).cos();
         let right_z = -(self.yaw as f64).sin();
-        let (gl, ..) = active_walk_bounds_and_height(
+        let (mut gl, ..) = active_walk_bounds_and_height(
             self.pos[0] - right_x * 0.10,
             self.pos[2] - right_z * 0.10,
         );
-        let (gr, ..) = active_walk_bounds_and_height(
+        let (mut gr, ..) = active_walk_bounds_and_height(
             self.pos[0] + right_x * 0.10,
             self.pos[2] + right_z * 0.10,
         );
+        if let Some(deck_y) = supported_deck_y {
+            gl = gl.max(deck_y);
+            gr = gr.max(deck_y);
+        }
         let pose_state = super::character::CharacterPoseState::classify_with_posture(
             self.last_speed_mps as f32,
             self.grounded,
@@ -1451,6 +1494,11 @@ pub fn ensure_walk_mode(w: &mut super::World) {
 }
 
 pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValue> {
+    let prior_pose = if !w.reduced && current_mode() != next {
+        super::camera_director::capture_portal_pose(&w.portal)
+    } else {
+        None
+    };
     let changed = ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         let changed = core.set_mode(
@@ -1467,15 +1515,8 @@ pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValu
                 w.goal.pitch = pitch;
                 w.goal.zoom = zoom;
                 w.goal.target = target;
-                // Ensure starting orbit camera clears any micro-zoom / 6-DOF state smoothly (`CAM-09`).
-                if w.camera.zoom < 0.35 {
-                    w.camera.zoom = 0.35;
-                    w.camera.target = target;
-                    w.camera.pitch = pitch.min(0.45);
-                }
-                if w.reduced {
-                    w.camera = w.goal.clone();
-                }
+                // Snap logical orbit goal directly while CameraDirector SLERPs the rendered 6-DOF pose (`WP-42`).
+                w.camera = w.goal.clone();
                 core.last_camera_target = w.goal.target;
             } else if next != MovementMode::DriveVehicle {
                 w.camera.yaw = core.yaw;
@@ -1489,6 +1530,14 @@ pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValu
         changed
     });
     if changed {
+        if let Some((from_eye, from_quat)) = prior_pose {
+            super::camera_director::begin_mode_transition(
+                from_eye,
+                from_quat,
+                45.0,
+                super::camera_director::DEFAULT_TRANSITION_DURATION_MS,
+            );
+        }
         if next != MovementMode::DriveVehicle {
             w.portal.set_camera_fov(45.0);
         }
@@ -1510,16 +1559,30 @@ pub fn toggle_perspective(w: &mut super::World) -> bool {
 }
 
 pub fn set_perspective(w: &mut super::World, third_person: bool) -> bool {
+    let was_third = third_person_active();
+    let prior_pose = if !w.reduced && was_third != third_person {
+        super::camera_director::capture_portal_pose(&w.portal)
+    } else {
+        None
+    };
     let (active, zoom, target, mode) = ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         let active = core.set_third_person(third_person);
         let t = core.eye_target();
-        if core.mode == MovementMode::WalkExplore {
+        if matches!(core.mode, MovementMode::WalkExplore | MovementMode::FlyGlide) {
             core.last_camera_target = t;
         }
         (active, core.active_zoom(), t, core.mode)
     });
-    if mode == MovementMode::WalkExplore {
+    if let Some((from_eye, from_quat)) = prior_pose {
+        super::camera_director::begin_mode_transition(
+            from_eye,
+            from_quat,
+            45.0,
+            super::camera_director::DEFAULT_TRANSITION_DURATION_MS,
+        );
+    }
+    if matches!(mode, MovementMode::WalkExplore | MovementMode::FlyGlide) {
         w.camera.zoom = zoom;
         w.camera.target = target;
         w.goal.zoom = zoom;
@@ -1565,6 +1628,9 @@ pub fn set_rhizosphere_xray(w: &mut super::World, active: bool) -> bool {
     ENGINE.with(|e| {
         e.borrow_mut().rhizosphere_xray = active;
     });
+    let _ = w
+        .portal
+        .set_ground_cutaway_opacity(if active { 0.34 } else { 1.0 });
     sync_locomotion_receipt(w);
     super::ui::sync_mode_ui(current_mode(), active);
     let msg = if active {
@@ -1697,13 +1763,16 @@ pub fn tap_terrain_at(
         Some(pair) => pair,
         None => {
             let aspect = width as f32 / height as f32;
-            let vp = orbit_view_projection_with_near(
+            let vp = orbit_view_projection_hor_plus(
                 w.camera.yaw,
                 w.camera.pitch,
                 w.camera.zoom,
                 w.camera.target,
                 aspect,
-                CAMERA_NEAR_PLANE,
+                0.05,
+                25_000.0,
+                CAMERA_TAN_HALF_FOV,
+                DEFAULT_MIN_HORIZ_FOV_RAD,
             );
             let Some(inv) = invert_mat4(vp) else {
                 return false;
@@ -1904,6 +1973,7 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
         let dt_s = (dt_ms as f64 / 1000.0).clamp(0.0, 0.05);
         let obstacles_3d = super::play::active_camera_obstacles_3d();
         let mut pose_6dof_override: Option<([f32; 3], [f32; 4])> = None;
+        let mut ik_pose_snapshot: Option<(super::character::CharacterPose, f64)> = None;
         ENGINE.with(|e| {
             let mut core = e.borrow_mut();
             // If an external place selection moved w.goal.target, adopt it cleanly.
@@ -1941,6 +2011,9 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
                 core.smoothed_cam_target = core.desired_walk_target_f64();
             }
             core.step(dt_s, reduced);
+            if core.mode == MovementMode::WalkExplore {
+                ik_pose_snapshot = Some((core.character.last_pose.clone(), core.last_slope_deg));
+            }
 
             if core.mode == MovementMode::WalkExplore && !core.third_person {
                 // 1st-Person Head Rig (`CAM-01`, `CAM-02`, `CAM-07`):
@@ -2063,11 +2136,45 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
                 core.last_camera_target = w.camera.target;
             }
         });
+        if let Some((ref ik_pose, slope_deg)) = ik_pose_snapshot {
+            apply_explorer_ik_joint_deltas(&mut w.portal, ik_pose, slope_deg);
+        }
         w.portal.set_camera_fov(45.0);
+        let stamp_ms = w.last_frame.max(super::now());
         if let Some((eye, quat)) = pose_6dof_override {
-            w.portal.set_camera_pose_6dof(
-                eye[0], eye[1], eye[2], quat[0], quat[1], quat[2], quat[3], 45.0, 0.04,
+            if super::camera_director::is_transition_active() {
+                super::camera_director::apply_pose_with_transition(
+                    &mut w.portal,
+                    stamp_ms,
+                    eye,
+                    quat,
+                    45.0,
+                    0.04,
+                    reduced,
+                );
+            } else {
+                w.portal.set_camera_pose_6dof(
+                    eye[0], eye[1], eye[2], quat[0], quat[1], quat[2], quat[3], 45.0, 0.04,
+                );
+            }
+        } else if super::camera_director::is_transition_active() {
+            super::clamp_camera_to_ground_in_local_enu(&mut w.camera);
+            let c = &w.camera;
+            let (target_eye, target_quat) =
+                super::camera_director::orbit_camera_to_pose_6dof(c.target, c.yaw, c.pitch, c.zoom);
+            let near_m = if c.zoom <= 0.35 { 0.04 } else { 0.05 };
+            super::camera_director::apply_pose_with_transition(
+                &mut w.portal,
+                stamp_ms,
+                target_eye,
+                target_quat,
+                45.0,
+                near_m,
+                reduced,
             );
+            if !super::camera_director::is_transition_active() {
+                super::set_camera(w)?;
+            }
         } else {
             super::set_camera(w)?;
         }
@@ -2096,6 +2203,101 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
     }
     update_riparian_water_wakes(w)?;
     Ok(())
+}
+
+thread_local! {
+    static EXPLORER_IK_WAS_ACTIVE: Cell<bool> = const { Cell::new(false) };
+}
+
+#[inline]
+fn euler_pitch_yaw_roll_to_motor(rot_rad: [f32; 3], trans_m: [f64; 3]) -> qualia_core_db::render::skeletal::Motor {
+    let hp = 0.5 * (rot_rad[0] as f64);
+    let hy = 0.5 * (rot_rad[1] as f64);
+    let hr = 0.5 * (rot_rad[2] as f64);
+    let (sp, cp) = hp.sin_cos();
+    let (sy, cy) = hy.sin_cos();
+    let (sr, cr) = hr.sin_cos();
+    let rw = cy * cp * cr + sy * sp * sr;
+    let rx = cy * sp * cr + sy * cp * sr;
+    let ry = sy * cp * cr - cy * sp * sr;
+    let rz = cy * cp * sr - sy * sp * cr;
+    qualia_core_db::render::skeletal::Motor::from_rotation_translation([rw, rx, ry, rz], trans_m)
+}
+
+/// Applies non-trivial 28-joint `ExplorerCharacter` pelvis, spine, and two-bone lower-limb foot IK
+/// deltas directly into `QualiaPortal::set_scene_joint_delta` (`WP-43`).
+fn apply_explorer_ik_joint_deltas(
+    portal: &mut qualia_core_db::QualiaPortal,
+    pose: &super::character::CharacterPose,
+    slope_deg: f64,
+) {
+    use super::character::{joint, CharacterPoseState, SKL2_REST_JOINTS, STANDING_HIP_HEIGHT_M};
+
+    let foot_step_diff = (pose.left_foot_world_y_m - pose.right_foot_world_y_m).abs();
+    let active_ik = pose.state != CharacterPoseState::IdleBreathing
+        || slope_deg.abs() > 0.45
+        || foot_step_diff > 0.015;
+    let was_active = EXPLORER_IK_WAS_ACTIVE.with(|c| {
+        let prev = c.get();
+        c.set(active_ik);
+        prev
+    });
+    if !active_ik && !was_active {
+        return;
+    }
+
+    const IK_JOINTS: &[usize] = &[
+        joint::PELVIS_ROOT,
+        joint::SPINE_LUMBAR,
+        joint::SPINE_THORACIC,
+        joint::RIBCAGE_STERNUM,
+        joint::HEAD,
+        joint::HIP_L,
+        joint::KNEE_L,
+        joint::ANKLE_L,
+        joint::TOE_L,
+        joint::HIP_R,
+        joint::KNEE_R,
+        joint::ANKLE_R,
+        joint::TOE_R,
+    ];
+    let candidate_groups = [
+        qualia_core_db::q_hash("explorer-character"),
+        qualia_core_db::q_hash("tim-homo-sapiens"),
+        qualia_core_db::q_hash("homo-sapiens"),
+        qualia_core_db::q_hash("homo-sapiens-male"),
+        qualia_core_db::q_hash("field-studio-operator-opt"),
+        qualia_core_db::q_hash("pelvis_root"),
+    ];
+
+    for group_hash in candidate_groups {
+        let mut matched_any = false;
+        for &j_idx in IK_JOINTS {
+            let joint_hash = qualia_core_db::q_hash(SKL2_REST_JOINTS[j_idx].name);
+            let delta = if active_ik {
+                let trans = if j_idx == joint::PELVIS_ROOT {
+                    [
+                        pose.pelvis_offset_m[0] as f64,
+                        (pose.pelvis_offset_m[1] - STANDING_HIP_HEIGHT_M) as f64,
+                        pose.pelvis_offset_m[2] as f64,
+                    ]
+                } else {
+                    [0.0, 0.0, 0.0]
+                };
+                euler_pitch_yaw_roll_to_motor(pose.joints[j_idx].rotation_rad, trans)
+            } else {
+                qualia_core_db::render::skeletal::Motor::identity()
+            };
+            if let Ok(applied) = portal.set_scene_joint_delta(group_hash, joint_hash, delta) {
+                if applied > 0 {
+                    matched_any = true;
+                }
+            }
+        }
+        if matched_any {
+            break;
+        }
+    }
 }
 
 fn update_riparian_water_wakes(w: &mut super::World) -> Result<(), JsValue> {

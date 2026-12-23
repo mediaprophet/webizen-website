@@ -1053,11 +1053,78 @@ where
     }
 }
 
-/// Returns `true` when the playable explorer avatar mesh should be rendered (`3rd-person` with
-/// `active_walk_zoom >= 0.62 m`), hiding cleanly before scroll-zoom enters the skull/eyeballs.
+/// Outer chase distance where smooth head-proximity fade/offset begins (`0.85 m`, `WP-43`).
+pub const AVATAR_RAMP_OUTER_ZOOM_M: f32 = 0.85;
+/// Inner chase distance where the avatar stows completely (`0.35 m`, `WP-43`).
+pub const AVATAR_RAMP_INNER_ZOOM_M: f32 = 0.35;
+
+/// Smooth `C^1` Hermite proximity `(scale_multiplier, vertical_offset_m)` ramp across
+/// `0.85 m -> 0.35 m`, replacing the abrupt `< 0.62 m` binary avatar pop (`WP-43`).
+/// Returns `(0.0, -0.55)` when `!third_person` or `active_walk_zoom <= 0.35 m`.
+#[inline]
+pub fn avatar_proximity_ramp_for_zoom(third_person: bool, active_walk_zoom: f32) -> (f32, f32) {
+    if !third_person || !active_walk_zoom.is_finite() || active_walk_zoom <= AVATAR_RAMP_INNER_ZOOM_M {
+        return (0.0, -0.55);
+    }
+    if active_walk_zoom >= AVATAR_RAMP_OUTER_ZOOM_M {
+        return (1.0, 0.0);
+    }
+    let t = ((active_walk_zoom - AVATAR_RAMP_INNER_ZOOM_M)
+        / (AVATAR_RAMP_OUTER_ZOOM_M - AVATAR_RAMP_INNER_ZOOM_M))
+        .clamp(0.0, 1.0);
+    let smooth = t * t * (3.0 - 2.0 * t);
+    (0.22 + 0.78 * smooth, -(1.0 - smooth) * 0.55)
+}
+
+/// Backward-compatible boolean visibility check (`true` when `avatar_proximity_ramp_for_zoom` > 0).
 #[inline]
 pub fn avatar_visibility_for_zoom(third_person: bool, active_walk_zoom: f32) -> bool {
     third_person && active_walk_zoom.is_finite() && active_walk_zoom >= 0.62
+}
+
+/// Convert local joint Euler `[rx, ry, rz]` (radians) into a normalized `[w, x, y, z]` rotor
+/// matching `qualia_core_db::render::skeletal::Motor::from_rotation_translation` (`WP-43`).
+#[inline]
+pub fn euler_xyz_to_quat_wxyz(rot_rad: [f32; 3]) -> [f64; 4] {
+    let rx = if rot_rad[0].is_finite() { rot_rad[0] as f64 } else { 0.0 };
+    let ry = if rot_rad[1].is_finite() { rot_rad[1] as f64 } else { 0.0 };
+    let rz = if rot_rad[2].is_finite() { rot_rad[2] as f64 } else { 0.0 };
+    let (sx, cx) = (0.5 * rx).sin_cos();
+    let (sy, cy) = (0.5 * ry).sin_cos();
+    let (sz, cz) = (0.5 * rz).sin_cos();
+    let w = cx * cy * cz + sx * sy * sz;
+    let x = sx * cy * cz - cx * sy * sz;
+    let y = cx * sy * cz + sx * cy * sz;
+    let z = cx * cy * sz - sx * sy * cz;
+    let n2 = w * w + x * x + y * y + z * z;
+    if n2.is_finite() && n2 > 1.0e-15 {
+        let inv = 1.0 / n2.sqrt();
+        [w * inv, x * inv, y * inv, z * inv]
+    } else {
+        [1.0, 0.0, 0.0, 0.0]
+    }
+}
+
+/// Extract the 8 active `SeatedDriver` limb IK joint rotation deltas
+/// (`shoulder_l`, `elbow_l`, `shoulder_r`, `elbow_r`, `hip_l`, `knee_l`, `hip_r`, `knee_r`)
+/// as `(joint_name, quat_wxyz)` pairs for `QualiaPortal::set_scene_joint_delta` (`WP-43`).
+pub fn seated_driver_ik_joint_quats(pose: &CharacterPose) -> [(&'static str, [f64; 4]); 8] {
+    let indices = [
+        joint::SHOULDER_L,
+        joint::ELBOW_L,
+        joint::SHOULDER_R,
+        joint::ELBOW_R,
+        joint::HIP_L,
+        joint::KNEE_L,
+        joint::HIP_R,
+        joint::KNEE_R,
+    ];
+    indices.map(|idx| {
+        (
+            SKL2_REST_JOINTS[idx].name,
+            euler_xyz_to_quat_wxyz(pose.joints[idx].rotation_rad),
+        )
+    })
 }
 
 /// Stateful playable human explorer character combining locomotion posture,
@@ -1506,10 +1573,30 @@ mod tests {
         );
         assert!(crouch_pose.pelvis_offset_m[1] < STANDING_HIP_HEIGHT_M - 0.30);
 
-        // Head-proximity zoom cull hides avatar below 0.62 m or in 1st-person.
+        // Head-proximity zoom cull & smooth 0.85 -> 0.35 m Hermite ramp (WP-43).
         assert!(!avatar_visibility_for_zoom(false, 3.4));
         assert!(!avatar_visibility_for_zoom(true, 0.61));
         assert!(avatar_visibility_for_zoom(true, 0.62));
         assert!(avatar_visibility_for_zoom(true, 3.4));
+        assert_eq!(avatar_proximity_ramp_for_zoom(false, 2.0).0, 0.0);
+        assert_eq!(avatar_proximity_ramp_for_zoom(true, 0.35).0, 0.0);
+        assert_eq!(avatar_proximity_ramp_for_zoom(true, 0.85), (1.0, 0.0));
+        let (mid_sc, mid_dy) = avatar_proximity_ramp_for_zoom(true, 0.60);
+        assert!(mid_sc > 0.22 && mid_sc < 1.0 && mid_dy < 0.0);
+
+        let seated = evaluate_character_pose(
+            CharacterPoseState::SeatedDriver,
+            2.0,
+            2.0,
+            0.0,
+            0.35,
+            0.016,
+            false,
+        );
+        for (jname, q) in seated_driver_ik_joint_quats(&seated) {
+            assert!(!jname.is_empty());
+            let norm = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt();
+            assert!((norm - 1.0).abs() < 1e-9);
+        }
     }
 }

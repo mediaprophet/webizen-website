@@ -956,7 +956,9 @@ fn is_valid_qac_url(qac_url: &str) -> bool {
         return false;
     }
     u.starts_with("/intenteco/")
+        || u.starts_with("/poiesis/")
         || u.starts_with("https://raw.githubusercontent.com/intenteco/")
+        || u.starts_with("https://raw.githubusercontent.com/qualia-poiesis/")
 }
 
 /// Plan an opt-in spatial `.qac` vocalization with explicit opt-in status.
@@ -1105,6 +1107,70 @@ pub fn compute_bush_soundscape_gains(
     (master, creek_layer, wind_layer)
 }
 
+/// Cabin enclosure low-pass cutoff (`1,150 Hz` inside enclosed vehicle / Star Taxi cabin,
+/// `20,000 Hz` transparent outdoors, `WP-47`).
+pub fn compute_cabin_lowpass_hz(enclosed_cabin: bool) -> f64 {
+    if enclosed_cabin {
+        1_150.0
+    } else {
+        20_000.0
+    }
+}
+
+/// Narrator ducking linear gain (`-12.0 dB = 0.25118864` when `narrator_speaking == true`,
+/// `1.0` otherwise, honoring `HostFiduciarySafetySupervisor::clamp_qac_spl_db`, `WP-47`).
+pub fn compute_narrator_duck_gain_linear(
+    narrator_speaking: bool,
+    clamped_spl_db: f64,
+    ceiling_spl_db: f64,
+) -> f64 {
+    if !narrator_speaking {
+        return 1.0;
+    }
+    let delta_db = (clamped_spl_db - ceiling_spl_db).min(-12.0);
+    10.0_f64.powf(delta_db / 20.0).clamp(0.0, 1.0)
+}
+
+/// Bounding-sphere specimen standoff distance $d = \max(3.8, 1.25 R / \sin(22.5^\circ))$ (`WP-42`):
+/// returns `(bounding_radius_m, standoff_distance_m, target_agl_m)` so tall canopy crowns,
+/// medium wattles/shrubs, groundcover herbs, and fauna fit cleanly inside the 45° vertical FOV.
+pub fn compute_species_framing_standoff_m(entry: &SpeciesCatalogEntry) -> (f32, f32, f32) {
+    let slug_low = entry.slug.to_ascii_lowercase();
+    let sci_low = entry.scientific_name.to_ascii_lowercase();
+    let (r_m, agl_m) = if entry.kingdom.eq_ignore_ascii_case("flora") {
+        let is_tall_tree = slug_low.starts_with("eucalyptus-")
+            || slug_low.starts_with("casuarina-")
+            || slug_low.starts_with("corymbia-")
+            || slug_low.starts_with("angophora-")
+            || slug_low.starts_with("araucaria-")
+            || sci_low.starts_with("eucalyptus ")
+            || sci_low.starts_with("casuarina ")
+            || sci_low.starts_with("corymbia ");
+        let is_groundcover = slug_low.starts_with("taraxacum-")
+            || slug_low.starts_with("hypochaeris-")
+            || slug_low.starts_with("lolium-")
+            || slug_low.starts_with("plantago-")
+            || slug_low.starts_with("trifolium-")
+            || slug_low.starts_with("themeda-")
+            || slug_low.starts_with("lomandra-")
+            || slug_low.starts_with("poa-")
+            || slug_low.starts_with("microlaena-")
+            || slug_low.starts_with("viola-");
+        if is_tall_tree {
+            (5.5_f32, 4.2_f32)
+        } else if is_groundcover {
+            (1.28_f32, 0.65_f32)
+        } else {
+            (3.0_f32, 2.1_f32)
+        }
+    } else {
+        (1.38_f32, 0.95_f32)
+    };
+    let sin_half_fov = 22.5_f32.to_radians().sin();
+    let standoff_m = (1.25_f32 * r_m / sin_half_fov).max(3.8_f32);
+    (r_m, standoff_m, agl_m)
+}
+
 #[cfg(target_arch = "wasm32")]
 const MAX_QAC_LRU_BUFFERS: usize = 24;
 #[cfg(target_arch = "wasm32")]
@@ -1116,6 +1182,32 @@ fn set_audio_param_value(node: &JsValue, param_name: &str, value: f64) {
         if param.is_object() {
             let _ = js_sys::Reflect::set(&param, &"value".into(), &JsValue::from_f64(value));
         }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn ramp_audio_param_smooth(ctx: &JsValue, node: &JsValue, param_name: &str, target_val: f64, tau_s: f64) {
+    let Ok(param) = js_sys::Reflect::get(node, &param_name.into()) else {
+        return;
+    };
+    if !param.is_object() {
+        return;
+    }
+    let now_t = js_sys::Reflect::get(ctx, &"currentTime".into())
+        .ok()
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0);
+    if let Ok(set_target) = js_sys::Reflect::get(&param, &"setTargetAtTime".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        let _ = set_target.call3(
+            &param,
+            &JsValue::from_f64(target_val),
+            &JsValue::from_f64(now_t),
+            &JsValue::from_f64(tau_s),
+        );
+    } else {
+        let _ = js_sys::Reflect::set(&param, &"value".into(), &JsValue::from_f64(target_val));
     }
 }
 
@@ -1141,37 +1233,121 @@ fn set_3d_audio_position(target: &JsValue, x: f32, y: f32, z: f32) {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn sync_audio_listener_pose(ctx: &JsValue, listener_pos: [f32; 3], listener_yaw: f32) {
+fn apply_listener_6dof_to_ctx(ctx: &JsValue, pose_9: &[f32; 9]) {
     let Ok(listener) = js_sys::Reflect::get(ctx, &"listener".into()) else {
         return;
     };
     if !listener.is_object() {
         return;
     }
-    set_3d_audio_position(&listener, listener_pos[0], listener_pos[1], listener_pos[2]);
-    let fwd_x = -listener_yaw.sin() as f64;
-    let fwd_z = -listener_yaw.cos() as f64;
+    set_3d_audio_position(&listener, pose_9[0], pose_9[1], pose_9[2]);
+    let (fx, fy, fz) = (pose_9[3] as f64, pose_9[4] as f64, pose_9[5] as f64);
+    let (ux, uy, uz) = (pose_9[6] as f64, pose_9[7] as f64, pose_9[8] as f64);
     let has_fwd_x = js_sys::Reflect::get(&listener, &"forwardX".into())
         .map(|v| v.is_object())
         .unwrap_or(false);
     if has_fwd_x {
-        set_audio_param_value(&listener, "forwardX", fwd_x);
-        set_audio_param_value(&listener, "forwardY", 0.0);
-        set_audio_param_value(&listener, "forwardZ", fwd_z);
-        set_audio_param_value(&listener, "upX", 0.0);
-        set_audio_param_value(&listener, "upY", 1.0);
-        set_audio_param_value(&listener, "upZ", 0.0);
+        set_audio_param_value(&listener, "forwardX", fx);
+        set_audio_param_value(&listener, "forwardY", fy);
+        set_audio_param_value(&listener, "forwardZ", fz);
+        set_audio_param_value(&listener, "upX", ux);
+        set_audio_param_value(&listener, "upY", uy);
+        set_audio_param_value(&listener, "upZ", uz);
     } else if let Ok(set_ori) = js_sys::Reflect::get(&listener, &"setOrientation".into())
         .and_then(|v| v.dyn_into::<js_sys::Function>())
     {
         let args = js_sys::Array::new();
-        args.push(&JsValue::from_f64(fwd_x));
-        args.push(&JsValue::from_f64(0.0));
-        args.push(&JsValue::from_f64(fwd_z));
-        args.push(&JsValue::from_f64(0.0));
-        args.push(&JsValue::from_f64(1.0));
-        args.push(&JsValue::from_f64(0.0));
+        args.push(&JsValue::from_f64(fx));
+        args.push(&JsValue::from_f64(fy));
+        args.push(&JsValue::from_f64(fz));
+        args.push(&JsValue::from_f64(ux));
+        args.push(&JsValue::from_f64(uy));
+        args.push(&JsValue::from_f64(uz));
         let _ = set_ori.apply(&listener, &args);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn sanitize_pose_9(pose_9: &[f32]) -> Option<[f32; 9]> {
+    if pose_9.len() < 9 || !pose_9[..9].iter().all(|v| v.is_finite()) {
+        return None;
+    }
+    let f_len = (pose_9[3] * pose_9[3] + pose_9[4] * pose_9[4] + pose_9[5] * pose_9[5]).sqrt();
+    let (fx, fy, fz) = if f_len > 1e-5 {
+        (pose_9[3] / f_len, pose_9[4] / f_len, pose_9[5] / f_len)
+    } else {
+        (0.0, 0.0, -1.0)
+    };
+    let u_len = (pose_9[6] * pose_9[6] + pose_9[7] * pose_9[7] + pose_9[8] * pose_9[8]).sqrt();
+    let (ux, uy, uz) = if u_len > 1e-5 {
+        (pose_9[6] / u_len, pose_9[7] / u_len, pose_9[8] / u_len)
+    } else {
+        (0.0, 1.0, 0.0)
+    };
+    Some([pose_9[0], pose_9[1], pose_9[2], fx, fy, fz, ux, uy, uz])
+}
+
+/// Continuously synchronize the WebAudio `AudioListener` 6-DOF pose
+/// (`[eye_x, eye_y, eye_z, fwd_x, fwd_y, fwd_z, up_x, up_y, up_z]`), enclosed vehicle/cabin
+/// `1,150 Hz` low-pass `BiquadFilterNode`, and `-12 dB` (`0.251` linear) narrator ducking
+/// governed by `HostFiduciarySafetySupervisor::clamp_qac_spl_db` (`WP-47`).
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn sync_audio_listener_pose_6dof(
+    pose_9: &[f32],
+    enclosed_cabin: bool,
+    narrator_speaking: bool,
+) {
+    let valid_pose = sanitize_pose_9(pose_9);
+    let sup = super::super::plenum_choreography::HostFiduciarySafetySupervisor::default();
+    let clamped_db = sup.clamp_qac_spl_db(sup.clamped_acoustic_db, narrator_speaking);
+    let duck_linear =
+        compute_narrator_duck_gain_linear(narrator_speaking, clamped_db, sup.clamped_acoustic_db);
+    let cabin_lp_hz = compute_cabin_lowpass_hz(enclosed_cabin);
+
+    SHARED_AUDIO.with(|a| {
+        let mut st = a.borrow_mut();
+        if let Some(p) = valid_pose {
+            st.last_pose_9 = p;
+            st.has_6dof_pose = true;
+        }
+        st.enclosed_cabin = enclosed_cabin;
+        st.narrator_speaking = narrator_speaking;
+
+        if let Some(ref ctx) = st.ctx {
+            if st.has_6dof_pose {
+                apply_listener_6dof_to_ctx(ctx, &st.last_pose_9);
+            }
+            if let Some(ref cf) = st.cabin_filter {
+                ramp_audio_param_smooth(ctx, cf, "frequency", cabin_lp_hz, 0.08);
+            }
+            if let Some(ref dg) = st.narrator_duck_gain {
+                ramp_audio_param_smooth(ctx, dg, "gain", duck_linear, 0.12);
+            }
+        }
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+fn sync_audio_listener_pose(ctx: &JsValue, listener_pos: [f32; 3], listener_yaw: f32) {
+    let live_6dof = SHARED_AUDIO.with(|a| {
+        let st = a.borrow();
+        st.has_6dof_pose.then_some(st.last_pose_9)
+    });
+    if let Some(pose) = live_6dof {
+        apply_listener_6dof_to_ctx(ctx, &pose);
+    } else {
+        let fallback_pose = [
+            listener_pos[0],
+            listener_pos[1],
+            listener_pos[2],
+            -listener_yaw.sin(),
+            0.0,
+            -listener_yaw.cos(),
+            0.0,
+            1.0,
+            0.0,
+        ];
+        apply_listener_6dof_to_ctx(ctx, &fallback_pose);
     }
 }
 
@@ -2345,6 +2521,9 @@ const SPECIES_CATALOG_Q42: &str = "/data/ewm/species-catalog.q42";
 #[cfg(target_arch = "wasm32")]
 struct SharedAudioState {
     ctx: Option<JsValue>,
+    out_bus: Option<JsValue>,
+    cabin_filter: Option<JsValue>,
+    narrator_duck_gain: Option<JsValue>,
     limiter: Option<JsValue>,
     qac_cache: Vec<(String, JsValue)>,
     ambient_gain: Option<JsValue>,
@@ -2353,6 +2532,10 @@ struct SharedAudioState {
     base_ambient_gain: f64,
     ambient_sources: Vec<JsValue>,
     lfo_osc: Option<JsValue>,
+    last_pose_9: [f32; 9],
+    has_6dof_pose: bool,
+    enclosed_cabin: bool,
+    narrator_speaking: bool,
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -2360,6 +2543,9 @@ impl Default for SharedAudioState {
     fn default() -> Self {
         Self {
             ctx: None,
+            out_bus: None,
+            cabin_filter: None,
+            narrator_duck_gain: None,
             limiter: None,
             qac_cache: Vec::new(),
             ambient_gain: None,
@@ -2368,6 +2554,10 @@ impl Default for SharedAudioState {
             base_ambient_gain: 0.06,
             ambient_sources: Vec::new(),
             lfo_osc: None,
+            last_pose_9: [0.0, 1.7, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0],
+            has_6dof_pose: false,
+            enclosed_cabin: false,
+            narrator_speaking: false,
         }
     }
 }
@@ -2412,13 +2602,13 @@ thread_local! {
         std::cell::RefCell::new(FieldGuideController::default());
 }
 
-/// Acquire shared `AudioContext` and `-6.0 dBFS` `DynamicsCompressorNode` master limiter (`AcousticSPLCap`).
+/// Acquire shared `AudioContext` and master output bus (`cabin_filter -> narrator_duck_gain -> limiter -> destination`).
 #[cfg(target_arch = "wasm32")]
 fn acquire_shared_audio_output(create_if_missing: bool) -> Result<(JsValue, JsValue), JsValue> {
-    if let Some((existing_ctx, existing_lim)) = SHARED_AUDIO.with(|a| {
+    if let Some((existing_ctx, existing_bus)) = SHARED_AUDIO.with(|a| {
         let st = a.borrow();
-        match (&st.ctx, &st.limiter) {
-            (Some(c), Some(l)) => Some((c.clone(), l.clone())),
+        match (&st.ctx, &st.out_bus) {
+            (Some(c), Some(b)) => Some((c.clone(), b.clone())),
             _ => None,
         }
     }) {
@@ -2427,7 +2617,7 @@ fn acquire_shared_audio_output(create_if_missing: bool) -> Result<(JsValue, JsVa
         {
             let _ = resume.call0(&existing_ctx);
         }
-        return Ok((existing_ctx, existing_lim));
+        return Ok((existing_ctx, existing_bus));
     }
     if !create_if_missing {
         return Err(err("AudioContext not started"));
@@ -2470,12 +2660,74 @@ fn acquire_shared_audio_output(create_if_missing: bool) -> Result<(JsValue, JsVa
         dest.clone()
     };
 
+    let (init_enclosed, init_narrator, init_has_pose, init_pose) = SHARED_AUDIO.with(|a| {
+        let st = a.borrow();
+        (st.enclosed_cabin, st.narrator_speaking, st.has_6dof_pose, st.last_pose_9)
+    });
+    let sup = super::super::plenum_choreography::HostFiduciarySafetySupervisor::default();
+    let clamped_db = sup.clamp_qac_spl_db(sup.clamped_acoustic_db, init_narrator);
+    let init_duck = compute_narrator_duck_gain_linear(init_narrator, clamped_db, sup.clamped_acoustic_db);
+    let init_lp_hz = compute_cabin_lowpass_hz(init_enclosed);
+
+    let mut narrator_duck_opt = None;
+    let duck_target = if let Ok(create_gain) = js_sys::Reflect::get(&ctx, &"createGain".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        if let Ok(dg) = create_gain.call0(&ctx) {
+            set_audio_param_value(&dg, "gain", init_duck);
+            if let Ok(conn) = js_sys::Reflect::get(&dg, &"connect".into())
+                .and_then(|v| v.dyn_into::<js_sys::Function>())
+            {
+                let _ = conn.call1(&dg, &limiter);
+                narrator_duck_opt = Some(dg.clone());
+                dg
+            } else {
+                limiter.clone()
+            }
+        } else {
+            limiter.clone()
+        }
+    } else {
+        limiter.clone()
+    };
+
+    let mut cabin_filter_opt = None;
+    let out_bus = if let Ok(create_flt) = js_sys::Reflect::get(&ctx, &"createBiquadFilter".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        if let Ok(cf) = create_flt.call0(&ctx) {
+            let _ = js_sys::Reflect::set(&cf, &"type".into(), &"lowpass".into());
+            set_audio_param_value(&cf, "frequency", init_lp_hz);
+            set_audio_param_value(&cf, "Q", 0.707);
+            if let Ok(conn) = js_sys::Reflect::get(&cf, &"connect".into())
+                .and_then(|v| v.dyn_into::<js_sys::Function>())
+            {
+                let _ = conn.call1(&cf, &duck_target);
+                cabin_filter_opt = Some(cf.clone());
+                cf
+            } else {
+                duck_target
+            }
+        } else {
+            duck_target
+        }
+    } else {
+        duck_target
+    };
+
+    if init_has_pose {
+        apply_listener_6dof_to_ctx(&ctx, &init_pose);
+    }
+
     SHARED_AUDIO.with(|a| {
         let mut st = a.borrow_mut();
         st.ctx = Some(ctx.clone());
-        st.limiter = Some(limiter.clone());
+        st.out_bus = Some(out_bus.clone());
+        st.cabin_filter = cabin_filter_opt;
+        st.narrator_duck_gain = narrator_duck_opt;
+        st.limiter = Some(limiter);
     });
-    Ok((ctx, limiter))
+    Ok((ctx, out_bus))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -2900,17 +3152,13 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
     };
     mark_species_discovered(slug);
     let is_flora = entry.kingdom.eq_ignore_ascii_case("flora");
-    let standoff_m = if is_flora { 14.0_f32 } else { 4.8_f32 };
+    let (_bound_r_m, standoff_m, target_agl_m) = compute_species_framing_standoff_m(&entry);
     let _ = super::super::locomotion::set_mode(
         world,
         super::super::locomotion::MovementMode::ObserveOrbit,
     );
     let ground = super::super::locomotion::catchment_height_at(pos[0] as f64, pos[2] as f64) as f32;
-    let target_y = if is_flora {
-        pos[1].max(ground + 2.4)
-    } else {
-        pos[1].max(ground + 0.9)
-    };
+    let target_y = pos[1].max(ground + target_agl_m);
     world.goal.target = [pos[0], target_y, pos[2]];
     world.goal.zoom = standoff_m;
     world.goal.pitch = 0.24;
@@ -3696,6 +3944,45 @@ mod tests {
         let (_, c_ridge, _) = compute_bush_soundscape_gains(true, 4.0, 220.0, 0.06);
         assert!((g_near - 0.06).abs() < 1e-6 && (g_far - 0.06).abs() < 1e-6);
         assert!(c_near > 0.90 && c_far < 0.10 && c_ridge == 0.0);
+    }
+
+    #[test]
+    fn cabin_lowpass_narrator_ducking_and_bounding_sphere_framing_match_specs() {
+        assert_eq!(compute_cabin_lowpass_hz(true), 1_150.0);
+        assert_eq!(compute_cabin_lowpass_hz(false), 20_000.0);
+        assert!((compute_narrator_duck_gain_linear(false, 80.0, 80.0) - 1.0).abs() < 1e-9);
+        let ducked = compute_narrator_duck_gain_linear(true, 72.0, 80.0);
+        assert!((ducked - 0.25118864).abs() < 1e-4, "expected -12 dB (~0.251), got {ducked}");
+
+        // Tall tree: R = 5.5 m -> ~18.0 m
+        let tall = sample_flora_entry();
+        let (r_tall, d_tall, _) = compute_species_framing_standoff_m(&tall);
+        assert!((r_tall - 5.5).abs() < 1e-5 && (d_tall - 17.97).abs() < 0.15);
+
+        // Medium shrub/wattle: R = 3.0 m -> ~9.8 m
+        let mut shrub = sample_flora_entry();
+        shrub.slug = "acacia-pycnantha".into();
+        shrub.scientific_name = "Acacia pycnantha".into();
+        let (r_shrub, d_shrub, _) = compute_species_framing_standoff_m(&shrub);
+        assert!((r_shrub - 3.0).abs() < 1e-5 && (d_shrub - 9.80).abs() < 0.15);
+
+        // Groundcover: R = 1.28 m -> ~4.2 m
+        let mut herb = sample_flora_entry();
+        herb.slug = "themeda-triandra".into();
+        herb.scientific_name = "Themeda triandra".into();
+        let (_, d_herb, _) = compute_species_framing_standoff_m(&herb);
+        assert!((d_herb - 4.18).abs() < 0.15);
+
+        // Fauna: ~4.5 m
+        let fauna = sample_fauna_entry();
+        let (_, d_fauna, _) = compute_species_framing_standoff_m(&fauna);
+        assert!((d_fauna - 4.51).abs() < 0.15);
+
+        // Poiesis .qac URL admission
+        let vehicle_qac =
+            "https://raw.githubusercontent.com/qualia-poiesis/peugeot-306-cabriolet-red/main/dist/peugeot-306-cabriolet-red-idle.qac";
+        let disp = vocalize_species_call_with_opt_in(vehicle_qac, 4.0, true);
+        assert!(disp.audible);
     }
 
     #[test]

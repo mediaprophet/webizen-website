@@ -1,84 +1,313 @@
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 from pathlib import Path
-import argparse,hashlib,json,subprocess,shutil,tempfile,os,tomllib
-HERE=Path(__file__).resolve().parent
-ROOT=HERE.parents[1]
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-p=argparse.ArgumentParser();p.add_argument('--output',type=Path,default=ROOT/'site/pkg/native-world');p.add_argument('--bindgen',type=Path,required=True);p.add_argument('--local-preview',action='store_true');a=p.parse_args()
-files=[]
-for name in ['webizen_world.js','webizen_world_bg.wasm','webizen_world.d.ts','webizen_world_bg.wasm.d.ts']:
- f=a.output/name;files.append({'path':str(f),'bytes':f.stat().st_size,'sha256':sha(f)})
-assert files[1]['bytes']<32*1024*1024
-for source in (ROOT/'native/world-host/src').rglob('*.rs'):
- text=source.read_text(encoding='utf-8')
- assert '\ufffd' not in text, f'Replacement character in {source}; host source must be valid UTF-8 so every language can live in the served copy'
-sources=[{'path':str(f.relative_to(ROOT)),'sha256':sha(f)} for f in sorted((ROOT/'native/world-host/src').rglob('*.rs'))]
-def tree_fingerprint(entries):
- return hashlib.sha256("\n".join(f"{e['path']}:{e['sha256']}" for e in entries).encode()).hexdigest()
-core=(ROOT.parent/'qualiaDB/crates/qualia-core-db') if (ROOT.parent/'qualiaDB/crates/qualia-core-db').exists() else Path('C:/github/qualiaDB/crates/qualia-core-db')
-core_sources=[{'path':str(f.relative_to(core)).replace('\\','/'),'sha256':sha(f)} for f in sorted((core/'src').rglob('*.rs'))]
-core_sources.append({'path':'Cargo.toml','sha256':sha(core/'Cargo.toml')})
-core_head=subprocess.check_output(['git','-C',str(core),'rev-parse','HEAD'],text=True).strip()
-core_dirty=subprocess.check_output(['git','-C',str(core),'status','--porcelain','--untracked-files=no','--','.'],text=True).splitlines()
-core_untracked=subprocess.check_output(['git','-C',str(core),'ls-files','--others','--exclude-standard','--','src','Cargo.toml'],text=True).splitlines()
-metadata=json.loads(subprocess.check_output(['cargo','metadata','--offline','--locked','--format-version','1','--filter-platform','wasm32-unknown-unknown'],cwd=ROOT/'native/world-host'))
-resolved=[{k:p[k] for k in ['name','version','source','manifest_path']} for p in metadata['packages'] if p['name'].startswith('etalon') or p['name'] in ['prism','prism-types']]
-expected='b147359999bbcfca9875b5c68a2e9fd693132dd9'
-etalon_root=(ROOT.parent/'etalon') if (ROOT.parent/'etalon').exists() else Path('C:/github/etalon')
-etalon_head=subprocess.check_output(['git','-C',str(etalon_root),'rev-parse','HEAD'],text=True).strip()
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import tomllib
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+WORKSPACE_ROOT = ROOT.parent
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def rel_posix(path_like) -> str:
+    p = Path(path_like)
+    try:
+        resolved = p.resolve()
+    except OSError:
+        resolved = p
+    for base in (ROOT.resolve(), WORKSPACE_ROOT.resolve()):
+        try:
+            return resolved.relative_to(base).as_posix()
+        except ValueError:
+            pass
+    raw = str(path_like).replace("\\", "/")
+    for marker in ("/webizen-website/", "/etalon/", "/qualiaDB/", "/synth/", "/hypermedia-production/"):
+        idx = raw.find(marker)
+        if idx >= 0:
+            if marker == "/webizen-website/":
+                return raw[idx + len(marker) :]
+            return raw[idx + 1 :]
+    return p.name
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--output", type=Path, default=ROOT / "site/pkg/native-world")
+parser.add_argument("--bindgen", type=Path, required=True)
+parser.add_argument("--local-preview", action="store_true")
+a = parser.parse_args()
+
+files = []
+for name in [
+    "webizen_world.js",
+    "webizen_world_bg.wasm",
+    "webizen_world.d.ts",
+    "webizen_world_bg.wasm.d.ts",
+]:
+    f = a.output / name
+    files.append({"path": rel_posix(f), "bytes": f.stat().st_size, "sha256": sha(f)})
+assert files[1]["bytes"] < 32 * 1024 * 1024
+
+for source in (ROOT / "native/world-host/src").rglob("*.rs"):
+    text = source.read_text(encoding="utf-8")
+    assert "\ufffd" not in text, (
+        f"Replacement character in {rel_posix(source)}; host source must be valid UTF-8 so every language can live in the served copy"
+    )
+
+sources = [
+    {"path": f.relative_to(ROOT).as_posix(), "sha256": sha(f)}
+    for f in sorted((ROOT / "native/world-host/src").rglob("*.rs"))
+]
+
+
+def tree_fingerprint(entries) -> str:
+    return hashlib.sha256(
+        "\n".join(f"{e['path']}:{e['sha256']}" for e in entries).encode()
+    ).hexdigest()
+
+
+core = WORKSPACE_ROOT / "qualiaDB/crates/qualia-core-db"
+core_sources = [
+    {"path": f.relative_to(core).as_posix(), "sha256": sha(f)}
+    for f in sorted((core / "src").rglob("*.rs"))
+]
+core_sources.append({"path": "Cargo.toml", "sha256": sha(core / "Cargo.toml")})
+core_head = subprocess.check_output(
+    ["git", "-C", str(core), "rev-parse", "HEAD"], text=True
+).strip()
+core_dirty = subprocess.check_output(
+    ["git", "-C", str(core), "status", "--porcelain", "--untracked-files=no", "--", "."],
+    text=True,
+).splitlines()
+core_untracked = subprocess.check_output(
+    [
+        "git",
+        "-C",
+        str(core),
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "--",
+        "src",
+        "Cargo.toml",
+    ],
+    text=True,
+).splitlines()
+
+metadata = json.loads(
+    subprocess.check_output(
+        [
+            "cargo",
+            "metadata",
+            "--offline",
+            "--locked",
+            "--format-version",
+            "1",
+            "--filter-platform",
+            "wasm32-unknown-unknown",
+        ],
+        cwd=ROOT / "native/world-host",
+    )
+)
+raw_resolved = [
+    {k: p[k] for k in ["name", "version", "source", "manifest_path"]}
+    for p in metadata["packages"]
+    if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
+]
+expected = os.environ.get(
+    "WEBIZEN_ETALON_REV", "08692d68dfcf3017c57196ddb680480165305b47"
+).strip()
+etalon_root = WORKSPACE_ROOT / "etalon"
+etalon_head = subprocess.check_output(
+    ["git", "-C", str(etalon_root), "rev-parse", "HEAD"], text=True
+).strip()
 if not a.local_preview:
- assert etalon_head==expected, f'Local etalon HEAD {etalon_head} must be {expected}'
+    assert etalon_head == expected, f"Local etalon HEAD {etalon_head} must be {expected}"
+
 # cargo metadata --offline --filter-platform wasm32-unknown-unknown: 24 etalon/prism
 # provider crates. Git pin: source ends in #expected. Path patches: source is
 # null and manifest_path is under sibling etalon at that HEAD. Cargo.lock
 # git providers are 31 when unpatched; 0 when every etalon/prism package is a
 # path patch (source line dropped).
 if not a.local_preview:
- assert len(resolved)==24, f'expected 24 wasm etalon/prism providers, got {len(resolved)}'
-def is_local_etalon(p):
- mp=p['manifest_path'].replace('\\','/')
- return 'C:/github/etalon' in mp or mp.lower().startswith(str(etalon_root).replace('\\','/').lower())
-git_pinned=all(p.get('source') and str(p['source']).endswith('#'+expected) for p in resolved)
-path_patched=all((not p.get('source')) and is_local_etalon(p) for p in resolved)
-if a.local_preview:
- assert path_patched and any(p['name']=='etalon-render' for p in resolved), 'Local preview needs the checked-out Etalon providers'
-else:
- assert git_pinned or path_patched, 'Renderer family must resolve to git pin or local C:/github/etalon path patches at that pin'
-if not a.local_preview:
- (HERE/'resolved-etalon-crates.json').write_text(json.dumps(resolved,indent=2),encoding='utf8')
-lock_providers=[p for p in tomllib.loads((ROOT/'native/world-host/Cargo.lock').read_text())['package'] if 'etalon.git' in p.get('source','')]
-if a.local_preview:
- source_kind="local preview path patches"
- revision=etalon_head
-elif git_pinned:
- revision=expected
- assert len(lock_providers)==31 and all(p['source'].endswith('#'+expected) for p in lock_providers)
- source_kind='pushed immutable Git revision; no local provider overrides'
-else:
- revision=expected
- source_kind='local path patches of C:/github/etalon at git revision '+expected
-render_crate=Path(next(p['manifest_path'] for p in resolved if p['name']=='etalon-render')).parent
-render_provider={'repository':'https://github.com/mediaprophet/etalon.git','revision':revision,'source_kind':source_kind,'emf_shader_sha256':sha(render_crate/'src/shaders/emf_volumetric.wgsl'),'emf_cpu_reference_sha256':sha(render_crate/'src/emf.rs'),'resolved_crates':resolved,'resolved_wasm_provider_crates':len(resolved),'locked_all_platform_provider_crates':len(lock_providers)}
+    assert len(raw_resolved) == 24, (
+        f"expected 24 wasm etalon/prism providers, got {len(raw_resolved)}"
+    )
 
-identity={'schema':'webizen.native-runtime-identity/v1','identity_kind':'served build identity; browser QA must compare served WASM bytes with this digest','wasm':{'url':'/pkg/native-world/webizen_world_bg.wasm','bytes':files[1]['bytes'],'sha256':files[1]['sha256']},'generated_loader_sha256':files[0]['sha256'],'host_source_fingerprint':tree_fingerprint(sources),'cargo_lock_sha256':sha(ROOT/'native/world-host/Cargo.lock'),'render_provider':render_provider,'native_core':{'repository':'qualiaDB','revision':core_head,'tracked_dirty':core_dirty,'untracked_source_files':core_untracked,'source_fingerprint':tree_fingerprint(core_sources),'source_file_count':len(core_sources)},'compiler':subprocess.check_output(['rustc','--version'],text=True).strip()}
+
+def is_local_etalon(pkg) -> bool:
+    rel_mp = rel_posix(pkg["manifest_path"])
+    return rel_mp.startswith("etalon/")
+
+
+git_pinned = all(
+    p.get("source") and str(p["source"]).endswith("#" + expected) for p in raw_resolved
+)
+path_patched = all(
+    (not p.get("source")) and is_local_etalon(p) for p in raw_resolved
+)
 if a.local_preview:
- identity['identity_kind']='local preview build identity'
- identity['qualification']='local-preview'
-(a.output/'runtime-identity.json').write_text(json.dumps(identity,indent=2),encoding='utf-8')
+    assert path_patched and any(
+        p["name"] == "etalon-render" for p in raw_resolved
+    ), "Local preview needs the checked-out Etalon providers"
+else:
+    assert git_pinned or path_patched, (
+        "Renderer family must resolve to git pin or local sibling mediaprophet/etalon path patches at that pin"
+    )
+
+render_crate = Path(
+    next(p["manifest_path"] for p in raw_resolved if p["name"] == "etalon-render")
+).parent
+resolved = [
+    {
+        "name": p["name"],
+        "version": p["version"],
+        "source": p["source"],
+        "manifest_path": rel_posix(p["manifest_path"]),
+    }
+    for p in raw_resolved
+]
+
+if not a.local_preview:
+    (HERE / "resolved-etalon-crates.json").write_text(
+        json.dumps(resolved, indent=2), encoding="utf-8"
+    )
+
+lock_providers = [
+    p
+    for p in tomllib.loads((ROOT / "native/world-host/Cargo.lock").read_text())[
+        "package"
+    ]
+    if "etalon.git" in p.get("source", "")
+]
 if a.local_preview:
- print(json.dumps({'wasm_bytes':files[1]['bytes'],'wasm_sha256':files[1]['sha256'],'etalon_revision':revision,'qualification':'local-preview'}))
- raise SystemExit(0)
-result={'schema':'webizen.native-world-build/v1','compiler':subprocess.check_output(['rustc','--version'],text=True).strip(),'binding_generator':subprocess.check_output([str(a.bindgen),'--version'],text=True).strip(),'binding_generator_sha256':sha(a.bindgen),'source_files':sources,'cargo_lock_sha256':sha(ROOT/'native/world-host/Cargo.lock'),'native_renderer':'QualiaPortal / PortalGpu / Etalon','controller':'Rust/WASM','vibe_runtime':'PoetSnapshot::eval_fn','q42_reader':'WasmSliceQ42Reader','authored_javascript_world_logic':False,'outputs':files,'runtime_visual_acceptance':'pending browser QA','runtime_identity':identity}
-bundle_key=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
-qualified=a.output/'qualified'
-qualified.mkdir(parents=True,exist_ok=True)
-bundle=qualified/bundle_key
+    source_kind = "local preview path patches"
+    revision = etalon_head
+elif git_pinned:
+    revision = expected
+    assert len(lock_providers) == 31 and all(
+        p["source"].endswith("#" + expected) for p in lock_providers
+    )
+    source_kind = "pushed immutable Git revision; no local provider overrides"
+else:
+    revision = expected
+    source_kind = "local sibling path patches of mediaprophet/etalon at git revision " + expected
+
+render_provider = {
+    "repository": "https://github.com/mediaprophet/etalon.git",
+    "revision": revision,
+    "source_kind": source_kind,
+    "emf_shader_sha256": sha(render_crate / "src/shaders/emf_volumetric.wgsl"),
+    "emf_cpu_reference_sha256": sha(render_crate / "src/emf.rs"),
+    "resolved_crates": resolved,
+    "resolved_wasm_provider_crates": len(resolved),
+    "locked_all_platform_provider_crates": len(lock_providers),
+}
+
+identity = {
+    "schema": "webizen.native-runtime-identity/v1",
+    "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
+    "wasm": {
+        "url": "/pkg/native-world/webizen_world_bg.wasm",
+        "bytes": files[1]["bytes"],
+        "sha256": files[1]["sha256"],
+    },
+    "generated_loader_sha256": files[0]["sha256"],
+    "host_source_fingerprint": tree_fingerprint(sources),
+    "cargo_lock_sha256": sha(ROOT / "native/world-host/Cargo.lock"),
+    "render_provider": render_provider,
+    "native_core": {
+        "repository": "qualiaDB",
+        "revision": core_head,
+        "tracked_dirty": core_dirty,
+        "untracked_source_files": core_untracked,
+        "source_fingerprint": tree_fingerprint(core_sources),
+        "source_file_count": len(core_sources),
+    },
+    "compiler": subprocess.check_output(["rustc", "--version"], text=True).strip(),
+}
+if a.local_preview:
+    identity["identity_kind"] = "local preview build identity"
+    identity["qualification"] = "local-preview"
+(a.output / "runtime-identity.json").write_text(
+    json.dumps(identity, indent=2), encoding="utf-8"
+)
+if a.local_preview:
+    print(
+        json.dumps(
+            {
+                "wasm_bytes": files[1]["bytes"],
+                "wasm_sha256": files[1]["sha256"],
+                "etalon_revision": revision,
+                "qualification": "local-preview",
+            }
+        )
+    )
+    raise SystemExit(0)
+
+result = {
+    "schema": "webizen.native-world-build/v1",
+    "compiler": subprocess.check_output(["rustc", "--version"], text=True).strip(),
+    "binding_generator": subprocess.check_output(
+        [str(a.bindgen), "--version"], text=True
+    ).strip(),
+    "binding_generator_sha256": sha(a.bindgen),
+    "source_files": sources,
+    "cargo_lock_sha256": sha(ROOT / "native/world-host/Cargo.lock"),
+    "native_renderer": "QualiaPortal / PortalGpu / Etalon",
+    "controller": "Rust/WASM",
+    "vibe_runtime": "PoetSnapshot::eval_fn",
+    "q42_reader": "WasmSliceQ42Reader",
+    "authored_javascript_world_logic": False,
+    "outputs": files,
+    "runtime_visual_acceptance": "pending browser QA",
+    "runtime_identity": identity,
+}
+bundle_key = hashlib.sha256(
+    json.dumps(identity, sort_keys=True).encode()
+).hexdigest()
+qualified = a.output / "qualified"
+qualified.mkdir(parents=True, exist_ok=True)
+bundle = qualified / bundle_key
 if not bundle.exists():
- with tempfile.TemporaryDirectory(prefix='.preparing-',dir=qualified) as scratch:
-  prepared=Path(scratch)
-  for name in ['webizen_world.js','webizen_world_bg.wasm','webizen_world.d.ts','webizen_world_bg.wasm.d.ts','runtime-identity.json']:
-   shutil.copy2(a.output/name,prepared/name)
-  assert sha(prepared/'webizen_world_bg.wasm')==files[1]['sha256']
-  assert sha(prepared/'webizen_world.js')==files[0]['sha256']
-  os.rename(prepared,bundle)
-result['qualified_bundle']={'path':str(bundle),'identity_sha256':bundle_key,'publication':'complete directory renamed into place after checksum verification'}
-(HERE/'build-receipt.json').write_text(json.dumps(result,indent=2),encoding='utf-8');print(json.dumps({'wasm_bytes':files[1]['bytes'],'wasm_sha256':files[1]['sha256'],'generated_loader':files[0]['path'],'qualified_bundle':str(bundle)}))
+    with tempfile.TemporaryDirectory(prefix=".preparing-", dir=qualified) as scratch:
+        prepared = Path(scratch)
+        for name in [
+            "webizen_world.js",
+            "webizen_world_bg.wasm",
+            "webizen_world.d.ts",
+            "webizen_world_bg.wasm.d.ts",
+            "runtime-identity.json",
+        ]:
+            shutil.copy2(a.output / name, prepared / name)
+        assert sha(prepared / "webizen_world_bg.wasm") == files[1]["sha256"]
+        assert sha(prepared / "webizen_world.js") == files[0]["sha256"]
+        os.rename(prepared, bundle)
+
+bundle_rel = rel_posix(bundle)
+result["qualified_bundle"] = {
+    "path": bundle_rel,
+    "identity_sha256": bundle_key,
+    "publication": "complete directory renamed into place after checksum verification",
+}
+(HERE / "build-receipt.json").write_text(
+    json.dumps(result, indent=2), encoding="utf-8"
+)
+print(
+    json.dumps(
+        {
+            "wasm_bytes": files[1]["bytes"],
+            "wasm_sha256": files[1]["sha256"],
+            "generated_loader": files[0]["path"],
+            "qualified_bundle": bundle_rel,
+        }
+    )
+)

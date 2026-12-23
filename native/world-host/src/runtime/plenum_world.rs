@@ -1768,6 +1768,209 @@ impl PlenumWorld {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Live Production `PlenumWorld` Singleton & Async `catchment-600m.m64` Streamer (`WP-39`)
+// ─────────────────────────────────────────────────────────────────────────────
+
+pub const CATCHMENT_600M_M64_CHUNK_ID: &str = "cotter-catchment-600m";
+pub const CATCHMENT_600M_MIN_XZ: [f64; 2] = [-300.0, -300.0];
+pub const CATCHMENT_600M_MAX_XZ: [f64; 2] = [300.0, 300.0];
+pub const CATCHMENT_600M_PRIMARY_PATH: &str =
+    "/intenteco/cotter-bend-terrain/dist/catchment-600m.m64";
+pub const CATCHMENT_600M_VARIANT_PATH: &str =
+    "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m.m64";
+pub const CATCHMENT_600M_GITHUB_RAW_URL: &str =
+    "https://raw.githubusercontent.com/intenteco/cotter-bend-terrain/main/dist/catchment-600m.m64";
+
+struct LivePlenumSingleton {
+    plenum: PlenumWorld,
+    has_mounted_m64: bool,
+}
+
+impl Default for LivePlenumSingleton {
+    fn default() -> Self {
+        Self {
+            plenum: PlenumWorld::new(WorldPos64::new(0.0, 0.0, 0.0)),
+            has_mounted_m64: false,
+        }
+    }
+}
+
+thread_local! {
+    static LIVE_PLENUM_WORLD: core::cell::RefCell<LivePlenumSingleton> =
+        core::cell::RefCell::new(LivePlenumSingleton::default());
+    static CATCHMENT_M64_STREAM_STARTED: core::cell::Cell<bool> =
+        const { core::cell::Cell::new(false) };
+}
+
+#[inline]
+fn current_transaction_unix_s() -> i64 {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let ms = js_sys::Date::now();
+        if ms.is_finite() && ms > 0.0 {
+            return (ms / 1000.0).round() as i64;
+        }
+    }
+    1_798_000_000
+}
+
+/// Borrow the live production [`PlenumWorld`] singleton read-only (`WP-39`).
+pub fn with_live_plenum_world<R>(f: impl FnOnce(&PlenumWorld) -> R) -> R {
+    LIVE_PLENUM_WORLD.with(|cell| {
+        let st = cell.borrow();
+        f(&st.plenum)
+    })
+}
+
+/// True once `catchment-600m.m64` (or another catchment `.m64` chunk) has mounted into `LIVE_PLENUM_WORLD`.
+pub fn live_plenum_has_mounted_m64() -> bool {
+    LIVE_PLENUM_WORLD.with(|cell| cell.borrow().has_mounted_m64)
+}
+
+/// Update `LIVE_PLENUM_WORLD`'s [`BitemporalEarthClock`] from any legacy epoch token or calendar year (`1788..=2050`).
+pub fn set_live_plenum_epoch(band_or_year: &str) {
+    let tx_s = current_transaction_unix_s();
+    LIVE_PLENUM_WORLD.with(|cell| {
+        cell.borrow_mut().plenum.set_epoch_str(band_or_year, tx_s);
+    });
+}
+
+/// Decode and mount `catchment-600m.m64` into `LIVE_PLENUM_WORLD` over `[-300.0, -300.0]..[300.0, 300.0]`.
+pub fn mount_live_catchment_m64(bytes: &[u8]) -> Result<(), String> {
+    let grid = decode_m64_height_and_hydrology(bytes)?;
+    LIVE_PLENUM_WORLD.with(|cell| {
+        let mut st = cell.borrow_mut();
+        st.plenum.mount_decoded_m64(
+            CATCHMENT_600M_M64_CHUNK_ID,
+            CATCHMENT_600M_MIN_XZ,
+            CATCHMENT_600M_MAX_XZ,
+            grid,
+        );
+        st.has_mounted_m64 = true;
+    });
+    Ok(())
+}
+
+/// Sample `LIVE_PLENUM_WORLD` at `(x, z)` when `.m64` terrain is mounted (or when a non-2026
+/// bitemporal epoch / earthwork rewind is active inside `[-300, 300]`).
+pub fn sample_live_plenum_ground(x: f64, z: f64) -> Option<FourStratumSample> {
+    if !x.is_finite() || !z.is_finite() {
+        return None;
+    }
+    LIVE_PLENUM_WORLD.with(|cell| {
+        let st = cell.borrow();
+        if st.has_mounted_m64 && st.plenum.has_m64_coverage_at(x, z) {
+            return Some(st.plenum.sample_four_strata(x, z));
+        }
+        let in_catchment = (-300.0..=300.0).contains(&x) && (-300.0..=300.0).contains(&z);
+        let non_default_clock = (st.plenum.clock.valid_year - 2026.0).abs() > 1.0e-3
+            || st.plenum.clock.scenario_branch != ScenarioBranch::EmpiricalBaseline;
+        if in_catchment && (st.has_mounted_m64 || non_default_clock) {
+            Some(st.plenum.sample_four_strata(x, z))
+        } else {
+            None
+        }
+    })
+}
+
+/// Evaluate the Four-Stratum Bitemporal Earth model at `(x, z)` using mounted `.m64` terrain when
+/// resident, or applying reversible `1834..2050` road/pad earthwork rewinds, 2003 bushfire recovery,
+/// and river discharge offsets directly atop `fallback_elev_m` while `catchment-600m.m64` is still
+/// downloading (`WP-39`).
+pub fn sample_live_plenum_with_fallback(
+    x: f64,
+    z: f64,
+    fallback_elev_m: f64,
+) -> FourStratumSample {
+    let safe_x = if x.is_finite() { x } else { 0.0 };
+    let safe_z = if z.is_finite() { z } else { 0.0 };
+    let safe_fb = if fallback_elev_m.is_finite() {
+        fallback_elev_m
+    } else {
+        0.0
+    };
+
+    LIVE_PLENUM_WORLD.with(|cell| {
+        let st = cell.borrow();
+        if st.has_mounted_m64 && st.plenum.has_m64_coverage_at(safe_x, safe_z) {
+            return st.plenum.sample_four_strata(safe_x, safe_z);
+        }
+        st.plenum.strata_evaluator.evaluate_at(
+            safe_x,
+            safe_z,
+            &st.plenum.clock,
+            safe_fb,
+            0.0,
+            [0.0, 0.0],
+            DEFAULT_NATURAL_REGOLITH_SHEAR_KPA,
+            true,
+        )
+    })
+}
+
+/// Once-guarded background fetch & mount of `catchment-600m.m64` into `LIVE_PLENUM_WORLD` (`WP-39`).
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub fn ensure_catchment_m64_streamed() {
+    let already_done = CATCHMENT_M64_STREAM_STARTED.with(|f| {
+        if f.get() {
+            true
+        } else {
+            f.set(true);
+            false
+        }
+    });
+    if already_done || live_plenum_has_mounted_m64() {
+        return;
+    }
+
+    wasm_bindgen_futures::spawn_local(async move {
+        use wasm_bindgen::JsCast;
+        const MAX_M64_BYTES: usize = 16 * 1024 * 1024;
+
+        // 1. Try primary and `variants/` logical paths via `super::bytes` (which expands `super::candidate_fetch_urls`).
+        for logical_path in [CATCHMENT_600M_PRIMARY_PATH, CATCHMENT_600M_VARIANT_PATH] {
+            if let Ok(raw) = super::bytes(logical_path, MAX_M64_BYTES).await {
+                if mount_live_catchment_m64(&raw).is_ok() {
+                    return;
+                }
+            }
+        }
+
+        // 2. Explicit direct mirror fallback to `raw.githubusercontent.com` if local path was absent.
+        if let Some(win) = web_sys::window() {
+            for url in super::candidate_fetch_urls(CATCHMENT_600M_PRIMARY_PATH)
+                .into_iter()
+                .chain(core::iter::once(CATCHMENT_600M_GITHUB_RAW_URL.to_string()))
+            {
+                let Ok(resp_val) = wasm_bindgen_futures::JsFuture::from(win.fetch_with_str(&url)).await else {
+                    continue;
+                };
+                let Ok(resp) = resp_val.dyn_into::<web_sys::Response>() else {
+                    continue;
+                };
+                if !resp.ok() {
+                    continue;
+                }
+                let Ok(ab_promise) = resp.array_buffer() else {
+                    continue;
+                };
+                let Ok(ab) = wasm_bindgen_futures::JsFuture::from(ab_promise).await else {
+                    continue;
+                };
+                let arr = js_sys::Uint8Array::new(&ab);
+                if (arr.length() as usize) <= MAX_M64_BYTES && mount_live_catchment_m64(&arr.to_vec()).is_ok() {
+                    return;
+                }
+            }
+        }
+    });
+}
+
+/// Native / non-WASM no-op stub for [`ensure_catchment_m64_streamed`].
+#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
+pub fn ensure_catchment_m64_streamed() {}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2099,6 +2302,45 @@ mod tests {
         assert!(fire_2003.fire_char_intensity_01 > 0.85);
         assert!(s_2026.canopy_fire_recovery_01 > 0.90);
         assert!((0.15..=1.35).contains(&s_2026.species_age_factor));
+    }
+
+    #[test]
+    fn live_plenum_singleton_fallback_and_mounted_m64_rewind_earthworks() {
+        ensure_catchment_m64_streamed();
+        // Reset singleton to clean unmounted 2026 state for deterministic test execution:
+        LIVE_PLENUM_WORLD.with(|c| {
+            *c.borrow_mut() = LivePlenumSingleton::default();
+        });
+
+        // 1. Before `catchment-600m.m64` finishes downloading:
+        // `sample_live_plenum_ground` returns `None` at baseline 2026, while
+        // `sample_live_plenum_with_fallback` preserves 2026 fallback height and rewinds 1834 road cuts!
+        set_live_plenum_epoch("2026");
+        assert!(sample_live_plenum_ground(-20.0, 148.0).is_none());
+        let fb_2026 = sample_live_plenum_with_fallback(-20.0, 148.0, 4.50);
+        assert!((fb_2026.effective_elevation_m - 4.50).abs() < 1e-4);
+
+        set_live_plenum_epoch("1834");
+        let fb_1834 = sample_live_plenum_with_fallback(-20.0, 148.0, 4.50);
+        assert_eq!(fb_1834.earthwork_weight_01, 0.0);
+        // Cotter Road cut (-0.68 m) is reversed atop fallback_elev_m -> 4.50 + 0.68 = 5.18 m!
+        assert!((fb_1834.effective_elevation_m - 5.18).abs() < 1e-3);
+        assert!(sample_live_plenum_ground(-20.0, 148.0).is_some());
+
+        // 2. Mount live `catchment-600m.m64` bytes into `LIVE_PLENUM_WORLD`:
+        let m64_bytes = build_test_m64_container(2, 16, 16, 531.4, |_ix, _iz| {
+            (3_800, 600, [0, 450], 950)
+        });
+        mount_live_catchment_m64(&m64_bytes).expect("mount live catchment m64");
+        assert!(live_plenum_has_mounted_m64());
+
+        set_live_plenum_epoch("present");
+        let live_2026 = sample_live_plenum_ground(10.0, 148.0).expect("mounted m64 sample");
+        assert!((live_2026.effective_elevation_m - 3.80).abs() < 1e-3);
+        assert!(live_2026.fluid_depth_m > 0.50);
+
+        let via_fb = sample_live_plenum_with_fallback(10.0, 148.0, 99.0);
+        assert!((via_fb.effective_elevation_m - 3.80).abs() < 1e-3, "mounted m64 overrides fallback");
     }
 }
 

@@ -142,6 +142,24 @@ impl SurfaceType {
             SurfaceType::Water => 0.38,
         }
     }
+
+    /// Derive driving surface from live `PlenumWorld` 4-stratum geomechanics (`WP-41`):
+    /// - `effective_shear_kpa >= 700.0` -> `BitumenRoad` (sealed bitumen / bridge deck)
+    /// - `fluid_depth_m > 0.08` -> `Water` (shallow river ford)
+    /// - `effective_shear_kpa >= 180.0` -> `GravelTrack` (compacted gravel road / terrace pad)
+    /// - otherwise -> `GrassClearing` (woodland track / grass clearing).
+    #[inline]
+    pub fn from_plenum_geomechanics(effective_shear_kpa: f32, fluid_depth_m: f64) -> Self {
+        if effective_shear_kpa.is_finite() && effective_shear_kpa >= 700.0 {
+            Self::BitumenRoad
+        } else if fluid_depth_m.is_finite() && fluid_depth_m > 0.08 {
+            Self::Water
+        } else if effective_shear_kpa.is_finite() && effective_shear_kpa >= 180.0 {
+            Self::GravelTrack
+        } else {
+            Self::GrassClearing
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -787,26 +805,40 @@ pub fn right_xz(yaw: f64) -> (f64, f64) {
     (yaw.cos(), -yaw.sin())
 }
 
+/// Canonical Community Grounds terrace & gravel oval anchor matching `plenum_world.rs` (`WP-41`).
+pub const CG_TERRACE_ANCHOR_XZ: [f64; 2] = [52.0, 148.0];
+
+/// Paddy's River Road centreline `x(z)` from `(38.0, -260.0)` to `(52.0, 260.0)` matching `plenum_world.rs`.
+#[inline]
+pub fn paddys_river_road_x(z: f64) -> f64 {
+    let t = ((z + 260.0) / 520.0).clamp(0.0, 1.0);
+    38.0 + (52.0 - 38.0) * t
+}
+
 /// Smooth road/track centreline `z(x)` connecting Forest Campsite `(-22, 28)` ->
-/// Road Corridor `(100..300, z=50)` -> Town-Outskirts Community Grounds `(300..380, z=56)`.
+/// Paddy's River Road junction `(40, 72)` -> Community Grounds & Cotter Road `(52, 148)`.
 pub fn corridor_road_centreline_z(x: f64) -> f64 {
-    if x < 100.0 {
-        let t = smoothstep(-22.0, 100.0, x);
-        28.0 + (50.0 - 28.0) * t
-    } else if x <= 300.0 {
-        50.0 + 2.5 * ((x - 100.0) * 0.015).sin()
+    if x < 38.0 {
+        let t = smoothstep(-22.0, 38.0, x);
+        28.0 + (72.0 - 28.0) * t
+    } else if x <= 52.0 {
+        let t = smoothstep(38.0, 52.0, x);
+        72.0 + (CG_TERRACE_ANCHOR_XZ[1] - 72.0) * t
     } else {
-        let t = smoothstep(300.0, 340.0, x);
-        50.0 + (56.0 - 50.0) * t
+        CG_TERRACE_ANCHOR_XZ[1]
     }
 }
 
-/// Classify corridor zone along the Forest Campsite -> Country Road Corridor ->
-/// Town-Outskirts Community Grounds transect (aligned with `gis_join.rs`).
-pub fn corridor_zone_at(x: f64, _z: f64) -> CorridorZone {
-    if x >= 300.0 {
+/// Classify corridor zone along the Forest Campsite `(-22, 28)` -> Paddy's/Cotter Road Corridor ->
+/// Community Grounds `CG_TERRACE_ANCHOR (52.0, 148.0)` transect (`WP-41`).
+pub fn corridor_zone_at(x: f64, z: f64) -> CorridorZone {
+    let d_cg = ((x - CG_TERRACE_ANCHOR_XZ[0]).powi(2) + (z - CG_TERRACE_ANCHOR_XZ[1]).powi(2)).sqrt();
+    if d_cg <= 38.0 {
         CorridorZone::TownOutskirtsCommunityGrounds
-    } else if x >= 100.0 {
+    } else if (z - CG_TERRACE_ANCHOR_XZ[1]).abs() <= 14.0
+        || ((x - paddys_river_road_x(z)).abs() <= 14.0 && z >= 40.0)
+        || x >= 32.0
+    {
         CorridorZone::RoadCorridor
     } else {
         CorridorZone::ForestCampsite
@@ -822,18 +854,18 @@ pub fn corridor_river_x(z: f64) -> f64 {
 }
 
 /// Deterministic corridor heightfield covering Forest Campsite `(-22, 28)` through
-/// the graded Road Corridor `(100..300)` into Town-Outskirts Community Grounds `(300..400)`.
+/// Paddy's River / Cotter Road into Community Grounds `(52.0, 148.0)`.
 pub fn corridor_height_at(x: f64, z: f64) -> f64 {
-    // Gentle valley + road grading so the vehicle can drive smoothly end-to-end
-    // while off-road flanks retain natural undulation and creek depression.
     let rx = corridor_river_x(z);
     let d_river = (x - rx).abs();
-    let creek_dip = -(-((d_river / 7.0).powi(2))).exp() * 1.45;
+    // Bridge deck over Cotter River at z ≈ 148 stays level without dipping into the channel.
+    let bridge_clear = smoothstep(12.0, 22.0, (z - CG_TERRACE_ANCHOR_XZ[1]).abs());
+    let creek_dip = -(-((d_river / 7.0).powi(2))).exp() * 1.45 * bridge_clear;
     let natural = 2.6
         + 0.45 * (x * 0.025 + z * 0.02).sin()
         + 0.22 * (x * 0.065 - z * 0.04).cos()
         + 0.08 * (x * 0.14 + z * 0.11).sin()
-        + creek_dip * (1.0 - smoothstep(45.0, 85.0, x));
+        + creek_dip * (1.0 - smoothstep(26.0, 42.0, x));
 
     // Flatten campsite clearing around (-22, 28).
     let d_camp = ((x + 22.0).powi(2) + (z - 28.0).powi(2)).sqrt();
@@ -841,86 +873,98 @@ pub fn corridor_height_at(x: f64, z: f64) -> f64 {
     let camp_level = 2.85;
     let h_camp = camp_level + (natural - camp_level) * camp_blend;
 
-    // Grade the corridor carriageway gently down toward community grounds (~2.1 m).
-    let road_z = corridor_road_centreline_z(x);
-    let d_road = (z - road_z).abs();
-    let road_grade = 2.85 - 0.75 * smoothstep(-20.0, 340.0, x)
-        + 0.35 * ((x - 100.0) * 0.02).sin() * smoothstep(80.0, 140.0, x);
-    let on_corridor_x = smoothstep(-25.0, -10.0, x) * (1.0 - smoothstep(375.0, 395.0, x));
-    let road_mask = (1.0 - smoothstep(4.5, 11.0, d_road)) * on_corridor_x;
+    // Grade Paddy's River Road (x ≈ 38..52) and Cotter Road (z ≈ 148) smoothly to ~2.25 m.
+    let d_cotter_rd = (z - CG_TERRACE_ANCHOR_XZ[1]).abs();
+    let d_paddys_rd = (x - paddys_river_road_x(z)).abs();
+    let d_access = (z - corridor_road_centreline_z(x)).abs();
+    let d_road = d_cotter_rd.min(d_paddys_rd).min(d_access);
+    let road_grade = 2.85 - 0.60 * smoothstep(28.0, 148.0, z.max(28.0));
+    let road_mask = 1.0 - smoothstep(4.5, 11.0, d_road);
 
-    // Flatten the Community Grounds cleared oval around (354, 56).
-    let d_oval = ((x - 354.0).powi(2) + (z - 56.0).powi(2)).sqrt();
-    let oval_mask = 1.0 - smoothstep(26.0, 36.0, d_oval);
+    // Flatten Community Grounds terrace & oval around CG_TERRACE_ANCHOR (52.0, 148.0).
+    let d_oval =
+        ((x - CG_TERRACE_ANCHOR_XZ[0]).powi(2) + (z - CG_TERRACE_ANCHOR_XZ[1]).powi(2)).sqrt();
+    let oval_mask = 1.0 - smoothstep(24.0, 34.0, d_oval);
 
     let h_road = h_camp + (road_grade - h_camp) * road_mask;
-    h_road + (2.10 - h_road) * oval_mask
+    h_road + (2.25 - h_road) * oval_mask
 }
 
-/// Classify driving surface type at `(x, z)` given ground elevation `ground_y`.
+/// Classify driving surface type at `(x, z)` given ground elevation `ground_y` (`WP-41`).
 pub fn surface_type_at(x: f64, z: f64, ground_y: f64) -> SurfaceType {
-    let road_z = corridor_road_centreline_z(x);
-    let d_road = (z - road_z).abs();
+    let d_cg =
+        ((x - CG_TERRACE_ANCHOR_XZ[0]).powi(2) + (z - CG_TERRACE_ANCHOR_XZ[1]).powi(2)).sqrt();
 
-    // Sealed bitumen carriageway along the Road Corridor (x in 100..315)
-    if (100.0..=315.0).contains(&x) && d_road <= 6.5 {
+    // Community Grounds gravel oval loop & terrace pad around CG_TERRACE_ANCHOR (52.0, 148.0)
+    if d_cg <= 8.5 || (15.5..=28.5).contains(&d_cg) {
+        return SurfaceType::GravelTrack;
+    }
+
+    // Sealed Cotter Road corridor (z ≈ 148, half_width 4.5 m + shoulder)
+    if (-280.0..=280.0).contains(&x) && (z - CG_TERRACE_ANCHOR_XZ[1]).abs() <= 5.2 {
         return SurfaceType::BitumenRoad;
     }
 
-    // Community grounds gravel loop (26..32 m around [354, 56]) & entry apron
-    let d_oval = ((x - 354.0).powi(2) + (z - 56.0).powi(2)).sqrt();
-    if (26.0..=32.0).contains(&d_oval) || ((315.0..=332.0).contains(&x) && d_road <= 5.5) {
-        return SurfaceType::GravelTrack;
+    // Sealed Paddy's River Road corridor (x ≈ 38..52, half_width 4.0 m + shoulder)
+    if (-260.0..=260.0).contains(&z) && (x - paddys_river_road_x(z)).abs() <= 4.8 {
+        return SurfaceType::BitumenRoad;
     }
-    if d_oval < 26.0 {
+
+    // Inner lawn ring of Community Grounds oval
+    if d_cg < 15.5 {
         return SurfaceType::GrassClearing;
     }
 
-    // Forest bush access track from campsite (-22, 28) to bitumen entry (100, 50)
-    if (-16.0..100.0).contains(&x) && d_road <= 4.5 {
+    // Forest bush access track from campsite (-22, 28) to Paddy's River Road (38, 72)
+    if (-18.0..=44.0).contains(&x) && (z - corridor_road_centreline_z(x)).abs() <= 4.5 {
         return SurfaceType::GravelTrack;
     }
 
-    // Campsite clearing grass
+    // Campsite clearing grass (-22, 28) and Cotter Camp terrace pad (28, 18)
     let d_camp = ((x + 22.0).powi(2) + (z - 28.0).powi(2)).sqrt();
     if d_camp <= 16.0 {
         return SurfaceType::GrassClearing;
     }
-
-    // Creek bank & alluvial silt near the catchment river channel
-    let d_river = (x - corridor_river_x(z)).abs();
-    if x < 95.0 && (ground_y <= 0.65 || d_river <= 6.5) {
-        return SurfaceType::CreekBank;
+    if (x - 28.0).abs() <= 12.0 && (z - 18.0).abs() <= 16.0 {
+        return SurfaceType::GravelTrack;
     }
-    if x < 95.0 && (ground_y <= 1.75 || d_river <= 14.0) {
-        return SurfaceType::AlluvialSilt;
+
+    // Creek bank & alluvial silt near the catchment river channel (outside Cotter Bridge deck)
+    let d_river = (x - corridor_river_x(z)).abs();
+    if x < 34.0 && (z - CG_TERRACE_ANCHOR_XZ[1]).abs() > 8.5 {
+        if ground_y <= 0.65 || d_river <= 6.5 {
+            return SurfaceType::CreekBank;
+        }
+        if ground_y <= 1.75 || d_river <= 14.0 {
+            return SurfaceType::AlluvialSilt;
+        }
     }
 
     SurfaceType::GrassClearing
 }
 
-/// Default circular obstacles along the Forest Campsite, Road Corridor verges,
-/// and Town-Outskirts Community Grounds perimeter (kept clear of the carriageway).
+/// Default circular obstacles along the Forest Campsite, Paddy's/Cotter Road verges,
+/// and Community Grounds `(52.0, 148.0)` perimeter (kept clear of carriageways and pads).
 pub fn default_corridor_obstacles() -> Vec<CircleObstacle> {
     vec![
         // Campsite geodesic dome & firepit boulder
         CircleObstacle { x: -24.0, z: 37.5, radius: 3.4, label: "campsite-dome" },
         CircleObstacle { x: -15.5, z: 34.0, radius: 1.4, label: "campsite-firepit" },
-        // Old-growth Eucalyptus viminalis trunks flanking the forest clearing
+        // Old-growth Eucalyptus viminalis trunks flanking the forest clearing & access track
         CircleObstacle { x: -32.0, z: 20.0, radius: 1.2, label: "tree-eucalyptus-1" },
         CircleObstacle { x: -10.0, z: 18.0, radius: 1.1, label: "tree-eucalyptus-2" },
         CircleObstacle { x: 18.0, z: 24.0, radius: 1.2, label: "tree-eucalyptus-3" },
-        CircleObstacle { x: 52.0, z: 54.0, radius: 1.1, label: "tree-eucalyptus-4" },
-        CircleObstacle { x: 85.0, z: 36.0, radius: 1.2, label: "tree-eucalyptus-5" },
-        // Road corridor roadside gums (outside 6.5 m bitumen carriageway)
-        CircleObstacle { x: 145.0, z: 62.0, radius: 1.2, label: "tree-corridor-north" },
-        CircleObstacle { x: 215.0, z: 37.0, radius: 1.2, label: "tree-corridor-south" },
-        CircleObstacle { x: 275.0, z: 63.0, radius: 1.1, label: "tree-corridor-east" },
-        // Town-Outskirts Community Grounds shelter pavilion & perimeter fence posts
-        CircleObstacle { x: 320.0, z: 68.0, radius: 3.6, label: "community-shelter-pad" },
-        CircleObstacle { x: 354.0, z: 91.0, radius: 2.0, label: "community-fence-north" },
-        CircleObstacle { x: 354.0, z: 21.0, radius: 2.0, label: "community-fence-south" },
-        CircleObstacle { x: 390.0, z: 56.0, radius: 2.2, label: "community-fence-east" },
+        CircleObstacle { x: 24.0, z: 58.0, radius: 1.1, label: "tree-eucalyptus-4" },
+        CircleObstacle { x: 60.0, z: 82.0, radius: 1.2, label: "tree-eucalyptus-5" },
+        // Paddy's River & Cotter Road verge gums (clear of x ≈ 38..52 and z ≈ 148 carriageways)
+        CircleObstacle { x: 30.0, z: 108.0, radius: 1.2, label: "tree-corridor-west" },
+        CircleObstacle { x: -18.0, z: 136.0, radius: 1.2, label: "tree-corridor-cotter-s" },
+        CircleObstacle { x: 18.0, z: 160.0, radius: 1.1, label: "tree-corridor-cotter-n" },
+        // Community Grounds (52.0, 148.0) shelter pavilion & perimeter posts (outside oval loop & roads)
+        CircleObstacle { x: 32.0, z: 168.0, radius: 3.2, label: "community-shelter-pad" },
+        CircleObstacle { x: 52.0, z: 180.0, radius: 1.8, label: "community-fence-north" },
+        CircleObstacle { x: 68.0, z: 118.0, radius: 1.8, label: "community-fence-south" },
+        CircleObstacle { x: 83.0, z: 162.0, radius: 2.0, label: "community-fence-east" },
         // Riparian creek weathered Canberra granite boulder outcrops (clear of creek ford at z ≈ 18..28)
         CircleObstacle { x: -11.4, z: -48.0, radius: 1.8, label: "river-granite-boulder-n2" },
         CircleObstacle { x: -10.8, z: -26.0, radius: 1.6, label: "river-granite-boulder-n1" },
@@ -2598,17 +2642,21 @@ mod tests {
         let mut saw_road = false;
         let mut saw_community = false;
 
-        // Simple corridor-following steering controller from (-22, 28) -> (345, 56)
+        // Waypoint-guided drive from Forest Campsite (-22, 28) -> Paddy's River Road (41, 72) ->
+        // Community Grounds CG_TERRACE_ANCHOR (52.0, 148.0)
+        let waypoints: [[f64; 2]; 3] = [[12.0, 48.0], [42.0, 82.0], CG_TERRACE_ANCHOR_XZ];
+        let mut wp_idx = 0usize;
         for _ in 0..2400 {
-            let lookahead_x = rig.x + 14.0;
-            let target_z = corridor_road_centreline_z(lookahead_x);
-            let dx = lookahead_x - rig.x;
-            let dz = target_z - rig.z;
+            let [wx, wz] = waypoints[wp_idx];
+            let dx = wx - rig.x;
+            let dz = wz - rig.z;
+            if dx.hypot(dz) < 12.0 && wp_idx + 1 < waypoints.len() {
+                wp_idx += 1;
+            }
             let desired_yaw = (-dx).atan2(-dz);
             let yaw_err = wrap_angle(desired_yaw - rig.yaw);
-            // Positive steer turns right (negative yaw delta)
             let steer = (-yaw_err * 1.4).clamp(-1.0, 1.0);
-            let throttle = if rig.speed_mps < 14.0 { 0.65 } else { 0.15 };
+            let throttle = if rig.speed_mps < 11.0 { 0.65 } else { 0.15 };
 
             rig.step_with_terrain(
                 VehicleInput { throttle, steer, ..Default::default() },
@@ -2630,17 +2678,18 @@ mod tests {
                 CorridorZone::RoadCorridor => saw_road = true,
                 CorridorZone::TownOutskirtsCommunityGrounds => saw_community = true,
             }
-            if rig.x >= 340.0 {
+            if (rig.x - CG_TERRACE_ANCHOR_XZ[0]).hypot(rig.z - CG_TERRACE_ANCHOR_XZ[1]) <= 18.0 {
                 break;
             }
         }
 
         assert!(saw_forest, "trajectory must start in ForestCampsite");
-        assert!(saw_road, "trajectory must traverse RoadCorridor");
+        assert!(saw_road, "trajectory must traverse Paddy's/Cotter RoadCorridor");
         assert!(
-            saw_community && rig.x >= 300.0,
-            "trajectory must reach TownOutskirtsCommunityGrounds, ended at x={:.1}",
-            rig.x
+            saw_community,
+            "trajectory must reach TownOutskirtsCommunityGrounds at (52, 148), ended at ({:.1}, {:.1})",
+            rig.x,
+            rig.z
         );
     }
 
@@ -2675,12 +2724,34 @@ mod tests {
         );
         rig.camera_mode = DriveCameraMode::ChaseFollow;
 
-        // Teleport to Town-Outskirts Community Grounds tour stop
-        rig.teleport_to(330.0, 54.0, -FRAC_PI_2, corridor_height_at);
+        // Teleport to Community Grounds CG_TERRACE_ANCHOR (52.0, 148.0)
+        rig.teleport_to(
+            CG_TERRACE_ANCHOR_XZ[0],
+            CG_TERRACE_ANCHOR_XZ[1],
+            -FRAC_PI_2,
+            corridor_height_at,
+        );
         let t = rig.telemetry();
         assert!(t.active);
         assert!(t.hitch_attached);
         assert_eq!(t.corridor_zone, "TownOutskirtsCommunityGrounds");
+        assert_eq!(
+            surface_type_at(CG_TERRACE_ANCHOR_XZ[0], CG_TERRACE_ANCHOR_XZ[1], 2.25),
+            SurfaceType::GravelTrack
+        );
+        assert_eq!(surface_type_at(-20.0, 148.0, 2.25), SurfaceType::BitumenRoad);
+        assert_eq!(
+            SurfaceType::from_plenum_geomechanics(950.0, 0.0),
+            SurfaceType::BitumenRoad
+        );
+        assert_eq!(
+            SurfaceType::from_plenum_geomechanics(210.0, 0.0),
+            SurfaceType::GravelTrack
+        );
+        assert_eq!(
+            SurfaceType::from_plenum_geomechanics(120.0, 0.25),
+            SurfaceType::Water
+        );
         assert!(t.headlights);
         assert!(t.x.is_finite() && t.y.is_finite() && t.z.is_finite());
     }

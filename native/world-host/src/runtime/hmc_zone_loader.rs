@@ -1341,10 +1341,108 @@ pub(super) async fn fetch_and_mount_hmc_entity(
     Ok(pkg)
 }
 
-/// Batched wave variant of [`fetch_and_mount_hmc_entity`] (`WP-02`, `WP-04`, `WP-09`):
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static HMC_KIT_PHYSICS_SPECS: std::cell::RefCell<BTreeMap<String, super::hmc_physics::ArtefactPhysicsSpec>> =
+        const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+#[cfg(target_arch = "wasm32")]
+fn resolve_or_extract_hmc_physics_spec(
+    id: &str,
+    url: &str,
+    q42_volumes: &[(String, Vec<u8>)],
+) -> super::hmc_physics::ArtefactPhysicsSpec {
+    if let Some(cached) = HMC_KIT_PHYSICS_SPECS.with(|c| c.borrow().get(url).cloned()) {
+        return cached;
+    }
+    if !q42_volumes.is_empty() {
+        let mut scratch_host = qualia_core_db::vibe_host::PoetSnapshot::default();
+        for (key, q42_bytes) in q42_volumes {
+            let _ = super::knowledge::admit(&mut scratch_host, q42_bytes, id, key);
+        }
+        if let Ok(idx) = super::knowledge::QuinIndex::from_host(&scratch_host) {
+            let mut extracted = super::hmc_physics::extract_all_artefact_specs(&idx);
+            if !extracted.is_empty() {
+                let spec = extracted.remove(0);
+                HMC_KIT_PHYSICS_SPECS.with(|c| {
+                    c.borrow_mut().insert(url.to_string(), spec.clone());
+                });
+                return spec;
+            }
+        }
+    }
+
+    let raw_slug = id.strip_prefix("cg-kit-").unwrap_or(id);
+    let mut spec = super::hmc_physics::ArtefactPhysicsSpec {
+        subject: format!("did:q42:design:{raw_slug}"),
+        slug: raw_slug.to_string(),
+        label: raw_slug.replace('-', " "),
+        is_darwinian_taxon: url.starts_with("/intenteco/"),
+        ..Default::default()
+    };
+    if let Some(preset) = super::instruments::civics_kit_hud::CivicsArtefactCard::preset(raw_slug) {
+        spec.subject = preset.did;
+        spec.label = preset.title;
+        spec.length_m = Some(preset.dimensions_m[0]);
+        spec.width_m = Some(preset.dimensions_m[1]);
+        spec.height_m = Some(preset.dimensions_m[2]);
+        spec.curb_mass_kg = Some(preset.curb_mass_kg);
+        spec.substrate = super::hmc_physics::SubstrateKind::parse(&preset.substrate);
+        spec.water_relation = super::hmc_physics::WaterRelation::parse(&preset.water_relation);
+        spec.collision_response =
+            super::hmc_physics::CollisionResponse::parse(&preset.collision_response);
+        spec.mount = super::hmc_physics::MountKind::parse(&preset.mount);
+    } else if spec.is_darwinian_taxon {
+        spec.length_m = Some(1.6);
+        spec.width_m = Some(1.6);
+        spec.height_m = Some(4.5);
+        spec.substrate = Some(super::hmc_physics::SubstrateKind::SoilRooted);
+        spec.water_relation = Some(super::hmc_physics::WaterRelation::AboveGrade);
+        spec.collision_response = Some(super::hmc_physics::CollisionResponse::RootedSway);
+    } else {
+        spec.length_m = Some(2.6);
+        spec.width_m = Some(2.4);
+        spec.height_m = Some(2.4);
+        spec.curb_mass_kg = Some(1_200.0);
+        spec.substrate = Some(super::hmc_physics::SubstrateKind::EngineeredPad);
+        spec.water_relation = Some(super::hmc_physics::WaterRelation::AboveGrade);
+        spec.collision_response = Some(super::hmc_physics::CollisionResponse::StaticStop);
+        spec.mount = Some(super::hmc_physics::MountKind::Fixed);
+    }
+    HMC_KIT_PHYSICS_SPECS.with(|c| {
+        c.borrow_mut().insert(url.to_string(), spec.clone());
+    });
+    spec
+}
+
+#[cfg(target_arch = "wasm32")]
+fn register_placements_in_live_physics(
+    asset_id: &str,
+    spec: &super::hmc_physics::ArtefactPhysicsSpec,
+    placements: &[super::instances::Placement],
+) {
+    for p in placements {
+        let [qx, qy, qz, qw] = p.rotation;
+        let siny_cosp = 2.0 * (qw * qy + qx * qz);
+        let cosy_cosp = 1.0 - 2.0 * (qy * qy + qz * qz);
+        let yaw_rad = siny_cosp.atan2(cosy_cosp);
+        let _ = super::hmc_physics::register_live_hmc_collider(
+            p.id.clone(),
+            asset_id.to_string(),
+            spec.clone(),
+            p.translation,
+            yaw_rad,
+            p.scale,
+        );
+    }
+}
+
+/// Batched wave variant of [`fetch_and_mount_hmc_entity`] (`WP-02`, `WP-04`, `WP-09`, `WP-38`):
 /// - Uses adaptive `HmcFetchPolicy` (`single-LOD .10d`, skipping unused `.emf`/`.m64`/`.qac`);
 /// - Yields `next_animation_frame().await` between sequential KTX2/texture uploads;
 /// - Releases raw `Vec<u8>` buffers from `HMC_PACKAGE_CACHE` once admitted (`AdmittedAssetReceipt`);
+/// - Registers OBB/stem colliders into `hmc_physics` via `register_live_hmc_collider`;
 /// - Suppresses per-kit `force_tick` storms when `emit_force_tick == false`.
 #[cfg(target_arch = "wasm32")]
 #[allow(clippy::too_many_arguments)]
@@ -1360,6 +1458,7 @@ pub(super) async fn fetch_and_mount_hmc_entity_batched(
     host_slot: &std::rc::Rc<std::cell::RefCell<super::dynamic_world::DynamicWorldHost>>,
 ) -> Result<(LoadedHmcPackage, bool), wasm_bindgen::JsValue> {
     let mut pkg = fetch_hmc_package_selective_with_policy(id, url, policy).await?;
+    let physics_spec = resolve_or_extract_hmc_physics_spec(id, url, &pkg.q42_volumes);
 
     // Fast path (`WP-09`): if this `.hmc` at the target LOD was already uploaded and its raw
     // `Vec<u8>` buffers were released to an `AdmittedAssetReceipt`, update placements in 0 bytes!
@@ -1375,7 +1474,7 @@ pub(super) async fn fetch_and_mount_hmc_entity_batched(
                     if existing.placements != placements || existing.sha256 != receipt.sha256 {
                         existing.url = format!("{url}#{entry_key}");
                         existing.sha256 = receipt.sha256.clone();
-                        existing.placements = placements;
+                        existing.placements = placements.clone();
                         mutated = true;
                     }
                 } else {
@@ -1384,13 +1483,16 @@ pub(super) async fn fetch_and_mount_hmc_entity_batched(
                         url: format!("{url}#{entry_key}"),
                         colour,
                         sha256: receipt.sha256.clone(),
-                        placements,
+                        placements: placements.clone(),
                     });
                     mutated = true;
                 }
             }
-            if mutated && emit_force_tick {
-                super::stream::request_coalesced_force_tick();
+            if mutated {
+                register_placements_in_live_physics(id, &physics_spec, &placements);
+                if emit_force_tick {
+                    super::stream::request_coalesced_force_tick();
+                }
             }
             return Ok((pkg, mutated));
         }
@@ -1441,6 +1543,7 @@ pub(super) async fn fetch_and_mount_hmc_entity_batched(
     let mut did_mount = false;
     if let Some((entry_key, payload_10d)) = pkg.primary_10d.take() {
         let payload_len = payload_10d.len();
+        register_placements_in_live_physics(id, &physics_spec, &placements);
         let asset = super::Asset {
             id: id.to_string(),
             url: format!("{url}#{entry_key}"),
@@ -2142,6 +2245,23 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                                     let already_stowed = a.placements.len() == 1
                                         && a.placements[0].id == stowed_id;
                                     if !already_stowed {
+                                        let prev_ids: Vec<String> =
+                                            a.placements.iter().map(|p| p.id.clone()).collect();
+                                        let stowed_spec = resolve_or_extract_hmc_physics_spec(
+                                            &asset_id,
+                                            &a.url,
+                                            &[],
+                                        );
+                                        for pid in prev_ids {
+                                            let _ = super::hmc_physics::register_live_hmc_collider(
+                                                pid,
+                                                asset_id.clone(),
+                                                stowed_spec.clone(),
+                                                [0.0, -500.0, 0.0],
+                                                0.0,
+                                                [0.001, 0.001, 0.001],
+                                            );
+                                        }
                                         a.placements = vec![super::instances::Placement {
                                             id: stowed_id,
                                             translation: [0.0, -500.0, 0.0],
@@ -2211,6 +2331,15 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         {
                             if let Some(sel_lod) = pkg.selected_lod {
                                 kit_lods.insert(slug.clone(), sel_lod);
+                            }
+                            if pkg.transferred_bytes > 0 {
+                                if let Ok(mut w) = state.try_borrow_mut() {
+                                    w.receipt["hmc_zone_loader"]["packages"][&slug] =
+                                        serde_json::json!({
+                                            "transferred_bytes": pkg.transferred_bytes,
+                                            "total_bundle_bytes": pkg.total_bundle_bytes,
+                                        });
+                                }
                             }
                             if changed {
                                 wave_mutated = true;

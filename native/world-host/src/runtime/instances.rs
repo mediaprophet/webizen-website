@@ -35,6 +35,15 @@ struct FastInstancePackScratch {
     last_packed: Vec<u8>,
 }
 
+/// Pure cache key `(upload_asset_count, first_index_sum)` identifying a static GPU mesh upload (`WP-44`).
+#[inline]
+pub fn upload_index_cache_key(upload_asset_count: usize, first_index_sum: u64, covered_indices: u32) -> (usize, u64) {
+    (
+        upload_asset_count,
+        first_index_sum.wrapping_add(u64::from(covered_indices) << 32),
+    )
+}
+
 #[cfg(target_arch = "wasm32")]
 thread_local! {
     static ACTIVE_EPOCH_BAND: std::cell::Cell<Option<(i64, i64)>> = const { std::cell::Cell::new(None) };
@@ -46,6 +55,8 @@ thread_local! {
         std::cell::RefCell::new(std::collections::HashMap::with_capacity(128));
     static FAST_PACK_SCRATCH: std::cell::RefCell<FastInstancePackScratch> =
         std::cell::RefCell::new(FastInstancePackScratch::default());
+    static CACHED_UPLOAD_INDEX_COUNT: std::cell::Cell<Option<((usize, u64), u32)>> =
+        const { std::cell::Cell::new(None) };
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -82,6 +93,7 @@ fn interned_sentinel_semantic_id(part_id: &str) -> u64 {
 
 #[cfg(target_arch = "wasm32")]
 pub(super) fn invalidate_fast_pack_cache() {
+    CACHED_UPLOAD_INDEX_COUNT.with(|c| c.set(None));
     FAST_PACK_SCRATCH.with(|s| {
         let mut ws = s.borrow_mut();
         ws.last_groups.clear();
@@ -802,6 +814,7 @@ pub(super) fn bind_resident_culled_fast(
 
         let mut first_record = 0u32;
         let mut covered_indices = 0u32;
+        let mut first_index_sum = 0u64;
 
         for part in parts {
             let Some(part_id) = part["id"].as_str() else {
@@ -819,6 +832,7 @@ pub(super) fn bind_resident_culled_fast(
             if index_count == 0 {
                 continue;
             }
+            first_index_sum = first_index_sum.wrapping_add(u64::from(first_index));
             covered_indices = covered_indices.max(first_index.saturating_add(index_count));
             let placement_count = asset.map(|a| a.placements.len()).unwrap_or(0);
             let cull_r2 = runtime_cull_radius_m(part, placement_count, q).map(|r| r * r);
@@ -899,7 +913,8 @@ pub(super) fn bind_resident_culled_fast(
             groups.extend([first_index, index_count, start_rec, emitted]);
         }
 
-        if let Some(remainder) = suffix_indices(portal, covered_indices)? {
+        let cache_key = upload_index_cache_key(parts.len(), first_index_sum, covered_indices);
+        if let Some(remainder) = suffix_indices_cached(portal, covered_indices, cache_key)? {
             let sem = interned_placement_semantic_id("urn:webizen:placement:gpu-suffix");
             groups.extend([covered_indices, remainder, first_record, 1]);
             push_instance_with_semantic(
@@ -938,12 +953,38 @@ pub(super) fn bind_resident_culled_fast(
 }
 
 #[cfg(target_arch = "wasm32")]
-fn suffix_indices(portal: &QualiaPortal, covered: u32) -> Result<Option<u32>, JsValue> {
+fn suffix_indices_cached(
+    portal: &QualiaPortal,
+    covered: u32,
+    cache_key: (usize, u64),
+) -> Result<Option<u32>, JsValue> {
+    let gpu_indices = if let Some((k, cached)) = CACHED_UPLOAD_INDEX_COUNT.with(|c| c.get()) {
+        if k == cache_key {
+            cached
+        } else {
+            let fresh = query_portal_index_count(portal)?;
+            CACHED_UPLOAD_INDEX_COUNT.with(|c| c.set(Some((cache_key, fresh))));
+            fresh
+        }
+    } else {
+        let fresh = query_portal_index_count(portal)?;
+        CACHED_UPLOAD_INDEX_COUNT.with(|c| c.set(Some((cache_key, fresh))));
+        fresh
+    };
+    validate_suffix_remainder(gpu_indices, covered)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn query_portal_index_count(portal: &QualiaPortal) -> Result<u32, JsValue> {
     let admitted = portal.scene_render_receipt()?;
     let gpu_indices = js_sys::Reflect::get(&admitted, &"index_count".into())?
         .as_f64()
         .unwrap_or(0.) as u64;
-    let gpu_indices = u32::try_from(gpu_indices).unwrap_or(0);
+    Ok(u32::try_from(gpu_indices).unwrap_or(0))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn validate_suffix_remainder(gpu_indices: u32, covered: u32) -> Result<Option<u32>, JsValue> {
     if gpu_indices <= covered {
         return Ok(None);
     }
@@ -954,6 +995,12 @@ fn suffix_indices(portal: &QualiaPortal, covered: u32) -> Result<Option<u32>, Js
         ));
     }
     Ok(Some(remainder))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn suffix_indices(portal: &QualiaPortal, covered: u32) -> Result<Option<u32>, JsValue> {
+    let gpu_indices = query_portal_index_count(portal)?;
+    validate_suffix_remainder(gpu_indices, covered)
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1255,5 +1302,14 @@ mod tests {
         assert!(is_stowed_scale([-0.01, 1.0, 1.0]));
         assert!(!is_stowed_scale([0.15, 0.15, 0.15]));
         assert!(!is_stowed_scale([1.0, 1.0, 1.0]));
+    }
+
+    #[test]
+    fn upload_index_cache_key_detects_part_and_span_changes() {
+        let k0 = upload_index_cache_key(12, 48_000, 96_000);
+        assert_eq!(k0, upload_index_cache_key(12, 48_000, 96_000));
+        assert_ne!(k0, upload_index_cache_key(13, 48_000, 96_000));
+        assert_ne!(k0, upload_index_cache_key(12, 48_300, 96_000));
+        assert_ne!(k0, upload_index_cache_key(12, 48_000, 99_000));
     }
 }

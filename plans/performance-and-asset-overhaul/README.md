@@ -44,17 +44,22 @@ It resolves **nine systemic production failure pillars** verified across `webize
 
 ---
 
-## Wave-1 Execution Status Summary (2026-12-23)
+## Wave-1 & Wave-2 Track-A Execution Status Summary (2026-12-23)
 
 - **Wave 1 Track-A Swarm (`9` workers + `3` independent `supervisor-auditor` sign-off gates): COMPLETED & PUSHED**
   - `mediaprophet/etalon` (`0.0.41.6`): `b147359` (`240/240` unit tests + `wasm32` check + `33/33` Linux/Windows CI jobs green)
-  - `mediaprophet/qualiaDB` (`0.0.41.6`): `0e6d75ca` + `WP-37` WASM capability profile fix (`51/51` render tests + all `6/6` WASM CI profiles green)
+  - `mediaprophet/qualiaDB` (`0.0.41.6`): `0e6d75ca` + `b35b72c0` `WP-37` WASM capability profile fix (`51/51` render tests + all `6/6` WASM CI profiles green)
   - `mediaprophet/hypermedia-production` (`0.0.41.6`): `fc1a5ac` (`33/33` domain `.m64`, `.hmc` TOC, flora LOD, watercourse & `1,186`-morphism tests green)
-  - `mediaprophet/synth` (`0.0.41.6`): `cba33bb` + `etalon` `b147359` pin (`cargo check --lib` green)
-  - `mediaprophet/webizen-website` (`main`): `fcd6c1b` (plan pack), `75e462f` (`101/101` unit tests, `webizen_world_bg.wasm` shrunk **`25.13 MB → 13.63 MB` (`-45.8%`)**, `_site` shrunk **`195.74 MiB → 56.02 MiB` (`-71.4%`)**, GitHub Pages & Cloudflare deploy workflows green) + `WP-37` `cloudflare.yml` & `_headers` cache coherence fix
-- **Next Steps Before & During Local Handover:**
-  1. **Track-A Wave 2 ([Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md), `WP-38` → `WP-50`):** Execute remaining pushable `mediaprophet/*` runtime seam completions, multi-actor GPU skinning/compressed-KTX2/cluster-lights/Reverse-Z polish, and `synth` Track-B CLI subcommands (`WP-49`/`WP-50`).
-  2. **Track-B Local Session ([Plan 12](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md)):** Paste the ready-made first prompt into a local session with external GitHub org + Cloudflare R2 credentials to publish regenerated `.hmc`/`.10d`/`.m64`/`.ktx2` packages and `https://assets.webizen.au`.
+  - `mediaprophet/synth` (`0.0.41.6`): `cba33bb` + `7a2d040` `etalon` pin (`cargo check --lib` green)
+  - `mediaprophet/webizen-website` (`main`): `fcd6c1b` (plan pack), `75e462f` (`101/101` unit tests, `webizen_world_bg.wasm` shrunk **`25.13 MB → 13.63 MB` (`-45.8%`)**, `_site` shrunk **`195.74 MiB → 56.02 MiB` (`-71.4%`)**) + `ff2681a` `WP-37` `cloudflare.yml` & `_headers` cache coherence fix
+- **Wave 2 Track-A Swarm ([Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md), `WP-37` → `WP-49`, `7` workers + `Supervisor Gate 2A` & `Supervisor Gate 2B`): COMPLETED & PUSHED**
+  - `mediaprophet/etalon` (`0.0.41.6`): `08692d68dfcf3017c57196ddb680480165305b47` (Reverse-Z infinite projection `perspective_rh_reverse_z_infinite` / `pose_6dof_view_projection_reverse_z` / `orbit_view_projection_hor_plus_reverse_z`, dual-convention `unproject_screen_ray`, and S-bend channel-tangent `water.wgsl` flow + `RIV-03` false sawtooth foam gating; `98/98` `spatial_math`, `28/28` `water`)
+  - `mediaprophet/qualiaDB` (`0.0.41.6`): `983330604fce6b1ccbb7a9356ca31bd6408ea1b2` (multi-actor palette-offset GPU PGA motor skinning in `SceneMeshAccum`/`scene_animation.rs`/`skinning.rs`, native compressed `BC`/`ETC2`/`ASTC` KTX2 GPU upload, `.10d` `TXVR` `0x0412` reader, stowed-sentinel CSM shadow culling, `QualiaPortal::{set_scene_lights_packed, clear_scene_lights, camera_pose_vectors, set_camera_near_plane, set_ground_cutaway_opacity, update_mesh_instance_slice}`; `75/75` render tests + `wasm32` `portal` & `wasm-webcivics` green)
+  - `mediaprophet/hypermedia-production` (`0.0.41.6`): `e6ae57955ad7bdbfe0aaf9a3bbb2a21552220e35` (`ktx2_hmc_cooker.rs` PNG->KTX2 alpha-coverage mip-pyramid cooking, `upgrade_hmc.rs` TOC `mip_prefix_lengths`/`inline_envelope` + embedded `.m64` upgrade, `upgrade_10d.rs` flora LOD donor texture re-binding + `TXVR`; `36/36` tests green)
+  - `mediaprophet/synth` (`0.0.41.6`): `6fdfa171267c7ef1573662f3385a768181731deb` (`discover.rs` false-`UpToDate` fix + `AssetArtifactKind::M64`, `live_backend.rs`, and `synth build-cotter-watercourse` CLI; `9/9` CLI tests green)
+  - `mediaprophet/webizen-website` (`main`): Wave-2 runtime seam completion (`hmc_physics` floating-pontoon deck & tree sway flush, live `PlenumWorld` `.m64` & 4-stratum `1834..2050` ground + `world_grid` `TileInstance64` placements, `RIV-06` space-return water fix, `CameraDirector` `380 ms` `SE(3)` quaternion SLERP transitions + Field Guide `[data-focus-species]` fix + `Hor+` pick fallback + all 3 `site/world/**/*.vibe` scripts, `(52, 148)` vehicle road/oval unification + uniform Jayco camper + 28-joint `ExplorerCharacter`/`SeatedDriver` IK deltas + dusk/night `set_scene_lights_packed`, concurrent `[slug, slug#lod2]` flora distance rings, `20 Hz` 6-DOF `AudioListener` + `-12 dB` narrator ducking + `.qac` `audio-cues.json`, bilateral SHA-256 `"lungs"`/`"kidneys"`, live Rhizosphere ground cutaway, and rebuilt `wasm-opt -Oz` WASM bundle; `103/103` unit tests green)
+- **Remaining Track-B Handover (Requires External-Org Git + Cloudflare R2 Credentials Locally):**
+  - Paste the ready-made first prompt in **[Plan 12 (`12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md`)](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md)** into a local session to run `synth build-cotter-watercourse` & `synth upgrade-assets` (`WP-50`) across `intenteco/*`, `qualia-poiesis/*`, `humancentrichealth/*`, and `WebCivics/australian-history`, publish `https://assets.webizen.au` (`COEP: require-corp` CORS + `CORP: cross-origin`), and sync final SHA-256 manifests.
 
 ---
 

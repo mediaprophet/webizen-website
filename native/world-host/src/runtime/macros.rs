@@ -42,6 +42,22 @@ const KEY_S: u8 = 2;
 const KEY_W: u8 = 4;
 const KEY_E: u8 = 8;
 
+#[inline]
+fn macro_terrain_height_at(x: f64, z: f64) -> f64 {
+    #[cfg(target_arch = "wasm32")]
+    {
+        super::play::live_ground_at(x, z, None)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        super::locomotion::safe_walk_ground_height(
+            x,
+            z,
+            super::locomotion::catchment_height_at(x, z),
+        )
+    }
+}
+
 #[derive(Clone, Copy)]
 struct Group {
     id_hash: u64,
@@ -596,6 +612,12 @@ impl Live {
         let mut offset = self.travel_offset();
         offset[0] += dx * len;
         offset[2] += dz * len;
+        let world_x = (self.origin[0] + offset[0]) as f64;
+        let world_z = (self.origin[2] + offset[2]) as f64;
+        let dy = (macro_terrain_height_at(world_x, world_z)
+            - macro_terrain_height_at(self.origin[0] as f64, self.origin[2] as f64))
+            as f32;
+        offset[1] = if dy.is_finite() { dy } else { 0. };
         self.travel_from = offset;
         self.travel_to = offset;
         self.pose_travel = 1.;
@@ -677,7 +699,11 @@ impl Live {
             return Ok(false);
         }
         self.sync_parked();
-        let dest = [x - self.origin[0], 0., z - self.origin[2]];
+        let dy = (macro_terrain_height_at(x as f64, z as f64)
+            - macro_terrain_height_at(self.origin[0] as f64, self.origin[2] as f64))
+            as f32;
+        let dy = if dy.is_finite() { dy } else { 0. };
+        let dest = [x - self.origin[0], dy, z - self.origin[2]];
         for i in 0..3 {
             let a = self.travel_from[i];
             let b = self.travel_to[i];

@@ -26,6 +26,10 @@ pub const MAX_COCKPIT_HEAD_YAW_RAD: f64 = 2.007_128_6;
 pub const MAX_COCKPIT_HEAD_PITCH_RAD: f64 = 0.785_398_2;
 /// Maximum bounded G-force head compliance inside CockpitDriver (`±3.5 cm`).
 pub const MAX_G_FORCE_COMPLIANCE_M: f64 = 0.035;
+/// Smooth `camera_director` blend duration on `C`-key drive camera mode cycle (`ms`, `WP-42`).
+pub const MODE_CYCLE_TRANSITION_MS: f64 = 320.0;
+/// Smooth `camera_director` blend duration on `F`-key vehicle enter/exit (`ms`, `WP-42`).
+pub const VEHICLE_ENTER_EXIT_TRANSITION_MS: f64 = 420.0;
 /// Maximum turn look-ahead yaw lead (radians, ~16 degrees).
 pub const MAX_LOOK_AHEAD_YAW_RAD: f64 = 0.28;
 /// Default auto-recenter delay after manual mouse orbit (seconds).
@@ -294,6 +298,13 @@ impl GtaChaseCamera {
         self.last_mode = Some(snap.mode);
         self.reset_orbit();
         self.initialized = true;
+    }
+
+    /// Snap internal chase/cockpit rig state for a `C`-key camera mode cycle while returning
+    /// the newly active `DriveCameraMode` for `camera_director` SLERP transition (`WP-42`).
+    pub fn prepare_mode_cycle(&mut self, rig: &VehicleRig) -> DriveCameraMode {
+        self.snap_to_rig(rig);
+        rig.camera_mode
     }
 
     /// Apply manual mouse-orbit / cockpit head-look delta (radians). Resets auto-recenter timer.

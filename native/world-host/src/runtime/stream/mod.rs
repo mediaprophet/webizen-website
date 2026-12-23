@@ -1288,6 +1288,71 @@ pub fn select_species_lod_asset_excluding(
         .find(|cand| !cand.url.is_empty() && !excluded_shas.contains(&cand.sha256))
 }
 
+/// Far-ring `Lod2` cutoff distance (metres) for concurrent multi-LOD flora partitioning (`WP-45`).
+pub fn far_lod2_partition_cutoff_m(tier_id: &str) -> f32 {
+    match tier_id.trim().to_ascii_lowercase().as_str() {
+        "tier-a" | "tiera" | "tier_a" | "a" => 110.0,
+        "tier-b" | "tierb" | "tier_b" | "b" => 75.0,
+        _ => 25.0,
+    }
+}
+
+/// Partition a flora species' placements into disjoint `(near_mid_ring, far_lod2_ring)` sets (`WP-45`).
+/// When placements span both the near/mid ring (`<= cutoff_m`, e.g. hero `< 38 m` on `TierA` or
+/// `< 20 m` on `TierB`) and the far background ring (`> cutoff_m`), returns non-empty near and far
+/// vectors so `<slug>` (`lod0`/`lod1`) and `<slug>#lod2` (`lod2`) render concurrently with zero
+/// duplicate placement IDs. If all placements fall into a single ring, returns `(all, empty)`.
+pub fn partition_species_distance_rings(
+    cam_target: [f32; 3],
+    placements: &[Placement],
+    tier_id: &str,
+) -> (Vec<Placement>, Vec<Placement>) {
+    if placements.len() < 2 {
+        return (placements.to_vec(), Vec::new());
+    }
+    let cutoff_m = far_lod2_partition_cutoff_m(tier_id);
+    let cutoff_sq = cutoff_m * cutoff_m;
+    let mut near_mid = Vec::new();
+    let mut far_lod2 = Vec::new();
+    for p in placements {
+        let dx = p.translation[0] as f32 - cam_target[0];
+        let dy = p.translation[1] as f32 - cam_target[1];
+        let dz = p.translation[2] as f32 - cam_target[2];
+        if dx * dx + dy * dy + dz * dz <= cutoff_sq {
+            near_mid.push(p.clone());
+        } else {
+            far_lod2.push(p.clone());
+        }
+    }
+    if near_mid.is_empty() || far_lod2.is_empty() {
+        (placements.to_vec(), Vec::new())
+    } else {
+        (near_mid, far_lod2)
+    }
+}
+
+/// Candidate `.10d` URLs for subterranean rhizosphere root-system streaming (`WP-48`).
+pub fn candidate_rhizosphere_urls(species: &SpeciesCatalogEntry) -> Vec<String> {
+    let mut urls = Vec::new();
+    if let Some(ref rhizo) = species.rhizosphere {
+        if !rhizo.url.trim().is_empty() {
+            urls.push(rhizo.url.trim().to_string());
+        }
+    }
+    if species.kingdom.eq_ignore_ascii_case("flora") && !species.slug.trim().is_empty() {
+        let slug = species.slug.trim();
+        for cand in [
+            format!("/intenteco/{slug}/dist/{slug}-rhizosphere.10d"),
+            format!("/intenteco/{slug}/dist/rhizosphere.10d"),
+        ] {
+            if !urls.iter().any(|u| u == &cand) {
+                urls.push(cand);
+            }
+        }
+    }
+    urls
+}
+
 fn species_tint(kingdom: &str, rhizosphere: bool) -> [f32; 4] {
     if rhizosphere {
         [0.42, 0.88, 0.72, 1.0]
@@ -1568,6 +1633,24 @@ fn install_stream_hooks() {
     evict_cb.forget();
 
     let _ = js_sys::Reflect::set(&win, &JsValue::from_str("__webizenStreamHooks"), &hooks);
+
+    // Wake the catchment streaming loop immediately whenever Rhizosphere X-Ray toggles (`WP-48`).
+    let rhizo_wake_win = wasm_bindgen::closure::Closure::wrap(Box::new(move |_e: web_sys::Event| {
+        STREAM_COMMANDS.with(|q| {
+            q.borrow_mut().force_tick = true;
+        });
+    }) as Box<dyn FnMut(web_sys::Event)>);
+    let _ = win.add_event_listener_with_callback(
+        "webizen:rhizosphere-toggle",
+        rhizo_wake_win.as_ref().unchecked_ref(),
+    );
+    if let Some(d) = win.document() {
+        let _ = d.add_event_listener_with_callback(
+            "webizen:rhizosphere-toggle",
+            rhizo_wake_win.as_ref().unchecked_ref(),
+        );
+    }
+    rhizo_wake_win.forget();
 }
 
 /// Drain any queued `window.__webizenStreamHooks` calls or `window.__webizenStreamCmd` directives.
@@ -2254,6 +2337,8 @@ pub(super) fn spawn_catchment_streaming_loop(
         let mut asset_sha_by_id: HashMap<String, String> = HashMap::new();
         let mut asset_texture_shas: BTreeMap<String, Vec<String>> = BTreeMap::new();
         let mut failed_lod_shas: BTreeSet<String> = BTreeSet::new();
+        let mut discovered_rhizo_lods: HashMap<String, SpeciesLodAsset> = HashMap::new();
+        let mut probed_missing_rhizo_slugs: BTreeSet<String> = BTreeSet::new();
         let mut hydrated_textures: BTreeSet<([u8; 32], u8)> = BTreeSet::new();
         let mut initial_uploaded = false;
         let mut last_cam = [f32::MAX; 3];
@@ -2359,7 +2444,15 @@ pub(super) fn spawn_catchment_streaming_loop(
                                 )
                                 || is_hmc_zone_kit)
                             && !ewm.selection.ids.iter().any(|id| id == &a.id)
-                            && !ewm.catalog.species.iter().any(|sp| sp.slug == a.id)
+                            && !ewm.catalog.species.iter().any(|sp| {
+                                sp.slug == a.id
+                                    || a.id
+                                        .strip_suffix("#lod2")
+                                        .is_some_and(|base| base == sp.slug)
+                                    || a.id
+                                        .strip_suffix("-rhizosphere")
+                                        .is_some_and(|base| base == sp.slug)
+                            })
                     })
                     .cloned()
                     .collect();
@@ -2418,10 +2511,12 @@ pub(super) fn spawn_catchment_streaming_loop(
 
             let (terrain_id, terrain_lod_label, terrain_url, terrain_sha, terrain_bytes, terrain_tris) =
                 select_catchment_terrain_for_tier(&tier_id, &terrain_spec);
-            let ground_opacity = 1.0_f32;
+            let ground_opacity = if rhizo_active { 0.42_f32 } else { 1.0_f32 };
 
             let mut desired: Vec<selection::DesiredAsset> = Vec::new();
             let mut meta_map: BTreeMap<String, StreamAssetMeta> = BTreeMap::new();
+            let mut tick_ring_partitions: BTreeMap<String, (Vec<Placement>, Vec<Placement>)> =
+                BTreeMap::new();
 
             // 1. Pinned upgraded 600 m catchment terrain (single unified river surface is owned
             //    exclusively by QualiaPortal's `water.wgsl` `.hmc` bundle — never mount the legacy
@@ -2626,12 +2721,16 @@ pub(super) fn spawn_catchment_streaming_loop(
                 if fast_vehicle_motion && target_lod == selection::LodLevel::Lod0 {
                     target_lod = selection::LodLevel::Lod1;
                 }
-                let mut chosen = select_species_lod_asset_excluding(
-                    sp,
-                    target_lod,
-                    rhizo_active,
-                    &failed_lod_shas,
-                );
+                let mut chosen = if failed_lod_shas.is_empty() {
+                    select_species_lod_asset(sp, target_lod, rhizo_active)
+                } else {
+                    select_species_lod_asset_excluding(
+                        sp,
+                        target_lod,
+                        rhizo_active,
+                        &failed_lod_shas,
+                    )
+                };
                 if let Some(ref lod_asset) = chosen {
                     if !is_sha_cached(&lod_asset.sha256, &admitted_receipts) {
                         if uncached_scheduled >= max_fetches {
@@ -2657,7 +2756,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                         }
                     }
                 }
+                let mut primary_sha_opt: Option<String> = None;
                 if let Some(lod_asset) = chosen {
+                    primary_sha_opt = Some(lod_asset.sha256.clone());
                     desired.push(selection::DesiredAsset {
                         id: sp.slug.clone(),
                         lod_level: target_lod,
@@ -2676,9 +2777,162 @@ pub(super) fn spawn_catchment_streaming_loop(
                         },
                     );
                 }
-                if rhizo_active && sp.kingdom.eq_ignore_ascii_case("flora") {
-                    if let Some(ref rhizo_lod) = sp.rhizosphere {
-                        let rhizo_id = format!("{}-rhizosphere", sp.slug);
+
+                // Concurrent multi-LOD flora distance rings (`WP-45`): when placements span both
+                // near/mid (`lod0`/`lod1`) and far (`lod2`) bands simultaneously, mount `<slug>#lod2`
+                // alongside `<slug>` with disjoint placement partitions!
+                if target_lod != selection::LodLevel::Lod2
+                    && sp.kingdom.eq_ignore_ascii_case("flora")
+                    && primary_sha_opt.is_some()
+                {
+                    if let Some(all_ps) = species_placements.get(&sp.slug) {
+                        let (near_ps, far_ps) =
+                            partition_species_distance_rings(cam_target, all_ps, &tier_id);
+                        if !near_ps.is_empty() && !far_ps.is_empty() {
+                            let far_id = format!("{}#lod2", sp.slug);
+                            if !manual_evict_set.contains(&far_id) {
+                                let far_cand = if failed_lod_shas.is_empty() {
+                                    select_species_lod_asset(
+                                        sp,
+                                        selection::LodLevel::Lod2,
+                                        false,
+                                    )
+                                } else {
+                                    select_species_lod_asset_excluding(
+                                        sp,
+                                        selection::LodLevel::Lod2,
+                                        false,
+                                        &failed_lod_shas,
+                                    )
+                                };
+                                if let Some(far_lod) = far_cand.filter(|fl| {
+                                    primary_sha_opt.as_deref() != Some(fl.sha256.as_str())
+                                }) {
+                                    let cached_far =
+                                        is_sha_cached(&far_lod.sha256, &admitted_receipts);
+                                    if cached_far || uncached_scheduled < max_fetches {
+                                        if !cached_far {
+                                            uncached_scheduled += 1;
+                                        }
+                                        tick_ring_partitions
+                                            .insert(sp.slug.clone(), (near_ps, far_ps));
+                                        desired.push(selection::DesiredAsset {
+                                            id: far_id.clone(),
+                                            lod_level: selection::LodLevel::Lod2,
+                                            bytes: far_lod.bytes,
+                                            triangles: far_lod.triangles,
+                                            pinned: false,
+                                        });
+                                        meta_map.insert(
+                                            far_id,
+                                            StreamAssetMeta {
+                                                url: far_lod.url,
+                                                sha256: far_lod.sha256,
+                                                colour: species_tint(&sp.kingdom, false),
+                                                bytes: far_lod.bytes,
+                                                triangles: far_lod.triangles,
+                                            },
+                                        );
+                                    } else {
+                                        deferred_fetch_remaining = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Subterranean Rhizosphere X-Ray root streaming (`WP-48`): queue catalogued
+                // `sp.rhizosphere` or dynamically probe `dist/<slug>-rhizosphere.10d` /
+                // `dist/rhizosphere.10d` for nearby focal flora when X-Ray is active.
+                if rhizo_active && sp.kingdom.eq_ignore_ascii_case("flora") && dist_m <= 85.0 {
+                    let rhizo_id = format!("{}-rhizosphere", sp.slug);
+                    let mut effective_rhizo = sp
+                        .rhizosphere
+                        .clone()
+                        .or_else(|| discovered_rhizo_lods.get(&sp.slug).cloned());
+
+                    if effective_rhizo.is_none()
+                        && dist_m <= 65.0
+                        && !probed_missing_rhizo_slugs.contains(&sp.slug)
+                        && uncached_scheduled < max_fetches
+                    {
+                        let mut found_lod = None;
+                        for logical_rhizo in candidate_rhizosphere_urls(sp) {
+                            for cand_url in super::candidate_fetch_urls(&logical_rhizo) {
+                                if let Ok(raw_bytes) =
+                                    fetch_candidate_bytes(&cand_url, 16 * 1024 * 1024, None).await
+                                {
+                                    if raw_bytes.len() >= 4
+                                        && raw_bytes[..4] == MAGIC_10D
+                                    {
+                                        if let Ok((final_sha, attested)) = admit_and_cache_hmc_10d(
+                                            &rhizo_id,
+                                            &logical_rhizo,
+                                            &raw_bytes,
+                                        ) {
+                                            found_lod = Some(SpeciesLodAsset {
+                                                tier: "rhizosphere".into(),
+                                                distance_band: "rhizosphere".into(),
+                                                url: logical_rhizo.clone(),
+                                                remote_url: cand_url,
+                                                sha256: final_sha,
+                                                bytes: attested.len() as u64,
+                                                triangles: 2_400,
+                                                vertices: 3_600,
+                                                aabb: None,
+                                            });
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if found_lod.is_some() {
+                                break;
+                            }
+                        }
+                        if let Some(lod_spec) = found_lod {
+                            uncached_scheduled += 1;
+                            if let Some(all_ps) = species_placements.get(&sp.slug) {
+                                let rhizo_placements: Vec<Placement> = all_ps
+                                    .iter()
+                                    .map(|p| {
+                                        let n = catchment_normal_at(
+                                            p.translation[0],
+                                            p.translation[2],
+                                        );
+                                        let slope = catchment_slope_rad_at(
+                                            p.translation[0],
+                                            p.translation[2],
+                                        );
+                                        bury_rhizosphere_placement(p, n, slope)
+                                    })
+                                    .collect();
+                                if let Ok(mut w) = state.try_borrow_mut() {
+                                    let rhizo_asset = Asset {
+                                        id: rhizo_id.clone(),
+                                        url: lod_spec.url.clone(),
+                                        colour: species_tint(&sp.kingdom, true),
+                                        sha256: lod_spec.sha256.clone(),
+                                        placements: rhizo_placements,
+                                    };
+                                    if let Some(ex) =
+                                        w.scene.assets.iter_mut().find(|a| a.id == rhizo_id)
+                                    {
+                                        *ex = rhizo_asset;
+                                    } else {
+                                        w.scene.assets.push(rhizo_asset);
+                                    }
+                                }
+                            }
+                            discovered_rhizo_lods.insert(sp.slug.clone(), lod_spec.clone());
+                            effective_rhizo = Some(lod_spec);
+                        } else {
+                            probed_missing_rhizo_slugs.insert(sp.slug.clone());
+                        }
+                    }
+
+                    if let Some(ref rhizo_lod) = effective_rhizo {
                         if !manual_evict_set.contains(&rhizo_id)
                             && !failed_lod_shas.contains(&rhizo_lod.sha256)
                         {
@@ -2770,6 +3024,37 @@ pub(super) fn spawn_catchment_streaming_loop(
                 && rhizo_active == last_rhizo
                 && place_id == last_place
             {
+                if !tick_ring_partitions.is_empty() {
+                    if let Ok(mut w) = state.try_borrow_mut() {
+                        let resident_set: BTreeSet<String> =
+                            ledger.resident_ids().into_iter().collect();
+                        let mut ring_mutated = false;
+                        for (slug, (near_ps, far_ps)) in &tick_ring_partitions {
+                            let far_id = format!("{slug}#lod2");
+                            if resident_set.contains(slug) && resident_set.contains(&far_id) {
+                                if let Some(near_a) =
+                                    w.scene.assets.iter_mut().find(|a| &a.id == slug)
+                                {
+                                    if near_a.placements != *near_ps {
+                                        near_a.placements = near_ps.clone();
+                                        ring_mutated = true;
+                                    }
+                                }
+                                if let Some(far_a) =
+                                    w.scene.assets.iter_mut().find(|a| a.id == far_id)
+                                {
+                                    if far_a.placements != *far_ps {
+                                        far_a.placements = far_ps.clone();
+                                        ring_mutated = true;
+                                    }
+                                }
+                            }
+                        }
+                        if ring_mutated {
+                            super::instances::invalidate_fast_pack_cache();
+                        }
+                    }
+                }
                 last_cam = cam_target;
                 publish_stream_stats(&stats);
                 continue;
@@ -2845,7 +3130,8 @@ pub(super) fn spawn_catchment_streaming_loop(
                     let failed_sink = failed_shas_sink.clone();
                     let errs = fetch_errors.clone();
                     let pool = worker_pool.clone();
-                    let is_species = species_slug_lookup.contains(&req_id);
+                    let base_slug = req_id.strip_suffix("#lod2").unwrap_or(&req_id);
+                    let is_species = species_slug_lookup.contains(base_slug);
                     let p = wasm_bindgen_futures::future_to_promise(async move {
                         let outcome = if let Some((hmc_url, entry_key)) = req_url.split_once('#') {
                             super::hmc_zone_loader::fetch_hmc_single_entry_10d(
@@ -2929,11 +3215,12 @@ pub(super) fn spawn_catchment_streaming_loop(
                 let normalized_len = normalized.len();
                 let mut asset_tex_hexes = Vec::new();
 
+                let base_id = id.strip_suffix("#lod2").unwrap_or(id.as_str());
                 if id == CATCHMENT_TERRAIN_LOD0_ID
                     || id == CATCHMENT_TERRAIN_LOD1_ID
                     || id == CATCHMENT_WATER_ID
                     || id.starts_with("cg-kit-")
-                    || species_slug_set.contains(id.as_str())
+                    || species_slug_set.contains(base_id)
                 {
                     let hint_url = meta.url.split('#').next().unwrap_or(&meta.url).to_string();
                     for (digest, role, cutoff) in
@@ -2971,8 +3258,10 @@ pub(super) fn spawn_catchment_streaming_loop(
                 tick_admitted_lens.push((sha_norm, normalized_len));
                 actual_bytes += normalized_len as u64;
                 actual_triangles += meta.triangles;
-                if species_slug_set.contains(id.as_str()) {
-                    uploaded_species_slugs.push(id.clone());
+                if species_slug_set.contains(base_id)
+                    && !uploaded_species_slugs.iter().any(|s| s == base_id)
+                {
+                    uploaded_species_slugs.push(base_id.to_string());
                 } else if id.ends_with("-rhizosphere") {
                     rhizo_mounted += 1;
                 }
@@ -3074,15 +3363,88 @@ pub(super) fn spawn_catchment_streaming_loop(
                                 if let Ok(upload_receipt) = serde_json::from_str::<Value>(&json_str) {
                                     w.upload = upload_receipt.clone();
                                     w.receipt["upload"] = upload_receipt.clone();
+                                    let mounted_part_ids: BTreeSet<String> = upload_receipt
+                                        .get("parts")
+                                        .and_then(Value::as_array)
+                                        .map(|parts| {
+                                            parts
+                                                .iter()
+                                                .filter_map(|p| {
+                                                    p.get("id")
+                                                        .and_then(Value::as_str)
+                                                        .map(ToString::to_string)
+                                                })
+                                                .collect()
+                                        })
+                                        .unwrap_or_default();
+
                                     for id in &ordered_ids {
-                                        if let (Some(meta), Some(existing)) = (
-                                            meta_map.get(id),
-                                            w.scene.assets.iter_mut().find(|a| &a.id == id),
-                                        ) {
-                                            existing.url = meta.url.clone();
-                                            existing.sha256 = meta.sha256.clone();
+                                        if let Some(meta) = meta_map.get(id) {
+                                            if let Some(existing) =
+                                                w.scene.assets.iter_mut().find(|a| &a.id == id)
+                                            {
+                                                existing.url = meta.url.clone();
+                                                existing.sha256 = meta.sha256.clone();
+                                                existing.colour = meta.colour;
+                                            } else if id.ends_with("#lod2") {
+                                                w.scene.assets.push(Asset {
+                                                    id: id.clone(),
+                                                    url: meta.url.clone(),
+                                                    colour: meta.colour,
+                                                    sha256: meta.sha256.clone(),
+                                                    placements: Vec::new(),
+                                                });
+                                            }
                                         }
                                     }
+
+                                    // Synchronize disjoint near/mid (`<slug>`) and far (`<slug>#lod2`)
+                                    // placement rings on `w.scene.assets` (`WP-45`).
+                                    for sp in &catalog_species {
+                                        if !sp.kingdom.eq_ignore_ascii_case("flora") {
+                                            continue;
+                                        }
+                                        let Some(all_ps) = species_placements.get(&sp.slug) else {
+                                            continue;
+                                        };
+                                        let far_id = format!("{}#lod2", sp.slug);
+                                        let both_mounted = mounted_part_ids.contains(&sp.slug)
+                                            && mounted_part_ids.contains(&far_id);
+                                        if let (true, Some((near_ps, far_ps))) = (
+                                            both_mounted,
+                                            tick_ring_partitions.get(&sp.slug),
+                                        ) {
+                                            if let Some(near_a) =
+                                                w.scene.assets.iter_mut().find(|a| a.id == sp.slug)
+                                            {
+                                                near_a.placements = near_ps.clone();
+                                            }
+                                            if let Some(far_a) =
+                                                w.scene.assets.iter_mut().find(|a| a.id == far_id)
+                                            {
+                                                far_a.placements = far_ps.clone();
+                                            }
+                                        } else {
+                                            if let Some(near_a) =
+                                                w.scene.assets.iter_mut().find(|a| a.id == sp.slug)
+                                            {
+                                                if near_a.placements.len() != all_ps.len() {
+                                                    near_a.placements = all_ps.clone();
+                                                }
+                                            }
+                                            if let Some(far_a) =
+                                                w.scene.assets.iter_mut().find(|a| a.id == far_id)
+                                            {
+                                                far_a.placements = vec![Placement {
+                                                    id: format!("stowed-far-{}", sp.slug),
+                                                    translation: [0.0, -500.0, 0.0],
+                                                    rotation: [0.0, 0.0, 0.0, 1.0],
+                                                    scale: [0.001, 0.001, 0.001],
+                                                }];
+                                            }
+                                        }
+                                    }
+
                                     let scene = w.scene.clone();
                                     let overlay = w.macros.clone();
                                     match super::instances::bind_budgeted_resident(
@@ -3101,20 +3463,6 @@ pub(super) fn spawn_catchment_streaming_loop(
                                                 .unwrap_or(actual_triangles);
                                             let terrain_mounted =
                                                 upload_has_catchment_terrain(&upload_receipt);
-                                            let mounted_part_ids: BTreeSet<String> = upload_receipt
-                                                .get("parts")
-                                                .and_then(Value::as_array)
-                                                .map(|parts| {
-                                                    parts
-                                                        .iter()
-                                                        .filter_map(|p| {
-                                                            p.get("id")
-                                                                .and_then(Value::as_str)
-                                                                .map(ToString::to_string)
-                                                        })
-                                                        .collect()
-                                                })
-                                                .unwrap_or_default();
                                             let confirmed_species: Vec<String> =
                                                 if mounted_part_ids.is_empty() {
                                                     uploaded_species_slugs.clone()
@@ -3123,6 +3471,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                                                         .iter()
                                                         .filter(|slug| {
                                                             mounted_part_ids.contains(slug.as_str())
+                                                                || mounted_part_ids.contains(
+                                                                    &format!("{slug}#lod2"),
+                                                                )
                                                         })
                                                         .cloned()
                                                         .collect()
@@ -3390,11 +3741,12 @@ pub(super) fn spawn_catchment_streaming_loop(
 #[cfg(test)]
 mod tests {
     use super::{
-        admitted_asset_receipt, ewm_streaming_enabled, filter_base_ids_for_catchment,
-        is_legacy_replaced_by_catchment, normalize_asset_cdn_origin, prioritize_asset_candidates,
+        admitted_asset_receipt, candidate_rhizosphere_urls, ewm_streaming_enabled,
+        filter_base_ids_for_catchment, is_legacy_replaced_by_catchment,
+        normalize_asset_cdn_origin, partition_species_distance_rings, prioritize_asset_candidates,
         record_admitted_asset_receipt, select_catchment_terrain_for_tier,
         select_species_effective_lod, select_species_lod_asset, selection, strip_angle_brackets,
-        unquote_rdf_literal, CatchmentTerrainSpec, SpeciesCatalogEntry, SpeciesLodAsset,
+        unquote_rdf_literal, CatchmentTerrainSpec, Placement, SpeciesCatalogEntry, SpeciesLodAsset,
         CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID, TIER_B_HERO_LOD0_MAX_BYTES,
     };
 
@@ -3670,5 +4022,44 @@ mod tests {
         let rec = admitted_asset_receipt(&sha).expect("lightweight receipt present");
         assert!(rec.uploaded);
         assert_eq!(rec.byte_len, 312_400);
+    }
+
+    #[test]
+    fn partitions_multi_ring_flora_placements_disjointly_and_builds_rhizosphere_candidates() {
+        let mk_p = |id: &str, x: f64, z: f64| Placement {
+            id: id.into(),
+            translation: [x, 4.0, z],
+            rotation: [0.0, 0.0, 0.0, 1.0],
+            scale: [1.0, 1.0, 1.0],
+        };
+        let placements = vec![
+            mk_p("gum-hero-12m", 12.0, 0.0),
+            mk_p("gum-mid-55m", 55.0, 0.0),
+            mk_p("gum-far-135m", 135.0, 0.0),
+            mk_p("gum-far-180m", 0.0, 180.0),
+        ];
+        let (near_a, far_a) = partition_species_distance_rings([0.0, 4.0, 0.0], &placements, "tier-a");
+        assert_eq!(near_a.len(), 2);
+        assert_eq!(far_a.len(), 2);
+        assert!(near_a.iter().all(|p| !far_a.iter().any(|q| q.id == p.id)));
+
+        let (near_b, far_b) = partition_species_distance_rings([0.0, 4.0, 0.0], &placements, "tier-b");
+        assert_eq!(near_b.len(), 2);
+        assert_eq!(far_b.len(), 2);
+
+        // Single-ring species does not split unnecessarily
+        let close_only = vec![mk_p("gum-a", 10.0, 0.0), mk_p("gum-b", 22.0, 0.0)];
+        let (single_near, single_far) =
+            partition_species_distance_rings([0.0, 4.0, 0.0], &close_only, "tier-a");
+        assert_eq!(single_near.len(), 2);
+        assert!(single_far.is_empty());
+
+        let mut gum = sample_species_entry();
+        gum.rhizosphere = None;
+        let rhizo_urls = candidate_rhizosphere_urls(&gum);
+        assert!(rhizo_urls
+            .contains(&"/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-rhizosphere.10d".into()));
+        assert!(rhizo_urls
+            .contains(&"/intenteco/eucalyptus-camaldulensis/dist/rhizosphere.10d".into()));
     }
 }

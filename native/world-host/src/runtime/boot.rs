@@ -284,7 +284,7 @@ pub async fn boot() -> Result<(), JsValue> {
     portal.set_preserve_authored_frame(true);
     portal.set_tensor_projection_enabled(false);
     portal.set_ambient_enabled(false);
-    portal.set_camera_near_plane(0.05)?;
+    portal.set_camera_near_plane(0.05);
     portal.set_sky_preset(settings["sky_preset"].as_u64().unwrap_or(1) as u32);
     let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone()).map_err(err)?;
     portal.set_lighting(sun[0], sun[1], sun[2], sun[3], sun[4]);

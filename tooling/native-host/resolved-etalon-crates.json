@@ -3,144 +3,144 @@
     "name": "etalon",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon/Cargo.toml"
+    "manifest_path": "etalon/etalon/Cargo.toml"
   },
   {
     "name": "etalon-agent",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-agent/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-agent/Cargo.toml"
   },
   {
     "name": "etalon-core",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-core/Cargo.toml"
+    "manifest_path": "etalon/etalon-core/Cargo.toml"
   },
   {
     "name": "etalon-core-deps-wasm",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-core/platform-deps/wasm/Cargo.toml"
+    "manifest_path": "etalon/etalon-core/platform-deps/wasm/Cargo.toml"
   },
   {
     "name": "etalon-hal",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-hal/Cargo.toml"
+    "manifest_path": "etalon/etalon-hal/Cargo.toml"
   },
   {
     "name": "etalon-inference",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-inference/Cargo.toml"
   },
   {
     "name": "etalon-inference-contract",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference-contract/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-inference-contract/Cargo.toml"
   },
   {
     "name": "etalon-inference-kernel",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference-kernel/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-inference-kernel/Cargo.toml"
   },
   {
     "name": "etalon-model",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-model/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-model/Cargo.toml"
   },
   {
     "name": "etalon-nquin",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-nquin/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-nquin/Cargo.toml"
   },
   {
     "name": "etalon-prism-bridge",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-prism-bridge/Cargo.toml"
+    "manifest_path": "etalon/etalon-prism-bridge/Cargo.toml"
   },
   {
     "name": "etalon-render",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-render/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-render/Cargo.toml"
   },
   {
     "name": "etalon-resources",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-resources/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-resources/Cargo.toml"
   },
   {
     "name": "etalon-sense-core",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-sense-core/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-sense-core/Cargo.toml"
   },
   {
     "name": "etalon-signal",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-signal/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-signal/Cargo.toml"
   },
   {
     "name": "etalon-sim",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-sim/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-sim/Cargo.toml"
   },
   {
     "name": "etalon-sync",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-sync/Cargo.toml"
+    "manifest_path": "etalon/etalon-sync/Cargo.toml"
   },
   {
     "name": "etalon-tensor",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-tensor/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-tensor/Cargo.toml"
   },
   {
     "name": "etalon-types",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-types/Cargo.toml"
+    "manifest_path": "etalon/etalon-types/Cargo.toml"
   },
   {
     "name": "etalon-vibe",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-vibe/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-vibe/Cargo.toml"
   },
   {
     "name": "etalon-wasm",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-wasm/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-wasm/Cargo.toml"
   },
   {
     "name": "etalon-wgsl-forge",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-wgsl-forge/Cargo.toml"
+    "manifest_path": "etalon/crates/etalon-wgsl-forge/Cargo.toml"
   },
   {
     "name": "prism",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/prism/Cargo.toml"
+    "manifest_path": "etalon/prism/Cargo.toml"
   },
   {
     "name": "prism-types",
     "version": "0.0.3",
     "source": null,
-    "manifest_path": "/home/antigravity/mediaprophet/etalon/prism-types/Cargo.toml"
+    "manifest_path": "etalon/prism-types/Cargo.toml"
   }
 ]

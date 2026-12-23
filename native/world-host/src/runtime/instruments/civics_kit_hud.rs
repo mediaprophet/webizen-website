@@ -337,7 +337,7 @@ impl CivicsArtefactCard {
         card
     }
 
-    /// Representative kit presets grounded in `C:\github\poiesis\_civics_asset_logic.py`.
+    /// Representative kit presets grounded in `poiesis/_civics_asset_logic.py`.
     pub fn preset(slug: &str) -> Option<Self> {
         let clean = slug.trim();
         let mut card = match clean {

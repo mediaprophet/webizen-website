@@ -6,7 +6,7 @@
   "source_files": [
     {
       "path": "native/world-host/src/camera_boundary.rs",
-      "sha256": "c6956dcc67d829beefbc3817e75031f6e53abeb80dd63cb909ca137c1be4df18"
+      "sha256": "e706db858eb802cdd832952099bf14b5340ab453aea65a7205d3fd3958570c21"
     },
     {
       "path": "native/world-host/src/graph.rs",
@@ -70,7 +70,11 @@
     },
     {
       "path": "native/world-host/src/runtime/boot.rs",
-      "sha256": "46b757dec187fa6fbdd82a9cb95d8c370d31fd5ab6b4f18e056f7796f5e145c0"
+      "sha256": "f462d33f5b4273e154136b2241273dfcd2395cd936bf487b023999cc52a22132"
+    },
+    {
+      "path": "native/world-host/src/runtime/camera_director.rs",
+      "sha256": "116d0e40484546488ebcd852e83b75dbc758b6b0dca77cef34c07aaf7cebe6ca"
     },
     {
       "path": "native/world-host/src/runtime/catalog.rs",
@@ -78,7 +82,7 @@
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies.rs",
-      "sha256": "f115af06539a46245fe9fd609abea3feeb7ca4ed75b0974c9269da8bbdabf513"
+      "sha256": "d20926499d74e4e9d688687c0ad39dd4bfb2cf926c5c34c9cb9b13ddc56b123d"
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky.rs",
@@ -86,7 +90,7 @@
     },
     {
       "path": "native/world-host/src/runtime/character.rs",
-      "sha256": "43a5bdc1c0a06df106551dd159887b3e8fa5c41d86f73eaae0b48fb22471144b"
+      "sha256": "ed3c79fda52540038dfa52404a9fcc8869a163de082da1b50979df7f7f694d26"
     },
     {
       "path": "native/world-host/src/runtime/civics_sim.rs",
@@ -134,15 +138,15 @@
     },
     {
       "path": "native/world-host/src/runtime/history_dossier.rs",
-      "sha256": "388e129837d33fe52800ac24c29916fd6633feacd1a162972d7a3d6efc814e2a"
+      "sha256": "50b182c63e6c17ffbe7a40318e5856969f6420c45101fc270ad65f3e285d57c0"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics.rs",
-      "sha256": "fb6a1574133c1a41cd743343e5564e73dd3f6fa3c73e77f54e72b449811d99b6"
+      "sha256": "4dbb83c41aa24b8eb5a7da4d74042b58c307eb57f11ded9ed313563b3bb124d2"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader.rs",
-      "sha256": "9f5db02c53d5bc3ce7e1941db1ad7c25b026910db95d9f362157a7bc04805614"
+      "sha256": "cc8add437266a4ad687299bb055087bff433e2a54ba7260025cf1eb107467bac"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome.rs",
@@ -154,11 +158,11 @@
     },
     {
       "path": "native/world-host/src/runtime/instances.rs",
-      "sha256": "b47c647bb4c7a694a07349aea1511bea7c271e2d8ca2d521b598be5d4f306583"
+      "sha256": "1f6f5cde2b2ccae80dbcdb5ba33908fff5b9f810e01141d039e9bf83211086d4"
     },
     {
       "path": "native/world-host/src/runtime/instruments/civics_kit_hud.rs",
-      "sha256": "1c60ad8941d892a898564b9fdb9f9b59cca1987a380644c01b2089e7943f3059"
+      "sha256": "a4790e89bbb69a1a85490b67b9adb740960e97d6f8ef12acc05c02f1d8c33121"
     },
     {
       "path": "native/world-host/src/runtime/instruments/data.rs",
@@ -198,7 +202,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species.rs",
-      "sha256": "9f3624eeff6290e0ad5c7a46a5b3ddc79c1a5b055db7625631010816e37181f1"
+      "sha256": "fbac5828197b42c5bfcc77daa41026dd2025d71721a844f6214acb6ef2a541d1"
     },
     {
       "path": "native/world-host/src/runtime/instruments/star_taxi_hud.rs",
@@ -226,11 +230,11 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion.rs",
-      "sha256": "2920651adb7bdbbd55b0ff9c8f8d543ad3e5c6c53b335f85e5eab31d64b00407"
+      "sha256": "5faf504b2c50b0b779cf43a3fb46b8574825aca2530c5332d8fbf1099d685995"
     },
     {
       "path": "native/world-host/src/runtime/macros.rs",
-      "sha256": "9c0b3337f65ff081f56f78697119f452bc4c85c58ad5587ac8ce8dda3ea19f27"
+      "sha256": "2339d1d7e3e8dc1caa7af3edbe655a20c2372be1ccc026ec14b8d9669c064a20"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames.rs",
@@ -238,7 +242,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play.rs",
-      "sha256": "74db316c5ea8a46d2fc316cc9eef6ed53d99b6dfb72a61fd1875932fb698de5a"
+      "sha256": "7801544717dc379b6a9c53ae6438513dcd8289323bb72dfa5890edeb765c2743"
     },
     {
       "path": "native/world-host/src/runtime/plenum_actor.rs",
@@ -262,11 +266,11 @@
     },
     {
       "path": "native/world-host/src/runtime/plenum_world.rs",
-      "sha256": "e96a80f5fe818c5533c3a20796c68fb99e3221a61b980178d3e2767f13636d50"
+      "sha256": "b8ed431f56aff66e3bf2aea9ba816e87d95844de91d9571a636761ae98b7b35d"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world_expansion.rs",
-      "sha256": "cb5da7a50ca66aa895f3d47262bcffa727f46994a838f6c708ec25b7943d3986"
+      "sha256": "0da00019c9d199943e913517d3f6a7cd5e62cd0c66831a32bba96945cff64a1d"
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler.rs",
@@ -294,7 +298,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/mod.rs",
-      "sha256": "7b1d6e8af0ffd40e7dece461f84a1e6b4491915ff18e1999bffd7c192f654db1"
+      "sha256": "fb058db9050c1c25e4ba69e32b38bd8658af031cf762bb7b712ed460ba70e49c"
     },
     {
       "path": "native/world-host/src/runtime/stream/selection.rs",
@@ -330,11 +334,11 @@
     },
     {
       "path": "native/world-host/src/runtime/vehicle.rs",
-      "sha256": "0b2553f446eec256091072f70a3e35f5c8b23ea83f61fd14dcb3db63d991584b"
+      "sha256": "43e927424b575cae7632b2022b6aef93948da9b630df04f7b88ecc13a5b3f4b7"
     },
     {
       "path": "native/world-host/src/runtime/vehicle_camera.rs",
-      "sha256": "8097f6af7a4832f42c281f575c11dc203a58807ddc298ce7bcce2cda306cc1f9"
+      "sha256": "44de6ff68ea345cdfb2614fa37203926dfb6af092a81728a28f3fd460b178c19"
     },
     {
       "path": "native/world-host/src/runtime/wildlife_yield.rs",
@@ -342,11 +346,11 @@
     },
     {
       "path": "native/world-host/src/runtime/world_grid.rs",
-      "sha256": "af715f64b6d3ed25d8ea7d6add188ef3f981c22071d3e52add7372fa35ca355a"
+      "sha256": "1c5921831790f29975886e58845263667a880e1b627f4da5ce4ff00c20716c71"
     },
     {
       "path": "native/world-host/src/runtime.rs",
-      "sha256": "f2d91c8a0f32b430307564a1272f79458e92c56cfb1d43aadf30e1932fed92ae"
+      "sha256": "155aa1be35b92edbc01699d5547fb1ae6418d043897601d7d74ad68b20a96e9f"
     }
   ],
   "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
@@ -357,24 +361,24 @@
   "authored_javascript_world_logic": false,
   "outputs": [
     {
-      "path": "/home/antigravity/mediaprophet/webizen-website/site/pkg/native-world/webizen_world.js",
-      "bytes": 426455,
-      "sha256": "bd3fd4a7b30bbcdfe70e35fedc1ea66595ea4c57f3f51ec4b451ec7bb5313edc"
+      "path": "site/pkg/native-world/webizen_world.js",
+      "bytes": 428652,
+      "sha256": "0627a1544542a68ced9a8b67cebf22f0af062a32138a899271020b0f96a93111"
     },
     {
-      "path": "/home/antigravity/mediaprophet/webizen-website/site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 13627229,
-      "sha256": "5c7c0833ffa1b7d92ee0044912d27dc7447525c84c329787b0e82d50618b43c9"
+      "path": "site/pkg/native-world/webizen_world_bg.wasm",
+      "bytes": 13730770,
+      "sha256": "81808c9ce5d6efd46ce029012f9a535ac0ad663eaee3a9f7b8209ab63b109455"
     },
     {
-      "path": "/home/antigravity/mediaprophet/webizen-website/site/pkg/native-world/webizen_world.d.ts",
-      "bytes": 151241,
-      "sha256": "0c736b18e4e82c2a45c40916bad6609ea60b196850e260b9b7c6050ad8ce2398"
+      "path": "site/pkg/native-world/webizen_world.d.ts",
+      "bytes": 152970,
+      "sha256": "dd7e2beb3721d1f79c3bb27bbe786f64e5eb83d2f993429ffe243b7d7407aac9"
     },
     {
-      "path": "/home/antigravity/mediaprophet/webizen-website/site/pkg/native-world/webizen_world_bg.wasm.d.ts",
-      "bytes": 46725,
-      "sha256": "c11a9ee1ca0cb2d885f12c9e43e0a0663b53f3fe991e17a5c3afeca369bde21b"
+      "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
+      "bytes": 47160,
+      "sha256": "8dc0f4bc0b99b6c2d7124708113d2e6148e28769f40b836915bdc4796a275b83"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -383,16 +387,16 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 13627229,
-      "sha256": "5c7c0833ffa1b7d92ee0044912d27dc7447525c84c329787b0e82d50618b43c9"
+      "bytes": 13730770,
+      "sha256": "81808c9ce5d6efd46ce029012f9a535ac0ad663eaee3a9f7b8209ab63b109455"
     },
-    "generated_loader_sha256": "bd3fd4a7b30bbcdfe70e35fedc1ea66595ea4c57f3f51ec4b451ec7bb5313edc",
-    "host_source_fingerprint": "500a2b88dcf3460e219ca5eef58a752841af0e9d02422fede8121872f025e50e",
+    "generated_loader_sha256": "0627a1544542a68ced9a8b67cebf22f0af062a32138a899271020b0f96a93111",
+    "host_source_fingerprint": "81a29f5ebe51dfc6053069849cc94dda12e57fdb9f428cfe8d70b31f1eee32ff",
     "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
-      "revision": "b147359999bbcfca9875b5c68a2e9fd693132dd9",
-      "source_kind": "local path patches of C:/github/etalon at git revision b147359999bbcfca9875b5c68a2e9fd693132dd9",
+      "revision": "08692d68dfcf3017c57196ddb680480165305b47",
+      "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 08692d68dfcf3017c57196ddb680480165305b47",
       "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
       "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
       "resolved_crates": [
@@ -400,145 +404,145 @@
           "name": "etalon",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon/Cargo.toml"
+          "manifest_path": "etalon/etalon/Cargo.toml"
         },
         {
           "name": "etalon-agent",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-agent/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-agent/Cargo.toml"
         },
         {
           "name": "etalon-core",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-core/Cargo.toml"
+          "manifest_path": "etalon/etalon-core/Cargo.toml"
         },
         {
           "name": "etalon-core-deps-wasm",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-core/platform-deps/wasm/Cargo.toml"
+          "manifest_path": "etalon/etalon-core/platform-deps/wasm/Cargo.toml"
         },
         {
           "name": "etalon-hal",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-hal/Cargo.toml"
+          "manifest_path": "etalon/etalon-hal/Cargo.toml"
         },
         {
           "name": "etalon-inference",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-inference/Cargo.toml"
         },
         {
           "name": "etalon-inference-contract",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference-contract/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-inference-contract/Cargo.toml"
         },
         {
           "name": "etalon-inference-kernel",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference-kernel/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-inference-kernel/Cargo.toml"
         },
         {
           "name": "etalon-model",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-model/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-model/Cargo.toml"
         },
         {
           "name": "etalon-nquin",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-nquin/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-nquin/Cargo.toml"
         },
         {
           "name": "etalon-prism-bridge",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-prism-bridge/Cargo.toml"
+          "manifest_path": "etalon/etalon-prism-bridge/Cargo.toml"
         },
         {
           "name": "etalon-render",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-render/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-render/Cargo.toml"
         },
         {
           "name": "etalon-resources",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-resources/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-resources/Cargo.toml"
         },
         {
           "name": "etalon-sense-core",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-sense-core/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-sense-core/Cargo.toml"
         },
         {
           "name": "etalon-signal",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-signal/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-signal/Cargo.toml"
         },
         {
           "name": "etalon-sim",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-sim/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-sim/Cargo.toml"
         },
         {
           "name": "etalon-sync",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-sync/Cargo.toml"
+          "manifest_path": "etalon/etalon-sync/Cargo.toml"
         },
         {
           "name": "etalon-tensor",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-tensor/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-tensor/Cargo.toml"
         },
         {
           "name": "etalon-types",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-types/Cargo.toml"
+          "manifest_path": "etalon/etalon-types/Cargo.toml"
         },
         {
           "name": "etalon-vibe",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-vibe/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-vibe/Cargo.toml"
         },
         {
           "name": "etalon-wasm",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-wasm/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-wasm/Cargo.toml"
         },
         {
           "name": "etalon-wgsl-forge",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-wgsl-forge/Cargo.toml"
+          "manifest_path": "etalon/crates/etalon-wgsl-forge/Cargo.toml"
         },
         {
           "name": "prism",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/prism/Cargo.toml"
+          "manifest_path": "etalon/prism/Cargo.toml"
         },
         {
           "name": "prism-types",
           "version": "0.0.3",
           "source": null,
-          "manifest_path": "/home/antigravity/mediaprophet/etalon/prism-types/Cargo.toml"
+          "manifest_path": "etalon/prism-types/Cargo.toml"
         }
       ],
       "resolved_wasm_provider_crates": 24,
@@ -546,17 +550,17 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "0e6d75ca996e184e4d4f504411e25212ffaefd45",
+      "revision": "983330604fce6b1ccbb7a9356ca31bd6408ea1b2",
       "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "1ba1f3be982ac0fe87f9e9c03f17e13c7c94d21e3d1a53dc496f2e66be476410",
-      "source_file_count": 4109
+      "source_fingerprint": "52b688f348a8073f4f5a88e9b120a7836239d4a36c72eb8f20469e45fadac9ef",
+      "source_file_count": 4110
     },
     "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
   },
   "qualified_bundle": {
-    "path": "/home/antigravity/mediaprophet/webizen-website/site/pkg/native-world/qualified/3a89aa1290f7eb5a129732f268262f47d61f76b3909726d675ff1045479e8137",
-    "identity_sha256": "3a89aa1290f7eb5a129732f268262f47d61f76b3909726d675ff1045479e8137",
+    "path": "site/pkg/native-world/qualified/ae5f69c63a5a54c3fb9e49526ebf2b198ee55a85c4d22545a52bbfa7f4e9b2ce",
+    "identity_sha256": "ae5f69c63a5a54c3fb9e49526ebf2b198ee55a85c4d22545a52bbfa7f4e9b2ce",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

@@ -2,6 +2,7 @@ pub mod activity;
 mod admission;
 pub mod anvil_output_guard;
 mod boot;
+pub mod camera_director;
 mod catalog;
 pub mod character;
 pub mod civics_sim;
@@ -378,48 +379,62 @@ pub(super) fn apply_scene_water(
             portal.set_water_obstacles_packed(&hyd.obstacles_packed)?;
         }
     }
-    // Australian summer baseflow: keep the Cotter River strictly inside its natural creek bed
-    // (`|x - catchment_river_x(z)| <= 8.5 m`) and completely dry across the campsite clearing.
-    let mut summer_positions = water.positions.clone();
-    for v in summer_positions.chunks_exact_mut(3) {
-        v[1] -= 0.34_f32;
+    let (mut min_z, mut max_z) = (f32::INFINITY, f32::NEG_INFINITY);
+    for v in water.positions.chunks_exact(3) {
+        if v[2].is_finite() {
+            min_z = min_z.min(v[2]);
+            max_z = max_z.max(v[2]);
+        }
     }
-    let mut summer_indices = Vec::with_capacity(water.indices.len());
-    for tri in water.indices.chunks_exact(3) {
-        let mut inside_campsite_or_bank = false;
-        let mut cx = 0.0_f64;
-        let mut cz = 0.0_f64;
-        let mut count = 0.0_f64;
-        for &idx in tri {
-            let base = (idx as usize) * 3;
-            if base + 2 < summer_positions.len() {
-                let x = summer_positions[base] as f64;
-                let z = summer_positions[base + 2] as f64;
-                cx += x;
-                cz += z;
-                count += 1.0;
-                let d_camp = (x + 20.5).hypot(z - 28.5);
-                let river_dist = (x - locomotion::catchment_river_x(z)).abs();
-                if d_camp < 22.0 || river_dist > 8.5 {
-                    inside_campsite_or_bank = true;
-                    break;
+    let z_span = if max_z >= min_z { max_z - min_z } else { 0.0 };
+    let admitted = if z_span >= 500.0 {
+        // Full-span (>= 500 m, e.g. 610 m) spline-ribbon watercourse with tucked bank skirts:
+        // preserve 100% of authored triangles with zero sawtooth deletion (`WP-40`).
+        portal.set_water_geometry(&water.positions, &water.indices)?
+    } else {
+        // Legacy < 500 m strip fallback: keep Cotter River inside its natural creek bed
+        // (`|x - catchment_river_x(z)| <= 8.5 m`) and dry across the campsite clearing.
+        let mut summer_positions = water.positions.clone();
+        for v in summer_positions.chunks_exact_mut(3) {
+            v[1] -= 0.34_f32;
+        }
+        let mut summer_indices = Vec::with_capacity(water.indices.len());
+        for tri in water.indices.chunks_exact(3) {
+            let mut inside_campsite_or_bank = false;
+            let mut cx = 0.0_f64;
+            let mut cz = 0.0_f64;
+            let mut count = 0.0_f64;
+            for &idx in tri {
+                let base = (idx as usize) * 3;
+                if base + 2 < summer_positions.len() {
+                    let x = summer_positions[base] as f64;
+                    let z = summer_positions[base + 2] as f64;
+                    cx += x;
+                    cz += z;
+                    count += 1.0;
+                    let d_camp = (x + 20.5).hypot(z - 28.5);
+                    let river_dist = (x - locomotion::catchment_river_x(z)).abs();
+                    if d_camp < 22.0 || river_dist > 8.5 {
+                        inside_campsite_or_bank = true;
+                        break;
+                    }
                 }
             }
-        }
-        if !inside_campsite_or_bank && count > 0.5 {
-            cx /= count;
-            cz /= count;
-            if (cx + 20.5).hypot(cz - 28.5) < 22.0
-                || (cx - locomotion::catchment_river_x(cz)).abs() > 8.5
-            {
-                inside_campsite_or_bank = true;
+            if !inside_campsite_or_bank && count > 0.5 {
+                cx /= count;
+                cz /= count;
+                if (cx + 20.5).hypot(cz - 28.5) < 22.0
+                    || (cx - locomotion::catchment_river_x(cz)).abs() > 8.5
+                {
+                    inside_campsite_or_bank = true;
+                }
+            }
+            if !inside_campsite_or_bank {
+                summer_indices.extend_from_slice(tri);
             }
         }
-        if !inside_campsite_or_bank {
-            summer_indices.extend_from_slice(tri);
-        }
-    }
-    let admitted = portal.set_water_geometry(&summer_positions, &summer_indices)?;
+        portal.set_water_geometry(&summer_positions, &summer_indices)?
+    };
     if admitted && water.hydrology.is_none() {
         let cfg = &settings["water"];
         let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
@@ -446,8 +461,9 @@ fn set_space_water_hidden(w: &mut World, hide: bool) -> Result<(), JsValue> {
             w.water_hidden_for_space = true;
         }
     } else if w.water_hidden_for_space {
-        if let Some(water) = &w.scene.water {
-            w.portal.set_water_geometry(&water.positions, &water.indices)?;
+        if let Some(water) = w.scene.water.clone() {
+            let settings = w.receipt["presentation_settings"].clone();
+            apply_scene_water(&mut w.portal, &water, &settings)?;
         }
         w.water_hidden_for_space = false;
     }
@@ -599,7 +615,7 @@ pub(crate) fn wrap_angle_pi_f32(a: f32) -> f32 {
     (a + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
 }
 
-fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
+pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
         return;
     }
@@ -660,6 +676,31 @@ fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
 fn set_camera(w: &mut World) -> Result<(), JsValue> {
     clamp_camera_to_ground_in_local_enu(&mut w.camera);
     let c = &w.camera;
+    if camera_director::is_transition_active() {
+        let (target_eye, target_quat) =
+            camera_director::orbit_camera_to_pose_6dof(c.target, c.yaw, c.pitch, c.zoom);
+        let near_m = if c.zoom <= 0.35 { 0.04 } else { 0.05 };
+        camera_director::apply_pose_with_transition(
+            &mut w.portal,
+            w.last_frame.max(now()),
+            target_eye,
+            target_quat,
+            45.0,
+            near_m,
+            w.reduced,
+        );
+        if !camera_director::is_transition_active() {
+            return w.portal.set_camera_target(
+                c.yaw,
+                c.pitch,
+                c.zoom,
+                c.target[0],
+                c.target[1],
+                c.target[2],
+            );
+        }
+        return Ok(());
+    }
     w.portal.set_camera_target(
         c.yaw,
         c.pitch,
@@ -1583,16 +1624,17 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         for i in 0..3 {
             w.camera.target[i] += (c.target[i] - w.camera.target[i]) * blend;
         }
-        if wrap_angle_pi_f32(old.yaw - w.camera.yaw).abs()
-            + (old.pitch - w.camera.pitch).abs()
-            + (old.zoom - w.camera.zoom).abs()
-            + old
-                .target
-                .iter()
-                .zip(w.camera.target)
-                .map(|(a, b)| (a - b).abs())
-                .sum::<f32>()
-            > 0.00001
+        if camera_director::is_transition_active()
+            || wrap_angle_pi_f32(old.yaw - w.camera.yaw).abs()
+                + (old.pitch - w.camera.pitch).abs()
+                + (old.zoom - w.camera.zoom).abs()
+                + old
+                    .target
+                    .iter()
+                    .zip(w.camera.target)
+                    .map(|(a, b)| (a - b).abs())
+                    .sum::<f32>()
+                > 0.00001
         {
             w.portal.set_camera_fov(45.0);
             set_camera(&mut w)?;
@@ -1610,8 +1652,19 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     }
     let cam_alt_m = locomotion::with_core_mut(|core| core.altitude_m())
         .max((w.camera.target[1] as f64 + w.camera.zoom as f64).max(0.0));
-    w.portal
-        .set_camera_far_plane(celestial_bodies::recommended_camera_far_plane_m(cam_alt_m));
+    let (near_m, far_m) = celestial_bodies::recommended_camera_near_far_m(cam_alt_m);
+    let _ = w.portal.set_camera_near_plane(near_m);
+    w.portal.set_camera_far_plane(far_m);
+    if w.frames % 3 == 0 {
+        let pose_9 = w.portal.camera_pose_vectors();
+        if pose_9.len() == 9 {
+            let _ = instruments::species::sync_audio_listener_pose_6dof(
+                &pose_9,
+                play::is_vehicle_active(),
+                false,
+            );
+        }
+    }
     let tick_res = w.portal.tick(canvas, dt);
     w.timings.record(now() - submission_start, interval);
     if interval.is_finite() && (1.0..=250.0).contains(&interval) {

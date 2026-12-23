@@ -401,9 +401,44 @@ impl ToroidalClipmapState {
         altitude_m: f64,
         plenum: &PlenumWorld,
     ) -> ClipmapUpdateSummary {
+        self.update_camera_with_plenum_and_fallback(cam_x, cam_z, altitude_m, plenum, None)
+    }
+
+    /// Update the 5-ring toroidal clipmap against [`PlenumWorld`] with an optional analytical
+    /// `(elev_m, fluid_depth_m, flow_xy_mps)` fallback used while `catchment-600m.m64` is streaming.
+    pub fn update_camera_with_plenum_and_fallback(
+        &mut self,
+        cam_x: f64,
+        cam_z: f64,
+        altitude_m: f64,
+        plenum: &PlenumWorld,
+        fallback_fn: Option<&dyn Fn(f64, f64) -> (f64, f64, [f32; 2])>,
+    ) -> ClipmapUpdateSummary {
         let mut summary = self.update_camera_origin(cam_x, cam_z, altitude_m);
-        let center_has_m64 = plenum.has_m64_coverage_at(summary.camera_xz[0], summary.camera_xz[1]);
-        let center_strata = plenum.sample_four_strata(summary.camera_xz[0], summary.camera_xz[1]);
+
+        let sample_cell = |x: f64, z: f64| {
+            if plenum.has_m64_coverage_at(x, z) || fallback_fn.is_none() {
+                plenum.sample_four_strata(x, z)
+            } else if let Some(fb) = fallback_fn {
+                let (fb_elev, fb_depth, fb_flow) = fb(x, z);
+                plenum.strata_evaluator.evaluate_at(
+                    x,
+                    z,
+                    &plenum.clock,
+                    fb_elev,
+                    fb_depth,
+                    fb_flow,
+                    super::plenum_world::DEFAULT_NATURAL_REGOLITH_SHEAR_KPA,
+                    true,
+                )
+            } else {
+                plenum.sample_four_strata(x, z)
+            }
+        };
+
+        let center_has_m64 =
+            plenum.has_m64_coverage_at(summary.camera_xz[0], summary.camera_xz[1]);
+        let center_strata = sample_cell(summary.camera_xz[0], summary.camera_xz[1]);
         let dominant_conf = evaluate_cell_epistemic_confidence(
             &plenum.clock,
             center_has_m64,
@@ -416,7 +451,7 @@ impl ToroidalClipmapState {
         }
 
         // Sample an interactive 16x16 (`4.8 m x 4.8 m`) focus lattice inside Ring 0 around the
-        // camera at 30 cm resolution (`ATOMIC_CELL_SIZE_M`) whenever Ring 0 shifts or initializes.
+        // camera at 30 cm resolution (`ATOMIC_CELL_SIZE_M`).
         self.morphology_instances.clear();
         let step = ATOMIC_CELL_SIZE_M as f64;
         let base_x = (summary.camera_xz[0] / step).floor() * step - 8.0 * step;
@@ -426,16 +461,15 @@ impl ToroidalClipmapState {
             for ix in 0..16 {
                 let x = base_x + (ix as f64 + 0.5) * step;
                 let z = base_z + (iz as f64 + 0.5) * step;
-                let c = plenum.sample_four_strata(x, z);
-                let h_nw = plenum.sample_four_strata(x - 0.5 * step, z - 0.5 * step).effective_elevation_m;
-                let h_ne = plenum.sample_four_strata(x + 0.5 * step, z - 0.5 * step).effective_elevation_m;
-                let h_sw = plenum.sample_four_strata(x - 0.5 * step, z + 0.5 * step).effective_elevation_m;
-                let h_se = plenum.sample_four_strata(x + 0.5 * step, z + 0.5 * step).effective_elevation_m;
+                let c = sample_cell(x, z);
+                let h_nw = sample_cell(x - 0.5 * step, z - 0.5 * step).effective_elevation_m;
+                let h_ne = sample_cell(x + 0.5 * step, z - 0.5 * step).effective_elevation_m;
+                let h_sw = sample_cell(x - 0.5 * step, z + 0.5 * step).effective_elevation_m;
+                let h_se = sample_cell(x + 0.5 * step, z + 0.5 * step).effective_elevation_m;
 
                 let max_c = h_nw.max(h_ne).max(h_sw).max(h_se);
                 let min_c = h_nw.min(h_ne).min(h_sw).min(h_se);
                 let slope = (max_c - min_c) / step;
-                // Diagonal curvature departure from a single bilinear quad:
                 let bilinear_diag = ((h_nw + h_se) - (h_ne + h_sw)).abs();
 
                 let classified: Option<(&'static str, u32, u8)> = if c.fluid_depth_m > 0.04 {
@@ -449,11 +483,10 @@ impl ToroidalClipmapState {
                     Some(("river-cut-bank", 1, 4))
                 } else if c.earthwork_weight_01 > 0.25 && (slope > 0.14 || bilinear_diag > 0.015) {
                     let emf_id = if c.effective_shear_kpa >= 600.0 { 7 } else { 8 };
-                    Some(("concrete-kerb-channel", 4, emf_id))
+                    Some(("bevelled-kerb", 4, emf_id))
                 } else if slope > 0.62 {
                     Some(("coastal-sea-cliff", 6, 3))
                 } else {
-                    // Smooth ground remains on the GPU toroidal clipmap (0 `.10d` base-tile instances!).
                     None
                 };
 
@@ -512,6 +545,35 @@ impl ToroidalClipmapState {
         summary
     }
 
+    /// Convert active Ring 0 [`TileInstance64`] cells matching `slug` into `(id, translation, rotation, scale)` poses.
+    pub fn instance_poses_for_slug(
+        &self,
+        slug: &str,
+    ) -> Vec<(String, [f64; 3], [f64; 4], [f64; 3])> {
+        let mut out = Vec::new();
+        for (idx, inst) in self.morphology_instances.iter().enumerate() {
+            if archetype_slug_for_gpu_id(inst.archetype_gpu_id) != slug {
+                continue;
+            }
+            let (t, r, s) = tile_instance_to_pose(inst);
+            out.push((format!("wg-{slug}-{idx}"), t, r, s));
+        }
+        out
+    }
+
+    #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+    pub(crate) fn placements_for_slug(&self, slug: &str) -> Vec<super::instances::Placement> {
+        self.instance_poses_for_slug(slug)
+            .into_iter()
+            .map(|(id, translation, rotation, scale)| super::instances::Placement {
+                id,
+                translation,
+                rotation,
+                scale,
+            })
+            .collect()
+    }
+
     /// Drain pending lazy `.10d` base-tile slugs requested by Ring 0 morphology instancing.
     pub fn take_pending_lazy_archetypes(&mut self) -> Vec<String> {
         let out: Vec<String> = self.pending_lazy_archetypes.iter().cloned().collect();
@@ -525,9 +587,73 @@ impl ToroidalClipmapState {
     }
 }
 
+/// Canonical neutral `30 cm` `.10d` base-tile slug corresponding to `archetype_gpu_id`.
+#[inline]
+pub const fn archetype_slug_for_gpu_id(archetype_gpu_id: u32) -> &'static str {
+    match archetype_gpu_id {
+        1 => "river-cut-bank",
+        2 => "water-surface-riffle",
+        3 => "lake-littoral-shelf",
+        4 => "bevelled-kerb",
+        5 => "bay-mudflat",
+        6 => "coastal-sea-cliff",
+        7 => "coastal-beach-swash",
+        8 => "biogenic-aperture",
+        _ => "flat-level",
+    }
+}
+
+/// Convert a 64-byte [`TileInstance64`] GPU cell into `(translation, rotation_quat, scale)`.
+pub fn tile_instance_to_pose(inst: &TileInstance64) -> ([f64; 3], [f64; 4], [f64; 3]) {
+    let cell_m = (inst.cell_pos_scale[3] as f64).max(0.05);
+    let translation = [
+        inst.cell_pos_scale[0] as f64,
+        inst.cell_pos_scale[1] as f64,
+        inst.cell_pos_scale[2] as f64,
+    ];
+    let [nw, ne, sw, se] = [
+        inst.corner_dy_nw_ne_sw_se[0] as f64,
+        inst.corner_dy_nw_ne_sw_se[1] as f64,
+        inst.corner_dy_nw_ne_sw_se[2] as f64,
+        inst.corner_dy_nw_ne_sw_se[3] as f64,
+    ];
+    let dh_dx = (((ne - nw) + (se - sw)) * 0.5) / cell_m;
+    let dh_dz = (((sw - nw) + (se - ne)) * 0.5) / cell_m;
+    let pitch = (-dh_dz).atan().clamp(-0.65, 0.65);
+    let roll = dh_dx.atan().clamp(-0.65, 0.65);
+    let yaw_turns = (inst.emf_center_contracts >> 24) & 0x3;
+    let yaw = (yaw_turns as f64) * core::f64::consts::FRAC_PI_2;
+
+    let qy = [0.0, (yaw * 0.5).sin(), 0.0, (yaw * 0.5).cos()];
+    let qp = [(pitch * 0.5).sin(), 0.0, 0.0, (pitch * 0.5).cos()];
+    let qr = [0.0, 0.0, (roll * 0.5).sin(), (roll * 0.5).cos()];
+    let q_yp = [
+        qy[3] * qp[0] + qy[0] * qp[3] + qy[1] * qp[2] - qy[2] * qp[1],
+        qy[3] * qp[1] - qy[0] * qp[2] + qy[1] * qp[3] + qy[2] * qp[0],
+        qy[3] * qp[2] + qy[0] * qp[1] - qy[1] * qp[0] + qy[2] * qp[3],
+        qy[3] * qp[3] - qy[0] * qp[0] - qy[1] * qp[1] - qy[2] * qp[2],
+    ];
+    let q = [
+        q_yp[3] * qr[0] + q_yp[0] * qr[3] + q_yp[1] * qr[2] - q_yp[2] * qr[1],
+        q_yp[3] * qr[1] - q_yp[0] * qr[2] + q_yp[1] * qr[3] + q_yp[2] * qr[0],
+        q_yp[3] * qr[2] + q_yp[0] * qr[1] - q_yp[1] * qr[0] + q_yp[2] * qr[3],
+        q_yp[3] * qr[3] - q_yp[0] * qr[0] - q_yp[1] * qr[1] - q_yp[2] * qr[2],
+    ];
+    let q_norm = (q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]).sqrt();
+    let rotation = if q_norm > 1.0e-12 && q_norm.is_finite() {
+        [q[0] / q_norm, q[1] / q_norm, q[2] / q_norm, q[3] / q_norm]
+    } else {
+        [0.0, 0.0, 0.0, 1.0]
+    };
+    let s_xz = (cell_m / (ATOMIC_CELL_SIZE_M as f64)).clamp(0.1, 16.0);
+    (translation, rotation, [s_xz, 1.0, s_xz])
+}
+
 thread_local! {
     static ACTIVE_TOROIDAL_CLIPMAP: core::cell::RefCell<ToroidalClipmapState> =
         core::cell::RefCell::new(ToroidalClipmapState::new());
+    static LAZY_MORPHOLOGY_STREAM_IN_FLIGHT: core::cell::Cell<bool> =
+        const { core::cell::Cell::new(false) };
 }
 
 /// Public per-frame hook updating the 5-ring toroidal clipmap origin (`WP-22`).
@@ -668,12 +794,14 @@ pub(super) async fn boot_world_grid_runtime(
 }
 
 /// Lazily fetch and genuinely upload to `QualiaPortal` ONLY those neutral `30 cm` `.10d` base-tile
-/// prototypes actively requested by Ring 0 (`ToroidalClipmapState::pending_lazy_archetypes`).
+/// prototypes actively requested by Ring 0 (`ToroidalClipmapState::pending_lazy_archetypes`),
+/// populating non-empty [`super::instances::Placement`] lists from active [`TileInstance64`] cells (`WP-39`).
 #[cfg(target_arch = "wasm32")]
 pub async fn stream_lazy_requested_morphology_tiles(
     state: &super::Shared,
 ) -> Result<usize, wasm_bindgen::JsValue> {
-    let pending = ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow_mut().take_pending_lazy_archetypes());
+    let pending =
+        ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow_mut().take_pending_lazy_archetypes());
     if pending.is_empty() {
         return Ok(0);
     }
@@ -689,12 +817,14 @@ pub async fn stream_lazy_requested_morphology_tiles(
             continue;
         }
         let sha256 = super::hash(&raw);
+        let placements =
+            ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow().placements_for_slug(&slug));
         let asset = super::Asset {
             id: asset_id,
             url,
             colour: [0.52, 0.52, 0.52, 1.0],
             sha256,
-            placements: Vec::new(),
+            placements,
         };
         if let Ok(packed) = super::boot::scene_asset_object(&asset, &raw) {
             admitted_batch.push((slug, asset, packed));
@@ -714,18 +844,34 @@ pub async fn stream_lazy_requested_morphology_tiles(
         let old_js_len = assets_js.length();
         let old_len = world.scene.assets.len();
         let mut newly_added_slugs = Vec::new();
+        let mut placements_refreshed = false;
 
         for (slug, asset, packed) in admitted_batch {
-            if world.scene.assets.iter().any(|existing| existing.id == asset.id) {
+            let fresh_placements =
+                ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow().placements_for_slug(&slug));
+            if let Some(existing) = world
+                .scene
+                .assets
+                .iter_mut()
+                .find(|existing| existing.id == asset.id)
+            {
+                if !fresh_placements.is_empty() {
+                    existing.placements = fresh_placements;
+                    placements_refreshed = true;
+                }
                 newly_added_slugs.push(slug);
                 continue;
             }
+            let mut asset_to_mount = asset;
+            if !fresh_placements.is_empty() {
+                asset_to_mount.placements = fresh_placements;
+            }
             assets_js.push(&packed);
-            world.scene.assets.push(asset);
+            world.scene.assets.push(asset_to_mount);
             newly_added_slugs.push(slug);
         }
 
-        if world.scene.assets.len() > old_len {
+        if world.scene.assets.len() > old_len || placements_refreshed {
             match world.portal.load_scene_assets(&assets_js) {
                 Ok(uploaded_js) => {
                     if let Ok(s) = js_sys::JSON::stringify(&uploaded_js) {
@@ -759,6 +905,144 @@ pub async fn stream_lazy_requested_morphology_tiles(
     }
 
     Ok(uploaded_count)
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+struct LazyStreamInFlightGuard;
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+impl Drop for LazyStreamInFlightGuard {
+    fn drop(&mut self) {
+        LAZY_MORPHOLOGY_STREAM_IN_FLIGHT.with(|f| f.set(false));
+    }
+}
+
+/// Live per-frame World Grid tick coupling [`ToroidalClipmapState`] to `LIVE_PLENUM_WORLD` directly
+/// on an already-borrowed `&mut World` (`WP-39`), returning `true` when Ring 0 placements changed
+/// so the caller's instance flush uploads them in a single pass.
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) fn tick_world_grid_with_live_plenum_in_world(
+    state: &super::Shared,
+    world: &mut super::World,
+    cam_x: f64,
+    cam_z: f64,
+    altitude_m: f64,
+) -> bool {
+    super::plenum_world::ensure_catchment_m64_streamed();
+
+    let should_eval = ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
+        let st = cell.borrow();
+        if !st.initialized {
+            return true;
+        }
+        let was_active = st.rings[0].active;
+        let now_active = altitude_m <= MORPHOLOGY_RING0_MAX_ALTITUDE_M;
+        if was_active != now_active {
+            return true;
+        }
+        let dx = (cam_x - st.last_camera_xz[0]).abs();
+        let dz = (cam_z - st.last_camera_xz[1]).abs();
+        let step_thresh = if now_active {
+            (ATOMIC_CELL_SIZE_M as f64) * 0.95
+        } else {
+            2.4
+        };
+        dx >= step_thresh || dz >= step_thresh
+    });
+    if !should_eval {
+        return false;
+    }
+
+    let fallback_catchment = |x: f64, z: f64| -> (f64, f64, [f32; 2]) {
+        let ground_y = super::locomotion::catchment_height_at(x, z);
+        if z.abs() <= 295.0 {
+            let rx = super::locomotion::catchment_river_x(z);
+            let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);
+            if (x - rx).abs() <= w_ch + 2.0 {
+                let depth = (0.24 - ground_y).max(0.0);
+                if depth > 0.04 {
+                    return (ground_y, depth, [0.06, 0.42]);
+                }
+            }
+        }
+        (ground_y, 0.0, [0.0, 0.0])
+    };
+
+    let (summary, has_pending) = super::plenum_world::with_live_plenum_world(|plenum| {
+        ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
+            let mut st = cell.borrow_mut();
+            let sum = st.update_camera_with_plenum_and_fallback(
+                cam_x,
+                cam_z,
+                altitude_m,
+                plenum,
+                Some(&fallback_catchment),
+            );
+            let pending = !st.pending_lazy_archetypes.is_empty();
+            (sum, pending)
+        })
+    });
+
+    let mut any_updated = false;
+    if (summary.rings_shifted_mask & 1) != 0 || !summary.ring0_morphology_active {
+        for asset in &mut world.scene.assets {
+            if let Some(slug) = asset.id.strip_prefix("world-grid-neutral--") {
+                let next_pls =
+                    ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow().placements_for_slug(slug));
+                if asset.placements.len() != next_pls.len() || !next_pls.is_empty() {
+                    asset.placements = next_pls;
+                    any_updated = true;
+                }
+            }
+        }
+    }
+
+    if (!summary.newly_queued_archetypes.is_empty() || has_pending)
+        && !LAZY_MORPHOLOGY_STREAM_IN_FLIGHT.with(|f| f.get())
+    {
+        LAZY_MORPHOLOGY_STREAM_IN_FLIGHT.with(|f| f.set(true));
+        let s_clone = state.clone();
+        wasm_bindgen_futures::spawn_local(async move {
+            let _reset_on_drop = LazyStreamInFlightGuard;
+            let _ = stream_lazy_requested_morphology_tiles(&s_clone).await;
+        });
+    }
+    any_updated
+}
+
+/// Live per-frame World Grid tick coupling [`ToroidalClipmapState`] to `LIVE_PLENUM_WORLD`,
+/// refreshing Ring 0 [`TileInstance64`] placements on resident morphology assets, and spawning
+/// [`stream_lazy_requested_morphology_tiles`] (with duplicate-in-flight guard) whenever new
+/// `30 cm` `.10d` base-tile archetypes are demanded (`WP-39`).
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub fn tick_world_grid_with_live_plenum(
+    state: &super::Shared,
+    cam_x: f64,
+    cam_z: f64,
+    altitude_m: f64,
+) {
+    let Ok(mut world) = state.try_borrow_mut() else {
+        return;
+    };
+    let any_updated =
+        tick_world_grid_with_live_plenum_in_world(state, &mut world, cam_x, cam_z, altitude_m);
+    if any_updated {
+        if let Ok(receipt_js) = world.portal.scene_render_receipt() {
+            if let Ok(s) = js_sys::JSON::stringify(&receipt_js) {
+                if let Some(txt) = s.as_string() {
+                    if let Ok(receipt) = serde_json::from_str::<Value>(&txt) {
+                        let scene = world.scene.clone();
+                        let _ = super::instances::bind_resident(
+                            &mut world.portal,
+                            &scene,
+                            &receipt,
+                            None,
+                        );
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -903,5 +1187,8 @@ mod tests {
         assert!(near_sum
             .newly_queued_archetypes
             .contains(&"water-surface-riffle".to_string()));
+        let riffle_poses = clip.instance_poses_for_slug("water-surface-riffle");
+        assert!(!riffle_poses.is_empty(), "TileInstance64 produces non-empty Placement poses");
+        assert!((riffle_poses[0].3[0] - 1.0).abs() < 1e-6);
     }
 }

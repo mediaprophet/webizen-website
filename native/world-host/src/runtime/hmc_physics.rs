@@ -2464,6 +2464,9 @@ pub struct PhysicsTickDelta {
     pub player_water_state: PlayerWaterStateSummary,
     pub net_skid_thermal_kw: f64,
     pub updated_placements: Vec<Placement>,
+    pub(crate) pontoon_body_y: Option<f64>,
+    pub(crate) pontoon_wave_pitch_roll: [f64; 2],
+    pub(crate) species_contact_sway: Vec<(String, f64, [f64; 2])>,
 }
 
 /// Compact copyable water-state summary paired with [`PhysicsTickDelta`].
@@ -2547,7 +2550,7 @@ impl LiveHmcPhysicsRuntime {
             );
             spec.animation_clips = act.available_clips.clone();
             world.register_instance(
-                "cotter-river-pontoon-0",
+                "river-pontoon",
                 "river-pontoon",
                 spec,
                 [rx0, COTTER_RIVER_WATERLINE_Y_M, 6.0],
@@ -2630,25 +2633,28 @@ impl LiveHmcPhysicsRuntime {
             world.racks.push(assembly);
         }
 
-        // Seed representative riparian RootedSway trees along the Cotter riverbank & camp clearing.
-        for (idx, (tx, tz)) in [
-            (rx0 + 9.5, 4.0),
-            (rx0 + 14.0, 16.0),
-            (rx0 - 9.5, 10.0),
-            (46.0, 142.0),
-        ]
-        .into_iter()
-        .enumerate()
-        {
+        // Seed representative riparian RootedSway trees matching real scene flora assets & placements:
+        // `"eucalyptus-camaldulensis"`, `"casuarina-cunninghamiana"` (`"cotter-cg-she-oak-01..04"`), and `"acacia-dealbata"`.
+        let riparian_trees: [(&str, &str, &str, [f64; 2], f64, f64); 8] = [
+            ("cotter-cg-she-oak-01", "casuarina-cunninghamiana", "River She-Oak", [10.5, 9.5], 0.25, 420.0),
+            ("cotter-cg-she-oak-02", "casuarina-cunninghamiana", "River She-Oak", [1.5, 12.5], 1.90, 440.0),
+            ("cotter-cg-she-oak-03", "casuarina-cunninghamiana", "River She-Oak", [-7.5, 11.0], 3.40, 400.0),
+            ("cotter-cg-she-oak-04", "casuarina-cunninghamiana", "River She-Oak", [14.0, 2.0], 4.80, 430.0),
+            ("eucalyptus-camaldulensis-0", "eucalyptus-camaldulensis", "River Red Gum", [rx0 + 9.5, 4.0], 0.40, 860.0),
+            ("eucalyptus-camaldulensis-1", "eucalyptus-camaldulensis", "River Red Gum", [rx0 - 9.5, 10.0], 1.25, 910.0),
+            ("acacia-dealbata-0", "acacia-dealbata", "Silver Wattle", [rx0 + 14.0, 16.0], 0.85, 210.0),
+            ("acacia-dealbata-1", "acacia-dealbata", "Silver Wattle", [46.0, 142.0], 2.15, 225.0),
+        ];
+        for (inst_id, slug, label, [tx, tz], yaw, mass_kg) in riparian_trees {
             let tree_spec = ArtefactPhysicsSpec {
-                subject: format!("urn:qualia:taxon:casuarina-cunninghamiana:{idx}"),
-                slug: "casuarina-cunninghamiana".into(),
-                label: "River She-Oak".into(),
+                subject: format!("urn:qualia:taxon:{slug}:{inst_id}"),
+                slug: slug.to_string(),
+                label: label.to_string(),
                 is_darwinian_taxon: true,
                 length_m: Some(2.4),
                 width_m: Some(2.4),
                 height_m: Some(11.5),
-                curb_mass_kg: Some(420.0),
+                curb_mass_kg: Some(mass_kg),
                 substrate: Some(SubstrateKind::SoilRooted),
                 water_relation: Some(WaterRelation::AboveGrade),
                 collision_response: Some(CollisionResponse::RootedSway),
@@ -2656,11 +2662,11 @@ impl LiveHmcPhysicsRuntime {
                 ..ArtefactPhysicsSpec::default()
             };
             world.register_instance(
-                format!("cotter-riparian-tree-{idx}"),
-                "casuarina-cunninghamiana",
+                inst_id,
+                slug,
                 tree_spec,
                 [tx, catchment_height_at(tx, tz), tz],
-                0.0,
+                yaw,
                 [1.0, 1.0, 1.0],
             );
         }
@@ -2679,18 +2685,71 @@ thread_local! {
         core::cell::RefCell::new(LiveHmcPhysicsRuntime::seeded_default());
 }
 
-/// Fast, zero-panic walker OBB & tree-trunk collision resolver for main locomotion ticks (`WP-20`).
+/// Check whether `pos_xz` lies inside any active `Afloat` pontoon's horizontal deck footprint,
+/// returning `Some(deck_top_y)` if supported so walkers step onto floating pontoons instead of
+/// sinking to the underwater riverbed (`WP-38`).
+fn probe_afloat_deck_height_at(
+    world: &HmcPhysicsWorld,
+    pos_xz: [f64; 2],
+    time_s: f64,
+) -> Option<f64> {
+    let mut best_deck_y: Option<f64> = None;
+    for body in &world.bodies {
+        if body.fractured || body.spec.water_relation != Some(WaterRelation::Afloat) {
+            continue;
+        }
+        let eff_len = (body.spec.length_m.unwrap_or(4.7) * body.scale[0].abs()).max(0.5);
+        let eff_wid = (body.spec.width_m.unwrap_or(2.1) * body.scale[2].abs()).max(0.5);
+        let wx = body.base_translation[0] + body.yield_offset_xz[0];
+        let wz = body.base_translation[2] + body.yield_offset_xz[1];
+        let (local, _, _) = local_xz_in_obb(pos_xz, [wx, wz], body.base_yaw_rad);
+        if local[0].abs() <= eff_len * 0.5 + 0.15 && local[1].abs() <= eff_wid * 0.5 + 0.15 {
+            let sample = world
+                .water
+                .sample_water(wx, wz, body.base_translation[1], time_s);
+            let wl = if sample.has_water {
+                sample.waterline_y
+            } else {
+                COTTER_RIVER_WATERLINE_Y_M
+            };
+            let approx_base_y =
+                wl + body.spec.waterline_offset_m + sample.wave_heave_m + body.contact_bob_y_m;
+            let approx_deck_y = approx_base_y + body.spec.deck_surface_offset_m;
+            let pose = compute_afloat_placement(
+                [body.base_translation[0], body.base_translation[2]],
+                body.base_yaw_rad,
+                eff_len,
+                eff_wid,
+                body.spec.waterline_offset_m,
+                body.spec.deck_surface_offset_m,
+                body.yield_offset_xz,
+                body.contact_bob_y_m,
+                &world.water,
+                body.base_translation[1],
+                Some([pos_xz[0], approx_deck_y, pos_xz[1]]),
+                DEFAULT_EXPLORER_MASS_KG,
+                time_s,
+            );
+            best_deck_y =
+                Some(best_deck_y.map_or(pose.deck_top_y, |prev| prev.max(pose.deck_top_y)));
+        }
+    }
+    best_deck_y
+}
+
+/// Fast, zero-panic walker OBB, tree-trunk & floating-pontoon deck resolver (`WP-20`, `WP-38`).
 ///
-/// Resolves `(pos_xz[0], ground_y, pos_xz[1])` with cylinder `radius_m` against all active
-/// `StaticStop` building OBBs (with smooth tangential wall sliding), `YieldThenStop` moored
-/// pontoons, `Breakable` rails, and `RootedSway` tree trunks (imparting contact sway impulses).
-pub fn resolve_walker_obb_collision(
+/// Returns `(resolved_xz, supported_pontoon_deck_y)`. When `[resolved_x, resolved_z]` lies
+/// within an active `Afloat` pontoon's horizontal deck footprint, returns `Some(deck_top_y)`
+/// so `locomotion::step_walk` keeps the explorer standing atop the floating `river-pontoon`
+/// deck instead of sinking to the underwater riverbed.
+pub fn resolve_walker_obb_and_deck(
     pos_xz: [f64; 2],
     radius_m: f64,
     ground_y: f64,
-) -> [f64; 2] {
+) -> ([f64; 2], Option<f64>) {
     if !pos_xz[0].is_finite() || !pos_xz[1].is_finite() {
-        return [0.0, 0.0];
+        return ([0.0, 0.0], None);
     }
     let gy = if ground_y.is_finite() {
         ground_y
@@ -2706,6 +2765,17 @@ pub fn resolve_walker_obb_collision(
     ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
         let mut st = cell.borrow_mut();
         let dt_est = 1.0 / 60.0;
+        let t_now = st.last_time_s.unwrap_or(0.0);
+
+        // If approaching/standing over a floating pontoon deck from water or bank level,
+        // elevate the probe Y onto the deck envelope so `resolve_actor_collisions` engages
+        // walkable deck load-sink rather than treating the walker as underwater beneath the hull.
+        let pre_deck_y = probe_afloat_deck_height_at(&st.world, pos_xz, t_now);
+        let initial_y = match pre_deck_y {
+            Some(dy) if gy <= dy + 1.65 => dy,
+            _ => gy,
+        };
+
         let mut vel_xz = if st.has_walker_sample {
             [
                 ((pos_xz[0] - st.last_walker_pos[0]) / dt_est).clamp(-12.0, 12.0),
@@ -2714,9 +2784,8 @@ pub fn resolve_walker_obb_collision(
         } else {
             [0.0, 0.0]
         };
-        let mut actor_pos = [pos_xz[0], gy, pos_xz[1]];
-        let t_now = st.last_time_s.unwrap_or(0.0);
-        let _ = st.world.resolve_actor_collisions(
+        let mut actor_pos = [pos_xz[0], initial_y, pos_xz[1]];
+        let res = st.world.resolve_actor_collisions(
             &mut actor_pos,
             &mut vel_xz,
             rad,
@@ -2725,14 +2794,30 @@ pub fn resolve_walker_obb_collision(
             dt_est,
             t_now,
         );
+        let resolved_xz = [actor_pos[0], actor_pos[2]];
+        let deck_y = res
+            .supported_deck_y
+            .or_else(|| probe_afloat_deck_height_at(&st.world, resolved_xz, t_now));
+        if let Some(dy) = deck_y {
+            actor_pos[1] = dy;
+        }
         st.last_walker_pos = actor_pos;
         st.has_walker_sample = true;
-        [actor_pos[0], actor_pos[2]]
+        (resolved_xz, deck_y)
     })
 }
 
+/// Fast, zero-panic walker OBB & tree-trunk collision resolver for main locomotion ticks (`WP-20`).
+pub fn resolve_walker_obb_collision(
+    pos_xz: [f64; 2],
+    radius_m: f64,
+    ground_y: f64,
+) -> [f64; 2] {
+    resolve_walker_obb_and_deck(pos_xz, radius_m, ground_y).0
+}
+
 /// Advance live `river-pontoon` `Afloat` wave buoyancy, player deck load sink, moored elastic
-/// return springs, wind-scaled `RootedSway` tree dynamics, and ISO-Skid `BayBus` thermal telemetry (`WP-20`).
+/// return springs, wind-scaled `RootedSway` tree dynamics, and ISO-Skid `BayBus` thermal telemetry (`WP-20`, `WP-38`).
 pub fn step_pontoon_and_sway(time_s: f64, wind_mps: f32) -> PhysicsTickDelta {
     let t = if time_s.is_finite() {
         time_s.max(0.0)
@@ -2765,14 +2850,34 @@ pub fn step_pontoon_and_sway(time_s: f64, wind_mps: f32) -> PhysicsTickDelta {
 
         let mut pontoon_waterline_y = COTTER_RIVER_WATERLINE_Y_M;
         let mut pontoon_deck_y = None;
+        let mut pontoon_body_y = None;
+        let mut pontoon_wave_pitch_roll = [0.0_f64, 0.0_f64];
         let mut player_on_pontoon = false;
         let mut updated_placements = Vec::with_capacity(st.world.bodies.len());
+        let mut species_contact_sway = Vec::new();
 
         for body in &st.world.bodies {
             if let Some(p) = &body.latest_pontoon {
                 pontoon_waterline_y = p.waterline_y;
                 pontoon_deck_y = Some(p.deck_top_y);
+                pontoon_body_y = Some(p.translation[1]);
                 player_on_pontoon |= p.player_on_deck;
+                let ws = st.world.water.sample_water(
+                    p.translation[0],
+                    p.translation[2],
+                    body.base_translation[1],
+                    t,
+                );
+                pontoon_wave_pitch_roll = [ws.wave_pitch_rad, ws.wave_roll_rad];
+            }
+            if body.spec.collision_response == Some(CollisionResponse::RootedSway)
+                && body.sway_angle_rad.abs() > 1.0e-5
+            {
+                species_contact_sway.push((
+                    body.asset_id.clone(),
+                    body.sway_angle_rad,
+                    body.sway_dir_xz,
+                ));
             }
             if body.spec.water_relation == Some(WaterRelation::Afloat)
                 || body.spec.collision_response == Some(CollisionResponse::RootedSway)
@@ -2832,8 +2937,201 @@ pub fn step_pontoon_and_sway(time_s: f64, wind_mps: f32) -> PhysicsTickDelta {
             player_water_state: water_summary,
             net_skid_thermal_kw,
             updated_placements,
+            pontoon_body_y,
+            pontoon_wave_pitch_roll,
+            species_contact_sway,
         }
     })
+}
+
+#[cfg(any(test, all(target_arch = "wasm32", feature = "qualia-runtime")))]
+#[inline]
+fn extract_yaw_from_quat(q: [f64; 4]) -> f64 {
+    // Recover Y-axis heading yaw (`[0, sin(yaw/2), 0, cos(yaw/2)]`) while discarding prior frame's small wave/wind pitch & roll.
+    let siny_cosp = 2.0 * (q[3] * q[1] + q[0] * q[2]);
+    let cosy_cosp = 1.0 - 2.0 * (q[0] * q[0] + q[1] * q[1]);
+    siny_cosp.atan2(cosy_cosp)
+}
+
+#[cfg(any(test, all(target_arch = "wasm32", feature = "qualia-runtime")))]
+#[inline]
+fn apply_pose_if_changed(
+    p: &mut Placement,
+    next_translation: [f64; 3],
+    next_rotation: [f64; 4],
+) -> bool {
+    const EPS: f64 = 1.0e-4;
+    let mut moved = false;
+    for i in 0..3 {
+        if next_translation[i].is_finite() && (p.translation[i] - next_translation[i]).abs() > EPS {
+            p.translation[i] = next_translation[i];
+            moved = true;
+        }
+    }
+    // Handle quaternion double-cover (`q` vs `-q`) so sign flips alone don't trigger false dirty flushes.
+    let dot = p.rotation[0] * next_rotation[0]
+        + p.rotation[1] * next_rotation[1]
+        + p.rotation[2] * next_rotation[2]
+        + p.rotation[3] * next_rotation[3];
+    let aligned_rot = if dot < 0.0 {
+        [
+            -next_rotation[0],
+            -next_rotation[1],
+            -next_rotation[2],
+            -next_rotation[3],
+        ]
+    } else {
+        next_rotation
+    };
+    for i in 0..4 {
+        if aligned_rot[i].is_finite() && (p.rotation[i] - aligned_rot[i]).abs() > EPS {
+            p.rotation = aligned_rot;
+            moved = true;
+            break;
+        }
+    }
+    moved
+}
+
+#[cfg(any(test, all(target_arch = "wasm32", feature = "qualia-runtime")))]
+fn classify_riparian_sway_species<'a>(asset_id: &'a str, asset_url: &'a str) -> Option<&'static str> {
+    if asset_id.contains("eucalyptus-camaldulensis") || asset_url.contains("eucalyptus-camaldulensis")
+    {
+        Some("eucalyptus-camaldulensis")
+    } else if asset_id.contains("casuarina-cunninghamiana")
+        || asset_id.contains("she-oak")
+        || asset_url.contains("casuarina-cunninghamiana")
+    {
+        Some("casuarina-cunninghamiana")
+    } else if asset_id.contains("acacia-dealbata") || asset_url.contains("acacia-dealbata") {
+        Some("acacia-dealbata")
+    } else {
+        None
+    }
+}
+
+#[cfg(any(test, all(target_arch = "wasm32", feature = "qualia-runtime")))]
+fn is_pontoon_asset(asset_id: &str, asset_url: &str) -> bool {
+    asset_id == "river-pontoon"
+        || asset_id == "cotter-river-pontoon"
+        || asset_id.contains("river-pontoon")
+        || asset_url.contains("/river-pontoon/")
+}
+
+#[cfg(any(test, all(target_arch = "wasm32", feature = "qualia-runtime")))]
+fn apply_delta_to_asset_placements(
+    delta: &PhysicsTickDelta,
+    asset_id: &str,
+    asset_url: &str,
+    placements: &mut [Placement],
+) -> bool {
+    let mut any_changed = false;
+    let is_pontoon = is_pontoon_asset(asset_id, asset_url);
+    let sway_species = classify_riparian_sway_species(asset_id, asset_url);
+
+    let wind = (delta.wind_mps.max(0.0) as f64).min(38.0);
+    let t = delta.time_s;
+    let gust_amp = if wind > 1.0e-3 {
+        (TREE_BREEZE_AMPLITUDE_RAD * (wind / 5.5)).clamp(TREE_BREEZE_AMPLITUDE_RAD * 0.35, 0.095)
+    } else {
+        TREE_BREEZE_AMPLITUDE_RAD
+    };
+    let steady_lean = (wind * 0.0026).clamp(0.0, 0.075);
+
+    for p in placements.iter_mut() {
+        // Never pull epoch-stowed (`y <= -100 m`) placements above ground!
+        if p.translation[1] <= -100.0 {
+            continue;
+        }
+
+        // 1. Exact instance ID match (covers seeded pontoon, exact trees, moored yield, fractured rails).
+        if let Some(upd) = delta
+            .updated_placements
+            .iter()
+            .find(|u| u.id == p.id || (is_pontoon && (u.id == "river-pontoon" && p.id == "cotter-river-pontoon")))
+        {
+            if is_pontoon && p.id != upd.id {
+                let yaw = extract_yaw_from_quat(p.rotation);
+                let rot = quat_yaw_pitch_roll(
+                    yaw,
+                    delta.pontoon_wave_pitch_roll[0],
+                    delta.pontoon_wave_pitch_roll[1],
+                );
+                let next_t = [p.translation[0], upd.translation[1], p.translation[2]];
+                any_changed |= apply_pose_if_changed(p, next_t, rot);
+            } else {
+                any_changed |= apply_pose_if_changed(p, upd.translation, upd.rotation);
+            }
+            continue;
+        }
+
+        // 2. Real scene pontoon asset placements (`"river-pontoon"` / `"cotter-river-pontoon"`):
+        // apply live river wave heave + load sink (`pontoon_body_y`) and wave pitch/roll!
+        if is_pontoon {
+            if let Some(py) = delta.pontoon_body_y {
+                let yaw = extract_yaw_from_quat(p.rotation);
+                let rot = quat_yaw_pitch_roll(
+                    yaw,
+                    delta.pontoon_wave_pitch_roll[0],
+                    delta.pontoon_wave_pitch_roll[1],
+                );
+                let next_t = [p.translation[0], py, p.translation[2]];
+                any_changed |= apply_pose_if_changed(p, next_t, rot);
+            }
+            continue;
+        }
+
+        // 3. Real scene riparian `RootedSway` tree placements (`eucalyptus-camaldulensis`,
+        // `casuarina-cunninghamiana`, `acacia-dealbata`): preserve authored `(x, y, z)` and yaw
+        // while applying deterministic phase-desynchronized wind sway & contact sway tilt!
+        if let Some(species_slug) = sway_species {
+            let phase = deterministic_phase_from_id(&p.id);
+            let freq_scale = match species_slug {
+                "acacia-dealbata" => 1.24,
+                "casuarina-cunninghamiana" => 1.08,
+                _ => 0.92,
+            };
+            let mut pitch = steady_lean + gust_amp * (t * 1.35 * freq_scale + phase).sin();
+            let mut roll = 0.65 * gust_amp * (t * 0.98 * freq_scale + phase * 1.33).cos();
+            if let Some((_, angle, dir_xz)) = delta
+                .species_contact_sway
+                .iter()
+                .find(|(s, _, _)| s == species_slug)
+            {
+                pitch += angle * dir_xz[1] * 0.35;
+                roll -= angle * dir_xz[0] * 0.35;
+            }
+            let yaw = extract_yaw_from_quat(p.rotation);
+            let rot = quat_yaw_pitch_roll(yaw, pitch, roll);
+            let cur_t = p.translation;
+            any_changed |= apply_pose_if_changed(p, cur_t, rot);
+        }
+    }
+
+    any_changed
+}
+
+/// Apply live pontoon wave heave/pitch/roll and wind-scaled riparian `RootedSway` rotations to
+/// matching scene `assets`, returning `true` whenever at least one placement moved by `> 1e-4`
+/// so `play.rs` flushes updated instance records to the GPU (`WP-38`).
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(crate) fn apply_physics_placements_to_assets(
+    delta: &PhysicsTickDelta,
+    assets: &mut [super::Asset],
+) -> bool {
+    let mut dirty = false;
+    for asset in assets.iter_mut() {
+        if asset.placements.is_empty() {
+            continue;
+        }
+        dirty |= apply_delta_to_asset_placements(
+            delta,
+            &asset.id,
+            &asset.url,
+            &mut asset.placements,
+        );
+    }
+    dirty
 }
 
 /// Fast, zero-panic 3D camera boom OBB raycast (`origin + t * dir`, `t in [0.0, max_dist_m]`)
@@ -3513,5 +3811,38 @@ pure fn zone_budget(units: f64) -> Record {
         // Wall face is at z = 148.0 + 2.7 = 150.7 -> distance from 156.0 is 5.3 m
         assert!((hit - 5.3).abs() < 1e-3, "expected 5.3 m camera hit distance, got {hit}");
         assert!(raycast_camera_obb_distance([52.0, studio_y, 156.0], [0.0, 1.0, 0.0], 12.0).is_none());
+
+        // 4. Walker stepping onto floating `river-pontoon` from underwater riverbed `ground_y = -0.95 m`
+        // receives `Some(deck_top_y)` (> +0.85 m) instead of sinking to the riverbed!
+        let pontoon_x = catchment_river_x(6.0);
+        let (deck_xz, deck_y) = resolve_walker_obb_and_deck([pontoon_x, 6.0], 0.35, -0.95);
+        assert!((deck_xz[0] - pontoon_x).abs() < 0.05);
+        let deck_top = deck_y.expect("pontoon deck height returned over underwater riverbed");
+        assert!(deck_top > 0.80, "expected floating pontoon deck > 0.80 m, got {deck_top}");
+
+        // 5. Placement delta flushing animates real pontoon & riparian flora placements while skipping stowed y = -500 m:
+        let mut tree_pls = vec![
+            Placement {
+                id: "red-gum-streamed-1".into(),
+                translation: [15.0, 3.2, 8.0],
+                rotation: [0.0, 0.0, 0.0, 1.0],
+                scale: [1.0, 1.0, 1.0],
+            },
+            Placement {
+                id: "red-gum-stowed".into(),
+                translation: [15.0, -500.0, 8.0],
+                rotation: [0.0, 0.0, 0.0, 1.0],
+                scale: [1.0, 1.0, 1.0],
+            },
+        ];
+        let moved = apply_delta_to_asset_placements(
+            &tick1,
+            "eucalyptus-camaldulensis",
+            "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d",
+            &mut tree_pls,
+        );
+        assert!(moved);
+        assert_ne!(tree_pls[0].rotation, [0.0, 0.0, 0.0, 1.0]);
+        assert_eq!(tree_pls[1].rotation, [0.0, 0.0, 0.0, 1.0], "stowed placement untouched");
     }
 }

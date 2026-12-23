@@ -416,8 +416,17 @@ fn apply_time_band_to_world(state: &Shared, scale: TimeScale, v0: i64, v1: i64) 
         TimeScale::Centuries => (a, b + 99),
     };
     super::instances::set_historical_epoch_band(Some(year_band));
+    let epoch_id = year_band.1.to_string();
+    super::plenum_world::set_live_plenum_epoch(&epoch_id);
+    super::hmc_physics::reset_live_epoch_fractures();
+    super::instances::invalidate_fast_pack_cache();
     if let Ok(mut w_ref) = state.try_borrow_mut() {
         let w = &mut *w_ref;
+        w.receipt["plenum_epoch"] = serde_json::json!({
+            "band_start_year": year_band.0,
+            "band_end_year": year_band.1,
+            "active_epoch_id": epoch_id,
+        });
         let _ = super::instances::bind(&mut w.portal, &w.scene, &w.upload, None);
         // Apply diurnal / seasonal lighting when scrubbing Hours or Months
         match scale {

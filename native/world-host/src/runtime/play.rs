@@ -28,7 +28,9 @@ use crate::runtime::vehicle_camera::GtaChaseCamera;
 use crate::runtime::wildlife_yield::WildlifeFleet;
 use qualia_core_db::mini_parser::hash_token;
 use qualia_core_db::q_hash;
-use qualia_core_db::render::camera::{orbit_view_projection_with_near, CAMERA_NEAR_PLANE};
+use qualia_core_db::render::camera::{
+    orbit_view_projection_hor_plus, CAMERA_TAN_HALF_FOV, DEFAULT_MIN_HORIZ_FOV_RAD,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 const CATCHMENT_ORIGIN_LAT_DEG: f64 = -35.29;
@@ -122,6 +124,54 @@ fn humancentrichealth_asset_spec(organ: &str) -> (String, String) {
             ),
         )
     }
+}
+
+/// Resolve all clinical `.10d` organ assets for `organ`, mounting **both** bilateral halves
+/// simultaneously when `"lungs"` (`lung-left` + `lung-right`) or `"kidneys"` (`kidney-left` +
+/// `kidney-right`) is requested (`WP-48`).
+fn humancentrichealth_asset_specs(organ: &str) -> Vec<(String, String)> {
+    let clean_raw = clean_anatomy_organ_slug(organ);
+    match clean_raw.as_str() {
+        "lungs" => vec![
+            humancentrichealth_asset_spec("lung-left"),
+            humancentrichealth_asset_spec("lung-right"),
+        ],
+        "kidneys" => vec![
+            humancentrichealth_asset_spec("kidney-left"),
+            humancentrichealth_asset_spec("kidney-right"),
+        ],
+        _ => vec![humancentrichealth_asset_spec(organ)],
+    }
+}
+
+/// Fail-closed clinical `.10d` container validator (`WP-48`): verifies `10d\0` magic, minimum
+/// header length (`>= 64 B`), and computes/pins a non-empty 64-hex SHA-256 digest before any
+/// bytes are admitted into `QualiaPortal`.
+fn verify_and_pin_clinical_10d_bytes(
+    asset_id: &str,
+    raw: &[u8],
+    expected_sha256: Option<&str>,
+) -> Result<String, String> {
+    if raw.len() < 64 || &raw[0..4] != b"10d\0" {
+        return Err(format!(
+            "Clinical organ {asset_id} rejected: missing 10d\\0 container magic (len={})",
+            raw.len()
+        ));
+    }
+    let digest = super::hash(raw);
+    if digest.len() != 64 || !digest.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(format!(
+            "Clinical organ {asset_id} rejected: invalid SHA-256 digest"
+        ));
+    }
+    if let Some(exp) = expected_sha256.filter(|s| !s.is_empty()) {
+        if !exp.eq_ignore_ascii_case(&digest) {
+            return Err(format!(
+                "Clinical organ {asset_id} SHA-256 pin mismatch (expected {exp}, got {digest})"
+            ));
+        }
+    }
+    Ok(digest)
 }
 
 #[derive(Clone, Debug)]
@@ -374,6 +424,12 @@ struct LivePlayBridge {
     manual_pan_active: bool,
     last_macro_focus: Option<[f32; 3]>,
     ssao_governor_muted: bool,
+    seated_ik_active: bool,
+    active_character_tier_url: &'static str,
+    clinical_organ_sha256_pins: BTreeMap<String, String>,
+    last_packed_scene_lights: Vec<i32>,
+    last_scene_lights_stamp_ms: f64,
+    scene_lights_active_in_portal: bool,
     player_explorer: PlayerExplorerState,
     last_explorer_sig: (i64, i64, i64, i32, u8, String),
     last_wildlife_sync_ms: f64,
@@ -491,6 +547,13 @@ impl LivePlayBridge {
             manual_pan_active: false,
             last_macro_focus: None,
             ssao_governor_muted: false,
+            seated_ik_active: false,
+            active_character_tier_url: super::character::ExplorerCharacter::default()
+                .active_asset_url(),
+            clinical_organ_sha256_pins: BTreeMap::new(),
+            last_packed_scene_lights: Vec::with_capacity(96),
+            last_scene_lights_stamp_ms: -1000.0,
+            scene_lights_active_in_portal: false,
             player_explorer: PlayerExplorerState::default(),
             last_explorer_sig: (0, 0, 0, 0, 0, String::new()),
             last_wildlife_sync_ms: 0.0,
@@ -1307,10 +1370,26 @@ fn combined_vehicle_input(keys: VehicleKeyState, pedal: VehicleInput) -> Vehicle
 }
 
 fn publish_vehicle_state(rig: &VehicleRig) {
-    let (active_tile, floating_origin_enu) = PLAY_BRIDGE.with(|b| {
-        let br = b.borrow();
-        (br.active_tile_id.clone(), br.floating_origin.anchor_enu)
+    publish_vehicle_state_with_policy(rig, true);
+}
+
+/// Throttled (`>= 100 ms` `10 Hz` interval unless `force_discrete == true`) vehicle telemetry
+/// publisher so `js_sys::JSON::parse` never runs at `60 Hz` (`WP-44`).
+fn publish_vehicle_state_with_policy(rig: &VehicleRig, force_discrete: bool) {
+    let now_ms = js_sys::Date::now();
+    let should_emit = PLAY_BRIDGE.with(|b| {
+        let Ok(mut br) = b.try_borrow_mut() else {
+            return None;
+        };
+        if !force_discrete && (now_ms - br.last_vehicle_publish_ms) < 100.0 {
+            return None;
+        }
+        br.last_vehicle_publish_ms = now_ms;
+        Some((br.active_tile_id.clone(), br.floating_origin.anchor_enu))
     });
+    let Some((active_tile, floating_origin_enu)) = should_emit else {
+        return;
+    };
     let payload = rig.telemetry_snapshot(active_tile.as_deref(), floating_origin_enu);
     if let Some(win) = web_sys::window() {
         if let Ok(parsed) = js_sys::JSON::parse(&payload.to_string()) {
@@ -1465,22 +1544,28 @@ fn baked_mesh_placement_3d(
     (translation, q, scale)
 }
 
-fn live_ground_at(
+pub(super) fn live_ground_at(
     x: f64,
     z: f64,
     region: Option<&super::drive_region::DriveRegion>,
 ) -> f64 {
-    if let Some(h) = super::sample_active_terrain_height(x, z) {
+    if let Some(r) = region {
+        let h = super::sample_active_terrain_height(x, z).unwrap_or_else(|| r.height(x, z));
         return super::locomotion::safe_walk_ground_height(x, z, h);
     }
-    let raw = if let Some(r) = region {
-        r.height(x, z)
+    // Primary Cotter catchment 4-stratum `PlenumWorld` `.m64` + `1834..2050` road-cut rewind (`WP-39`).
+    if let Some(s) = super::plenum_world::sample_live_plenum_ground(x, z) {
+        return super::locomotion::safe_walk_ground_height(x, z, s.effective_elevation_m);
+    }
+    let fallback_h = if let Some(h) = super::sample_active_terrain_height(x, z) {
+        h
     } else if x.abs() <= 300.0 && z.abs() <= 300.0 {
         super::locomotion::catchment_height_at(x, z)
     } else {
         corridor_height_at(x, z)
     };
-    super::locomotion::safe_walk_ground_height(x, z, raw)
+    let s = super::plenum_world::sample_live_plenum_with_fallback(x, z, fallback_h);
+    super::locomotion::safe_walk_ground_height(x, z, s.effective_elevation_m)
 }
 
 fn sample_footprint_plane(
@@ -1496,7 +1581,7 @@ fn sample_footprint_plane(
         if let Some(r) = region {
             r.height(x, z)
         } else {
-            super::locomotion::catchment_height_at(x, z)
+            live_ground_at(x, z, None)
         }
     };
     let (avg_y, pitch, roll) = super::locomotion::sample_contact_plane(
@@ -2402,14 +2487,11 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                 (
                     [jayco_x, camper_ground_y - 500.0, jayco_z],
                     [0.0, 0.0, 0.0, 1.0],
-                    [0.01, 0.01, 0.01],
+                    [0.001, 0.001, 0.001],
                 )
             } else {
-                // Smoothly animate between packed towing box [0.82, 0.54, 0.64] (~4.1m L x 2.0m W x 1.5m H)
-                // and full unpacked camp profile [1.04, 0.96, 1.04] (~6.5m L with cantilevered beds out, roof raised).
-                let sx = 0.82 + 0.22 * deploy_t;
-                let sy = 0.54 + 0.42 * deploy_t;
-                let sz = 0.64 + 0.40 * deploy_t;
+                // Uniform rigid scale [1.0, 1.0, 1.0] (`WP-41`): never non-uniformly squash
+                // chassis/wheel/axle geometry into ovals!
                 (
                     [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z],
                     quat_yaw_pitch_roll(
@@ -2417,7 +2499,7 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                         camper_pitch + hitch_drawbar_pitch,
                         camper_roll,
                     ),
-                    [sx, sy, sz],
+                    [1.0, 1.0, 1.0],
                 )
             };
             if asset.placements.is_empty() {
@@ -2446,18 +2528,25 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
                     | "vintage-windup-camper--step"
             );
             let is_roof = asset.id == "vintage-windup-camper--roof";
-            // Always stow the modern camper whenever the 1980s Vintage Jayco is loaded.
-            let (t, q, sc) = if has_jayco_1980s
+            // Deduplicate the redundant 11-part `vintage-windup-camper--*` cleanly (`WP-41`):
+            // stow unconditionally whenever `jayco-1980s-vintage-camper` is in the scene or EWM is active!
+            let (t, q, sc) = if has_jayco_scene
+                || has_jayco_1980s
+                || w.ewm.is_some()
                 || hide_trailer
                 || (is_camp_deployed_only && !camp_active)
             {
                 (
                     [rig.trailer.x, camper_ground_y - 500.0, rig.trailer.z],
                     [0.0, 0.0, 0.0, 1.0],
-                    [0.01, 0.01, 0.01],
+                    [0.001, 0.001, 0.001],
                 )
             } else {
-                let y_offset = if is_roof && !camp_active { -1.24 } else { 0.0 };
+                let y_offset = if is_roof {
+                    -1.24 * (1.0 - deploy_t)
+                } else {
+                    0.0
+                };
                 baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
@@ -3156,6 +3245,9 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
         super::locomotion::walker_full_state();
     let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
 
+    let mut seated_ik_joints: Option<[(&'static str, [f64; 4]); 8]> = None;
+    let mut clear_seated_ik = false;
+
     let (sex, scale_h, desired_clip, root_name, target_pos, target_yaw, hide_in_cockpit) =
         PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
@@ -3175,7 +3267,7 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
 
             if rig.active {
                 // Seated inside the VW Passat driver seat (Australian right-hand drive: right offset +0.36 m)
-                // Evaluate 28-joint `character.rs` seated driver & 2-bone steering-wheel arm IK (`WP-26`).
+                // Evaluate 28-joint `character.rs` seated driver & 2-bone steering-wheel arm IK (`WP-26`, `WP-43`).
                 let seated_pose = super::character::evaluate_character_pose(
                     super::character::CharacterPoseState::SeatedDriver,
                     rig.y as f32,
@@ -3185,7 +3277,9 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     0.016,
                     w.reduced,
                 );
-                let _ = seated_pose.left_hand_target_local_m;
+                seated_ik_joints = Some(super::character::seated_driver_ik_joint_quats(&seated_pose));
+                br.seated_ik_active = true;
+
                 let fwd_x = -rig.yaw.sin();
                 let fwd_z = -rig.yaw.cos();
                 let right_x = rig.yaw.cos();
@@ -3193,8 +3287,6 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.24;
                 let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.24;
                 let seat_y = rig.y + 0.04;
-                // Only hide seated driver in interior CockpitDriver / BonnetHood views; render
-                // seated driver inside cabin in exterior ChaseFollow / WideTowChase (`WP-26`).
                 let hide = matches!(
                     rig.camera_mode,
                     DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
@@ -3210,16 +3302,12 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     hide,
                 )
             } else if mode == MovementMode::WalkExplore {
-                // Standing / walking / running / crouching / sitting / jumping / interacting / waving on foot
-                let raw_gy = if let Some(ref r) = region {
-                    r.height(walk_pos[0], walk_pos[2])
-                } else {
-                    super::locomotion::catchment_height_at(walk_pos[0], walk_pos[2])
-                };
-                let gy = super::locomotion::safe_walk_ground_height(walk_pos[0], walk_pos[2], raw_gy);
-                // Preserve airborne jump elevation cleanly above terrain surface `gy`
-                let world_y = if !grounded { walk_pos[1].max(gy) } else { gy };
-                // Explorer model faces +Z; when walking/running turn smoothly toward actual travel vector
+                if br.seated_ik_active {
+                    br.seated_ik_active = false;
+                    clear_seated_ik = true;
+                }
+                let gy = live_ground_at(walk_pos[0], walk_pos[2], region.as_deref());
+                let base_y = if !grounded { walk_pos[1].max(gy) } else { gy };
                 let desired_facing = if walk_speed > 0.18
                     && (move_dir[0] * move_dir[0] + move_dir[1] * move_dir[1]) > 1e-4
                 {
@@ -3250,15 +3338,26 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 } else {
                     "idle".to_string()
                 };
-                // Hide avatar in 1st-person AND whenever 3rd-person scroll-zoom approaches < 0.62 m (`CAM-07`).
-                let hide_fp = !super::character::avatar_visibility_for_zoom(
+                // Smooth C^1 Hermite proximity scale/offset ramp across `0.85 m -> 0.35 m` (`WP-43`).
+                let (prox_scale, prox_dy) = super::character::avatar_proximity_ramp_for_zoom(
                     super::locomotion::third_person_active(),
                     super::locomotion::active_walk_zoom(),
                 );
-                (sex, h_scale, clip, root, [walk_pos[0], world_y, walk_pos[2]], facing, hide_fp)
+                let hide_fp = prox_scale <= 0.01;
+                (
+                    sex,
+                    h_scale * (prox_scale.max(0.01) as f64),
+                    clip,
+                    root,
+                    [walk_pos[0], base_y + (prox_dy as f64), walk_pos[2]],
+                    facing,
+                    hide_fp,
+                )
             } else {
-                // ObserveOrbit while parked: in Field Studio stand clearly beside the camp desk;
-                // in regional drives stand beside the driver door.
+                if br.seated_ik_active {
+                    br.seated_ik_active = false;
+                    clear_seated_ik = true;
+                }
                 let (stand_x, stand_z) = if region.is_some() {
                     let right_x = rig.yaw.cos();
                     let right_z = -rig.yaw.sin();
@@ -3266,12 +3365,7 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 } else {
                     (-17.85, 28.45)
                 };
-                let raw_gy = if let Some(ref r) = region {
-                    r.height(stand_x, stand_z)
-                } else {
-                    super::locomotion::catchment_height_at(stand_x, stand_z)
-                };
-                let gy = super::locomotion::safe_walk_ground_height(stand_x, stand_z, raw_gy);
+                let gy = live_ground_at(stand_x, stand_z, region.as_deref());
                 let clip = br
                     .player_explorer
                     .action_override
@@ -3287,22 +3381,25 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
     } else {
         "player-explorer-male"
     };
-    let anatomy_active_asset_id = if super::locomotion::anatomy_xray_active() {
+    let anatomy_active_asset_ids: Vec<String> = if super::locomotion::anatomy_xray_active() {
         PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
             if is_explorer_tim_subject(&br.active_subject_id) {
-                Some(humancentrichealth_asset_spec(&br.active_anatomy_organ).0)
+                humancentrichealth_asset_specs(&br.active_anatomy_organ)
+                    .into_iter()
+                    .map(|(id, _)| id)
+                    .collect()
             } else {
-                None
+                Vec::new()
             }
         })
     } else {
-        None
+        Vec::new()
     };
-    let anatomy_mesh_mounted = anatomy_active_asset_id
-        .as_deref()
-        .map(|aid| w.scene.assets.iter().any(|a| a.id == aid))
-        .unwrap_or(false);
+    let anatomy_mesh_mounted = !anatomy_active_asset_ids.is_empty()
+        && anatomy_active_asset_ids
+            .iter()
+            .any(|aid| w.scene.assets.iter().any(|a| &a.id == aid));
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
@@ -3330,7 +3427,7 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 );
             }
         } else if asset.id.starts_with("humancentrichealth-") {
-            let show = anatomy_active_asset_id.as_deref() == Some(asset.id.as_str())
+            let show = anatomy_active_asset_ids.iter().any(|aid| aid == &asset.id)
                 && !hide_in_cockpit
                 && !super::space_taxi::walk_avatar_hidden();
             let aid = asset.id.clone();
@@ -3358,8 +3455,6 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 | "field-studio-operator-shorts"
                 | "field-studio-operator-hair"
         ) {
-            // Stow legacy static 12-gon operator body parts once v3 SKL1 Explorer is mounted
-            // (preserving campsite desk, laptop, laptop-lid, awning, and disk provenance hashes).
             let aid = format!("stowed-{}", asset.id);
             changed |= upsert_single_placement(
                 asset,
@@ -3380,10 +3475,40 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
             false
         }
     });
+    let root_hash = q_hash(root_name);
     if need_clip_switch {
         let _ = w
             .portal
-            .select_scene_animation_clip(q_hash(root_name), q_hash(&desired_clip), 0.22);
+            .select_scene_animation_clip(root_hash, q_hash(&desired_clip), 0.22);
+    }
+    // Apply live `SeatedDriver` 8-joint IK Motor deltas to `QualiaPortal` (`WP-43`), or reset to
+    // identity on exit so on-foot walk/idle clips remain unbent.
+    if let Some(joints) = seated_ik_joints {
+        for (joint_name, quat_wxyz) in joints {
+            let motor = qualia_core_db::render::skeletal::Motor::from_rotation_translation(
+                quat_wxyz,
+                [0.0, 0.0, 0.0],
+            );
+            let _ = w
+                .portal
+                .set_scene_joint_delta(root_hash, q_hash(joint_name), motor);
+        }
+    } else if clear_seated_ik {
+        let ident = qualia_core_db::render::skeletal::Motor::identity();
+        for joint_name in [
+            "shoulder_l",
+            "elbow_l",
+            "shoulder_r",
+            "elbow_r",
+            "hip_l",
+            "knee_l",
+            "hip_r",
+            "knee_r",
+        ] {
+            let _ = w
+                .portal
+                .set_scene_joint_delta(root_hash, q_hash(joint_name), ident);
+        }
     }
     changed
 }
@@ -3446,22 +3571,38 @@ fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64) {
     w.camera.zoom = frame.pose.zoom;
     w.camera.target = frame.pose.target;
     w.goal = w.camera.clone();
-    // Wire live speed-reactive Hor+ FOV (`54..68 deg`, `WP-30`) & 6-DOF rigid cockpit/bonnet pose (`CAM-08`)!
+    // Wire live speed-reactive Hor+ FOV (`54..68 deg`, `WP-30`), 6-DOF rigid cockpit/bonnet pose
+    // (`CAM-08`), and smooth `SE(3)` `CameraDirector` SLERP transitions (`WP-42`)!
     w.portal.set_camera_fov(frame.fov_deg);
     if let Some((eye, quat)) = frame.pose_6dof {
-        w.portal.set_camera_pose_6dof(
-            eye[0],
-            eye[1],
-            eye[2],
-            quat[0],
-            quat[1],
-            quat[2],
-            quat[3],
+        super::camera_director::apply_pose_with_transition(
+            &mut w.portal,
+            w.last_frame,
+            eye,
+            quat,
             frame.fov_deg,
             0.04,
+            w.reduced,
         );
     } else {
         let _ = set_camera(w);
+        if super::camera_director::is_transition_active() {
+            let (eye, quat) = super::camera_director::orbit_camera_to_pose_6dof(
+                w.camera.target,
+                w.camera.yaw,
+                w.camera.pitch,
+                w.camera.zoom,
+            );
+            super::camera_director::apply_pose_with_transition(
+                &mut w.portal,
+                w.last_frame,
+                eye,
+                quat,
+                frame.fov_deg,
+                0.04,
+                w.reduced,
+            );
+        }
     }
 }
 
@@ -3547,6 +3688,18 @@ fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
     });
 
     if let Ok(mut w) = state.try_borrow_mut() {
+        if !w.reduced {
+            if let Some((from_eye, from_quat)) =
+                super::camera_director::capture_portal_pose(&w.portal)
+            {
+                super::camera_director::begin_mode_transition(
+                    from_eye,
+                    from_quat,
+                    45.0,
+                    crate::runtime::vehicle_camera::VEHICLE_ENTER_EXIT_TRANSITION_MS as f32,
+                );
+            }
+        }
         if now_active {
             if super::locomotion::current_mode() != MovementMode::ObserveOrbit {
                 let _ = super::locomotion::set_mode(&mut w, MovementMode::ObserveOrbit);
@@ -3568,7 +3721,7 @@ fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
             let exit_z = rig_snapshot.z + right_z * 1.95;
             let exit_y = drive_region_terrain_at(exit_x, exit_z)
                 .map(|(h, ..)| h)
-                .unwrap_or(rig_snapshot.y);
+                .unwrap_or_else(|| live_ground_at(exit_x, exit_z, None));
             super::locomotion::place_walker_at(
                 &mut w,
                 exit_x,
@@ -3993,15 +4146,28 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         }
         if code == "KeyC" || matches!(key.as_str(), "c" | "C") {
             k.prevent_default();
+            let prev_pose = s
+                .try_borrow()
+                .ok()
+                .filter(|w| !w.reduced)
+                .and_then(|w| super::camera_director::capture_portal_pose(&w.portal));
             let (mode, rig) = PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
-                let mode = br.vehicle.cycle_camera_mode();
+                let _ = br.vehicle.cycle_camera_mode();
                 let rig = br.vehicle.clone();
-                br.vehicle_camera.snap_to_rig(&rig);
+                let mode = br.vehicle_camera.prepare_mode_cycle(&rig);
                 (mode, rig)
             });
             text("native-world-status", &format!("Drive camera: {}.", mode.as_str()));
             if let Ok(mut w) = s.try_borrow_mut() {
+                if let Some((from_eye, from_quat)) = prev_pose {
+                    super::camera_director::begin_mode_transition(
+                        from_eye,
+                        from_quat,
+                        54.0,
+                        crate::runtime::vehicle_camera::MODE_CYCLE_TRANSITION_MS as f32,
+                    );
+                }
                 sync_vehicle_scene_placements(&mut w, &rig);
                 apply_vehicle_camera(&mut w, &rig);
             }
@@ -4221,19 +4387,34 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         let explicit = event_detail(&e)
             .and_then(|d| detail_str(&d, "mode"))
             .and_then(|m| DriveCameraMode::parse_lossy(&m));
+        let prev_pose = s
+            .try_borrow()
+            .ok()
+            .filter(|w| !w.reduced)
+            .and_then(|w| super::camera_director::capture_portal_pose(&w.portal));
         let (mode, rig) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            let mode = match explicit {
+            let _ = match explicit {
                 Some(m) => {
                     br.vehicle.camera_mode = m;
                     m
                 }
                 None => br.vehicle.cycle_camera_mode(),
             };
-            (mode, br.vehicle.clone())
+            let rig = br.vehicle.clone();
+            let mode = br.vehicle_camera.prepare_mode_cycle(&rig);
+            (mode, rig)
         });
         text("native-world-status", &format!("Drive camera: {}.", mode.as_str()));
         if let Ok(mut w) = s.try_borrow_mut() {
+            if let Some((from_eye, from_quat)) = prev_pose {
+                super::camera_director::begin_mode_transition(
+                    from_eye,
+                    from_quat,
+                    54.0,
+                    crate::runtime::vehicle_camera::MODE_CYCLE_TRANSITION_MS as f32,
+                );
+            }
             sync_vehicle_scene_placements(&mut w, &rig);
             apply_vehicle_camera(&mut w, &rig);
         }
@@ -5318,9 +5499,11 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         text("native-world-status", toast);
     })?;
 
-    // Field Guide -> Visit safe landing (P0-09): after ui.rs's focus_species_in_world sets
-    // w.goal.target, offset Tim ~3.5 m back along the approach vector, clamped outside camp
-    // obstacles and above water level + 0.35 m.
+    // Field Guide -> Focus in World (`CAM-05` / `WP-42`): `species::focus_species_in_world` frames
+    // the camera cleanly in `ObserveOrbit` at bounding-sphere standoff `d = 1.25 R / sin(fov_min/2)`.
+    // On click bubble, update `PLAY_BRIDGE` active-subject metadata and move Tim's background
+    // explorer pose safely outside canopy/camp obstacles (`sync_camera = false` so orbit framing
+    // is never clobbered and Tim never teleports inside tree trunks).
     let s_visit = state.clone();
     event(doc().unchecked_ref(), "click", move |e| {
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
@@ -5358,38 +5541,40 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
             br.active_subject_id = slug;
             br.active_subject_label = label;
         });
-        let (from_x, from_z) = if current_mode() == MovementMode::WalkExplore {
+        let (from_x, from_z) = {
             let (pos, _, _, _) = super::locomotion::walker_pose();
             (pos[0], pos[2])
-        } else {
-            s_visit
-                .try_borrow()
-                .map(|w| (w.camera.target[0] as f64, w.camera.target[2] as f64))
-                .unwrap_or((CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z))
         };
         let (region, rig, anim_s) = PLAY_BRIDGE.with(|b| {
             let br = b.borrow();
             (br.drive_region.clone(), br.vehicle.clone(), br.wildlife_clock_s)
         });
         if let Ok(mut w) = s_visit.try_borrow_mut() {
-            let [tx, ty, tz] = w.goal.target;
-            let (land_x, land_y, land_z, facing_yaw) = compute_safe_visit_landing(
-                tx as f64,
-                tz as f64,
-                from_x,
-                from_z,
-                |px, pz| live_ground_at(px, pz, region.as_deref()),
-                |px, pz, r| clamp_outside_camp_obstacles(px, pz, r),
+            let [tx, _ty, tz] = w.goal.target;
+            let standoff = (w.goal.zoom as f64).clamp(4.5, 22.0);
+            let dx = from_x - (tx as f64);
+            let dz = from_z - (tz as f64);
+            let d = dx.hypot(dz);
+            let (ux, uz) = if d > 1.0e-3 {
+                (dx / d, dz / d)
+            } else {
+                (0.0, 1.0)
+            };
+            let (land_x, land_z) = clamp_outside_camp_obstacles(
+                (tx as f64) + ux * standoff,
+                (tz as f64) + uz * standoff,
+                0.75,
             );
+            let land_y = live_ground_at(land_x, land_z, region.as_deref()).max(0.58);
+            let facing_yaw = ((tx as f64) - land_x).atan2((tz as f64) - land_z);
             super::locomotion::place_walker_at(
                 &mut w,
                 land_x,
                 land_y,
                 land_z,
                 facing_yaw as f32,
-                true,
+                false,
             );
-            w.goal.target = [tx, ty.max((land_y + 1.0) as f32), tz];
             let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
             flush_resident_instances(&mut w);
         }
@@ -5414,6 +5599,125 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
 /// [`tick_ewm_and_vehicles`].
 fn start_ewm_state_loop(_state: &Shared) -> Result<(), JsValue> {
     Ok(())
+}
+
+thread_local! {
+    static LAST_SCENE_LIGHTS_SIG: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
+}
+
+fn sync_dynamic_scene_lights(w: &mut World, rig: &VehicleRig, vehicle_active: bool) {
+    let tod = super::instruments::species::current_time_of_day();
+    let env_scale: f32 = match tod {
+        super::instruments::species::TimeOfDayPreset::Dusk => 1.0,
+        super::instruments::species::TimeOfDayPreset::GoldenHour
+        | super::instruments::species::TimeOfDayPreset::Dawn => 0.45,
+        super::instruments::species::TimeOfDayPreset::Midday => 0.0,
+    };
+    let camp_on = rig.camp_deployed && !rig.trailer.hitch_attached;
+    let lights_needed = env_scale > 0.0 || vehicle_active || camp_on;
+    let sig = if !lights_needed {
+        0u64
+    } else {
+        let qx = ((rig.x * 20.0).round() as i64) as u64;
+        let qz = ((rig.z * 20.0).round() as i64) as u64;
+        let qyaw = ((rig.yaw * 100.0).round() as i64) as u64;
+        let tod_bits = (env_scale * 100.0).round() as u64;
+        qx.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            ^ qz.rotate_left(17)
+            ^ qyaw.rotate_left(33)
+            ^ (tod_bits << 48)
+            ^ (u64::from(vehicle_active) << 58)
+            ^ (u64::from(camp_on) << 59)
+    };
+    let unchanged = LAST_SCENE_LIGHTS_SIG.with(|c| {
+        if c.get() == sig {
+            true
+        } else {
+            c.set(sig);
+            false
+        }
+    });
+    if unchanged {
+        return;
+    }
+    if !lights_needed {
+        w.portal.clear_scene_lights();
+        return;
+    }
+
+    let mut packed: Vec<f32> = Vec::with_capacity(12 * 8);
+    let mut push_light =
+        |pos: [f32; 3], range: f32, color: [f32; 3], intensity: f32, dir: [f32; 3], cone: f32| {
+            packed.extend_from_slice(&[
+                pos[0], pos[1], pos[2], range, color[0], color[1], color[2], intensity, dir[0],
+                dir[1], dir[2], cone,
+            ]);
+        };
+
+    if vehicle_active || env_scale > 0.0 {
+        let fwd_x = (-rig.yaw.sin()) as f32;
+        let fwd_z = (-rig.yaw.cos()) as f32;
+        let right_x = rig.yaw.cos() as f32;
+        let right_z = (-rig.yaw.sin()) as f32;
+        let base_y = (rig.y as f32) + 0.78;
+        let head_int = if vehicle_active {
+            4.2
+        } else {
+            2.2 * env_scale.max(0.25)
+        };
+        let aim = [fwd_x * 0.99, -0.14, fwd_z * 0.99];
+        for side in [-0.72_f32, 0.72_f32] {
+            let hx = (rig.x as f32) + fwd_x * 2.15 + right_x * side;
+            let hz = (rig.z as f32) + fwd_z * 2.15 + right_z * side;
+            push_light([hx, base_y, hz], 34.0, [1.0, 0.96, 0.88], head_int, aim, 0.78);
+        }
+        let tail_x = (rig.x as f32) - fwd_x * 2.15;
+        let tail_z = (rig.z as f32) - fwd_z * 2.15;
+        let tail_int = if vehicle_active { 1.15 } else { 0.65 * env_scale };
+        if tail_int > 0.05 {
+            push_light(
+                [tail_x, base_y + 0.08, tail_z],
+                6.0,
+                [1.0, 0.14, 0.08],
+                tail_int,
+                [0.0, -1.0, 0.0],
+                0.0,
+            );
+        }
+    }
+
+    if camp_on || env_scale > 0.0 {
+        let cx = rig.trailer.x as f32;
+        let cz = rig.trailer.z as f32;
+        let cy = (rig.trailer.y as f32) + 1.65;
+        let camp_int = if camp_on { 2.3 } else { 1.45 * env_scale };
+        push_light([cx, cy, cz], 11.5, [1.0, 0.76, 0.44], camp_int, [0.0, -1.0, 0.0], 0.0);
+    }
+
+    if env_scale > 0.0 {
+        let camp_gy = super::locomotion::catchment_height_at(-16.5, 22.0) as f32;
+        push_light(
+            [-16.5, camp_gy + 1.35, 22.0],
+            12.0,
+            [1.0, 0.72, 0.38],
+            1.9 * env_scale,
+            [0.0, -1.0, 0.0],
+            0.0,
+        );
+        for (px, pz) in [(44.0_f64, 138.0_f64), (52.0, 152.0), (60.0, 144.0)] {
+            let gy = super::locomotion::catchment_height_at(px, pz) as f32;
+            push_light(
+                [px as f32, gy + 3.4, pz as f32],
+                18.0,
+                [1.0, 0.78, 0.46],
+                2.2 * env_scale,
+                [0.0, -1.0, 0.0],
+                0.0,
+            );
+        }
+    }
+
+    w.portal.set_scene_lights_packed(&packed);
 }
 
 /// Synchronous per-frame EWM, vehicle, obstacle, and wildlife step called directly from `runtime::frame`.
@@ -5500,11 +5804,17 @@ pub(super) fn tick_ewm_and_vehicles(
                         br.vehicle.enter();
                     }
                 } else {
+                    let ground_y = live_ground_at(br.vehicle.x, br.vehicle.z, None);
+                    let live_surface = crate::runtime::vehicle::surface_type_at(
+                        br.vehicle.x,
+                        br.vehicle.z,
+                        ground_y,
+                    );
                     br.vehicle.step_with_terrain(
                         input,
                         dt_s,
                         |x, z| live_ground_at(x, z, None),
-                        None,
+                        Some(live_surface),
                         &obstacles,
                     );
                     let rig_for_clamp = br.vehicle.clone();
@@ -5557,14 +5867,21 @@ pub(super) fn tick_ewm_and_vehicles(
         (br.vehicle.clone(), br.vehicle.active, raw_dt, dt_s)
     });
 
-    let (actively_walking, explorer_moved_or_posed) = if in_local_enu {
-        let _phys_delta = super::hmc_physics::step_pontoon_and_sway(stamp * 0.001, 3.2);
+    let (actively_walking, explorer_moved_or_posed, env_instances_moved) = if in_local_enu {
+        let phys_delta = super::hmc_physics::step_pontoon_and_sway(stamp * 0.001, 3.2);
+        let physics_moved = super::hmc_physics::apply_physics_placements_to_assets(
+            &phys_delta,
+            &mut w.scene.assets,
+        );
         let cam_alt_m = ((w.camera.target[1] as f64) + (w.camera.zoom as f64)).max(0.0);
-        let _clip_summary = super::world_grid::update_world_grid_camera_origin(
+        let world_grid_moved = super::world_grid::tick_world_grid_with_live_plenum_in_world(
+            state,
+            w,
             w.camera.target[0] as f64,
             w.camera.target[2] as f64,
             cam_alt_m,
         );
+        sync_dynamic_scene_lights(w, &vehicle_snapshot, vehicle_active);
         if mode == MovementMode::WalkExplore && !vehicle_active {
             let is_field_studio = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_none());
             super::locomotion::with_core_mut(|core| {
@@ -5617,9 +5934,11 @@ pub(super) fn tick_ewm_and_vehicles(
         });
         let walking =
             mode == MovementMode::WalkExplore && (walk_speed > 0.02 || !w_grounded || changed);
-        (walking, changed)
+        (walking, changed, physics_moved || world_grid_moved)
     } else {
-        (false, false)
+        w.portal.clear_scene_lights();
+        LAST_SCENE_LIGHTS_SIG.with(|c| c.set(0));
+        (false, false, false)
     };
     let _ = explorer_moved_or_posed;
 
@@ -5776,11 +6095,12 @@ pub(super) fn tick_ewm_and_vehicles(
         && (vehicle_active
             || actively_walking
             || should_animate_wildlife
+            || env_instances_moved
             || camp_anim_dirty
             || scene_assets_changed))
         || should_publish
     {
-        let mut instances_dirty = false;
+        let mut instances_dirty = env_instances_moved;
         if in_local_enu {
             if w.ewm.is_some() {
                 request_local_jayco_stream(state, w);
@@ -9757,13 +10077,16 @@ fn nearest_asset(w: &World, x: f32, y: f32, width: u32, height: u32) -> Option<(
         return None;
     }
     let aspect = width as f32 / height as f32;
-    let vp = orbit_view_projection_with_near(
+    let vp = orbit_view_projection_hor_plus(
         w.camera.yaw,
         w.camera.pitch,
         w.camera.zoom,
         w.camera.target,
         aspect,
-        CAMERA_NEAR_PLANE,
+        0.05,
+        25_000.0,
+        CAMERA_TAN_HALF_FOV,
+        DEFAULT_MIN_HORIZ_FOV_RAD,
     );
     let slop = (PICK_SLOP_FRAC * (width.min(height) as f32)).clamp(PICK_SLOP_MIN, PICK_SLOP_MAX);
     let uploaded = uploaded_ids(w);
