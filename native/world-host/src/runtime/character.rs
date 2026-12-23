@@ -223,6 +223,8 @@ pub enum CharacterPoseState {
     Walking,
     Jogging,
     Sprinting,
+    Crouching,
+    SittingGround,
     Airborne,
     Inspecting,
     SeatedDriver,
@@ -235,6 +237,8 @@ impl CharacterPoseState {
             Self::Walking => "walking",
             Self::Jogging => "jogging",
             Self::Sprinting => "sprinting",
+            Self::Crouching => "crouching",
+            Self::SittingGround => "sitting-ground",
             Self::Airborne => "airborne",
             Self::Inspecting => "inspecting",
             Self::SeatedDriver => "seated-driver",
@@ -243,11 +247,29 @@ impl CharacterPoseState {
 
     /// Classify pose state from kinematic speed and interaction flags.
     pub fn classify(speed_mps: f32, grounded: bool, inspecting: bool, seated: bool) -> Self {
+        Self::classify_with_posture(speed_mps, grounded, inspecting, seated, false, false)
+    }
+
+    /// Classify pose state including explicit crouching and ground-sitting explorer stances.
+    pub fn classify_with_posture(
+        speed_mps: f32,
+        grounded: bool,
+        inspecting: bool,
+        seated: bool,
+        crouching: bool,
+        sitting_ground: bool,
+    ) -> Self {
         if seated {
             return Self::SeatedDriver;
         }
         if !grounded {
             return Self::Airborne;
+        }
+        if sitting_ground {
+            return Self::SittingGround;
+        }
+        if crouching {
+            return Self::Crouching;
         }
         if inspecting && speed_mps < 0.35 {
             return Self::Inspecting;
@@ -695,11 +717,12 @@ pub fn evaluate_character_pose_with_phases(
         0.004 * breath_phase.sin() * motion_scale
     };
 
-    // Drop pelvis on slopes so the downhill leg remains inside the 2-bone IK reach envelope.
-    let pelvis_drop_m = if state == CharacterPoseState::Airborne {
-        0.06
-    } else {
-        dh_l.min(dh_r).min(0.0) - 0.015
+    // Drop pelvis on slopes or in crouch/sitting postures while staying within 2-bone IK reach.
+    let pelvis_drop_m = match state {
+        CharacterPoseState::Airborne => 0.06,
+        CharacterPoseState::Crouching => -0.40 + dh_l.min(dh_r).min(0.0),
+        CharacterPoseState::SittingGround => -0.58 + dh_l.min(dh_r).min(0.0),
+        _ => dh_l.min(dh_r).min(0.0) - 0.015,
     };
     let pelvis_offset_m = [0.0, STANDING_HIP_HEIGHT_M + pelvis_drop_m + gait_bob_m, 0.0];
     let dy_root = pelvis_offset_m[1] - STANDING_HIP_HEIGHT_M;
@@ -719,6 +742,8 @@ pub fn evaluate_character_pose_with_phases(
             CharacterPoseState::Walking => 0.05,
             CharacterPoseState::Jogging => 0.12,
             CharacterPoseState::Sprinting => 0.22,
+            CharacterPoseState::Crouching => 0.24,
+            CharacterPoseState::SittingGround => 0.08,
             CharacterPoseState::Inspecting => 0.16,
             _ => 0.0,
         };
@@ -986,18 +1011,18 @@ where
                 perspective,
                 eye_pos,
                 target_pos,
-                orbit_zoom: 0.15,
+                orbit_zoom: 0.05,
                 terrain_clamped: false,
             }
         }
         CameraPerspective::ThirdPersonChase => {
             let dist = if chase_distance_m.is_finite() {
-                chase_distance_m.clamp(1.6, 8.0)
+                chase_distance_m.clamp(0.45, 14.0)
             } else {
                 DEFAULT_CHASE_DISTANCE_M
             };
-            let shoulder_right_m = 0.42;
-            let shoulder_up_m = 1.56;
+            let shoulder_right_m = 0.36;
+            let shoulder_up_m = EYE_HEIGHT_M - 0.10;
             let target_pos = [
                 char_pos[0] + right_x * shoulder_right_m,
                 char_pos[1] + shoulder_up_m,
@@ -1026,6 +1051,13 @@ where
             }
         }
     }
+}
+
+/// Returns `true` when the playable explorer avatar mesh should be rendered (`3rd-person` with
+/// `active_walk_zoom >= 0.62 m`), hiding cleanly before scroll-zoom enters the skull/eyeballs.
+#[inline]
+pub fn avatar_visibility_for_zoom(third_person: bool, active_walk_zoom: f32) -> bool {
+    third_person && active_walk_zoom.is_finite() && active_walk_zoom >= 0.62
 }
 
 /// Stateful playable human explorer character combining locomotion posture,
@@ -1453,5 +1485,31 @@ mod tests {
         let phase_1 = ch.gait_phase_rad;
         ch.update_pose(CharacterPoseState::Jogging, 4.5, 4.5, 0.0, 0.0, 0.05, false);
         assert!(ch.gait_phase_rad > phase_1);
+
+        // Crouching & Sitting postures lower pelvis while keeping feet grounded via 2-bone IK.
+        assert_eq!(
+            CharacterPoseState::classify_with_posture(0.5, true, false, false, true, false),
+            CharacterPoseState::Crouching
+        );
+        assert_eq!(
+            CharacterPoseState::classify_with_posture(0.0, true, false, false, false, true),
+            CharacterPoseState::SittingGround
+        );
+        let crouch_pose = evaluate_character_pose(
+            CharacterPoseState::Crouching,
+            4.5,
+            4.5,
+            0.0,
+            0.0,
+            0.016,
+            false,
+        );
+        assert!(crouch_pose.pelvis_offset_m[1] < STANDING_HIP_HEIGHT_M - 0.30);
+
+        // Head-proximity zoom cull hides avatar below 0.62 m or in 1st-person.
+        assert!(!avatar_visibility_for_zoom(false, 3.4));
+        assert!(!avatar_visibility_for_zoom(true, 0.61));
+        assert!(avatar_visibility_for_zoom(true, 0.62));
+        assert!(avatar_visibility_for_zoom(true, 3.4));
     }
 }

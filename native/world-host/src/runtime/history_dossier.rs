@@ -201,7 +201,7 @@ struct ArchivalPlateSpec {
 const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     ArchivalPlateSpec {
         title: "Strzelecki 1840 — McFarlin's Station (Lake Omeo)",
-        url: "/data/ewm/history-exhibit-01/plates/mcfarlane_omeo_gippsland_cartography_p1_strzelecki1840_mcfarlins_sn.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p1_strzelecki1840_mcfarlins_sn.png",
         source: "House of Commons Paper 120 (9 Mar 1841, John Arrowsmith lithog.)",
         gis_bounds: "WGS84 -36.7636°, 147.6212° (Lake Omeo · McFarlins Sn)",
         year: 1840,
@@ -210,7 +210,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Arrowsmith 1842 — Omeo, Monaro & Twofold Bay",
-        url: "/data/ewm/history-exhibit-01/plates/mcfarlane_omeo_gippsland_cartography_p1_arrowsmith1842_omeo_twofold.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p1_arrowsmith1842_omeo_twofold.png",
         source: "John Arrowsmith, London (1842)",
         gis_bounds: "WGS84 -38.98° to -34.95°, 145.03°E to 154.19°E",
         year: 1842,
@@ -219,7 +219,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "1848–1850 Monaro Squatting Runs Map",
-        url: "/data/ewm/history-exhibit-01/plates/mcfarlane_omeo_gippsland_cartography_p18_monaro_runs_1848_1850.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p18_monaro_runs_1848_1850.png",
         source: "Cooma-Monaro Shire Thematic History (Plowman 2007, p. 18)",
         gis_bounds: "WGS84 -36.85°, 148.26° (Currawang / Delegate / Cooma)",
         year: 1848,
@@ -228,7 +228,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Lhotsky 1834 — Kariwon Manuscript Field Notes",
-        url: "/data/ewm/history-exhibit-01/plates/lhotsky_1834_alps_expedition_corpus_p15_ms_notes_kariwon.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_alps_expedition_corpus_p15_ms_notes_kariwon.png",
         source: "Dr. John Lhotsky MS Notes (10 Mar 1834, p. 197 Andrews ed.)",
         gis_bounds: "WGS84 -36.8524°, 148.2625° (Kariwon / Plato's Plains)",
         year: 1834,
@@ -237,7 +237,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Lhotsky 1834 — Statistical Return of 30 Menero Stations",
-        url: "/data/ewm/history-exhibit-01/plates/lhotsky_1834_alps_expedition_corpus_p1_stat_return_1834.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_alps_expedition_corpus_p1_stat_return_1834.png",
         source: "Lhotsky / Mr. Bath of Kuma (early 1834, p. 169)",
         gis_bounds: "WGS84 -36.23°, 149.13° (Kuma / Monaro 30 Runs)",
         year: 1834,
@@ -246,7 +246,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Oswald Brierly 1847 — Bilgalera / Twofold Bay",
-        url: "/data/ewm/history-exhibit-01/plates/bundian_way_and_chains_of_ponds_ecology_p7_brierly1847_bilgalera.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/bundian_way_and_chains_of_ponds_ecology_p7_brierly1847_bilgalera.png",
         source: "Oswald Brierly (1847)",
         gis_bounds: "WGS84 -37.08°, 149.90° (Twofold Bay / Bilgalera)",
         year: 1847,
@@ -255,7 +255,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Bundian Way — First Peoples Alpine-to-Coast Route Maps",
-        url: "/data/ewm/history-exhibit-01/plates/bundian_way_and_chains_of_ponds_ecology_p3_bundian_route_maps.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/bundian_way_and_chains_of_ponds_ecology_p3_bundian_route_maps.png",
         source: "Bundian Way & Chains of Ponds Ecology Dossier",
         gis_bounds: "WGS84 -36.46°, 148.26° → -37.08°, 149.90°",
         year: 1834,
@@ -264,7 +264,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Strzelecki 1840 — Kosciuszko Geological Section",
-        url: "/data/ewm/history-exhibit-01/plates/bundian_way_and_chains_of_ponds_ecology_p9_strzelecki_kosciusko_section.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/bundian_way_and_chains_of_ponds_ecology_p9_strzelecki_kosciusko_section.png",
         source: "E. P. Strzelecki (1840)",
         gis_bounds: "WGS84 -36.456°, 148.263° (Mt Kosciuszko / Snowy Gorge)",
         year: 1840,
@@ -273,7 +273,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Andrews 1977 — Lhotsky 1834 Expedition Route Map",
-        url: "/data/ewm/history-exhibit-01/plates/lhotsky_1834_alps_expedition_corpus_p16_andrews1977_route_map.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_alps_expedition_corpus_p16_andrews1977_route_map.png",
         source: "Alan E. J. Andrews (1977/1979)",
         gis_bounds: "WGS84 -35.3° to -37.0°, 148.2°E to 149.2°E",
         year: 1834,
@@ -282,7 +282,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "Andrews — Lhotsky, McFarlane & Townsend Survey Routes",
-        url: "/data/ewm/history-exhibit-01/plates/mcfarlane_omeo_gippsland_cartography_p1_andrews_lhotsky_townsend_route.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p1_andrews_lhotsky_townsend_route.png",
         source: "Alan E. J. Andrews Critical Commentary",
         gis_bounds: "WGS84 -36.45° to -37.15°, 147.6°E to 148.9°E",
         year: 1842,
@@ -291,7 +291,7 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
     },
     ArchivalPlateSpec {
         title: "NLA Composite — 1834 Monaro Women's Song (ICIP Custody Notice)",
-        url: "/data/ewm/history-exhibit-01/plates/lhotsky_1834_menero_women_song_icip_p1_nla_composite.png",
+        url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_menero_women_song_icip_p1_nla_composite.png",
         source: "National Library of Australia — Fail-Closed ICIP / TK–BC Custody",
         gis_bounds: "WGS84 Monaro Country (Ngarigu Custodianship)",
         year: 1834,
@@ -299,6 +299,81 @@ const ARCHIVAL_PLATES: &[ArchivalPlateSpec] = &[
         note: "Archival bibliographic record only. Ceremonial audio & performance remain fail-closed pending Ngarigu custodian authorization.",
     },
 ];
+
+fn encode_svg_uri_text(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len() + 16);
+    for ch in raw.chars() {
+        match ch {
+            '&' => out.push_str("%26amp%3B"),
+            '<' => out.push_str("%26lt%3B"),
+            '>' => out.push_str("%26gt%3B"),
+            '"' => out.push_str("%27"),
+            '\'' => out.push_str("%27"),
+            '#' => out.push_str("%23"),
+            '%' => out.push_str("%25"),
+            ' ' => out.push_str("%20"),
+            c if c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':' | '/' | '(' | ')' | ',') => out.push(c),
+            c => {
+                let mut buf = [0u8; 4];
+                for &b in c.encode_utf8(&mut buf).as_bytes() {
+                    out.push_str(&format!("%{b:02X}"));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn build_plate_fallback_svg_uri(plate: &ArchivalPlateSpec) -> String {
+    let title = encode_svg_uri_text(plate.title);
+    let bounds = encode_svg_uri_text(plate.gis_bounds);
+    let src = encode_svg_uri_text(plate.source);
+    let yr = plate.year;
+    format!(
+        "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20420%20150%27%3E\
+         %3Crect%20width%3D%27420%27%20height%3D%27150%27%20fill%3D%27%23131e24%27/%3E\
+         %3Cg%20stroke%3D%27%23d4b874%27%20stroke-opacity%3D%270.18%27%20stroke-width%3D%271%27%3E\
+         %3Cline%20x1%3D%270%27%20y1%3D%2737%27%20x2%3D%27420%27%20y2%3D%2737%27/%3E\
+         %3Cline%20x1%3D%270%27%20y1%3D%2775%27%20x2%3D%27420%27%20y2%3D%2775%27/%3E\
+         %3Cline%20x1%3D%270%27%20y1%3D%27112%27%20x2%3D%27420%27%20y2%3D%27112%27/%3E\
+         %3Cline%20x1%3D%27105%27%20y1%3D%270%27%20x2%3D%27105%27%20y2%3D%27150%27/%3E\
+         %3Cline%20x1%3D%27210%27%20y1%3D%270%27%20x2%3D%27210%27%20y2%3D%27150%27/%3E\
+         %3Cline%20x1%3D%27315%27%20y1%3D%270%27%20x2%3D%27315%27%20y2%3D%27150%27/%3E\
+         %3C/g%3E\
+         %3Cpath%20d%3D%27M24%20118%20Q110%2076%20195%2092%20T388%2044%27%20fill%3D%27none%27%20stroke%3D%27%2368d8c0%27%20stroke-width%3D%272.2%27%20stroke-dasharray%3D%275%204%27/%3E\
+         %3Crect%20x%3D%278%27%20y%3D%278%27%20width%3D%27404%27%20height%3D%27134%27%20rx%3D%278%27%20fill%3D%27none%27%20stroke%3D%27%23d4b874%27%20stroke-opacity%3D%270.45%27/%3E\
+         %3Ctext%20x%3D%2720%27%20y%3D%2734%27%20fill%3D%27%23f3d285%27%20font-family%3D%27system-ui%2Csans-serif%27%20font-size%3D%2712%27%20font-weight%3D%27700%27%3EARCHIVAL%20GIS%20PLATE%20%C2%B7%20{yr}%3C/text%3E\
+         %3Ctext%20x%3D%2720%27%20y%3D%2758%27%20fill%3D%27%23eef2ea%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2713%27%20font-weight%3D%27700%27%3E{title}%3C/text%3E\
+         %3Ctext%20x%3D%2720%27%20y%3D%2784%27%20fill%3D%27%238be9d3%27%20font-family%3D%27ui-monospace%2Cmonospace%27%20font-size%3D%2710.5%27%3E{bounds}%3C/text%3E\
+         %3Ctext%20x%3D%2720%27%20y%3D%27126%27%20fill%3D%27%23c8d4cf%27%20font-family%3D%27system-ui%2Csans-serif%27%20font-size%3D%2710%27%3E{src}%3C/text%3E\
+         %3C/svg%3E"
+    )
+}
+
+fn install_history_responsive_styles() {
+    const STYLE_ID: &str = "history-dossier-responsive-style";
+    const CSS: &str = concat!(
+        "#history-epoch-bar { position: fixed; left: 16px; right: 176px; bottom: 122px; z-index: 26; max-height: calc(100dvh - 140px); }",
+        "#history-story-drawer { position: fixed; top: 92px; left: 16px; max-height: calc(100dvh - 230px); width: min(460px, calc(100vw - 32px)); z-index: 30; }",
+        "@media (max-width: 820px) {",
+        "  #history-epoch-bar { left: 12px !important; right: 12px !important; bottom: 68px !important; max-width: calc(100vw - 24px) !important; max-height: min(36dvh, calc(100dvh - 128px)) !important; overflow-y: auto !important; padding: 6px 9px !important; }",
+        "  #history-story-drawer { top: 86px !important; left: 12px !important; right: 12px !important; bottom: auto !important; width: auto !important; max-width: calc(100vw - 24px) !important; max-height: max(220px, min(60dvh, calc(100dvh - 172px))) !important; }",
+        "}",
+    );
+    let d = doc();
+    if d.get_element_by_id(STYLE_ID).is_some() {
+        return;
+    }
+    if let Ok(style) = d.create_element("style") {
+        style.set_id(STYLE_ID);
+        style.set_text_content(Some(CSS));
+        if let Some(head) = d.query_selector("head").ok().flatten() {
+            let _ = head.append_child(&style);
+        } else if let Some(root) = d.document_element() {
+            let _ = root.append_child(&style);
+        }
+    }
+}
 
 fn clean_rdf_label(s: &str) -> String {
     let trimmed = s.trim();
@@ -407,6 +482,7 @@ fn focus_gis_route_on_terrain(
 }
 
 pub(super) fn install_spatio_temporal_navigator(state: &Shared) -> Result<(), JsValue> {
+    install_history_responsive_styles();
     let body = doc().body().ok_or_else(|| err("Document missing body"))?;
     let _ = body.set_attribute("data-historical-realm", "1");
     let nav = doc().create_element("section")?;
@@ -414,7 +490,7 @@ pub(super) fn install_spatio_temporal_navigator(state: &Shared) -> Result<(), Js
     nav.set_attribute("aria-label", "Multi-Scale Spatio-Temporal Navigator & Fire Ecology")?;
     nav.set_attribute(
         "style",
-        "position:fixed;left:16px;right:176px;bottom:122px;z-index:26;display:flex;flex-direction:column;gap:5px;padding:7px 12px;border-radius:14px;background:rgba(11,19,23,0.90);border:1px solid rgba(212,184,116,0.38);backdrop-filter:blur(12px);font:600 11px/1.2 system-ui,sans-serif;color:#eef2ea;margin:0 auto;max-width:780px;",
+        "position:fixed;left:16px;right:176px;bottom:122px;max-height:calc(100dvh - 140px);z-index:26;display:flex;flex-direction:column;gap:5px;padding:7px 12px;border-radius:14px;background:rgba(11,19,23,0.90);border:1px solid rgba(212,184,116,0.38);backdrop-filter:blur(12px);font:600 11px/1.2 system-ui,sans-serif;color:#eef2ea;margin:0 auto;max-width:780px;",
     )?;
 
     let active_scale = Rc::new(RefCell::new(TimeScale::Years));
@@ -797,6 +873,7 @@ fn mount_story_drawer_dom(
     scenes: &[StorySceneItem],
     claims: &[EpistemicClaimItem],
 ) -> Result<(), JsValue> {
+    install_history_responsive_styles();
     let body = doc().body().ok_or_else(|| err("Document missing body"))?;
     let drawer = doc().create_element("aside")?;
     drawer.set_id("history-story-drawer");
@@ -804,7 +881,7 @@ fn mount_story_drawer_dom(
     drawer.set_attribute("hidden", "")?;
     drawer.set_attribute(
         "style",
-        "position:fixed;top:92px;left:16px;bottom:215px;width:min(460px,92vw);z-index:30;display:flex;flex-direction:column;border-radius:16px;background:rgba(11,19,23,0.94);border:1px solid rgba(212,184,116,0.42);backdrop-filter:blur(14px);color:#eef2ea;font:13px/1.45 system-ui,sans-serif;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,0.55);",
+        "position:fixed;top:92px;left:16px;max-height:calc(100dvh - 230px);width:min(460px,calc(100vw - 32px));z-index:30;display:flex;flex-direction:column;border-radius:16px;background:rgba(11,19,23,0.94);border:1px solid rgba(212,184,116,0.42);backdrop-filter:blur(14px);color:#eef2ea;font:13px/1.45 system-ui,sans-serif;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,0.55);",
     )?;
 
     let header = doc().create_element("div")?;
@@ -922,19 +999,50 @@ fn mount_story_drawer_dom(
                 for plate in ARCHIVAL_PLATES {
                     if let Ok(fig) = doc().create_element("figure") {
                         let _ = fig.set_attribute("style", "margin:0 0 12px;padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);");
-                        fig.set_inner_html(&format!(
-                            "<img src=\"{}\" alt=\"{}\" loading=\"lazy\" style=\"width:100%;max-height:165px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.16);\">\
-                            <figcaption style=\"margin-top:6px;\"><strong style=\"color:#f3d285;font-size:12px;\">{}</strong>\
-                            <div style=\"font-size:10.5px;color:#8be9d3;font-family:ui-monospace,monospace;\">{}</div>\
-                            <div style=\"font-size:11px;opacity:0.75;\">{}</div>\
-                            <div style=\"font-size:11.5px;margin-top:3px;opacity:0.9;\">{}</div></figcaption>",
-                            plate.url,
-                            escape_html(plate.title),
-                            escape_html(plate.title),
-                            escape_html(plate.gis_bounds),
-                            escape_html(plate.source),
-                            escape_html(plate.note),
-                        ));
+                        if let Ok(img) = doc().create_element("img") {
+                            let _ = img.set_attribute("crossorigin", "anonymous");
+                            let _ = img.set_attribute("src", plate.url);
+                            let _ = img.set_attribute("alt", plate.title);
+                            let _ = img.set_attribute("loading", "lazy");
+                            let _ = img.set_attribute(
+                                "style",
+                                "width:100%;max-height:165px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.16);display:block;",
+                            );
+                            let alt_url = plate.url.replace(
+                                "/beyond_the_limits_lhotsky_mcfarlane/",
+                                "/exhibit-01-beyond-the-limits/",
+                            );
+                            let svg_fallback = build_plate_fallback_svg_uri(plate);
+                            let img_err_ref = img.clone();
+                            let _ = event(img.unchecked_ref(), "error", move |_| {
+                                let step = img_err_ref
+                                    .get_attribute("data-fallback-step")
+                                    .unwrap_or_default();
+                                if step.is_empty() && alt_url != plate.url {
+                                    let _ = img_err_ref.set_attribute("data-fallback-step", "1");
+                                    let _ = img_err_ref.set_attribute("src", &alt_url);
+                                } else if step != "2" {
+                                    let _ = img_err_ref.set_attribute("data-fallback-step", "2");
+                                    let _ = img_err_ref.remove_attribute("crossorigin");
+                                    let _ = img_err_ref.set_attribute("src", &svg_fallback);
+                                }
+                            });
+                            let _ = fig.append_child(&img);
+                        }
+                        if let Ok(cap) = doc().create_element("figcaption") {
+                            let _ = cap.set_attribute("style", "margin-top:6px;");
+                            cap.set_inner_html(&format!(
+                                "<strong style=\"color:#f3d285;font-size:12px;\">{}</strong>\
+                                 <div style=\"font-size:10.5px;color:#8be9d3;font-family:ui-monospace,monospace;\">{}</div>\
+                                 <div style=\"font-size:11px;opacity:0.75;\">{}</div>\
+                                 <div style=\"font-size:11.5px;margin-top:3px;opacity:0.9;\">{}</div>",
+                                escape_html(plate.title),
+                                escape_html(plate.gis_bounds),
+                                escape_html(plate.source),
+                                escape_html(plate.note),
+                            ));
+                            let _ = fig.append_child(&cap);
+                        }
                         if let Ok(actions) = doc().create_element("div") {
                             let _ = actions.set_attribute("style", "display:flex;gap:6px;margin-top:7px;");
                             if let Ok(b_route) = doc().create_element("button") {

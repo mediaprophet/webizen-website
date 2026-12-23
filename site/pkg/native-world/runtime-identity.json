@@ -1,164 +1,164 @@
 {
   "schema": "webizen.native-runtime-identity/v1",
-  "identity_kind": "local preview build identity",
+  "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 25134947,
-    "sha256": "7289d4585771f6cd096df557bc76711ce281d31a1aff8e4f3c8f06ec90cd2c65"
+    "bytes": 13627229,
+    "sha256": "5c7c0833ffa1b7d92ee0044912d27dc7447525c84c329787b0e82d50618b43c9"
   },
-  "generated_loader_sha256": "6f01fabb00f6898a99de0669e3d1266bafcfb9ae96af37d18c8cce2e931fd21e",
-  "host_source_fingerprint": "0c98b3797e546c902777009748c81eea5f1dc7649ebc3478682dc8501322b89b",
-  "cargo_lock_sha256": "922b582325f44c043807cdf268e81980f7b9b78e68372854859825df998bdea7",
+  "generated_loader_sha256": "bd3fd4a7b30bbcdfe70e35fedc1ea66595ea4c57f3f51ec4b451ec7bb5313edc",
+  "host_source_fingerprint": "500a2b88dcf3460e219ca5eef58a752841af0e9d02422fede8121872f025e50e",
+  "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "7559e32d4c4802a7cfcb3cb165d9355c1a35e379",
-    "source_kind": "local preview path patches",
-    "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
+    "revision": "b147359999bbcfca9875b5c68a2e9fd693132dd9",
+    "source_kind": "local path patches of C:/github/etalon at git revision b147359999bbcfca9875b5c68a2e9fd693132dd9",
+    "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
     "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
     "resolved_crates": [
       {
         "name": "etalon",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon/Cargo.toml"
       },
       {
         "name": "etalon-agent",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-agent/Cargo.toml"
       },
       {
         "name": "etalon-core",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-core/Cargo.toml"
       },
       {
         "name": "etalon-core-deps-wasm",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-core/platform-deps/wasm/Cargo.toml"
       },
       {
         "name": "etalon-hal",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-hal/Cargo.toml"
       },
       {
         "name": "etalon-inference",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference/Cargo.toml"
       },
       {
         "name": "etalon-inference-contract",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference-contract/Cargo.toml"
       },
       {
         "name": "etalon-inference-kernel",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-inference-kernel/Cargo.toml"
       },
       {
         "name": "etalon-model",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-model/Cargo.toml"
       },
       {
         "name": "etalon-nquin",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-nquin/Cargo.toml"
       },
       {
         "name": "etalon-prism-bridge",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-prism-bridge/Cargo.toml"
       },
       {
         "name": "etalon-render",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-render/Cargo.toml"
       },
       {
         "name": "etalon-resources",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-resources/Cargo.toml"
       },
       {
         "name": "etalon-sense-core",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-sense-core/Cargo.toml"
       },
       {
         "name": "etalon-signal",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-signal/Cargo.toml"
       },
       {
         "name": "etalon-sim",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-sim/Cargo.toml"
       },
       {
         "name": "etalon-sync",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-sync/Cargo.toml"
       },
       {
         "name": "etalon-tensor",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-tensor/Cargo.toml"
       },
       {
         "name": "etalon-types",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/etalon-types/Cargo.toml"
       },
       {
         "name": "etalon-vibe",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-vibe/Cargo.toml"
       },
       {
         "name": "etalon-wasm",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-wasm/Cargo.toml"
       },
       {
         "name": "etalon-wgsl-forge",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/crates/etalon-wgsl-forge/Cargo.toml"
       },
       {
         "name": "prism",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/prism/Cargo.toml"
       },
       {
         "name": "prism-types",
         "version": "0.0.3",
         "source": null,
-        "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml"
+        "manifest_path": "/home/antigravity/mediaprophet/etalon/prism-types/Cargo.toml"
       }
     ],
     "resolved_wasm_provider_crates": 24,
@@ -166,12 +166,11 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "d0527edeece4824e078e6af6561c91626b32065b",
+    "revision": "0e6d75ca996e184e4d4f504411e25212ffaefd45",
     "tracked_dirty": [],
     "untracked_source_files": [],
-    "source_fingerprint": "cc7e649d3cca93564030d8294ffaeacbc82c0dc4d21d92d13242fba2bb7851cf",
-    "source_file_count": 4037
+    "source_fingerprint": "1ba1f3be982ac0fe87f9e9c03f17e13c7c94d21e3d1a53dc496f2e66be476410",
+    "source_file_count": 4109
   },
-  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
-  "qualification": "local-preview"
+  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
 }

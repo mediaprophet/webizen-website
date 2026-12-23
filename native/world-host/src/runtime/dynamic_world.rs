@@ -844,9 +844,158 @@ impl DynamicWorldHost {
     }
 }
 
+/// Normalize an optional `<canvas data-asset-cdn="https://assets.webizen.au">` origin override (`WP-10`).
+pub fn normalize_dynamic_cdn_origin(raw_attr: Option<&str>) -> Option<String> {
+    let trimmed = raw_attr?.trim().trim_end_matches('/');
+    if trimmed.is_empty()
+        || !trimmed.starts_with("https://")
+        || trimmed.contains("..")
+        || trimmed.contains('\\')
+        || trimmed.contains('@')
+        || trimmed.bytes().any(|b| b.is_ascii_control() || b.is_ascii_whitespace())
+    {
+        return None;
+    }
+    let after_scheme = trimmed.strip_prefix("https://")?;
+    if after_scheme.is_empty() || after_scheme.contains("//") {
+        return None;
+    }
+    let host = after_scheme.split('/').next().unwrap_or("");
+    if host.is_empty() {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+/// Resolve ordered candidate fetch URLs for `/intenteco/`, `/poiesis/`, `/humancentrichealth/`,
+/// and same-origin paths. When `asset_cdn_override` (`<canvas data-asset-cdn="https://assets.webizen.au">`)
+/// is configured, R2 HTTP/3 is tried first (`priority 0`) with automatic fallback to
+/// `raw.githubusercontent.com` (`priority 1`) and same-origin (`WP-10`).
+pub fn expand_dynamic_asset_candidates(
+    logical_url: &str,
+    asset_cdn_override: Option<&str>,
+    is_local_dev: bool,
+) -> Vec<String> {
+    if !logical_url.starts_with('/') || logical_url.starts_with("//") {
+        return vec![logical_url.to_string()];
+    }
+    let mut urls = Vec::new();
+    let cdn = normalize_dynamic_cdn_origin(asset_cdn_override);
+    if let Some(ref cdn_base) = cdn {
+        urls.push(format!("{cdn_base}{logical_url}"));
+    }
+    if is_local_dev {
+        urls.push(logical_url.to_string());
+    }
+    if let Some(rest) = logical_url.strip_prefix("/intenteco/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                urls.push(format!(
+                    "https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"
+                ));
+            }
+        }
+    } else if let Some(rest) = logical_url.strip_prefix("/poiesis/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                urls.push(format!(
+                    "https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}"
+                ));
+            }
+        }
+    } else if let Some(rest) = logical_url.strip_prefix("/humancentrichealth/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty() && !sub.is_empty() {
+                urls.push(format!(
+                    "https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}"
+                ));
+            }
+        }
+    } else if let Some(sub) = logical_url.strip_prefix("/data/ewm/history-exhibit-01/assets/") {
+        if !sub.is_empty() {
+            urls.push(format!(
+                "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/{sub}"
+            ));
+        }
+    }
+    if !is_local_dev && !urls.iter().any(|u| u == logical_url) {
+        urls.push(logical_url.to_string());
+    }
+    urls
+}
+
 // ---------------------------------------------------------------------------
 // WASM Async Loaders (`PoetSnapshot` VibeScript + `WasmSliceQ42Reader` + `.10d`/`.hmc`)
 // ---------------------------------------------------------------------------
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) async fn next_animation_frame() {
+    super::stream::next_animation_frame().await;
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+async fn fetch_dynamic_bytes_with_cdn(
+    path_or_url: &str,
+    limit: usize,
+) -> Result<Vec<u8>, wasm_bindgen::JsValue> {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen_futures::JsFuture;
+
+    if path_or_url.starts_with('/') {
+        super::same_origin(path_or_url)?;
+    } else if !super::admission::is_allowed_asset_url(
+        path_or_url,
+        &super::admission::default_allowlist(),
+    ) {
+        return Err(super::err(format!(
+            "Refused dynamic asset URL outside allowlist: {path_or_url}"
+        )));
+    }
+    let cdn_override = super::stream::configured_asset_cdn_origin();
+    let candidates = expand_dynamic_asset_candidates(
+        path_or_url,
+        cdn_override.as_deref(),
+        super::is_local_dev_host(),
+    );
+    let win = web_sys::window().ok_or_else(|| super::err("No browser window"))?;
+    let mut last_status: u16 = 0;
+    for candidate in &candidates {
+        let fetch_url = if candidate.starts_with('/') {
+            super::resolve_fetch_url(candidate)
+        } else {
+            candidate.clone()
+        };
+        let opts = web_sys::RequestInit::new();
+        opts.set_method("GET");
+        if fetch_url.starts_with("https://") {
+            opts.set_mode(web_sys::RequestMode::Cors);
+        } else {
+            opts.set_mode(web_sys::RequestMode::SameOrigin);
+        }
+        let Ok(req) = web_sys::Request::new_with_str_and_init(&fetch_url, &opts) else {
+            continue;
+        };
+        let Ok(resp_val) = JsFuture::from(win.fetch_with_request(&req)).await else {
+            continue;
+        };
+        let Ok(response) = resp_val.dyn_into::<web_sys::Response>() else {
+            continue;
+        };
+        if !response.ok() {
+            last_status = response.status();
+            continue;
+        }
+        let ab = JsFuture::from(response.array_buffer()?).await?;
+        let raw = js_sys::Uint8Array::new(&ab);
+        if raw.length() as usize > limit {
+            return Err(super::err("Artifact exceeds native host load budget"));
+        }
+        return Ok(raw.to_vec());
+    }
+    Err(super::err(format!(
+        "Could not load {path_or_url}: {last_status}"
+    )))
+}
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) async fn fetch_and_mount_pack(
@@ -861,7 +1010,7 @@ pub(super) async fn fetch_and_mount_pack(
 
     // 1. Fetch, SHA-256 verify, decode (.q42), and admit RDF/logic volume into PoetSnapshot.
     let q42_ref = &pack.artifacts.ontology_q42;
-    let q42_bytes = super::bytes(&q42_ref.url, 8 * 1024 * 1024).await?;
+    let q42_bytes = fetch_dynamic_bytes_with_cdn(&q42_ref.url, 8 * 1024 * 1024).await?;
     let q42_digest = verify_container_bytes(
         DynamicContainerKind::Q42Volume,
         &q42_bytes,
@@ -874,6 +1023,7 @@ pub(super) async fn fetch_and_mount_pack(
         .collect_all_quins()
         .map_err(|e| super::err(e.to_string()))?
         .len();
+    let q42_len = q42_bytes.len();
     let admitted_to_host = if let Ok(mut w) = state.try_borrow_mut() {
         w.host
             .admit_q42_slice(&q42_bytes, &pack.id, &q42_ref.url, None, true)
@@ -881,18 +1031,20 @@ pub(super) async fn fetch_and_mount_pack(
     } else {
         false
     };
+    drop(q42_bytes);
+    next_animation_frame().await;
     let q42_receipt = LoadedQ42Receipt {
         owner_id: pack.id.clone(),
         url: q42_ref.url.clone(),
         sha256: q42_digest,
-        bytes: q42_bytes.len(),
+        bytes: q42_len,
         quins,
         admitted_to_host,
     };
 
     // 2. Fetch, SHA-256 verify, and probe-evaluate pack `.vibe` module via PoetSnapshot::eval_fn.
     let vibe_loaded = if let Some(vibe_ref) = &pack.artifacts.logic_vibe {
-        let vibe_bytes = super::bytes(&vibe_ref.url, 256 * 1024).await?;
+        let vibe_bytes = fetch_dynamic_bytes_with_cdn(&vibe_ref.url, 256 * 1024).await?;
         let vibe_digest = verify_container_bytes(
             DynamicContainerKind::VibeScript,
             &vibe_bytes,
@@ -999,6 +1151,17 @@ pub(super) fn mount_10d_into_world(
     payload_10d: &[u8],
     state: &super::Shared,
 ) -> Result<bool, wasm_bindgen::JsValue> {
+    mount_10d_into_world_batched(owner_id, asset, payload_10d, state, true)
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) fn mount_10d_into_world_batched(
+    owner_id: &str,
+    asset: super::Asset,
+    payload_10d: &[u8],
+    state: &super::Shared,
+    emit_force_tick: bool,
+) -> Result<bool, wasm_bindgen::JsValue> {
     let celestial = owner_id == "space-camp-celestial";
     let base_url = asset.url.split('#').next().unwrap_or(&asset.url);
     let (attested_sha, attested_bytes) =
@@ -1007,12 +1170,12 @@ pub(super) fn mount_10d_into_world(
 
     let mut scene_asset = asset.clone();
     scene_asset.sha256 = attested_sha;
-    let packed = super::boot::scene_asset_object(&scene_asset, &attested_bytes)?;
 
-    // In EWM streaming mode (non-celestial), register in `scene.assets` + verified cache and
-    // coalesce GPU upload into EWM's single batched `load_scene_assets` tick!
+    // In EWM streaming mode (non-celestial), register in `scene.assets` + single-copy staging
+    // queue and coalesce GPU upload into EWM's debounced `>= 450 ms` wave tick (`WP-02`, `WP-09`)!
     let is_ewm_local = !celestial && state.borrow().ewm.is_some();
     if is_ewm_local {
+        drop(attested_bytes);
         {
             let mut world = state.borrow_mut();
             if let Some(existing) = world
@@ -1021,6 +1184,7 @@ pub(super) fn mount_10d_into_world(
                 .iter_mut()
                 .find(|a| a.id == scene_asset.id)
             {
+                existing.url = scene_asset.url.clone();
                 existing.sha256 = scene_asset.sha256.clone();
                 if owner_id == "community-grounds-zone" {
                     existing.placements = scene_asset.placements;
@@ -1035,15 +1199,14 @@ pub(super) fn mount_10d_into_world(
                 world.scene.assets.push(scene_asset);
             }
         }
-        if let Some(win) = web_sys::window() {
-            let _ = js_sys::Reflect::set(
-                &win,
-                &wasm_bindgen::JsValue::from_str("__webizenStreamCmd"),
-                &wasm_bindgen::JsValue::from_str("force_tick"),
-            );
+        if emit_force_tick {
+            super::stream::request_coalesced_force_tick();
         }
         return Ok(true);
     }
+
+    let packed = super::boot::scene_asset_object(&scene_asset, &attested_bytes)?;
+    drop(attested_bytes);
 
     let mut uploaded_to_portal = false;
     let mut world = state.borrow_mut();
@@ -1227,6 +1390,27 @@ pub(super) fn mount_10d_into_world(
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(super) async fn hydrate_encoded_textures_time_sliced(
+    textures: Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)>,
+    state: &super::Shared,
+) -> usize {
+    let mut count = 0usize;
+    for (digest, mime, role, cutoff, encoded) in textures {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            if let Ok(true) =
+                w.portal
+                    .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
+            {
+                count += 1;
+            }
+        }
+        drop(encoded);
+        next_animation_frame().await;
+    }
+    count
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) async fn fetch_and_mount_dynamic_mesh(
     owner_id: &str,
     asset: super::Asset,
@@ -1234,7 +1418,8 @@ pub(super) async fn fetch_and_mount_dynamic_mesh(
     state: &super::Shared,
     host_slot: &std::rc::Rc<std::cell::RefCell<DynamicWorldHost>>,
 ) -> Result<DynamicAssetRecord, wasm_bindgen::JsValue> {
-    let raw = super::bytes(&asset.url, 16 * 1024 * 1024).await?;
+    let raw = fetch_dynamic_bytes_with_cdn(&asset.url, 16 * 1024 * 1024).await?;
+    let raw_len = raw.len();
     let digest = super::hash(&raw);
     if !asset.sha256.is_empty() && digest != asset.sha256 {
         return Err(super::err(format!(
@@ -1247,7 +1432,9 @@ pub(super) async fn fetch_and_mount_dynamic_mesh(
     } else {
         DynamicContainerKind::TenD
     };
-    // If this is a full `.hmc` bundle, also admit any embedded `.q42` volume into `PoetSnapshot`!
+    let mut embedded_textures: Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)> = Vec::new();
+    // If this is a full `.hmc` bundle, admit embedded `.q42` volumes into `PoetSnapshot`
+    // and collect any embedded PNG/JPEG/KTX2 textures for time-sliced per-RAF GPU upload (`WP-02`).
     if kind == DynamicContainerKind::HmcQbdl {
         use qualia_core_db::bundle::BundleReader;
         if let Ok(reader) = BundleReader::parse(&raw) {
@@ -1257,17 +1444,54 @@ pub(super) async fn fetch_and_mount_dynamic_mesh(
                         if let Ok(mut w) = state.try_borrow_mut() {
                             let _ = w.host.admit_q42_slice(slice, owner_id, &entry.key, None, true);
                         }
+                    } else if slice.len() >= 12 {
+                        let lower = entry.key.to_ascii_lowercase();
+                        let mime_opt = if slice.starts_with(b"\x89PNG\r\n\x1a\n") {
+                            Some("image/png")
+                        } else if slice.starts_with(&[0xff, 0xd8, 0xff]) {
+                            Some("image/jpeg")
+                        } else if slice.starts_with(b"\xabKTX 20\xbb\r\n\x1a\n") {
+                            Some("image/ktx2")
+                        } else {
+                            None
+                        };
+                        if let Some(mime) = mime_opt {
+                            let role = if lower.contains("normal") {
+                                1_u8
+                            } else if lower.contains("orm") || lower.contains("rough") {
+                                2_u8
+                            } else if lower.contains("foliage") || lower.contains("leaf") {
+                                3_u8
+                            } else {
+                                0_u8
+                            };
+                            let tex_digest: [u8; 32] = Sha256::digest(slice).into();
+                            embedded_textures.push((
+                                tex_digest,
+                                mime,
+                                role,
+                                0.45,
+                                slice.to_vec(),
+                            ));
+                        }
                     }
                 }
             }
         }
     }
     let payload_10d = extract_10d_payload_from_bytes(&raw).map_err(super::err)?;
+    drop(raw);
+    if !embedded_textures.is_empty() {
+        let _ = hydrate_encoded_textures_time_sliced(embedded_textures, state).await;
+    } else {
+        next_animation_frame().await;
+    }
     let mut mount_asset = asset.clone();
     if mount_asset.sha256.is_empty() {
         mount_asset.sha256 = digest.clone();
     }
     let uploaded_to_portal = mount_10d_into_world(owner_id, mount_asset, &payload_10d, state)?;
+    drop(payload_10d);
 
     let rec = DynamicAssetRecord {
         id: asset.id,
@@ -1275,7 +1499,7 @@ pub(super) async fn fetch_and_mount_dynamic_mesh(
         kind,
         url: asset.url,
         sha256: digest,
-        bytes: raw.len(),
+        bytes: raw_len,
         triangles: expected_tris,
         uploaded_to_portal,
     };
@@ -1556,5 +1780,32 @@ mod tests {
         );
         assert!(commercial_use.draws_down_commercial_obligation_pool);
         assert!(!commercial_use.no_charge_is_payment_or_discharge);
+    }
+
+    #[test]
+    fn dynamic_asset_candidates_prioritize_r2_cdn_override_then_github_raw_fallback() {
+        let poiesis_path = "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc";
+        let with_r2 = expand_dynamic_asset_candidates(
+            poiesis_path,
+            Some("https://assets.webizen.au/"),
+            false,
+        );
+        assert_eq!(
+            with_r2,
+            vec![
+                "https://assets.webizen.au/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc",
+                "https://raw.githubusercontent.com/qualia-poiesis/station-wagon-field-car/main/dist/station-wagon-field-car.hmc",
+                "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc",
+            ]
+        );
+
+        let intenteco_path = "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc";
+        let without_r2 = expand_dynamic_asset_candidates(intenteco_path, None, false);
+        assert_eq!(
+            without_r2[0],
+            "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/acacia-pycnantha.hmc"
+        );
+        assert!(normalize_dynamic_cdn_origin(Some("http://assets.webizen.au")).is_none());
+        assert!(normalize_dynamic_cdn_origin(Some("https://assets.webizen.au/../bad")).is_none());
     }
 }

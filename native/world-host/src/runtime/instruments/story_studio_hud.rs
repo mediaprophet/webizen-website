@@ -31,6 +31,9 @@ const _: () = assert!(FLICKS_PER_SECOND % AUDIO_SAMPLE_RATE_HZ == 0);
 const PROJECT_IRI: &str = "urn:qualia:story:project:webizen-story-studio";
 const ACTOR_IRI: &str = "urn:qualia:story:natural-person:steward-narrator";
 const STYLE_IRI: &str = "urn:qualia:story:style:eucalyptus-twilight-emf";
+const SANDBOX_PREVIEW_SEED: [u8; 32] = [0x5A; 32];
+pub const SANDBOX_PREVIEW_SEED_LABEL: &str =
+    "Deterministic Sandbox Preview Seed (never a person's private key)";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct AudienceEvaluation {
@@ -205,7 +208,10 @@ pub fn evaluate_sanctuary_egress(
     };
     let budget_ok = !external_egress_requested || estimated_cost_aud <= budget_aud + 1e-9;
     let (project_hash, actor_hash) = (q_hash(PROJECT_IRI), q_hash(ACTOR_IRI));
-    let (sk, pk) = QecpSecretKey87::derive_from_master_seed(&[0x5A; 32], b"webizen-story-studio:natural-person-consent:v1");
+    let (sk, pk) = QecpSecretKey87::derive_from_master_seed(
+        &SANDBOX_PREVIEW_SEED,
+        b"webizen-story-studio:natural-person-consent:v1",
+    );
     let pk_fp = pk.fingerprint32();
     let qecp_pk_fingerprint_hex = encode_hex(&pk_fp);
     let base_scope = CONSENT_SCOPE_VOICE_SYNTHESIS | CONSENT_SCOPE_LIKENESS_RENDER;
@@ -236,7 +242,9 @@ pub fn evaluate_sanctuary_egress(
         "consent_state": consent_state, "burst_target": burst_target, "external_egress_requested": external_egress_requested,
         "estimated_cost_aud": estimated_cost_aud, "budget_ceiling_aud": budget_aud, "budget_ok": budget_ok,
         "qecp_ed25519_verified": claim.qecp_ed25519_verified, "qecp_ml_dsa_87_verified": claim.qecp_ml_dsa_87_verified,
-        "qecp_pk_fingerprint_blake3": qecp_pk_fingerprint_hex, "owl_thing_rejected": claim.typed_as_owl_thing_or_artifact,
+        "qecp_pk_fingerprint_blake3": qecp_pk_fingerprint_hex,
+        "qecp_key_provenance": SANDBOX_PREVIEW_SEED_LABEL,
+        "owl_thing_rejected": claim.typed_as_owl_thing_or_artifact,
         "emitted_quin_count": verdict.emitted_quin_count, "permitted": permitted, "reasons": reasons,
     }))?;
     Ok(SanctuaryEgressDecision {
@@ -363,6 +371,7 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
 
     let egr = add(&root, "section", "native-story-egress", "")?;
     add(&egr, "h4", "", "2. CNSA 2.0 QECP-87 (Ed25519 + ML-DSA-87) & Sanctuary Egress Gate")?;
+    add(&egr, "p", "", &format!("Offline capability preview · Key provenance: {SANDBOX_PREVIEW_SEED_LABEL}."))?;
     input(&egr, "native-story-tainted", "Shot carries Sphere::Selfhood TaintedLocalOnly flag", "checkbox", "")?;
     select_field(&egr, "native-story-consent", "Living natural-person QECP-87 consent state", &[
         ("verified_dual", "Verified QECP-87 dual signature (Ed25519 + ML-DSA-87)"),
@@ -385,6 +394,7 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
         let d = refresh_egress()?;
         publish_section(lab, d.receipt, if d.permitted { "Sanctuary egress gate: PERMITTED" } else { "Sanctuary egress gate: REFUSED (fail-closed)" }, &["Security / Policy Check", "Observed result"], &[
             vec!["Gate outcome".into(), if d.permitted { "PERMITTED".into() } else { "REFUSED (fail-closed)".into() }],
+            vec!["QECP-87 key provenance".into(), SANDBOX_PREVIEW_SEED_LABEL.into()],
             vec!["Sphere::Selfhood TaintedLocalOnly".into(), d.tainted_local_only.to_string()],
             vec!["QECP-87 Ed25519 / ML-DSA-87".into(), format!("Ed25519={}, ML-DSA-87={} (fp {}…)", d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.qecp_pk_fingerprint_hex[..16])],
             vec!["owl:Thing NaturalPerson guard".into(), if d.owl_thing_rejected { "VIOLATION (owl:Thing rejected)".into() } else { "Clean NaturalPerson".into() }],
@@ -436,7 +446,7 @@ fn refresh_egress() -> Result<SanctuaryEgressDecision, JsValue> {
     let verdict = if d.permitted { "PERMITTED" } else { "REFUSED (fail-closed)" };
     let why = if d.reasons.is_empty() { "All invariants satisfied".into() } else { d.reasons.join("; ") };
     text("native-story-egress-live", &format!(
-        "{verdict} | Target: {} (${:.2} / ${:.2} AUD) | Ed25519={}, ML-DSA-87={} | {why} | SHA-256: {}…",
+        "{verdict} | {SANDBOX_PREVIEW_SEED_LABEL} | Target: {} (${:.2} / ${:.2} AUD) | Ed25519={}, ML-DSA-87={} | {why} | SHA-256: {}…",
         d.burst_target, d.estimated_cost_aud, d.budget_ceiling_aud, d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.receipt_sha256[..16]
     ));
     Ok(d)

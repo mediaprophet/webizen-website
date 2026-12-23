@@ -30,6 +30,8 @@ pub const DEFAULT_ALLOWED_ORIGINS: &[&str] = &[
 const RAW_INTENTECO_PREFIX: &str = "https://raw.githubusercontent.com/intenteco/";
 const RAW_QUALIA_POIESIS_PREFIX: &str = "https://raw.githubusercontent.com/qualia-poiesis/";
 const RAW_HUMANCENTRICHEALTH_PREFIX: &str = "https://raw.githubusercontent.com/humancentrichealth/";
+const RAW_WEBCIVICS_HISTORY_PREFIX: &str =
+    "https://raw.githubusercontent.com/WebCivics/australian-history/";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AssetFormat {
@@ -147,6 +149,7 @@ pub fn resolve_asset_candidates(
                 || !prefix.starts_with("https://")
                 || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
                 || prefix == RAW_QUALIA_POIESIS_PREFIX
+                || prefix == RAW_WEBCIVICS_HISTORY_PREFIX
             {
                 continue;
             }
@@ -171,6 +174,7 @@ pub fn resolve_asset_candidates(
                 || !prefix.starts_with("https://")
                 || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
                 || prefix == RAW_INTENTECO_PREFIX
+                || prefix == RAW_WEBCIVICS_HISTORY_PREFIX
             {
                 continue;
             }
@@ -200,6 +204,7 @@ pub fn resolve_asset_candidates(
                     || prefix == RAW_INTENTECO_PREFIX
                     || prefix == RAW_QUALIA_POIESIS_PREFIX
                     || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+                    || prefix == RAW_WEBCIVICS_HISTORY_PREFIX
                 {
                     continue;
                 }
@@ -224,6 +229,7 @@ pub fn resolve_asset_candidates(
                     || prefix == RAW_INTENTECO_PREFIX
                     || prefix == RAW_QUALIA_POIESIS_PREFIX
                     || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+                    || prefix == RAW_WEBCIVICS_HISTORY_PREFIX
                 {
                     continue;
                 }
@@ -241,6 +247,7 @@ pub fn resolve_asset_candidates(
                 || prefix == RAW_INTENTECO_PREFIX
                 || prefix == RAW_QUALIA_POIESIS_PREFIX
                 || prefix == RAW_HUMANCENTRICHEALTH_PREFIX
+                || prefix == RAW_WEBCIVICS_HISTORY_PREFIX
             {
                 continue;
             }

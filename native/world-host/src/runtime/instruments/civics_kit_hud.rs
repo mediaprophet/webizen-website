@@ -26,6 +26,10 @@ pub const EVENT_EPOCH_SELECT: &str = "webizen:epoch-select";
 pub const EVENT_HMC_CLIP_CYCLE: &str = "webizen:hmc-clip-cycle";
 pub const EVENT_COPY_PLACE_URI: &str = "webizen:copy-place-uri";
 pub const EVENT_FOCUS_HMC_SLUG: &str = "webizen:focus-hmc-slug";
+pub const EVENT_DECISION_PROPOSE: &str = "webizen:decision-propose";
+
+pub const DEFAULT_UNSTREAMED_HMC_SUMMARY: &str =
+    "Catalog metadata ready (0 KiB .hmc payload streamed yet)";
 
 pub const ISO_SKID_BAY_COUNT: u8 = 6;
 pub const ISO_SKID_BAY_PITCH_M: f64 = 0.90;
@@ -327,7 +331,7 @@ impl CivicsArtefactCard {
             active_clip: "card_flutter".into(),
             stem_factors: Vec::new(),
             stem_violations: Vec::new(),
-            hmc_range_summary: "Streamed 68 KiB of 4.1 MiB .hmc via HTTP 206".into(),
+            hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
         };
         card.evaluate_stem_rules();
         card
@@ -363,7 +367,7 @@ impl CivicsArtefactCard {
                 active_clip: "solar_thermal_loop".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 142 KiB of 37.7 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "laundry" | "community-laundry-block" => Self {
                 slug: "community-laundry-block".into(),
@@ -386,7 +390,7 @@ impl CivicsArtefactCard {
                 active_clip: "washer_cycle".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 118 KiB of 24.4 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "kitchen" | "community-kitchen-block" => Self {
                 slug: "community-kitchen-block".into(),
@@ -409,7 +413,7 @@ impl CivicsArtefactCard {
                 active_clip: "range_hood_draw".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 136 KiB of 29.2 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "powered-site-bay" | "community-powered-site-bay" => Self {
                 slug: "community-powered-site-bay".into(),
@@ -432,7 +436,7 @@ impl CivicsArtefactCard {
                 active_clip: "bollard_energize".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 84 KiB of 9.8 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "skid-iso-20-plant" => Self {
                 slug: "skid-iso-20-plant".into(),
@@ -461,7 +465,7 @@ impl CivicsArtefactCard {
                 active_clip: "bus_live".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 196 KiB of 41.3 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "skid-mod-compute" => Self {
                 slug: "skid-mod-compute".into(),
@@ -484,7 +488,7 @@ impl CivicsArtefactCard {
                 active_clip: "rack_fans".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 92 KiB of 12.6 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "skid-iso-20-synfuel" => Self {
                 slug: "skid-iso-20-synfuel".into(),
@@ -514,7 +518,7 @@ impl CivicsArtefactCard {
                 active_clip: "thermal_store_charge".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 212 KiB of 44.0 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "skid-iso-20-materials" => Self {
                 slug: "skid-iso-20-materials".into(),
@@ -539,7 +543,7 @@ impl CivicsArtefactCard {
                 active_clip: "biochar_feed".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 178 KiB of 35.1 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "project-connect-node" => Self {
                 slug: "project-connect-node".into(),
@@ -562,7 +566,7 @@ impl CivicsArtefactCard {
                 active_clip: "radio_beacon".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 96 KiB of 11.4 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "river-pontoon" => Self {
                 slug: "river-pontoon".into(),
@@ -585,7 +589,7 @@ impl CivicsArtefactCard {
                 active_clip: "bob_wave".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 74 KiB of 7.6 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "reed-bed-wetland" => Self {
                 slug: "reed-bed-wetland".into(),
@@ -608,7 +612,7 @@ impl CivicsArtefactCard {
                 active_clip: "reed_sway".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 108 KiB of 16.2 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             "orchard-fruit-tree" => Self {
                 slug: "orchard-fruit-tree".into(),
@@ -631,7 +635,7 @@ impl CivicsArtefactCard {
                 active_clip: "crown_wind".into(),
                 stem_factors: Vec::new(),
                 stem_violations: Vec::new(),
-                hmc_range_summary: "Streamed 88 KiB of 8.9 MiB .hmc via HTTP 206".into(),
+                hmc_range_summary: DEFAULT_UNSTREAMED_HMC_SUMMARY.into(),
             },
             _ => return None,
         };
@@ -640,12 +644,73 @@ impl CivicsArtefactCard {
     }
 }
 
+/// Format an honest `.hmc` HTTP byte-range summary from actual streamed byte counters.
+pub fn format_hmc_stream_summary(transferred_bytes: u64, total_bundle_bytes: u64) -> String {
+    if transferred_bytes == 0 {
+        DEFAULT_UNSTREAMED_HMC_SUMMARY.into()
+    } else if total_bundle_bytes > 0 {
+        format!(
+            "Streamed {:.1} KiB of {:.2} MiB .hmc via HTTP 206",
+            transferred_bytes as f64 / 1024.0,
+            total_bundle_bytes as f64 / (1024.0 * 1024.0),
+        )
+    } else {
+        format!("Streamed {:.1} KiB .hmc payload", transferred_bytes as f64 / 1024.0)
+    }
+}
+
+/// Read actual dynamic `.hmc` byte counters from `world.receipt["hmc_zone_loader"]`
+/// (returning `"Catalog metadata ready (0 KiB .hmc payload streamed yet)"` until bytes stream).
+#[cfg(any(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub fn hmc_range_summary_from_world_receipt(receipt: &serde_json::Value, slug: &str) -> String {
+    let loader = &receipt["hmc_zone_loader"];
+    if loader.is_object() {
+        let pkg_node = loader
+            .get("packages")
+            .and_then(|p| p.get(slug))
+            .or_else(|| loader.get("by_slug").and_then(|p| p.get(slug)));
+        if let Some(pkg) = pkg_node {
+            let tx = pkg
+                .get("transferred_bytes")
+                .or_else(|| pkg.get("streamed_bytes"))
+                .or_else(|| pkg.get("bytes"))
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+            let total = pkg
+                .get("total_bundle_bytes")
+                .or_else(|| pkg.get("total_bytes"))
+                .and_then(|v| v.as_u64())
+                .unwrap_or(0);
+            if tx > 0 {
+                return format_hmc_stream_summary(tx, total);
+            }
+        }
+        let tx = loader
+            .get("transferred_bytes")
+            .or_else(|| loader.get("streamed_bytes"))
+            .or_else(|| loader.get("bytes_transferred"))
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
+        let total = loader
+            .get("total_bundle_bytes")
+            .or_else(|| loader.get("total_bytes"))
+            .and_then(|v| v.as_u64())
+            .unwrap_or(0);
+        if tx > 0 {
+            return format_hmc_stream_summary(tx, total);
+        }
+    }
+    DEFAULT_UNSTREAMED_HMC_SUMMARY.into()
+}
+
 thread_local! {
     static CURRENT_EPOCH: Cell<TimeViewport> = const { Cell::new(TimeViewport::Present) };
     static INSPECTOR_OPEN: Cell<bool> = const { Cell::new(false) };
     static INSPECTOR_TAB: Cell<InspectorTab> = const { Cell::new(InspectorTab::Artefact) };
     static ACTIVE_CARD: RefCell<Option<CivicsArtefactCard>> = const { RefCell::new(None) };
     static LAST_PLACE_COPY: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
+    static LAST_DECISION_SUMMARY: RefCell<Option<String>> = const { RefCell::new(None) };
+    static DECISION_LISTENER_WIRED: Cell<bool> = const { Cell::new(false) };
 }
 
 pub fn current_epoch() -> TimeViewport {
@@ -1069,8 +1134,17 @@ pub fn render_inspector_html(
     if !show_noticeboard && !card.animation_clips.is_empty() {
         out.push_str(r#"<button type="button" data-civics-act="cycle-clip" style="flex:1;min-width:130px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#f4f7f2;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Cycle Animation Clip</button>"#);
     }
+    out.push_str(r#"<button type="button" data-civics-act="evaluate-proposal" style="flex:1;min-width:165px;border:1px solid rgba(243,210,133,0.55);background:rgba(210,168,102,0.22);color:#fff6dc;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Evaluate Cooperative Proposal</button>"#);
     out.push_str(r#"<button type="button" data-civics-act="copy-place-uri" style="flex:1;min-width:140px;border:1px solid rgba(154,232,179,0.55);background:rgba(74,154,102,0.34);color:#ffffff;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Copy Place URI / Embed</button>"#);
     out.push_str("</div>");
+
+    if let Some(summary) = LAST_DECISION_SUMMARY.with(|s| s.borrow().clone()) {
+        let _ = write!(
+            out,
+            r#"<div class="civics-decision-receipt" style="margin-top:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(154,232,179,0.38);background:rgba(22,58,42,0.45);font-size:11px;line-height:1.4;color:#dff6e7;"><strong>Cooperative Decision Receipt:</strong> {}</div>"#,
+            esc_html(&summary),
+        );
+    }
 
     if let Some((uri, iframe)) = copied_embed {
         let _ = write!(
@@ -1141,6 +1215,97 @@ fn try_clipboard_write(text: &str) {
 }
 
 #[cfg(target_arch = "wasm32")]
+fn resolve_live_hmc_range_summary(slug: &str) -> String {
+    if let Some(window) = web_sys::window() {
+        if let Ok(world_js) = js_sys::Reflect::get(&window, &"__webizenNativeWorld".into()) {
+            if !world_js.is_undefined() && !world_js.is_null() {
+                if let Ok(json_str) = js_sys::JSON::stringify(&world_js) {
+                    if let Some(s) = json_str.as_string() {
+                        if let Ok(receipt) = serde_json::from_str::<serde_json::Value>(&s) {
+                            let from_receipt = hmc_range_summary_from_world_receipt(&receipt, slug);
+                            if from_receipt != DEFAULT_UNSTREAMED_HMC_SUMMARY {
+                                return from_receipt;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let kit_url = format!("/poiesis/{slug}/dist/{slug}.hmc");
+    if let Some(pkg) = crate::runtime::hmc_zone_loader::cached_hmc_package(&kit_url) {
+        if pkg.transferred_bytes > 0 {
+            return format_hmc_stream_summary(pkg.transferred_bytes as u64, pkg.total_bundle_bytes);
+        }
+    }
+    if let Some(zone_pkg) = crate::runtime::hmc_zone_loader::cached_hmc_package(
+        "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc",
+    ) {
+        if zone_pkg.transferred_bytes > 0 {
+            return format_hmc_stream_summary(
+                zone_pkg.transferred_bytes as u64,
+                zone_pkg.total_bundle_bytes,
+            );
+        }
+    }
+    DEFAULT_UNSTREAMED_HMC_SUMMARY.into()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn ensure_decision_receipt_listener() {
+    let already = DECISION_LISTENER_WIRED.with(|w| {
+        if w.get() {
+            true
+        } else {
+            w.set(true);
+            false
+        }
+    });
+    if already {
+        return;
+    }
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let cb = Closure::<dyn FnMut(web_sys::Event)>::new(move |e: web_sys::Event| {
+        let Ok(detail) = js_sys::Reflect::get(&e, &"detail".into()) else {
+            return;
+        };
+        if detail.is_undefined() || detail.is_null() {
+            return;
+        }
+        if let Ok(raw) = js_sys::JSON::stringify(&detail) {
+            if let Some(s) = raw.as_string() {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&s) {
+                    let verdict = v["verdict"].as_str().unwrap_or("Evaluated");
+                    let why = v["why"].as_str().unwrap_or("Cooperative decision evaluated.");
+                    let gates = v["logic_gates"]
+                        .as_array()
+                        .map(|arr| {
+                            arr.iter()
+                                .filter_map(|x| x.as_str())
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        })
+                        .unwrap_or_default();
+                    let summary = if gates.is_empty() {
+                        format!("{verdict} — {why}")
+                    } else {
+                        format!("{verdict} [{gates}] — {why}")
+                    };
+                    LAST_DECISION_SUMMARY.with(|cell| {
+                        *cell.borrow_mut() = Some(summary);
+                    });
+                    sync_inspector_dom();
+                }
+            }
+        }
+    });
+    let _ = win.add_event_listener_with_callback("webizen:decision-receipt", cb.as_ref().unchecked_ref());
+    cb.forget();
+}
+
+#[cfg(target_arch = "wasm32")]
 pub fn sync_inspector_dom() {
     let Some(window) = web_sys::window() else {
         return;
@@ -1148,6 +1313,7 @@ pub fn sync_inspector_dom() {
     let Some(doc) = window.document() else {
         return;
     };
+    ensure_decision_receipt_listener();
 
     let open = is_inspector_open();
     let card_opt = current_card();
@@ -1159,7 +1325,9 @@ pub fn sync_inspector_dom() {
         return;
     }
 
-    let card = card_opt.expect("checked is_some");
+    let mut card = card_opt.expect("checked is_some");
+    card.hmc_range_summary = resolve_live_hmc_range_summary(&card.slug);
+
     let root: Element = if let Some(existing) = doc.get_element_by_id(INSPECTOR_ROOT_ID) {
         existing
     } else {
@@ -1181,7 +1349,7 @@ pub fn sync_inspector_dom() {
     let _ = root.remove_attribute("hidden");
     let _ = root.set_attribute(
         "style",
-        "position: fixed; left: 4%; bottom: 132px; z-index: 11; max-width: min(24rem, 90vw); max-height: calc(100vh - 310px); overflow-y: auto; background: rgba(13, 20, 17, 0.94); color: #f3f7f2; border: 1px solid rgba(164, 219, 173, 0.36); border-radius: 12px; padding: 12px 13px; box-shadow: 0 14px 36px rgba(0,0,0,0.48); backdrop-filter: blur(10px); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;",
+        "position: fixed; left: max(12px, 4%); bottom: 72px; z-index: 11; max-width: min(24rem, calc(100vw - 24px)); max-height: max(220px, calc(100dvh - 180px)); overflow-y: auto; background: rgba(13, 20, 17, 0.94); color: #f3f7f2; border: 1px solid rgba(164, 219, 173, 0.36); border-radius: 12px; padding: 12px 13px; box-shadow: 0 14px 36px rgba(0,0,0,0.48); backdrop-filter: blur(10px); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;",
     );
 
     let epoch = current_epoch();
@@ -1219,6 +1387,29 @@ fn wire_inspector_events(root: &Element) {
                 "close" => close_inspector(),
                 "cycle-clip" => {
                     let _ = cycle_active_card_clip();
+                }
+                "evaluate-proposal" => {
+                    LAST_DECISION_SUMMARY.with(|cell| {
+                        *cell.borrow_mut() = Some(
+                            "Evaluating cooperative microgrid proposal via SHACL, Deontic & N3 gates…"
+                                .into(),
+                        );
+                    });
+                    sync_inspector_dom();
+                    let role_payload = serde_json::json!({
+                        "pack_id": "civics-welfare",
+                        "role_id": "community-steward",
+                    });
+                    emit_custom_event_json("webizen:role-select", &role_payload.to_string());
+                    let slug = current_card().map(|c| c.slug).unwrap_or_default();
+                    let proposal = serde_json::json!({
+                        "pack_id": "civics-welfare",
+                        "scenario_id": "steward-microgrid-repair",
+                        "node_id": "audit-prior-record",
+                        "choice_id": "consult-and-record-history",
+                        "facility_slug": slug,
+                    });
+                    emit_custom_event_json(EVENT_DECISION_PROPOSE, &proposal.to_string());
                 }
                 "copy-place-uri" => {
                     let origin = web_sys::window()
@@ -1346,9 +1537,37 @@ mod tests {
         let ablution = CivicsArtefactCard::preset("ablution").unwrap();
         let artefact_html =
             render_inspector_html(&ablution, TimeViewport::Present, InspectorTab::Artefact, None);
-        assert!(artefact_html.contains(PRICE_HONESTY_LABEL));
+        assert!(artefact_html.contains(&esc_html(PRICE_HONESTY_LABEL)));
         assert!(artefact_html.contains("made:CivicsFacility"));
-        assert!(artefact_html.contains("Streamed 142 KiB of 37.7 MiB .hmc via HTTP 206"));
+        assert!(artefact_html.contains(DEFAULT_UNSTREAMED_HMC_SUMMARY));
+        assert!(artefact_html.contains("Evaluate Cooperative Proposal"));
+        assert!(artefact_html.contains("data-civics-act=\"evaluate-proposal\""));
+        assert_eq!(format_hmc_stream_summary(0, 39_531_315), DEFAULT_UNSTREAMED_HMC_SUMMARY);
+        assert!(format_hmc_stream_summary(145_408, 39_531_315).contains("142.0 KiB"));
+        assert!(format_hmc_stream_summary(145_408, 39_531_315).contains("HTTP 206"));
+
+        #[cfg(any(target_arch = "wasm32", feature = "qualia-runtime"))]
+        {
+            let empty_receipt = serde_json::json!({});
+            assert_eq!(
+                hmc_range_summary_from_world_receipt(&empty_receipt, "community-ablution-block"),
+                DEFAULT_UNSTREAMED_HMC_SUMMARY
+            );
+            let live_receipt = serde_json::json!({
+                "hmc_zone_loader": {
+                    "packages": {
+                        "community-ablution-block": {
+                            "transferred_bytes": 145_408,
+                            "total_bundle_bytes": 39_531_315
+                        }
+                    }
+                }
+            });
+            let live_summary =
+                hmc_range_summary_from_world_receipt(&live_receipt, "community-ablution-block");
+            assert!(live_summary.contains("142.0 KiB"));
+            assert!(live_summary.contains("HTTP 206"));
+        }
     }
 
     #[test]

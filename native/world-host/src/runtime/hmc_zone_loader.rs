@@ -27,6 +27,9 @@ pub const MAX_VIBE_ENTRY_BYTES: usize = 512 * 1024;
 pub const MAX_10D_ENTRY_BYTES: usize = 24 * 1024 * 1024;
 pub const MAX_FULL_EMF_ENTRY_BYTES: usize = 6 * 1024 * 1024;
 pub const EMF_HEADER_PREFIX_BYTES: u64 = 256;
+pub const MAX_UNRANGED_HTTP200_FALLBACK_BYTES: u64 = 2 * 1024 * 1024;
+pub const DEFAULT_INLINE_EPSILON_RELATIVE: f64 = 78.4;
+pub const DEFAULT_INLINE_CONDUCTIVITY_S_PER_M: f64 = 0.012;
 const MAX_CACHED_HMC_PACKAGES: usize = 64;
 
 const OCS_NS: &str = "https://webizen.au/ontology/ocs#";
@@ -35,8 +38,86 @@ const MADE_NS: &str = "urn:qualia:made:";
 const RDF_TYPE_IRI: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 const RDFS_LABEL_IRI: &str = "http://www.w3.org/2000/01/rdf-schema#label";
 
+/// Inline medium/water optical scalars extracted from `.hmc` TOC `BundleEntry::meta`
+/// without downloading multi-megabyte `.emf` field slices on web zone mount (`WP-04`, `RIV-07`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HmcInlineOpticalEnvelope {
+    pub epsilon_relative: f64,
+    pub conductivity_s_per_m: f64,
+    pub from_toc_meta: bool,
+}
+
+impl Default for HmcInlineOpticalEnvelope {
+    fn default() -> Self {
+        Self {
+            epsilon_relative: DEFAULT_INLINE_EPSILON_RELATIVE,
+            conductivity_s_per_m: DEFAULT_INLINE_CONDUCTIVITY_S_PER_M,
+            from_toc_meta: false,
+        }
+    }
+}
+
+/// Adaptive view- and device-aware policy governing selective `.hmc` (`QBDL`) range planning (`WP-04`, `WP-06`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct HmcFetchPolicy {
+    pub tier_id: String,
+    pub distance_m: f32,
+    pub current_lod: Option<super::stream::selection::LodLevel>,
+    pub max_texture_dim: u32,
+    pub prefer_mobile_ktx2: bool,
+    pub include_emf: bool,
+    pub include_m64: bool,
+    pub include_qac: bool,
+    pub include_p64: bool,
+}
+
+impl Default for HmcFetchPolicy {
+    fn default() -> Self {
+        Self {
+            tier_id: "tier-a".into(),
+            distance_m: 15.0,
+            current_lod: None,
+            max_texture_dim: 2048,
+            prefer_mobile_ktx2: false,
+            include_emf: false,
+            include_m64: false,
+            include_qac: false,
+            include_p64: false,
+        }
+    }
+}
+
+impl HmcFetchPolicy {
+    pub fn for_runtime_view(
+        tier_id: &str,
+        distance_m: f32,
+        current_lod: Option<super::stream::selection::LodLevel>,
+    ) -> Self {
+        let norm = tier_id.trim().to_ascii_lowercase();
+        let (max_texture_dim, prefer_mobile_ktx2) = match norm.as_str() {
+            "tier-0" | "tier0" | "tier_0" | "0" | "native" => (4096, false),
+            "tier-a" | "tiera" | "tier_a" | "a" => (2048, false),
+            "tier-b" | "tierb" | "tier_b" | "b" => (1024, false),
+            _ => (512, true),
+        };
+        Self {
+            tier_id: tier_id.to_string(),
+            distance_m,
+            current_lod,
+            max_texture_dim,
+            prefer_mobile_ktx2,
+            include_emf: false,
+            include_m64: false,
+            include_qac: false,
+            include_p64: false,
+        }
+    }
+}
+
 /// Selectively hydrated `.hmc` (`QBDL`) package returned by `HmcZoneLoader`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// After GPU upload completes, multi-megabyte raw `Vec<u8>` fields are cleared via
+/// [`release_hmc_package_raw_buffers`] while retaining `admitted_receipt` (`WP-09`).
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct LoadedHmcPackage {
     pub id: String,
     pub url: String,
@@ -49,10 +130,15 @@ pub struct LoadedHmcPackage {
     pub lod_10d: Vec<(u8, String, Vec<u8>)>,
     pub holo_10d: Option<(String, Vec<u8>)>,
     pub impostor_entries: Vec<(String, Vec<u8>)>,
+    pub texture_ktx2_prefixes: Vec<(String, u8, Vec<u8>)>,
     pub qac_entries: Vec<(String, Vec<u8>)>,
     pub m64_entries: Vec<(String, Vec<u8>)>,
     pub p64_entries: Vec<(String, Vec<u8>)>,
     pub emf_headers_or_fields: Vec<(String, Vec<u8>)>,
+    pub inline_optical_envelope: HmcInlineOpticalEnvelope,
+    pub selected_lod: Option<super::stream::selection::LodLevel>,
+    pub admitted_entry_key: Option<String>,
+    pub admitted_receipt: Option<super::stream::selection::AdmittedAssetReceipt>,
 }
 
 /// Planned byte-range fetch target inside a probed `.hmc` directory.
@@ -65,6 +151,7 @@ pub enum SelectiveFetchKind {
     Lod10d(u8),
     Holo10d,
     Impostor,
+    TextureKtx2Prefix { first_resident_mip: u8 },
     EmfFull,
     EmfHeaderPrefix,
     Qac,
@@ -81,9 +168,11 @@ pub struct SelectiveFetchItem {
     pub verify_full_sha256: bool,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct SelectiveHmcPlan {
     pub items: Vec<SelectiveFetchItem>,
+    pub selected_lod: Option<super::stream::selection::LodLevel>,
+    pub inline_optical_envelope: HmcInlineOpticalEnvelope,
 }
 
 /// Leaf `.hmc` placement record authored in a zone `place.q42` volume.
@@ -211,6 +300,33 @@ pub fn cache_hmc_package(pkg: LoadedHmcPackage) {
 pub fn clear_hmc_package_cache() {
     HMC_PACKAGE_CACHE.with(|cache| cache.borrow_mut().clear());
     HMC_CACHE_ORDER.with(|order| order.borrow_mut().clear());
+}
+
+/// Drop multi-megabyte raw `.10d` / `.q42` / `.ktx2` / `.emf` `Vec<u8>` buffers from
+/// `HMC_PACKAGE_CACHE` once GPU admission succeeds, retaining only a lightweight
+/// [`super::stream::selection::AdmittedAssetReceipt`] (`WP-09`).
+pub fn release_hmc_package_raw_buffers(
+    url: &str,
+    admitted_entry_key: Option<String>,
+    receipt: super::stream::selection::AdmittedAssetReceipt,
+) {
+    HMC_PACKAGE_CACHE.with(|cache| {
+        if let Some(pkg) = cache.borrow_mut().get_mut(url) {
+            pkg.q42_volumes.clear();
+            pkg.vbc1_controllers.clear();
+            pkg.primary_10d = None;
+            pkg.lod_10d.clear();
+            pkg.holo_10d = None;
+            pkg.impostor_entries.clear();
+            pkg.texture_ktx2_prefixes.clear();
+            pkg.qac_entries.clear();
+            pkg.m64_entries.clear();
+            pkg.p64_entries.clear();
+            pkg.emf_headers_or_fields.clear();
+            pkg.admitted_entry_key = admitted_entry_key;
+            pkg.admitted_receipt = Some(receipt);
+        }
+    });
 }
 
 pub fn epoch_matches_viewport(viewport: &str, epoch: &str) -> bool {
@@ -404,14 +520,211 @@ pub fn select_primary_10d_entry(entries: &[BundleEntry]) -> Option<&BundleEntry>
     })
 }
 
-/// Build a deterministic selective byte-range fetch plan for an entity or zone `.hmc`.
+/// Decode a named float scalar from JSON or binary CBOR `BundleEntry::meta` without heap panic.
+fn extract_meta_scalar_f64(meta: &[u8], key: &str) -> Option<f64> {
+    if let Ok(val) = serde_json::from_slice::<serde_json::Value>(meta) {
+        if let Some(n) = val
+            .get("inline_envelope")
+            .and_then(|env| env.get(key))
+            .and_then(|v| v.as_f64())
+            .or_else(|| val.get(key).and_then(|v| v.as_f64()))
+        {
+            if n.is_finite() {
+                return Some(n);
+            }
+        }
+    }
+    let key_bytes = key.as_bytes();
+    if key_bytes.is_empty() || key_bytes.len() > 255 || meta.len() <= key_bytes.len() + 1 {
+        return None;
+    }
+    for pos in 0..meta.len().saturating_sub(key_bytes.len()) {
+        if &meta[pos..pos + key_bytes.len()] != key_bytes {
+            continue;
+        }
+        let header_ok = if key_bytes.len() < 24 {
+            pos >= 1 && meta[pos - 1] == (0x60 | (key_bytes.len() as u8))
+        } else {
+            pos >= 2 && meta[pos - 2] == 0x78 && usize::from(meta[pos - 1]) == key_bytes.len()
+        };
+        if !header_ok {
+            continue;
+        }
+        let val_pos = pos + key_bytes.len();
+        if val_pos >= meta.len() {
+            continue;
+        }
+        let tag = meta[val_pos];
+        let parsed = match tag {
+            0xfb if val_pos + 9 <= meta.len() => {
+                let mut arr = [0u8; 8];
+                arr.copy_from_slice(&meta[val_pos + 1..val_pos + 9]);
+                Some(f64::from_be_bytes(arr))
+            }
+            0xfa if val_pos + 5 <= meta.len() => {
+                let mut arr = [0u8; 4];
+                arr.copy_from_slice(&meta[val_pos + 1..val_pos + 5]);
+                Some(f32::from_be_bytes(arr) as f64)
+            }
+            0x00..=0x17 => Some(f64::from(tag)),
+            0x18 if val_pos + 2 <= meta.len() => Some(f64::from(meta[val_pos + 1])),
+            0x19 if val_pos + 3 <= meta.len() => {
+                Some(f64::from(u16::from_be_bytes([meta[val_pos + 1], meta[val_pos + 2]])))
+            }
+            _ => None,
+        };
+        if let Some(v) = parsed.filter(|n| n.is_finite()) {
+            return Some(v);
+        }
+    }
+    None
+}
+
+/// Extract inline medium/water optical scalars (`epsilon_relative`, `conductivity_s_per_m`)
+/// from `.hmc` TOC `BundleEntry::meta` (defaulting to `78.4` and `0.012`, `RIV-07`).
+pub fn extract_inline_optical_envelope(entries: &[BundleEntry]) -> HmcInlineOpticalEnvelope {
+    let mut env = HmcInlineOpticalEnvelope::default();
+    for entry in entries {
+        let Some(ref meta) = entry.meta else {
+            continue;
+        };
+        if let Some(eps) = extract_meta_scalar_f64(meta, "epsilon_relative") {
+            env.epsilon_relative = eps;
+            env.from_toc_meta = true;
+        }
+        if let Some(cond) = extract_meta_scalar_f64(meta, "conductivity_s_per_m") {
+            env.conductivity_s_per_m = cond;
+            env.from_toc_meta = true;
+        }
+    }
+    env
+}
+
+fn extract_ktx2_mip_prefix_spec(meta: Option<&[u8]>, max_texture_dim: u32, distance_m: f32) -> Option<(u8, u64)> {
+    let raw = meta?;
+    let val: serde_json::Value = serde_json::from_slice(raw).ok()?;
+    let base_w = val.get("base_width").and_then(|v| v.as_u64()).unwrap_or(2048) as u32;
+    let base_h = val.get("base_height").and_then(|v| v.as_u64()).unwrap_or(2048) as u32;
+    let base_dim = base_w.max(base_h).max(1);
+    let prefixes = val.get("mip_prefix_lengths").and_then(|v| v.as_array())?;
+    if prefixes.is_empty() {
+        return None;
+    }
+    let mut mip_floor = 0usize;
+    let mut dim = base_dim;
+    let cap = max_texture_dim.max(64);
+    while dim > cap && mip_floor + 1 < prefixes.len() {
+        dim /= 2;
+        mip_floor += 1;
+    }
+    let dist_mip = if !distance_m.is_finite() || distance_m >= 180.0 {
+        4usize
+    } else if distance_m >= 110.0 {
+        3usize
+    } else if distance_m >= 50.0 {
+        2usize
+    } else if distance_m >= 20.0 {
+        1usize
+    } else {
+        0usize
+    };
+    let chosen_mip = mip_floor.max(dist_mip).min(prefixes.len() - 1);
+    let prefix_len = prefixes[chosen_mip].as_u64()?;
+    if prefix_len == 0 {
+        return None;
+    }
+    Some((chosen_mip as u8, prefix_len))
+}
+
+fn select_single_10d_for_lod<'a>(
+    entries: &'a [BundleEntry],
+    target_lod: super::stream::selection::LodLevel,
+) -> Option<(&'a BundleEntry, SelectiveFetchKind)> {
+    let valid_10d: Vec<&BundleEntry> = entries
+        .iter()
+        .filter(|e| {
+            is_10d_entry(e)
+                && e.length > 0
+                && e.length <= MAX_10D_ENTRY_BYTES as u64
+                && !e.key.to_ascii_lowercase().contains("rhizosphere")
+        })
+        .collect();
+    if valid_10d.is_empty() {
+        return None;
+    }
+
+    let primary = select_primary_10d_entry(entries).map(|e| (e, SelectiveFetchKind::Primary10d));
+    let lod0 = valid_10d
+        .iter()
+        .copied()
+        .filter(|e| e.key.to_ascii_lowercase().contains("lod0"))
+        .min_by_key(|e| (is_pbr_10d_key(&e.key) as u8, e.length, e.offset))
+        .map(|e| (e, SelectiveFetchKind::Lod10d(0)));
+    let lod1 = valid_10d
+        .iter()
+        .copied()
+        .filter(|e| e.key.to_ascii_lowercase().contains("lod1"))
+        .min_by_key(|e| {
+            let lower = e.key.to_ascii_lowercase();
+            let not_aboveground = u8::from(!lower.contains("aboveground"));
+            (not_aboveground, is_pbr_10d_key(&e.key) as u8, e.length, e.offset)
+        })
+        .map(|e| (e, SelectiveFetchKind::Lod10d(1)));
+    let lod2 = valid_10d
+        .iter()
+        .copied()
+        .filter(|e| e.key.to_ascii_lowercase().contains("lod2"))
+        .min_by_key(|e| (is_pbr_10d_key(&e.key) as u8, e.length, e.offset))
+        .map(|e| (e, SelectiveFetchKind::Lod10d(2)));
+    let holo = valid_10d
+        .iter()
+        .copied()
+        .filter(|e| e.key.to_ascii_lowercase().contains("holo"))
+        .min_by_key(|e| (e.length, e.offset))
+        .map(|e| (e, SelectiveFetchKind::Holo10d));
+
+    let ordered = match target_lod {
+        super::stream::selection::LodLevel::Lod0 => [primary, lod0, lod1, lod2, holo],
+        super::stream::selection::LodLevel::Lod1 => [lod1, primary, lod0, lod2, holo],
+        super::stream::selection::LodLevel::Lod2 => [lod2, lod1, primary, lod0, holo],
+    };
+    ordered.into_iter().flatten().next()
+}
+
+/// Build a deterministic selective byte-range fetch plan for an entity or zone `.hmc`
+/// using the default web/runtime policy (`single-LOD .10d`, skipping unused `.emf`/`.m64`/`.qac`
+/// slices while extracting `inline_optical_envelope` from TOC metadata, `WP-04`, `RIV-07`).
 pub fn plan_selective_hmc_fetches(entries: &[BundleEntry]) -> SelectiveHmcPlan {
+    plan_selective_hmc_fetches_with_policy(entries, &HmcFetchPolicy::default())
+}
+
+/// Build a view- and device-aware selective `.hmc` byte-range plan (`WP-04`, `WP-06`, `WP-07`, `RIV-07`).
+/// - Selects **ONLY ONE** geometry entry (`Impostor` at `> 170 m` when present, or the single `.10d`
+///   matching `min(device_ceiling, distance_demand)`).
+/// - Skips `.emf`, `.m64`, `.qac`, and `.p64` payloads on initial zone mount unless explicitly
+///   requested via `policy.include_*`.
+/// - Selects matching KTX2 texture mip-pyramid prefixes bounded by `policy.max_texture_dim`.
+pub fn plan_selective_hmc_fetches_with_policy(
+    entries: &[BundleEntry],
+    policy: &HmcFetchPolicy,
+) -> SelectiveHmcPlan {
     let mut items = Vec::new();
+    let inline_optical_envelope = extract_inline_optical_envelope(entries);
+    let target_lod = super::stream::selection::select_lod_for_distance(
+        policy.distance_m,
+        policy.current_lod,
+        &policy.tier_id,
+        false,
+    );
+
+    let mut impostor_candidates: Vec<&BundleEntry> = Vec::new();
+    let mut ktx2_candidates: Vec<&BundleEntry> = Vec::new();
 
     for entry in entries {
         if entry.length == 0 {
             continue;
         }
+        let lower = entry.key.to_ascii_lowercase();
         if is_q42_entry(entry) && entry.length <= MAX_Q42_ENTRY_BYTES as u64 {
             if let Some(end) = entry.offset.checked_add(entry.length - 1) {
                 items.push(SelectiveFetchItem {
@@ -422,9 +735,7 @@ pub fn plan_selective_hmc_fetches(entries: &[BundleEntry]) -> SelectiveHmcPlan {
                     verify_full_sha256: true,
                 });
             }
-        } else if entry.key.to_ascii_lowercase().ends_with(".vbc")
-            && entry.length <= vibe::bytecode::MAX_CODE as u64
-        {
+        } else if lower.ends_with(".vbc") && entry.length <= vibe::bytecode::MAX_CODE as u64 {
             if let Some(end) = entry.offset.checked_add(entry.length - 1) {
                 items.push(SelectiveFetchItem {
                     entry: entry.clone(),
@@ -448,71 +759,60 @@ pub fn plan_selective_hmc_fetches(entries: &[BundleEntry]) -> SelectiveHmcPlan {
                 });
             }
         } else if is_emf_entry(entry) {
-            if entry.length <= MAX_FULL_EMF_ENTRY_BYTES as u64 {
-                if let Some(end) = entry.offset.checked_add(entry.length - 1) {
-                    items.push(SelectiveFetchItem {
-                        entry: entry.clone(),
-                        fetch_kind: SelectiveFetchKind::EmfFull,
-                        start: entry.offset,
-                        end_inclusive: end,
-                        verify_full_sha256: true,
-                    });
-                }
-            } else {
-                let prefix_len = entry.length.min(EMF_HEADER_PREFIX_BYTES);
-                if let Some(end) = entry.offset.checked_add(prefix_len - 1) {
-                    items.push(SelectiveFetchItem {
-                        entry: entry.clone(),
-                        fetch_kind: SelectiveFetchKind::EmfHeaderPrefix,
-                        start: entry.offset,
-                        end_inclusive: end,
-                        verify_full_sha256: false,
-                    });
-                }
-            }
-        } else {
-            let lower = entry.key.to_ascii_lowercase();
-            let extra_kind = if lower.ends_with(".impo") || lower.contains("impostor") {
-                Some(SelectiveFetchKind::Impostor)
-            } else if lower.ends_with(".qac") {
-                Some(SelectiveFetchKind::Qac)
-            } else if lower.ends_with(".m64") {
-                Some(SelectiveFetchKind::M64)
-            } else if lower.ends_with(".p64") {
-                Some(SelectiveFetchKind::P64)
-            } else if lower.ends_with(".10d") && lower.contains("holo") {
-                Some(SelectiveFetchKind::Holo10d)
-            } else if lower.ends_with(".10d") && lower.contains("lod2") {
-                Some(SelectiveFetchKind::Lod10d(2))
-            } else if lower.ends_with(".10d") && lower.contains("lod1") {
-                Some(SelectiveFetchKind::Lod10d(1))
-            } else if lower.ends_with(".10d") && lower.contains("lod0") {
-                Some(SelectiveFetchKind::Lod10d(0))
-            } else {
-                None
-            };
-            if let Some(kind) = extra_kind {
-                if let Some(end) = entry.offset.checked_add(entry.length - 1) {
-                    items.push(SelectiveFetchItem {
-                        entry: entry.clone(),
-                        fetch_kind: kind,
-                        start: entry.offset,
-                        end_inclusive: end,
-                        verify_full_sha256: true,
-                    });
+            if policy.include_emf {
+                if entry.length <= MAX_FULL_EMF_ENTRY_BYTES as u64 {
+                    if let Some(end) = entry.offset.checked_add(entry.length - 1) {
+                        items.push(SelectiveFetchItem {
+                            entry: entry.clone(),
+                            fetch_kind: SelectiveFetchKind::EmfFull,
+                            start: entry.offset,
+                            end_inclusive: end,
+                            verify_full_sha256: true,
+                        });
+                    }
+                } else {
+                    let prefix_len = entry.length.min(EMF_HEADER_PREFIX_BYTES);
+                    if let Some(end) = entry.offset.checked_add(prefix_len - 1) {
+                        items.push(SelectiveFetchItem {
+                            entry: entry.clone(),
+                            fetch_kind: SelectiveFetchKind::EmfHeaderPrefix,
+                            start: entry.offset,
+                            end_inclusive: end,
+                            verify_full_sha256: false,
+                        });
+                    }
                 }
             }
-        }
-    }
-
-    if let Some(primary) = select_primary_10d_entry(entries) {
-        let already_planned = items.iter().any(|it| it.entry.key == primary.key);
-        if !already_planned {
-            if let Some(end) = primary.offset.checked_add(primary.length - 1) {
+        } else if lower.ends_with(".ktx2") || entry.kind.eq_ignore_ascii_case("ktx2") {
+            ktx2_candidates.push(entry);
+        } else if lower.ends_with(".impo") || lower.contains("impostor") {
+            impostor_candidates.push(entry);
+        } else if lower.ends_with(".qac") && policy.include_qac {
+            if let Some(end) = entry.offset.checked_add(entry.length - 1) {
                 items.push(SelectiveFetchItem {
-                    entry: primary.clone(),
-                    fetch_kind: SelectiveFetchKind::Primary10d,
-                    start: primary.offset,
+                    entry: entry.clone(),
+                    fetch_kind: SelectiveFetchKind::Qac,
+                    start: entry.offset,
+                    end_inclusive: end,
+                    verify_full_sha256: true,
+                });
+            }
+        } else if lower.ends_with(".m64") && policy.include_m64 {
+            if let Some(end) = entry.offset.checked_add(entry.length - 1) {
+                items.push(SelectiveFetchItem {
+                    entry: entry.clone(),
+                    fetch_kind: SelectiveFetchKind::M64,
+                    start: entry.offset,
+                    end_inclusive: end,
+                    verify_full_sha256: true,
+                });
+            }
+        } else if lower.ends_with(".p64") && policy.include_p64 {
+            if let Some(end) = entry.offset.checked_add(entry.length - 1) {
+                items.push(SelectiveFetchItem {
+                    entry: entry.clone(),
+                    fetch_kind: SelectiveFetchKind::P64,
+                    start: entry.offset,
                     end_inclusive: end,
                     verify_full_sha256: true,
                 });
@@ -520,7 +820,104 @@ pub fn plan_selective_hmc_fetches(entries: &[BundleEntry]) -> SelectiveHmcPlan {
         }
     }
 
-    SelectiveHmcPlan { items }
+    // Select AT MOST ONE geometry entry (`Impostor` beyond 170 m if present, else single `.10d` LOD).
+    let mut selected_lod = None;
+    if policy.distance_m > 170.0 && !impostor_candidates.is_empty() {
+        if let Some(impo) = impostor_candidates
+            .into_iter()
+            .filter(|e| e.length <= MAX_10D_ENTRY_BYTES as u64)
+            .min_by_key(|e| (e.length, e.offset))
+        {
+            if let Some(end) = impo.offset.checked_add(impo.length - 1) {
+                items.push(SelectiveFetchItem {
+                    entry: impo.clone(),
+                    fetch_kind: SelectiveFetchKind::Impostor,
+                    start: impo.offset,
+                    end_inclusive: end,
+                    verify_full_sha256: true,
+                });
+                selected_lod = Some(super::stream::selection::LodLevel::Lod2);
+            }
+        }
+    } else if let Some((chosen_10d, kind)) = select_single_10d_for_lod(entries, target_lod) {
+        if let Some(end) = chosen_10d.offset.checked_add(chosen_10d.length - 1) {
+            items.push(SelectiveFetchItem {
+                entry: chosen_10d.clone(),
+                fetch_kind: kind,
+                start: chosen_10d.offset,
+                end_inclusive: end,
+                verify_full_sha256: true,
+            });
+            selected_lod = Some(target_lod);
+        }
+    }
+
+    // Select active KTX2 mip-pyramid prefix per logical texture directory matching `max_texture_dim`.
+    if !ktx2_candidates.is_empty() {
+        let mut by_slot: BTreeMap<String, Vec<&BundleEntry>> = BTreeMap::new();
+        for ktx in ktx2_candidates {
+            let group_key = ktx
+                .key
+                .rsplit_once('/')
+                .map(|(dir, _)| dir.to_ascii_lowercase())
+                .unwrap_or_else(|| ktx.key.to_ascii_lowercase());
+            by_slot.entry(group_key).or_default().push(ktx);
+        }
+        for (_slot, group) in by_slot {
+            let chosen_ktx = group
+                .into_iter()
+                .min_by_key(|e| {
+                    let lower = e.key.to_ascii_lowercase();
+                    let is_mobile_tex = lower.contains("mobile") || lower.contains("etc2") || lower.contains("astc");
+                    let codec_mismatch = u8::from(is_mobile_tex != policy.prefer_mobile_ktx2);
+                    (codec_mismatch, e.length, e.offset)
+                });
+            if let Some(ktx) = chosen_ktx {
+                let (first_mip, prefix_len) = extract_ktx2_mip_prefix_spec(
+                    ktx.meta.as_deref(),
+                    policy.max_texture_dim,
+                    policy.distance_m,
+                )
+                .map(|(m, len)| (m, len.min(ktx.length)))
+                .unwrap_or((0, ktx.length));
+                if prefix_len > 0 && prefix_len <= MAX_10D_ENTRY_BYTES as u64 {
+                    if let Some(end) = ktx.offset.checked_add(prefix_len - 1) {
+                        items.push(SelectiveFetchItem {
+                            entry: ktx.clone(),
+                            fetch_kind: SelectiveFetchKind::TextureKtx2Prefix {
+                                first_resident_mip: first_mip,
+                            },
+                            start: ktx.offset,
+                            end_inclusive: end,
+                            verify_full_sha256: prefix_len == ktx.length,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    SelectiveHmcPlan {
+        items,
+        selected_lod,
+        inline_optical_envelope,
+    }
+}
+
+/// Return `true` when an unranged `HTTP 200` fallback response must be aborted before reading
+/// its body into WASM RAM (`Content-Length > 2 * expected_slice_len` and `> 2 MiB`, `WP-04`).
+pub fn should_abort_oversized_http200_fallback(
+    status: u16,
+    content_length: Option<u64>,
+    expected_slice_len: u64,
+) -> bool {
+    if status != 200 {
+        return false;
+    }
+    let Some(cl) = content_length else {
+        return false;
+    };
+    cl > MAX_UNRANGED_HTTP200_FALLBACK_BYTES && cl > expected_slice_len.saturating_mul(2)
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -571,11 +968,14 @@ pub async fn fetch_byte_range(
     }
 
     let resolved_url = super::resolve_fetch_url(url);
+    let controller = web_sys::AbortController::new()?;
+    let signal = controller.signal();
     let headers = web_sys::Headers::new()?;
     headers.set("Range", &format!("bytes={start}-{end_inclusive}"))?;
 
     let opts = web_sys::RequestInit::new();
     opts.set_method("GET");
+    opts.set_signal(Some(&signal));
     if resolved_url.starts_with("https://") {
         opts.set_mode(web_sys::RequestMode::Cors);
     } else {
@@ -595,9 +995,30 @@ pub async fn fetch_byte_range(
         )));
     }
 
+    // Abort oversized HTTP 200 full-bundle responses BEFORE reading the body into WASM RAM (`WP-04`).
+    let content_length = resp
+        .headers()
+        .get("content-length")
+        .ok()
+        .flatten()
+        .and_then(|s| s.trim().parse::<u64>().ok());
+    if should_abort_oversized_http200_fallback(status, content_length, expected_len_u64) {
+        controller.abort();
+        let cl = content_length.unwrap_or(0);
+        return Err(super::err(format!(
+            "Aborted oversized HTTP 200 fallback ({cl} bytes > 2x {expected_len_u64}-byte slice and > 2 MiB) for {url}"
+        )));
+    }
+
     let ab = JsFuture::from(resp.array_buffer()?).await?;
     let raw = js_sys::Uint8Array::new(&ab);
     let total_len = raw.length() as usize;
+    if should_abort_oversized_http200_fallback(status, Some(total_len as u64), expected_len_u64) {
+        controller.abort();
+        return Err(super::err(format!(
+            "Aborted oversized HTTP 200 body ({total_len} bytes > 2x {expected_len_u64}-byte slice and > 2 MiB) for {url}"
+        )));
+    }
     if total_len > max_bytes {
         return Err(super::err(format!(
             "Range response ({total_len} bytes) exceeds {max_bytes}-byte cap for {url}"
@@ -653,6 +1074,64 @@ pub async fn probe_remote_hmc_directory(
     decode_hmc_directory(&header_bytes, &index_bytes).map_err(super::err)
 }
 
+#[cfg(target_arch = "wasm32")]
+fn resolve_hmc_candidate_urls(url: &str) -> Vec<String> {
+    let base = super::candidate_fetch_urls(url);
+    let cdn_override = super::stream::configured_asset_cdn_origin();
+    super::stream::prioritize_asset_candidates(
+        url,
+        base,
+        cdn_override.as_deref(),
+        super::is_local_dev_host(),
+    )
+}
+
+/// Range-fetch and SHA-256-verify a single named `.10d` entry inside a remote `.hmc` (`QBDL`)
+/// bundle (used when re-hydrating an evicted or CacheStorage-bypassed `.hmc#entry` slice, `WP-09`).
+#[cfg(target_arch = "wasm32")]
+pub(super) async fn fetch_hmc_single_entry_10d(
+    _id: &str,
+    url: &str,
+    entry_key: &str,
+) -> Result<Vec<u8>, wasm_bindgen::JsValue> {
+    let candidates = resolve_hmc_candidate_urls(url);
+    let mut resolved_url = url.to_string();
+    let mut entries_opt = None;
+    let mut last_err = None;
+    for candidate in &candidates {
+        match probe_remote_hmc_directory(candidate).await {
+            Ok((_probe, entries)) => {
+                resolved_url = candidate.clone();
+                entries_opt = Some(entries);
+                break;
+            }
+            Err(e) => last_err = Some(e),
+        }
+    }
+    let entries = match entries_opt {
+        Some(e) => e,
+        None => return Err(last_err.unwrap_or_else(|| super::err("No HMC candidate URLs"))),
+    };
+    let entry = entries
+        .iter()
+        .find(|e| e.key == entry_key)
+        .or_else(|| select_primary_10d_entry(&entries))
+        .ok_or_else(|| super::err(format!("Entry {entry_key:?} not found in {url}")))?;
+    if entry.length == 0 || entry.length > MAX_10D_ENTRY_BYTES as u64 {
+        return Err(super::err(format!(
+            "Invalid .10d entry length {} in {url}",
+            entry.length
+        )));
+    }
+    let end = entry
+        .offset
+        .checked_add(entry.length - 1)
+        .ok_or_else(|| super::err("HMC entry range overflow"))?;
+    let bytes = fetch_byte_range(&resolved_url, entry.offset, end, MAX_10D_ENTRY_BYTES).await?;
+    verify_ranged_entry_sha256(entry, &bytes).map_err(super::err)?;
+    Ok(bytes)
+}
+
 /// Selectively hydrate a `.hmc` (`QBDL`) package over HTTP `206` byte-ranges, verifying
 /// every full ranged entry against its SHA-256 digest and caching by URL.
 #[cfg(target_arch = "wasm32")]
@@ -660,14 +1139,37 @@ pub async fn fetch_hmc_package_selective(
     id: &str,
     url: &str,
 ) -> Result<LoadedHmcPackage, wasm_bindgen::JsValue> {
+    fetch_hmc_package_selective_with_policy(id, url, &HmcFetchPolicy::default()).await
+}
+
+#[cfg(target_arch = "wasm32")]
+pub async fn fetch_hmc_package_selective_with_policy(
+    id: &str,
+    url: &str,
+    policy: &HmcFetchPolicy,
+) -> Result<LoadedHmcPackage, wasm_bindgen::JsValue> {
+    let expected_lod = super::stream::selection::select_lod_for_distance(
+        policy.distance_m,
+        policy.current_lod,
+        &policy.tier_id,
+        false,
+    );
     if let Some(mut cached) = cached_hmc_package(url) {
-        if !id.is_empty() {
-            cached.id = id.to_string();
+        let lod_matches = cached.selected_lod.is_none() || cached.selected_lod == Some(expected_lod);
+        let has_payload_or_uploaded = cached.primary_10d.is_some()
+            || cached
+                .admitted_receipt
+                .as_ref()
+                .is_some_and(|r| r.uploaded);
+        if lod_matches && has_payload_or_uploaded {
+            if !id.is_empty() {
+                cached.id = id.to_string();
+            }
+            return Ok(cached);
         }
-        return Ok(cached);
     }
 
-    let candidates = super::candidate_fetch_urls(url);
+    let candidates = resolve_hmc_candidate_urls(url);
     let mut resolved_url = url.to_string();
     let mut probe_result = None;
     let mut last_err = None;
@@ -688,7 +1190,7 @@ pub async fn fetch_hmc_package_selective(
         None => return Err(last_err.unwrap_or_else(|| super::err("No HMC candidate URLs"))),
     };
     let mut transferred_bytes = BUNDLE_HEADER_SIZE + probe.index_length as usize;
-    let plan = plan_selective_hmc_fetches(&entries);
+    let plan = plan_selective_hmc_fetches_with_policy(&entries, policy);
 
     let mut q42_volumes = Vec::new();
     let mut vibe_scripts = Vec::new();
@@ -697,6 +1199,7 @@ pub async fn fetch_hmc_package_selective(
     let mut lod_10d = Vec::new();
     let mut holo_10d = None;
     let mut impostor_entries = Vec::new();
+    let mut texture_ktx2_prefixes = Vec::new();
     let mut qac_entries = Vec::new();
     let mut m64_entries = Vec::new();
     let mut p64_entries = Vec::new();
@@ -710,7 +1213,8 @@ pub async fn fetch_hmc_package_selective(
             SelectiveFetchKind::Primary10d
             | SelectiveFetchKind::Lod10d(_)
             | SelectiveFetchKind::Holo10d
-            | SelectiveFetchKind::Impostor => MAX_10D_ENTRY_BYTES,
+            | SelectiveFetchKind::Impostor
+            | SelectiveFetchKind::TextureKtx2Prefix { .. } => MAX_10D_ENTRY_BYTES,
             SelectiveFetchKind::EmfFull
             | SelectiveFetchKind::Qac
             | SelectiveFetchKind::M64
@@ -748,19 +1252,26 @@ pub async fn fetch_hmc_package_selective(
                 primary_10d = Some((item.entry.key, bytes));
             }
             SelectiveFetchKind::Lod10d(level) => {
+                // Single-copy geometry retention: move directly into `primary_10d` without
+                // duplicating the `.10d` buffer into both `primary_10d` and `lod_10d` (`WP-09`).
                 if primary_10d.is_none() {
-                    primary_10d = Some((item.entry.key.clone(), bytes.clone()));
+                    primary_10d = Some((item.entry.key, bytes));
+                } else {
+                    lod_10d.push((level, item.entry.key, bytes));
                 }
-                lod_10d.push((level, item.entry.key, bytes));
             }
             SelectiveFetchKind::Holo10d => {
                 if primary_10d.is_none() {
-                    primary_10d = Some((item.entry.key.clone(), bytes.clone()));
+                    primary_10d = Some((item.entry.key, bytes));
+                } else {
+                    holo_10d = Some((item.entry.key, bytes));
                 }
-                holo_10d = Some((item.entry.key, bytes));
             }
             SelectiveFetchKind::Impostor => {
                 impostor_entries.push((item.entry.key, bytes));
+            }
+            SelectiveFetchKind::TextureKtx2Prefix { first_resident_mip } => {
+                texture_ktx2_prefixes.push((item.entry.key, first_resident_mip, bytes));
             }
             SelectiveFetchKind::Qac => {
                 qac_entries.push((item.entry.key, bytes));
@@ -789,10 +1300,15 @@ pub async fn fetch_hmc_package_selective(
         lod_10d,
         holo_10d,
         impostor_entries,
+        texture_ktx2_prefixes,
         qac_entries,
         m64_entries,
         p64_entries,
         emf_headers_or_fields,
+        inline_optical_envelope: plan.inline_optical_envelope,
+        selected_lod: plan.selected_lod,
+        admitted_entry_key: None,
+        admitted_receipt: None,
     };
     cache_hmc_package(pkg.clone());
     Ok(pkg)
@@ -810,7 +1326,75 @@ pub(super) async fn fetch_and_mount_hmc_entity(
     state: &super::Shared,
     host_slot: &std::rc::Rc<std::cell::RefCell<super::dynamic_world::DynamicWorldHost>>,
 ) -> Result<LoadedHmcPackage, wasm_bindgen::JsValue> {
-    let pkg = fetch_hmc_package_selective(id, url).await?;
+    let (pkg, _changed) = fetch_and_mount_hmc_entity_batched(
+        owner_id,
+        id,
+        url,
+        placements,
+        colour,
+        &HmcFetchPolicy::default(),
+        true,
+        state,
+        host_slot,
+    )
+    .await?;
+    Ok(pkg)
+}
+
+/// Batched wave variant of [`fetch_and_mount_hmc_entity`] (`WP-02`, `WP-04`, `WP-09`):
+/// - Uses adaptive `HmcFetchPolicy` (`single-LOD .10d`, skipping unused `.emf`/`.m64`/`.qac`);
+/// - Yields `next_animation_frame().await` between sequential KTX2/texture uploads;
+/// - Releases raw `Vec<u8>` buffers from `HMC_PACKAGE_CACHE` once admitted (`AdmittedAssetReceipt`);
+/// - Suppresses per-kit `force_tick` storms when `emit_force_tick == false`.
+#[cfg(target_arch = "wasm32")]
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn fetch_and_mount_hmc_entity_batched(
+    owner_id: &str,
+    id: &str,
+    url: &str,
+    placements: Vec<super::instances::Placement>,
+    colour: [f32; 4],
+    policy: &HmcFetchPolicy,
+    emit_force_tick: bool,
+    state: &super::Shared,
+    host_slot: &std::rc::Rc<std::cell::RefCell<super::dynamic_world::DynamicWorldHost>>,
+) -> Result<(LoadedHmcPackage, bool), wasm_bindgen::JsValue> {
+    let mut pkg = fetch_hmc_package_selective_with_policy(id, url, policy).await?;
+
+    // Fast path (`WP-09`): if this `.hmc` at the target LOD was already uploaded and its raw
+    // `Vec<u8>` buffers were released to an `AdmittedAssetReceipt`, update placements in 0 bytes!
+    if pkg.primary_10d.is_none() {
+        if let Some(ref receipt) = pkg.admitted_receipt {
+            let entry_key = pkg
+                .admitted_entry_key
+                .clone()
+                .unwrap_or_else(|| "primary.10d".into());
+            let mut mutated = false;
+            if let Ok(mut world) = state.try_borrow_mut() {
+                if let Some(existing) = world.scene.assets.iter_mut().find(|a| a.id == id) {
+                    if existing.placements != placements || existing.sha256 != receipt.sha256 {
+                        existing.url = format!("{url}#{entry_key}");
+                        existing.sha256 = receipt.sha256.clone();
+                        existing.placements = placements;
+                        mutated = true;
+                    }
+                } else {
+                    world.scene.assets.push(super::Asset {
+                        id: id.to_string(),
+                        url: format!("{url}#{entry_key}"),
+                        colour,
+                        sha256: receipt.sha256.clone(),
+                        placements,
+                    });
+                    mutated = true;
+                }
+            }
+            if mutated && emit_force_tick {
+                super::stream::request_coalesced_force_tick();
+            }
+            return Ok((pkg, mutated));
+        }
+    }
 
     if !pkg.q42_volumes.is_empty() {
         if let Ok(mut w) = state.try_borrow_mut() {
@@ -818,6 +1402,7 @@ pub(super) async fn fetch_and_mount_hmc_entity(
                 let _ = w.host.admit_q42_slice(q42_bytes, owner_id, key, None, true);
             }
         }
+        pkg.q42_volumes.clear();
     }
 
     if !pkg.vbc1_controllers.is_empty() || !pkg.vibe_scripts.is_empty() {
@@ -828,22 +1413,71 @@ pub(super) async fn fetch_and_mount_hmc_entity(
         let vbc1 = pkg.vbc1_controllers.first().map(|(_, b)| b.as_slice());
         let vibe_src = pkg.vibe_scripts.first().map(|(_, s)| s.as_str());
         super::play::register_plenum_hmc_actor(id, vbc1, vibe_src, None);
+        pkg.vbc1_controllers.clear();
     }
 
-    if let Some((entry_key, payload_10d)) = &pkg.primary_10d {
-        let digest = super::dynamic_world::sha256_hex(payload_10d);
+    if !pkg.texture_ktx2_prefixes.is_empty() {
+        let ktx_batch: Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)> = pkg
+            .texture_ktx2_prefixes
+            .drain(..)
+            .map(|(key, _mip, bytes)| {
+                let lower = key.to_ascii_lowercase();
+                let role = if lower.contains("normal") {
+                    1_u8
+                } else if lower.contains("orm") || lower.contains("rough") {
+                    2_u8
+                } else if lower.contains("foliage") || lower.contains("leaf") {
+                    3_u8
+                } else {
+                    0_u8
+                };
+                let digest: [u8; 32] = Sha256::digest(&bytes).into();
+                (digest, "image/ktx2", role, 0.45, bytes)
+            })
+            .collect();
+        let _ = super::dynamic_world::hydrate_encoded_textures_time_sliced(ktx_batch, state).await;
+    }
+
+    let mut did_mount = false;
+    if let Some((entry_key, payload_10d)) = pkg.primary_10d.take() {
+        let payload_len = payload_10d.len();
         let asset = super::Asset {
             id: id.to_string(),
             url: format!("{url}#{entry_key}"),
             colour,
-            sha256: digest.clone(),
+            sha256: String::new(),
             placements,
         };
-        let uploaded_to_portal =
-            super::dynamic_world::mount_10d_into_world(owner_id, asset, payload_10d, state)?;
+        let uploaded_to_portal = super::dynamic_world::mount_10d_into_world_batched(
+            owner_id,
+            asset,
+            &payload_10d,
+            state,
+            emit_force_tick,
+        )?;
+        let attested_sha = state
+            .try_borrow()
+            .ok()
+            .and_then(|w| {
+                w.scene
+                    .assets
+                    .iter()
+                    .find(|a| a.id == id)
+                    .map(|a| a.sha256.clone())
+            })
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| super::dynamic_world::sha256_hex(&payload_10d));
+        drop(payload_10d);
+
+        let admitted_receipt =
+            super::stream::selection::AdmittedAssetReceipt::uploaded(attested_sha.clone(), payload_len);
+        release_hmc_package_raw_buffers(url, Some(entry_key.clone()), admitted_receipt.clone());
+        pkg.admitted_entry_key = Some(entry_key.clone());
+        pkg.admitted_receipt = Some(admitted_receipt);
+
         super::play::record_plenum_slab_mount(
             &format!("{id}::{entry_key}"),
-            payload_10d.len() as u64,
+            payload_len as u64,
             false,
         );
         let rec = super::dynamic_world::DynamicAssetRecord {
@@ -851,7 +1485,7 @@ pub(super) async fn fetch_and_mount_hmc_entity(
             owner_id: owner_id.to_string(),
             kind: super::dynamic_world::DynamicContainerKind::HmcQbdl,
             url: url.to_string(),
-            sha256: digest,
+            sha256: attested_sha,
             bytes: pkg.transferred_bytes,
             triangles: 0,
             uploaded_to_portal,
@@ -862,13 +1496,15 @@ pub(super) async fn fetch_and_mount_hmc_entity(
             dw.receipt_json()
         };
         super::dynamic_world::publish_dynamic_world_receipt(&receipt_json);
+        did_mount = true;
     }
 
-    Ok(pkg)
+    Ok((pkg, did_mount))
 }
 
-/// Selectively fetch and mount a zone `.hmc` (`place.q42`, kit `.q42`, `zone.vibe`, and
-/// `fields/*.emf`), admitting all `.q42` graphs into `w.host` and decoding its [`ZoneManifest`].
+/// Selectively fetch and mount a zone `.hmc` (`place.q42`, kit `.q42`, `zone.vibe`),
+/// admitting all `.q42` graphs into `w.host`, decoding its [`ZoneManifest`], and releasing
+/// temporary `.q42` `Vec<u8>` buffers from `HMC_PACKAGE_CACHE` (`WP-04`, `WP-09`).
 #[cfg(target_arch = "wasm32")]
 pub(super) async fn fetch_and_mount_hmc_zone(
     owner_id: &str,
@@ -877,13 +1513,15 @@ pub(super) async fn fetch_and_mount_hmc_zone(
     state: &super::Shared,
     host_slot: &std::rc::Rc<std::cell::RefCell<super::dynamic_world::DynamicWorldHost>>,
 ) -> Result<(LoadedHmcPackage, ZoneManifest), wasm_bindgen::JsValue> {
-    let pkg = fetch_hmc_package_selective(zone_id, url).await?;
+    let mut pkg = fetch_hmc_package_selective(zone_id, url).await?;
     let mut temp_host = qualia_core_db::vibe_host::PoetSnapshot::default();
     let has_place_vol = pkg
         .q42_volumes
         .iter()
         .any(|(k, _)| k.to_ascii_lowercase().contains("place"));
+    let mut total_q42_bytes = 0usize;
     for (key, q42_bytes) in &pkg.q42_volumes {
+        total_q42_bytes = total_q42_bytes.saturating_add(q42_bytes.len());
         if !has_place_vol || key.to_ascii_lowercase().contains("place") {
             let _ = super::knowledge::admit(&mut temp_host, q42_bytes, owner_id, key);
         }
@@ -891,6 +1529,15 @@ pub(super) async fn fetch_and_mount_hmc_zone(
             let _ = w.host.admit_q42_slice(q42_bytes, owner_id, key, None, true);
         }
     }
+    pkg.q42_volumes.clear();
+    release_hmc_package_raw_buffers(
+        url,
+        None,
+        super::stream::selection::AdmittedAssetReceipt::uploaded(
+            super::dynamic_world::sha256_hex(url.as_bytes()),
+            total_q42_bytes,
+        ),
+    );
     if !pkg.vibe_scripts.is_empty() {
         let mut dw = host_slot.borrow_mut();
         for (key, src) in &pkg.vibe_scripts {
@@ -1279,7 +1926,6 @@ fn prop_f64(idx: &QuinIndex, subject: &str, local_name: &str) -> Option<f64> {
 }
 
 #[cfg(target_arch = "wasm32")]
-#[cfg(target_arch = "wasm32")]
 const CG_TERRACE_ANCHOR_X: f64 = 52.0;
 #[cfg(target_arch = "wasm32")]
 const CG_TERRACE_ANCHOR_Z: f64 = 148.0;
@@ -1341,26 +1987,49 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
 
         let mut loaded_manifest: Option<ZoneManifest> = None;
         let mut mounted_slugs: Vec<String> = Vec::new();
+        let mut kit_lods: BTreeMap<String, super::stream::selection::LodLevel> = BTreeMap::new();
         let mut last_applied_epoch = String::new();
         let mut last_hmc_phase: Option<super::proximity_scheduler::ActivityPhase> = None;
         let mut last_cam_anchor = [f64::MAX; 2];
+        let mut last_wave_tick_ms: f64 = 0.0;
 
         loop {
             if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
                 sleep_zone_ms(500).await;
                 continue;
             }
-            let (cam_near, cam_xz) = state
+            let (first_paint_ready, cam_near, cam_xz, active_tier) = state
                 .try_borrow()
                 .ok()
                 .map(|w| {
+                    let uploaded = w.upload["uploaded"].as_bool() == Some(true);
+                    let busy = w
+                        .ewm
+                        .as_ref()
+                        .map(|e| e.busy.load(std::sync::atomic::Ordering::SeqCst))
+                        .unwrap_or(false);
                     let cx = w.camera.target[0] as f64;
                     let cz = w.camera.target[2] as f64;
                     let dx = cx - CG_TERRACE_ANCHOR_X;
                     let dz = cz - CG_TERRACE_ANCHOR_Z;
-                    ((dx * dx + dz * dz).sqrt() <= 245.0, [cx, cz])
+                    let tier = w.receipt["graphics"]["device_tier"]
+                        .as_str()
+                        .or_else(|| w.receipt["device_tier"].as_str())
+                        .unwrap_or("tier-a")
+                        .to_string();
+                    (
+                        uploaded && !busy,
+                        (dx * dx + dz * dz).sqrt() <= 245.0,
+                        [cx, cz],
+                        tier,
+                    )
                 })
-                .unwrap_or((false, [0.0, 0.0]));
+                .unwrap_or((false, false, [0.0, 0.0], "tier-a".to_string()));
+
+            if !first_paint_ready {
+                sleep_zone_ms(180).await;
+                continue;
+            }
 
             if !cam_near && loaded_manifest.is_none() {
                 sleep_zone_ms(500).await;
@@ -1460,6 +2129,8 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         }
                     }
 
+                    let mut wave_mutated = false;
+
                     // Stow previously mounted slugs not in the active proximity/epoch set
                     // (never leave placements empty, which renders an identity copy at world origin).
                     if let Ok(mut w) = state.try_borrow_mut() {
@@ -1467,18 +2138,24 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                             if !by_slug.contains_key(old_slug) {
                                 let asset_id = format!("cg-kit-{old_slug}");
                                 if let Some(a) = w.scene.assets.iter_mut().find(|a| a.id == asset_id) {
-                                    a.placements = vec![super::instances::Placement {
-                                        id: format!("stowed-cg-{old_slug}"),
-                                        translation: [0.0, -500.0, 0.0],
-                                        rotation: [0.0, 0.0, 0.0, 1.0],
-                                        scale: [0.001, 0.001, 0.001],
-                                    }];
+                                    let stowed_id = format!("stowed-cg-{old_slug}");
+                                    let already_stowed = a.placements.len() == 1
+                                        && a.placements[0].id == stowed_id;
+                                    if !already_stowed {
+                                        a.placements = vec![super::instances::Placement {
+                                            id: stowed_id,
+                                            translation: [0.0, -500.0, 0.0],
+                                            rotation: [0.0, 0.0, 0.0, 1.0],
+                                            scale: [0.001, 0.001, 0.001],
+                                        }];
+                                        wave_mutated = true;
+                                    }
                                 }
                             }
                         }
                     }
 
-                    // Sort leaf .hmc kits nearest-first so immediate proximity mounts first
+                    // Sort leaf .hmc kits nearest-first so immediate proximity mounts first.
                     let mut ordered_kits: Vec<(f64, String, String, Vec<super::instances::Placement>)> =
                         by_slug
                             .into_iter()
@@ -1496,26 +2173,64 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                     ordered_kits
                         .sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
 
-                    for (_dist, slug, hmc_url, placements) in ordered_kits {
+                    // Batch-admit all kits in this wave WITHOUT per-kit `force_tick` rebuilds (`WP-02`),
+                    // yielding across animation frames and emitting AT MOST ONE coalesced tick (`>= 450 ms`)!
+                    for (dist_m, slug, hmc_url, placements) in ordered_kits {
                         let asset_id = format!("cg-kit-{slug}");
-                        let was_cached = cached_hmc_package(&hmc_url).is_some();
+                        let prev_lod = kit_lods.get(&slug).copied();
+                        let policy =
+                            HmcFetchPolicy::for_runtime_view(&active_tier, dist_m as f32, prev_lod);
+                        let was_admitted = cached_hmc_package(&hmc_url).is_some_and(|c| {
+                            c.admitted_receipt.is_some()
+                                && (c.selected_lod.is_none()
+                                    || c.selected_lod
+                                        == Some(
+                                            super::stream::selection::select_lod_for_distance(
+                                                dist_m as f32,
+                                                prev_lod,
+                                                &active_tier,
+                                                false,
+                                            ),
+                                        ))
+                        });
                         if !mounted_slugs.iter().any(|s| s == &slug) {
                             mounted_slugs.push(slug.clone());
                         }
-                        let _ = fetch_and_mount_hmc_entity(
+                        if let Ok((pkg, changed)) = fetch_and_mount_hmc_entity_batched(
                             "community-grounds-zone",
                             &asset_id,
                             &hmc_url,
                             placements,
                             [0.76, 0.72, 0.62, 1.0],
+                            &policy,
+                            false,
                             &state,
                             &host_slot,
                         )
-                        .await;
-                        if !was_cached {
-                            sleep_zone_ms(55).await;
+                        .await
+                        {
+                            if let Some(sel_lod) = pkg.selected_lod {
+                                kit_lods.insert(slug.clone(), sel_lod);
+                            }
+                            if changed {
+                                wave_mutated = true;
+                            }
+                        }
+                        if !was_admitted {
+                            super::dynamic_world::next_animation_frame().await;
                         }
                     }
+
+                    if wave_mutated {
+                        let now_ms = super::now();
+                        let elapsed = now_ms - last_wave_tick_ms;
+                        if last_wave_tick_ms > 0.0 && elapsed < 450.0 {
+                            sleep_zone_ms((450.0 - elapsed).ceil() as i32).await;
+                        }
+                        last_wave_tick_ms = super::now();
+                        super::stream::request_coalesced_force_tick();
+                    }
+
                     last_applied_epoch = cur_epoch.clone();
                     last_hmc_phase = Some(act.phase);
                     last_cam_anchor = cam_xz;
@@ -1538,7 +2253,7 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                 }
             }
 
-            sleep_zone_ms(450).await;
+            sleep_zone_ms(480).await;
         }
     });
 }
@@ -1611,35 +2326,147 @@ mod tests {
     }
 
     #[test]
-    fn selective_plan_prefers_compact_10d_over_pbr_and_caps_huge_emf_to_256_bytes() {
-        let (bundle, _, _) = build_sample_species_hmc();
+    fn selective_plan_fetches_single_lod_skips_unused_emf_m64_qac_and_honors_explicit_queries() {
+        let mut w = BundleWriter::new();
+        w.add_file("inputs/taxon.q42", "q42", q42_bytes_ref(), None)
+            .unwrap();
+        w.add_file(
+            "logic/actuation.vibe",
+            "vibe",
+            b"module acacia; pure fn sway() -> f64 { return 0.65; }".to_vec(),
+            None,
+        )
+        .unwrap();
+        w.add_file("outputs/acacia-pycnantha-pbr.10d", "10d", vec![0xAB; 512], None)
+            .unwrap();
+        w.add_file("outputs/acacia-pycnantha.10d", "10d", b"10d\0compact-primary".to_vec(), None)
+            .unwrap();
+        w.add_file("outputs/lods/lod0.10d", "10d", b"10d\0lod0".to_vec(), None)
+            .unwrap();
+        w.add_file("outputs/lods/aboveground-lod1.10d", "10d", b"10d\0lod1".to_vec(), None)
+            .unwrap();
+        w.add_file("outputs/lods/lod2.10d", "10d", b"10d\0lod2".to_vec(), None)
+            .unwrap();
+        w.add_file("outputs/holo.10d", "10d", b"10d\0holo".to_vec(), None)
+            .unwrap();
+        w.add_file(
+            "textures/ktx2/foliage/bc.ktx2",
+            "ktx2",
+            vec![0xCC; 4096],
+            Some(
+                br#"{"base_width":2048,"base_height":2048,"mip_prefix_lengths":[4096,1024,256,64]}"#
+                    .to_vec(),
+            ),
+        )
+        .unwrap();
+        w.add_file(
+            "fields/water-optics.emf",
+            "emf",
+            vec![0x3C; 2_102_424],
+            Some(
+                br#"{"inline_envelope":{"epsilon_relative":80.1,"conductivity_s_per_m":0.019}}"#
+                    .to_vec(),
+            ),
+        )
+        .unwrap();
+        let mut huge_emf = b"Q42EMF64-huge-field-header".to_vec();
+        huge_emf.resize(MAX_FULL_EMF_ENTRY_BYTES + 1024, 0x3C);
+        w.add_file("outputs/acacia-pycnantha-field.emf", "emf", huge_emf, None)
+            .unwrap();
+        w.add_file("substrate/soil.m64", "m64", vec![0x64; 1024], None)
+            .unwrap();
+        w.add_file("audio/rustle.qac", "qac", vec![0x51; 1024], None)
+            .unwrap();
+
+        let bundle = w.build().unwrap();
         let probe = parse_hmc_header_bytes(&bundle[..BUNDLE_HEADER_SIZE]).unwrap();
         let idx_slice =
             &bundle[probe.index_offset as usize..(probe.index_offset + probe.index_length) as usize];
         let (_, entries) = decode_hmc_directory(&bundle[..BUNDLE_HEADER_SIZE], idx_slice).unwrap();
 
+        // 1. Default web mount (`TierA` close-up): ONLY ONE `.10d` (`outputs/acacia-pycnantha.10d`),
+        //    ZERO `.emf` / `.m64` / `.qac` downloads, and TOC `inline_envelope` scalars extracted!
         let plan = plan_selective_hmc_fetches(&entries);
-        let mesh_items: Vec<&SelectiveFetchItem> = plan
+        let geom_items: Vec<&SelectiveFetchItem> = plan
             .items
             .iter()
-            .filter(|i| i.fetch_kind == SelectiveFetchKind::Primary10d)
+            .filter(|i| {
+                matches!(
+                    i.fetch_kind,
+                    SelectiveFetchKind::Primary10d
+                        | SelectiveFetchKind::Lod10d(_)
+                        | SelectiveFetchKind::Holo10d
+                        | SelectiveFetchKind::Impostor
+                )
+            })
             .collect();
-        assert_eq!(mesh_items.len(), 1);
-        assert_eq!(mesh_items[0].entry.key, "outputs/acacia-pycnantha.10d");
+        assert_eq!(geom_items.len(), 1, "must fetch ONLY ONE .10d geometry entry");
+        assert_eq!(geom_items[0].entry.key, "outputs/acacia-pycnantha.10d");
+        assert!(
+            !plan.items.iter().any(|i| matches!(
+                i.fetch_kind,
+                SelectiveFetchKind::EmfFull
+                    | SelectiveFetchKind::EmfHeaderPrefix
+                    | SelectiveFetchKind::M64
+                    | SelectiveFetchKind::Qac
+            )),
+            "initial web mount must skip .emf, .m64, and .qac slices"
+        );
+        assert!(plan.inline_optical_envelope.from_toc_meta);
+        assert!((plan.inline_optical_envelope.epsilon_relative - 80.1).abs() < 1e-6);
+        assert!((plan.inline_optical_envelope.conductivity_s_per_m - 0.019).abs() < 1e-6);
 
-        let emf_item = plan
+        // 2. Adaptive `TierB` mid-range (`55 m`, `max_texture_dim = 1024`) -> ONLY `aboveground-lod1.10d` + `mip >= 2` KTX2 prefix!
+        let mid_policy = HmcFetchPolicy::for_runtime_view("tier-b", 55.0, None);
+        let mid_plan = plan_selective_hmc_fetches_with_policy(&entries, &mid_policy);
+        let mid_geom: Vec<&SelectiveFetchItem> = mid_plan
+            .items
+            .iter()
+            .filter(|i| matches!(i.fetch_kind, SelectiveFetchKind::Primary10d | SelectiveFetchKind::Lod10d(_)))
+            .collect();
+        assert_eq!(mid_geom.len(), 1);
+        assert_eq!(mid_geom[0].entry.key, "outputs/lods/aboveground-lod1.10d");
+        let ktx_item = mid_plan
+            .items
+            .iter()
+            .find(|i| matches!(i.fetch_kind, SelectiveFetchKind::TextureKtx2Prefix { .. }))
+            .expect("ktx2 mip prefix planned");
+        assert_eq!(ktx_item.end_inclusive - ktx_item.start + 1, 256);
+
+        // 3. Adaptive `TierC` far-range (`40 m`, `>= 25 m`) -> ONLY `lod2.10d`!
+        let far_policy = HmcFetchPolicy::for_runtime_view("tier-c", 40.0, None);
+        let far_plan = plan_selective_hmc_fetches_with_policy(&entries, &far_policy);
+        let far_geom: Vec<&SelectiveFetchItem> = far_plan
+            .items
+            .iter()
+            .filter(|i| matches!(i.fetch_kind, SelectiveFetchKind::Primary10d | SelectiveFetchKind::Lod10d(_)))
+            .collect();
+        assert_eq!(far_geom.len(), 1);
+        assert_eq!(far_geom[0].entry.key, "outputs/lods/lod2.10d");
+
+        // 4. Explicit physics/instrument/audio query (`include_emf`, `include_m64`, `include_qac`)
+        //    admits `.m64` + `.qac` and caps `> 6 MiB` `.emf` to 256-byte `EmfHeaderPrefix`.
+        let instrument_policy = HmcFetchPolicy {
+            include_emf: true,
+            include_m64: true,
+            include_qac: true,
+            ..HmcFetchPolicy::default()
+        };
+        let inst_plan = plan_selective_hmc_fetches_with_policy(&entries, &instrument_policy);
+        let huge_emf_item = inst_plan
             .items
             .iter()
             .find(|i| i.entry.key == "outputs/acacia-pycnantha-field.emf")
-            .expect("emf planned");
-        assert_eq!(emf_item.fetch_kind, SelectiveFetchKind::EmfHeaderPrefix);
-        assert!(!emf_item.verify_full_sha256);
+            .expect("huge emf header planned when explicitly requested");
+        assert_eq!(huge_emf_item.fetch_kind, SelectiveFetchKind::EmfHeaderPrefix);
         assert_eq!(
-            emf_item.end_inclusive - emf_item.start + 1,
+            huge_emf_item.end_inclusive - huge_emf_item.start + 1,
             EMF_HEADER_PREFIX_BYTES
         );
+        assert!(inst_plan.items.iter().any(|i| i.fetch_kind == SelectiveFetchKind::M64));
+        assert!(inst_plan.items.iter().any(|i| i.fetch_kind == SelectiveFetchKind::Qac));
 
-        // Fallback to -pbr.10d when no non-pbr .10d exists.
+        // 5. Default inline optical fallback (`78.4`, `0.012`) + `-pbr.10d` fallback when no TOC meta exists.
         let mut pbr_only = BundleWriter::new();
         pbr_only
             .add_file("outputs/only-pbr.10d", "10d", b"10d\0pbr".to_vec(), None)
@@ -1651,32 +2478,60 @@ mod tests {
             &pbr_bundle[p.index_offset as usize..(p.index_offset + p.index_length) as usize],
         )
         .unwrap();
+        let fallback_plan = plan_selective_hmc_fetches(&pbr_entries);
+        assert!(!fallback_plan.inline_optical_envelope.from_toc_meta);
+        assert!((fallback_plan.inline_optical_envelope.epsilon_relative - 78.4).abs() < 1e-6);
+        assert!((fallback_plan.inline_optical_envelope.conductivity_s_per_m - 0.012).abs() < 1e-6);
         assert_eq!(
             select_primary_10d_entry(&pbr_entries).map(|e| e.key.as_str()),
             Some("outputs/only-pbr.10d")
         );
+
+        // 6. Oversized HTTP 200 amplification guard (`> 2 * expected_slice_len` and `> 2 MiB`).
+        assert!(should_abort_oversized_http200_fallback(200, Some(8 * 1024 * 1024), 64));
+        assert!(!should_abort_oversized_http200_fallback(206, Some(8 * 1024 * 1024), 64));
+        assert!(!should_abort_oversized_http200_fallback(200, Some(512 * 1024), 64));
+        assert!(!should_abort_oversized_http200_fallback(200, Some(3 * 1024 * 1024), 2 * 1024 * 1024));
     }
 
     #[test]
-    fn hmc_package_cache_roundtrips_and_evicts() {
+    fn hmc_package_cache_roundtrips_releases_raw_buffers_to_receipt_and_evicts() {
         clear_hmc_package_cache();
+        let url = "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc";
         let pkg = LoadedHmcPackage {
             id: "powered-site-bay".into(),
-            url: "/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc".into(),
+            url: url.into(),
             total_bundle_bytes: 65_536,
             transferred_bytes: 12_288,
             q42_volumes: vec![("ontology/artefact.q42".into(), b"Q42V".to_vec())],
             vibe_scripts: vec![("logic/actuation.vibe".into(), "fn tick() -> i64 { 1 }".into())],
-            primary_10d: Some(("outputs/powered-site-bay.10d".into(), b"10d\0".to_vec())),
-            emf_headers_or_fields: Vec::new(),
+            primary_10d: Some(("outputs/powered-site-bay.10d".into(), vec![0x10; 8192])),
+            ..Default::default()
         };
         cache_hmc_package(pkg.clone());
-        assert_eq!(
-            cached_hmc_package("/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc"),
-            Some(pkg)
+        assert_eq!(cached_hmc_package(url), Some(pkg));
+
+        // Release raw Vec<u8> buffers after GPU admission, keeping only lightweight receipt!
+        let sha = "c".repeat(64);
+        release_hmc_package_raw_buffers(
+            url,
+            Some("outputs/powered-site-bay.10d".into()),
+            super::super::stream::selection::AdmittedAssetReceipt::uploaded(sha.clone(), 8192),
         );
+        let slim = cached_hmc_package(url).expect("cached slim metadata");
+        assert!(slim.primary_10d.is_none());
+        assert!(slim.q42_volumes.is_empty());
+        assert_eq!(
+            slim.admitted_receipt,
+            Some(super::super::stream::selection::AdmittedAssetReceipt {
+                sha256: sha,
+                byte_len: 8192,
+                uploaded: true,
+            })
+        );
+
         clear_hmc_package_cache();
-        assert!(cached_hmc_package("/poiesis/community-powered-site-bay/dist/community-powered-site-bay.hmc").is_none());
+        assert!(cached_hmc_package(url).is_none());
     }
 
     #[test]

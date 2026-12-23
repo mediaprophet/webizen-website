@@ -85,14 +85,53 @@ pub const URL_SATURN: &str = "/intenteco/celestial-saturn/dist/celestial-saturn.
 pub const ATMOSPHERE_AUTHORED_RADIUS: f64 = 1.016;
 /// Globes are authored at radius 1; host scale is `OcsFrameNode.radius_m`.
 pub const GLOBE_AUTHORED_RADIUS: f64 = 1.0;
-/// Portal orbit zoom / far plane cannot hold a 6 371 km globe (`CAMERA_MAX_ZOOM` 5 km,
-/// `CAMERA_FAR_PLANE` 15 km). GPU instances use this visual orbit instead; HUD keeps
-/// true altitude and USRI.
-pub const VISUAL_ORBIT_ZOOM: f32 = 3_600.0;
+/// Target `QualiaPortal::set_camera_far_plane` distance (`250 km`) for stratosphere & orbital regimes (`WP-21`).
+pub const CELESTIAL_CAMERA_FAR_PLANE_M: f32 = 250_000.0;
+/// Baseline `LocalEnu` camera far-plane distance (`45 km`) at ground elevation before stratosphere ascent.
+pub const LOCAL_ENU_CAMERA_FAR_PLANE_M: f32 = 45_000.0;
+/// Smooth stratosphere transition band (`7.5 km .. 16.0 km`) straddling the `10 km` `PlanetaryWgs84` boundary.
+pub const ORBIT_TRANSITION_START_ALT_M: f64 = 7_500.0;
+pub const ORBIT_TRANSITION_MID_ALT_M: f64 = 10_000.0;
+pub const ORBIT_TRANSITION_FULL_ALT_M: f64 = 16_000.0;
+/// Angular-horizon projection shell bounds (`[24 km, 175 km]`) fitting comfortably inside `CELESTIAL_CAMERA_FAR_PLANE_M` (`250 km`).
+pub const HORIZON_SHELL_MIN_M: f64 = 24_000.0;
+pub const HORIZON_SHELL_MAX_M: f64 = 175_000.0;
+/// Visual orbital zoom reference calibrated for the `250_000.0 m` camera far plane; HUD retains true WGS84/ICRF metres and USRI.
+pub const VISUAL_ORBIT_ZOOM: f32 = 54_000.0;
 
 /// `earth-solar-orbit` tour stop camera altitude. Option B (420 m) is rejected.
 pub const EARTH_SOLAR_ORBIT_ALTITUDE_M: f64 = 12_500_000.0;
 pub const OPTION_B_TELEPORT_ALTITUDE_M: f64 = 420.0;
+
+/// Recommended `QualiaPortal::set_camera_far_plane` value (`m`) as a smooth C1 function of altitude.
+/// Reaches the full `250_000.0 m` frustum by `9_500.0 m` (prior to the `10_000.0 m` `PlanetaryWgs84`
+/// regime boundary) so ascending through `10 km` never triggers abrupt far-plane clipping.
+pub fn recommended_camera_far_plane_m(altitude_m: f64) -> f32 {
+    if !altitude_m.is_finite() || altitude_m <= 4_500.0 {
+        return LOCAL_ENU_CAMERA_FAR_PLANE_M;
+    }
+    if altitude_m >= 9_500.0 {
+        return CELESTIAL_CAMERA_FAR_PLANE_M;
+    }
+    let u = ((altitude_m - 4_500.0) / (9_500.0 - 4_500.0)).clamp(0.0, 1.0) as f32;
+    let smooth = u * u * (3.0 - 2.0 * u);
+    LOCAL_ENU_CAMERA_FAR_PLANE_M
+        + smooth * (CELESTIAL_CAMERA_FAR_PLANE_M - LOCAL_ENU_CAMERA_FAR_PLANE_M)
+}
+
+/// Smooth C1 Hermite transition factor in `[0.0, 1.0]` across `[7_500 m, 16_000 m]` straddling `10 km`.
+pub fn celestial_transition_alpha(altitude_m: f64) -> f64 {
+    if !altitude_m.is_finite() || altitude_m <= ORBIT_TRANSITION_START_ALT_M {
+        return 0.0;
+    }
+    if altitude_m >= ORBIT_TRANSITION_FULL_ALT_M {
+        return 1.0;
+    }
+    let u = ((altitude_m - ORBIT_TRANSITION_START_ALT_M)
+        / (ORBIT_TRANSITION_FULL_ALT_M - ORBIT_TRANSITION_START_ALT_M))
+        .clamp(0.0, 1.0);
+    u * u * (3.0 - 2.0 * u)
+}
 
 /// Woodland first-paint four-tuple length. Celestial meshes are Enhancement.
 pub const FIRST_PAINT_FOUR_TUPLE: usize = 24;
@@ -366,21 +405,27 @@ impl CelestialInstance {
     }
 }
 
-/// Visual GPU scale so a unit globe fills the portal far plane. True radius stays on HUD.
+/// Visual GPU scale so a unit globe fills the `250 km` portal far plane without clipping. True radius stays on HUD.
 pub fn visual_earth_radius_m(altitude_m: f64) -> f32 {
-    let t = ((altitude_m - 10_000.0) / 12_490_000.0).clamp(0.0, 1.0) as f32;
+    let alt = if altitude_m.is_finite() {
+        altitude_m.max(0.0)
+    } else {
+        ORBIT_TRANSITION_MID_ALT_M
+    };
+    let t = ((alt - ORBIT_TRANSITION_MID_ALT_M) / 12_490_000.0).clamp(0.0, 1.0) as f32;
     let ratio = 0.30 * (1.0 - t) + 0.16 * t;
-    VISUAL_ORBIT_ZOOM * ratio
+    let entry_ramp = (0.58 + 0.42 * celestial_transition_alpha(alt)) as f32;
+    VISUAL_ORBIT_ZOOM * ratio * entry_ramp
 }
 
-/// Portal placement for a celestial mesh inside the 15 km far plane.
+/// Portal placement for a celestial mesh inside the `250_000.0 m` far plane.
 pub fn visual_gpu_placement(mesh_id: &str, altitude_m: f64, regime: ScaleRegime) -> Placement {
     let earth_r = visual_earth_radius_m(altitude_m) as f64;
     let (translation, scale) = match mesh_id {
         MESH_EARTH | MESH_EARTH_ATMOSPHERE => ([0.0, 0.0, 0.0], earth_r),
         MESH_MOON => ([earth_r * 3.1, earth_r * 0.15, 0.0], earth_r * 0.27),
         MESH_SUN => ([-earth_r * 4.6, earth_r * 1.1, -earth_r * 1.8], earth_r * 1.6),
-        MESH_STARMAN => ([earth_r * 1.35, earth_r * 0.12, earth_r * 0.55], 12.0),
+        MESH_STARMAN => ([earth_r * 1.35, earth_r * 0.12, earth_r * 0.55], 45.0),
         _ => ([0.0, 0.0, 0.0], earth_r),
     };
     let scale = if regime == ScaleRegime::PlanetaryWgs84 && mesh_id != MESH_EARTH {
@@ -435,6 +480,7 @@ pub fn sidereal_spin_quat(mesh_id: &str, sim_seconds: f64) -> [f64; 4] {
 }
 
 fn planet_horizon_scale(far_scale: f64, radius_m: f64, dist_m: f64) -> f64 {
+    const CLOSE_APPROACH_MAX_SCALE_M: f64 = 9_300.0;
     let r = radius_m.max(1.0);
     let ratio = dist_m / r;
     if ratio >= 15.0 || !ratio.is_finite() {
@@ -442,12 +488,12 @@ fn planet_horizon_scale(far_scale: f64, radius_m: f64, dist_m: f64) -> f64 {
     }
     let close_t = ((15.0 - ratio) / 13.0).clamp(0.0, 1.0);
     let smooth = close_t * close_t * (3.0 - 2.0 * close_t);
-    far_scale + smooth * (620.0 - far_scale)
+    far_scale + smooth * (CLOSE_APPROACH_MAX_SCALE_M - far_scale)
 }
 
 /// Angular-horizon portal placement using the true `f64` rebased direction vector
 /// `inst.translation` from [`instance_celestial_bodies`], projecting each body onto a
-/// safe shell `[1_200.0, 5_400.0] m` inside the 15 000 m frustum with readable angular scale.
+/// safe shell `[24_000.0, 175_000.0] m` inside the `250_000.0 m` frustum with smooth `10 km` entry.
 pub fn horizon_gpu_placement(
     inst: &CelestialInstance,
     altitude_m: f64,
@@ -456,15 +502,14 @@ pub fn horizon_gpu_placement(
     horizon_gpu_placement_with_spin(inst, altitude_m, regime, 0.0)
 }
 
-/// Angular-horizon portal placement with distance-aware planetary scaling and sidereal spin.
+/// Angular-horizon portal placement with distance-aware planetary scaling, smooth `10 km`
+/// transition ramp, and sidereal spin inside the `250_000.0 m` camera far plane.
 pub fn horizon_gpu_placement_with_spin(
     inst: &CelestialInstance,
     altitude_m: f64,
     regime: ScaleRegime,
     sim_seconds: f64,
 ) -> Placement {
-    const SHELL_MIN_M: f64 = 1_200.0;
-    const SHELL_MAX_M: f64 = 5_400.0;
     let tx = inst.translation[0] as f64;
     let ty = inst.translation[1] as f64;
     let tz = inst.translation[2] as f64;
@@ -475,36 +520,39 @@ pub fn horizon_gpu_placement_with_spin(
         [0.0, -1.0, 0.0]
     };
 
-    let log_d = dist_m.max(10_000.0).log10();
+    let log_d = dist_m.max(ORBIT_TRANSITION_MID_ALT_M).log10();
     let t = ((log_d - 4.0) / (12.0 - 4.0)).clamp(0.0, 1.0);
-    let shell_dist = SHELL_MIN_M + t * (SHELL_MAX_M - SHELL_MIN_M);
+    // Smooth entry shell expansion across 7.5 km .. 16 km so Earth never pops abruptly at 10 km.
+    let transition = celestial_transition_alpha(altitude_m);
+    let min_shell = HORIZON_SHELL_MIN_M * (0.82 + 0.18 * transition);
+    let shell_dist = min_shell + t * (HORIZON_SHELL_MAX_M - min_shell);
     let translation = [
         dir[0] * shell_dist,
         dir[1] * shell_dist,
         dir[2] * shell_dist,
     ];
 
-    let earth_r = (visual_earth_radius_m(altitude_m) as f64).clamp(520.0, 760.0);
+    let earth_r = (visual_earth_radius_m(altitude_m) as f64).clamp(7_800.0, 16_400.0);
     let raw_scale = match inst.mesh_id {
         MESH_EARTH | MESH_EARTH_ATMOSPHERE => {
             if dist_m <= inst.radius_m * 4.0 {
                 earth_r
             } else {
-                let far = planet_horizon_scale(65.0, inst.radius_m, dist_m);
+                let far = planet_horizon_scale(975.0, inst.radius_m, dist_m);
                 let u = ((dist_m / inst.radius_m.max(1.0) - 4.0) / 11.0).clamp(0.0, 1.0);
                 earth_r + u * (far - earth_r)
             }
         }
-        MESH_MOON => planet_horizon_scale(240.0, inst.radius_m, dist_m),
-        MESH_VENUS => planet_horizon_scale(55.0, inst.radius_m, dist_m),
-        MESH_MARS => planet_horizon_scale(65.0, inst.radius_m, dist_m),
-        MESH_JUPITER => planet_horizon_scale(155.0, inst.radius_m, dist_m),
-        MESH_SATURN => planet_horizon_scale(135.0, inst.radius_m, dist_m),
-        MESH_SUN => planet_horizon_scale(680.0, inst.radius_m, dist_m).max(420.0),
-        MESH_STARMAN => planet_horizon_scale(8.0, 2_500.0, dist_m).min(28.0),
+        MESH_MOON => planet_horizon_scale(3_600.0, inst.radius_m, dist_m),
+        MESH_VENUS => planet_horizon_scale(825.0, inst.radius_m, dist_m),
+        MESH_MARS => planet_horizon_scale(975.0, inst.radius_m, dist_m),
+        MESH_JUPITER => planet_horizon_scale(2_325.0, inst.radius_m, dist_m),
+        MESH_SATURN => planet_horizon_scale(2_025.0, inst.radius_m, dist_m),
+        MESH_SUN => planet_horizon_scale(10_200.0, inst.radius_m, dist_m).max(6_300.0),
+        MESH_STARMAN => planet_horizon_scale(120.0, 2_500.0, dist_m).min(420.0),
         _ => {
             let ang = (inst.radius_m / dist_m.max(inst.radius_m * 1.25)).clamp(0.02, 0.35);
-            (shell_dist * ang).clamp(12.0, earth_r)
+            (shell_dist * ang).clamp(180.0, earth_r)
         }
     };
     let scale = if regime == ScaleRegime::PlanetaryWgs84
@@ -513,7 +561,11 @@ pub fn horizon_gpu_placement_with_spin(
     {
         0.01
     } else {
-        raw_scale.max(0.5)
+        // Guarantee outer limb (shell_dist + scale * 1.016) always stays strictly inside 250 km far plane.
+        let max_unclipped_scale =
+            ((CELESTIAL_CAMERA_FAR_PLANE_M as f64 - 8_000.0 - shell_dist) / ATMOSPHERE_AUTHORED_RADIUS)
+                .max(1.0);
+        raw_scale.min(max_unclipped_scale).max(0.5)
     };
     Placement {
         id: inst.mesh_id.to_string(),
@@ -998,11 +1050,19 @@ mod tests {
             let p = horizon_gpu_placement(inst, EARTH_SOLAR_ORBIT_ALTITUDE_M, ScaleRegime::HeliocentricIcrf);
             let shell_dist = (p.translation[0].powi(2) + p.translation[1].powi(2) + p.translation[2].powi(2)).sqrt();
             assert!(
-                (1_200.0..=8_500.0).contains(&shell_dist),
-                "{} shell distance {shell_dist} outside [1200, 8500]",
-                inst.id
+                (HORIZON_SHELL_MIN_M * 0.80..=HORIZON_SHELL_MAX_M + 1.0).contains(&shell_dist),
+                "{} shell distance {shell_dist} outside [{}, {}]",
+                inst.id,
+                HORIZON_SHELL_MIN_M * 0.80,
+                HORIZON_SHELL_MAX_M
             );
             assert!(p.scale[0].is_finite() && p.scale[0] >= 0.5);
+            assert!(
+                shell_dist + p.scale[0] * ATMOSPHERE_AUTHORED_RADIUS < CELESTIAL_CAMERA_FAR_PLANE_M as f64,
+                "{} outer limb {} exceeds 250 km far plane",
+                inst.id,
+                shell_dist + p.scale[0] * ATMOSPHERE_AUTHORED_RADIUS
+            );
             let raw_len = ((inst.translation[0] as f64).powi(2)
                 + (inst.translation[1] as f64).powi(2)
                 + (inst.translation[2] as f64).powi(2))
@@ -1050,14 +1110,44 @@ mod tests {
             world: WorldPos64::new(1.3e12, 0.0, 0.0),
         };
         let far_p = horizon_gpu_placement_with_spin(&far_inst, EARTH_SOLAR_ORBIT_ALTITUDE_M, ScaleRegime::HeliocentricIcrf, 10.0);
-        assert!((far_p.scale[0] - 135.0).abs() < 1e-6);
+        assert!((far_p.scale[0] - 2_025.0).abs() < 1e-6);
 
         let close_inst = CelestialInstance {
             translation: [58_232_000.0 * 3.0, 0.0, 0.0],
             ..far_inst
         };
         let close_p = horizon_gpu_placement_with_spin(&close_inst, EARTH_SOLAR_ORBIT_ALTITUDE_M, ScaleRegime::HeliocentricIcrf, 10.0);
-        assert!(close_p.scale[0] > 500.0 && close_p.scale[0] <= 620.0);
+        assert!(close_p.scale[0] > 7_500.0 && close_p.scale[0] <= 9_300.0);
+    }
+
+    #[test]
+    fn ascending_through_10km_ramps_far_plane_and_avoids_250km_clipping() {
+        assert_eq!(recommended_camera_far_plane_m(100.0), LOCAL_ENU_CAMERA_FAR_PLANE_M);
+        let mid_fp = recommended_camera_far_plane_m(7_000.0);
+        assert!(mid_fp > LOCAL_ENU_CAMERA_FAR_PLANE_M && mid_fp < CELESTIAL_CAMERA_FAR_PLANE_M);
+        // Full 250 km far plane is open prior to the 10 km PlanetaryWgs84 boundary:
+        assert_eq!(recommended_camera_far_plane_m(9_600.0), CELESTIAL_CAMERA_FAR_PLANE_M);
+        assert_eq!(recommended_camera_far_plane_m(10_000.0), CELESTIAL_CAMERA_FAR_PLANE_M);
+
+        let tree = tree();
+        let mut prev_alpha = -1.0;
+        for alt in [7_500.0, 9_000.0, 10_000.0, 12_000.0, 16_000.0, 50_000.0] {
+            let alpha = celestial_transition_alpha(alt);
+            assert!(alpha >= prev_alpha);
+            prev_alpha = alpha;
+            if alt >= 10_000.0 {
+                let (cam, regime) = chase_space_camera_world(&tree, [0.0, alt, 0.0], alt);
+                let insts = instance_celestial_bodies(&tree, cam, regime);
+                let earth = find_instance(&insts, ID_EARTH).unwrap();
+                let p = horizon_gpu_placement_with_spin(earth, alt, regime, 0.0);
+                let d = (p.translation[0].powi(2) + p.translation[1].powi(2) + p.translation[2].powi(2)).sqrt();
+                assert!(d - p.scale[0] * ATMOSPHERE_AUTHORED_RADIUS > 250.0, "no near-plane clip at {alt} m");
+                assert!(
+                    d + p.scale[0] * ATMOSPHERE_AUTHORED_RADIUS < CELESTIAL_CAMERA_FAR_PLANE_M as f64,
+                    "no 250 km far-plane clip at {alt} m"
+                );
+            }
+        }
     }
 
     #[test]

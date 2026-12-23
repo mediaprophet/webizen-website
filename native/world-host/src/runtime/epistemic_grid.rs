@@ -13,6 +13,7 @@
 
 #![allow(dead_code)]
 
+use super::plenum_world::{BitemporalEarthClock, PlenumWorld, ScenarioBranch};
 use serde::{Deserialize, Serialize};
 use std::f64::consts::TAU;
 
@@ -139,6 +140,113 @@ pub fn resolve_asset_epistemic(
         return EpistemicClass::from_emf_schema_134_code(code);
     }
     EpistemicClass::ModelEstimate
+}
+
+/// Per-cell terrain, hydrology & substrate epistemic provenance tier (`WP-23`, `EARTH-05`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EpistemicConfidence {
+    /// Empirically surveyed modern LiDAR / bathymetric / geodetic DEM cell (e.g. GA ELVIS `1 m`
+    /// LiDAR within `2013..=2026.5` on `ScenarioBranch::EmpiricalBaseline`).
+    SurveyedLidar,
+    /// Pre-survey historical geomorphological, fluvial, or pre-excavation regolith reconstruction
+    /// (e.g. `valid_year < 2013.0` such as `1834` pre-road creek-bank or `1984` vintage camp era,
+    /// or unsampled analytical fallback cells).
+    HistoricalReconstruction,
+    /// Forward bitemporal projection or structured civics.au counterfactual branch
+    /// (`valid_year > 2026.5` or `scenario_branch != ScenarioBranch::EmpiricalBaseline`).
+    ScenarioProjection,
+}
+
+impl EpistemicConfidence {
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::SurveyedLidar => "SURVEYED LIDAR",
+            Self::HistoricalReconstruction => "HISTORICAL RECONSTRUCTION",
+            Self::ScenarioProjection => "SCENARIO PROJECTION",
+        }
+    }
+
+    pub const fn to_epistemic_class(self) -> EpistemicClass {
+        match self {
+            Self::SurveyedLidar => EpistemicClass::Empirical,
+            Self::HistoricalReconstruction => EpistemicClass::ModelEstimate,
+            Self::ScenarioProjection => EpistemicClass::Counterfactual,
+        }
+    }
+
+    /// Baseline quantitative confidence score in `[0.0, 1.0]`.
+    pub const fn baseline_score_01(self) -> f32 {
+        match self {
+            Self::SurveyedLidar => 0.98,
+            Self::HistoricalReconstruction => 0.74,
+            Self::ScenarioProjection => 0.58,
+        }
+    }
+}
+
+/// Per-cell bitemporal epistemic provenance record computed for terrain/clipmap cells.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CellEpistemicProvenance {
+    pub confidence: EpistemicConfidence,
+    pub epistemic_class: EpistemicClass,
+    pub confidence_score_01: f32,
+    pub valid_year: f64,
+    pub earthwork_weight_01: f32,
+    pub has_surveyed_m64: bool,
+}
+
+/// Compute per-cell [`EpistemicConfidence`] from the active [`BitemporalEarthClock`],
+/// whether a surveyed `Mode 0x02` `.m64` cell covers the coordinate, and Stratum 4 earthwork weight.
+#[inline]
+pub fn evaluate_cell_epistemic_confidence(
+    clock: &BitemporalEarthClock,
+    has_surveyed_m64_cell: bool,
+    _active_earthwork_weight_01: f64,
+) -> EpistemicConfidence {
+    if clock.valid_year > 2026.5 || clock.scenario_branch != ScenarioBranch::EmpiricalBaseline {
+        EpistemicConfidence::ScenarioProjection
+    } else if has_surveyed_m64_cell && clock.valid_year >= 2013.0 {
+        EpistemicConfidence::SurveyedLidar
+    } else {
+        EpistemicConfidence::HistoricalReconstruction
+    }
+}
+
+/// Evaluate complete per-cell [`CellEpistemicProvenance`] at `(x, z)` against [`PlenumWorld`].
+pub fn evaluate_plenum_cell_provenance(
+    plenum: &PlenumWorld,
+    x: f64,
+    z: f64,
+) -> CellEpistemicProvenance {
+    let has_m64 = plenum.has_m64_coverage_at(x, z);
+    let strata = plenum.sample_four_strata(x, z);
+    let confidence = evaluate_cell_epistemic_confidence(
+        &plenum.clock,
+        has_m64,
+        strata.earthwork_weight_01,
+    );
+    let score = match confidence {
+        EpistemicConfidence::SurveyedLidar => 0.98_f32,
+        EpistemicConfidence::HistoricalReconstruction => {
+            // Confidence decays gently further back from modern survey records.
+            let years_back = (2013.0 - plenum.clock.valid_year).max(0.0);
+            let m64_bonus = if has_m64 { 0.12 } else { 0.0 };
+            ((0.76 + m64_bonus) - (years_back / 450.0)).clamp(0.45, 0.89) as f32
+        }
+        EpistemicConfidence::ScenarioProjection => {
+            let years_ahead = (plenum.clock.valid_year - 2026.0).max(0.0);
+            (0.68 - (years_ahead / 180.0)).clamp(0.35, 0.68) as f32
+        }
+    };
+    CellEpistemicProvenance {
+        confidence,
+        epistemic_class: confidence.to_epistemic_class(),
+        confidence_score_01: score,
+        valid_year: plenum.clock.valid_year,
+        earthwork_weight_01: strata.earthwork_weight_01 as f32,
+        has_surveyed_m64: has_m64,
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -770,5 +878,34 @@ mod tests {
         full.add_circle(10.0, -4.0, 5.0, "bbq-plaza");
         let none = generate_tree_proximity_halo(10.0, -4.0, trunk_r, 42_007, &full);
         assert!(none.is_empty());
+    }
+
+    #[test]
+    fn bitemporal_cell_epistemic_confidence_distinguishes_lidar_historical_and_scenario() {
+        let clk_2026 = BitemporalEarthClock::from_legacy_epoch("present", 1_798_000_000);
+        assert_eq!(
+            evaluate_cell_epistemic_confidence(&clk_2026, true, 1.0),
+            EpistemicConfidence::SurveyedLidar
+        );
+        assert_eq!(
+            evaluate_cell_epistemic_confidence(&clk_2026, false, 0.0),
+            EpistemicConfidence::HistoricalReconstruction
+        );
+
+        let clk_1834 = BitemporalEarthClock::from_legacy_epoch("1834", 1_798_000_000);
+        let hist = evaluate_cell_epistemic_confidence(&clk_1834, true, 0.0);
+        assert_eq!(hist, EpistemicConfidence::HistoricalReconstruction);
+        assert_eq!(hist.to_epistemic_class(), EpistemicClass::ModelEstimate);
+
+        let clk_2050 = BitemporalEarthClock::from_legacy_epoch("2050", 1_798_000_000);
+        let proj = evaluate_cell_epistemic_confidence(&clk_2050, true, 1.0);
+        assert_eq!(proj, EpistemicConfidence::ScenarioProjection);
+        assert_eq!(proj.to_epistemic_class(), EpistemicClass::Counterfactual);
+
+        let clk_drought = clk_2026.with_branch(ScenarioBranch::DroughtStressRegime);
+        assert_eq!(
+            evaluate_cell_epistemic_confidence(&clk_drought, true, 1.0),
+            EpistemicConfidence::ScenarioProjection
+        );
     }
 }

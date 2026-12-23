@@ -340,8 +340,313 @@ pub(crate) struct TierBudget {
     pub max_gpu_memory_bytes: usize,
     pub max_first_paint_bytes: usize,
     pub max_texture_dim: u32,
+    pub max_render_dim: u32,
     pub max_dpr: f64,
+    pub enable_ssao: bool,
+    pub water_quality: u32,
+    pub is_integrated_gpu: bool,
     pub preferred_lod: &'static str,
+}
+
+/// Hardware capability facts extracted from `GPUAdapter` (`adapter.info`, `isFallbackAdapter`,
+/// `adapter.limits`, `adapter.features`) and browser `navigator` memory/concurrency hints.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct AdapterProbeFacts {
+    pub probed: bool,
+    pub vendor: String,
+    pub architecture: String,
+    pub device: String,
+    pub description: String,
+    pub is_fallback_adapter: bool,
+    pub max_buffer_size: u64,
+    pub max_storage_buffer_binding_size: u64,
+    pub max_texture_dimension_2d: u32,
+    pub max_storage_buffers_per_shader_stage: u32,
+    pub max_sampled_textures_per_shader_stage: u32,
+    pub max_compute_workgroup_size_x: u32,
+    pub supports_bc: bool,
+    pub supports_etc2: bool,
+    pub supports_astc: bool,
+    pub supports_f16: bool,
+    pub supports_subgroups: bool,
+    pub supports_timestamp_query: bool,
+    pub device_memory_gib: Option<f64>,
+    pub hardware_concurrency: Option<u32>,
+}
+
+impl AdapterProbeFacts {
+    fn combined_lower(&self) -> String {
+        format!(
+            "{} {} {} {}",
+            self.vendor.to_ascii_lowercase(),
+            self.architecture.to_ascii_lowercase(),
+            self.device.to_ascii_lowercase(),
+            self.description.to_ascii_lowercase()
+        )
+    }
+
+    /// Return `true` when the WebGPU adapter is a software / CPU fallback rasterizer
+    /// (`isFallbackAdapter`, SwiftShader, llvmpipe, Lavapipe, or Microsoft WARP).
+    pub(crate) fn is_software_or_fallback(&self) -> bool {
+        if self.is_fallback_adapter {
+            return true;
+        }
+        let text = self.combined_lower();
+        [
+            "swiftshader",
+            "llvmpipe",
+            "lavapipe",
+            "microsoft basic render",
+            "warp",
+            "software adapter",
+        ]
+        .iter()
+        .any(|needle| text.contains(needle))
+    }
+
+    /// Return `true` only when explicit discrete workstation/desktop GPU identifiers are present
+    /// (NVIDIA GeForce/RTX/Quadro, AMD Radeon RX/Pro, Intel discrete Arc A7xx/A580/B5xx, or Apple M-Pro/Max/Ultra).
+    pub(crate) fn has_discrete_gpu_signature(&self) -> bool {
+        if self.is_software_or_fallback() {
+            return false;
+        }
+        let vendor = self.vendor.to_ascii_lowercase();
+        let arch = self.architecture.to_ascii_lowercase();
+        let text = self.combined_lower();
+
+        let is_nvidia_discrete = (vendor.contains("nvidia")
+            || text.contains("geforce")
+            || text.contains("rtx")
+            || text.contains("gtx ")
+            || text.contains("quadro")
+            || text.contains("a100")
+            || text.contains("h100")
+            || text.contains("l40"))
+            && !text.contains("tegra");
+        if is_nvidia_discrete {
+            return true;
+        }
+
+        let is_amd_apu = [
+            "radeon(tm) graphics",
+            "radeon graphics",
+            "phoenix",
+            "rembrandt",
+            "cezanne",
+            "barcelo",
+            "mendocino",
+            "hawk point",
+            "strix",
+            "780m",
+            "760m",
+            "740m",
+            "680m",
+            "660m",
+            "610m",
+            "880m",
+            "890m",
+            "gcn-5",
+        ]
+        .iter()
+        .any(|needle| text.contains(needle))
+            || (text.contains("vega")
+                && !text.contains("rx vega")
+                && !text.contains("radeon vii"));
+        let is_amd_discrete = !is_amd_apu
+            && ([
+                "radeon rx",
+                "rx 5",
+                "rx 6",
+                "rx 7",
+                "rx 8",
+                "rx 9",
+                "radeon pro",
+                "radeon vii",
+                "rx vega",
+                "firepro",
+                "navi 21",
+                "navi 22",
+                "navi 23",
+                "navi 31",
+                "navi 32",
+                "navi 33",
+            ]
+            .iter()
+            .any(|needle| text.contains(needle)));
+        if is_amd_discrete {
+            return true;
+        }
+
+        let is_intel_discrete_arc = [
+            "arc a7",
+            "arc a580",
+            "arc b5",
+            "a770",
+            "a750",
+            "a580",
+            "b580",
+            "b570",
+        ]
+        .iter()
+        .any(|needle| text.contains(needle))
+            || ((arch == "xe-hpg" || arch == "xe2-hpg")
+                && !text.contains("140v")
+                && !text.contains("130v")
+                && !text.contains("integrated")
+                && self.max_buffer_size >= 1_073_741_824
+                && self.device_memory_gib.unwrap_or(16.0) > 8.0);
+        if is_intel_discrete_arc {
+            return true;
+        }
+
+        let is_apple_workstation = [
+            "m1 pro", "m1 max", "m1 ultra", "m2 pro", "m2 max", "m2 ultra", "m3 pro", "m3 max",
+            "m3 ultra", "m4 pro", "m4 max", "m4 ultra",
+        ]
+        .iter()
+        .any(|needle| text.contains(needle));
+        is_apple_workstation
+    }
+
+    /// Detect integrated, shared-memory, mobile-SoC, or software-fallback laptop/desktop GPUs
+    /// (e.g. Dell Intel UHD / Iris Xe / Arc iGPU, AMD Radeon Graphics / Vega / Phoenix / Rembrandt APU,
+    /// Qualcomm Adreno / ARM Mali / Apple base Air, SwiftShader/WARP, or `deviceMemory <= 8 GiB` without dGPU).
+    pub(crate) fn is_integrated_or_shared_laptop_gpu(&self) -> bool {
+        if self.is_software_or_fallback() {
+            return true;
+        }
+        if self.has_discrete_gpu_signature() {
+            return false;
+        }
+        let vendor = self.vendor.to_ascii_lowercase();
+        let text = self.combined_lower();
+
+        let matches_integrated_vendor_or_arch = vendor.contains("intel")
+            || vendor.contains("qualcomm")
+            || vendor.contains("arm")
+            || vendor.contains("imagination")
+            || vendor.contains("apple")
+            || vendor.contains("google")
+            || vendor.contains("microsoft")
+            || [
+                "intel",
+                "uhd",
+                "iris",
+                "hd graphics",
+                "xe",
+                "arc",
+                "radeon(tm) graphics",
+                "radeon graphics",
+                "vega",
+                "phoenix",
+                "rembrandt",
+                "cezanne",
+                "barcelo",
+                "mendocino",
+                "hawk point",
+                "strix",
+                "gcn-5",
+                "780m",
+                "760m",
+                "740m",
+                "680m",
+                "660m",
+                "610m",
+                "880m",
+                "890m",
+                "adreno",
+                "mali",
+                "immortalis",
+                "powervr",
+            ]
+            .iter()
+            .any(|needle| text.contains(needle));
+        if matches_integrated_vendor_or_arch {
+            return true;
+        }
+
+        if self
+            .device_memory_gib
+            .is_some_and(|mem| mem.is_finite() && mem <= 8.0)
+        {
+            return true;
+        }
+        if self.max_storage_buffer_binding_size > 0
+            && self.max_storage_buffer_binding_size < 256 * 1024 * 1024
+        {
+            return true;
+        }
+        if self.max_buffer_size > 0 && self.max_buffer_size < 512 * 1024 * 1024 {
+            return true;
+        }
+        false
+    }
+
+    /// Map probed hardware facts into canonical [`super::anvil_output_guard::AnvilAdapterLimits`]
+    /// so `DeviceTier` and `AnvilHostProfile` (`H0..=H5`) share one hardware capability authority.
+    pub(crate) fn to_anvil_adapter_limits(
+        &self,
+        selected_backend: Option<&str>,
+        is_mobile: bool,
+    ) -> super::anvil_output_guard::AnvilAdapterLimits {
+        use super::anvil_output_guard::AnvilAdapterLimits;
+        if selected_backend == Some("webgl2") {
+            let mut l = AnvilAdapterLimits::webgl2_safe();
+            if self.max_texture_dimension_2d > 0 {
+                l.max_texture_dimension_2d = self.max_texture_dimension_2d.clamp(1024, 4096);
+            }
+            return l;
+        }
+        if self.is_software_or_fallback() {
+            return AnvilAdapterLimits::webgpu_compat();
+        }
+        if is_mobile {
+            let mut l = if self.supports_subgroups || self.max_texture_dimension_2d >= 8192 || !self.probed {
+                AnvilAdapterLimits::mobile_tile()
+            } else {
+                AnvilAdapterLimits::webgpu_compat()
+            };
+            if self.max_texture_dimension_2d > 0 {
+                l.max_texture_dimension_2d = self.max_texture_dimension_2d.clamp(4096, 8192);
+            }
+            if self.max_storage_buffers_per_shader_stage > 0 {
+                l.max_storage_buffers_per_shader_stage =
+                    self.max_storage_buffers_per_shader_stage.max(4);
+            }
+            return l;
+        }
+        if self.is_integrated_or_shared_laptop_gpu() {
+            let mut l = AnvilAdapterLimits::desktop_integrated();
+            if self.max_texture_dimension_2d > 0 {
+                l.max_texture_dimension_2d = self.max_texture_dimension_2d.max(16384);
+            }
+            if self.max_storage_buffers_per_shader_stage > 0 {
+                l.max_storage_buffers_per_shader_stage =
+                    self.max_storage_buffers_per_shader_stage.max(8);
+            }
+            if self.max_compute_workgroup_size_x > 0 {
+                l.max_compute_workgroup_size_x =
+                    self.max_compute_workgroup_size_x.clamp(128, 256);
+            }
+            l.supports_f16 = self.supports_f16 || !self.probed;
+            return l;
+        }
+        if self.max_texture_dimension_2d >= 32768
+            && self.max_storage_buffers_per_shader_stage >= 32
+            && self.max_compute_workgroup_size_x >= 512
+        {
+            return AnvilAdapterLimits::workstation_ultra();
+        }
+        let mut l = AnvilAdapterLimits::desktop_discrete();
+        if self.max_texture_dimension_2d > 0 {
+            l.max_texture_dimension_2d = self.max_texture_dimension_2d.max(16384);
+        }
+        if self.max_storage_buffers_per_shader_stage > 0 {
+            l.max_storage_buffers_per_shader_stage =
+                self.max_storage_buffers_per_shader_stage.max(16);
+        }
+        l
+    }
 }
 
 impl DeviceTier {
@@ -361,7 +666,11 @@ impl DeviceTier {
                 max_gpu_memory_bytes: 384 * 1024 * 1024,
                 max_first_paint_bytes: 24 * 1024 * 1024,
                 max_texture_dim: 2048,
+                max_render_dim: 4096,
                 max_dpr: 1.5,
+                enable_ssao: true,
+                water_quality: 2,
+                is_integrated_gpu: false,
                 preferred_lod: "lod0",
             },
             Self::TierB_DesktopWebGL2_MobileWebGPU => TierBudget {
@@ -370,7 +679,11 @@ impl DeviceTier {
                 max_gpu_memory_bytes: 192 * 1024 * 1024,
                 max_first_paint_bytes: 17 * 1024 * 1024,
                 max_texture_dim: 1024,
-                max_dpr: 1.35,
+                max_render_dim: 2560,
+                max_dpr: 1.25,
+                enable_ssao: false,
+                water_quality: 1,
+                is_integrated_gpu: true,
                 preferred_lod: "lod1",
             },
             Self::TierC_MobileWebGL2 => TierBudget {
@@ -378,8 +691,12 @@ impl DeviceTier {
                 max_resident_triangles: 150_000,
                 max_gpu_memory_bytes: 96 * 1024 * 1024,
                 max_first_paint_bytes: 12 * 1024 * 1024,
-                max_texture_dim: 1024,
-                max_dpr: 1.15,
+                max_texture_dim: 512,
+                max_render_dim: 1600,
+                max_dpr: 1.0,
+                enable_ssao: false,
+                water_quality: 0,
+                is_integrated_gpu: true,
                 preferred_lod: "lod1",
             },
         }
@@ -410,6 +727,96 @@ impl DeviceTier {
         }
     }
 
+    /// Classify capability tier and fine-grained [`TierBudget`] from live [`AdapterProbeFacts`],
+    /// routing integrated/shared-memory/fallback laptops (Dell Intel UHD/Iris Xe/Arc iGPU, AMD APU,
+    /// SwiftShader/WARP) to `TierB` while reserving `TierA` strictly for discrete GPUs.
+    pub(crate) fn resolve_with_adapter(
+        selected_backend: Option<&str>,
+        requested_backend: &str,
+        is_mobile: bool,
+        facts: Option<&AdapterProbeFacts>,
+    ) -> (Self, TierBudget, bool) {
+        let effective_backend = if requested_backend.eq_ignore_ascii_case("webgl2") {
+            Some("webgl2")
+        } else {
+            selected_backend
+        };
+        let is_integrated_hw = facts.is_some_and(AdapterProbeFacts::is_integrated_or_shared_laptop_gpu);
+        let is_software = facts.is_some_and(AdapterProbeFacts::is_software_or_fallback);
+
+        let (tier, mut budget, is_integrated_laptop) = match (effective_backend, is_mobile) {
+            (Some("webgpu"), false) if !is_integrated_hw => {
+                let t = Self::TierA_DesktopWebGPU;
+                (t, t.budget(), false)
+            }
+            (Some("webgpu"), false) => {
+                let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
+                let low_mem_or_sw = is_software
+                    || facts
+                        .and_then(|f| f.device_memory_gib)
+                        .is_some_and(|m| m.is_finite() && m <= 8.0);
+                let mut b = t.budget();
+                b.max_dpr = if low_mem_or_sw { 1.0 } else { 1.25 };
+                b.max_render_dim = if low_mem_or_sw { 2048 } else { 2560 };
+                b.max_texture_dim = 1024;
+                b.enable_ssao = false;
+                b.water_quality = if is_software { 0 } else { 1 };
+                b.is_integrated_gpu = true;
+                (t, b, true)
+            }
+            (Some("webgpu"), true) => {
+                let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
+                let mut b = t.budget();
+                b.max_texture_dim = 512;
+                b.max_render_dim = 1600;
+                b.max_dpr = 1.25;
+                b.enable_ssao = false;
+                b.water_quality = 0;
+                b.max_resident_triangles = 180_000;
+                b.max_gpu_memory_bytes = 128 * 1024 * 1024;
+                b.is_integrated_gpu = true;
+                (t, b, false)
+            }
+            (Some("webgl2"), false) => {
+                let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
+                let mut b = t.budget();
+                b.max_dpr = 1.0;
+                b.max_render_dim = 1600;
+                b.max_texture_dim = 1024;
+                b.enable_ssao = false;
+                b.water_quality = 0;
+                b.is_integrated_gpu = true;
+                (t, b, is_integrated_hw)
+            }
+            (_, true) => {
+                let t = Self::TierC_MobileWebGL2;
+                let mut b = t.budget();
+                b.max_texture_dim = 512;
+                b.max_render_dim = 1600;
+                b.max_dpr = 1.0;
+                b.enable_ssao = false;
+                b.water_quality = 0;
+                (t, b, false)
+            }
+            (_, false) => {
+                let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
+                let mut b = t.budget();
+                b.max_dpr = 1.0;
+                b.max_render_dim = 1600;
+                b.enable_ssao = false;
+                b.water_quality = 0;
+                (t, b, is_integrated_hw)
+            }
+        };
+
+        if let Some(hw_max_dim) = facts.map(|f| f.max_texture_dimension_2d).filter(|&d| d > 0) {
+            budget.max_texture_dim = budget.max_texture_dim.min(hw_max_dim);
+            budget.max_render_dim = budget.max_render_dim.min(hw_max_dim);
+        }
+
+        (tier, budget, is_integrated_laptop)
+    }
+
     /// Conservative pre-initialisation tier used to bound initial canvas framebuffer allocation.
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     pub(crate) fn pre_init_estimate(requested_backend: &str, is_mobile: bool) -> Self {
@@ -418,20 +825,64 @@ impl DeviceTier {
         } else if is_mobile {
             Self::TierB_DesktopWebGL2_MobileWebGPU
         } else {
-            Self::TierA_DesktopWebGPU
+            Self::TierB_DesktopWebGL2_MobileWebGPU
         }
     }
 }
 
-/// Mobile/tablet viewport heuristic combining pointer coarseness and viewport dimensions.
-pub(crate) fn is_mobile_viewport(width: f64, height: f64, coarse_pointer: bool) -> bool {
+/// Detect explicit mobile phone/tablet User-Agent tokens while never matching Windows/Linux desktop browsers.
+pub(crate) fn has_mobile_user_agent(user_agent: &str) -> bool {
+    let ua = user_agent.to_ascii_lowercase();
+    if ua.is_empty() {
+        return false;
+    }
+    if ua.contains("windows phone")
+        || ua.contains("iphone")
+        || ua.contains("ipad")
+        || ua.contains("ipod")
+        || ua.contains("android")
+        || ua.contains("mobi")
+    {
+        return true;
+    }
+    false
+}
+
+/// Touchscreen-laptop-safe mobile/tablet viewport heuristic (`UI-03`).
+///
+/// Crucially, `1920x1080` @ `150%` Windows DPI (`1280x570` CSS px, `innerHeight < 640`)
+/// touchscreen laptops (`coarse_pointer == true`, `width >= 1024`) are **never** misclassified
+/// as mobile phones unless an explicit mobile User-Agent is present.
+pub(crate) fn is_mobile_viewport_with_hints(
+    width: f64,
+    height: f64,
+    coarse_pointer: bool,
+    max_touch_points: u32,
+    user_agent: &str,
+) -> bool {
+    if has_mobile_user_agent(user_agent) {
+        return true;
+    }
     if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
         return coarse_pointer;
     }
-    if width >= 1024.0 && height >= 640.0 {
+    if width >= 1024.0 {
         return false;
     }
-    coarse_pointer || width <= 900.0 || height <= 500.0
+    width <= 900.0
+        || height <= 500.0
+        || ((coarse_pointer || max_touch_points > 0) && height < 900.0)
+}
+
+/// Mobile/tablet viewport heuristic combining pointer coarseness and viewport dimensions.
+pub(crate) fn is_mobile_viewport(width: f64, height: f64, coarse_pointer: bool) -> bool {
+    is_mobile_viewport_with_hints(
+        width,
+        height,
+        coarse_pointer,
+        if coarse_pointer { 1 } else { 0 },
+        "",
+    )
 }
 
 /// Parse `?backend=webgl2` (highest priority) or `<canvas data-backend="webgl2">`.
@@ -481,6 +932,45 @@ pub(crate) fn clamp_dpr(
     raw_dpr.min(settings_cap).min(budget.max_dpr)
 }
 
+/// Compute aspect-ratio-preserving physical render target dimensions `(width_px, height_px)`
+/// strictly clamped to `max_render_dim` (`4096` TierA, `2560` TierB, `1600` Mobile/WebGL2)
+/// so resizing onto a 5K monitor never exceeds WebGPU/WebGL2 framebuffer limits.
+pub(crate) fn clamp_render_dimensions(
+    css_width: f64,
+    css_height: f64,
+    dpr: f64,
+    max_render_dim: u32,
+) -> (u32, u32) {
+    let w_css = if css_width.is_finite() && css_width > 0.0 {
+        css_width
+    } else {
+        1.0
+    };
+    let h_css = if css_height.is_finite() && css_height > 0.0 {
+        css_height
+    } else {
+        1.0
+    };
+    let safe_dpr = if dpr.is_finite() && dpr > 0.0 {
+        dpr
+    } else {
+        1.0
+    };
+    let cap_u32 = max_render_dim.max(64);
+    let cap = f64::from(cap_u32);
+    let mut target_w = (w_css * safe_dpr).max(1.0);
+    let mut target_h = (h_css * safe_dpr).max(1.0);
+    let peak = target_w.max(target_h);
+    if peak > cap {
+        let scale = cap / peak;
+        target_w = (target_w * scale).max(1.0);
+        target_h = (target_h * scale).max(1.0);
+    }
+    let out_w = (target_w.round() as u32).clamp(1, cap_u32);
+    let out_h = (target_h.round() as u32).clamp(1, cap_u32);
+    (out_w, out_h)
+}
+
 #[cfg(target_arch = "wasm32")]
 use super::*;
 #[cfg(target_arch = "wasm32")]
@@ -491,6 +981,29 @@ use std::cell::Cell;
 use wasm_bindgen_futures::future_to_promise;
 
 #[cfg(target_arch = "wasm32")]
+#[derive(Clone, Debug)]
+pub(crate) struct ProbedGraphicsSession {
+    pub selected_backend: Option<String>,
+    pub device_tier: DeviceTier,
+    pub tier_budget: TierBudget,
+    pub is_mobile: bool,
+    pub is_integrated_laptop: bool,
+    pub adapter_facts: AdapterProbeFacts,
+    pub anvil_limits: super::anvil_output_guard::AnvilAdapterLimits,
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static LAST_PROBED_GRAPHICS_SESSION: RefCell<Option<ProbedGraphicsSession>> =
+        const { RefCell::new(None) };
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn last_probed_graphics_session() -> Option<ProbedGraphicsSession> {
+    LAST_PROBED_GRAPHICS_SESSION.with(|slot| slot.borrow().clone())
+}
+
+#[cfg(target_arch = "wasm32")]
 pub(super) struct GraphicsInit {
     pub canvas: HtmlCanvasElement,
     pub report: Value,
@@ -499,6 +1012,9 @@ pub(super) struct GraphicsInit {
     pub device_tier: DeviceTier,
     pub tier_budget: TierBudget,
     pub is_mobile: bool,
+    pub is_integrated_laptop: bool,
+    #[allow(dead_code)]
+    pub adapter_facts: AdapterProbeFacts,
     #[allow(dead_code)]
     pub webgpu_probe_ms: Option<f64>,
     #[allow(dead_code)]
@@ -733,9 +1249,138 @@ pub(super) fn tier_budget_json(budget: &TierBudget) -> Value {
         "max_gpu_memory_bytes": budget.max_gpu_memory_bytes,
         "max_first_paint_bytes": budget.max_first_paint_bytes,
         "max_texture_dim": budget.max_texture_dim,
+        "max_render_dim": budget.max_render_dim,
         "max_dpr": budget.max_dpr,
+        "enable_ssao": budget.enable_ssao,
+        "water_quality": budget.water_quality,
+        "is_integrated_gpu": budget.is_integrated_gpu,
         "preferred_lod": budget.preferred_lod,
     })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn read_navigator_hints(window: &web_sys::Window) -> (Option<f64>, Option<u32>, u32, String) {
+    let Ok(nav) = js_sys::Reflect::get(window, &JsValue::from_str("navigator")) else {
+        return (None, None, 0, String::new());
+    };
+    if nav.is_null() || nav.is_undefined() {
+        return (None, None, 0, String::new());
+    }
+    let device_memory = js_sys::Reflect::get(&nav, &JsValue::from_str("deviceMemory"))
+        .ok()
+        .and_then(|v| v.as_f64())
+        .filter(|v| v.is_finite() && *v > 0.0);
+    let hw_concurrency = js_sys::Reflect::get(&nav, &JsValue::from_str("hardwareConcurrency"))
+        .ok()
+        .and_then(|v| v.as_f64())
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .map(|v| v.round() as u32);
+    let max_touch_points = js_sys::Reflect::get(&nav, &JsValue::from_str("maxTouchPoints"))
+        .ok()
+        .and_then(|v| v.as_f64())
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .map(|v| v.round() as u32)
+        .unwrap_or(0);
+    let user_agent = js_sys::Reflect::get(&nav, &JsValue::from_str("userAgent"))
+        .ok()
+        .and_then(|v| v.as_string())
+        .unwrap_or_default();
+    (device_memory, hw_concurrency, max_touch_points, user_agent)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn extract_gpu_adapter_facts(adapter: &JsValue, window: Option<&web_sys::Window>) -> AdapterProbeFacts {
+    let (device_memory_gib, hardware_concurrency, _, _) = window
+        .map(read_navigator_hints)
+        .unwrap_or((None, None, 0, String::new()));
+    let mut facts = AdapterProbeFacts {
+        probed: true,
+        device_memory_gib,
+        hardware_concurrency,
+        ..AdapterProbeFacts::default()
+    };
+    if adapter.is_null() || adapter.is_undefined() {
+        return facts;
+    }
+
+    let get_str = |obj: &JsValue, key: &str| -> String {
+        js_sys::Reflect::get(obj, &JsValue::from_str(key))
+            .ok()
+            .and_then(|v| v.as_string())
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default()
+    };
+    let get_bool = |obj: &JsValue, key: &str| -> Option<bool> {
+        js_sys::Reflect::get(obj, &JsValue::from_str(key))
+            .ok()
+            .and_then(|v| v.as_bool())
+    };
+    let get_u64 = |obj: &JsValue, key: &str| -> u64 {
+        js_sys::Reflect::get(obj, &JsValue::from_str(key))
+            .ok()
+            .and_then(|v| v.as_f64())
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .map(|v| v.round() as u64)
+            .unwrap_or(0)
+    };
+
+    if let Some(top_fb) = get_bool(adapter, "isFallbackAdapter") {
+        facts.is_fallback_adapter |= top_fb;
+    }
+    if let Ok(info) = js_sys::Reflect::get(adapter, &JsValue::from_str("info")) {
+        if info.is_object() && !info.is_null() {
+            facts.vendor = get_str(&info, "vendor");
+            facts.architecture = get_str(&info, "architecture");
+            facts.device = get_str(&info, "device");
+            facts.description = get_str(&info, "description");
+            if let Some(info_fb) = get_bool(&info, "isFallbackAdapter") {
+                facts.is_fallback_adapter |= info_fb;
+            }
+        }
+    }
+    if let Ok(limits) = js_sys::Reflect::get(adapter, &JsValue::from_str("limits")) {
+        if limits.is_object() && !limits.is_null() {
+            facts.max_buffer_size = get_u64(&limits, "maxBufferSize");
+            facts.max_storage_buffer_binding_size =
+                get_u64(&limits, "maxStorageBufferBindingSize");
+            facts.max_texture_dimension_2d =
+                get_u64(&limits, "maxTextureDimension2D").min(u64::from(u32::MAX)) as u32;
+            facts.max_storage_buffers_per_shader_stage = get_u64(
+                &limits,
+                "maxStorageBuffersPerShaderStage",
+            )
+            .min(u64::from(u32::MAX)) as u32;
+            facts.max_sampled_textures_per_shader_stage = get_u64(
+                &limits,
+                "maxSampledTexturesPerShaderStage",
+            )
+            .min(u64::from(u32::MAX)) as u32;
+            facts.max_compute_workgroup_size_x =
+                get_u64(&limits, "maxComputeWorkgroupSizeX").min(u64::from(u32::MAX)) as u32;
+        }
+    }
+    if let Ok(features) = js_sys::Reflect::get(adapter, &JsValue::from_str("features")) {
+        if features.is_object() && !features.is_null() {
+            if let Ok(has_fn_val) = js_sys::Reflect::get(&features, &JsValue::from_str("has")) {
+                if let Ok(has_fn) = has_fn_val.dyn_into::<js_sys::Function>() {
+                    let check = |name: &str| -> bool {
+                        has_fn
+                            .call1(&features, &JsValue::from_str(name))
+                            .ok()
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false)
+                    };
+                    facts.supports_bc = check("texture-compression-bc");
+                    facts.supports_etc2 = check("texture-compression-etc2");
+                    facts.supports_astc = check("texture-compression-astc");
+                    facts.supports_f16 = check("shader-f16");
+                    facts.supports_subgroups = check("subgroups");
+                    facts.supports_timestamp_query = check("timestamp-query");
+                }
+            }
+        }
+    }
+    facts
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -759,7 +1404,14 @@ pub(super) fn detect_mobile_viewport() -> bool {
         .flatten()
         .map(|m| m.matches())
         .unwrap_or(false);
-    is_mobile_viewport(width, height, coarse_pointer)
+    let (_, _, max_touch_points, user_agent) = read_navigator_hints(&window);
+    is_mobile_viewport_with_hints(
+        width,
+        height,
+        coarse_pointer,
+        max_touch_points,
+        &user_agent,
+    )
 }
 
 /// Honest live adapter from pending/adopted `PortalGpu`. Not `navigator.gpu`.
@@ -774,9 +1426,12 @@ fn selected_backend_from_gpu() -> Option<String> {
 
 /// Bounded pre-canvas `navigator.gpu.requestAdapter()` probe raced against a `setTimeout`
 /// watchdog (`500..=10000` ms, default `3500` ms). Never touches the canvas element so a
-/// timed-out or missing WebGPU adapter can fall back cleanly to WebGL2.
+/// timed-out or missing WebGPU adapter can fall back cleanly to WebGL2, and captures full
+/// `GPUAdapter` capability facts (`adapter.info`, `isFallbackAdapter`, `limits`, `features`).
 #[cfg(target_arch = "wasm32")]
-async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f64, Option<String>) {
+async fn probe_webgpu_adapter_bounded(
+    timeout_ms: u32,
+) -> (WebGpuProbeOutcome, f64, Option<String>, AdapterProbeFacts) {
     let bounded_ms = clamp_webgpu_timeout_ms(timeout_ms);
     let probe_start = now();
     record_boot_phase("webgpu-probe-start", Some(&format!("timeout={bounded_ms}ms")));
@@ -787,7 +1442,14 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
             WebGpuProbeOutcome::ApiUnavailable,
             elapsed,
             Some("navigator-gpu-unavailable".to_string()),
+            AdapterProbeFacts::default(),
         );
+    };
+    let (device_memory_gib, hardware_concurrency, _, _) = read_navigator_hints(&window);
+    let baseline_facts = AdapterProbeFacts {
+        device_memory_gib,
+        hardware_concurrency,
+        ..AdapterProbeFacts::default()
     };
 
     let gpu = js_sys::Reflect::get(&window, &JsValue::from_str("navigator"))
@@ -807,6 +1469,7 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
             WebGpuProbeOutcome::ApiUnavailable,
             elapsed,
             Some("navigator-gpu-unavailable".to_string()),
+            baseline_facts,
         );
     };
 
@@ -820,6 +1483,7 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
             WebGpuProbeOutcome::ApiUnavailable,
             elapsed,
             Some("navigator-gpu-unavailable".to_string()),
+            baseline_facts,
         );
     };
 
@@ -832,6 +1496,7 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
                     WebGpuProbeOutcome::Rejected,
                     elapsed,
                     Some("webgpu-adapter-rejected: non-promise result".to_string()),
+                    baseline_facts,
                 );
             }
         },
@@ -841,12 +1506,14 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
                 WebGpuProbeOutcome::Rejected,
                 elapsed,
                 Some(format!("webgpu-adapter-rejected: {}", js_error(&e))),
+                baseline_facts,
             );
         }
     };
 
     let settled = Rc::new(Cell::new(false));
     let timer_id: Rc<Cell<Option<i32>>> = Rc::new(Cell::new(None));
+    let facts_slot: Rc<RefCell<AdapterProbeFacts>> = Rc::new(RefCell::new(baseline_facts.clone()));
 
     let race_promise = js_sys::Promise::new(&mut |resolve, _reject| {
         let settled_timer = settled.clone();
@@ -866,15 +1533,18 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
 
         let settled_ok = settled.clone();
         let timer_id_ok = timer_id.clone();
+        let facts_ok = facts_slot.clone();
         let resolve_ok = resolve.clone();
         let on_fulfilled = Closure::<dyn FnMut(JsValue)>::new(move |adapter: JsValue| {
             if !settled_ok.replace(true) {
-                if let (Some(w), Some(id)) = (web_sys::window(), timer_id_ok.take()) {
+                let win_opt = web_sys::window();
+                if let (Some(w), Some(id)) = (win_opt.as_ref(), timer_id_ok.take()) {
                     w.clear_timeout_with_handle(id);
                 }
                 let tag = if adapter.is_null() || adapter.is_undefined() {
                     "null"
                 } else {
+                    *facts_ok.borrow_mut() = extract_gpu_adapter_facts(&adapter, win_opt.as_ref());
                     "ready"
                 };
                 let _ = resolve_ok.call1(&JsValue::NULL, &JsValue::from_str(tag));
@@ -904,17 +1574,20 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
         Err(e) => format!("rejected:{}", js_error(&e)),
     };
     let elapsed = round_ms(now() - probe_start);
+    let captured_facts = facts_slot.borrow().clone();
     match tag.as_str() {
-        "ready" => (WebGpuProbeOutcome::AdapterReady, elapsed, None),
+        "ready" => (WebGpuProbeOutcome::AdapterReady, elapsed, None, captured_facts),
         "null" => (
             WebGpuProbeOutcome::AdapterNull,
             elapsed,
             Some("webgpu-adapter-null".to_string()),
+            captured_facts,
         ),
         "timeout" => (
             WebGpuProbeOutcome::TimedOut,
             elapsed,
             Some(format!("webgpu-probe-timeout-{bounded_ms}ms")),
+            captured_facts,
         ),
         other => {
             let detail = other.strip_prefix("rejected:").unwrap_or(other);
@@ -922,6 +1595,7 @@ async fn probe_webgpu_adapter_bounded(timeout_ms: u32) -> (WebGpuProbeOutcome, f
                 WebGpuProbeOutcome::Rejected,
                 elapsed,
                 Some(format!("webgpu-adapter-rejected: {detail}")),
+                captured_facts,
             )
         }
     }
@@ -1042,12 +1716,23 @@ pub(super) async fn initialise_with_query(
     publish(&report)?;
 
     let mut active_canvas = canvas;
+    let is_primary_world_canvas = active_canvas.id() == "native-world";
     let has_explicit_timeout = query
         .trim_start_matches('?')
         .split('&')
         .any(|p| p.starts_with("webgpu-timeout="));
     let mut webgpu_probe_ms: Option<f64> = None;
     let mut webgpu_fallback_reason: Option<String> = None;
+    let mut adapter_facts = web_sys::window()
+        .map(|w| {
+            let (device_memory_gib, hardware_concurrency, _, _) = read_navigator_hints(&w);
+            AdapterProbeFacts {
+                device_memory_gib,
+                hardware_concurrency,
+                ..AdapterProbeFacts::default()
+            }
+        })
+        .unwrap_or_default();
 
     // When `?backend=webgl2` or `data-backend="webgl2"` is set, force `Backends::GL` (WebGL2)
     // directly in `qualia-core-db`. Otherwise run the bounded WebGPU probe (default 3500ms),
@@ -1059,12 +1744,25 @@ pub(super) async fn initialise_with_query(
         sync_boot_phase_summary(None, None, webgpu_fallback_reason.as_deref());
         portal_init_with_backend(active_canvas.clone(), true).await
     } else {
-        let (probe_outcome, probe_ms, probe_detail) =
+        let (probe_outcome, probe_ms, probe_detail, probed_facts) =
             probe_webgpu_adapter_bounded(policy.webgpu_timeout_ms).await;
+        adapter_facts = probed_facts;
         webgpu_probe_ms = Some(probe_ms);
         match decide_fallback(&policy, probe_outcome) {
             FallbackDecision::AttemptWebGpu => {
-                record_boot_phase("webgpu-probe-ok", Some(&format!("probe_ms={probe_ms}")));
+                record_boot_phase(
+                    "webgpu-probe-ok",
+                    Some(&format!(
+                        "probe_ms={probe_ms};vendor={};integrated={};fallback={}",
+                        if adapter_facts.vendor.is_empty() {
+                            "unknown"
+                        } else {
+                            adapter_facts.vendor.as_str()
+                        },
+                        adapter_facts.is_integrated_or_shared_laptop_gpu(),
+                        adapter_facts.is_fallback_adapter
+                    )),
+                );
                 let init_budget_ms = if has_explicit_timeout {
                     policy.webgpu_timeout_ms
                 } else {
@@ -1165,16 +1863,38 @@ pub(super) async fn initialise_with_query(
         Some(reason) => json!(reason),
         None => Value::Null,
     };
+    report["adapter_probe"] = json!({
+        "probed": adapter_facts.probed,
+        "vendor": adapter_facts.vendor,
+        "architecture": adapter_facts.architecture,
+        "device": adapter_facts.device,
+        "description": adapter_facts.description,
+        "is_fallback_adapter": adapter_facts.is_fallback_adapter,
+        "max_buffer_size": adapter_facts.max_buffer_size,
+        "max_storage_buffer_binding_size": adapter_facts.max_storage_buffer_binding_size,
+        "max_texture_dimension_2d": adapter_facts.max_texture_dimension_2d,
+        "supports_bc": adapter_facts.supports_bc,
+        "supports_etc2": adapter_facts.supports_etc2,
+        "supports_astc": adapter_facts.supports_astc,
+        "supports_f16": adapter_facts.supports_f16,
+        "supports_subgroups": adapter_facts.supports_subgroups,
+        "device_memory_gib": adapter_facts.device_memory_gib,
+        "hardware_concurrency": adapter_facts.hardware_concurrency,
+    });
 
     match outcome {
         Ok(true) => {
             let selected_backend = selected_backend_from_gpu();
-            let device_tier = DeviceTier::classify_with_request(
+            let (device_tier, tier_budget, is_integrated_laptop) = DeviceTier::resolve_with_adapter(
                 selected_backend.as_deref(),
                 requested_backend,
                 is_mobile,
+                Some(&adapter_facts),
             );
-            let tier_budget = device_tier.budget();
+            let anvil_limits =
+                adapter_facts.to_anvil_adapter_limits(selected_backend.as_deref(), is_mobile);
+            let anvil_profile =
+                super::anvil_output_guard::select_anvil_host_profile(&anvil_limits).profile;
             report["state"] = json!("ready");
             report["selected_backend"] = match selected_backend.as_deref() {
                 Some(b) => json!(b),
@@ -1182,8 +1902,10 @@ pub(super) async fn initialise_with_query(
             };
             report["requested_backend"] = json!(requested_backend);
             report["device_tier"] = json!(device_tier.as_str());
+            report["anvil_hw_profile"] = json!(anvil_profile.as_str());
             report["tier_budget"] = tier_budget_json(&tier_budget);
             report["is_mobile"] = json!(is_mobile);
+            report["is_integrated_laptop"] = json!(is_integrated_laptop);
             report["reading_fallback"] = json!(READING_FALLBACK_URL);
             sync_boot_phase_summary(
                 selected_backend.as_deref(),
@@ -1194,7 +1916,22 @@ pub(super) async fn initialise_with_query(
                 "graphics-ready",
                 Some(normalize_boot_backend(selected_backend.as_deref())),
             );
-            publish(&report)?;
+            if is_primary_world_canvas
+                || LAST_PROBED_GRAPHICS_SESSION.with(|slot| slot.borrow().is_none())
+            {
+                LAST_PROBED_GRAPHICS_SESSION.with(|slot| {
+                    *slot.borrow_mut() = Some(ProbedGraphicsSession {
+                        selected_backend: selected_backend.clone(),
+                        device_tier,
+                        tier_budget,
+                        is_mobile,
+                        is_integrated_laptop,
+                        adapter_facts: adapter_facts.clone(),
+                        anvil_limits,
+                    });
+                });
+                publish(&report)?;
+            }
             Ok(GraphicsInit {
                 canvas: active_canvas,
                 report,
@@ -1203,13 +1940,19 @@ pub(super) async fn initialise_with_query(
                 device_tier,
                 tier_budget,
                 is_mobile,
+                is_integrated_laptop,
+                adapter_facts,
                 webgpu_probe_ms,
                 webgpu_fallback_reason,
             })
         }
         failure => {
-            let device_tier = DeviceTier::classify_with_request(None, requested_backend, is_mobile);
-            let tier_budget = device_tier.budget();
+            let (device_tier, tier_budget, is_integrated_laptop) = DeviceTier::resolve_with_adapter(
+                None,
+                requested_backend,
+                is_mobile,
+                Some(&adapter_facts),
+            );
             // False is deliberately not assigned a fabricated reason: the core API
             // returns it for missing API, timeout, no adapter or aborted init.
             report["state"] = json!("refused");
@@ -1218,6 +1961,7 @@ pub(super) async fn initialise_with_query(
             report["device_tier"] = json!(device_tier.as_str());
             report["tier_budget"] = tier_budget_json(&tier_budget);
             report["is_mobile"] = json!(is_mobile);
+            report["is_integrated_laptop"] = json!(is_integrated_laptop);
             report["error"] = json!(match failure {
                 Err(e) => js_error(&e),
                 _ => "Native WebGPU initialisation returned false (missing API, timeout, unavailable adapter or aborted initialisation)".into(),
@@ -1232,7 +1976,9 @@ pub(super) async fn initialise_with_query(
                 "graphics-refused",
                 webgpu_fallback_reason.as_deref().or(Some("init-refused")),
             );
-            publish(&report)?;
+            if is_primary_world_canvas {
+                publish(&report)?;
+            }
             web_sys::console::error_2(
                 &"Webizen native WebGPU initialisation failed".into(),
                 &report.to_string().into(),
@@ -1295,13 +2041,31 @@ mod tests {
     }
 
     #[test]
-    fn mobile_viewport_heuristic_handles_dimensions_and_coarse_pointer() {
+    fn mobile_viewport_heuristic_handles_dimensions_and_touchscreen_laptops() {
         assert!(!is_mobile_viewport(1440.0, 900.0, false));
         assert!(!is_mobile_viewport(1280.0, 720.0, false));
+        // Dell 1920x1080 @ 150% Windows DPI touchscreen laptop (1280x570 CSS px, coarse=true)
+        // MUST NOT be misclassified as a mobile phone!
+        assert!(!is_mobile_viewport(1280.0, 570.0, true));
+        assert!(!is_mobile_viewport(1366.0, 768.0, true));
+        assert!(!is_mobile_viewport_with_hints(
+            1280.0,
+            560.0,
+            true,
+            10,
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0"
+        ));
+        // True phones & narrow tablets
         assert!(is_mobile_viewport(800.0, 600.0, false));
         assert!(is_mobile_viewport(390.0, 844.0, true));
-        assert!(is_mobile_viewport(1366.0, 1024.0, true));
-        assert!(is_mobile_viewport(932.0, 430.0, false));
+        assert!(is_mobile_viewport(932.0, 430.0, true));
+        assert!(is_mobile_viewport_with_hints(
+            1024.0,
+            1366.0,
+            true,
+            5,
+            "Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) Mobile/15E148"
+        ));
         assert!(!is_mobile_viewport(0.0, 0.0, false));
         assert!(is_mobile_viewport(0.0, 0.0, true));
     }
@@ -1348,6 +2112,118 @@ mod tests {
     }
 
     #[test]
+    fn adapter_probe_routes_dell_igpus_apus_and_fallbacks_to_tier_b_and_discrete_to_tier_a() {
+        let dell_iris_xe = AdapterProbeFacts {
+            probed: true,
+            vendor: "intel".into(),
+            architecture: "xe-lpg".into(),
+            description: "Intel(R) Iris(R) Xe Graphics".into(),
+            device_memory_gib: Some(8.0),
+            max_texture_dimension_2d: 16384,
+            ..AdapterProbeFacts::default()
+        };
+        assert!(dell_iris_xe.is_integrated_or_shared_laptop_gpu());
+        let (tier_xe, budget_xe, is_int_xe) = DeviceTier::resolve_with_adapter(
+            Some("webgpu"),
+            "webgpu-or-webgl2",
+            false,
+            Some(&dell_iris_xe),
+        );
+        assert_eq!(tier_xe, DeviceTier::TierB_DesktopWebGL2_MobileWebGPU);
+        assert!(is_int_xe);
+        assert!(!budget_xe.enable_ssao);
+        assert_eq!(budget_xe.water_quality, 1);
+        assert_eq!(budget_xe.max_texture_dim, 1024);
+        assert_eq!(budget_xe.max_dpr, 1.0);
+        assert_eq!(budget_xe.preferred_lod, "lod1");
+
+        let amd_phoenix_apu = AdapterProbeFacts {
+            probed: true,
+            vendor: "amd".into(),
+            architecture: "rdna-3".into(),
+            description: "AMD Radeon(TM) 780M Graphics".into(),
+            device_memory_gib: Some(16.0),
+            max_texture_dimension_2d: 16384,
+            ..AdapterProbeFacts::default()
+        };
+        let (tier_apu, budget_apu, is_int_apu) = DeviceTier::resolve_with_adapter(
+            Some("webgpu"),
+            "webgpu-or-webgl2",
+            false,
+            Some(&amd_phoenix_apu),
+        );
+        assert_eq!(tier_apu, DeviceTier::TierB_DesktopWebGL2_MobileWebGPU);
+        assert!(is_int_apu);
+        assert!(!budget_apu.enable_ssao);
+        assert_eq!(budget_apu.max_dpr, 1.25);
+        assert_eq!(budget_apu.water_quality, 1);
+
+        let warp_fallback = AdapterProbeFacts {
+            probed: true,
+            vendor: "microsoft".into(),
+            description: "Microsoft Basic Render Driver".into(),
+            is_fallback_adapter: true,
+            ..AdapterProbeFacts::default()
+        };
+        assert!(warp_fallback.is_software_or_fallback());
+        let (tier_sw, budget_sw, _) = DeviceTier::resolve_with_adapter(
+            Some("webgpu"),
+            "webgpu-or-webgl2",
+            false,
+            Some(&warp_fallback),
+        );
+        assert_eq!(tier_sw, DeviceTier::TierB_DesktopWebGL2_MobileWebGPU);
+        assert!(!budget_sw.enable_ssao);
+        assert_eq!(budget_sw.water_quality, 0);
+        assert_eq!(budget_sw.max_dpr, 1.0);
+
+        let rtx_discrete = AdapterProbeFacts {
+            probed: true,
+            vendor: "nvidia".into(),
+            architecture: "ada".into(),
+            description: "NVIDIA GeForce RTX 4070".into(),
+            device_memory_gib: Some(8.0), // Chromium caps navigator.deviceMemory at 8 even on 64 GB desktops
+            max_texture_dimension_2d: 16384,
+            max_buffer_size: 4 * 1024 * 1024 * 1024,
+            ..AdapterProbeFacts::default()
+        };
+        assert!(rtx_discrete.has_discrete_gpu_signature());
+        assert!(!rtx_discrete.is_integrated_or_shared_laptop_gpu());
+        let (tier_rtx, budget_rtx, is_int_rtx) = DeviceTier::resolve_with_adapter(
+            Some("webgpu"),
+            "webgpu-or-webgl2",
+            false,
+            Some(&rtx_discrete),
+        );
+        assert_eq!(tier_rtx, DeviceTier::TierA_DesktopWebGPU);
+        assert!(!is_int_rtx);
+        assert!(budget_rtx.enable_ssao);
+        assert_eq!(budget_rtx.water_quality, 2);
+        assert_eq!(budget_rtx.max_texture_dim, 2048);
+        assert_eq!(budget_rtx.max_dpr, 1.5);
+        assert_eq!(budget_rtx.max_render_dim, 4096);
+
+        let mobile_phone = AdapterProbeFacts {
+            probed: true,
+            vendor: "apple".into(),
+            description: "Apple A17 GPU".into(),
+            max_texture_dimension_2d: 8192,
+            ..AdapterProbeFacts::default()
+        };
+        let (_, budget_mob, _) = DeviceTier::resolve_with_adapter(
+            Some("webgpu"),
+            "webgpu-or-webgl2",
+            true,
+            Some(&mobile_phone),
+        );
+        assert_eq!(budget_mob.max_texture_dim, 512);
+        assert_eq!(budget_mob.max_dpr, 1.25);
+        assert_eq!(budget_mob.water_quality, 0);
+        assert_eq!(budget_mob.max_render_dim, 1600);
+        assert!(!budget_mob.enable_ssao);
+    }
+
+    #[test]
     fn tier_budgets_match_specification_and_monotonic_invariants() {
         let a = DeviceTier::TierA_DesktopWebGPU.budget();
         let b = DeviceTier::TierB_DesktopWebGL2_MobileWebGPU.budget();
@@ -1358,7 +2234,10 @@ mod tests {
         assert_eq!(a.max_gpu_memory_bytes, 384 * 1024 * 1024);
         assert_eq!(a.max_first_paint_bytes, 24 * 1024 * 1024);
         assert_eq!(a.max_texture_dim, 2048);
+        assert_eq!(a.max_render_dim, 4096);
         assert_eq!(a.max_dpr, 1.5);
+        assert!(a.enable_ssao);
+        assert_eq!(a.water_quality, 2);
         assert_eq!(a.preferred_lod, "lod0");
 
         assert_eq!(b.tier_id, "tier-b");
@@ -1366,15 +2245,21 @@ mod tests {
         assert_eq!(b.max_gpu_memory_bytes, 192 * 1024 * 1024);
         assert_eq!(b.max_first_paint_bytes, 17 * 1024 * 1024);
         assert_eq!(b.max_texture_dim, 1024);
-        assert_eq!(b.max_dpr, 1.35);
+        assert_eq!(b.max_render_dim, 2560);
+        assert_eq!(b.max_dpr, 1.25);
+        assert!(!b.enable_ssao);
+        assert_eq!(b.water_quality, 1);
         assert_eq!(b.preferred_lod, "lod1");
 
         assert_eq!(c.tier_id, "tier-c");
         assert_eq!(c.max_resident_triangles, 150_000);
         assert_eq!(c.max_gpu_memory_bytes, 96 * 1024 * 1024);
         assert_eq!(c.max_first_paint_bytes, 12 * 1024 * 1024);
-        assert_eq!(c.max_texture_dim, 1024);
-        assert_eq!(c.max_dpr, 1.15);
+        assert_eq!(c.max_texture_dim, 512);
+        assert_eq!(c.max_render_dim, 1600);
+        assert_eq!(c.max_dpr, 1.0);
+        assert!(!c.enable_ssao);
+        assert_eq!(c.water_quality, 0);
         assert_eq!(c.preferred_lod, "lod1");
 
         assert!(a.max_resident_triangles > b.max_resident_triangles);
@@ -1383,23 +2268,32 @@ mod tests {
         assert!(b.max_gpu_memory_bytes > c.max_gpu_memory_bytes);
         assert!(a.max_first_paint_bytes > b.max_first_paint_bytes);
         assert!(b.max_first_paint_bytes > c.max_first_paint_bytes);
-        assert!(a.max_texture_dim >= b.max_texture_dim);
-        assert!(b.max_texture_dim >= c.max_texture_dim);
+        assert!(a.max_texture_dim > b.max_texture_dim);
+        assert!(b.max_texture_dim > c.max_texture_dim);
+        assert!(a.max_render_dim > b.max_render_dim);
+        assert!(b.max_render_dim > c.max_render_dim);
         assert!(a.max_dpr > b.max_dpr);
         assert!(b.max_dpr > c.max_dpr);
     }
 
     #[test]
-    fn dpr_clamping_respects_tier_budget() {
+    fn dpr_and_render_dimension_clamping_respect_tier_budget_and_aspect_ratio() {
         let a = DeviceTier::TierA_DesktopWebGPU.budget();
         let b = DeviceTier::TierB_DesktopWebGL2_MobileWebGPU.budget();
         let c = DeviceTier::TierC_MobileWebGL2.budget();
         assert_eq!(clamp_dpr(3.0, Some(2.0), &a), 1.5);
-        assert_eq!(clamp_dpr(3.0, Some(2.0), &b), 1.35);
-        assert_eq!(clamp_dpr(3.0, Some(2.0), &c), 1.15);
+        assert_eq!(clamp_dpr(3.0, Some(2.0), &b), 1.25);
+        assert_eq!(clamp_dpr(3.0, Some(2.0), &c), 1.0);
         assert_eq!(clamp_dpr(1.0, Some(1.5), &c), 1.0);
         assert_eq!(clamp_dpr(f64::NAN, None, &c), 1.0);
         assert_eq!(READING_FALLBACK_URL, "/publication/reading.html");
+
+        // 5K monitor (5120x2880) at 1.5x DPR clamps cleanly to 4096x2304 preserving 16:9
+        assert_eq!(clamp_render_dimensions(5120.0, 2880.0, 1.5, 4096), (4096, 2304));
+        // 4K monitor (3840x2160) on TierB (2560 cap) clamps cleanly to 2560x1440 preserving 16:9
+        assert_eq!(clamp_render_dimensions(3840.0, 2160.0, 1.25, 2560), (2560, 1440));
+        // Portrait tablet (1024x1366 @ 2.0x -> 2048x2732) on 1600 cap clamps to 1200x1600
+        assert_eq!(clamp_render_dimensions(1024.0, 1366.0, 2.0, 1600), (1200, 1600));
     }
 
     #[test]

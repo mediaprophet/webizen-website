@@ -12,14 +12,20 @@
 //! - Manual mouse-orbit yaw/pitch look-around with `2.2 s` auto-recenter when accelerating forward.
 //! - Terrain height sampling & ground clearance clamping so the camera never clips below ground.
 
-#![allow(dead_code)]
+#![cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 
 use super::vehicle::{
     forward_xz, right_xz, wrap_angle, CameraSpec, DriveCameraMode, DriveCameraPose, VehicleRig,
 };
 
-/// Default minimum vertical clearance above terrain at the camera eye (metres).
-pub const DEFAULT_MIN_GROUND_CLEARANCE_M: f64 = 0.70;
+/// Default minimum vertical clearance above terrain at the exterior chase camera eye (metres).
+pub const DEFAULT_MIN_GROUND_CLEARANCE_M: f64 = 0.52;
+/// Maximum head-look yaw angle inside CockpitDriver / BonnetHood (`±115 deg` in radians).
+pub const MAX_COCKPIT_HEAD_YAW_RAD: f64 = 2.007_128_6;
+/// Maximum head-look pitch angle inside CockpitDriver / BonnetHood (`±45 deg` in radians).
+pub const MAX_COCKPIT_HEAD_PITCH_RAD: f64 = 0.785_398_2;
+/// Maximum bounded G-force head compliance inside CockpitDriver (`±3.5 cm`).
+pub const MAX_G_FORCE_COMPLIANCE_M: f64 = 0.035;
 /// Maximum turn look-ahead yaw lead (radians, ~16 degrees).
 pub const MAX_LOOK_AHEAD_YAW_RAD: f64 = 0.28;
 /// Default auto-recenter delay after manual mouse orbit (seconds).
@@ -74,6 +80,7 @@ pub struct ChaseTargetSnapshot {
     pub z: f64,
     pub yaw: f64,
     pub pitch_rad: f64,
+    pub roll_rad: f64,
     pub speed_mps: f64,
     pub top_speed_kmh: f64,
     pub steer_rad: f64,
@@ -92,6 +99,7 @@ impl ChaseTargetSnapshot {
             z: rig.z,
             yaw: rig.yaw,
             pitch_rad: rig.pitch_rad,
+            roll_rad: rig.roll_rad,
             speed_mps: rig.speed_mps,
             top_speed_kmh: rig.descriptor.tow_vehicle.top_speed_kmh,
             steer_rad: rig.steer_rad,
@@ -104,11 +112,37 @@ impl ChaseTargetSnapshot {
     }
 }
 
-/// Resolved per-frame camera pose, FOV, world eye position, and diagnostic channels.
+/// Transform a chassis-local offset `(local_right, local_up, local_fwd)` into world ENU metres,
+/// rotating by instantaneous chassis `yaw`, `pitch_rad` (positive nose-up), and `roll_rad`
+/// (positive right-side-down).
+#[inline]
+pub fn chassis_local_to_world(
+    snap: &ChaseTargetSnapshot,
+    local_right: f64,
+    local_up: f64,
+    local_fwd: f64,
+) -> [f64; 3] {
+    let (fx, fz) = forward_xz(snap.yaw);
+    let (rx, rz) = right_xz(snap.yaw);
+    let (sr, cr) = snap.roll_rad.sin_cos();
+    let (sp, cp) = snap.pitch_rad.sin_cos();
+    let x1 = local_right * cr + local_up * sr;
+    let y1 = local_up * cr - local_right * sr;
+    let fwd2 = local_fwd * cp - y1 * sp;
+    let up2 = local_fwd * sp + y1 * cp;
+    [
+        snap.x + fx * fwd2 + rx * x1,
+        snap.y + up2,
+        snap.z + fz * fwd2 + rz * x1,
+    ]
+}
+
+/// Resolved per-frame camera pose, FOV, optional 6-DOF pose, world eye position, and diagnostics.
 #[derive(Clone, Copy, Debug)]
 pub struct ChaseCameraFrame {
     pub pose: DriveCameraPose,
     pub fov_deg: f32,
+    pub pose_6dof: Option<([f32; 3], [f32; 4])>,
     pub eye_position: [f64; 3],
     pub look_ahead_yaw_rad: f64,
     pub orbit_yaw_offset_rad: f64,
@@ -116,14 +150,15 @@ pub struct ChaseCameraFrame {
     pub ground_clamped: bool,
 }
 
-/// Critically-damped spring GTA-style chase camera for solo cars and long towing rigs.
+/// Critically-damped spring GTA-style chase camera + rigid chassis-parented cockpit/bonnet rig.
 #[derive(Clone, Debug)]
 pub struct GtaChaseCamera {
     pub spec: CameraSpec,
     pub min_ground_clearance_m: f64,
     initialized: bool,
+    last_mode: Option<DriveCameraMode>,
 
-    // Smoothed camera state & velocities
+    // Smoothed camera state & velocities (exterior chase modes)
     yaw: f64,
     yaw_vel: f64,
     pitch: f64,
@@ -137,7 +172,14 @@ pub struct GtaChaseCamera {
     look_ahead_yaw: f64,
     look_ahead_vel: f64,
 
-    // Manual mouse-orbit offsets + forward-acceleration auto-recenter timer
+    // Chassis-local bounded G-force head compliance (<= +-3.5 cm in CockpitDriver)
+    prev_speed_mps: f64,
+    g_surge_offset_m: f64,
+    g_surge_vel: f64,
+    g_sway_offset_m: f64,
+    g_sway_vel: f64,
+
+    // Manual mouse-orbit / head-look offsets + forward-acceleration auto-recenter timer
     orbit_yaw_offset: f64,
     orbit_yaw_vel: f64,
     orbit_pitch_offset: f64,
@@ -192,6 +234,7 @@ impl GtaChaseCamera {
             spec: clean_spec,
             min_ground_clearance_m: DEFAULT_MIN_GROUND_CLEARANCE_M,
             initialized: false,
+            last_mode: None,
             yaw: 0.0,
             yaw_vel: 0.0,
             pitch: 0.28,
@@ -204,6 +247,11 @@ impl GtaChaseCamera {
             fov_vel: 0.0,
             look_ahead_yaw: 0.0,
             look_ahead_vel: 0.0,
+            prev_speed_mps: 0.0,
+            g_surge_offset_m: 0.0,
+            g_surge_vel: 0.0,
+            g_sway_offset_m: 0.0,
+            g_sway_vel: 0.0,
             orbit_yaw_offset: 0.0,
             orbit_yaw_vel: 0.0,
             orbit_pitch_offset: 0.0,
@@ -238,18 +286,38 @@ impl GtaChaseCamera {
         self.fov_vel = 0.0;
         self.look_ahead_yaw = 0.0;
         self.look_ahead_vel = 0.0;
+        self.prev_speed_mps = snap.speed_mps;
+        self.g_surge_offset_m = 0.0;
+        self.g_surge_vel = 0.0;
+        self.g_sway_offset_m = 0.0;
+        self.g_sway_vel = 0.0;
+        self.last_mode = Some(snap.mode);
         self.reset_orbit();
         self.initialized = true;
     }
 
-    /// Apply manual mouse-orbit look-around delta (radians). Resets the auto-recenter timer.
+    /// Apply manual mouse-orbit / cockpit head-look delta (radians). Resets auto-recenter timer.
     pub fn apply_mouse_orbit(&mut self, delta_yaw_rad: f64, delta_pitch_rad: f64) {
+        let is_interior = matches!(
+            self.last_mode,
+            Some(DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood)
+        );
         if delta_yaw_rad.is_finite() {
-            self.orbit_yaw_offset = wrap_angle(self.orbit_yaw_offset + delta_yaw_rad);
+            let next_yaw = wrap_angle(self.orbit_yaw_offset + delta_yaw_rad);
+            self.orbit_yaw_offset = if is_interior {
+                next_yaw.clamp(-MAX_COCKPIT_HEAD_YAW_RAD, MAX_COCKPIT_HEAD_YAW_RAD)
+            } else {
+                next_yaw
+            };
             self.orbit_yaw_vel = 0.0;
         }
         if delta_pitch_rad.is_finite() {
-            self.orbit_pitch_offset = (self.orbit_pitch_offset + delta_pitch_rad).clamp(-0.30, 0.65);
+            let (p_min, p_max) = if is_interior {
+                (-MAX_COCKPIT_HEAD_PITCH_RAD, MAX_COCKPIT_HEAD_PITCH_RAD)
+            } else {
+                (-0.45, 0.75)
+            };
+            self.orbit_pitch_offset = (self.orbit_pitch_offset + delta_pitch_rad).clamp(p_min, p_max);
             self.orbit_pitch_vel = 0.0;
         }
         self.idle_since_orbit_s = 0.0;
@@ -278,17 +346,45 @@ impl GtaChaseCamera {
     where
         F: Fn(f64, f64) -> f64,
     {
-        self.apply_camera_spec(rig.descriptor.camera);
-        let snap = ChaseTargetSnapshot::from_rig(rig, throttle);
-        self.step_snapshot(snap, dt_s, height_at)
+        self.step_for_rig_with_obstacles(rig, throttle, dt_s, &[], height_at)
     }
 
-    /// Advance critically-damped chase camera springs, speed FOV, turn look-ahead,
-    /// forward auto-recenter, and terrain clearance clamping by `dt_s` seconds.
+    /// Step reading directly from a live `VehicleRig` with 3D spring-arm obstacle occlusion.
+    pub fn step_for_rig_with_obstacles<F>(
+        &mut self,
+        rig: &VehicleRig,
+        throttle: f64,
+        dt_s: f64,
+        obstacles: &[crate::camera_boundary::CameraObstacle3d],
+        height_at: F,
+    ) -> ChaseCameraFrame
+    where
+        F: Fn(f64, f64) -> f64,
+    {
+        self.apply_camera_spec(rig.descriptor.camera);
+        let snap = ChaseTargetSnapshot::from_rig(rig, throttle);
+        self.step_snapshot_with_obstacles(snap, dt_s, obstacles, height_at)
+    }
+
+    /// Advance chase camera springs or rigid chassis-parented cockpit/bonnet pose by `dt_s` seconds.
     pub fn step_snapshot<F>(
         &mut self,
         snap: ChaseTargetSnapshot,
         dt_s: f64,
+        height_at: F,
+    ) -> ChaseCameraFrame
+    where
+        F: Fn(f64, f64) -> f64,
+    {
+        self.step_snapshot_with_obstacles(snap, dt_s, &[], height_at)
+    }
+
+    /// Advance chase camera springs or rigid chassis-parented cockpit/bonnet pose with 3D obstacles.
+    pub fn step_snapshot_with_obstacles<F>(
+        &mut self,
+        snap: ChaseTargetSnapshot,
+        dt_s: f64,
+        obstacles: &[crate::camera_boundary::CameraObstacle3d],
         height_at: F,
     ) -> ChaseCameraFrame
     where
@@ -354,14 +450,168 @@ impl GtaChaseCamera {
         let goal_fov = self.spec.fov_min_deg
             + (self.spec.fov_max_deg - self.spec.fov_min_deg) * smooth_speed;
 
-        // 4. Compute mode-specific target, yaw, pitch, and framing distance.
+        let mode_changed = self.last_mode != Some(snap.mode);
+        self.last_mode = Some(snap.mode);
+
+        // Smooth speed-reactive FOV across all modes (`fov_min_deg..=fov_max_deg`).
+        if !self.initialized || dt == 0.0 {
+            self.fov_deg = goal_fov.clamp(self.spec.fov_min_deg, self.spec.fov_max_deg);
+            self.fov_vel = 0.0;
+            self.prev_speed_mps = snap.speed_mps;
+        } else {
+            let (f, fv) = spring_critically_damped(self.fov_deg, self.fov_vel, goal_fov, 4.5, dt);
+            self.fov_deg = f.clamp(self.spec.fov_min_deg, self.spec.fov_max_deg);
+            self.fov_vel = fv;
+        }
+
+        // Rigid Chassis-Parented Path for `CockpitDriver` & `BonnetHood` (`CAM-08`):
+        // Zero world-space trailing spring lag at 100+ km/h, <= +-3.5 cm local G-force head compliance,
+        // chassis pitch & roll coupling, and full +-115 deg yaw / +-45 deg pitch head-look!
+        if !is_chase_mode {
+            let (accel_long, accel_lat) = if !self.initialized || mode_changed || dt <= 1e-4 {
+                self.g_surge_offset_m = 0.0;
+                self.g_surge_vel = 0.0;
+                self.g_sway_offset_m = 0.0;
+                self.g_sway_vel = 0.0;
+                (0.0, 0.0)
+            } else {
+                let a_long = ((snap.speed_mps - self.prev_speed_mps) / dt).clamp(-14.0, 14.0);
+                let a_lat =
+                    (snap.speed_mps * snap.speed_mps * snap.steer_rad.tan() / 2.71).clamp(-12.0, 12.0);
+                (a_long, a_lat)
+            };
+            self.prev_speed_mps = snap.speed_mps;
+
+            let (goal_surge, goal_sway) = if snap.mode == DriveCameraMode::CockpitDriver {
+                (
+                    (-accel_long * 0.0028).clamp(-MAX_G_FORCE_COMPLIANCE_M, MAX_G_FORCE_COMPLIANCE_M),
+                    (-accel_lat * 0.0025).clamp(-MAX_G_FORCE_COMPLIANCE_M, MAX_G_FORCE_COMPLIANCE_M),
+                )
+            } else {
+                (0.0, 0.0)
+            };
+            if dt > 0.0 {
+                let (sg, sgv) = spring_critically_damped(
+                    self.g_surge_offset_m,
+                    self.g_surge_vel,
+                    goal_surge,
+                    18.0,
+                    dt,
+                );
+                let (sw, swv) = spring_critically_damped(
+                    self.g_sway_offset_m,
+                    self.g_sway_vel,
+                    goal_sway,
+                    18.0,
+                    dt,
+                );
+                self.g_surge_offset_m =
+                    sg.clamp(-MAX_G_FORCE_COMPLIANCE_M, MAX_G_FORCE_COMPLIANCE_M);
+                self.g_surge_vel = sgv;
+                self.g_sway_offset_m =
+                    sw.clamp(-MAX_G_FORCE_COMPLIANCE_M, MAX_G_FORCE_COMPLIANCE_M);
+                self.g_sway_vel = swv;
+            }
+
+            let mut mount_eye = match snap.mode {
+                DriveCameraMode::CockpitDriver => chassis_local_to_world(
+                    &snap,
+                    0.38 + self.g_sway_offset_m,
+                    1.18,
+                    0.12 + self.g_surge_offset_m,
+                ),
+                DriveCameraMode::BonnetHood => chassis_local_to_world(&snap, 0.0, 1.08, 2.15),
+                _ => unreachable!(),
+            };
+
+            let safety_floor = crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M;
+            let g_eye = height_at(mount_eye[0], mount_eye[2]);
+            let ground_clamped = g_eye.is_finite() && mount_eye[1] < g_eye + safety_floor;
+            if ground_clamped {
+                mount_eye[1] = g_eye + safety_floor;
+            }
+
+            let head_yaw = self
+                .orbit_yaw_offset
+                .clamp(-MAX_COCKPIT_HEAD_YAW_RAD, MAX_COCKPIT_HEAD_YAW_RAD);
+            let head_pitch = self
+                .orbit_pitch_offset
+                .clamp(-MAX_COCKPIT_HEAD_PITCH_RAD, MAX_COCKPIT_HEAD_PITCH_RAD);
+            let final_yaw = wrap_angle(snap.yaw + head_yaw);
+            let base_pitch = match snap.mode {
+                DriveCameraMode::CockpitDriver => (0.03 - snap.pitch_rad * 0.90).clamp(-0.55, 0.55),
+                DriveCameraMode::BonnetHood => (0.02 - snap.pitch_rad * 0.80).clamp(-0.55, 0.55),
+                _ => 0.0,
+            };
+            let final_pitch =
+                (base_pitch + head_pitch).clamp(-MAX_COCKPIT_HEAD_PITCH_RAD, MAX_COCKPIT_HEAD_PITCH_RAD);
+            let final_roll = match snap.mode {
+                DriveCameraMode::CockpitDriver => (snap.roll_rad * 0.85).clamp(-0.45, 0.45),
+                DriveCameraMode::BonnetHood => (snap.roll_rad * 0.65).clamp(-0.35, 0.35),
+                _ => 0.0,
+            };
+
+            // Place backward-compatible orbit target 0.06 m ahead of `mount_eye` so `orbit_eye_xyz`
+            // equals `mount_eye` identically under any head-look yaw/pitch rotation!
+            let micro_zoom = 0.06_f64;
+            let horiz = micro_zoom * final_pitch.cos();
+            let forward_target = [
+                mount_eye[0] - horiz * final_yaw.sin(),
+                mount_eye[1] - micro_zoom * final_pitch.sin(),
+                mount_eye[2] - horiz * final_yaw.cos(),
+            ];
+            self.target = forward_target;
+            self.target_vel = [0.0; 3];
+            self.yaw = snap.yaw;
+            self.yaw_vel = 0.0;
+            self.pitch = base_pitch;
+            self.pitch_vel = 0.0;
+            self.distance = micro_zoom;
+            self.distance_vel = 0.0;
+            self.look_ahead_yaw = 0.0;
+            self.look_ahead_vel = 0.0;
+            self.initialized = true;
+
+            let quat = crate::camera_boundary::pose_6dof_quat_from_yaw_pitch_roll(
+                final_yaw as f32,
+                final_pitch as f32,
+                final_roll as f32,
+            );
+
+            return ChaseCameraFrame {
+                pose: DriveCameraPose {
+                    yaw: final_yaw as f32,
+                    pitch: final_pitch as f32,
+                    zoom: micro_zoom as f32,
+                    target: [
+                        forward_target[0] as f32,
+                        forward_target[1] as f32,
+                        forward_target[2] as f32,
+                    ],
+                },
+                fov_deg: self.fov_deg as f32,
+                pose_6dof: Some(([
+                    mount_eye[0] as f32,
+                    mount_eye[1] as f32,
+                    mount_eye[2] as f32,
+                ], quat)),
+                eye_position: mount_eye,
+                look_ahead_yaw_rad: 0.0,
+                orbit_yaw_offset_rad: head_yaw,
+                orbit_pitch_offset_rad: head_pitch,
+                ground_clamped,
+            };
+        }
+
+        // 4. Exterior Chase modes (`ChaseFollow`, `WideTowChase`): supple critically-damped GTA springs.
+        self.prev_speed_mps = snap.speed_mps;
         let (goal_target, goal_yaw, goal_pitch, goal_dist) =
             self.goal_for_snapshot(&snap, goal_look_ahead);
 
         let jump_dist_sq = (goal_target[0] - self.target[0]).powi(2)
             + (goal_target[1] - self.target[1]).powi(2)
             + (goal_target[2] - self.target[2]).powi(2);
-        if !self.initialized || dt == 0.0 || jump_dist_sq > 25.0 * 25.0 {
+        if !self.initialized || mode_changed || dt == 0.0 || jump_dist_sq > 25.0 * 25.0 {
             self.target = goal_target;
             self.target_vel = [0.0; 3];
             self.yaw = goal_yaw;
@@ -370,13 +620,10 @@ impl GtaChaseCamera {
             self.pitch_vel = 0.0;
             self.distance = goal_dist;
             self.distance_vel = 0.0;
-            self.fov_deg = goal_fov.clamp(self.spec.fov_min_deg, self.spec.fov_max_deg);
-            self.fov_vel = 0.0;
             self.look_ahead_yaw = goal_look_ahead;
             self.look_ahead_vel = 0.0;
             self.initialized = true;
         } else {
-            // Stiff tracking for Bonnet/Cockpit, supple GTA chase springs for external views.
             let (omega_pos, omega_yaw, omega_dist) = match snap.mode {
                 DriveCameraMode::ChaseFollow => (10.5, 6.2, 5.0),
                 DriveCameraMode::WideTowChase => (9.0, 5.2, 4.5),
@@ -415,39 +662,28 @@ impl GtaChaseCamera {
 
             let (d, dv) =
                 spring_critically_damped(self.distance, self.distance_vel, goal_dist, omega_dist, dt);
-            self.distance = d.max(0.20);
+            self.distance = d.max(0.35);
             self.distance_vel = dv;
-
-            let (f, fv) = spring_critically_damped(self.fov_deg, self.fov_vel, goal_fov, 4.5, dt);
-            self.fov_deg = f.clamp(self.spec.fov_min_deg, self.spec.fov_max_deg);
-            self.fov_vel = fv;
         }
 
-        // 5. Combine base spring angles with user orbit offsets (for external views).
-        let final_yaw = if is_chase_mode {
-            wrap_angle(self.yaw + self.orbit_yaw_offset)
-        } else {
-            self.yaw
-        };
-        let mut final_pitch = if is_chase_mode {
-            (self.pitch + self.orbit_pitch_offset).clamp(0.05, 1.15)
-        } else {
-            self.pitch.clamp(-0.40, 0.55)
-        };
-        let final_dist = self.distance.max(0.20);
+        // 5. Combine base spring angles with user orbit offsets.
+        let final_yaw = wrap_angle(self.yaw + self.orbit_yaw_offset);
+        let mut final_pitch = (self.pitch + self.orbit_pitch_offset).clamp(-0.35, 1.15);
+        let final_dist = self.distance.max(0.35);
 
-        // 6. Compute world eye position matching world-host orbit convention & clamp sightline + eye above terrain.
-        let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
+        // 6. 3D spring-arm terrain & obstacle occlusion (pulls distance in rather than whipping pitch!).
+        let clamped = crate::camera_boundary::resolve_spring_arm_occlusion(
             self.target,
             final_yaw,
             final_pitch,
             final_dist,
             self.min_ground_clearance_m,
+            obstacles,
             &height_at,
         );
         self.target = clamped.target;
         final_pitch = clamped.pitch;
-        let final_dist = clamped.distance.max(0.20);
+        let resolved_dist = clamped.distance.max(0.35);
         let eye = clamped.eye;
         let ground_clamped = clamped.clamped;
 
@@ -455,7 +691,7 @@ impl GtaChaseCamera {
             pose: DriveCameraPose {
                 yaw: final_yaw as f32,
                 pitch: final_pitch as f32,
-                zoom: final_dist as f32,
+                zoom: resolved_dist as f32,
                 target: [
                     self.target[0] as f32,
                     self.target[1] as f32,
@@ -463,6 +699,7 @@ impl GtaChaseCamera {
                 ],
             },
             fov_deg: self.fov_deg as f32,
+            pose_6dof: None,
             eye_position: eye,
             look_ahead_yaw_rad: self.look_ahead_yaw,
             orbit_yaw_offset_rad: self.orbit_yaw_offset,
@@ -564,6 +801,7 @@ mod tests {
             z: 0.0,
             yaw: -FRAC_PI_2,
             pitch_rad: 0.0,
+            roll_rad: 0.0,
             speed_mps: 0.0,
             top_speed_kmh: 120.0,
             steer_rad: 0.0,
@@ -773,7 +1011,7 @@ mod tests {
         assert!(wide.pose.zoom >= 17.0, "WideTowChase hitched zoom should be >= 17 m, got {:.2}", wide.pose.zoom);
         assert!(wide.eye_position[1] >= s_wide.y + 6.5, "WideTowChase eye should sit high above trailer, got {:.2}", wide.eye_position[1]);
 
-        // P4-10: Bonnet camera eye sits forward on the front hood (+1.9 m along +X) ahead of roof cargo pod
+        // P4-10: Bonnet camera eye sits forward on the front hood (+2.15 m along +X) ahead of roof cargo pod
         let mut cam_bonnet = GtaChaseCamera::new();
         let bonnet = cam_bonnet.step_snapshot(sample_snapshot(DriveCameraMode::BonnetHood), 1.0 / 60.0, |_, _| 2.0);
         assert!(
@@ -781,5 +1019,38 @@ mod tests {
             "Bonnet eye X ({:.2}) must be forward on front hood ahead of windshield/roof pod",
             bonnet.eye_position[0]
         );
+    }
+
+    #[test]
+    fn cockpit_driver_has_zero_high_speed_drift_and_supports_115_deg_head_look() {
+        let mut cam = GtaChaseCamera::new();
+        let mut snap = sample_snapshot(DriveCameraMode::CockpitDriver);
+        // Steady 100 km/h (27.78 m/s) along +X (yaw = -PI/2 -> fx = +1, rx = (0, +1))
+        snap.speed_mps = 100.0 / 3.6;
+        let dt = 1.0 / 60.0;
+        let mut frame = cam.step_snapshot(snap, dt, |_, _| 2.0);
+        for _ in 0..180 {
+            snap.x += snap.speed_mps * dt;
+            frame = cam.step_snapshot(snap, dt, |_, _| 2.0);
+        }
+        // Expected driver seat eye at steady cruise: snap.x + 0.12 m fwd, snap.y + 1.18 m up, snap.z + 0.38 m right
+        assert!(
+            (frame.eye_position[0] - (snap.x + 0.12)).abs() < 1e-4,
+            "Cockpit eye X ({:.4}) drifted from driver seat ({:.4}) at 100 km/h!",
+            frame.eye_position[0],
+            snap.x + 0.12
+        );
+        assert!((frame.eye_position[1] - (snap.y + 1.18)).abs() < 1e-4);
+        assert!((frame.eye_position[2] - (snap.z + 0.38)).abs() < 1e-4);
+        assert!(frame.pose_6dof.is_some());
+
+        // Head-look at intersection (+95 deg yaw, -25 deg pitch) rotates view without swinging eye pivot!
+        let seat_eye_before = frame.eye_position;
+        cam.apply_mouse_orbit(1.65, -0.42);
+        let looked = cam.step_snapshot(snap, dt, |_, _| 2.0);
+        assert!((looked.eye_position[0] - seat_eye_before[0]).abs() < 1e-5);
+        assert!((looked.eye_position[2] - seat_eye_before[2]).abs() < 1e-5);
+        assert!((wrap_angle(looked.pose.yaw as f64 - snap.yaw) - 1.65).abs() < 1e-3);
+        assert!(looked.pose.pitch < -0.35);
     }
 }

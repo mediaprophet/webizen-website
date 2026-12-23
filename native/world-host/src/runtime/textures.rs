@@ -8,6 +8,33 @@ pub(crate) struct Texture {
     pub role: u8,
     pub cutoff: Option<f32>,
 }
+/// Yield back to the browser compositor / event loop between texture decodes.
+/// Uses `requestAnimationFrame` while foregrounded and `setTimeout(..., 0)` when
+/// `document.hidden` is true so backgrounded tabs and headless CI never stall.
+pub(crate) async fn next_animation_frame() {
+    let promise = js_sys::Promise::new(&mut |resolve, _| {
+        if let Some(win) = web_sys::window() {
+            let hidden = win
+                .document()
+                .map(|d| d.hidden())
+                .unwrap_or(false);
+            if !hidden {
+                if win.request_animation_frame(&resolve).is_ok() {
+                    return;
+                }
+            }
+            if win
+                .set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 0)
+                .is_ok()
+            {
+                return;
+            }
+        }
+        let _ = resolve.call0(&JsValue::NULL);
+    });
+    let _ = wasm_bindgen_futures::JsFuture::from(promise).await;
+}
+
 pub(super) async fn hydrate(
     portal: &mut QualiaPortal,
     textures: &[Texture],
@@ -16,6 +43,8 @@ pub(super) async fn hydrate(
         return Err(err("Native world exceeds 128 texture dependencies"));
     }
     let mut total = 0usize;
+    let mut resident_count = 0usize;
+    let mut skipped_count = 0usize;
     let mut seen = BTreeSet::new();
     let mut receipts = Vec::new();
     for texture in textures {
@@ -54,31 +83,59 @@ pub(super) async fn hydrate(
         let uploaded = portal.load_texture_encoded(
             &digest,
             &texture.mime_type,
-            &encoded,
             texture.role,
             cutoff,
+            &encoded,
         )?;
-        if !uploaded {
-            return Err(err(format!(
-                "Native material texture could not be admitted: {}",
-                texture.url
-            )));
-        }
+        let admission_note = if uploaded {
+            resident_count += 1;
+            "admitted"
+        } else {
+            skipped_count += 1;
+            if skipped_count == 1 {
+                web_sys::console::warn_1(
+                    &format!(
+                        "[webizen::textures] GPU texture upload skipped on active fallback/WebGL2 backend (meshes continue drawing): {}",
+                        texture.url
+                    )
+                    .into(),
+                );
+            }
+            "gpu-texture-upload-skipped-mesh-fallback"
+        };
         // Yield back to the browser event loop after each texture decode/upload so
         // large multi-asset scenes never lock up the main thread or OS compositor.
-        let promise = js_sys::Promise::new(&mut |resolve, _| {
-            if let Some(win) = web_sys::window() {
-                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 0);
-            } else {
-                let _ = resolve.call0(&JsValue::NULL);
-            }
-        });
-        let _ = wasm_bindgen_futures::JsFuture::from(promise).await;
-        receipts.push(json!({"url":texture.url,"sha256":texture.sha256,"mime_type":texture.mime_type,"role":texture.role,"cutoff":cutoff,"encoded_bytes":encoded.len(),"native_resident":uploaded}));
+        next_animation_frame().await;
+        receipts.push(json!({
+            "url": texture.url,
+            "sha256": texture.sha256,
+            "mime_type": texture.mime_type,
+            "role": texture.role,
+            "cutoff": cutoff,
+            "encoded_bytes": encoded.len(),
+            "native_resident": uploaded,
+            "admission_note": admission_note,
+        }));
     }
-    Ok(
-        json!({"loader":"QualiaPortal::load_texture_encoded","count":receipts.len(),"encoded_bytes":total,"dependencies":receipts}),
-    )
+    let diagnostic_note = if skipped_count > 0 {
+        let msg = format!(
+            "Skipped {skipped_count} of {} GPU texture uploads on fallback/WebGL2 backend; verified digests and continuing mesh render",
+            receipts.len()
+        );
+        web_sys::console::info_1(&format!("[webizen::textures] {msg}").into());
+        Value::String(msg)
+    } else {
+        Value::Null
+    };
+    Ok(json!({
+        "loader": "QualiaPortal::load_texture_encoded",
+        "count": receipts.len(),
+        "native_resident_count": resident_count,
+        "skipped_count": skipped_count,
+        "diagnostic_note": diagnostic_note,
+        "encoded_bytes": total,
+        "dependencies": receipts,
+    }))
 }
 
 /// Refuse silent neutral-map substitution using the actual native MAT1 and UV01 readers.
@@ -355,6 +412,9 @@ pub(super) async fn fetch_catchment_textures(
                 if actual == digest {
                     if let Some(mime) = detect_texture_mime(&encoded) {
                         out.push((digest, mime, role, cutoff, encoded));
+                        // Yield across frame boundaries during sequential catchment texture
+                        // verification so multi-texture bursts never stall the main thread.
+                        next_animation_frame().await;
                         break;
                     }
                 }

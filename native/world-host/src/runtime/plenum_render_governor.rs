@@ -21,6 +21,19 @@ pub const DEFAULT_LOD_HYSTERESIS: f64 = 0.10;
 pub const MAX_GPU_RIG_JOINTS: usize = 128;
 pub const MAX_GPU_SKELETON_INSTANCES: usize = 512;
 
+/// Exponential moving average smoothing factor for per-frame budget evaluation (`zero-heap`).
+pub const GOVERNOR_FRAME_EMA_ALPHA: f64 = 0.12;
+/// Sustained slow-frame EMA threshold (`> 24.0 ms`) triggering a discrete pipeline step-down.
+pub const STEP_DOWN_FRAME_EMA_MS: f64 = 24.0;
+/// Number of consecutive frames with `ema_frame_ms > 24.0 ms` required before stepping down.
+pub const STEP_DOWN_HYSTERESIS_FRAMES: u32 = 45;
+/// Sustained fast-frame EMA threshold (`< 11.0 ms`) required before stepping a pass back up.
+pub const STEP_UP_FRAME_EMA_MS: f64 = 11.0;
+/// Number of consecutive frames with `ema_frame_ms < 11.0 ms` required before stepping up.
+pub const STEP_UP_HYSTERESIS_FRAMES: u32 = 180;
+/// Dynamic framebuffer DPR multiplier under sustained frame-time pressure.
+pub const GOVERNOR_REDUCED_DPR_SCALE: f64 = 0.85;
+
 /// WGSL source for the depth-interleaved (`@builtin(frag_depth)`) `M64HoloRecord` SSBO raymarch pass.
 pub const PLENUM_HOLO_RAYMARCH_WGSL: &str = include_str!("plenum_holo_raymarch.wgsl");
 
@@ -102,7 +115,87 @@ pub enum ResourcePressure {
     Critical,
 }
 
-/// Closed-loop frame-time governor implementing Etalon's `QualityRuntimePolicy` hysteresis.
+/// Zero-heap discrete GPU pipeline step-down or step-up action emitted by
+/// [`PlenumQualityGovernor::step_frame_budget`].
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum QualityStepAction {
+    /// Toggle full-screen screen-space ambient occlusion (`portal.set_screen_space_ao_enabled`).
+    SetSsaoEnabled(bool),
+    /// Adjust `water.wgsl` quality tier (`0` = low/no-copy, `1` = medium, `2` = high).
+    SetWaterQuality(u32),
+    /// Multiply the tier-clamped DPR by `scale` (`0.85` under load, `1.0` nominal).
+    SetDprScale(f64),
+    /// Toggle CIE-XYZ temporal history resolve pass under severe sustained load.
+    SetTemporalEnabled(bool),
+}
+
+/// Device-tier capability ceiling ensuring [`PlenumQualityGovernor::step_frame_budget`] never
+/// promotes passes above the hardware budget established by `DeviceTier` / `AnvilHostProfile`.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct QualityGovernorCeiling {
+    pub allow_ssao: bool,
+    pub max_water_quality: u32,
+    pub allow_temporal: bool,
+    pub max_dpr_scale: f64,
+    pub min_dpr_scale: f64,
+}
+
+impl QualityGovernorCeiling {
+    #[must_use]
+    pub const fn tier_a_discrete() -> Self {
+        Self {
+            allow_ssao: true,
+            max_water_quality: 2,
+            allow_temporal: true,
+            max_dpr_scale: 1.0,
+            min_dpr_scale: GOVERNOR_REDUCED_DPR_SCALE,
+        }
+    }
+
+    #[must_use]
+    pub const fn tier_b_integrated() -> Self {
+        Self {
+            allow_ssao: false,
+            max_water_quality: 1,
+            allow_temporal: true,
+            max_dpr_scale: 1.0,
+            min_dpr_scale: GOVERNOR_REDUCED_DPR_SCALE,
+        }
+    }
+
+    #[must_use]
+    pub const fn tier_c_mobile_or_webgl2() -> Self {
+        Self {
+            allow_ssao: false,
+            max_water_quality: 0,
+            allow_temporal: false,
+            max_dpr_scale: 1.0,
+            min_dpr_scale: GOVERNOR_REDUCED_DPR_SCALE,
+        }
+    }
+
+    #[must_use]
+    pub const fn for_backend(backend: RenderBackendKind) -> Self {
+        match backend {
+            RenderBackendKind::NativeEtalon | RenderBackendKind::DesktopWebGpu => {
+                Self::tier_a_discrete()
+            }
+            RenderBackendKind::MobileWebGpu => Self {
+                allow_ssao: false,
+                max_water_quality: 0,
+                allow_temporal: false,
+                max_dpr_scale: 1.0,
+                min_dpr_scale: GOVERNOR_REDUCED_DPR_SCALE,
+            },
+            RenderBackendKind::DesktopWebGl2 | RenderBackendKind::MobileWebGl2 => {
+                Self::tier_c_mobile_or_webgl2()
+            }
+        }
+    }
+}
+
+/// Closed-loop frame-time governor implementing Etalon's `QualityRuntimePolicy` hysteresis
+/// plus zero-heap per-frame discrete pass/DPR regulation (`step_frame_budget`).
 #[derive(Clone, Debug)]
 pub struct PlenumQualityGovernor {
     pub backend: RenderBackendKind,
@@ -112,16 +205,40 @@ pub struct PlenumQualityGovernor {
     pub under_budget_streak: u32,
     pub ms_since_last_change: f64,
     pub active_gpu_rigs: usize,
+    pub ema_frame_ms: f64,
+    pub ema_initialized: bool,
+    pub slow_ema_streak: u32,
+    pub fast_ema_streak: u32,
+    pub ceiling: QualityGovernorCeiling,
+    pub live_ssao_enabled: bool,
+    pub live_water_quality: u32,
+    pub live_dpr_scale: f64,
+    pub live_temporal_enabled: bool,
 }
 
 impl PlenumQualityGovernor {
     pub fn new(backend: RenderBackendKind) -> Self {
+        Self::with_ceiling(backend, QualityGovernorCeiling::for_backend(backend))
+    }
+
+    pub fn with_ceiling(backend: RenderBackendKind, ceiling: QualityGovernorCeiling) -> Self {
         let initial_q = match backend {
             RenderBackendKind::NativeEtalon => 1.0,
-            RenderBackendKind::DesktopWebGpu => 0.90,
+            RenderBackendKind::DesktopWebGpu => {
+                if ceiling.allow_ssao {
+                    0.90
+                } else {
+                    0.75
+                }
+            }
             RenderBackendKind::DesktopWebGl2 => 0.70,
             RenderBackendKind::MobileWebGpu => 0.65,
             RenderBackendKind::MobileWebGl2 => 0.45,
+        };
+        let max_dpr_scale = if ceiling.max_dpr_scale.is_finite() && ceiling.max_dpr_scale > 0.0 {
+            ceiling.max_dpr_scale.clamp(0.5, 1.0)
+        } else {
+            1.0
         };
         Self {
             backend,
@@ -131,7 +248,49 @@ impl PlenumQualityGovernor {
             under_budget_streak: 0,
             ms_since_last_change: DEFAULT_MINIMUM_DWELL_MS,
             active_gpu_rigs: 0,
+            ema_frame_ms: backend.target_frame_ms(),
+            ema_initialized: false,
+            slow_ema_streak: 0,
+            fast_ema_streak: 0,
+            ceiling,
+            live_ssao_enabled: ceiling.allow_ssao,
+            live_water_quality: ceiling.max_water_quality,
+            live_dpr_scale: max_dpr_scale,
+            live_temporal_enabled: ceiling.allow_temporal,
         }
+    }
+
+    /// Update the hardware capability ceiling (e.g. when `AnvilHostProfile` or `DeviceTier`
+    /// resolves) and clamp active live quality knobs to never exceed the new ceiling.
+    pub fn set_ceiling(&mut self, ceiling: QualityGovernorCeiling) {
+        self.ceiling = ceiling;
+        if !ceiling.allow_ssao {
+            self.live_ssao_enabled = false;
+        }
+        if self.live_water_quality > ceiling.max_water_quality {
+            self.live_water_quality = ceiling.max_water_quality;
+        }
+        if !ceiling.allow_temporal {
+            self.live_temporal_enabled = false;
+        }
+        let min_scale = ceiling.min_dpr_scale.clamp(0.5, 1.0);
+        let max_scale = ceiling.max_dpr_scale.clamp(min_scale, 1.0);
+        self.live_dpr_scale = self.live_dpr_scale.clamp(min_scale, max_scale);
+        self.slow_ema_streak = 0;
+        self.fast_ema_streak = 0;
+    }
+
+    /// Reset active live passes to the current `ceiling` defaults (e.g. on manual profile switch).
+    pub fn reset_to_ceiling(&mut self) {
+        let min_scale = self.ceiling.min_dpr_scale.clamp(0.5, 1.0);
+        let max_scale = self.ceiling.max_dpr_scale.clamp(min_scale, 1.0);
+        self.live_ssao_enabled = self.ceiling.allow_ssao;
+        self.live_water_quality = self.ceiling.max_water_quality;
+        self.live_dpr_scale = max_scale;
+        self.live_temporal_enabled = self.ceiling.allow_temporal;
+        self.slow_ema_streak = 0;
+        self.fast_ema_streak = 0;
+        self.ema_initialized = false;
     }
 
     /// Record one observed frame duration (ms) and update `quality_q` with hysteresis + dwell protection.
@@ -163,6 +322,84 @@ impl PlenumQualityGovernor {
             self.under_budget_streak = 0;
         }
         self.quality_q
+    }
+
+    /// Zero-heap per-frame budget regulator ready to be called directly from `runtime::frame`.
+    ///
+    /// - When exponential-moving-average frame duration exceeds `24.0 ms` for `45` consecutive
+    ///   frames, steps down one rung at a time: `SSAO off` -> `water quality tier - 1` ->
+    ///   `DPR scale 0.85` -> `temporal resolve off`.
+    /// - When EMA frame duration remains below `11.0 ms` for `180` consecutive frames, steps
+    ///   symmetrically back up strictly bounded by `self.ceiling` (`TierBudget` / `AnvilHostProfile`).
+    pub fn step_frame_budget(&mut self, frame_ms: f64) -> Option<QualityStepAction> {
+        if !frame_ms.is_finite() || frame_ms <= 0.0 {
+            return None;
+        }
+        let sample_ms = frame_ms.min(250.0);
+        let _ = self.record_frame_ms(sample_ms);
+        if !self.ema_initialized {
+            self.ema_frame_ms = sample_ms;
+            self.ema_initialized = true;
+        } else {
+            self.ema_frame_ms += GOVERNOR_FRAME_EMA_ALPHA * (sample_ms - self.ema_frame_ms);
+        }
+
+        let min_dpr = self.ceiling.min_dpr_scale.clamp(0.5, 1.0);
+        let max_dpr = self.ceiling.max_dpr_scale.clamp(min_dpr, 1.0);
+
+        if self.ema_frame_ms > STEP_DOWN_FRAME_EMA_MS {
+            self.slow_ema_streak = self.slow_ema_streak.saturating_add(1);
+            self.fast_ema_streak = 0;
+            if self.slow_ema_streak >= STEP_DOWN_HYSTERESIS_FRAMES {
+                self.slow_ema_streak = 0;
+                if self.live_ssao_enabled {
+                    self.live_ssao_enabled = false;
+                    return Some(QualityStepAction::SetSsaoEnabled(false));
+                }
+                if self.live_water_quality > 0 {
+                    self.live_water_quality -= 1;
+                    return Some(QualityStepAction::SetWaterQuality(self.live_water_quality));
+                }
+                if self.live_dpr_scale > min_dpr + 1.0e-4 {
+                    self.live_dpr_scale = min_dpr;
+                    return Some(QualityStepAction::SetDprScale(min_dpr));
+                }
+                if self.live_temporal_enabled {
+                    self.live_temporal_enabled = false;
+                    return Some(QualityStepAction::SetTemporalEnabled(false));
+                }
+            }
+            return None;
+        }
+
+        if self.ema_frame_ms < STEP_UP_FRAME_EMA_MS {
+            self.fast_ema_streak = self.fast_ema_streak.saturating_add(1);
+            self.slow_ema_streak = 0;
+            if self.fast_ema_streak >= STEP_UP_HYSTERESIS_FRAMES {
+                self.fast_ema_streak = 0;
+                if !self.live_temporal_enabled && self.ceiling.allow_temporal {
+                    self.live_temporal_enabled = true;
+                    return Some(QualityStepAction::SetTemporalEnabled(true));
+                }
+                if self.live_dpr_scale + 1.0e-4 < max_dpr {
+                    self.live_dpr_scale = max_dpr;
+                    return Some(QualityStepAction::SetDprScale(max_dpr));
+                }
+                if self.live_water_quality < self.ceiling.max_water_quality {
+                    self.live_water_quality += 1;
+                    return Some(QualityStepAction::SetWaterQuality(self.live_water_quality));
+                }
+                if !self.live_ssao_enabled && self.ceiling.allow_ssao {
+                    self.live_ssao_enabled = true;
+                    return Some(QualityStepAction::SetSsaoEnabled(true));
+                }
+            }
+            return None;
+        }
+
+        self.slow_ema_streak = 0;
+        self.fast_ema_streak = 0;
+        None
     }
 }
 
@@ -691,5 +928,90 @@ mod tests {
         assert!(p_hf.sink0_use_float_fbo);
         assert!(!p_hf.sink0_fallback_rgbm8_or_dither_rgba8);
         assert!(!p_hf.sink1_pack_log2_rgba8);
+    }
+
+    #[test]
+    fn step_frame_budget_steps_down_and_recovers_within_device_tier_ceiling() {
+        // 1. Discrete TierA ceiling: SSAO(true) -> Water(2) -> DPR(1.0)
+        let mut gov_a = PlenumQualityGovernor::with_ceiling(
+            RenderBackendKind::DesktopWebGpu,
+            QualityGovernorCeiling::tier_a_discrete(),
+        );
+        assert!(gov_a.live_ssao_enabled);
+        assert_eq!(gov_a.live_water_quality, 2);
+        assert!((gov_a.live_dpr_scale - 1.0).abs() < 1e-6);
+
+        let mut actions = Vec::new();
+        // Drive 4 * 45 = 180 slow 30 ms frames -> SSAO(false), Water(1), Water(0), DPR(0.85)
+        for _ in 0..180 {
+            if let Some(act) = gov_a.step_frame_budget(30.0) {
+                actions.push(act);
+            }
+        }
+        assert_eq!(
+            actions,
+            vec![
+                QualityStepAction::SetSsaoEnabled(false),
+                QualityStepAction::SetWaterQuality(1),
+                QualityStepAction::SetWaterQuality(0),
+                QualityStepAction::SetDprScale(GOVERNOR_REDUCED_DPR_SCALE),
+            ]
+        );
+
+        // Now drive fast 8.5 ms frames; wait for EMA to drop < 11.0 ms + 180-frame streaks
+        let mut up_actions = Vec::new();
+        for _ in 0..800 {
+            if let Some(act) = gov_a.step_frame_budget(8.5) {
+                up_actions.push(act);
+            }
+        }
+        assert_eq!(
+            up_actions,
+            vec![
+                QualityStepAction::SetDprScale(1.0),
+                QualityStepAction::SetWaterQuality(1),
+                QualityStepAction::SetWaterQuality(2),
+                QualityStepAction::SetSsaoEnabled(true),
+            ]
+        );
+
+        // 2. Integrated laptop TierB ceiling: SSAO forbidden, max water = 1
+        let mut gov_b = PlenumQualityGovernor::with_ceiling(
+            RenderBackendKind::DesktopWebGpu,
+            QualityGovernorCeiling::tier_b_integrated(),
+        );
+        assert!(!gov_b.live_ssao_enabled);
+        assert_eq!(gov_b.live_water_quality, 1);
+
+        let mut down_b = Vec::new();
+        for _ in 0..95 {
+            if let Some(act) = gov_b.step_frame_budget(29.0) {
+                down_b.push(act);
+            }
+        }
+        assert_eq!(
+            down_b,
+            vec![
+                QualityStepAction::SetWaterQuality(0),
+                QualityStepAction::SetDprScale(GOVERNOR_REDUCED_DPR_SCALE),
+            ]
+        );
+
+        let mut up_b = Vec::new();
+        for _ in 0..600 {
+            if let Some(act) = gov_b.step_frame_budget(8.0) {
+                up_b.push(act);
+            }
+        }
+        // Must recover DPR 1.0 and water quality 1, and NEVER promote water to 2 or SSAO to true!
+        assert_eq!(
+            up_b,
+            vec![
+                QualityStepAction::SetDprScale(1.0),
+                QualityStepAction::SetWaterQuality(1),
+            ]
+        );
+        assert!(!gov_b.live_ssao_enabled);
+        assert_eq!(gov_b.live_water_quality, 1);
     }
 }

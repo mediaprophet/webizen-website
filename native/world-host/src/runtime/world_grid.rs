@@ -218,6 +218,341 @@ pub fn seam_blend_weight_cpu(
     0.5 * (1.0 - smooth)
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 5-Ring Toroidal Clipmap State Tracker & Lazy 30 cm Morphology Demand Queue
+// (`WP-20`, `WP-22`, `DEAD-02`)
+// ─────────────────────────────────────────────────────────────────────────────
+
+use super::epistemic_grid::{evaluate_cell_epistemic_confidence, EpistemicConfidence};
+use super::plenum_world::PlenumWorld;
+use std::collections::BTreeSet;
+
+/// Number of concentric toroidal clipmap rings (`0.30 m` morphology -> `76.80 m` regional horizon).
+pub const CLIPMAP_RING_COUNT: usize = 5;
+/// Vertices per side of each toroidal clipmap ring (`128 x 128`).
+pub const CLIPMAP_RING_GRID_DIM: u32 = 128;
+/// Cell edge lengths (`m`) for Rings `0..5`:
+/// - Ring 0: `0.30 m` (`38.4 m` span — active local `30 cm` morphology ring when `altitude_m <= 96.0`)
+/// - Ring 1: `1.20 m` (`153.6 m` span — near-field ground clipmap)
+/// - Ring 2: `4.80 m` (`614.4 m` span — valley catchment clipmap)
+/// - Ring 3: `19.20 m` (`2,457.6 m` span — district clipmap)
+/// - Ring 4: `76.80 m` (`9,830.4 m` span — regional horizon clipmap)
+pub const CLIPMAP_RING_CELL_SIZES_M: [f32; CLIPMAP_RING_COUNT] = [0.30, 1.20, 4.80, 19.20, 76.80];
+/// Maximum camera altitude (`m` AGL/ENU) at which Ring 0 (`30 cm` morphology instancing) stays active.
+pub const MORPHOLOGY_RING0_MAX_ALTITUDE_M: f64 = 96.0;
+
+/// Per-ring toroidal wrap and snapped world-origin state.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ClipmapRingState {
+    pub ring_index: u8,
+    pub cell_size_m: f32,
+    pub grid_dim: u32,
+    pub active: bool,
+    /// World XZ origin snapped strictly to `2.0 * cell_size_m` to prevent T-junction seam cracks.
+    pub snapped_origin_xz: [f64; 2],
+    /// Toroidal ring-buffer `(u, v)` wrap indices in `[0, grid_dim)`.
+    pub toroidal_offset_uv: [u32; 2],
+    /// Outer-perimeter vertex morph start fraction (`0.85..1.0` continuous LOD transition).
+    pub morph_start_fraction: f32,
+    /// True when the last `update_camera_origin` shifted this ring's snapped origin.
+    pub shifted_this_step: bool,
+}
+
+/// Summary returned after updating [`ToroidalClipmapState`] for a new camera pose.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ClipmapUpdateSummary {
+    pub camera_xz: [f64; 2],
+    pub altitude_m: f64,
+    pub active_ring_mask: u8,
+    pub rings_shifted_mask: u8,
+    pub ring0_morphology_active: bool,
+    pub active_morphology_instances: usize,
+    pub dominant_epistemic_confidence: Option<EpistemicConfidence>,
+    pub newly_queued_archetypes: Vec<String>,
+}
+
+/// Real 5-ring Toroidal Clipmap tracker coupled to [`PlenumWorld`] and [`EpistemicConfidence`].
+/// Lazily requests neutral `30 cm` `.10d` base-tile prototypes ONLY when Ring 0 encounters
+/// non-planar local morphology (cut-banks, riffles, kerbs, rock ledges).
+#[derive(Clone, Debug)]
+pub struct ToroidalClipmapState {
+    pub rings: [ClipmapRingState; CLIPMAP_RING_COUNT],
+    pub last_camera_xz: [f64; 2],
+    pub last_altitude_m: f64,
+    pub initialized: bool,
+    /// Active Ring 0 `30 cm` GPU instance buffer populated for non-planar morphology cells.
+    pub morphology_instances: Vec<TileInstance64>,
+    /// Archetype slugs (`"river-cut-bank"`, `"water-surface-riffle"`, etc.) demanded by Ring 0
+    /// that have not yet been uploaded to `QualiaPortal`.
+    pub pending_lazy_archetypes: BTreeSet<String>,
+    /// Archetype slugs already verified and uploaded to `QualiaPortal`.
+    pub uploaded_archetypes: BTreeSet<String>,
+}
+
+impl Default for ToroidalClipmapState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ToroidalClipmapState {
+    pub fn new() -> Self {
+        let rings = core::array::from_fn(|idx| ClipmapRingState {
+            ring_index: idx as u8,
+            cell_size_m: CLIPMAP_RING_CELL_SIZES_M[idx],
+            grid_dim: CLIPMAP_RING_GRID_DIM,
+            active: true,
+            snapped_origin_xz: [0.0, 0.0],
+            toroidal_offset_uv: [0, 0],
+            morph_start_fraction: 0.85,
+            shifted_this_step: false,
+        });
+        Self {
+            rings,
+            last_camera_xz: [0.0, 0.0],
+            last_altitude_m: 0.0,
+            initialized: false,
+            morphology_instances: Vec::new(),
+            pending_lazy_archetypes: BTreeSet::new(),
+            uploaded_archetypes: BTreeSet::new(),
+        }
+    }
+
+    /// Update all 5 toroidal clipmap rings for `(cam_x, cam_z, altitude_m)` without downloading
+    /// any assets. Snaps each ring strictly to `2 * cell_size_m` boundaries.
+    pub fn update_camera_origin(
+        &mut self,
+        cam_x: f64,
+        cam_z: f64,
+        altitude_m: f64,
+    ) -> ClipmapUpdateSummary {
+        let cx = if cam_x.is_finite() { cam_x } else { 0.0 };
+        let cz = if cam_z.is_finite() { cam_z } else { 0.0 };
+        let alt = if altitude_m.is_finite() {
+            altitude_m.max(0.0)
+        } else {
+            0.0
+        };
+
+        let mut active_mask = 0u8;
+        let mut shifted_mask = 0u8;
+
+        for (idx, ring) in self.rings.iter_mut().enumerate() {
+            // Deactivate finer inner rings smoothly as the camera climbs to high altitude.
+            let max_alt = match idx {
+                0 => MORPHOLOGY_RING0_MAX_ALTITUDE_M,
+                1 => 450.0,
+                2 => 2_200.0,
+                3 => 12_000.0,
+                _ => 60_000.0,
+            };
+            ring.active = alt <= max_alt;
+            if ring.active {
+                active_mask |= 1u8 << idx;
+            }
+
+            let cell = ring.cell_size_m as f64;
+            let snap_step = 2.0 * cell;
+            let half_extent = 0.5 * (ring.grid_dim as f64) * cell;
+            let snapped_x = ((cx - half_extent) / snap_step).floor() * snap_step;
+            let snapped_z = ((cz - half_extent) / snap_step).floor() * snap_step;
+
+            let shifted = !self.initialized
+                || (snapped_x - ring.snapped_origin_xz[0]).abs() > 1.0e-6
+                || (snapped_z - ring.snapped_origin_xz[1]).abs() > 1.0e-6;
+            ring.shifted_this_step = shifted;
+            if shifted {
+                ring.snapped_origin_xz = [snapped_x, snapped_z];
+                let dim_i64 = i64::from(ring.grid_dim);
+                let u = ((snapped_x / cell).round() as i64).rem_euclid(dim_i64) as u32;
+                let v = ((snapped_z / cell).round() as i64).rem_euclid(dim_i64) as u32;
+                ring.toroidal_offset_uv = [u, v];
+                shifted_mask |= 1u8 << idx;
+            }
+        }
+
+        if !self.rings[0].active {
+            self.morphology_instances.clear();
+        }
+
+        self.last_camera_xz = [cx, cz];
+        self.last_altitude_m = alt;
+        self.initialized = true;
+
+        ClipmapUpdateSummary {
+            camera_xz: [cx, cz],
+            altitude_m: alt,
+            active_ring_mask: active_mask,
+            rings_shifted_mask: shifted_mask,
+            ring0_morphology_active: self.rings[0].active,
+            active_morphology_instances: self.morphology_instances.len(),
+            dominant_epistemic_confidence: None,
+            newly_queued_archetypes: Vec::new(),
+        }
+    }
+
+    /// Update the 5-ring toroidal clipmap AND evaluate near-field `30 cm` morphology cells against
+    /// [`PlenumWorld`] + [`EpistemicConfidence`], lazily queueing `.10d` base-tile archetypes ONLY
+    /// when Ring 0 is active and encounters non-planar morphology (riffles, cut-banks, kerbs, ledges).
+    pub fn update_camera_with_plenum(
+        &mut self,
+        cam_x: f64,
+        cam_z: f64,
+        altitude_m: f64,
+        plenum: &PlenumWorld,
+    ) -> ClipmapUpdateSummary {
+        let mut summary = self.update_camera_origin(cam_x, cam_z, altitude_m);
+        let center_has_m64 = plenum.has_m64_coverage_at(summary.camera_xz[0], summary.camera_xz[1]);
+        let center_strata = plenum.sample_four_strata(summary.camera_xz[0], summary.camera_xz[1]);
+        let dominant_conf = evaluate_cell_epistemic_confidence(
+            &plenum.clock,
+            center_has_m64,
+            center_strata.earthwork_weight_01,
+        );
+        summary.dominant_epistemic_confidence = Some(dominant_conf);
+
+        if !self.rings[0].active {
+            return summary;
+        }
+
+        // Sample an interactive 16x16 (`4.8 m x 4.8 m`) focus lattice inside Ring 0 around the
+        // camera at 30 cm resolution (`ATOMIC_CELL_SIZE_M`) whenever Ring 0 shifts or initializes.
+        self.morphology_instances.clear();
+        let step = ATOMIC_CELL_SIZE_M as f64;
+        let base_x = (summary.camera_xz[0] / step).floor() * step - 8.0 * step;
+        let base_z = (summary.camera_xz[1] / step).floor() * step - 8.0 * step;
+
+        for iz in 0..16 {
+            for ix in 0..16 {
+                let x = base_x + (ix as f64 + 0.5) * step;
+                let z = base_z + (iz as f64 + 0.5) * step;
+                let c = plenum.sample_four_strata(x, z);
+                let h_nw = plenum.sample_four_strata(x - 0.5 * step, z - 0.5 * step).effective_elevation_m;
+                let h_ne = plenum.sample_four_strata(x + 0.5 * step, z - 0.5 * step).effective_elevation_m;
+                let h_sw = plenum.sample_four_strata(x - 0.5 * step, z + 0.5 * step).effective_elevation_m;
+                let h_se = plenum.sample_four_strata(x + 0.5 * step, z + 0.5 * step).effective_elevation_m;
+
+                let max_c = h_nw.max(h_ne).max(h_sw).max(h_se);
+                let min_c = h_nw.min(h_ne).min(h_sw).min(h_se);
+                let slope = (max_c - min_c) / step;
+                // Diagonal curvature departure from a single bilinear quad:
+                let bilinear_diag = ((h_nw + h_se) - (h_ne + h_sw)).abs();
+
+                let classified: Option<(&'static str, u32, u8)> = if c.fluid_depth_m > 0.04 {
+                    let speed = c.flow_xy_mps[0].hypot(c.flow_xy_mps[1]);
+                    if speed >= 0.25 {
+                        Some(("water-surface-riffle", 2, 6))
+                    } else {
+                        Some(("lake-littoral-shelf", 3, 10))
+                    }
+                } else if slope > 0.38 && c.effective_shear_kpa < 120.0 {
+                    Some(("river-cut-bank", 1, 4))
+                } else if c.earthwork_weight_01 > 0.25 && (slope > 0.14 || bilinear_diag > 0.015) {
+                    let emf_id = if c.effective_shear_kpa >= 600.0 { 7 } else { 8 };
+                    Some(("concrete-kerb-channel", 4, emf_id))
+                } else if slope > 0.62 {
+                    Some(("coastal-sea-cliff", 6, 3))
+                } else {
+                    // Smooth ground remains on the GPU toroidal clipmap (0 `.10d` base-tile instances!).
+                    None
+                };
+
+                if let Some((slug, archetype_gpu_id, emf_profile_id)) = classified {
+                    let has_m64 = plenum.has_m64_coverage_at(x, z);
+                    let conf = evaluate_cell_epistemic_confidence(
+                        &plenum.clock,
+                        has_m64,
+                        c.earthwork_weight_01,
+                    );
+                    let ghost = conf == EpistemicConfidence::ScenarioProjection;
+                    let base_y = c.effective_elevation_m;
+                    self.morphology_instances.push(TileInstance64 {
+                        cell_pos_scale: [x as f32, base_y as f32, z as f32, ATOMIC_CELL_SIZE_M],
+                        corner_dy_nw_ne_sw_se: [
+                            (h_nw - base_y) as f32,
+                            (h_ne - base_y) as f32,
+                            (h_sw - base_y) as f32,
+                            (h_se - base_y) as f32,
+                        ],
+                        emf_neighbors_nesw: pack_emf_neighbors_nesw(
+                            emf_profile_id,
+                            emf_profile_id,
+                            emf_profile_id,
+                            emf_profile_id,
+                        ),
+                        emf_center_contracts: pack_emf_center_contracts(
+                            emf_profile_id,
+                            1,
+                            1,
+                            1,
+                            1,
+                            0,
+                            ghost,
+                        ),
+                        archetype_gpu_id,
+                        _pad: 0,
+                        modulators_01: [
+                            (c.fluid_depth_m.clamp(0.0, 2.0) * 0.5) as f32,
+                            c.fire_char_intensity_01 as f32,
+                            c.canopy_fire_recovery_01 as f32,
+                            conf.baseline_score_01(),
+                        ],
+                    });
+
+                    if !self.uploaded_archetypes.contains(slug)
+                        && self.pending_lazy_archetypes.insert(slug.to_string())
+                    {
+                        summary.newly_queued_archetypes.push(slug.to_string());
+                    }
+                }
+            }
+        }
+
+        summary.active_morphology_instances = self.morphology_instances.len();
+        summary
+    }
+
+    /// Drain pending lazy `.10d` base-tile slugs requested by Ring 0 morphology instancing.
+    pub fn take_pending_lazy_archetypes(&mut self) -> Vec<String> {
+        let out: Vec<String> = self.pending_lazy_archetypes.iter().cloned().collect();
+        self.pending_lazy_archetypes.clear();
+        out
+    }
+
+    pub fn mark_archetype_uploaded(&mut self, slug: &str) {
+        self.pending_lazy_archetypes.remove(slug);
+        self.uploaded_archetypes.insert(slug.to_string());
+    }
+}
+
+thread_local! {
+    static ACTIVE_TOROIDAL_CLIPMAP: core::cell::RefCell<ToroidalClipmapState> =
+        core::cell::RefCell::new(ToroidalClipmapState::new());
+}
+
+/// Public per-frame hook updating the 5-ring toroidal clipmap origin (`WP-22`).
+pub fn update_world_grid_camera_origin(
+    cam_x: f64,
+    cam_z: f64,
+    altitude_m: f64,
+) -> ClipmapUpdateSummary {
+    ACTIVE_TOROIDAL_CLIPMAP
+        .with(|cell| cell.borrow_mut().update_camera_origin(cam_x, cam_z, altitude_m))
+}
+
+/// Public per-frame hook updating the 5-ring toroidal clipmap coupled to [`PlenumWorld`] & [`EpistemicConfidence`].
+pub fn update_world_grid_with_plenum(
+    cam_x: f64,
+    cam_z: f64,
+    altitude_m: f64,
+    plenum: &PlenumWorld,
+) -> ClipmapUpdateSummary {
+    ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
+        cell.borrow_mut()
+            .update_camera_with_plenum(cam_x, cam_z, altitude_m, plenum)
+    })
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct VerifiedTilePrototype {
     pub slug: String,
@@ -241,6 +576,8 @@ pub struct WorldGridBootReceipt {
     pub vibe_bytes: usize,
     pub wgsl_bytes: usize,
     pub webgl2_uniform_profiles: usize,
+    pub active_clipmap_rings: usize,
+    pub cold_boot_10d_fetches: usize,
     pub verified_neutral_tiles: Vec<VerifiedTilePrototype>,
     pub probe_scale_near: Option<Value>,
     pub probe_scale_clipmap: Option<Value>,
@@ -254,15 +591,16 @@ pub struct WorldGridBootReceipt {
     pub probe_burrow_gate: Option<Value>,
 }
 
-/// Boot the zero-JSON 30 cm Computational World Grid + Neutral `.10d` Base-Tile Library +
-/// `.emf` Spectral Surface Resolver directly from `.q42`, `.vibe`, and `.10d` assets!
+/// Boot the zero-JSON Computational World Grid ontology (`world-grid-suite.q42`) and initialize
+/// the 5-ring [`ToroidalClipmapState`] with **zero** dummy `.vibe` unit-test probes and **zero**
+/// discarded `.10d` cold-boot HTTP downloads (`WP-20`, `WP-22`, `DEAD-02`).
 #[cfg(target_arch = "wasm32")]
 pub(super) async fn boot_world_grid_runtime(
     state: &super::Shared,
 ) -> Result<WorldGridBootReceipt, wasm_bindgen::JsValue> {
     use qualia_core_db::q42::q42_volume::WasmSliceQ42Reader;
 
-    // 1. Fetch & decode `world-grid-suite.q42` natively inside WASM (ZERO JSON).
+    // 1. Admit `world-grid-suite.q42` natively inside WASM (ZERO JSON).
     let q42_bytes = super::bytes(WORLD_GRID_Q42_URL, 2 * 1024 * 1024).await?;
     let q42_sha256 = super::hash(&q42_bytes);
     let reader = WasmSliceQ42Reader::open(&q42_bytes).map_err(|e| super::err(e.to_string()))?;
@@ -270,114 +608,32 @@ pub(super) async fn boot_world_grid_runtime(
         .collect_all_quins()
         .map_err(|e| super::err(e.to_string()))?
         .len();
-    let q42_admitted_to_host = if let Ok(mut w) = state.try_borrow_mut() {
-        w.host
-            .admit_q42_slice(&q42_bytes, "world-grid-suite-v1.1", WORLD_GRID_Q42_URL, None, true)
-            .is_ok()
+
+    let (q42_admitted_to_host, init_cam) = if let Ok(mut w) = state.try_borrow_mut() {
+        let ok = w
+            .host
+            .admit_q42_slice(
+                &q42_bytes,
+                "world-grid-suite-v1.1",
+                WORLD_GRID_Q42_URL,
+                None,
+                true,
+            )
+            .is_ok();
+        let cam = [
+            w.camera.target[0] as f64,
+            w.camera.target[2] as f64,
+            (w.camera.zoom as f64).max(1.7),
+        ];
+        (ok, cam)
     } else {
-        false
+        (false, [0.0, 0.0, 1.7])
     };
 
-    // 2. Fetch `environment-resolver.vibe` and execute live probes inside `PoetSnapshot`.
-    let vibe_bytes = super::bytes(WORLD_GRID_VIBE_URL, 256 * 1024).await?;
-    let vibe_sha256 = super::hash(&vibe_bytes);
-    let vibe_src = String::from_utf8(vibe_bytes).map_err(super::err)?;
-
-    let (
-        probe_scale_near,
-        probe_scale_clipmap,
-        probe_river_tile,
-        probe_lake_tile,
-        probe_bay_tile,
-        probe_coast_tile,
-        probe_coast_emf,
-        probe_social_gate_ok,
-        probe_social_gate_grief_blocked,
-        probe_burrow_gate,
-    ) = if let Ok(mut w) = state.try_borrow_mut() {
-        let p_near = crate::policy::evaluate(&mut w.host, &vibe_src, "resolve_scale_level", &[json!(12.0)]).ok();
-        let p_clip = crate::policy::evaluate(&mut w.host, &vibe_src, "resolve_scale_level", &[json!(140.0)]).ok();
-        let p_river = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "resolve_neutral_tile_archetype",
-            &[json!(4.5), json!(0.0), json!(0.45), json!("river"), json!(false), json!(false), json!(0.0), json!(false)],
-        ).ok();
-        let p_lake = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "resolve_neutral_tile_archetype",
-            &[json!(5.0), json!(0.0), json!(0.08), json!("lake"), json!(false), json!(false), json!(0.0), json!(false)],
-        ).ok();
-        let p_bay = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "resolve_neutral_tile_archetype",
-            &[json!(1.5), json!(0.0), json!(0.05), json!("bay"), json!(false), json!(false), json!(0.0), json!(false)],
-        ).ok();
-        let p_coast = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "resolve_neutral_tile_archetype",
-            &[json!(6.0), json!(0.0), json!(0.05), json!("coastline"), json!(false), json!(false), json!(0.0), json!(false)],
-        ).ok();
-        let p_coast_emf = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "resolve_emf_surface",
-            &[json!("OrderArenosol"), json!("coastline"), json!(0.0), json!(0.0), json!(0.55), json!(0.10), json!(false)],
-        ).ok();
-        let p_soc_ok = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "validate_social_patch_gate",
-            &[json!(64.0), json!(32.0), json!(true), json!(true), json!(true)],
-        ).ok();
-        let p_soc_block = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "validate_social_patch_gate",
-            &[json!(64.0), json!(130.0), json!(true), json!(true), json!(true)],
-        ).ok();
-        let p_burrow = crate::policy::evaluate(
-            &mut w.host,
-            &vibe_src,
-            "validate_burrow_flood_gate",
-            &[json!(460.4), json!(457.5), json!(14.0)],
-        ).ok();
-        (p_near, p_clip, p_river, p_lake, p_bay, p_coast, p_coast_emf, p_soc_ok, p_soc_block, p_burrow)
-    } else {
-        (None, None, None, None, None, None, None, None, None, None)
-    };
-
-    // 3. Verify representative neutral grey 30 cm `.10d` prototypes (land, river, lake, bay, coastline, biogenic).
-    let sample_slugs = [
-        "flat-level",
-        "river-cut-bank",
-        "water-surface-riffle",
-        "lake-littoral-shelf",
-        "bay-mudflat",
-        "coastal-beach-swash",
-        "coastal-sea-cliff",
-        "biogenic-aperture",
-    ];
-    let mut verified_neutral_tiles = Vec::with_capacity(sample_slugs.len());
-    if super::instances::historical_epoch_year().is_none() {
-        for slug in sample_slugs {
-            let url = format!("/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/{slug}.10d");
-            if let Ok(raw) = super::bytes(&url, 256 * 1024).await {
-                let sha256 = super::hash(&raw);
-                let admitted = super::admission::check(slug, &raw).is_ok();
-                verified_neutral_tiles.push(VerifiedTilePrototype {
-                    slug: slug.to_string(),
-                    url,
-                    bytes: raw.len(),
-                    sha256,
-                    holographic_v2_admitted: admitted,
-                });
-            }
-        }
-    }
+    // 2. Initialize the real 5-ring toroidal clipmap tracker at the live camera origin.
+    // Zero cold-boot `.10d` base-tile HTTP downloads and zero dummy `.vibe` unit-test probes!
+    let clip_summary = update_world_grid_camera_origin(init_cam[0], init_cam[1], init_cam[2]);
+    let active_rings = clip_summary.active_ring_mask.count_ones() as usize;
 
     let receipt = WorldGridBootReceipt {
         schema: WORLD_GRID_SCHEMA.to_string(),
@@ -388,25 +644,121 @@ pub(super) async fn boot_world_grid_runtime(
         q42_quins,
         q42_admitted_to_host,
         vibe_url: WORLD_GRID_VIBE_URL.to_string(),
-        vibe_sha256,
-        vibe_bytes: vibe_src.len(),
+        vibe_sha256: String::new(),
+        vibe_bytes: 0,
         wgsl_bytes: WORLD_GRID_WGSL_SOURCE.len(),
         webgl2_uniform_profiles: CANONICAL_EMF_PROFILES_16.len(),
-        verified_neutral_tiles,
-        probe_scale_near,
-        probe_scale_clipmap,
-        probe_river_tile,
-        probe_lake_tile,
-        probe_bay_tile,
-        probe_coast_tile,
-        probe_coast_emf,
-        probe_social_gate_ok,
-        probe_social_gate_grief_blocked,
-        probe_burrow_gate,
+        active_clipmap_rings: active_rings,
+        cold_boot_10d_fetches: 0,
+        verified_neutral_tiles: Vec::new(),
+        probe_scale_near: None,
+        probe_scale_clipmap: None,
+        probe_river_tile: None,
+        probe_lake_tile: None,
+        probe_bay_tile: None,
+        probe_coast_tile: None,
+        probe_coast_emf: None,
+        probe_social_gate_ok: None,
+        probe_social_gate_grief_blocked: None,
+        probe_burrow_gate: None,
     };
 
     publish_world_grid_receipt(&receipt);
     Ok(receipt)
+}
+
+/// Lazily fetch and genuinely upload to `QualiaPortal` ONLY those neutral `30 cm` `.10d` base-tile
+/// prototypes actively requested by Ring 0 (`ToroidalClipmapState::pending_lazy_archetypes`).
+#[cfg(target_arch = "wasm32")]
+pub async fn stream_lazy_requested_morphology_tiles(
+    state: &super::Shared,
+) -> Result<usize, wasm_bindgen::JsValue> {
+    let pending = ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow_mut().take_pending_lazy_archetypes());
+    if pending.is_empty() {
+        return Ok(0);
+    }
+
+    let mut admitted_batch: Vec<(String, super::Asset, wasm_bindgen::JsValue)> = Vec::new();
+    for slug in pending {
+        let asset_id = format!("world-grid-neutral--{slug}");
+        let url = format!("/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/{slug}.10d");
+        let Ok(raw) = super::bytes(&url, 256 * 1024).await else {
+            continue;
+        };
+        if super::admission::check(&asset_id, &raw).is_err() {
+            continue;
+        }
+        let sha256 = super::hash(&raw);
+        let asset = super::Asset {
+            id: asset_id,
+            url,
+            colour: [0.52, 0.52, 0.52, 1.0],
+            sha256,
+            placements: Vec::new(),
+        };
+        if let Ok(packed) = super::boot::scene_asset_object(&asset, &raw) {
+            admitted_batch.push((slug, asset, packed));
+        }
+    }
+
+    if admitted_batch.is_empty() {
+        return Ok(0);
+    }
+
+    let mut uploaded_count = 0usize;
+    if let Ok(mut world) = state.try_borrow_mut() {
+        let assets_js = world
+            .resident_js_assets
+            .get_or_insert_with(js_sys::Array::new)
+            .clone();
+        let old_js_len = assets_js.length();
+        let old_len = world.scene.assets.len();
+        let mut newly_added_slugs = Vec::new();
+
+        for (slug, asset, packed) in admitted_batch {
+            if world.scene.assets.iter().any(|existing| existing.id == asset.id) {
+                newly_added_slugs.push(slug);
+                continue;
+            }
+            assets_js.push(&packed);
+            world.scene.assets.push(asset);
+            newly_added_slugs.push(slug);
+        }
+
+        if world.scene.assets.len() > old_len {
+            match world.portal.load_scene_assets(&assets_js) {
+                Ok(uploaded_js) => {
+                    if let Ok(s) = js_sys::JSON::stringify(&uploaded_js) {
+                        if let Some(txt) = s.as_string() {
+                            if let Ok(receipt) = serde_json::from_str::<Value>(&txt) {
+                                let scene = world.scene.clone();
+                                let _ = super::instances::bind_resident(
+                                    &mut world.portal,
+                                    &scene,
+                                    &receipt,
+                                    None,
+                                );
+                            }
+                        }
+                    }
+                    uploaded_count = newly_added_slugs.len();
+                    ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
+                        let mut st = cell.borrow_mut();
+                        for slug in &newly_added_slugs {
+                            st.mark_archetype_uploaded(slug);
+                        }
+                    });
+                }
+                Err(e) => {
+                    assets_js.set_length(old_js_len);
+                    world.scene.assets.truncate(old_len);
+                    return Err(e);
+                }
+            }
+        }
+    }
+
+    Ok(uploaded_count)
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -423,6 +775,9 @@ pub(super) fn publish_world_grid_receipt(receipt: &WorldGridBootReceipt) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::super::plenum_world::{
+        m64_crc32c, WorldPos64, M64_CONTAINER_MAGIC, M64_MODE_STRATA_COLUMN,
+    };
 
     #[test]
     fn gpu_structs_and_m64_reserved_roundtrip() {
@@ -444,9 +799,10 @@ mod tests {
             for sharp in [0.15_f32, 0.22, 0.35, 0.65, 0.90] {
                 let w_ab = seam_blend_weight_cpu(0.0, 1, 4, sharp, grain);
                 let w_ba = seam_blend_weight_cpu(0.0, 4, 1, sharp, grain);
-                // On the shared seam (edge_dist_uv = 0.0), tile A's weight toward B
-                // plus tile B's weight toward A equals 1.0 exactly!
-                assert!(((1.0 - w_ab) - w_ba).abs() < 1e-5, "seam conservation mismatch: w_ab={w_ab}, w_ba={w_ba}");
+                assert!(
+                    ((1.0 - w_ab) - w_ba).abs() < 1e-5,
+                    "seam conservation mismatch: w_ab={w_ab}, w_ba={w_ba}"
+                );
             }
         }
     }
@@ -467,5 +823,85 @@ mod tests {
         let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
         assert!((len - 1.0).abs() < 1e-5);
         assert!(n[1] > 0.9);
+    }
+
+    #[test]
+    fn five_ring_toroidal_clipmap_snaps_on_2x_cell_boundaries_and_lazily_queues_morphology() {
+        let mut clip = ToroidalClipmapState::new();
+        // 1. Cold boot over flat ground: 5 rings active, ZERO `.10d` base tiles queued!
+        let mut plenum = PlenumWorld::new(WorldPos64::new(0.0, 0.0, 0.0));
+        let boot_sum = clip.update_camera_with_plenum(10.0, 10.0, 1.8, &plenum);
+        assert_eq!(boot_sum.active_ring_mask, 0b1_1111);
+        assert!(boot_sum.ring0_morphology_active);
+        assert_eq!(boot_sum.active_morphology_instances, 0);
+        assert!(boot_sum.newly_queued_archetypes.is_empty());
+        assert!(clip.pending_lazy_archetypes.is_empty());
+
+        // Verify every ring origin is snapped strictly to `2 * cell_size_m`.
+        for ring in &clip.rings {
+            let snap = 2.0 * (ring.cell_size_m as f64);
+            let rem_x = (ring.snapped_origin_xz[0] / snap).fract().abs();
+            let rem_z = (ring.snapped_origin_xz[1] / snap).fract().abs();
+            assert!(rem_x < 1e-6 || (1.0 - rem_x) < 1e-6);
+            assert!(rem_z < 1e-6 || (1.0 - rem_z) < 1e-6);
+        }
+
+        // 2. Ascending above 96 m deactivates Ring 0 (`30 cm` morphology) automatically.
+        let high_sum = clip.update_camera_origin(10.0, 10.0, 180.0);
+        assert!(!high_sum.ring0_morphology_active);
+        assert_eq!(high_sum.active_ring_mask & 1, 0);
+        assert_ne!(high_sum.active_ring_mask & 0b1_1110, 0);
+
+        // 3. Mount a 16x16 `.m64` river riffle & cut-bank grid and descend to 2.0 m:
+        // Ring 0 detects flowing riffle water and lazily queues `"water-surface-riffle"`!
+        let total = 64 + 64 + 256 * 64;
+        let mut raw = vec![0u8; total];
+        raw[0..4].copy_from_slice(&M64_CONTAINER_MAGIC);
+        raw[4..8].copy_from_slice(&2u32.to_le_bytes());
+        raw[8..16].copy_from_slice(&64u64.to_le_bytes());
+        raw[16..24].copy_from_slice(&(total as u64).to_le_bytes());
+        raw[24..28].copy_from_slice(&(-35.3240_f32).to_le_bytes());
+        raw[28..32].copy_from_slice(&148.9480_f32.to_le_bytes());
+        raw[32..36].copy_from_slice(&0.0_f32.to_le_bytes());
+        raw[36..40].copy_from_slice(&1.0_f32.to_le_bytes());
+        raw[40..48].copy_from_slice(&64u64.to_le_bytes());
+        raw[48..56].copy_from_slice(&1u64.to_le_bytes());
+        let mut hdr_in = Vec::with_capacity(60);
+        hdr_in.extend_from_slice(&raw[0..56]);
+        hdr_in.extend_from_slice(&raw[60..64]);
+        let h_crc = m64_crc32c(&hdr_in);
+        raw[56..60].copy_from_slice(&h_crc.to_le_bytes());
+        {
+            let row = &mut raw[64..128];
+            row[24..32].copy_from_slice(&128u64.to_le_bytes());
+            row[32..36].copy_from_slice(&((256 * 64) as u32).to_le_bytes());
+            row[36..40].copy_from_slice(&256u32.to_le_bytes());
+            row[40..44].copy_from_slice(&7844u32.to_le_bytes());
+            row[46] = M64_MODE_STRATA_COLUMN;
+            let r_crc = m64_crc32c(&row[..60]);
+            row[60..64].copy_from_slice(&r_crc.to_le_bytes());
+        }
+        for i in 0..256 {
+            let rec = &mut raw[128 + i * 64..128 + (i + 1) * 64];
+            rec[0..4].copy_from_slice(&500i32.to_le_bytes());
+            rec[6..8].copy_from_slice(&450u16.to_le_bytes()); // 0.45 m riffle depth
+            rec[8..10].copy_from_slice(&520i16.to_le_bytes()); // 0.52 m/s riffle flow
+            rec[52..54].copy_from_slice(&35u16.to_le_bytes());
+            let c_crc = m64_crc32c(&rec[..60]);
+            rec[60..64].copy_from_slice(&c_crc.to_le_bytes());
+        }
+        plenum
+            .mount_m64_bytes("riffle-patch", [-20.0, -20.0], [20.0, 20.0], &raw)
+            .unwrap();
+
+        let near_sum = clip.update_camera_with_plenum(0.0, 0.0, 2.0, &plenum);
+        assert_eq!(
+            near_sum.dominant_epistemic_confidence,
+            Some(EpistemicConfidence::SurveyedLidar)
+        );
+        assert!(near_sum.active_morphology_instances > 0);
+        assert!(near_sum
+            .newly_queued_archetypes
+            .contains(&"water-surface-riffle".to_string()));
     }
 }

@@ -4,11 +4,9 @@ Matches the path routing of tooling/world_server.py and tooling/aaa_review_serve
 - /             -> site/*
 - /publication/ -> publication/generated/*
 - /data/        -> data/*
-- /evidence/    -> evidence/*
-- /plans/       -> plans/*
-- /migration/   -> migration/*
 - /recipes/     -> recipes/*
 - /schemas/     -> schemas/*
+- /packages/    -> packages/* (when present)
 
 Leaves all binary, JSON, Vibe, Q42, 10D, and WASM files byte-for-byte untouched so
 runtime SHA-256 verification in native/world-host and copy_aaa_review.py passes.
@@ -32,13 +30,16 @@ MAX_ASSET_BYTES = 25 * 1024 * 1024
 
 MOUNT_DIRS = [
     ("data", "data"),
-    ("evidence", "evidence"),
-    ("plans", "plans"),
-    ("migration", "migration"),
     ("recipes", "recipes"),
     ("schemas", "schemas"),
     ("packages", "packages"),
 ]
+if os.environ.get("WEBIZEN_INCLUDE_DEV_MOUNTS") == "1":
+    MOUNT_DIRS.extend([
+        ("evidence", "evidence"),
+        ("plans", "plans"),
+        ("migration", "migration"),
+    ])
 
 HEADERS = """\
 /*
@@ -46,27 +47,66 @@ HEADERS = """\
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Resource-Policy: same-origin
+
+/
   Cache-Control: public, max-age=0, must-revalidate
 
-/*.wasm
+/*/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pkg/native-world/runtime-identity.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pkg/native-world/*.wasm
   Content-Type: application/wasm
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
 /*.10d
   Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.q42
   Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
+
+/publication/*.q42
+  Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.hmc
   Content-Type: application/octet-stream
   Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.m64
+  Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.qac
+  Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.ktx2
+  Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.f32
   Content-Type: application/octet-stream
   Accept-Ranges: bytes
+  Cache-Control: public, max-age=31536000, immutable
 
 /*.vibe
   Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
 
 /packages/*
   Accept-Ranges: bytes
@@ -159,6 +199,8 @@ def rewrite_html(html_path: Path) -> None:
         return f"{prefix}{quote}{rel_url(rel_dir, val)}{quote}"
 
     text = re.sub(r'(\bfrom\s+)(["\'])(/[^"\']+)\2', replace_import, text)
+    text = re.sub(r'(\binit\s*\(\s*)(["\'])(/pkg/[^"\']+)\2', replace_import, text)
+    text = re.sub(r'(\bmodule_or_path\s*:\s*)(["\'])(/pkg/[^"\']+)\2', replace_import, text)
     html_path.write_text(text, encoding="utf-8")
 
 

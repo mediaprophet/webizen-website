@@ -237,14 +237,31 @@ pub async fn boot() -> Result<(), JsValue> {
     let rect = canvas.get_bounding_client_rect();
     let base_w = if rect.width() > 0. { rect.width() } else { 640. };
     let base_h = if rect.height() > 0. { rect.height() } else { 480. };
-    canvas.set_width((base_w * pre_dpr) as u32);
-    canvas.set_height((base_h * pre_dpr) as u32);
+    let (pre_w, pre_h) = super::graphics::clamp_render_dimensions(
+        base_w,
+        base_h,
+        pre_dpr,
+        pre_budget.max_render_dim,
+    );
+    canvas.set_width(pre_w);
+    canvas.set_height(pre_h);
     let mut graphics_init =
         super::graphics::initialise_with_query(canvas.clone(), &query).await?;
     let canvas = graphics_init.canvas.clone();
-    let dpr = super::graphics::clamp_dpr(raw_dpr, settings_max_dpr, &graphics_init.tier_budget);
-    let clamped_w = (base_w * dpr).max(1.) as u32;
-    let clamped_h = (base_h * dpr).max(1.) as u32;
+    let live_boot_raw_dpr = web_sys::window()
+        .map(|win| win.device_pixel_ratio())
+        .unwrap_or(raw_dpr);
+    let dpr = super::graphics::clamp_dpr(
+        live_boot_raw_dpr,
+        settings_max_dpr,
+        &graphics_init.tier_budget,
+    );
+    let (clamped_w, clamped_h) = super::graphics::clamp_render_dimensions(
+        base_w,
+        base_h,
+        dpr,
+        graphics_init.tier_budget.max_render_dim,
+    );
     let dpr_changed = clamped_w != canvas.width() || clamped_h != canvas.height();
     if dpr_changed {
         canvas.set_width(clamped_w);
@@ -258,6 +275,8 @@ pub async fn boot() -> Result<(), JsValue> {
         .as_deref()
         .unwrap_or("");
     let mut portal = QualiaPortal::new(canvas.clone())?;
+    portal.set_max_texture_dimension(graphics_init.tier_budget.max_texture_dim);
+    portal.set_camera_far_plane(250_000.0);
     if dpr_changed {
         portal.resize(canvas.clone(), clamped_w, clamped_h)?;
     }
@@ -317,10 +336,21 @@ pub async fn boot() -> Result<(), JsValue> {
         let packed: Vec<f32> = probes.into_iter().flatten().collect();
         portal.set_environment_probe_data(&packed, &rgb)?;
     }
-    portal.set_shadows_enabled(true);
-    // Keep full-screen multi-pass SSAO on Tier A Desktop WebGPU only; skip extra full-res
-    // SSAO passes on mobile/laptop WebGPU & WebGL2 to preserve interactive 60 FPS headroom.
-    portal.set_screen_space_ao_enabled(!graphics_init.is_mobile && backend == "webgpu");
+    let is_discrete_tier_a = graphics_init.device_tier
+        == super::graphics::DeviceTier::TierA_DesktopWebGPU
+        && !graphics_init.is_integrated_laptop
+        && backend == "webgpu";
+    let tier_water_quality: u32 = if is_discrete_tier_a {
+        2
+    } else if backend == "webgpu" && !graphics_init.is_mobile {
+        graphics_init.tier_budget.water_quality.min(1)
+    } else {
+        0
+    };
+    portal.set_shadows_enabled(backend == "webgpu");
+    // Gate full-screen multi-pass SSAO strictly on discrete workstation TierA WebGPU
+    // (never on Dell/laptop integrated GPUs, mobile WebGPU, or WebGL2).
+    portal.set_screen_space_ao_enabled(is_discrete_tier_a);
     let temporal_override = query
         .trim_start_matches('?')
         .split('&')
@@ -333,8 +363,8 @@ pub async fn boot() -> Result<(), JsValue> {
         .and_then(|w| w.match_media("(prefers-reduced-motion: reduce)").ok().flatten())
         .map(|m| m.matches())
         .unwrap_or(false);
-    let enable_temporal_cie_xyz =
-        temporal_override.unwrap_or(backend == "webgpu" && !reduced_motion_pre);
+    let enable_temporal_cie_xyz = temporal_override
+        .unwrap_or(backend == "webgpu" && !graphics_init.is_mobile && !reduced_motion_pre);
     portal.set_auto_temporal_enabled(enable_temporal_cie_xyz);
     super::play::configure_plenum_gpu_backend(backend == "webgpu", graphics_init.is_mobile);
     if let Some(win) = web_sys::window() {
@@ -427,7 +457,10 @@ pub async fn boot() -> Result<(), JsValue> {
         append_space_camp_enhancement_assets(&host, &mut scene);
     }
     // Celestial globes Range in when ScaleRegime leaves LocalEnu (with mathematical cold-boot sphere synthesis).
-    let parsed_water = super::scene_q42::water_from_bytes(&water_raw).map_err(err)?;
+    let mut parsed_water = super::scene_q42::water_from_bytes(&water_raw).map_err(err)?;
+    if let Some(ref mut hyd) = parsed_water.hydrology {
+        hyd.quality_tier = hyd.quality_tier.min(tier_water_quality);
+    }
     let water_format = if water_raw.starts_with(b"QBDL") {
         "hmc"
     } else {
@@ -496,6 +529,12 @@ pub async fn boot() -> Result<(), JsValue> {
         None
     };
     let texture_receipts = super::textures::hydrate(&mut portal, &scene.textures).await?;
+    if let Some(skipped) = texture_receipts["skipped_count"].as_u64().filter(|&n| n > 0) {
+        super::graphics::record_boot_phase(
+            "textures-fallback-skipped",
+            Some(&format!("skipped={skipped};backend={backend}")),
+        );
+    }
     let mut total_bytes = 0usize;
     let mut pointer_sha256 = String::new();
     let mut overlapping = Vec::new();
@@ -583,7 +622,14 @@ pub async fn boot() -> Result<(), JsValue> {
         &"__webizenNativeUpload".into(),
         &uploaded,
     )?;
-    if texture_bindings > 0 && upload_receipt["material_pipeline"].as_bool() != Some(true) {
+    let resident_textures = texture_receipts["native_resident_count"]
+        .as_u64()
+        .unwrap_or(texture_bindings as u64);
+    if backend == "webgpu"
+        && resident_textures > 0
+        && texture_bindings > 0
+        && upload_receipt["material_pipeline"].as_bool() != Some(true)
+    {
         return Err(err(
             "Native textured scene could not bind its actual material pipeline",
         ));
@@ -624,7 +670,17 @@ pub async fn boot() -> Result<(), JsValue> {
         .as_f64()
         .unwrap_or(0.) as u64;
     if got_indices != authored_triangles * 3 {
-        return Err(err("Native GPU admission reduced the authored scene; use the reading view while a smaller native scene is prepared"));
+        if backend == "webgpu" {
+            return Err(err("Native GPU admission reduced the authored scene; use the reading view while a smaller native scene is prepared"));
+        }
+        web_sys::console::warn_1(
+            &format!(
+                "[webizen::boot] WebGL2/fallback mesh decimated from {} to {} indices within fallback cap",
+                authored_triangles * 3,
+                got_indices
+            )
+            .into(),
+        );
     }
     if !ewm_streaming {
         if let Some(expected) = scene.triangle_count {
@@ -671,6 +727,18 @@ pub async fn boot() -> Result<(), JsValue> {
     );
     if let Some(ref water) = scene.water {
         super::apply_scene_water(&mut portal, water, &settings)?;
+        if water.hydrology.is_none() {
+            let cfg = &settings["water"];
+            portal.set_water_surface(
+                0.11_f32,
+                0.16_f32,
+                0.09_f32,
+                0.66_f32,
+                cfg["amplitude"].as_f64().unwrap_or(0.025).max(0.048) as f32,
+                cfg["frequency"].as_f64().unwrap_or(1.0).max(2.15) as f32,
+                tier_water_quality,
+            );
+        }
         let water_y = water.positions.get(1).copied().unwrap_or(0.94);
         let mut occlusion_samples = 0usize;
         for z_i in -80..=80 {
@@ -936,20 +1004,42 @@ pub async fn boot() -> Result<(), JsValue> {
         );
         super::hmc_zone_loader::spawn_community_grounds_hmc_streamer(state.clone());
     }
+    super::anvil_output_guard::with_shared_runtime_mut(|rt| {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let _ = rt.sync_world(&mut w);
+            rt.evaluate_world_frame(&mut w, super::now(), 16.67);
+            w.receipt["anvil_output_guard"] = rt.to_receipt_json();
+        }
+    });
     let s = state.clone();
+    let resize_budget = graphics_init.tier_budget;
     event(
         web_sys::window().unwrap().unchecked_ref(),
         "resize",
         move |_| {
-            let mut w = s.borrow_mut();
+            let Ok(mut w) = s.try_borrow_mut() else {
+                return;
+            };
+            let live_raw_dpr = web_sys::window()
+                .map(|win| win.device_pixel_ratio())
+                .unwrap_or(1.0);
+            let live_dpr = super::graphics::clamp_dpr(
+                live_raw_dpr,
+                settings_max_dpr,
+                &resize_budget,
+            ) * super::anvil_output_guard::active_governor_dpr_scale();
             let rect = w.canvas.get_bounding_client_rect();
-            let c = w.canvas.clone();
-            if let Err(e) = w.portal.resize(
-                c,
-                (rect.width().max(1.) * dpr) as u32,
-                (rect.height().max(1.) * dpr) as u32,
-            ) {
-                show_error(e)
+            let (target_w, target_h) = super::graphics::clamp_render_dimensions(
+                rect.width(),
+                rect.height(),
+                live_dpr,
+                resize_budget.max_render_dim,
+            );
+            if target_w != w.canvas.width() || target_h != w.canvas.height() {
+                let c = w.canvas.clone();
+                if let Err(e) = w.portal.resize(c, target_w, target_h) {
+                    show_error(e);
+                }
             }
         },
     )?;

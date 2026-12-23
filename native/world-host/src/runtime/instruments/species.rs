@@ -1029,7 +1029,7 @@ pub fn vocalize_species_call(qac_url: &str, distance_m: f32) -> SpatialAudioDisp
         let gain = dispatch.gain;
         let lowpass_hz = dispatch.lowpass_hz;
         wasm_bindgen_futures::spawn_local(async move {
-            if let Err(e) = play_qac_spatial_wasm(&url, gain, lowpass_hz).await {
+            if let Err(e) = play_qac_spatial_wasm(&url, gain, lowpass_hz, None).await {
                 web_sys::console::warn_1(&e);
             }
         });
@@ -1037,51 +1037,232 @@ pub fn vocalize_species_call(qac_url: &str, distance_m: f32) -> SpatialAudioDisp
     dispatch
 }
 
+/// Opt-in 3D HRTF spatial `.qac` vocalization at known world positions (`caller_pos`, `listener_pos`, `listener_yaw`).
+/// Routes audio through a WebAudio `PannerNode` (`panningModel = "HRTF"`, `distanceModel = "inverse"`,
+/// `refDistance = 4.0`, `maxDistance = 95.0`) and `-6.0 dBFS` `DynamicsCompressorNode` master limiter.
+pub fn vocalize_species_call_at(
+    qac_url: &str,
+    caller_pos: [f32; 3],
+    listener_pos: [f32; 3],
+    listener_yaw: f32,
+) -> SpatialAudioDispatch {
+    let dx = caller_pos[0] - listener_pos[0];
+    let dy = caller_pos[1] - listener_pos[1];
+    let dz = caller_pos[2] - listener_pos[2];
+    let dist_m = (dx * dx + dy * dy + dz * dz).sqrt();
+    let dispatch = vocalize_species_call_with_opt_in(qac_url, dist_m, is_audio_opt_in_granted());
+    #[cfg(target_arch = "wasm32")]
+    if dispatch.audible && dist_m < 95.0 {
+        let url = dispatch.qac_url.clone();
+        let gain = dispatch.gain;
+        let lowpass_hz = dispatch.lowpass_hz;
+        let pose = (caller_pos, listener_pos, listener_yaw);
+        wasm_bindgen_futures::spawn_local(async move {
+            if let Err(e) = play_qac_spatial_wasm(&url, gain, lowpass_hz, Some(pose)).await {
+                web_sys::console::warn_1(&e);
+            }
+        });
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = listener_yaw;
+    dispatch
+}
+
+/// Pure-Rust environmental soundscape gain law (`AUD-03`):
+/// - Silences creek & wind (`0.0`) immediately when outside `ScaleRegime::LocalEnu` (outer space!)
+///   or when `altitude_m >= 1,800.0 m`.
+/// - Smoothly tapers canopy wind and ambient master gain to `0.0` between `250 m` and `1,800 m` altitude.
+/// - Attenuates the `420 Hz` Cotter creek layer smoothly with horizontal distance from `catchment_river_x(z)`.
+pub fn compute_bush_soundscape_gains(
+    in_local_enu: bool,
+    altitude_m: f64,
+    river_distance_m: f64,
+    base_gain: f64,
+) -> (f64, f64, f64) {
+    if !in_local_enu || !altitude_m.is_finite() || altitude_m >= 1_800.0 || base_gain <= 0.0 {
+        return (0.0, 0.0, 0.0);
+    }
+    let alt = altitude_m.max(0.0);
+    let alt_t = ((alt - 250.0) / (1_800.0 - 250.0)).clamp(0.0, 1.0);
+    let alt_smooth = 1.0 - alt_t * alt_t * (3.0 - 2.0 * alt_t);
+    let master = (base_gain * alt_smooth).clamp(0.0, 0.25);
+
+    let rdist = if river_distance_m.is_finite() {
+        river_distance_m.abs()
+    } else {
+        250.0
+    };
+    let creek_dist_att = if rdist >= 180.0 {
+        0.0
+    } else {
+        let inv = 1.0 / (1.0 + (rdist / 22.0).powi(2));
+        let edge_t = ((rdist - 90.0) / 90.0).clamp(0.0, 1.0);
+        inv * (1.0 - edge_t * edge_t)
+    };
+    let creek_alt_t = ((alt - 35.0) / 145.0).clamp(0.0, 1.0);
+    let creek_layer = (creek_dist_att * (1.0 - creek_alt_t)).clamp(0.0, 1.0);
+    let wind_layer = (0.75 + 0.25 * (alt / 180.0).clamp(0.0, 1.0)).clamp(0.0, 1.0);
+    (master, creek_layer, wind_layer)
+}
+
 #[cfg(target_arch = "wasm32")]
-async fn play_qac_spatial_wasm(qac_url: &str, gain: f32, lowpass_hz: f32) -> Result<(), JsValue> {
+const MAX_QAC_LRU_BUFFERS: usize = 24;
+#[cfg(target_arch = "wasm32")]
+const ACOUSTIC_SPL_CAP_LINEAR: f64 = 0.501187; // -6.0 dBFS peak headroom
+
+#[cfg(target_arch = "wasm32")]
+fn set_audio_param_value(node: &JsValue, param_name: &str, value: f64) {
+    if let Ok(param) = js_sys::Reflect::get(node, &param_name.into()) {
+        if param.is_object() {
+            let _ = js_sys::Reflect::set(&param, &"value".into(), &JsValue::from_f64(value));
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn set_3d_audio_position(target: &JsValue, x: f32, y: f32, z: f32) {
+    let has_pos_x = js_sys::Reflect::get(target, &"positionX".into())
+        .map(|v| v.is_object())
+        .unwrap_or(false);
+    if has_pos_x {
+        set_audio_param_value(target, "positionX", x as f64);
+        set_audio_param_value(target, "positionY", y as f64);
+        set_audio_param_value(target, "positionZ", z as f64);
+    } else if let Ok(set_pos) = js_sys::Reflect::get(target, &"setPosition".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        let _ = set_pos.call3(
+            target,
+            &JsValue::from_f64(x as f64),
+            &JsValue::from_f64(y as f64),
+            &JsValue::from_f64(z as f64),
+        );
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn sync_audio_listener_pose(ctx: &JsValue, listener_pos: [f32; 3], listener_yaw: f32) {
+    let Ok(listener) = js_sys::Reflect::get(ctx, &"listener".into()) else {
+        return;
+    };
+    if !listener.is_object() {
+        return;
+    }
+    set_3d_audio_position(&listener, listener_pos[0], listener_pos[1], listener_pos[2]);
+    let fwd_x = -listener_yaw.sin() as f64;
+    let fwd_z = -listener_yaw.cos() as f64;
+    let has_fwd_x = js_sys::Reflect::get(&listener, &"forwardX".into())
+        .map(|v| v.is_object())
+        .unwrap_or(false);
+    if has_fwd_x {
+        set_audio_param_value(&listener, "forwardX", fwd_x);
+        set_audio_param_value(&listener, "forwardY", 0.0);
+        set_audio_param_value(&listener, "forwardZ", fwd_z);
+        set_audio_param_value(&listener, "upX", 0.0);
+        set_audio_param_value(&listener, "upY", 1.0);
+        set_audio_param_value(&listener, "upZ", 0.0);
+    } else if let Ok(set_ori) = js_sys::Reflect::get(&listener, &"setOrientation".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        let args = js_sys::Array::new();
+        args.push(&JsValue::from_f64(fwd_x));
+        args.push(&JsValue::from_f64(0.0));
+        args.push(&JsValue::from_f64(fwd_z));
+        args.push(&JsValue::from_f64(0.0));
+        args.push(&JsValue::from_f64(1.0));
+        args.push(&JsValue::from_f64(0.0));
+        let _ = set_ori.apply(&listener, &args);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn lookup_cached_qac_buffer(qac_url: &str) -> Option<JsValue> {
+    SHARED_AUDIO.with(|a| {
+        let mut st = a.borrow_mut();
+        if let Some(idx) = st.qac_cache.iter().position(|(k, _)| k == qac_url) {
+            let entry = st.qac_cache.remove(idx);
+            let buf = entry.1.clone();
+            st.qac_cache.push(entry);
+            Some(buf)
+        } else {
+            None
+        }
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn store_cached_qac_buffer(qac_url: &str, buf: &JsValue) {
+    SHARED_AUDIO.with(|a| {
+        let mut st = a.borrow_mut();
+        st.qac_cache.retain(|(k, _)| k != qac_url);
+        if st.qac_cache.len() >= MAX_QAC_LRU_BUFFERS {
+            st.qac_cache.remove(0);
+        }
+        st.qac_cache.push((qac_url.to_string(), buf.clone()));
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn get_or_decode_qac_audio_buffer(ctx: &JsValue, qac_url: &str) -> Result<JsValue, JsValue> {
+    if let Some(cached) = lookup_cached_qac_buffer(qac_url) {
+        return Ok(cached);
+    }
     let raw = super::super::bytes(qac_url, 16 * 1024 * 1024).await?;
     let mut reader = qualia_core_db::QualiaPortal::new_qac_reader();
     let meta_js = reader.load_qac(&raw, 0)?;
-    let meta_str = js_sys::JSON::stringify(&meta_js)?
-        .as_string()
-        .ok_or_else(|| err("Invalid QAC metadata"))?;
-    let meta: serde_json::Value = serde_json::from_str(&meta_str).map_err(err)?;
-    let sample_rate = meta["sample_rate_hz"].as_f64().unwrap_or(44_100.0).clamp(8_000.0, 192_000.0);
-    let record_count = meta["record_count"].as_u64().unwrap_or(0).min(48_000 * 12) as u32;
+    let sr_hz = reader.qac_sample_rate_hz();
+    let sample_rate = (if sr_hz > 0 { sr_hz as f64 } else { 44_100.0 }).clamp(8_000.0, 192_000.0);
+    let record_count = js_sys::Reflect::get(&meta_js, &"record_count".into())
+        .ok()
+        .and_then(|v| {
+            v.as_f64()
+                .map(|n| n as u64)
+                .or_else(|| v.as_string().and_then(|s| s.parse::<u64>().ok()))
+        })
+        .unwrap_or(48_000 * 12)
+        .min(48_000 * 12) as u32;
     if record_count == 0 {
         return Err(err("QAC call contains zero audio records"));
     }
-    let win_js = reader.qac_window("0", record_count, 0)?;
-    let win_str = js_sys::JSON::stringify(&win_js)?
-        .as_string()
-        .ok_or_else(|| err("Invalid QAC window"))?;
-    let win: serde_json::Value = serde_json::from_str(&win_str).map_err(err)?;
-    let samples_arr = win["samples"]
-        .as_array()
-        .ok_or_else(|| err("QAC window missing PCM samples"))?;
-    let samples: Vec<f32> = samples_arr
-        .iter()
-        .filter_map(|v| v.as_f64().map(|f| f as f32))
-        .collect();
+    let samples = reader.qac_samples_f32("0", record_count, 0)?;
     if samples.is_empty() {
-        return Err(err("QAC window yielded empty PCM buffer"));
+        return Err(err("QAC call yielded empty PCM f32 slice"));
     }
 
-    let ctx = acquire_shared_audio_context(true)?;
-
     let create_buf: js_sys::Function =
-        js_sys::Reflect::get(&ctx, &"createBuffer".into())?.dyn_into()?;
+        js_sys::Reflect::get(ctx, &"createBuffer".into())?.dyn_into()?;
     let buf = create_buf.call3(
-        &ctx,
+        ctx,
         &JsValue::from_f64(1.0),
         &JsValue::from_f64(samples.len() as f64),
         &JsValue::from_f64(sample_rate),
     )?;
-    let get_channel: js_sys::Function =
-        js_sys::Reflect::get(&buf, &"getChannelData".into())?.dyn_into()?;
-    let ch_val = get_channel.call1(&buf, &JsValue::from_f64(0.0))?;
-    let f32_arr: js_sys::Float32Array = ch_val.dyn_into()?;
-    f32_arr.copy_from(&samples);
+    if let Ok(copy_to_ch) = js_sys::Reflect::get(&buf, &"copyToChannel".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        // SAFETY: `view` is consumed synchronously inside `copyToChannel` before any allocation.
+        let view = unsafe { js_sys::Float32Array::view(&samples) };
+        let _ = copy_to_ch.call2(&buf, &view, &JsValue::from_f64(0.0));
+    } else {
+        let get_channel: js_sys::Function =
+            js_sys::Reflect::get(&buf, &"getChannelData".into())?.dyn_into()?;
+        let ch_val = get_channel.call1(&buf, &JsValue::from_f64(0.0))?;
+        let f32_arr: js_sys::Float32Array = ch_val.dyn_into()?;
+        f32_arr.copy_from(&samples);
+    }
+    store_cached_qac_buffer(qac_url, &buf);
+    Ok(buf)
+}
+
+#[cfg(target_arch = "wasm32")]
+async fn play_qac_spatial_wasm(
+    qac_url: &str,
+    gain: f32,
+    lowpass_hz: f32,
+    spatial_pose: Option<([f32; 3], [f32; 3], f32)>,
+) -> Result<(), JsValue> {
+    let (ctx, out_bus) = acquire_shared_audio_output(true)?;
+    let buf = get_or_decode_qac_audio_buffer(&ctx, qac_url).await?;
 
     let create_src: js_sys::Function =
         js_sys::Reflect::get(&ctx, &"createBufferSource".into())?.dyn_into()?;
@@ -1092,25 +1273,63 @@ async fn play_qac_spatial_wasm(qac_url: &str, gain: f32, lowpass_hz: f32) -> Res
         js_sys::Reflect::get(&ctx, &"createBiquadFilter".into())?.dyn_into()?;
     let filter = create_filter.call0(&ctx)?;
     js_sys::Reflect::set(&filter, &"type".into(), &"lowpass".into())?;
-    let freq_param = js_sys::Reflect::get(&filter, &"frequency".into())?;
-    js_sys::Reflect::set(&freq_param, &"value".into(), &JsValue::from_f64(lowpass_hz as f64))?;
+    set_audio_param_value(&filter, "frequency", lowpass_hz as f64);
 
     let create_gain: js_sys::Function =
         js_sys::Reflect::get(&ctx, &"createGain".into())?.dyn_into()?;
     let gain_node = create_gain.call0(&ctx)?;
-    let gain_param = js_sys::Reflect::get(&gain_node, &"gain".into())?;
-    js_sys::Reflect::set(&gain_param, &"value".into(), &JsValue::from_f64(gain as f64))?;
 
-    let dest = js_sys::Reflect::get(&ctx, &"destination".into())?;
-    let connect_src: js_sys::Function =
-        js_sys::Reflect::get(&src, &"connect".into())?.dyn_into()?;
-    connect_src.call1(&src, &filter)?;
-    let connect_flt: js_sys::Function =
-        js_sys::Reflect::get(&filter, &"connect".into())?.dyn_into()?;
-    connect_flt.call1(&filter, &gain_node)?;
-    let connect_gain: js_sys::Function =
-        js_sys::Reflect::get(&gain_node, &"connect".into())?.dyn_into()?;
-    connect_gain.call1(&gain_node, &dest)?;
+    js_sys::Reflect::get(&src, &"connect".into())?
+        .dyn_into::<js_sys::Function>()?
+        .call1(&src, &filter)?;
+
+    let mut routed_3d = false;
+    if let Some((caller_pos, listener_pos, listener_yaw)) = spatial_pose {
+        sync_audio_listener_pose(&ctx, listener_pos, listener_yaw);
+        if let Ok(create_panner) = js_sys::Reflect::get(&ctx, &"createPanner".into())
+            .and_then(|v| v.dyn_into::<js_sys::Function>())
+        {
+            if let Ok(panner) = create_panner.call0(&ctx) {
+                let _ = js_sys::Reflect::set(&panner, &"panningModel".into(), &"HRTF".into());
+                let _ = js_sys::Reflect::set(&panner, &"distanceModel".into(), &"inverse".into());
+                let _ = js_sys::Reflect::set(&panner, &"refDistance".into(), &JsValue::from_f64(4.0));
+                let _ = js_sys::Reflect::set(&panner, &"maxDistance".into(), &JsValue::from_f64(95.0));
+                let _ = js_sys::Reflect::set(&panner, &"rolloffFactor".into(), &JsValue::from_f64(1.0));
+                set_3d_audio_position(&panner, caller_pos[0], caller_pos[1], caller_pos[2]);
+
+                let dx = caller_pos[0] - listener_pos[0];
+                let dy = caller_pos[1] - listener_pos[1];
+                let dz = caller_pos[2] - listener_pos[2];
+                let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+                let horizon_t = ((dist - 4.0) / (95.0 - 4.0)).clamp(0.0, 1.0);
+                let horizon_taper = (1.0 - horizon_t * horizon_t) as f64;
+                set_audio_param_value(&gain_node, "gain", ACOUSTIC_SPL_CAP_LINEAR * horizon_taper);
+
+                js_sys::Reflect::get(&filter, &"connect".into())?
+                    .dyn_into::<js_sys::Function>()?
+                    .call1(&filter, &panner)?;
+                js_sys::Reflect::get(&panner, &"connect".into())?
+                    .dyn_into::<js_sys::Function>()?
+                    .call1(&panner, &gain_node)?;
+                routed_3d = true;
+            }
+        }
+    }
+
+    if !routed_3d {
+        set_audio_param_value(
+            &gain_node,
+            "gain",
+            (gain as f64 * ACOUSTIC_SPL_CAP_LINEAR).clamp(0.0, ACOUSTIC_SPL_CAP_LINEAR),
+        );
+        js_sys::Reflect::get(&filter, &"connect".into())?
+            .dyn_into::<js_sys::Function>()?
+            .call1(&filter, &gain_node)?;
+    }
+
+    js_sys::Reflect::get(&gain_node, &"connect".into())?
+        .dyn_into::<js_sys::Function>()?
+        .call1(&gain_node, &out_bus)?;
 
     let start_fn: js_sys::Function = js_sys::Reflect::get(&src, &"start".into())?.dyn_into()?;
     start_fn.call0(&src)?;
@@ -1361,10 +1580,10 @@ pub fn render_species_card_html_with_lens(
     let zone = escape_html(&entry.ecological_zone);
     let catchment_zone = escape_html(&entry.catchment_zone);
     let repo_url = escape_html(&entry.intenteco_repo_url);
-    let q42_url = escape_html(&entry.taxon_q42_url);
+    let q42_url = escape_html(&resolve_intenteco_public_href(&entry.taxon_q42_url));
     let hmc_url = escape_html(&entry.hmc_package_url);
-    let canonical_url = escape_html(&entry.url);
-    let emf_url = escape_html(&entry.field_emf_url);
+    let canonical_url = escape_html(&resolve_intenteco_public_href(&entry.url));
+    let emf_url = escape_html(&resolve_intenteco_public_href(&entry.field_emf_url));
 
     let mut html = String::with_capacity(2048);
     let _ = write!(
@@ -1667,6 +1886,24 @@ impl FieldGuideDiscovery {
     }
 }
 
+fn resolve_intenteco_public_href(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if let Some(rest) = trimmed.strip_prefix("/intenteco/") {
+        if let Some((slug, sub)) = rest.split_once('/') {
+            if !slug.is_empty()
+                && !sub.is_empty()
+                && !slug.contains("..")
+                && !sub.contains("..")
+                && !slug.contains('\\')
+                && !sub.contains('\\')
+            {
+                return format!("https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}");
+            }
+        }
+    }
+    trimmed.to_string()
+}
+
 fn is_safe_href(raw: &str) -> bool {
     let trimmed = raw.trim();
     if trimmed.is_empty() || trimmed.contains("..") || trimmed.contains('\\') {
@@ -1910,16 +2147,16 @@ pub fn render_field_guide_drawer_html(
 
         html.push_str("</div><footer class=\"fg-links\">");
         if is_safe_href(&entry.taxon_q42_url) {
-            let u = escape_html(&entry.taxon_q42_url);
-            let _ = write!(html, "<a href=\"{u}\">taxon.q42</a>");
+            let u = escape_html(&resolve_intenteco_public_href(&entry.taxon_q42_url));
+            let _ = write!(html, "<a href=\"{u}\" target=\"_blank\" rel=\"noopener\">taxon.q42</a>");
         }
         if is_safe_href(&entry.hmc_package_url) {
             let u = escape_html(&entry.hmc_package_url);
             let _ = write!(html, " · <a href=\"{u}\" target=\"_blank\" rel=\"noopener\">.hmc / dist</a>");
         }
         if is_safe_href(&entry.field_emf_url) {
-            let u = escape_html(&entry.field_emf_url);
-            let _ = write!(html, " · <a href=\"{u}\">field .emf</a>");
+            let u = escape_html(&resolve_intenteco_public_href(&entry.field_emf_url));
+            let _ = write!(html, " · <a href=\"{u}\" target=\"_blank\" rel=\"noopener\">field .emf</a>");
         }
         if is_safe_href(&entry.intenteco_repo_url) {
             let u = escape_html(&entry.intenteco_repo_url);
@@ -2108,7 +2345,12 @@ const SPECIES_CATALOG_Q42: &str = "/data/ewm/species-catalog.q42";
 #[cfg(target_arch = "wasm32")]
 struct SharedAudioState {
     ctx: Option<JsValue>,
+    limiter: Option<JsValue>,
+    qac_cache: Vec<(String, JsValue)>,
     ambient_gain: Option<JsValue>,
+    creek_gain: Option<JsValue>,
+    wind_gain: Option<JsValue>,
+    base_ambient_gain: f64,
     ambient_sources: Vec<JsValue>,
     lfo_osc: Option<JsValue>,
 }
@@ -2118,7 +2360,12 @@ impl Default for SharedAudioState {
     fn default() -> Self {
         Self {
             ctx: None,
+            limiter: None,
+            qac_cache: Vec::new(),
             ambient_gain: None,
+            creek_gain: None,
+            wind_gain: None,
+            base_ambient_gain: 0.06,
             ambient_sources: Vec::new(),
             lfo_osc: None,
         }
@@ -2165,15 +2412,22 @@ thread_local! {
         std::cell::RefCell::new(FieldGuideController::default());
 }
 
+/// Acquire shared `AudioContext` and `-6.0 dBFS` `DynamicsCompressorNode` master limiter (`AcousticSPLCap`).
 #[cfg(target_arch = "wasm32")]
-fn acquire_shared_audio_context(create_if_missing: bool) -> Result<JsValue, JsValue> {
-    if let Some(existing) = SHARED_AUDIO.with(|a| a.borrow().ctx.clone()) {
-        if let Ok(resume) = js_sys::Reflect::get(&existing, &"resume".into())
+fn acquire_shared_audio_output(create_if_missing: bool) -> Result<(JsValue, JsValue), JsValue> {
+    if let Some((existing_ctx, existing_lim)) = SHARED_AUDIO.with(|a| {
+        let st = a.borrow();
+        match (&st.ctx, &st.limiter) {
+            (Some(c), Some(l)) => Some((c.clone(), l.clone())),
+            _ => None,
+        }
+    }) {
+        if let Ok(resume) = js_sys::Reflect::get(&existing_ctx, &"resume".into())
             .and_then(|v| v.dyn_into::<js_sys::Function>())
         {
-            let _ = resume.call0(&existing);
+            let _ = resume.call0(&existing_ctx);
         }
-        return Ok(existing);
+        return Ok((existing_ctx, existing_lim));
     }
     if !create_if_missing {
         return Err(err("AudioContext not started"));
@@ -2190,10 +2444,38 @@ fn acquire_shared_audio_context(create_if_missing: bool) -> Result<JsValue, JsVa
         .ok_or_else(|| err("Web Audio API unavailable"))?;
     let ctor_fn: js_sys::Function = audio_ctor.dyn_into()?;
     let ctx = js_sys::Reflect::construct(&ctor_fn, &js_sys::Array::new())?;
+    let dest = js_sys::Reflect::get(&ctx, &"destination".into())?;
+
+    let limiter = if let Ok(create_comp) = js_sys::Reflect::get(&ctx, &"createDynamicsCompressor".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        if let Ok(comp) = create_comp.call0(&ctx) {
+            set_audio_param_value(&comp, "threshold", -6.0);
+            set_audio_param_value(&comp, "knee", 6.0);
+            set_audio_param_value(&comp, "ratio", 12.0);
+            set_audio_param_value(&comp, "attack", 0.003);
+            set_audio_param_value(&comp, "release", 0.15);
+            if let Ok(conn) = js_sys::Reflect::get(&comp, &"connect".into())
+                .and_then(|v| v.dyn_into::<js_sys::Function>())
+            {
+                let _ = conn.call1(&comp, &dest);
+                comp
+            } else {
+                dest.clone()
+            }
+        } else {
+            dest.clone()
+        }
+    } else {
+        dest.clone()
+    };
+
     SHARED_AUDIO.with(|a| {
-        a.borrow_mut().ctx = Some(ctx.clone());
+        let mut st = a.borrow_mut();
+        st.ctx = Some(ctx.clone());
+        st.limiter = Some(limiter.clone());
     });
-    Ok(ctx)
+    Ok((ctx, limiter))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -2219,11 +2501,13 @@ fn stop_ambient_nodes() {
                 let _ = stop_fn.call0(&osc);
             }
         }
-        if let Some(gain) = st.ambient_gain.take() {
-            if let Ok(disc_fn) = js_sys::Reflect::get(&gain, &"disconnect".into())
-                .and_then(|v| v.dyn_into::<js_sys::Function>())
-            {
-                let _ = disc_fn.call0(&gain);
+        for gain_opt in [st.creek_gain.take(), st.wind_gain.take(), st.ambient_gain.take()] {
+            if let Some(gain) = gain_opt {
+                if let Ok(disc_fn) = js_sys::Reflect::get(&gain, &"disconnect".into())
+                    .and_then(|v| v.dyn_into::<js_sys::Function>())
+                {
+                    let _ = disc_fn.call0(&gain);
+                }
             }
         }
         if let Some(ref ctx) = st.ctx {
@@ -2237,9 +2521,55 @@ fn stop_ambient_nodes() {
 }
 
 #[cfg(target_arch = "wasm32")]
+fn ramp_gain_node_smooth(ctx: &JsValue, gain_node: &JsValue, target_val: f64) {
+    let Ok(param) = js_sys::Reflect::get(gain_node, &"gain".into()) else {
+        return;
+    };
+    let now_t = js_sys::Reflect::get(ctx, &"currentTime".into())
+        .ok()
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0);
+    if let Ok(set_target) = js_sys::Reflect::get(&param, &"setTargetAtTime".into())
+        .and_then(|v| v.dyn_into::<js_sys::Function>())
+    {
+        let _ = set_target.call3(
+            &param,
+            &JsValue::from_f64(target_val),
+            &JsValue::from_f64(now_t),
+            &JsValue::from_f64(0.18),
+        );
+    } else {
+        let _ = js_sys::Reflect::set(&param, &"value".into(), &JsValue::from_f64(target_val));
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn modulate_bush_soundscape_wasm(in_local_enu: bool, altitude_m: f64, river_distance_m: f64) {
+    SHARED_AUDIO.with(|a| {
+        let st = a.borrow();
+        let (Some(ref ctx), Some(ref master_node)) = (&st.ctx, &st.ambient_gain) else {
+            return;
+        };
+        let (master_val, creek_val, wind_val) = compute_bush_soundscape_gains(
+            in_local_enu,
+            altitude_m,
+            river_distance_m,
+            st.base_ambient_gain,
+        );
+        ramp_gain_node_smooth(ctx, master_node, master_val);
+        if let Some(ref cg) = st.creek_gain {
+            ramp_gain_node_smooth(ctx, cg, creek_val);
+        }
+        if let Some(ref wg) = st.wind_gain {
+            ramp_gain_node_smooth(ctx, wg, wind_val);
+        }
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
 fn start_procedural_bush_soundscape(reduced_motion: bool) -> Result<(), JsValue> {
     stop_ambient_nodes();
-    let ctx = acquire_shared_audio_context(true)?;
+    let (ctx, out_bus) = acquire_shared_audio_output(true)?;
     let sample_rate = js_sys::Reflect::get(&ctx, &"sampleRate".into())
         .ok()
         .and_then(|v| v.as_f64())
@@ -2280,33 +2610,38 @@ fn start_procedural_bush_soundscape(reduced_motion: bool) -> Result<(), JsValue>
     let create_gain: js_sys::Function =
         js_sys::Reflect::get(&ctx, &"createGain".into())?.dyn_into()?;
     let master_gain = create_gain.call0(&ctx)?;
-    let master_param = js_sys::Reflect::get(&master_gain, &"gain".into())?;
-    let gain_val = if reduced_motion { 0.04 } else { 0.06 };
-    js_sys::Reflect::set(&master_param, &"value".into(), &JsValue::from_f64(gain_val))?;
-    let dest = js_sys::Reflect::get(&ctx, &"destination".into())?;
-    let connect_master: js_sys::Function =
-        js_sys::Reflect::get(&master_gain, &"connect".into())?.dyn_into()?;
-    connect_master.call1(&master_gain, &dest)?;
+    let base_gain = if reduced_motion { 0.04 } else { 0.06 };
+    let in_local_enu =
+        super::super::locomotion::current_regime() == super::super::ocs_frames::ScaleRegime::LocalEnu;
+    let initial_master = if in_local_enu { base_gain } else { 0.0 };
+    set_audio_param_value(&master_gain, "gain", initial_master);
+    js_sys::Reflect::get(&master_gain, &"connect".into())?
+        .dyn_into::<js_sys::Function>()?
+        .call1(&master_gain, &out_bus)?;
 
     let create_src: js_sys::Function =
         js_sys::Reflect::get(&ctx, &"createBufferSource".into())?.dyn_into()?;
     let create_filter: js_sys::Function =
         js_sys::Reflect::get(&ctx, &"createBiquadFilter".into())?.dyn_into()?;
 
-    // Layer 1: Gentle creek babble (lowpass ~420 Hz)
+    // Layer 1: Gentle creek babble (lowpass ~420 Hz, attenuated by river distance)
     let creek_src = create_src.call0(&ctx)?;
     js_sys::Reflect::set(&creek_src, &"buffer".into(), &buf)?;
     js_sys::Reflect::set(&creek_src, &"loop".into(), &JsValue::TRUE)?;
     let creek_flt = create_filter.call0(&ctx)?;
     js_sys::Reflect::set(&creek_flt, &"type".into(), &"lowpass".into())?;
-    let creek_freq = js_sys::Reflect::get(&creek_flt, &"frequency".into())?;
-    js_sys::Reflect::set(&creek_freq, &"value".into(), &JsValue::from_f64(420.0))?;
+    set_audio_param_value(&creek_flt, "frequency", 420.0);
+    let creek_gain = create_gain.call0(&ctx)?;
+    set_audio_param_value(&creek_gain, "gain", if in_local_enu { 0.75 } else { 0.0 });
     js_sys::Reflect::get(&creek_src, &"connect".into())?
         .dyn_into::<js_sys::Function>()?
         .call1(&creek_src, &creek_flt)?;
     js_sys::Reflect::get(&creek_flt, &"connect".into())?
         .dyn_into::<js_sys::Function>()?
-        .call1(&creek_flt, &master_gain)?;
+        .call1(&creek_flt, &creek_gain)?;
+    js_sys::Reflect::get(&creek_gain, &"connect".into())?
+        .dyn_into::<js_sys::Function>()?
+        .call1(&creek_gain, &master_gain)?;
     js_sys::Reflect::get(&creek_src, &"start".into())?
         .dyn_into::<js_sys::Function>()?
         .call0(&creek_src)?;
@@ -2319,14 +2654,18 @@ fn start_procedural_bush_soundscape(reduced_motion: bool) -> Result<(), JsValue>
     js_sys::Reflect::set(&wind_flt, &"type".into(), &"bandpass".into())?;
     let wind_freq = js_sys::Reflect::get(&wind_flt, &"frequency".into())?;
     js_sys::Reflect::set(&wind_freq, &"value".into(), &JsValue::from_f64(260.0))?;
-    let wind_q = js_sys::Reflect::get(&wind_flt, &"Q".into())?;
-    js_sys::Reflect::set(&wind_q, &"value".into(), &JsValue::from_f64(1.4))?;
+    set_audio_param_value(&wind_flt, "Q", 1.4);
+    let wind_gain = create_gain.call0(&ctx)?;
+    set_audio_param_value(&wind_gain, "gain", if in_local_enu { 0.85 } else { 0.0 });
     js_sys::Reflect::get(&wind_src, &"connect".into())?
         .dyn_into::<js_sys::Function>()?
         .call1(&wind_src, &wind_flt)?;
     js_sys::Reflect::get(&wind_flt, &"connect".into())?
         .dyn_into::<js_sys::Function>()?
-        .call1(&wind_flt, &master_gain)?;
+        .call1(&wind_flt, &wind_gain)?;
+    js_sys::Reflect::get(&wind_gain, &"connect".into())?
+        .dyn_into::<js_sys::Function>()?
+        .call1(&wind_gain, &master_gain)?;
     js_sys::Reflect::get(&wind_src, &"start".into())?
         .dyn_into::<js_sys::Function>()?
         .call0(&wind_src)?;
@@ -2337,11 +2676,9 @@ fn start_procedural_bush_soundscape(reduced_motion: bool) -> Result<(), JsValue>
             .and_then(|v| v.dyn_into::<js_sys::Function>())
         {
             if let Ok(osc) = create_osc.call0(&ctx) {
-                let osc_freq = js_sys::Reflect::get(&osc, &"frequency".into())?;
-                let _ = js_sys::Reflect::set(&osc_freq, &"value".into(), &JsValue::from_f64(0.08));
+                set_audio_param_value(&osc, "frequency", 0.08);
                 let lfo_gain = create_gain.call0(&ctx)?;
-                let lfo_gparam = js_sys::Reflect::get(&lfo_gain, &"gain".into())?;
-                let _ = js_sys::Reflect::set(&lfo_gparam, &"value".into(), &JsValue::from_f64(85.0));
+                set_audio_param_value(&lfo_gain, "gain", 85.0);
                 let _ = js_sys::Reflect::get(&osc, &"connect".into())?
                     .dyn_into::<js_sys::Function>()?
                     .call1(&osc, &lfo_gain);
@@ -2359,6 +2696,9 @@ fn start_procedural_bush_soundscape(reduced_motion: bool) -> Result<(), JsValue>
     SHARED_AUDIO.with(|a| {
         let mut st = a.borrow_mut();
         st.ambient_gain = Some(master_gain);
+        st.creek_gain = Some(creek_gain);
+        st.wind_gain = Some(wind_gain);
+        st.base_ambient_gain = base_gain;
         st.ambient_sources = vec![creek_src, wind_src];
         st.lfo_osc = lfo_osc_opt;
     });
@@ -2559,24 +2899,28 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
         return false;
     };
     mark_species_discovered(slug);
+    let is_flora = entry.kingdom.eq_ignore_ascii_case("flora");
+    let standoff_m = if is_flora { 14.0_f32 } else { 4.8_f32 };
     let _ = super::super::locomotion::set_mode(
         world,
-        super::super::locomotion::MovementMode::WalkExplore,
+        super::super::locomotion::MovementMode::ObserveOrbit,
     );
     let ground = super::super::locomotion::catchment_height_at(pos[0] as f64, pos[2] as f64) as f32;
-    let target_y = pos[1].max(ground + 1.2);
+    let target_y = if is_flora {
+        pos[1].max(ground + 2.4)
+    } else {
+        pos[1].max(ground + 0.9)
+    };
     world.goal.target = [pos[0], target_y, pos[2]];
-    world.goal.zoom = 12.0;
-    world.goal.pitch = 0.22;
+    world.goal.zoom = standoff_m;
+    world.goal.pitch = 0.24;
     if world.reduced {
         world.camera = world.goal.clone();
         let _ = super::super::set_camera(world);
     }
     let clean_common = clean_species_display_name(&entry.vernacular_name);
     let clean_sci = clean_species_display_name(&entry.scientific_name);
-    if entry.kingdom.eq_ignore_ascii_case("flora")
-        && super::super::locomotion::rhizosphere_xray_active()
-    {
+    if is_flora && super::super::locomotion::rhizosphere_xray_active() {
         text(
             "native-world-status",
             &format!(
@@ -2594,14 +2938,21 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
     }
     if is_audio_opt_in_granted() {
         if let Some(ref qac_url) = entry.call_qac_url {
-            let _ = vocalize_species_call(qac_url, 6.0);
+            let yaw = world.goal.yaw;
+            let horiz = world.goal.pitch.cos() * standoff_m;
+            let listener_pos = [
+                pos[0] + yaw.sin() * horiz,
+                target_y + world.goal.pitch.sin() * standoff_m,
+                pos[2] + yaw.cos() * horiz,
+            ];
+            let _ = vocalize_species_call_at(qac_url, [pos[0], target_y, pos[2]], listener_pos, yaw);
         }
     }
     true
 }
 
 #[cfg(target_arch = "wasm32")]
-fn trigger_nearest_fauna_vocalization(cam_target: [f32; 3], now_ms: f64) {
+fn trigger_nearest_fauna_vocalization(listener_pos: [f32; 3], listener_yaw: f32, now_ms: f64) {
     if !is_audio_opt_in_granted() {
         return;
     }
@@ -2610,7 +2961,7 @@ fn trigger_nearest_fauna_vocalization(cam_target: [f32; 3], now_ms: f64) {
         if now_ms - st.last_vocalize_ms < 9_500.0 {
             return None;
         }
-        let mut best: Option<(f32, String, String)> = None;
+        let mut best: Option<(f32, [f32; 3], String, String)> = None;
         for (slug, _, _, pos) in &st.placements {
             let Some(entry) = st.entries.iter().find(|e| &e.slug == slug) else {
                 continue;
@@ -2618,12 +2969,12 @@ fn trigger_nearest_fauna_vocalization(cam_target: [f32; 3], now_ms: f64) {
             let Some(ref qac) = entry.call_qac_url else {
                 continue;
             };
-            let dx = pos[0] - cam_target[0];
-            let dy = pos[1] - cam_target[1];
-            let dz = pos[2] - cam_target[2];
+            let dx = pos[0] - listener_pos[0];
+            let dy = pos[1] - listener_pos[1];
+            let dz = pos[2] - listener_pos[2];
             let dist = (dx * dx + dy * dy + dz * dz).sqrt();
-            if dist <= QAC_MAX_DISTANCE_M && best.as_ref().map(|(d, _, _)| dist < *d).unwrap_or(true) {
-                best = Some((dist, qac.clone(), slug.clone()));
+            if dist <= 95.0 && best.as_ref().map(|(d, ..)| dist < *d).unwrap_or(true) {
+                best = Some((dist, *pos, qac.clone(), slug.clone()));
             }
         }
         if best.is_some() {
@@ -2631,8 +2982,8 @@ fn trigger_nearest_fauna_vocalization(cam_target: [f32; 3], now_ms: f64) {
         }
         best
     });
-    if let Some((dist, qac_url, slug)) = candidate {
-        let _ = vocalize_species_call(&qac_url, dist);
+    if let Some((_dist, caller_pos, qac_url, slug)) = candidate {
+        let _ = vocalize_species_call_at(&qac_url, caller_pos, listener_pos, listener_yaw);
         mark_species_discovered(&slug);
     }
 }
@@ -2656,6 +3007,9 @@ fn install_biosphere_poller(world: Shared) {
         return;
     };
     let cb = Closure::<dyn FnMut()>::new(move || {
+        if doc().hidden() {
+            return;
+        }
         let Some(world_rc) = FIELD_GUIDE.with(|fg| fg.borrow().world.clone()) else {
             return;
         };
@@ -2663,21 +3017,46 @@ fn install_biosphere_poller(world: Shared) {
             return;
         };
         let cam_target = w.camera.target;
-        let alt_m = if super::super::locomotion::current_mode()
+        let cam_yaw = w.camera.yaw;
+        let cam_pitch = w.camera.pitch;
+        let cam_zoom = w.camera.zoom;
+        let horiz = cam_pitch.cos() * cam_zoom;
+        let listener_pos = [
+            cam_target[0] + cam_yaw.sin() * horiz,
+            cam_target[1] + cam_pitch.sin() * cam_zoom,
+            cam_target[2] + cam_yaw.cos() * horiz,
+        ];
+        let in_local_enu = super::super::locomotion::current_regime()
+            == super::super::ocs_frames::ScaleRegime::LocalEnu;
+        let alt_m = if !in_local_enu {
+            w.receipt
+                .get("locomotion")
+                .and_then(|l| l.get("altitude_m"))
+                .and_then(|v| v.as_f64())
+                .unwrap_or(12_500_000.0)
+        } else if super::super::locomotion::current_mode()
             == super::super::locomotion::MovementMode::ObserveOrbit
         {
             let ground = super::super::locomotion::terrain_datum_at(
-                cam_target[0] as f64,
-                cam_target[2] as f64,
+                listener_pos[0] as f64,
+                listener_pos[2] as f64,
             );
-            (cam_target[1] as f64 - ground).max(0.0)
+            (listener_pos[1] as f64 - ground).max(0.0)
         } else {
             w.receipt
                 .get("locomotion")
                 .and_then(|l| l.get("altitude_m"))
                 .and_then(|v| v.as_f64())
-                .unwrap_or_else(|| (cam_target[1] as f64).max(0.0))
+                .unwrap_or_else(|| (listener_pos[1] as f64).max(0.0))
         };
+        let river_dist_m = if in_local_enu {
+            let rx = super::super::locomotion::catchment_river_x(listener_pos[2] as f64);
+            (listener_pos[0] as f64 - rx).abs()
+        } else {
+            1_000_000.0
+        };
+        modulate_bush_soundscape_wasm(in_local_enu, alt_m, river_dist_m);
+
         let inspected_slug = w
             .receipt
             .get("inspected_species")
@@ -2702,7 +3081,7 @@ fn install_biosphere_poller(world: Shared) {
         }
 
         // Proximity discovery when exploring on foot or low flight (< 45 m altitude)
-        if alt_m < 45.0 {
+        if in_local_enu && alt_m < 45.0 {
             let nearby: Vec<String> = FIELD_GUIDE.with(|fg| {
                 let st = fg.borrow();
                 let mut found = Vec::new();
@@ -2741,7 +3120,9 @@ fn install_biosphere_poller(world: Shared) {
 
         super::super::ui::refresh_streaming_status_pill(&w);
         drop(w);
-        trigger_nearest_fauna_vocalization(cam_target, super::super::now());
+        if in_local_enu && alt_m < 180.0 {
+            trigger_nearest_fauna_vocalization(listener_pos, cam_yaw, super::super::now());
+        }
     });
     let _ = window.set_interval_with_callback_and_timeout_and_arguments_0(
         cb.as_ref().unchecked_ref(),
@@ -2946,7 +3327,17 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
         let s = state.clone();
         let l = lab.clone();
         event(xray_btn.unchecked_ref(), "click", move |_| {
-            s.borrow_mut().lens.toggle();
+            let next_active = s.borrow_mut().lens.toggle().active;
+            {
+                let world_rc = l.borrow().world.clone();
+                if let Ok(mut world) = world_rc.try_borrow_mut() {
+                    super::super::locomotion::set_rhizosphere_xray(&mut world, next_active);
+                };
+            }
+            super::super::ui::emit_custom_event(
+                "webizen:rhizosphere-toggle",
+                &json!({ "active": next_active }),
+            );
             let _ = refresh_species_view(&s, &l);
         })?;
     }
@@ -2956,7 +3347,7 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
 
 #[cfg(target_arch = "wasm32")]
 fn refresh_species_view(state: &Rc<RefCell<SpeciesInstrumentState>>, lab: &Lab) -> Result<(), JsValue> {
-    let (entry, state64, distance_m, lens, matching_ids) = {
+    let (entry, state64, chosen_pos, distance_m, lens, matching_ids) = {
         let st = state.borrow();
         let entry = st
             .entries
@@ -2984,6 +3375,7 @@ fn refresh_species_view(state: &Rc<RefCell<SpeciesInstrumentState>>, lab: &Lab) 
         (
             entry,
             chosen.2,
+            chosen.3,
             distance_m,
             st.lens,
             matching
@@ -3046,7 +3438,17 @@ fn refresh_species_view(state: &Rc<RefCell<SpeciesInstrumentState>>, lab: &Lab) 
             let s = state.clone();
             let l = lab.clone();
             event(xray_card_btn.unchecked_ref(), "click", move |_| {
-                s.borrow_mut().lens.toggle();
+                let next_active = s.borrow_mut().lens.toggle().active;
+                {
+                    let world_rc = l.borrow().world.clone();
+                    if let Ok(mut world) = world_rc.try_borrow_mut() {
+                        super::super::locomotion::set_rhizosphere_xray(&mut world, next_active);
+                    };
+                }
+                super::super::ui::emit_custom_event(
+                    "webizen:rhizosphere-toggle",
+                    &json!({ "active": next_active }),
+                );
                 let _ = refresh_species_view(&s, &l);
             })?;
         }
@@ -3061,7 +3463,21 @@ fn refresh_species_view(state: &Rc<RefCell<SpeciesInstrumentState>>, lab: &Lab) 
             let l = lab.clone();
             event(call_btn.unchecked_ref(), "click", move |_| {
                 set_audio_opt_in(true);
-                let dispatch = vocalize_species_call(&qac_url, distance_m);
+                let (listener_pos, listener_yaw) = {
+                    let world_rc = l.borrow().world.clone();
+                    let w = world_rc.borrow();
+                    let horiz = w.camera.pitch.cos() * w.camera.zoom;
+                    (
+                        [
+                            w.camera.target[0] + w.camera.yaw.sin() * horiz,
+                            w.camera.target[1] + w.camera.pitch.sin() * w.camera.zoom,
+                            w.camera.target[2] + w.camera.yaw.cos() * horiz,
+                        ],
+                        w.camera.yaw,
+                    )
+                };
+                let dispatch =
+                    vocalize_species_call_at(&qac_url, chosen_pos, listener_pos, listener_yaw);
                 let world_rc = l.borrow().world.clone();
                 world_rc.borrow_mut().receipt["spatial_audio_dispatch"] = json!({
                     "qac_url": dispatch.qac_url,
@@ -3268,14 +3684,31 @@ mod tests {
     }
 
     #[test]
-    fn ecological_tour_stops_cover_all_six_stops_with_valid_coordinates_and_modes() {
-        assert_eq!(ECOLOGICAL_TOUR_STOPS.len(), 6);
+    fn bush_soundscape_fades_to_silence_in_space_and_attenuates_creek_by_river_distance() {
+        let (g_space, c_space, w_space) = compute_bush_soundscape_gains(false, 12_500_000.0, 5.0, 0.06);
+        assert_eq!((g_space, c_space, w_space), (0.0, 0.0, 0.0));
+
+        let (g_high, c_high, w_high) = compute_bush_soundscape_gains(true, 1_850.0, 5.0, 0.06);
+        assert_eq!((g_high, c_high, w_high), (0.0, 0.0, 0.0));
+
+        let (g_near, c_near, _) = compute_bush_soundscape_gains(true, 4.0, 3.0, 0.06);
+        let (g_far, c_far, _) = compute_bush_soundscape_gains(true, 4.0, 95.0, 0.06);
+        let (_, c_ridge, _) = compute_bush_soundscape_gains(true, 4.0, 220.0, 0.06);
+        assert!((g_near - 0.06).abs() < 1e-6 && (g_far - 0.06).abs() < 1e-6);
+        assert!(c_near > 0.90 && c_far < 0.10 && c_ridge == 0.0);
+    }
+
+    #[test]
+    fn ecological_tour_stops_cover_all_eight_stops_with_valid_coordinates_and_modes() {
+        assert_eq!(ECOLOGICAL_TOUR_STOPS.len(), 8);
         let expected_ids = [
             "campsite-clearing",
             "platypus-creek",
             "mountain-ash-canopy",
             "rhizosphere-xray",
             "kangaroo-meadow",
+            "community-grounds",
+            "star-taxi-pad",
             "earth-solar-orbit",
         ];
         for id in expected_ids {

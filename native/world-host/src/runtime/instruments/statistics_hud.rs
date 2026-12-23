@@ -47,12 +47,57 @@ const CUBES: [CubeSpec; 2] = [
     },
 ];
 
-struct StatsState { observations: Vec<SdmxObservationV2>, loaded: bool, load_error: Option<String> }
-type InstrumentRun = (&'static str, StatisticalExecutionReceipt, Option<StatisticalResultClaim>);
+const STATISTICAL_INSTRUMENTS_Q42_URL: &str = "/data/ewm/statistical-instruments.q42";
+const SI_TERM_NS: &str = "https://ns.webizen.org/semantic-instrument/";
+const SKOS_PREF_LABEL: &str = "http://www.w3.org/2004/02/skos/core#prefLabel";
+
+#[derive(Clone)]
+struct HydratedInstrumentCatalog {
+    loaded_from_q42: bool,
+    vault_sha256: Option<String>,
+    honesty_policy_iri: String,
+    service_demand_threshold: f64,
+    model_a_weight: f64,
+    model_b_weight: f64,
+    gate_entry_point: String,
+    model_a_entry_point: String,
+    model_b_entry_point: String,
+    gate_label: String,
+    model_a_label: String,
+    model_b_label: String,
+}
+
+impl Default for HydratedInstrumentCatalog {
+    fn default() -> Self {
+        Self {
+            loaded_from_q42: false,
+            vault_sha256: None,
+            honesty_policy_iri: HONESTY_POLICY_IRI.into(),
+            service_demand_threshold: SERVICE_DEMAND_THRESHOLD,
+            model_a_weight: 0.025,
+            model_b_weight: 0.032,
+            gate_entry_point: format!("{SI_NS}/regional-demographic-gate/1.0.0#assess"),
+            model_a_entry_point: format!("{SI_NS}/housing-stress-model-a/1.0.0#assess"),
+            model_b_entry_point: format!("{SI_NS}/housing-stress-model-b/1.0.0#assess"),
+            gate_label: "Regional Demographic Threshold (>= 4,000)".into(),
+            model_a_label: "Model A (Specialist 30/40 Benchmark)".into(),
+            model_b_label: "Model B (Community Living-Cost Lens)".into(),
+        }
+    }
+}
+
+struct StatsState {
+    observations: Vec<SdmxObservationV2>,
+    instruments: HydratedInstrumentCatalog,
+    loaded: bool,
+    load_error: Option<String>,
+}
+type InstrumentRun = (String, StatisticalExecutionReceipt, Option<StatisticalResultClaim>);
 
 struct Evaluation {
     year: i64, view_mode: &'static str, lens: &'static str, horizon_year: i64, cube: CubeSpec,
     standpoint: ObserverStandpoint, match_quality: TemporalMatchQuality, observed_persons: Option<f64>,
+    honesty_policy_iri: String, instruments_q42_sha256: Option<String>,
     primary: InstrumentRun, secondary: InstrumentRun,
     pivot_guard: (StatisticalExecutionReceipt, Option<StatisticalResultClaim>),
 }
@@ -85,7 +130,12 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
     standalone.set_attribute("rel", "noopener")?;
     add(&root, "div", "native-stats-output", "")?;
 
-    let stats_state = Rc::new(RefCell::new(StatsState { observations: Vec::new(), loaded: false, load_error: None }));
+    let stats_state = Rc::new(RefCell::new(StatsState {
+        observations: Vec::new(),
+        instruments: HydratedInstrumentCatalog::default(),
+        loaded: false,
+        load_error: None,
+    }));
     for (target, ev_name) in [
         (slider.unchecked_ref::<web_sys::EventTarget>(), "input"),
         (mode_sel.unchecked_ref::<web_sys::EventTarget>(), "change"),
@@ -101,9 +151,10 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
 
     let ss_load = stats_state.clone();
     wasm_bindgen_futures::spawn_local(async move {
-        let loaded = load_all_cubes().await;
+        let (loaded, hydrated_inst) = load_all_cubes_and_instruments().await;
         {
             let mut st = ss_load.borrow_mut();
+            st.instruments = hydrated_inst;
             match loaded {
                 Ok(obs) => { st.observations = obs; st.loaded = true; st.load_error = None; }
                 Err(e) => {
@@ -126,13 +177,91 @@ fn add_select(parent: &Element, id: &str, label: &str, opts: &[(&str, &str)], de
     Ok(sel)
 }
 
-async fn load_all_cubes() -> Result<Vec<SdmxObservationV2>, JsValue> {
-    let mut all = Vec::new();
-    for spec in CUBES {
-        let raw = bytes(spec.url, 4 * 1024 * 1024).await?;
-        all.extend(decode_cube(spec, &raw)?);
+fn decode_statistical_instruments_q42(raw: &[u8]) -> Option<HydratedInstrumentCatalog> {
+    let mut host = PoetSnapshot::default();
+    super::super::knowledge::admit(
+        &mut host,
+        raw,
+        "statistical-instruments",
+        "data/ewm/statistical-instruments.q42",
+    )
+    .ok()?;
+    let index = super::super::knowledge::QuinIndex::from_host(&host).ok()?;
+    let mut cat = HydratedInstrumentCatalog {
+        loaded_from_q42: true,
+        vault_sha256: Some(hash(raw)),
+        ..HydratedInstrumentCatalog::default()
+    };
+
+    let entry_pred = format!("{SI_TERM_NS}entryPoint");
+    let policy_pred = format!("{SI_TERM_NS}honestyPolicy");
+    for (slug, ep_slot, lbl_slot, param_slot) in [
+        (
+            "regional-demographic-gate",
+            &mut cat.gate_entry_point,
+            &mut cat.gate_label,
+            &mut cat.service_demand_threshold,
+        ),
+        (
+            "housing-stress-model-a",
+            &mut cat.model_a_entry_point,
+            &mut cat.model_a_label,
+            &mut cat.model_a_weight,
+        ),
+        (
+            "housing-stress-model-b",
+            &mut cat.model_b_entry_point,
+            &mut cat.model_b_label,
+            &mut cat.model_b_weight,
+        ),
+    ] {
+        let inst_iri = format!("{SI_NS}/{slug}");
+        let rel_iri = format!("{SI_NS}/{slug}/1.0.0");
+        if let Some(ep) = pred_text(&index, &rel_iri, &entry_pred) {
+            if !ep.is_empty() {
+                *ep_slot = ep;
+            }
+        }
+        if let Some(pol) = pred_text(&index, &rel_iri, &policy_pred) {
+            if !pol.is_empty() {
+                cat.honesty_policy_iri = pol;
+            }
+        }
+        if let Some(pref) = pred_text(&index, &inst_iri, SKOS_PREF_LABEL) {
+            if !pref.is_empty() {
+                *lbl_slot = pref;
+            }
+        }
+        for p_local in ["threshold", "serviceDemandThreshold", "parameter", "weight"] {
+            let p_iri = format!("{SI_TERM_NS}{p_local}");
+            if let Some(num) = pred_text(&index, &rel_iri, &p_iri)
+                .or_else(|| pred_text(&index, &inst_iri, &p_iri))
+                .and_then(|s| s.parse::<f64>().ok())
+                .filter(|v| v.is_finite() && *v > 0.0)
+            {
+                *param_slot = num;
+                break;
+            }
+        }
     }
-    Ok(all)
+    Some(cat)
+}
+
+async fn load_all_cubes_and_instruments() -> (Result<Vec<SdmxObservationV2>, JsValue>, HydratedInstrumentCatalog) {
+    let hydrated = match bytes(STATISTICAL_INSTRUMENTS_Q42_URL, 2 * 1024 * 1024).await {
+        Ok(raw) => decode_statistical_instruments_q42(&raw).unwrap_or_default(),
+        Err(_) => HydratedInstrumentCatalog::default(),
+    };
+    let cubes_res = async {
+        let mut all = Vec::new();
+        for spec in CUBES {
+            let raw = bytes(spec.url, 4 * 1024 * 1024).await?;
+            all.extend(decode_cube(spec, &raw)?);
+        }
+        Ok(all)
+    }
+    .await;
+    (cubes_res, hydrated)
 }
 
 fn decode_cube(spec: CubeSpec, raw: &[u8]) -> Result<Vec<SdmxObservationV2>, JsValue> {
@@ -207,22 +336,80 @@ fn evaluate(st: &StatsState) -> Result<Evaluation, JsValue> {
     let observed_persons = (matched_count > 0).then(|| matched_buf[0].measure_value);
 
     let ed = q_hash(cube.edition);
-    let spec_a = si_spec("housing-stress-model-a", "1.0.0", "did:webizen:specialist-a", StatisticalMethodKind::RivalCompositeModel, ed, 0.025);
-    let spec_b = si_spec("housing-stress-model-b", "1.0.0", "did:webizen:community-b", StatisticalMethodKind::RivalCompositeModel, ed, 0.032);
-    let spec_gate = si_spec("regional-demographic-gate", "1.0.0", "did:webizen:shacl-gate", StatisticalMethodKind::N3LogicThreshold, ed, SERVICE_DEMAND_THRESHOLD);
-    let spec_qual = si_spec("regional-demographic-gate", "1.0.0#shacl-quality", "did:webizen:shacl-gate", StatisticalMethodKind::ShaclQualityGate, ed, 1.0);
+    let inst = &st.instruments;
+    let mut spec_a = si_spec(
+        "housing-stress-model-a",
+        "1.0.0",
+        "did:webizen:specialist-a",
+        StatisticalMethodKind::RivalCompositeModel,
+        ed,
+        inst.model_a_weight,
+    );
+    spec_a.entry_point = inst.model_a_entry_point.clone();
+    let mut spec_b = si_spec(
+        "housing-stress-model-b",
+        "1.0.0",
+        "did:webizen:community-b",
+        StatisticalMethodKind::RivalCompositeModel,
+        ed,
+        inst.model_b_weight,
+    );
+    spec_b.entry_point = inst.model_b_entry_point.clone();
+    let mut spec_gate = si_spec(
+        "regional-demographic-gate",
+        "1.0.0",
+        "did:webizen:shacl-gate",
+        StatisticalMethodKind::N3LogicThreshold,
+        ed,
+        inst.service_demand_threshold,
+    );
+    spec_gate.entry_point = inst.gate_entry_point.clone();
+    let spec_qual = si_spec(
+        "regional-demographic-gate",
+        "1.0.0#shacl-quality",
+        "did:webizen:shacl-gate",
+        StatisticalMethodKind::ShaclQualityGate,
+        ed,
+        1.0,
+    );
 
     let (primary, secondary, guard_spec) = if lens == "gate" {
         let (rg, cg) = evaluate_statistical_instrument(&spec_gate, &scoped, &standpoint, false);
         let (rq, cq) = evaluate_statistical_instrument(&spec_qual, &scoped, &standpoint, false);
-        (("Regional Demographic Threshold (>= 4,000)", rg, cg), ("SHACL Non-Suppressed Quality Gate", rq, cq), &spec_gate)
+        (
+            (
+                format!("{} (>= {:.0})", inst.gate_label, inst.service_demand_threshold),
+                rg,
+                cg,
+            ),
+            ("SHACL Non-Suppressed Quality Gate".to_string(), rq, cq),
+            &spec_gate,
+        )
     } else {
         let (ra, ca) = evaluate_statistical_instrument(&spec_a, &scoped, &standpoint, false);
         let (rb, cb) = evaluate_statistical_instrument(&spec_b, &scoped, &standpoint, false);
-        (("Model A (Specialist 30/40 Benchmark)", ra, ca), ("Model B (Community Living-Cost Lens)", rb, cb), &spec_a)
+        (
+            (inst.model_a_label.clone(), ra, ca),
+            (inst.model_b_label.clone(), rb, cb),
+            &spec_a,
+        )
     };
     let pivot_guard = evaluate_statistical_instrument(guard_spec, &scoped, &standpoint, true);
-    Ok(Evaluation { year, view_mode, lens, horizon_year, cube, standpoint, match_quality, observed_persons, primary, secondary, pivot_guard })
+    Ok(Evaluation {
+        year,
+        view_mode,
+        lens,
+        horizon_year,
+        cube,
+        standpoint,
+        match_quality,
+        observed_persons,
+        honesty_policy_iri: inst.honesty_policy_iri.clone(),
+        instruments_q42_sha256: inst.vault_sha256.clone(),
+        primary,
+        secondary,
+        pivot_guard,
+    })
 }
 
 fn render_live(stats_state: &Rc<RefCell<StatsState>>) -> Result<(), JsValue> {
@@ -239,12 +426,17 @@ fn render_live(stats_state: &Rc<RefCell<StatsState>>) -> Result<(), JsValue> {
 
     let ev = evaluate(&st)?;
     let pop_text = ev.observed_persons.map(format_persons).unwrap_or_else(|| "No published record within knowledgeHorizon".into());
+    let inst_vault_status = match &ev.instruments_q42_sha256 {
+        Some(digest) => format!("data/ewm/statistical-instruments.q42 ({})", &digest[..16.min(digest.len())]),
+        None => "Fallback built-in si: specification".into(),
+    };
     add(&output, "h4", "", "ACT SA2 — Civic / Inner Canberra")?;
     table(&output, &["Standpoint Dimension", "Evaluated Value"], &[
         vec!["Spatial edition".into(), ev.cube.edition.into()],
         vec!["Edition-scoped sdmx-d:refArea".into(), ev.cube.ref_area_iri.into()],
         vec!["Sealed Q42 vault".into(), ev.cube.vault_path.into()],
         vec!["Verified Q42 SHA-256".into(), ev.cube.sha256.into()],
+        vec!["Instrument definitions vault".into(), inst_vault_status],
         vec!["Observed ERP population".into(), pop_text],
         vec!["View mode & horizon".into(), format!("{} (horizon {})", ev.view_mode, ev.horizon_year)],
         vec!["Dataset published year".into(), ev.cube.published_year.to_string()],
@@ -252,7 +444,7 @@ fn render_live(stats_state: &Rc<RefCell<StatsState>>) -> Result<(), JsValue> {
 
     if ev.primary.1.outcome != StatisticalEvalOutcome::Evaluated {
         add(&output, "h4", "", "si:FailClosedMissingInputs")?;
-        add(&output, "p", "", &format!("Halted fail-closed under si:HonestyPolicy ({HONESTY_POLICY_IRI}): publishedYear {} exceeds active obs:knowledgeHorizon {}. Present-day data is never substituted.", ev.cube.published_year, ev.horizon_year))?;
+        add(&output, "p", "", &format!("Halted fail-closed under si:HonestyPolicy ({}): publishedYear {} exceeds active obs:knowledgeHorizon {}. Present-day data is never substituted.", ev.honesty_policy_iri, ev.cube.published_year, ev.horizon_year))?;
         return Ok(());
     }
 
@@ -267,7 +459,7 @@ fn render_live(stats_state: &Rc<RefCell<StatsState>>) -> Result<(), JsValue> {
                 format!("Index {:.2}", c.computed_metric)
             }
         }).unwrap_or_else(|| format!("{:?}", rec.outcome));
-        vec![(*label).into(), metric, rec.entry_point.clone(), format!("0x{:016x}", rec.receipt_id)]
+        vec![label.clone(), metric, rec.entry_point.clone(), format!("0x{:016x}", rec.receipt_id)]
     }).collect();
     table(&output, &["Instrument", "Evaluated Claim", "Entry Point", "Receipt ID"], &rows)?;
     add(&output, "p", "", &format!("Source .q42 observations remain immutable (INT-AX-9). Person-pivot joins prohibited (STAT-AX-2 guard: {:?}).", ev.pivot_guard.0.outcome))?;
@@ -291,15 +483,19 @@ fn publish_receipt(stats_state: &Rc<RefCell<StatsState>>, lab: &Lab) -> Result<(
             "spatial_edition": ev.cube.edition, "ref_area_iri": ev.cube.ref_area_iri, "vault_path": ev.cube.vault_path,
             "sha256": ev.cube.sha256, "published_year": ev.cube.published_year, "observed_persons": ev.observed_persons,
         },
+        "instrument_definitions_q42": {
+            "vault_path": "data/ewm/statistical-instruments.q42",
+            "sha256": ev.instruments_q42_sha256,
+        },
         "lens": ev.lens,
-        "honesty_policy": { "iri": HONESTY_POLICY_IRI, "halted_fail_closed": ev.observed_persons.is_none(), "present_day_substituted": false },
+        "honesty_policy": { "iri": ev.honesty_policy_iri, "halted_fail_closed": ev.observed_persons.is_none(), "present_day_substituted": false },
         "axioms": {
             "int_ax_2_plural_claims": ev.lens == "compare" && ev.observed_persons.is_some(),
             "int_ax_9_immutable_observations": true,
             "stat_ax_2_person_pivot_outcome": format!("{:?}", ev.pivot_guard.0.outcome),
             "stat_ax_2_person_pivot_claim_emitted": ev.pivot_guard.1.is_some(),
         },
-        "executions": [execution_json(ev.primary.0, &ev.primary.1, ev.primary.2.as_ref()), execution_json(ev.secondary.0, &ev.secondary.1, ev.secondary.2.as_ref())],
+        "executions": [execution_json(&ev.primary.0, &ev.primary.1, ev.primary.2.as_ref()), execution_json(&ev.secondary.0, &ev.secondary.1, ev.secondary.2.as_ref())],
     });
     let summary = match (ev.observed_persons, ev.primary.2.as_ref(), ev.secondary.2.as_ref()) {
         (Some(p), Some(c1), Some(c2)) if ev.lens == "compare" => format!("Statistical Sphere {} ({}): {} ({}) — Model A {:.2}, Model B {:.2}", ev.year, ev.view_mode, ev.cube.edition, format_persons(p), c1.computed_metric, c2.computed_metric),

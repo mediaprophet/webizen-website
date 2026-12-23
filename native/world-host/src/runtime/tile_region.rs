@@ -8,6 +8,10 @@
 
 #![allow(dead_code)]
 
+pub use super::plenum_world::{
+    decode_m64_height_and_hydrology, decode_m64_height_and_hydrology_with_dims,
+    DecodedM64StrataGrid, M64CellHydrology, DEFAULT_NATURAL_REGOLITH_SHEAR_KPA,
+};
 use super::vehicle::SurfaceType;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -789,11 +793,13 @@ pub fn validate_world_tile_index(index: &WorldTileIndex) -> Result<(), String> {
     Ok(())
 }
 
-/// A resident terrain tile with decoded heightfield samples and road surface polylines.
+/// A resident terrain tile with decoded heightfield samples, optional `.m64` hydrology/soil
+/// strata columns, and road surface polylines.
 #[derive(Clone, Debug)]
 pub struct LoadedTile {
     descriptor: TileDescriptor,
     heights: Vec<f32>,
+    m64_grid: Option<DecodedM64StrataGrid>,
     byte_footprint: u64,
 }
 
@@ -820,6 +826,18 @@ impl LoadedTile {
             .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
             .collect();
         Self::from_heights(descriptor, heights)
+    }
+
+    /// Construct a `LoadedTile` directly from a validated `m64\0` (`v1`/`v2`/`v3`) binary container
+    /// carrying `Mode 0x02` (`M64StrataColumnRecord`) elevation, hydrology, and soil-shear columns.
+    pub fn from_m64(descriptor: TileDescriptor, raw: &[u8]) -> Result<Self, String> {
+        validate_tile_descriptor(&descriptor)?;
+        let decoded = decode_m64_height_and_hydrology_with_dims(raw, Some(descriptor.grid_size))?;
+        let heights = decoded.heights_m.clone();
+        let mut tile = Self::from_heights(descriptor, heights)?;
+        tile.byte_footprint = tile.byte_footprint.max(raw.len() as u64);
+        tile.m64_grid = Some(decoded);
+        Ok(tile)
     }
 
     /// Construct a `LoadedTile` from decoded `f32` height samples (row-major `iz * nx + ix`).
@@ -850,6 +868,7 @@ impl LoadedTile {
         Ok(Self {
             descriptor,
             heights,
+            m64_grid: None,
             byte_footprint,
         })
     }
@@ -931,11 +950,58 @@ impl LoadedTile {
         best
     }
 
-    /// Classify driving surface at `(x, z)` within this tile, defaulting to `GrassClearing`.
+    /// Access the decoded `Mode 0x02` `.m64` hydrology & soil-shear grid if this tile was loaded from `.m64`.
+    pub fn m64_grid(&self) -> Option<&DecodedM64StrataGrid> {
+        self.m64_grid.as_ref()
+    }
+
+    /// Sample `(elevation_m, fluid_depth_m, flow_xy_mps, shear_kpa)` at `(x, z)`.
+    /// Uses diagonal-triangle C0 height interpolation coupled with bilinear `.m64` hydrology/shear.
+    pub fn sample_ground_and_water(&self, x: f64, z: f64) -> (f64, f64, [f32; 2], f32) {
+        let h = self.height(x, z);
+        if let Some(grid) = &self.m64_grid {
+            let (min_xz, max_xz) = self.bounds_enu();
+            let (_, fluid_depth_m, flow_xy_mps, shear_kpa) =
+                grid.sample_bilinear_xz(min_xz, max_xz, x, z);
+            (h, fluid_depth_m, flow_xy_mps, shear_kpa)
+        } else {
+            (h, 0.0, [0.0, 0.0], DEFAULT_NATURAL_REGOLITH_SHEAR_KPA)
+        }
+    }
+
+    /// Bilinearly sample `(fluid_depth_m, flow_xy_mps)` at `(x, z)`.
+    pub fn water_surface_and_flow(&self, x: f64, z: f64) -> (f64, [f32; 2]) {
+        let (_, depth, flow, _) = self.sample_ground_and_water(x, z);
+        (depth, flow)
+    }
+
+    /// Bilinearly sample Mohr-Coulomb bulk soil shear strength (`kPa`) at `(x, z)`.
+    pub fn soil_shear_kpa(&self, x: f64, z: f64) -> f32 {
+        self.sample_ground_and_water(x, z).3
+    }
+
+    /// Classify driving surface at `(x, z)` within this tile, preferring road polylines and
+    /// falling back to `.m64` `Mode 0x02` soil-shear & hydrology mechanics before `GrassClearing`.
     pub fn surface(&self, x: f64, z: f64) -> SurfaceType {
-        self.road_surface_kind_at(x, z)
-            .map(RoadSurfaceKind::to_surface_type)
-            .unwrap_or(SurfaceType::GrassClearing)
+        if let Some(kind) = self.road_surface_kind_at(x, z) {
+            return kind.to_surface_type();
+        }
+        if self.m64_grid.is_some() {
+            let (_, fluid_depth_m, _, shear_kpa) = self.sample_ground_and_water(x, z);
+            if fluid_depth_m > 0.04 {
+                return SurfaceType::CreekBank;
+            }
+            if shear_kpa >= 600.0 {
+                return SurfaceType::BitumenRoad;
+            }
+            if shear_kpa >= 180.0 {
+                return SurfaceType::GravelTrack;
+            }
+            if shear_kpa <= 26.0 {
+                return SurfaceType::AlluvialSilt;
+            }
+        }
+        SurfaceType::GrassClearing
     }
 }
 
@@ -1044,6 +1110,15 @@ impl TileRegionRegistry {
         self.loaded.get(id).map(|tile| tile.height(x, z))
     }
 
+    /// Sample `(elevation_m, fluid_depth_m, flow_xy_mps, shear_kpa)` at `(x, z)` from whichever
+    /// resident tile covers `(x, z)`.
+    pub fn sample_ground_and_water(&self, x: f64, z: f64) -> Option<(f64, f64, [f32; 2], f32)> {
+        let id = self.loaded_tile_id_at(x, z)?;
+        self.loaded
+            .get(id)
+            .map(|tile| tile.sample_ground_and_water(x, z))
+    }
+
     /// Classify driving surface at `(x, z)` across resident tiles.
     /// Evaluates containing tiles first and checks adjacent loaded tiles within
     /// `MAX_ROAD_HALF_WIDTH_M` so road verges remain continuous across tile seams.
@@ -1065,8 +1140,15 @@ impl TileRegionRegistry {
                 }
             }
         }
-        best.map(RoadSurfaceKind::to_surface_type)
-            .unwrap_or(SurfaceType::GrassClearing)
+        if let Some(kind) = best {
+            return kind.to_surface_type();
+        }
+        if let Some(id) = self.loaded_tile_id_at(x, z) {
+            if let Some(tile) = self.loaded.get(id) {
+                return tile.surface(x, z);
+            }
+        }
+        SurfaceType::GrassClearing
     }
 
     /// Look up a named spawn point by `id`.
@@ -1216,18 +1298,11 @@ pub async fn load_world_tile_index(url: &str) -> Result<WorldTileIndex, JsValue>
     Ok(index)
 }
 
-/// Fetch, SHA-256 verify, and decode a single tile heightfield into a `LoadedTile`.
+/// Fetch, SHA-256 verify, and decode a single tile heightfield (`f32le` or `m64`) into a `LoadedTile`.
 #[cfg(target_arch = "wasm32")]
 pub async fn fetch_and_load_tile(desc: &TileDescriptor) -> Result<LoadedTile, JsValue> {
     validate_tile_descriptor(desc).map_err(super::err)?;
     let hf = &desc.heightfield;
-    if hf.encoding != HeightfieldEncoding::F32le {
-        return Err(super::err(format!(
-            "Tile '{}' heightfield encoding '{}' requires an m64 decoder",
-            desc.tile_id,
-            hf.encoding.as_str()
-        )));
-    }
     let limit = usize::try_from(hf.bytes).map_err(super::err)?;
     let raw = super::bytes(&hf.url, limit).await?;
     if raw.len() as u64 != hf.bytes {
@@ -1245,7 +1320,10 @@ pub async fn fetch_and_load_tile(desc: &TileDescriptor) -> Result<LoadedTile, Js
             desc.tile_id
         )));
     }
-    LoadedTile::from_f32le(desc.clone(), &raw).map_err(super::err)
+    match hf.encoding {
+        HeightfieldEncoding::F32le => LoadedTile::from_f32le(desc.clone(), &raw).map_err(super::err),
+        HeightfieldEncoding::M64 => LoadedTile::from_m64(desc.clone(), &raw).map_err(super::err),
+    }
 }
 
 /// Fetch a declared tile by `tile_id`, verify SHA-256, and insert it into `registry`.
@@ -1763,5 +1841,80 @@ mod tests {
         let mut reg = TileRegionRegistry::from_index(sample_index(vec![desc])).unwrap();
         let rogue = LoadedTile::from_heights(other, vec![550.0; 9]).unwrap();
         assert!(reg.insert_tile(rogue).is_err());
+    }
+
+    #[test]
+    fn from_m64_decodes_height_hydrology_soil_shear_and_normalizes_subterranean_datum() {
+        use super::super::plenum_world::{m64_crc32c, M64_CONTAINER_MAGIC, M64_MODE_STRATA_COLUMN};
+
+        let nx = 8usize;
+        let nz = 8usize;
+        let rec_count = nx * nz;
+        let total_bytes = 64 + 64 + rec_count * 64;
+        let mut raw = vec![0u8; total_bytes];
+        raw[0..4].copy_from_slice(&M64_CONTAINER_MAGIC);
+        raw[4..8].copy_from_slice(&2u32.to_le_bytes());
+        raw[8..16].copy_from_slice(&64u64.to_le_bytes());
+        raw[16..24].copy_from_slice(&(total_bytes as u64).to_le_bytes());
+        raw[24..28].copy_from_slice(&(-35.3240_f32).to_le_bytes());
+        raw[28..32].copy_from_slice(&148.9480_f32.to_le_bytes());
+        raw[32..36].copy_from_slice(&(-300.0_f32).to_le_bytes()); // legacy subterranean -300 m datum
+        raw[36..40].copy_from_slice(&1.0_f32.to_le_bytes());
+        raw[40..48].copy_from_slice(&64u64.to_le_bytes());
+        raw[48..56].copy_from_slice(&1u64.to_le_bytes());
+        let mut hdr_crc_in = Vec::with_capacity(60);
+        hdr_crc_in.extend_from_slice(&raw[0..56]);
+        hdr_crc_in.extend_from_slice(&raw[60..64]);
+        let h_crc = m64_crc32c(&hdr_crc_in);
+        raw[56..60].copy_from_slice(&h_crc.to_le_bytes());
+
+        {
+            let row = &mut raw[64..128];
+            row[24..32].copy_from_slice(&128u64.to_le_bytes());
+            row[32..36].copy_from_slice(&((rec_count * 64) as u32).to_le_bytes());
+            row[36..40].copy_from_slice(&(rec_count as u32).to_le_bytes());
+            row[40..44].copy_from_slice(&7844u32.to_le_bytes());
+            row[46] = M64_MODE_STRATA_COLUMN;
+            row[47] = 0;
+            let r_crc = m64_crc32c(&row[..60]);
+            row[60..64].copy_from_slice(&r_crc.to_le_bytes());
+        }
+
+        for iz in 0..nz {
+            for ix in 0..nx {
+                let idx = iz * nx + ix;
+                let rec = &mut raw[128 + idx * 64..128 + (idx + 1) * 64];
+                // Corrupt subterranean elevation (-301.5 m .. -294.5 m) -> rebased to (-1.5 m .. +5.5 m)
+                let elev_mm = -301_500 + ((ix + iz) as i32) * 500;
+                let depth_mm: u16 = if ix == 3 { 720 } else { 0 };
+                let shear_kpa: u16 = if ix == 6 { 950 } else { 65 };
+                rec[0..4].copy_from_slice(&elev_mm.to_le_bytes());
+                rec[6..8].copy_from_slice(&depth_mm.to_le_bytes());
+                rec[8..10].copy_from_slice(&0i16.to_le_bytes());
+                rec[10..12].copy_from_slice(&480i16.to_le_bytes());
+                rec[52..54].copy_from_slice(&shear_kpa.to_le_bytes());
+                let c_crc = m64_crc32c(&rec[..60]);
+                rec[60..64].copy_from_slice(&c_crc.to_le_bytes());
+            }
+        }
+
+        let mut desc = sample_tile_desc("tile_m64", [0, 0], [0.0, 0.0], 10.0, [nx, nz], vec![]);
+        desc.heightfield.encoding = HeightfieldEncoding::M64;
+        desc.heightfield.bytes = total_bytes as u64;
+        desc.heightfield.min_elev_m = Some(-5.0);
+        desc.heightfield.max_elev_m = Some(25.0);
+
+        let tile = LoadedTile::from_m64(desc.clone(), &raw).expect("decode m64 tile");
+        assert!(tile.m64_grid().unwrap().legacy_subterranean_datum_rebased);
+        assert!((tile.height(0.0, 0.0) - (-1.5)).abs() < 1e-4);
+        assert_eq!(tile.surface(30.0, 20.0), SurfaceType::CreekBank);
+        assert_eq!(tile.surface(60.0, 20.0), SurfaceType::BitumenRoad);
+        let (depth, flow) = tile.water_surface_and_flow(30.0, 20.0);
+        assert!((depth - 0.72).abs() < 1e-4);
+        assert!((flow[1] - 0.48).abs() < 1e-4);
+
+        let mut reg = TileRegionRegistry::from_index(sample_index(vec![desc])).unwrap();
+        reg.insert_tile(tile).unwrap();
+        assert!(reg.sample_ground_and_water(30.0, 20.0).is_some());
     }
 }

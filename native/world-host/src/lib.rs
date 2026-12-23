@@ -70,6 +70,8 @@ pub mod pack_host {
                 .join("../../../eco-intent/cotter-bend-river/dist/variants/lush-woodland-water.hmc"),
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .join("../../../intenteco/cotter-bend-river/dist/variants/lush-woodland-water.hmc"),
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../../intenteco/cotter-bend-river/dist/variants/lush-woodland-water.hmc"),
         ];
         let hmc_path = candidates
             .into_iter()

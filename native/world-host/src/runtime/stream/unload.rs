@@ -177,10 +177,32 @@ impl TierBudget {
     pub fn for_tier(tier_id: &str) -> Self {
         let norm = tier_id.trim().to_ascii_lowercase();
         match norm.as_str() {
-            "tier-a" | "tiera" | "tier_a" | "a" => Self::tier_a(),
+            "tier-0" | "tier0" | "tier_0" | "0" | "native" | "tier-a" | "tiera" | "tier_a"
+            | "a" => Self::tier_a(),
             "tier-b" | "tierb" | "tier_b" | "b" => Self::tier_b(),
-            "tier-c" | "tierc" | "tier_c" | "c" => Self::tier_c(),
+            "tier-c" | "tierc" | "tier_c" | "c" | "tier-d" | "tierd" | "tier_d" | "d" => {
+                Self::tier_c()
+            }
             _ => Self::tier_c(),
+        }
+    }
+}
+
+/// Lightweight post-upload receipt retained in WASM memory after raw `.10d` and PNG/KTX2
+/// `Vec<u8>` staging payloads are released following GPU upload (`WP-09`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AdmittedAssetReceipt {
+    pub sha256: String,
+    pub byte_len: usize,
+    pub uploaded: bool,
+}
+
+impl AdmittedAssetReceipt {
+    pub fn uploaded(sha256: impl Into<String>, byte_len: usize) -> Self {
+        Self {
+            sha256: sha256.into(),
+            byte_len,
+            uploaded: true,
         }
     }
 }
@@ -761,4 +783,119 @@ mod tests {
         let noop = compute_incremental_delta(&ledger, &desired, 9);
         assert!(noop.is_empty());
     }
+
+    #[test]
+    fn unreferenced_evicted_textures_preserves_shared_atlases_until_last_owner_departs() {
+        let shared_foliage = "313f959cb7a39ff93051902a3af761845a71de2d0f6a178f701078896f02185a";
+        let far_bark = "71a38dd5c128b4f39051902a3af761845a71de2d0f6a178f701078896f029999";
+        let mut textures_by_asset: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        textures_by_asset.insert(
+            "near-gum".into(),
+            vec![shared_foliage.into()],
+        );
+        textures_by_asset.insert(
+            "far-gum".into(),
+            vec![shared_foliage.into(), far_bark.into()],
+        );
+
+        let retained_step1: BTreeSet<String> = ["near-gum".to_string()].into_iter().collect();
+        let evicted_step1 = unreferenced_evicted_textures(
+            &["far-gum".to_string()],
+            &retained_step1,
+            &textures_by_asset,
+        );
+        assert_eq!(evicted_step1, vec![far_bark.to_string()]);
+
+        textures_by_asset.remove("far-gum");
+        let retained_step2: BTreeSet<String> = BTreeSet::new();
+        let evicted_step2 = unreferenced_evicted_textures(
+            &["near-gum".to_string()],
+            &retained_step2,
+            &textures_by_asset,
+        );
+        assert_eq!(evicted_step2, vec![shared_foliage.to_string()]);
+
+        let receipt = AdmittedAssetReceipt::uploaded(shared_foliage, 184_320);
+        assert!(receipt.uploaded);
+        assert_eq!(receipt.byte_len, 184_320);
+    }
 }
+
+/// Compute texture SHA-256 hex digests bound to `evicted_asset_ids` that are no longer
+/// referenced by any asset in `retained_asset_ids`.
+pub fn unreferenced_evicted_textures(
+    evicted_asset_ids: &[String],
+    retained_asset_ids: &BTreeSet<String>,
+    textures_by_asset: &BTreeMap<String, Vec<String>>,
+) -> Vec<String> {
+    if evicted_asset_ids.is_empty() {
+        return Vec::new();
+    }
+    let mut active_textures: BTreeSet<&str> = BTreeSet::new();
+    for kept_id in retained_asset_ids {
+        if let Some(shas) = textures_by_asset.get(kept_id) {
+            for sha in shas {
+                active_textures.insert(sha.as_str());
+            }
+        }
+    }
+    let mut to_evict: BTreeSet<String> = BTreeSet::new();
+    for ev_id in evicted_asset_ids {
+        if retained_asset_ids.contains(ev_id) {
+            continue;
+        }
+        if let Some(shas) = textures_by_asset.get(ev_id) {
+            for sha in shas {
+                if !sha.is_empty() && !active_textures.contains(sha.as_str()) {
+                    to_evict.insert(sha.clone());
+                }
+            }
+        }
+    }
+    to_evict.into_iter().collect()
+}
+
+/// Evict unreferenced far-ring textures from `QualiaPortal` GPU residency (`WP-09`).
+#[cfg(target_arch = "wasm32")]
+pub fn evict_unloaded_textures(
+    portal: &mut qualia_core_db::QualiaPortal,
+    evicted_texture_shas: &[String],
+) -> usize {
+    let mut evicted = 0usize;
+    for sha in evicted_texture_shas {
+        if portal.evict_texture(sha) {
+            evicted += 1;
+        }
+    }
+    evicted
+}
+
+/// Evict GPU textures exclusively owned by `evicted_asset_ids`, pruning their entries
+/// from `textures_by_asset` and returning the evicted SHA-256 hex digests (`WP-09`).
+#[cfg(target_arch = "wasm32")]
+pub fn evict_far_ring_asset_textures(
+    portal: &mut qualia_core_db::QualiaPortal,
+    evicted_asset_ids: &[String],
+    retained_asset_ids: &BTreeSet<String>,
+    textures_by_asset: &mut BTreeMap<String, Vec<String>>,
+) -> Vec<String> {
+    let candidate_shas =
+        unreferenced_evicted_textures(evicted_asset_ids, retained_asset_ids, textures_by_asset);
+    let mut evicted_shas = Vec::with_capacity(candidate_shas.len());
+    for sha in candidate_shas {
+        if portal.evict_texture(&sha) {
+            evicted_shas.push(sha);
+        } else {
+            // Even if the texture was already absent on the portal, report it so caller
+            // drops any stale hydrated-texture bookkeeping.
+            evicted_shas.push(sha);
+        }
+    }
+    for ev_id in evicted_asset_ids {
+        if !retained_asset_ids.contains(ev_id) {
+            textures_by_asset.remove(ev_id);
+        }
+    }
+    evicted_shas
+}
+

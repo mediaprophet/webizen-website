@@ -246,9 +246,79 @@ fn source_for(s: &State, allow_custom: bool) -> Result<String, JsValue> {
     }
     Ok(source)
 }
+async fn render_static_manifest_fallback(
+    recipe: &Value,
+    source: &str,
+    lab: &Lab,
+) -> Result<(), JsValue> {
+    const STATIC_STATUS: &str = "Static Construct deployment: displaying sealed production manifest receipt; connect local Synth :4242 to run live re-synthesis";
+    let recipe_id = recipe["id"].as_str().unwrap_or("");
+    let validation = json_file("/data/publications/aaa-production/validation.json", 256 * 1024)
+        .await
+        .unwrap_or(Value::Null);
+    let matched_entry = validation["recipes"]
+        .as_array()
+        .and_then(|arr| arr.iter().find(|item| item["recipe"].as_str() == Some(recipe_id)))
+        .cloned()
+        .unwrap_or(Value::Null);
+
+    let mut clean_files = Vec::new();
+    let mut table_rows = Vec::new();
+    if let Some(files) = matched_entry["files"].as_array() {
+        for f in files {
+            let raw_path = f["path"].as_str().unwrap_or("output");
+            let clean_name = raw_path
+                .rsplit(['/', '\\'])
+                .next()
+                .unwrap_or(raw_path)
+                .to_string();
+            let byte_len = f["bytes"].as_u64().unwrap_or(0);
+            let digest = f["sha256"].as_str().unwrap_or("").to_string();
+            table_rows.push(vec![
+                clean_name.clone(),
+                format!("{byte_len} bytes"),
+                digest.clone(),
+            ]);
+            clean_files.push(json!({
+                "key": clean_name,
+                "byte_length": byte_len,
+                "sha256": digest,
+            }));
+        }
+    }
+
+    let output = doc().get_element_by_id("native-production-output").unwrap();
+    output.set_text_content(None);
+    add(&output, "p", "", STATIC_STATUS)?;
+    if !table_rows.is_empty() {
+        table(&output, &["Sealed Resource", "Size", "SHA-256 Digest"], &table_rows)?;
+    }
+
+    let receipt = json!({
+        "schema": "webizen.production-static-manifest-receipt/v1",
+        "mode": "static-sealed-manifest",
+        "status": STATIC_STATUS,
+        "local_synth_endpoint": "http://127.0.0.1:4242",
+        "recipe": recipe_id,
+        "recipe_title": recipe["title"],
+        "template_source_sha256": recipe["source_sha256"],
+        "inspected_source_sha256": hash(source.as_bytes()),
+        "package_sha256": matched_entry["package_sha256"],
+        "repeated_production_identical": matched_entry["repeated_production_identical"],
+        "resources": clean_files,
+    });
+    publish(lab, receipt.clone(), STATIC_STATUS)?;
+    evidence(&output, &receipt)?;
+    text("native-production-status", STATIC_STATUS);
+    Ok(())
+}
+
 async fn produce(s: &State, lab: &Lab, job: u64) -> Result<(), JsValue> {
     let source = source_for(s, true)?;
     let recipe = selected(s)?;
+    if !super::super::is_local_dev_host() {
+        return render_static_manifest_fallback(&recipe, &source, lab).await;
+    }
     text(
         "native-production-status",
         "Synth is producing and strictly replaying your source...",
@@ -259,22 +329,34 @@ async fn produce(s: &State, lab: &Lab, job: u64) -> Result<(), JsValue> {
     js_sys::Reflect::set(&headers, &"Content-Type".into(), &"application/json".into())?;
     opts.set_headers(&headers);
     opts.set_body(&json!({"source":source,"profile":"files","include_html":false,"include_resources":true,"include_package":true}).to_string().into());
-    let response: web_sys::Response = JsFuture::from(
+    let fetch_res = JsFuture::from(
         web_sys::window()
             .unwrap()
-            .fetch_with_str_and_init("/api/produce", &opts),
+            .fetch_with_str_and_init(&super::super::resolve_fetch_url("/api/produce"), &opts),
     )
-    .await?
-    .dyn_into()?;
+    .await;
     if s.borrow().generation != job {
         return Ok(());
+    }
+    let response: web_sys::Response = match fetch_res {
+        Ok(val) => val.dyn_into()?,
+        Err(_) => return render_static_manifest_fallback(&recipe, &source, lab).await,
+    };
+    let status_code = response.status();
+    if matches!(status_code, 404 | 405 | 501) {
+        return render_static_manifest_fallback(&recipe, &source, lab).await;
     }
     let raw = js_sys::Uint8Array::new(&JsFuture::from(response.array_buffer()?).await?).to_vec();
     if raw.len() > 32 * 1024 * 1024 {
         return Err(err("Production response exceeds 32 MiB"));
     }
-    let body: Value = serde_json::from_slice(&raw)
-        .map_err(|_| err("The Synth production service did not return a valid response"))?;
+    let body: Value = match serde_json::from_slice(&raw) {
+        Ok(v) => v,
+        Err(_) if !response.ok() => {
+            return render_static_manifest_fallback(&recipe, &source, lab).await;
+        }
+        Err(_) => return Err(err("The Synth production service did not return a valid response")),
+    };
     if !response.ok() || body["ok"] != true {
         return Err(err(body["error"]
             .as_str()

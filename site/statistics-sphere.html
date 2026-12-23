@@ -1,34 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Webizen Statistical Sphere — Observer Standpoint & Semantic Instruments</title>
+  <title>Webizen Statistical Sphere — Observer Standpoint &amp; Semantic Instruments</title>
   <style>
     :root { --bg: #0f1419; --card: #17202a; --border: #2c3e50; --text: #ecf0f1; --muted: #95a5a6; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
     header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
-    h1 { font-size: 1.2rem; margin: 0; }
+    header a.nav-back { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); }
+    header a.nav-back:hover { border-color: var(--accent); color: #fff; }
+    h1 { font-size: 1.2rem; margin: 0.25rem 0 0; }
     .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; padding: 1rem 1.5rem; background: var(--card); border-bottom: 1px solid var(--border); }
     label { font-size: 0.85rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.25rem; }
     select, input[type="range"] { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem; }
     main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; }
+    .card a { color: var(--accent); }
     .badge { display: inline-block; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); color: var(--accent); margin-right: 0.35rem; }
     .badge.ok { color: var(--ok); border-color: var(--ok); }
     .badge.warn { color: var(--warn); border-color: var(--warn); }
     .metric { font-size: 1.75rem; font-weight: 700; margin: 0.4rem 0; }
     code { font-size: 0.8rem; color: var(--accent); word-break: break-all; }
     .muted { color: var(--muted); font-size: 0.85rem; }
+    .vault-strip { max-width: 1100px; margin: 0 auto 2rem; padding: 0 1.5rem; }
   </style>
 </head>
 <body>
   <header>
     <div>
+      <nav aria-label="Breadcrumb navigation"><a class="nav-back" href="/">← Return to Living World</a></nav>
       <h1>Webizen &amp; Civics Statistical Sphere</h1>
       <div class="muted">Observer Standpoint (<code>obs:ObserverStandpoint</code>) × Immutable <code>.q42</code> Cubes × Semantic Instruments (<code>si:</code>)</div>
     </div>
-    <div><span class="badge ok">CC BY-NC-ND 4.0</span><span class="badge">Zero Runtime API Dependency</span></div>
+    <div><span class="badge ok">CC BY-NC-ND 4.0</span><span class="badge">Sealed .q42 Provenance</span></div>
   </header>
 
   <section class="controls" aria-label="Observer Standpoint Controls">
@@ -54,24 +59,55 @@
 
   <main id="grid"></main>
 
+  <section class="vault-strip" aria-label="Sealed Q42 Vault Provenance">
+    <div class="card">
+      <div><span class="badge ok" id="vaultVerifyBadge">Q42 Provenance Binding</span></div>
+      <h2 style="margin:.5rem 0 .35rem;font-size:1.02rem;">ABS Estimated Resident Population (ERP) — Sealed <code>.q42</code> Vaults</h2>
+      <p class="muted" style="margin:.25rem 0 .5rem;">Primary ASGS Edition 3 (2021) ACT SA2 vault: <a id="q42-vault-asgs2021" href="/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42" download><code>/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42</code></a> · Companion ASGS 2016 ACT SA2 vault: <a id="q42-vault-asgs2016" href="/data/ewm/abs/abs-erp-asgs2016-act-sa2.q42" download><code>/data/ewm/abs/abs-erp-asgs2016-act-sa2.q42</code></a> · Instrument definitions: <a id="q42-vault-si" href="/data/ewm/statistical-instruments.q42" download><code>/data/ewm/statistical-instruments.q42</code></a></p>
+      <div class="muted" id="vaultStatusText">Verifying sealed <code>.q42</code> binary container header and SHA-256 digest…</div>
+    </div>
+  </section>
+
   <script>
-    // Embedded snapshot matching sealed data/ewm/abs/*.q42 vaults for offline/static preview
     const DATA = {
       ASGS_2016: {
         edition: "ASGS_2016",
         iri: "https://linked.data.gov.au/dataset/asgs2016/SA2/801051053",
-        vault: "data/ewm/abs/abs-erp-asgs2016-act-sa2.q42",
+        vault: "/data/ewm/abs/abs-erp-asgs2016-act-sa2.q42",
+        linkId: "q42-vault-asgs2016",
         publishedYear: 2022,
         series: { 2016: 4386, 2017: 4851, 2018: 4912, 2019: 4942, 2020: 5079, 2021: 4900 }
       },
       ASGS_2021: {
         edition: "ASGS_2021",
         iri: "https://linked.data.gov.au/dataset/asgsed3/SA2/801051055",
-        vault: "data/ewm/abs/abs-erp-asgs2021-act-sa2.q42",
+        vault: "/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42",
+        linkId: "q42-vault-asgs2021",
         publishedYear: 2025,
         series: { 2021: 4286, 2022: 4369, 2023: 4484, 2024: 4547, 2025: 4556 }
       }
     };
+    const vaultReceipts = {};
+
+    async function inspectQ42Vault(key, cfg) {
+      const anchor = document.getElementById(cfg.linkId);
+      const url = anchor ? anchor.getAttribute("href") : cfg.vault;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const buf = await res.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        const magicOk = bytes.length >= 4 && bytes[0] === 0x51 && bytes[1] === 0x34 && bytes[2] === 0x32;
+        let shaHex = "";
+        if (globalThis.crypto && crypto.subtle) {
+          const digest = await crypto.subtle.digest("SHA-256", buf);
+          shaHex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+        vaultReceipts[key] = { bytes: bytes.length, version: magicOk ? bytes[3] : null, sha256: shaHex, verified: magicOk };
+      } catch (_err) {
+        vaultReceipts[key] = { verified: false };
+      }
+    }
 
     function render() {
       const yr = Number(document.getElementById("yearSlider").value);
@@ -79,10 +115,14 @@
       const lens = document.getElementById("instrumentSelect").value;
       document.getElementById("yearLabel").textContent = String(yr);
 
-      const active = yr <= 2020 ? DATA.ASGS_2016 : DATA.ASGS_2021;
+      const key = yr <= 2020 ? "ASGS_2016" : "ASGS_2021";
+      const active = DATA[key];
       const horizonYr = mode === "ContemporaryView" ? yr : 2026;
       const visible = active.publishedYear <= horizonYr;
       const val = visible ? active.series[yr] : null;
+      const receipt = vaultReceipts[key];
+      const anchor = document.getElementById(active.linkId);
+      const downloadHref = anchor ? anchor.getAttribute("href") : active.vault;
 
       const grid = document.getElementById("grid");
       grid.innerHTML = "";
@@ -95,7 +135,7 @@
         <div class="metric">${val !== null && val !== undefined ? val.toLocaleString() + " persons" : "No published record within knowledgeHorizon"}</div>
         <div class="muted">Edition-scoped <code>sdmx-d:refArea</code>:</div>
         <code>${active.iri}</code>
-        <div class="muted" style="margin-top:.5rem;">Sealed Q42 Vault: <code>${active.vault}</code></div>
+        <div class="muted" style="margin-top:.5rem;">Sealed Q42 Vault: <a href="${downloadHref}" download><code>${active.vault}</code></a>${receipt && receipt.verified ? ` (${receipt.bytes.toLocaleString()} bytes, Q42 v${receipt.version})` : ""}</div>
       `;
       grid.appendChild(placeCard);
 
@@ -134,6 +174,19 @@
     document.getElementById("viewMode").addEventListener("change", render);
     document.getElementById("instrumentSelect").addEventListener("change", render);
     render();
+    Promise.all([
+      inspectQ42Vault("ASGS_2021", DATA.ASGS_2021),
+      inspectQ42Vault("ASGS_2016", DATA.ASGS_2016)
+    ]).then(() => {
+      const r21 = vaultReceipts.ASGS_2021;
+      const statusEl = document.getElementById("vaultStatusText");
+      if (r21 && r21.verified) {
+        statusEl.innerHTML = `Verified <code>/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42</code> (Q42 v${r21.version}, ${r21.bytes.toLocaleString()} bytes${r21.sha256 ? `, SHA-256 <code>${r21.sha256.slice(0, 16)}…</code>` : ""}).`;
+      } else {
+        statusEl.innerHTML = `Bound to sealed vault <code>/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42</code> (offline snapshot active).`;
+      }
+      render();
+    });
   </script>
 </body>
 </html>

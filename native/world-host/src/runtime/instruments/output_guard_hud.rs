@@ -93,6 +93,8 @@ struct ActiveHostSnapshot {
     harding_max_hz: f64,
     harding_clamped: u64,
     harding_total: u64,
+    harding_req_luma: f64,
+    harding_emit_luma: f64,
     from_live_receipt: bool,
 }
 
@@ -133,6 +135,8 @@ fn read_active_host_snapshot(state: &Lab) -> ActiveHostSnapshot {
             harding_max_hz: harding["max_flash_hz"].as_f64().unwrap_or(f64::from(ITU_BT1702_HARDING_CEILING_HZ) - 0.05),
             harding_clamped: harding["clamped_frames"].as_u64().unwrap_or(0),
             harding_total: harding["total_frames"].as_u64().unwrap_or(0),
+            harding_req_luma: harding["requested_luminance"].as_f64().unwrap_or(0.0),
+            harding_emit_luma: harding["emitted_luminance"].as_f64().unwrap_or(0.0),
             from_live_receipt: true,
         };
     }
@@ -166,7 +170,8 @@ fn read_active_host_snapshot(state: &Lab) -> ActiveHostSnapshot {
         fs_storage: ov.profile.supports_fragment_storage_buffers(), simd_width: ov.subgroup_size,
         override_count: 18, morton_enabled: ov.morton_atlas_enabled, allocated_tiles: 0,
         tile_capacity: 16, harding_obs_hz: 0.0, harding_max_hz: f64::from(ov.harding_max_flash_hz),
-        harding_clamped: 0, harding_total: 0, from_live_receipt: false,
+        harding_clamped: 0, harding_total: 0, harding_req_luma: 0.0, harding_emit_luma: 0.0,
+        from_live_receipt: false,
     }
 }
 
@@ -203,7 +208,7 @@ fn render_output_inspector(state: &Lab) -> Result<(), JsValue> {
         vec!["Max 2D texture dim".into(), format!(">= {} px", spec.req_dim), format!("{} px", active.max_dim), flag(dim_ok)],
         vec!["Storage buffers / FS".into(), format!(">= {} (FS: {})", spec.req_storage, if spec.req_fs_storage { "yes" } else { "opt" }), format!("{} (FS: {})", active.max_storage, active.fs_storage), flag(stor_ok)],
         vec!["Compute dispatch".into(), if spec.req_compute { "Required" } else { "Optional" }.into(), if active.compute { "Enabled" } else { "Disabled" }.into(), flag(comp_ok)],
-        vec!["Live OUT-05 / OUT-06 receipt".into(), format!("Harding < {:.2} Hz; Morton 14-TU", ITU_BT1702_HARDING_CEILING_HZ), format!("{:.2}/{:.2} Hz ({}/{} clamped) · Morton={} ({}/{})", active.harding_obs_hz, active.harding_max_hz, active.harding_clamped, active.harding_total, active.morton_enabled, active.allocated_tiles, active.tile_capacity), if active.from_live_receipt { "Live" } else { "Pending" }.into()],
+        vec!["Live OUT-05 / OUT-06 receipt".into(), format!("Harding < {:.2} Hz; Morton 14-TU", ITU_BT1702_HARDING_CEILING_HZ), format!("{:.2}/{:.2} Hz ({}/{} clamped · Y {:.3}->{:.3}) · Morton={} ({}/{})", active.harding_obs_hz, active.harding_max_hz, active.harding_clamped, active.harding_total, active.harding_req_luma, active.harding_emit_luma, active.morton_enabled, active.allocated_tiles, active.tile_capacity), if active.from_live_receipt { "Live" } else { "Pending" }.into()],
     ];
     table(&host_el, &["Capability", "Mode requirement", "Active visitor GPU", "Status"], &rows)
 }
@@ -488,7 +493,11 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
     if !read_active_host_snapshot(state).from_live_receipt {
         if let Some(win) = web_sys::window() {
             let st = state.clone();
-            let cb = Closure::once(move || { let _ = render_output_inspector(&st); });
+            let cb = Closure::once(move || {
+                if !doc().hidden() {
+                    let _ = render_output_inspector(&st);
+                }
+            });
             let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), 300);
             cb.forget();
         }

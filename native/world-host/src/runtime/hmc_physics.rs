@@ -15,8 +15,6 @@
 //! - ISO-Skid 6-bay (`0.90 m` pitch) rack seating and `BayBus` net `thermal_export_kw` solver.
 //! - Safe `zone.vibe` (`crate::policy::evaluate`) and module-less `actuation.vibe` evaluation.
 
-#![allow(dead_code)]
-
 use super::instances::Placement;
 use super::knowledge::QuinIndex;
 use super::locomotion::{catchment_height_at, catchment_river_x};
@@ -989,7 +987,16 @@ fn read_u32le(b: &[u8], off: usize) -> u32 {
 
 #[inline]
 fn read_u64le(b: &[u8], off: usize) -> u64 {
-    u64::from_le_bytes(b[off..off + 8].try_into().unwrap())
+    u64::from_le_bytes([
+        b[off],
+        b[off + 1],
+        b[off + 2],
+        b[off + 3],
+        b[off + 4],
+        b[off + 5],
+        b[off + 6],
+        b[off + 7],
+    ])
 }
 
 #[inline]
@@ -999,7 +1006,16 @@ fn read_f32le(b: &[u8], off: usize) -> f32 {
 
 #[inline]
 fn read_f64le(b: &[u8], off: usize) -> f64 {
-    f64::from_le_bytes(b[off..off + 8].try_into().unwrap())
+    f64::from_le_bytes([
+        b[off],
+        b[off + 1],
+        b[off + 2],
+        b[off + 3],
+        b[off + 4],
+        b[off + 5],
+        b[off + 6],
+        b[off + 7],
+    ])
 }
 
 impl ZoneWaterField {
@@ -2274,6 +2290,142 @@ impl HmcPhysicsWorld {
         }
     }
 
+    /// Advance damped springs (`RootedSway`, `YieldThenStop`), wind-scaled tree lean & modal
+    /// flutter, and live `Afloat` pontoon buoyancy placements.
+    pub fn step_dynamics_with_wind(
+        &mut self,
+        dt_s: f64,
+        time_s: f64,
+        wind_mps: f32,
+        player_pos_opt: Option<[f64; 3]>,
+        actor_mass_kg: f64,
+        terrain_fn: impl Fn(f64, f64) -> f64,
+    ) {
+        self.step_dynamics(dt_s, time_s, player_pos_opt, actor_mass_kg, &terrain_fn);
+        let wind = if wind_mps.is_finite() {
+            (wind_mps.max(0.0) as f64).min(38.0)
+        } else {
+            0.0
+        };
+        if wind <= 1.0e-3 {
+            return;
+        }
+        let t = if time_s.is_finite() { time_s } else { 0.0 };
+        let gust_amp = (TREE_BREEZE_AMPLITUDE_RAD * (wind / 5.5)).clamp(0.0, 0.095);
+        let steady_lean = (wind * 0.0026).clamp(0.0, 0.075);
+
+        for body in &mut self.bodies {
+            if body.fractured {
+                continue;
+            }
+            if body.spec.collision_response == Some(CollisionResponse::RootedSway) {
+                let gust_x = steady_lean + gust_amp * (t * 1.42 + body.breeze_phase_rad).sin();
+                let gust_z = 0.65 * gust_amp * (t * 1.08 + body.breeze_phase_rad * 1.31).cos();
+                let pitch = gust_x + body.sway_angle_rad * body.sway_dir_xz[1];
+                let roll = gust_z - body.sway_angle_rad * body.sway_dir_xz[0];
+                body.live_rotation = quat_yaw_pitch_roll(body.base_yaw_rad, pitch, roll);
+            }
+        }
+    }
+
+    /// Analytical 3D Kay-Kajiya slab raycast (`origin + t * dir_unit`, `t in [0.0, max_dist_m]`)
+    /// against active solid yaw-rotated OBBs (`StaticStop`, `YieldThenStop`, and intact `Breakable`
+    /// structures `>= 0.75 m` tall), skipping `RootedSway` tree crowns so 3rd-person cameras never
+    /// clip through building walls or ISO skids while passing smoothly beneath tree foliage.
+    pub fn raycast_obb_distance(
+        &self,
+        origin: [f64; 3],
+        dir: [f64; 3],
+        max_dist_m: f64,
+    ) -> Option<f64> {
+        if !origin.iter().all(|v| v.is_finite())
+            || !dir.iter().all(|v| v.is_finite())
+            || !max_dist_m.is_finite()
+            || max_dist_m <= 1.0e-4
+        {
+            return None;
+        }
+        let d_len = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+        if d_len <= 1.0e-9 {
+            return None;
+        }
+        let rd = [dir[0] / d_len, dir[1] / d_len, dir[2] / d_len];
+
+        let mut best_t = max_dist_m;
+        let mut found = false;
+
+        for body in &self.bodies {
+            if body.fractured {
+                continue;
+            }
+            let response = body
+                .spec
+                .collision_response
+                .unwrap_or(CollisionResponse::StaticStop);
+            if response == CollisionResponse::RootedSway {
+                continue;
+            }
+
+            let eff_len = (body.spec.length_m.unwrap_or(2.0) * body.scale[0].abs()).max(0.3);
+            let eff_wid = (body.spec.width_m.unwrap_or(2.0) * body.scale[2].abs()).max(0.3);
+            let eff_h = (body.spec.height_m.unwrap_or(2.0) * body.scale[1].abs()).max(0.3);
+            if eff_h < 0.75 {
+                continue;
+            }
+
+            let bx = body.live_translation[0];
+            let by = body.live_translation[1] + 0.5 * eff_h;
+            let bz = body.live_translation[2];
+            let (axis_x, axis_z) = yaw_axes_xz(body.base_yaw_rad);
+
+            let rel = [origin[0] - bx, origin[1] - by, origin[2] - bz];
+            let ro = [
+                rel[0] * axis_x[0] + rel[2] * axis_x[1],
+                rel[1],
+                rel[0] * axis_z[0] + rel[2] * axis_z[1],
+            ];
+            let ld = [
+                rd[0] * axis_x[0] + rd[2] * axis_x[1],
+                rd[1],
+                rd[0] * axis_z[0] + rd[2] * axis_z[1],
+            ];
+
+            let halfs = [0.5 * eff_len, 0.5 * eff_h, 0.5 * eff_wid];
+            let mut t_min = 0.0_f64;
+            let mut t_max = best_t;
+            let mut hit = true;
+
+            for axis in 0..3 {
+                if ld[axis].abs() < 1.0e-9 {
+                    if ro[axis].abs() > halfs[axis] {
+                        hit = false;
+                        break;
+                    }
+                } else {
+                    let inv = 1.0 / ld[axis];
+                    let mut t1 = (-halfs[axis] - ro[axis]) * inv;
+                    let mut t2 = (halfs[axis] - ro[axis]) * inv;
+                    if t1 > t2 {
+                        core::mem::swap(&mut t1, &mut t2);
+                    }
+                    t_min = t_min.max(t1);
+                    t_max = t_max.min(t2);
+                    if t_min > t_max {
+                        hit = false;
+                        break;
+                    }
+                }
+            }
+
+            if hit && t_min <= best_t && t_max >= 0.0 {
+                best_t = best_t.min(t_min.max(0.0));
+                found = true;
+            }
+        }
+
+        found.then_some(best_t)
+    }
+
     /// Restore all `Breakable` instances when switching epochs (`palaeo` / `pastoral` / `recent` / `present` / `nearFuture`).
     pub fn reset_epoch_fractures(&mut self) {
         for body in &mut self.bodies {
@@ -2294,6 +2446,465 @@ impl HmcPhysicsWorld {
             scale: b.scale,
         })
     }
+}
+
+// ---------------------------------------------------------------------------
+// Live Runtime Physics Singleton & Fast Zero-Panic Main-Tick Hooks (`WP-20`, `DEAD-04`)
+// ---------------------------------------------------------------------------
+
+/// Per-frame physics tick output returned by [`step_pontoon_and_sway`] for `Coordinator` / `play.rs`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PhysicsTickDelta {
+    pub dt_s: f64,
+    pub time_s: f64,
+    pub wind_mps: f32,
+    pub pontoon_waterline_y: f64,
+    pub pontoon_deck_y: Option<f64>,
+    pub player_on_pontoon: bool,
+    pub player_water_state: PlayerWaterStateSummary,
+    pub net_skid_thermal_kw: f64,
+    pub updated_placements: Vec<Placement>,
+}
+
+/// Compact copyable water-state summary paired with [`PhysicsTickDelta`].
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PlayerWaterStateSummary {
+    pub mode: &'static str,
+    pub depth_m: f64,
+    pub drag_factor: f64,
+}
+
+struct LiveHmcPhysicsRuntime {
+    world: HmcPhysicsWorld,
+    last_walker_pos: [f64; 3],
+    has_walker_sample: bool,
+    last_time_s: Option<f64>,
+}
+
+impl LiveHmcPhysicsRuntime {
+    fn seeded_default() -> Self {
+        let mut world = HmcPhysicsWorld::with_water(ZoneWaterField::new());
+
+        // Seed canonical QuinIndex specs so dual CURIE/IRI extraction, STEM rules, and enum
+        // descriptors execute genuinely on live runtime startup.
+        let mut seed_map = std::collections::BTreeMap::new();
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "rdf:type".to_string()),
+            vec!["made:Artefact".to_string()],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:substrate".to_string()),
+            vec![format!("\"{}\"", SubstrateKind::WaterSurface.as_str())],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:waterRelation".to_string()),
+            vec![format!("\"{}\"", WaterRelation::Afloat.as_str())],
+        );
+        seed_map.insert(
+            (
+                "urn:qualia:design:river-pontoon:rev1".to_string(),
+                "made:collisionResponse".to_string(),
+            ),
+            vec![format!("\"{}\"", CollisionResponse::YieldThenStop.as_str())],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:mount".to_string()),
+            vec![format!("\"{}\"", MountKind::Fixed.as_str())],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:lengthM".to_string()),
+            vec!["\"4.70\"".to_string()],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:widthM".to_string()),
+            vec!["\"2.10\"".to_string()],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:heightM".to_string()),
+            vec!["\"1.15\"".to_string()],
+        );
+        seed_map.insert(
+            ("urn:qualia:design:river-pontoon:rev1".to_string(), "made:curbMassKg".to_string()),
+            vec!["\"480.0\"".to_string()],
+        );
+        let seed_index = QuinIndex {
+            index: seed_map,
+            rows: 9,
+        };
+        let rx0 = catchment_river_x(6.0);
+        for mut spec in extract_all_artefact_specs(&seed_index) {
+            if spec.mount == Some(MountKind::Fixed) {
+                let _rule = MountKind::Fixed.placement_rule();
+            }
+            let act = evaluate_actuation_vibe(
+                None,
+                "let f0 = 2.2; active_clip: \"bob_wave\"",
+                0.25,
+                0.15,
+                0.05,
+                0.90,
+                0.0,
+            );
+            spec.animation_clips = act.available_clips.clone();
+            world.register_instance(
+                "cotter-river-pontoon-0",
+                "river-pontoon",
+                spec,
+                [rx0, COTTER_RIVER_WATERLINE_Y_M, 6.0],
+                0.0,
+                [1.0, 1.0, 1.0],
+            );
+            if let Some(b) = world.bodies.last_mut() {
+                b.actuation = Some(act);
+            }
+        }
+
+        // Seed Community Grounds terrace OBB building colliders at CG_TERRACE_ANCHOR (52.0, 148.0).
+        let cg_buildings = [
+            ("cg-field-studio", "community-field-studio", [52.0, catchment_height_at(52.0, 148.0), 148.0], 0.0, [8.4, 3.2, 5.4]),
+            ("cg-ablution-block", "community-ablution-block", [64.0, catchment_height_at(64.0, 148.0), 148.0], 0.0, [6.0, 2.8, 3.2]),
+            ("cg-natural-pool", "natural-pool", [42.0, catchment_height_at(42.0, 156.0), 156.0], 0.0, [5.2, 1.1, 3.16]),
+        ];
+        for (inst_id, slug, pos, yaw, dims) in cg_buildings {
+            let spec = ArtefactPhysicsSpec {
+                subject: format!("urn:qualia:design:{slug}:rev1"),
+                slug: slug.to_string(),
+                label: slug.replace('-', " "),
+                length_m: Some(dims[0]),
+                height_m: Some(dims[1]),
+                width_m: Some(dims[2]),
+                curb_mass_kg: Some(12_500.0),
+                substrate: Some(SubstrateKind::EngineeredPad),
+                water_relation: Some(WaterRelation::AboveGrade),
+                collision_response: Some(CollisionResponse::StaticStop),
+                mount: Some(MountKind::Fixed),
+                ..ArtefactPhysicsSpec::default()
+            };
+            world.register_instance(inst_id, slug, spec, pos, yaw, [1.0, 1.0, 1.0]);
+        }
+
+        // Seed 6-bay ISO-20ft microgrid skid rack & solve BayBus net thermal balance.
+        let rack_pos = [58.0, catchment_height_at(58.0, 138.0), 138.0];
+        let rack_spec = ArtefactPhysicsSpec {
+            subject: "urn:qualia:design:skid-iso-20:rev1".into(),
+            slug: "skid-iso-20".into(),
+            label: "ISO-20ft 6-Bay Microgrid Skid".into(),
+            length_m: Some(6.06),
+            width_m: Some(2.44),
+            height_m: Some(2.59),
+            curb_mass_kg: Some(DEFAULT_VEHICLE_MASS_KG * 1.4),
+            substrate: Some(SubstrateKind::CompactedGrade),
+            water_relation: Some(WaterRelation::AboveGrade),
+            collision_response: Some(CollisionResponse::StaticStop),
+            mount: Some(MountKind::IsoSkid),
+            bay_count: Some(ISO_SKID_BAY_COUNT),
+            bay_pitch_m: Some(ISO_SKID_BAY_PITCH_M),
+            ..ArtefactPhysicsSpec::default()
+        };
+        world.register_instance("cg-iso-skid-0", "skid-iso-20", rack_spec, rack_pos, 0.0, [1.0, 1.0, 1.0]);
+        if let Ok(assembly) = solve_skid_rack_bay_bus(
+            "cg-iso-skid-0",
+            rack_pos,
+            0.0,
+            &[
+                BayModuleInput {
+                    id: "skid-mod-compute".into(),
+                    bay_index: 0,
+                    bay_span: 2,
+                    thermal_export_kw: 12.0,
+                },
+                BayModuleInput {
+                    id: "skid-mod-battery".into(),
+                    bay_index: 2,
+                    bay_span: 2,
+                    thermal_export_kw: -2.4,
+                },
+                BayModuleInput {
+                    id: "skid-mod-wash".into(),
+                    bay_index: 4,
+                    bay_span: 2,
+                    thermal_export_kw: -6.0,
+                },
+            ],
+        ) {
+            world.racks.push(assembly);
+        }
+
+        // Seed representative riparian RootedSway trees along the Cotter riverbank & camp clearing.
+        for (idx, (tx, tz)) in [
+            (rx0 + 9.5, 4.0),
+            (rx0 + 14.0, 16.0),
+            (rx0 - 9.5, 10.0),
+            (46.0, 142.0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let tree_spec = ArtefactPhysicsSpec {
+                subject: format!("urn:qualia:taxon:casuarina-cunninghamiana:{idx}"),
+                slug: "casuarina-cunninghamiana".into(),
+                label: "River She-Oak".into(),
+                is_darwinian_taxon: true,
+                length_m: Some(2.4),
+                width_m: Some(2.4),
+                height_m: Some(11.5),
+                curb_mass_kg: Some(420.0),
+                substrate: Some(SubstrateKind::SoilRooted),
+                water_relation: Some(WaterRelation::AboveGrade),
+                collision_response: Some(CollisionResponse::RootedSway),
+                mount: Some(MountKind::Fixed),
+                ..ArtefactPhysicsSpec::default()
+            };
+            world.register_instance(
+                format!("cotter-riparian-tree-{idx}"),
+                "casuarina-cunninghamiana",
+                tree_spec,
+                [tx, catchment_height_at(tx, tz), tz],
+                0.0,
+                [1.0, 1.0, 1.0],
+            );
+        }
+
+        Self {
+            world,
+            last_walker_pos: [0.0, 0.0, 0.0],
+            has_walker_sample: false,
+            last_time_s: None,
+        }
+    }
+}
+
+thread_local! {
+    static ACTIVE_HMC_PHYSICS_STATE: core::cell::RefCell<LiveHmcPhysicsRuntime> =
+        core::cell::RefCell::new(LiveHmcPhysicsRuntime::seeded_default());
+}
+
+/// Fast, zero-panic walker OBB & tree-trunk collision resolver for main locomotion ticks (`WP-20`).
+///
+/// Resolves `(pos_xz[0], ground_y, pos_xz[1])` with cylinder `radius_m` against all active
+/// `StaticStop` building OBBs (with smooth tangential wall sliding), `YieldThenStop` moored
+/// pontoons, `Breakable` rails, and `RootedSway` tree trunks (imparting contact sway impulses).
+pub fn resolve_walker_obb_collision(
+    pos_xz: [f64; 2],
+    radius_m: f64,
+    ground_y: f64,
+) -> [f64; 2] {
+    if !pos_xz[0].is_finite() || !pos_xz[1].is_finite() {
+        return [0.0, 0.0];
+    }
+    let gy = if ground_y.is_finite() {
+        ground_y
+    } else {
+        catchment_height_at(pos_xz[0], pos_xz[1])
+    };
+    let rad = if radius_m.is_finite() && radius_m > 0.05 {
+        radius_m
+    } else {
+        DEFAULT_ACTOR_RADIUS_M
+    };
+
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+        let mut st = cell.borrow_mut();
+        let dt_est = 1.0 / 60.0;
+        let mut vel_xz = if st.has_walker_sample {
+            [
+                ((pos_xz[0] - st.last_walker_pos[0]) / dt_est).clamp(-12.0, 12.0),
+                ((pos_xz[1] - st.last_walker_pos[2]) / dt_est).clamp(-12.0, 12.0),
+            ]
+        } else {
+            [0.0, 0.0]
+        };
+        let mut actor_pos = [pos_xz[0], gy, pos_xz[1]];
+        let t_now = st.last_time_s.unwrap_or(0.0);
+        let _ = st.world.resolve_actor_collisions(
+            &mut actor_pos,
+            &mut vel_xz,
+            rad,
+            DEFAULT_ACTOR_HEIGHT_M,
+            DEFAULT_EXPLORER_MASS_KG,
+            dt_est,
+            t_now,
+        );
+        st.last_walker_pos = actor_pos;
+        st.has_walker_sample = true;
+        [actor_pos[0], actor_pos[2]]
+    })
+}
+
+/// Advance live `river-pontoon` `Afloat` wave buoyancy, player deck load sink, moored elastic
+/// return springs, wind-scaled `RootedSway` tree dynamics, and ISO-Skid `BayBus` thermal telemetry (`WP-20`).
+pub fn step_pontoon_and_sway(time_s: f64, wind_mps: f32) -> PhysicsTickDelta {
+    let t = if time_s.is_finite() {
+        time_s.max(0.0)
+    } else {
+        0.0
+    };
+    let wind = if wind_mps.is_finite() {
+        wind_mps.clamp(0.0, 45.0)
+    } else {
+        0.0
+    };
+
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+        let mut st = cell.borrow_mut();
+        let dt = match st.last_time_s {
+            Some(prev) if t >= prev => (t - prev).clamp(0.0, 0.10),
+            _ => 1.0 / 60.0,
+        };
+        st.last_time_s = Some(t);
+        let player_opt = st.has_walker_sample.then_some(st.last_walker_pos);
+
+        st.world.step_dynamics_with_wind(
+            dt,
+            t,
+            wind,
+            player_opt,
+            DEFAULT_EXPLORER_MASS_KG,
+            catchment_height_at,
+        );
+
+        let mut pontoon_waterline_y = COTTER_RIVER_WATERLINE_Y_M;
+        let mut pontoon_deck_y = None;
+        let mut player_on_pontoon = false;
+        let mut updated_placements = Vec::with_capacity(st.world.bodies.len());
+
+        for body in &st.world.bodies {
+            if let Some(p) = &body.latest_pontoon {
+                pontoon_waterline_y = p.waterline_y;
+                pontoon_deck_y = Some(p.deck_top_y);
+                player_on_pontoon |= p.player_on_deck;
+            }
+            if body.spec.water_relation == Some(WaterRelation::Afloat)
+                || body.spec.collision_response == Some(CollisionResponse::RootedSway)
+                || body.spec.collision_response == Some(CollisionResponse::YieldThenStop)
+                || body.fractured
+            {
+                if let Some(pl) = st.world.placement_for(&body.instance_id) {
+                    updated_placements.push(pl);
+                }
+            }
+        }
+
+        let water_summary = if let Some(p) = player_opt {
+            let sample = st.world.water.sample_water(p[0], p[2], p[1], t);
+            match evaluate_player_water_state(&sample, player_on_pontoon) {
+                PlayerWaterState::Dry => PlayerWaterStateSummary {
+                    mode: "dry",
+                    depth_m: 0.0,
+                    drag_factor: 1.0,
+                },
+                PlayerWaterState::Wading {
+                    depth_m,
+                    drag_factor,
+                } => PlayerWaterStateSummary {
+                    mode: "wading",
+                    depth_m,
+                    drag_factor,
+                },
+                PlayerWaterState::Swimming { waterline_y, .. } => PlayerWaterStateSummary {
+                    mode: "swimming",
+                    depth_m: (waterline_y - p[1]).max(WATER_SWIM_MIN_DEPTH_M),
+                    drag_factor: 0.48,
+                },
+            }
+        } else {
+            PlayerWaterStateSummary {
+                mode: "dry",
+                depth_m: 0.0,
+                drag_factor: 1.0,
+            }
+        };
+
+        let net_skid_thermal_kw: f64 = st
+            .world
+            .racks
+            .iter()
+            .map(|r| r.net_thermal_export_kw)
+            .sum();
+
+        PhysicsTickDelta {
+            dt_s: dt,
+            time_s: t,
+            wind_mps: wind,
+            pontoon_waterline_y,
+            pontoon_deck_y,
+            player_on_pontoon,
+            player_water_state: water_summary,
+            net_skid_thermal_kw,
+            updated_placements,
+        }
+    })
+}
+
+/// Fast, zero-panic 3D camera boom OBB raycast (`origin + t * dir`, `t in [0.0, max_dist_m]`)
+/// returning `Some(hit_distance_m)` when an active solid building/skid OBB blocks the camera ray (`WP-20`).
+pub fn raycast_camera_obb_distance(
+    origin: [f64; 3],
+    dir: [f64; 3],
+    max_dist_m: f64,
+) -> Option<f64> {
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+        cell.borrow()
+            .world
+            .raycast_obb_distance(origin, dir, max_dist_m)
+    })
+}
+
+/// Register or update a streamed `.hmc` / scene collider in the live physics runtime.
+#[allow(dead_code)]
+pub fn register_live_hmc_collider(
+    instance_id: impl Into<String>,
+    asset_id: impl Into<String>,
+    spec: ArtefactPhysicsSpec,
+    translation: [f64; 3],
+    yaw_rad: f64,
+    scale: [f64; 3],
+) -> StemCompliance {
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+        cell.borrow_mut().world.register_instance(
+            instance_id,
+            asset_id,
+            spec,
+            translation,
+            yaw_rad,
+            scale,
+        )
+    })
+}
+
+/// Load a `Q42EMF64` v4 `water-and-grade.emf` payload into the live physics water field.
+#[allow(dead_code)]
+pub fn ingest_live_water_emf(bytes: &[u8]) -> Result<u32, String> {
+    let parsed = ZoneWaterField::from_emf_bytes(bytes)?;
+    let count = parsed.emf_brick_count;
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+        let mut st = cell.borrow_mut();
+        let existing_basins = st.world.water.basins.clone();
+        st.world.water = parsed;
+        for b in existing_basins {
+            st.world.water.register_basin(b);
+        }
+    });
+    Ok(count)
+}
+
+/// Reset all fractured `Breakable` props in the live physics runtime on epoch transitions.
+#[allow(dead_code)]
+pub fn reset_live_epoch_fractures() {
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+        cell.borrow_mut().world.reset_epoch_fractures();
+    });
+}
+
+/// Evaluate a `zone.vibe` policy function against `PoetSnapshot`.
+#[allow(dead_code)]
+pub fn evaluate_live_zone_policy(
+    host: &mut PoetSnapshot,
+    source: &str,
+    fn_name: &str,
+    args: &[JsonValue],
+) -> Result<JsonValue, String> {
+    evaluate_zone_vibe(host, source, fn_name, args)
 }
 
 // ---------------------------------------------------------------------------
@@ -2872,5 +3483,35 @@ pure fn zone_budget(units: f64) -> Record {
         let out = evaluate_zone_vibe(&mut host, src, "zone_budget", &[JsonValue::from(4.0)]).unwrap();
         assert_eq!(out["ready"], JsonValue::Bool(true));
         assert_eq!(out["units"].as_f64(), Some(4.0));
+    }
+
+    #[test]
+    fn live_tick_entry_points_resolve_walker_obb_step_pontoon_sway_and_raycast_camera() {
+        // 1. Walker attempting to penetrate Community Field Studio OBB at (52.0, 148.0), half_z = 2.7 m:
+        let gy = catchment_height_at(52.0, 150.8);
+        let resolved = resolve_walker_obb_collision([52.0, 150.8], 0.35, gy);
+        assert!(
+            resolved[1] >= 148.0 + 2.7 + 0.35 - 1e-4,
+            "walker pushed out of Field Studio OBB: {:?}",
+            resolved
+        );
+        // NaN input fail-safe (zero panic):
+        assert_eq!(resolve_walker_obb_collision([f64::NAN, 0.0], 0.35, 0.0), [0.0, 0.0]);
+
+        // 2. Step pontoon buoyancy & wind-driven tree sway:
+        let tick0 = step_pontoon_and_sway(1.0, 2.5);
+        let tick1 = step_pontoon_and_sway(1.4, 14.0);
+        assert!(tick1.pontoon_deck_y.is_some());
+        assert!((tick1.net_skid_thermal_kw - 3.6).abs() < 1e-6);
+        assert!(!tick1.updated_placements.is_empty());
+        assert_ne!(tick0.updated_placements[0].translation[1], tick1.updated_placements[0].translation[1]);
+
+        // 3. Camera boom raycast against Community Field Studio OBB vs open sky:
+        let studio_y = catchment_height_at(52.0, 148.0) + 1.5;
+        let hit = raycast_camera_obb_distance([52.0, studio_y, 156.0], [0.0, 0.0, -1.0], 12.0)
+            .expect("ray directed at Field Studio south wall must hit");
+        // Wall face is at z = 148.0 + 2.7 = 150.7 -> distance from 156.0 is 5.3 m
+        assert!((hit - 5.3).abs() < 1e-3, "expected 5.3 m camera hit distance, got {hit}");
+        assert!(raycast_camera_obb_distance([52.0, studio_y, 156.0], [0.0, 1.0, 0.0], 12.0).is_none());
     }
 }

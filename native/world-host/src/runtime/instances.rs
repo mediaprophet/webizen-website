@@ -12,11 +12,81 @@ pub struct Placement {
     pub scale: [f64; 3],
 }
 
+/// Scale threshold (`<= 0.0105`) below which stowed/hidden placements (`[0.01, 0.01, 0.01]`
+/// or `[0.001, 0.001, 0.001]`) are culled on CPU with zero GPU upload/draw cost (`B-10`).
+pub const STOWED_SCALE_CULL_THRESHOLD: f64 = 0.0105;
+
+#[inline]
+pub fn is_stowed_scale(scale: [f64; 3]) -> bool {
+    scale[0].abs() <= STOWED_SCALE_CULL_THRESHOLD
+        || scale[1].abs() <= STOWED_SCALE_CULL_THRESHOLD
+        || scale[2].abs() <= STOWED_SCALE_CULL_THRESHOLD
+}
+
+#[cfg(target_arch = "wasm32")]
+#[derive(Default)]
+struct FastInstancePackScratch {
+    transforms: Vec<f32>,
+    ids: Vec<u32>,
+    groups: Vec<u32>,
+    packed: Vec<u8>,
+    seen_semantics: std::collections::HashSet<u64>,
+    last_groups: Vec<u32>,
+    last_packed: Vec<u8>,
+}
+
 #[cfg(target_arch = "wasm32")]
 thread_local! {
     static ACTIVE_EPOCH_BAND: std::cell::Cell<Option<(i64, i64)>> = const { std::cell::Cell::new(None) };
     static PLACEMENT_EPOCH_BOUNDS: std::cell::RefCell<std::collections::BTreeMap<String, (i64, i64)>> =
         const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
+    static PLACEMENT_SEMANTIC_CACHE: std::cell::RefCell<std::collections::HashMap<String, u64>> =
+        std::cell::RefCell::new(std::collections::HashMap::with_capacity(1024));
+    static SENTINEL_SEMANTIC_CACHE: std::cell::RefCell<std::collections::HashMap<String, u64>> =
+        std::cell::RefCell::new(std::collections::HashMap::with_capacity(128));
+    static FAST_PACK_SCRATCH: std::cell::RefCell<FastInstancePackScratch> =
+        std::cell::RefCell::new(FastInstancePackScratch::default());
+}
+
+#[cfg(target_arch = "wasm32")]
+#[inline]
+fn interned_placement_semantic_id(placement_id: &str) -> u64 {
+    PLACEMENT_SEMANTIC_CACHE.with(|cache| {
+        let mut map = cache.borrow_mut();
+        if let Some(&h) = map.get(placement_id) {
+            return h;
+        }
+        let h = qualia_core_db::mini_parser::hash_token(&format!(
+            "urn:webizen:placement:{placement_id}"
+        ));
+        map.insert(placement_id.to_string(), h);
+        h
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[inline]
+fn interned_sentinel_semantic_id(part_id: &str) -> u64 {
+    SENTINEL_SEMANTIC_CACHE.with(|cache| {
+        let mut map = cache.borrow_mut();
+        if let Some(&h) = map.get(part_id) {
+            return h;
+        }
+        let h = qualia_core_db::mini_parser::hash_token(&format!(
+            "urn:webizen:placement:culled-sentinel-{part_id}"
+        ));
+        map.insert(part_id.to_string(), h);
+        h
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(super) fn invalidate_fast_pack_cache() {
+    FAST_PACK_SCRATCH.with(|s| {
+        let mut ws = s.borrow_mut();
+        ws.last_groups.clear();
+        ws.last_packed.clear();
+    });
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -457,10 +527,7 @@ pub(super) fn bind_budgeted_resident(
             .placements
             .iter()
             .filter(|place| {
-                if place.scale[0].abs() < 0.01
-                    || place.scale[1].abs() < 0.01
-                    || place.scale[2].abs() < 0.01
-                {
+                if is_stowed_scale(place.scale) || !is_placement_visible_in_epoch(&place.id) {
                     return false;
                 }
                 let dx = place.translation[0] - f64::from(target[0]);
@@ -516,6 +583,7 @@ fn bind_parts(
     resident: bool,
     overlay: Option<&super::macros::Live>,
 ) -> Result<Value, JsValue> {
+    invalidate_fast_pack_cache();
     if !resident && scene.assets.iter().all(|a| a.placements.is_empty()) {
         return Ok(Value::Null);
     }
@@ -699,9 +767,9 @@ fn runtime_cull_radius_m(part: &Value, placement_count: usize, quality_scalar: f
     ))
 }
 
-/// Fast zero-JSON resident instance re-bind with camera-distance culling and complete
-/// omission of hidden placements (`scale < 0.01`). Used on every runtime animation/movement
-/// tick so far flora and tucked-away wildlife consume zero GPU vertex/fragment work.
+/// Fast zero-JSON, zero-String-alloc resident instance re-bind with camera-distance culling and
+/// complete omission of stowed placements (`scale <= 0.0105`). Skips `set_mesh_instance_groups`
+/// automatically when the packed transform/group buffers are bit-identical to the previous frame.
 #[cfg(target_arch = "wasm32")]
 pub(super) fn bind_resident_culled_fast(
     portal: &mut QualiaPortal,
@@ -713,136 +781,160 @@ pub(super) fn bind_resident_culled_fast(
     let Some(parts) = upload["parts"].as_array() else {
         return Ok(());
     };
-    let mut transforms = Vec::with_capacity(512 * 16);
-    let mut ids = Vec::with_capacity(512 * 2);
-    let mut groups = Vec::with_capacity(parts.len() * 4 + 4);
-    let mut semantic_ids = BTreeSet::new();
-    let mut first_record = 0u32;
-    let mut covered_indices = 0u32;
+    let q = super::play::plenum_quality_scalar();
 
-    for part in parts {
-        let Some(part_id) = part["id"].as_str() else {
-            continue;
-        };
-        let asset = scene.assets.iter().find(|a| a.id == part_id);
-        let first_index = part["first_index"]
-            .as_u64()
-            .and_then(|n| u32::try_from(n).ok())
-            .unwrap_or(0);
-        let index_count = part["index_count"]
-            .as_u64()
-            .and_then(|n| u32::try_from(n).ok())
-            .unwrap_or(0);
-        if index_count == 0 {
-            continue;
-        }
-        covered_indices = covered_indices.max(first_index.saturating_add(index_count));
-        let placement_count = asset.map(|a| a.placements.len()).unwrap_or(0);
-        let q = super::play::plenum_quality_scalar();
-        let cull_r2 = runtime_cull_radius_m(part, placement_count, q).map(|r| r * r);
-        let has_placements = placement_count > 0;
-        let extra = overlay
-            .map(|live| live.overlay(part_id, has_placements))
-            .unwrap_or([0.; 3]);
-        let extra_scale = overlay
-            .map(|live| live.overlay_scale(part_id))
-            .unwrap_or([1.; 3]);
+    FAST_PACK_SCRATCH.with(|scratch| {
+        let mut ws = scratch.borrow_mut();
+        let FastInstancePackScratch {
+            ref mut transforms,
+            ref mut ids,
+            ref mut groups,
+            ref mut packed,
+            ref mut seen_semantics,
+            ref mut last_groups,
+            ref mut last_packed,
+        } = *ws;
 
-        let start_rec = first_record;
-        if let Some(a) = asset.filter(|a| !a.placements.is_empty()) {
-            for placement in &a.placements {
-                // Skip hidden / stowed / burrowed / inactive placements completely (zero GPU cost!)
-                if placement.scale[0].abs() < 0.01
-                    || placement.scale[1].abs() < 0.01
-                    || placement.scale[2].abs() < 0.01
-                {
-                    continue;
-                }
-                if let Some(r2) = cull_r2 {
-                    let dx = (placement.translation[0] + extra[0]) - cam_xz[0];
-                    let dz = (placement.translation[2] + extra[2]) - cam_xz[1];
-                    if dx * dx + dz * dz > r2 {
+        transforms.clear();
+        ids.clear();
+        groups.clear();
+        seen_semantics.clear();
+
+        let mut first_record = 0u32;
+        let mut covered_indices = 0u32;
+
+        for part in parts {
+            let Some(part_id) = part["id"].as_str() else {
+                continue;
+            };
+            let asset = scene.assets.iter().find(|a| a.id == part_id);
+            let first_index = part["first_index"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .unwrap_or(0);
+            let index_count = part["index_count"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .unwrap_or(0);
+            if index_count == 0 {
+                continue;
+            }
+            covered_indices = covered_indices.max(first_index.saturating_add(index_count));
+            let placement_count = asset.map(|a| a.placements.len()).unwrap_or(0);
+            let cull_r2 = runtime_cull_radius_m(part, placement_count, q).map(|r| r * r);
+            let has_placements = placement_count > 0;
+            let extra = overlay
+                .map(|live| live.overlay(part_id, has_placements))
+                .unwrap_or([0.; 3]);
+            let extra_scale = overlay
+                .map(|live| live.overlay_scale(part_id))
+                .unwrap_or([1.; 3]);
+
+            let start_rec = first_record;
+            if let Some(a) = asset.filter(|a| !a.placements.is_empty()) {
+                for placement in &a.placements {
+                    // Skip hidden / stowed (`<= 0.0105`) / out-of-epoch placements completely (zero GPU cost!)
+                    if is_stowed_scale(placement.scale)
+                        || !is_placement_visible_in_epoch(&placement.id)
+                    {
                         continue;
                     }
+                    if let Some(r2) = cull_r2 {
+                        let dx = (placement.translation[0] + extra[0]) - cam_xz[0];
+                        let dz = (placement.translation[2] + extra[2]) - cam_xz[1];
+                        if dx * dx + dz * dz > r2 {
+                            continue;
+                        }
+                    }
+                    let sem = interned_placement_semantic_id(&placement.id);
+                    push_instance_with_semantic(
+                        transforms,
+                        ids,
+                        seen_semantics,
+                        sem,
+                        &placement.id,
+                        placement.translation,
+                        placement.rotation,
+                        placement.scale,
+                        extra,
+                        extra_scale,
+                    )?;
+                    first_record += 1;
                 }
-                push_instance(
-                    &mut transforms,
-                    &mut ids,
-                    &mut semantic_ids,
-                    placement,
+            } else if !is_stowed_scale(extra_scale) {
+                let sem = interned_placement_semantic_id(part_id);
+                push_instance_with_semantic(
+                    transforms,
+                    ids,
+                    seen_semantics,
+                    sem,
+                    part_id,
+                    [0.0; 3],
+                    [0.0, 0.0, 0.0, 1.0],
+                    [1.0; 3],
                     extra,
                     extra_scale,
                 )?;
                 first_record += 1;
             }
-        } else {
-            let identity = Placement {
-                id: part_id.to_string(),
-                translation: [0.; 3],
-                rotation: [0., 0., 0., 1.],
-                scale: [1.; 3],
+            let emitted = if first_record == start_rec {
+                // Preserve QualiaPortal's contiguous [0..indices.len()] partition invariant
+                // when all placements of a resident part are stowed or outside cull_r2.
+                let sem = interned_sentinel_semantic_id(part_id);
+                if !seen_semantics.insert(sem) {
+                    return Err(err("Duplicate native placement identity"));
+                }
+                transforms.extend_from_slice(&[
+                    0.001, 0.0, 0.0, 0.0,
+                    0.0, 0.001, 0.0, 0.0,
+                    0.0, 0.0, 0.001, 0.0,
+                    0.0, -500.0, 0.0, 1.0,
+                ]);
+                ids.extend([sem as u32, (sem >> 32) as u32]);
+                first_record += 1;
+                1
+            } else {
+                first_record - start_rec
             };
-            push_instance(
-                &mut transforms,
-                &mut ids,
-                &mut semantic_ids,
-                &identity,
-                extra,
-                extra_scale,
-            )?;
-            first_record += 1;
+            groups.extend([first_index, index_count, start_rec, emitted]);
         }
-        let emitted = if first_record == start_rec {
-            // Preserve QualiaPortal's contiguous [0..indices.len()] partition invariant
-            // when all placements of a resident part are stowed or outside cull_r2.
-            let sentinel = Placement {
-                id: format!("culled-sentinel-{part_id}"),
-                translation: [0.0, -500.0, 0.0],
-                rotation: [0.0, 0.0, 0.0, 1.0],
-                scale: [0.001, 0.001, 0.001],
-            };
-            push_instance(
-                &mut transforms,
-                &mut ids,
-                &mut semantic_ids,
-                &sentinel,
-                [0.; 3],
-                [1.; 3],
+
+        if let Some(remainder) = suffix_indices(portal, covered_indices)? {
+            let sem = interned_placement_semantic_id("urn:webizen:placement:gpu-suffix");
+            groups.extend([covered_indices, remainder, first_record, 1]);
+            push_instance_with_semantic(
+                transforms,
+                ids,
+                seen_semantics,
+                sem,
+                "urn:webizen:placement:gpu-suffix",
+                [0.0; 3],
+                [0.0, 0.0, 0.0, 1.0],
+                [1.0; 3],
+                [0.0; 3],
+                [1.0; 3],
             )?;
-            first_record += 1;
-            1
-        } else {
-            first_record - start_rec
-        };
-        groups.extend([first_index, index_count, start_rec, emitted]);
-    }
+        }
 
-    if let Some(remainder) = suffix_indices(portal, covered_indices)? {
-        let identity = Placement {
-            id: "urn:webizen:placement:gpu-suffix".into(),
-            translation: [0.; 3],
-            rotation: [0., 0., 0., 1.],
-            scale: [1.; 3],
-        };
-        groups.extend([covered_indices, remainder, first_record, 1]);
-        push_instance(
-            &mut transforms,
-            &mut ids,
-            &mut semantic_ids,
-            &identity,
-            [0.; 3],
-            [1.; 3],
+        let count = ids.len() / 2;
+        if count == 0 {
+            return Ok(());
+        }
+        let byte_len = count * portal.mesh_instance_record_stride() as usize;
+        packed.resize(byte_len, 0u8);
+        portal.pack_mesh_instance_records(transforms, ids, packed)?;
+        if groups == last_groups && packed == last_packed {
+            return Ok(());
+        }
+        let _ = portal.set_mesh_instance_groups(
+            portal.mesh_instance_record_version(),
+            groups,
+            packed,
         )?;
-    }
-
-    let count = ids.len() / 2;
-    if count == 0 {
-        return Ok(());
-    }
-    let mut packed = vec![0u8; count * portal.mesh_instance_record_stride() as usize];
-    portal.pack_mesh_instance_records(&transforms, &ids, &mut packed)?;
-    let _ = portal.set_mesh_instance_groups(portal.mesh_instance_record_version(), &groups, &packed)?;
-    Ok(())
+        last_groups.clone_from(groups);
+        last_packed.clone_from(packed);
+        Ok(())
+    })
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -862,6 +954,61 @@ fn suffix_indices(portal: &QualiaPortal, covered: u32) -> Result<Option<u32>, Js
         ));
     }
     Ok(Some(remainder))
+}
+
+#[cfg(target_arch = "wasm32")]
+#[allow(clippy::too_many_arguments)]
+fn push_instance_with_semantic(
+    transforms: &mut Vec<f32>,
+    ids: &mut Vec<u32>,
+    seen_semantics: &mut std::collections::HashSet<u64>,
+    semantic: u64,
+    label_id: &str,
+    translation: [f64; 3],
+    rotation_q: [f64; 4],
+    scale: [f64; 3],
+    extra: [f64; 3],
+    extra_scale: [f64; 3],
+) -> Result<(), JsValue> {
+    if translation
+        .iter()
+        .chain(scale.iter())
+        .chain(extra_scale.iter())
+        .any(|v| !v.is_finite())
+        || scale.iter().any(|v| v.abs() < 1e-8)
+        || extra_scale.iter().any(|v| v.abs() < 1e-8)
+    {
+        return Err(err("Invalid authored prototype placement"));
+    }
+    let [qx, qy, qz, qw] = rotation_q;
+    let q_norm_sq = qx * qx + qy * qy + qz * qz + qw * qw;
+    let unit_q = if q_norm_sq.is_finite() && q_norm_sq > 1e-12 {
+        let inv = 1.0 / q_norm_sq.sqrt();
+        [qx * inv, qy * inv, qz * inv, qw * inv]
+    } else {
+        [0.0, 0.0, 0.0, 1.0]
+    };
+    let rotation = qualia_core_db::audio::qac::spatial_dsp::wigner_rotation::rotation_matrix_from_quaternion_f64(
+        unit_q,
+    )
+    .map_err(|e| err(format!("Invalid native placement quaternion for {label_id}: {e:?}")))?;
+    for col in 0..3 {
+        for row in 0..3 {
+            transforms.push((rotation[row][col] * scale[col] * extra_scale[col]) as f32);
+        }
+        transforms.push(0.);
+    }
+    transforms.extend([
+        (translation[0] + extra[0]) as f32,
+        (translation[1] + extra[1]) as f32,
+        (translation[2] + extra[2]) as f32,
+    ]);
+    transforms.push(1.);
+    if !seen_semantics.insert(semantic) {
+        return Err(err("Duplicate native placement identity"));
+    }
+    ids.extend([semantic as u32, (semantic >> 32) as u32]);
+    Ok(())
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -908,10 +1055,7 @@ fn push_instance(
         (placement.translation[2] + extra[2]) as f32,
     ]);
     transforms.push(1.);
-    let semantic = qualia_core_db::mini_parser::hash_token(&format!(
-        "urn:webizen:placement:{}",
-        placement.id
-    ));
+    let semantic = interned_placement_semantic_id(&placement.id);
     if !semantic_ids.insert(semantic) {
         return Err(err("Duplicate native placement identity"));
     }
@@ -1101,5 +1245,15 @@ mod tests {
                 "root rim poked above soil at step {step}"
             );
         }
+    }
+
+    #[test]
+    fn stowed_scale_culls_point_zero_one_meshes_while_keeping_valid_instances() {
+        assert!(is_stowed_scale([0.0, 0.0, 0.0]));
+        assert!(is_stowed_scale([0.001, 0.001, 0.001]));
+        assert!(is_stowed_scale([0.01, 0.01, 0.01]));
+        assert!(is_stowed_scale([-0.01, 1.0, 1.0]));
+        assert!(!is_stowed_scale([0.15, 0.15, 0.15]));
+        assert!(!is_stowed_scale([1.0, 1.0, 1.0]));
     }
 }

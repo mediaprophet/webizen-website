@@ -77,7 +77,7 @@ etalon-vibe = { path = "../../../etalon/crates/etalon-vibe" }
 etalon-sense-core = { path = "../../../etalon/crates/etalon-sense-core" }
 
 [package.metadata.wasm-pack.profile.release]
-wasm-opt = false
+wasm-opt = ["-Oz", "--enable-simd", "--enable-bulk-memory"]
 
 [profile.release]
 opt-level = "z"

@@ -960,8 +960,8 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-view-toggle[aria-pressed=\"true\"], #native-freelook-toggle[aria-pressed=\"true\"], #native-rhizosphere-toggle[aria-pressed=\"true\"], #native-explore-dock .native-pill[aria-pressed=\"true\"], #native-explore-dock .native-pill[aria-expanded=\"true\"], #webizen-explorer-bar button[aria-pressed=\"true\"], #webizen-explorer-bar button[aria-expanded=\"true\"] { background: #1d4e46; color: #eef6f2 !important; border-color: rgba(158,216,199,0.55); }",
         "#native-world-map-link, #native-world-map-link:hover, #native-world-map-link:visited { text-decoration: none !important; }",
         "#native-vehicle-cluster .veh-gear-box { display: inline-flex; align-items: baseline; gap: 6px !important; }",
-        "#native-tour-drawer { top: 108px !important; max-height: calc(100vh - 178px) !important; }",
-        "#star-taxi-hud, .star-taxi-hud { top: 116px !important; left: 16px !important; right: auto !important; width: min(300px, calc(100vw - 32px)) !important; max-width: 300px !important; max-height: calc(100vh - 280px) !important; overflow-y: auto !important; }",
+        "#native-tour-drawer { top: 108px !important; max-height: calc(100dvh - 178px) !important; }",
+        "#star-taxi-hud, .star-taxi-hud { top: 116px !important; left: 16px !important; right: auto !important; width: min(300px, calc(100vw - 32px)) !important; max-width: 300px !important; max-height: calc(100dvh - 280px) !important; overflow-y: auto !important; }",
         "#star-taxi-cam-bar { display: flex; align-items: center; gap: 5px; margin: 4px 0 8px; flex-wrap: wrap; }",
         "#star-taxi-cam-bar .star-taxi-cam-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #b8f0d4; margin-right: 2px; }",
         "#star-taxi-cam-bar .star-taxi-cam-btn { min-height: 24px; padding: 3px 8px; font-size: 10.5px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(16, 44, 36, 0.86); color: #eef6f2; cursor: pointer; }",
@@ -1085,16 +1085,20 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #webizen-explorer-bar { right: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: min(316px, calc(100vw - 20px)) !important; justify-content: flex-start !important; overflow-x: auto; }",
         "  #webizen-explorer-bar button { min-height: 27px; padding: 4px 7px; font-size: 10.5px; }",
         "  #native-compass-scale { top: 94px !important; left: 50% !important; transform: translateX(-50%) !important; min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(320px, calc(100vw - 24px)) !important; }",
-        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer, #native-atlas-drawer { top: 132px !important; max-height: calc(100vh - 202px) !important; }",
+        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer, #native-atlas-drawer { top: 132px !important; max-height: calc(100dvh - 202px) !important; }",
         "  #star-taxi-hud, .star-taxi-hud { top: 134px !important; }",
         "}",
+        "html[data-active-input=\"mouse\"] #native-touch-joystick, html[data-active-input=\"keyboard\"] #native-touch-joystick, html[data-active-input=\"mouse\"] #native-drive-touch, html[data-active-input=\"keyboard\"] #native-drive-touch { display: none !important; }",
         "@media (max-width: 960px) {",
-        "  button[data-key]::after { display: none !important; }",
+        "  html[data-active-input=\"touch\"] button[data-key]::after { display: none !important; }",
         "}",
         "@media (max-width: 820px) {",
+        "  #native-compass-scale { top: 128px !important; max-width: calc(100vw - 20px) !important; }",
+        "  #native-hud-toast, #native-status-toast { max-width: calc(100vw - 24px) !important; }",
         "  #native-fly-controls { right: 12px !important; bottom: 62px !important; }",
-        "  #native-world-status, html.drive-mode #native-world-status { left: 12px !important; right: 12px !important; bottom: 56px !important; transform: none !important; max-width: none !important; }",
+        "  #native-world-status, html.drive-mode #native-world-status { left: 12px !important; right: 12px !important; bottom: 56px !important; transform: none !important; max-width: calc(100vw - 24px) !important; }",
         "  #native-anatomy-drawer, #native-atlas-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
+        "  #native-dash-phone { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: max(220px, min(65dvh, calc(100dvh - 160px))) !important; }",
         "}",
         "#star-taxi-hud, #native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer, #native-atlas-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
         "#star-taxi-hud::-webkit-scrollbar, #native-tour-drawer::-webkit-scrollbar, #native-field-guide::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-guide::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #native-explorer-drawer::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar, #native-inspect-dialog::-webkit-scrollbar, #native-play-toolbox::-webkit-scrollbar, #native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar, #native-atlas-drawer::-webkit-scrollbar { width: 5px; height: 5px; }",
@@ -1376,18 +1380,23 @@ fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
     freelook_btn.set_attribute("aria-label", "Toggle pointer-locked mouselook (key M)")?;
     let s = state.clone();
     event(freelook_btn.unchecked_ref(), "click", move |_| {
-        let locked = {
+        let was_locked = doc().pointer_lock_element().is_some();
+        {
             let w = s.borrow();
-            super::input::toggle_pointer_lock(w.canvas.unchecked_ref())
-        };
-        text(
-            "native-world-status",
-            if locked {
-                "Mouse Free-Look locked — move mouse to steer camera; press M or Esc to release."
-            } else {
-                "Mouse cursor released."
-            },
-        );
+            let _ = super::input::toggle_pointer_lock(w.canvas.unchecked_ref());
+        }
+        let locked = doc().pointer_lock_element().is_some();
+        if let Some(btn) = doc().get_element_by_id("native-freelook-toggle") {
+            let _ = btn.set_attribute("aria-pressed", if locked { "true" } else { "false" });
+        }
+        if locked {
+            text(
+                "native-world-status",
+                "Mouse Free-Look locked — move mouse to steer camera; press M or Esc to release.",
+            );
+        } else if was_locked {
+            text("native-world-status", "Mouse cursor released.");
+        }
     })?;
 
     append_dock_sep(&bar)?;
@@ -4403,7 +4412,7 @@ fn install_dash_phone() -> Result<(), JsValue> {
     phone.set_attribute("hidden", "")?;
     phone.set_attribute(
         "style",
-        "position:fixed;right:16px;top:100px;width:336px;max-height:calc(100vh - 390px);\
+        "position:fixed;right:16px;top:100px;width:min(336px,calc(100vw - 24px));max-height:max(220px,calc(100dvh - 180px));\
          overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.28) transparent;\
          z-index:48;padding:7px 10px 9px;border-radius:18px;box-sizing:border-box;\
          background:linear-gradient(180deg,rgba(14,20,26,0.94),rgba(9,14,19,0.96));\
@@ -5361,16 +5370,19 @@ fn sync_dynamic_hud(state: &Shared) {
 }
 
 fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {
-    let closure: Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>> = Rc::new(RefCell::new(None));
-    let keep = closure.clone();
+    let Some(win) = web_sys::window() else {
+        return Ok(());
+    };
     let s = state.clone();
     let last_sync = Rc::new(RefCell::new(0.0f64));
     let last_stats_sync = Rc::new(RefCell::new(0.0f64));
-    *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
+    let cb = Closure::<dyn FnMut()>::new(move || {
+        if doc().hidden() {
+            return;
+        }
+        let stamp = now();
         let drive_changed = HUD_UI.with(|h| h.borrow().last_drive_active != Some(is_driving_now()));
-        let active_motion = is_driving_now()
-            || super::locomotion::current_mode() != super::locomotion::MovementMode::ObserveOrbit;
-        let interval_ms = if active_motion { 80.0 } else { 120.0 };
+        let interval_ms = 200.0;
         let due = {
             let mut prev = last_sync.borrow_mut();
             if drive_changed || (stamp - *prev) >= interval_ms {
@@ -5401,17 +5413,12 @@ fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {
                 sync_stats_drawer();
             }
         }
-        if let Some(cb) = keep.borrow().as_ref() {
-            if let Some(win) = web_sys::window() {
-                let _ = win.request_animation_frame(cb.as_ref().unchecked_ref());
-            }
-        }
-    }));
-    if let Some(win) = web_sys::window() {
-        if let Some(cb) = closure.borrow().as_ref() {
-            win.request_animation_frame(cb.as_ref().unchecked_ref())?;
-        }
-    }
+    });
+    win.set_interval_with_callback_and_timeout_and_arguments_0(
+        cb.as_ref().unchecked_ref(),
+        200,
+    )?;
+    cb.forget();
     Ok(())
 }
 

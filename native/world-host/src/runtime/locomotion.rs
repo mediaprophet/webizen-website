@@ -13,8 +13,13 @@ use wasm_bindgen::JsValue;
 const CLIP_FADE_S: f64 = 0.15;
 
 pub const EYE_HEIGHT_M: f64 = 1.65;
-pub const CROUCH_EYE_HEIGHT_M: f64 = 1.08;
-pub const SIT_EYE_HEIGHT_M: f64 = 1.00;
+pub const CROUCH_EYE_HEIGHT_M: f64 = 1.05;
+pub const SIT_EYE_HEIGHT_M: f64 = 0.85;
+pub const FIRST_PERSON_WALK_ZOOM: f32 = 0.05;
+pub const THIRD_PERSON_WALK_ZOOM: f32 = 3.4;
+pub const SHOULDER_LATERAL_OFFSET_M: f64 = 0.36;
+pub const SHOULDER_VERTICAL_DROP_M: f64 = 0.10;
+pub const SHOULDER_FOLLOW_TAU_S: f64 = 0.055;
 pub const WALK_BASE_MPS: f64 = 1.8;
 pub const WALK_SPRINT_MPS: f64 = 4.4;
 pub const CROUCH_SPEED_MULT: f64 = 0.48;
@@ -33,10 +38,19 @@ pub const CATCHMENT_HALF_SPAN_M: f64 = 298.0;
 pub const JOYSTICK_MAX_RADIUS_PX: f64 = 44.0;
 pub const JOYSTICK_DEADZONE: f64 = 0.12;
 const PITCH_LIMIT_WALK: f32 = 1.35;
+const PITCH_LIMIT_FIRST_PERSON: f32 = 1.48;
 const LOOK_SENSITIVITY: f32 = 0.0052;
 const KEY_LOOK_RAD_PER_S: f32 = 1.65;
 const PORTRAIT_OBSERVE_YAW_OFFSET_RAD: f64 = 0.52;
 const PORTRAIT_OBSERVE_TARGET_X_OFFSET_M: f64 = 0.9;
+
+#[inline]
+fn wrap_yaw_pi(a: f32) -> f32 {
+    if !a.is_finite() {
+        return 0.0;
+    }
+    (a + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
+}
 
 #[allow(unused_imports)]
 pub use macros::DEFAULT_HITCH_RADIUS_M as HITCH_RADIUS_M;
@@ -313,6 +327,13 @@ pub fn safe_walk_ground_height(x: f64, z: f64, raw_h: f64) -> f64 {
         }
     }
     let river_dist = (x - catchment_river_x(z)).abs();
+    if h < 20.0 {
+        if let Some(ref_y) = reference_terrain_surface_y(x, z) {
+            if river_dist > 7.5 || ref_y >= 2.2 {
+                h = h.max(ref_y);
+            }
+        }
+    }
     if river_dist > 7.5 {
         h = h.max(CATCHMENT_WATER_LEVEL_M + 0.05);
     }
@@ -543,6 +564,8 @@ pub struct LocomotionCore {
     pub third_person: bool,
     pub observer_saved: Option<[f32; 6]>,
     pub last_camera_target: [f32; 3],
+    pub smoothed_cam_target: [f64; 3],
+    pub character: super::character::ExplorerCharacter,
     pub portrait_framing_applied: bool,
 }
 
@@ -580,7 +603,9 @@ fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
 
 impl LocomotionCore {
     pub fn new() -> Self {
-        let ground = catchment_height_at(-22.0, 28.0);
+        let ground = safe_walk_ground_height(-22.0, 28.0, catchment_height_at(-22.0, 28.0));
+        let mut character = super::character::ExplorerCharacter::default();
+        character.set_perspective(super::character::CameraPerspective::FirstPerson);
         Self {
             mode: MovementMode::ObserveOrbit,
             posture: ExplorerPosture::Standing,
@@ -590,7 +615,7 @@ impl LocomotionCore {
             eye_y: ground + EYE_HEIGHT_M,
             yaw: 0.63275,
             pitch: 0.17555,
-            walk_zoom: 0.15,
+            walk_zoom: FIRST_PERSON_WALK_ZOOM,
             fly_zoom: 0.25,
             keys_forward: false,
             keys_back: false,
@@ -614,7 +639,20 @@ impl LocomotionCore {
             third_person: false,
             observer_saved: None,
             last_camera_target: [-22.0, (ground + EYE_HEIGHT_M) as f32, 28.0],
+            smoothed_cam_target: [-22.0, ground + EYE_HEIGHT_M, 28.0],
+            character,
             portrait_framing_applied: false,
+        }
+    }
+
+    #[inline]
+    pub fn pitch_limit(&self) -> f32 {
+        if self.mode == MovementMode::WalkExplore && !self.third_person {
+            PITCH_LIMIT_FIRST_PERSON
+        } else if self.mode == MovementMode::FlyGlide && !self.third_person {
+            PITCH_LIMIT_FIRST_PERSON
+        } else {
+            PITCH_LIMIT_WALK
         }
     }
 
@@ -635,19 +673,33 @@ impl LocomotionCore {
     /// Explicitly set `ThirdPersonChase` (`true`) or `FirstPerson` (`false`).
     pub fn set_third_person(&mut self, third_person: bool) -> bool {
         self.third_person = third_person;
-        self.walk_zoom = if third_person { 3.4 } else { 0.15 };
+        self.walk_zoom = if third_person {
+            THIRD_PERSON_WALK_ZOOM
+        } else {
+            FIRST_PERSON_WALK_ZOOM
+        };
+        self.character.set_perspective(
+            super::character::CameraPerspective::from_third_person_flag(third_person),
+        );
+        self.smoothed_cam_target = self.desired_walk_target_f64();
+        let lim = self.pitch_limit();
+        self.pitch = self.pitch.clamp(-lim, lim);
         self.third_person
     }
 
     /// Toggle human anatomy X-Ray layer (`Integument` <-> `AnatomyXRay`).
     pub fn toggle_anatomy_xray(&mut self) -> bool {
         self.anatomy_xray = !self.anatomy_xray;
+        self.character
+            .set_anatomy_xray(super::character::AnatomyXRayMode::from_bool(self.anatomy_xray));
         self.anatomy_xray
     }
 
     /// Explicitly set human anatomy X-Ray active state.
     pub fn set_anatomy_xray(&mut self, active: bool) -> bool {
         self.anatomy_xray = active;
+        self.character
+            .set_anatomy_xray(super::character::AnatomyXRayMode::from_bool(active));
         self.anatomy_xray
     }
 
@@ -688,8 +740,9 @@ impl LocomotionCore {
                 cam_target[1],
                 cam_target[2],
             ]);
-            self.yaw = cam_yaw;
-            self.pitch = cam_pitch.clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);
+            self.yaw = wrap_yaw_pi(cam_yaw);
+            let lim = self.pitch_limit();
+            self.pitch = cam_pitch.clamp(-lim, lim);
             let (_, min_x, max_x, min_z, max_z) =
                 active_walk_bounds_and_height(cam_target[0] as f64, cam_target[2] as f64);
             let mut x = (cam_target[0] as f64).clamp(min_x, max_x);
@@ -727,8 +780,38 @@ impl LocomotionCore {
         self.grounded = true;
         self.clear_inputs();
         self.mode = next;
+        let lim = self.pitch_limit();
+        self.pitch = self.pitch.clamp(-lim, lim);
+        self.smoothed_cam_target = self.desired_walk_target_f64();
         self.regime = select_regime_with_hysteresis(self.regime, self.altitude_m());
         true
+    }
+
+    /// Resolve restored `ObserveOrbit` camera `(yaw, pitch, zoom, target)` centered smoothly
+    /// above the explorer's current `(pos[0], ground + 1.5, pos[2])` with `zoom >= 12.0 m`
+    /// and `pitch >= 0.24 rad` (`CAM-09`).
+    pub fn take_restored_observer_camera(&mut self) -> (f32, f32, f32, [f32; 3]) {
+        let (ground, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
+        let target = [
+            self.pos[0] as f32,
+            (ground + 1.5) as f32,
+            self.pos[2] as f32,
+        ];
+        if let Some([saved_yaw, saved_pitch, saved_zoom, ..]) = self.observer_saved.take() {
+            (
+                wrap_yaw_pi(saved_yaw),
+                saved_pitch.clamp(0.24, 1.40),
+                saved_zoom.max(12.0),
+                target,
+            )
+        } else {
+            (
+                wrap_yaw_pi(self.yaw),
+                self.pitch.max(0.28).min(1.35),
+                16.0,
+                target,
+            )
+        }
     }
 
     pub fn trigger_hop(&mut self) {
@@ -772,8 +855,9 @@ impl LocomotionCore {
         if !dx.is_finite() || !dy.is_finite() {
             return;
         }
-        self.yaw += dx * LOOK_SENSITIVITY;
-        self.pitch = (self.pitch + dy * LOOK_SENSITIVITY).clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);
+        let lim = self.pitch_limit();
+        self.yaw = wrap_yaw_pi(self.yaw + dx * LOOK_SENSITIVITY);
+        self.pitch = (self.pitch + dy * LOOK_SENSITIVITY).clamp(-lim, lim);
     }
 
     pub fn apply_zoom_delta(&mut self, dy: f32) {
@@ -783,7 +867,14 @@ impl LocomotionCore {
         let scale = (dy * 0.001).exp();
         match self.mode {
             MovementMode::WalkExplore => {
-                self.walk_zoom = (self.walk_zoom * scale).clamp(0.10, 14.0);
+                self.walk_zoom = (self.walk_zoom * scale).clamp(FIRST_PERSON_WALK_ZOOM, 14.0);
+                let now_third = self.walk_zoom >= 0.45;
+                if now_third != self.third_person {
+                    self.third_person = now_third;
+                    self.character.set_perspective(
+                        super::character::CameraPerspective::from_third_person_flag(now_third),
+                    );
+                }
             }
             MovementMode::FlyGlide => {
                 self.fly_zoom = (self.fly_zoom * scale).clamp(0.15, 24.0);
@@ -801,8 +892,27 @@ impl LocomotionCore {
         }
     }
 
+    /// Desired walk camera target in world `f64` ENU:
+    /// - 3rd-person (`third_person == true`): `+0.36 m` right-shoulder lateral offset & `-0.10 m`
+    ///   vertical framing drop so the avatar stands in the left-center third of the viewport.
+    /// - 1st-person (`third_person == false`): exact anatomical mid-eye `[pos.x, eye_y, pos.z]`.
+    pub fn desired_walk_target_f64(&self) -> [f64; 3] {
+        if self.mode == MovementMode::WalkExplore && self.third_person {
+            let right_x = (self.yaw as f64).cos();
+            let right_z = -(self.yaw as f64).sin();
+            [
+                self.pos[0] + right_x * SHOULDER_LATERAL_OFFSET_M,
+                self.eye_y - SHOULDER_VERTICAL_DROP_M,
+                self.pos[2] + right_z * SHOULDER_LATERAL_OFFSET_M,
+            ]
+        } else {
+            [self.pos[0], self.eye_y, self.pos[2]]
+        }
+    }
+
     pub fn eye_target(&self) -> [f32; 3] {
-        [self.pos[0] as f32, self.eye_y as f32, self.pos[2] as f32]
+        let t = self.desired_walk_target_f64();
+        [t[0] as f32, t[1] as f32, t[2] as f32]
     }
 
     pub fn ground_y(&self) -> f64 {
@@ -1009,9 +1119,10 @@ impl LocomotionCore {
         let yaw_dt = if self.look_right { 1.0 } else { 0.0 } - if self.look_left { 1.0 } else { 0.0 };
         let pitch_dt = if self.look_down { 1.0 } else { 0.0 } - if self.look_up { 1.0 } else { 0.0 };
         if yaw_dt != 0.0 || pitch_dt != 0.0 {
-            self.yaw += (yaw_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32);
+            let lim = self.pitch_limit();
+            self.yaw = wrap_yaw_pi(self.yaw + (yaw_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32));
             self.pitch = (self.pitch + (pitch_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32))
-                .clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);
+                .clamp(-lim, lim);
         }
 
         match self.mode {
@@ -1102,8 +1213,18 @@ impl LocomotionCore {
 
         let prev_x = self.pos[0];
         let prev_z = self.pos[2];
-        self.pos[0] = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
-        self.pos[2] = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
+        let cand_x = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
+        let cand_z = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
+        #[cfg(not(test))]
+        let [next_x, next_z] = if self.regime == ScaleRegime::LocalEnu {
+            super::hmc_physics::resolve_walker_obb_collision([cand_x, cand_z], 0.35, h0)
+        } else {
+            [cand_x, cand_z]
+        };
+        #[cfg(test)]
+        let [next_x, next_z] = [cand_x, cand_z];
+        self.pos[0] = next_x.clamp(min_x, max_x);
+        self.pos[2] = next_z.clamp(min_z, max_z);
         self.last_speed_mps = if dt > 1e-5 {
             (self.pos[0] - prev_x).hypot(self.pos[2] - prev_z) / dt
         } else {
@@ -1135,6 +1256,45 @@ impl LocomotionCore {
             let damp = 1.0 - (-dt * 14.0).exp();
             self.eye_y += (target_eye - self.eye_y) * damp;
         }
+
+        // Evaluate deterministic 28-joint `SKL2` pose & 2-bone terrain foot IK (`character.rs`).
+        let right_x = (self.yaw as f64).cos();
+        let right_z = -(self.yaw as f64).sin();
+        let (gl, ..) = active_walk_bounds_and_height(
+            self.pos[0] - right_x * 0.10,
+            self.pos[2] - right_z * 0.10,
+        );
+        let (gr, ..) = active_walk_bounds_and_height(
+            self.pos[0] + right_x * 0.10,
+            self.pos[2] + right_z * 0.10,
+        );
+        let pose_state = super::character::CharacterPoseState::classify_with_posture(
+            self.last_speed_mps as f32,
+            self.grounded,
+            false,
+            false,
+            self.posture == ExplorerPosture::Crouching,
+            self.posture == ExplorerPosture::Sitting,
+        );
+        self.character.pos = [
+            self.pos[0] as f32,
+            self.pos[1] as f32,
+            self.pos[2] as f32,
+        ];
+        self.character.yaw = self.yaw;
+        self.character.pitch = self.pitch;
+        self.character.speed_mps = self.last_speed_mps as f32;
+        self.character.grounded = self.grounded;
+        self.character.chase_distance_m = self.walk_zoom;
+        let _ = self.character.update_pose(
+            pose_state,
+            gl as f32,
+            gr as f32,
+            (self.last_slope_deg as f32).to_radians(),
+            0.0,
+            dt as f32,
+            reduced,
+        );
     }
 
     fn step_fly(&mut self, dt: f64) {
@@ -1194,6 +1354,14 @@ pub fn third_person_active() -> bool {
     ENGINE.with(|e| e.borrow().third_person)
 }
 
+pub fn active_walk_zoom() -> f32 {
+    ENGINE.with(|e| e.borrow().walk_zoom)
+}
+
+pub fn current_character_pose() -> super::character::CharacterPose {
+    ENGINE.with(|e| e.borrow().character.last_pose.clone())
+}
+
 pub fn perspective_str() -> &'static str {
     ENGINE.with(|e| e.borrow().perspective_str())
 }
@@ -1207,13 +1375,14 @@ pub fn place_walker_at(w: &mut super::World, x: f64, y: f64, z: f64, yaw: f32, t
         core.eye_y = safe_y + EYE_HEIGHT_M;
         core.vel_y = 0.0;
         core.grounded = true;
-        core.yaw = yaw;
+        core.yaw = wrap_yaw_pi(yaw);
         core.pitch = 0.16;
         core.last_speed_mps = 0.0;
         core.walk_goal = None;
         core.clear_inputs();
         core.set_third_person(third_person);
         core.mode = MovementMode::WalkExplore;
+        core.smoothed_cam_target = core.desired_walk_target_f64();
         w.camera.yaw = core.yaw;
         w.camera.pitch = core.pitch;
         w.camera.zoom = core.active_zoom();
@@ -1221,6 +1390,7 @@ pub fn place_walker_at(w: &mut super::World, x: f64, y: f64, z: f64, yaw: f32, t
         w.goal = w.camera.clone();
         core.last_camera_target = w.camera.target;
     });
+    w.portal.set_camera_fov(45.0);
     let _ = super::set_camera(w);
     sync_locomotion_receipt(w);
     super::ui::sync_mode_ui(MovementMode::WalkExplore, rhizosphere_xray_active());
@@ -1292,15 +1462,21 @@ pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValu
         );
         if changed {
             if next == MovementMode::ObserveOrbit {
-                if let Some([yaw, pitch, zoom, tx, ty, tz]) = core.observer_saved.take() {
-                    w.goal.yaw = yaw;
-                    w.goal.pitch = pitch;
-                    w.goal.zoom = zoom;
-                    w.goal.target = [tx, ty, tz];
-                    if w.reduced {
-                        w.camera = w.goal.clone();
-                    }
+                let (yaw, pitch, zoom, target) = core.take_restored_observer_camera();
+                w.goal.yaw = yaw;
+                w.goal.pitch = pitch;
+                w.goal.zoom = zoom;
+                w.goal.target = target;
+                // Ensure starting orbit camera clears any micro-zoom / 6-DOF state smoothly (`CAM-09`).
+                if w.camera.zoom < 0.35 {
+                    w.camera.zoom = 0.35;
+                    w.camera.target = target;
+                    w.camera.pitch = pitch.min(0.45);
                 }
+                if w.reduced {
+                    w.camera = w.goal.clone();
+                }
+                core.last_camera_target = w.goal.target;
             } else if next != MovementMode::DriveVehicle {
                 w.camera.yaw = core.yaw;
                 w.camera.pitch = core.pitch;
@@ -1313,9 +1489,13 @@ pub fn set_mode(w: &mut super::World, next: MovementMode) -> Result<bool, JsValu
         changed
     });
     if changed {
-        if matches!(next, MovementMode::WalkExplore | MovementMode::FlyGlide) {
-            super::set_camera(w)?;
-        } else if next == MovementMode::ObserveOrbit && w.reduced {
+        if next != MovementMode::DriveVehicle {
+            w.portal.set_camera_fov(45.0);
+        }
+        if matches!(
+            next,
+            MovementMode::WalkExplore | MovementMode::FlyGlide | MovementMode::ObserveOrbit
+        ) {
             super::set_camera(w)?;
         }
         sync_locomotion_receipt(w);
@@ -1330,19 +1510,26 @@ pub fn toggle_perspective(w: &mut super::World) -> bool {
 }
 
 pub fn set_perspective(w: &mut super::World, third_person: bool) -> bool {
-    let (active, zoom, mode) = ENGINE.with(|e| {
+    let (active, zoom, target, mode) = ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         let active = core.set_third_person(third_person);
-        (active, core.active_zoom(), core.mode)
+        let t = core.eye_target();
+        if core.mode == MovementMode::WalkExplore {
+            core.last_camera_target = t;
+        }
+        (active, core.active_zoom(), t, core.mode)
     });
     if mode == MovementMode::WalkExplore {
         w.camera.zoom = zoom;
+        w.camera.target = target;
         w.goal.zoom = zoom;
+        w.goal.target = target;
+        w.portal.set_camera_fov(45.0);
         let _ = super::set_camera(w);
     }
     sync_locomotion_receipt(w);
     let msg = if active {
-        "Camera perspective: 3rd-person chase view."
+        "Camera perspective: 3rd-person over-shoulder view."
     } else {
         "Camera perspective: 1st-person explorer view."
     };
@@ -1453,17 +1640,15 @@ pub fn apply_zoom_input(w: &mut super::World, dy: f32) -> Result<bool, JsValue> 
     Ok(true)
 }
 
-/// Ray-march screen coordinates `(x, y)` onto `catchment_height_at` and set a tap-to-walk target.
+/// Set a tap-to-walk target `(x, z)` clamped to the active catchment or GIS `DriveRegion` bounds.
 pub fn set_walk_goal_world(x: f64, z: f64) {
     if !x.is_finite() || !z.is_finite() {
         return;
     }
+    let (_, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(x, z);
     ENGINE.with(|e| {
         let mut core = e.borrow_mut();
-        core.walk_goal = Some([
-            x.clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M),
-            z.clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M),
-        ]);
+        core.walk_goal = Some([x.clamp(min_x, max_x), z.clamp(min_z, max_z)]);
     });
 }
 
@@ -1482,49 +1667,103 @@ pub fn tap_terrain_at(
     {
         return false;
     }
-    let aspect = width as f32 / height as f32;
-    let vp = orbit_view_projection_with_near(
-        w.camera.yaw,
-        w.camera.pitch,
-        w.camera.zoom,
-        w.camera.target,
-        aspect,
-        CAMERA_NEAR_PLANE,
-    );
-    let Some(inv) = invert_mat4(vp) else {
-        return false;
+    // Primary ray from QualiaPortal's exact active Hor+ / 6-DOF view-projection matrix (`CAM-13`),
+    // with fallback to orbit_view_projection_with_near.
+    let portal_ray = w.portal.screen_ray(x, y, width, height);
+    let ray_opt: Option<([f64; 3], [f64; 3])> = if portal_ray.len() == 6
+        && portal_ray.iter().all(|v| v.is_finite())
+    {
+        let dx = portal_ray[3] as f64;
+        let dy = portal_ray[4] as f64;
+        let dz = portal_ray[5] as f64;
+        let len = (dx * dx + dy * dy + dz * dz).sqrt();
+        if len > 1e-6 && len.is_finite() {
+            Some((
+                [
+                    portal_ray[0] as f64,
+                    portal_ray[1] as f64,
+                    portal_ray[2] as f64,
+                ],
+                [dx / len, dy / len, dz / len],
+            ))
+        } else {
+            None
+        }
+    } else {
+        None
     };
-    let ndc_x = (x / width as f32) * 2.0 - 1.0;
-    let ndc_y = 1.0 - (y / height as f32) * 2.0;
-    let near_p = unproject(&inv, ndc_x, ndc_y, 0.0);
-    let far_p = unproject(&inv, ndc_x, ndc_y, 1.0);
-    let (Some(p0), Some(p1)) = (near_p, far_p) else {
-        return false;
+
+    let (p0, dir) = match ray_opt {
+        Some(pair) => pair,
+        None => {
+            let aspect = width as f32 / height as f32;
+            let vp = orbit_view_projection_with_near(
+                w.camera.yaw,
+                w.camera.pitch,
+                w.camera.zoom,
+                w.camera.target,
+                aspect,
+                CAMERA_NEAR_PLANE,
+            );
+            let Some(inv) = invert_mat4(vp) else {
+                return false;
+            };
+            let ndc_x = (x / width as f32) * 2.0 - 1.0;
+            let ndc_y = 1.0 - (y / height as f32) * 2.0;
+            let (Some(p_near), Some(p_far)) =
+                (unproject(&inv, ndc_x, ndc_y, 0.0), unproject(&inv, ndc_x, ndc_y, 1.0))
+            else {
+                return false;
+            };
+            let d = [
+                p_far[0] - p_near[0],
+                p_far[1] - p_near[1],
+                p_far[2] - p_near[2],
+            ];
+            let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+            if len < 1e-6 || !len.is_finite() {
+                return false;
+            }
+            (p_near, [d[0] / len, d[1] / len, d[2] / len])
+        }
     };
-    let dir = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
-    let len = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
-    if len < 1e-6 || !len.is_finite() {
-        return false;
-    }
-    let dir = [dir[0] / len, dir[1] / len, dir[2] / len];
-    let mut prev_t = 1.0_f64;
-    let mut prev_diff =
-        (p0[1] + dir[1] * prev_t) - catchment_height_at(p0[0] + dir[0] * prev_t, p0[2] + dir[2] * prev_t);
-    for step in 1..=60 {
-        let t = 1.0 + (step as f64) * 1.4;
+
+    // Ray-march out to 450.0 m in 0.75 m increments with 6-step binary bisection refinement
+    // across both Cotter catchment and GIS `DriveRegion` heightfields (`B-09`, `CAM-13`).
+    let mut prev_t = 0.5_f64;
+    let (h0, ..) = active_walk_bounds_and_height(p0[0] + dir[0] * prev_t, p0[2] + dir[2] * prev_t);
+    let mut prev_diff = (p0[1] + dir[1] * prev_t) - h0;
+    for step in 1..=600 {
+        let t = 0.5 + (step as f64) * 0.75;
         let wx = p0[0] + dir[0] * t;
         let wy = p0[1] + dir[1] * t;
         let wz = p0[2] + dir[2] * t;
-        if wx.abs() > CATCHMENT_HALF_SPAN_M || wz.abs() > CATCHMENT_HALF_SPAN_M {
-            break;
+        let (h, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(wx, wz);
+        if wx < min_x || wx > max_x || wz < min_z || wz > max_z {
+            if t > 8.0 {
+                break;
+            }
+            continue;
         }
-        let h = catchment_height_at(wx, wz);
         let diff = wy - h;
         if diff <= 0.0 && prev_diff > 0.0 {
-            let frac = prev_diff / (prev_diff - diff).max(1e-6);
-            let ht = prev_t + (t - prev_t) * frac;
-            let gx = (p0[0] + dir[0] * ht).clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
-            let gz = (p0[2] + dir[2] * ht).clamp(-CATCHMENT_HALF_SPAN_M, CATCHMENT_HALF_SPAN_M);
+            let mut lo = prev_t;
+            let mut hi = t;
+            for _ in 0..6 {
+                let mid = 0.5 * (lo + hi);
+                let mx = p0[0] + dir[0] * mid;
+                let my = p0[1] + dir[1] * mid;
+                let mz = p0[2] + dir[2] * mid;
+                let (mh, ..) = active_walk_bounds_and_height(mx, mz);
+                if my - mh > 0.0 {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            let ht = 0.5 * (lo + hi);
+            let gx = (p0[0] + dir[0] * ht).clamp(min_x, max_x);
+            let gz = (p0[2] + dir[2] * ht).clamp(min_z, max_z);
             ENGINE.with(|e| {
                 e.borrow_mut().walk_goal = Some([gx, gz]);
             });
@@ -1663,13 +1902,15 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
     }
     if matches!(mode, MovementMode::WalkExplore | MovementMode::FlyGlide) {
         let dt_s = (dt_ms as f64 / 1000.0).clamp(0.0, 0.05);
+        let obstacles_3d = super::play::active_camera_obstacles_3d();
+        let mut pose_6dof_override: Option<([f32; 3], [f32; 4])> = None;
         ENGINE.with(|e| {
             let mut core = e.borrow_mut();
             // If an external place selection moved w.goal.target, adopt it cleanly.
             if (w.goal.target[0] - core.last_camera_target[0]).abs()
                 + (w.goal.target[1] - core.last_camera_target[1]).abs()
                 + (w.goal.target[2] - core.last_camera_target[2]).abs()
-                > 0.05
+                > 0.35
             {
                 let (_, min_x, max_x, min_z, max_z) =
                     active_walk_bounds_and_height(w.goal.target[0] as f64, w.goal.target[2] as f64);
@@ -1693,47 +1934,143 @@ pub fn tick(w: &mut super::World, dt_ms: f32) -> Result<(), JsValue> {
                 } else {
                     ground + eye_offset
                 };
-                core.yaw = w.goal.yaw;
-                core.pitch = w.goal.pitch.clamp(-PITCH_LIMIT_WALK, PITCH_LIMIT_WALK);
+                core.yaw = wrap_yaw_pi(w.goal.yaw);
+                let lim = core.pitch_limit();
+                core.pitch = w.goal.pitch.clamp(-lim, lim);
                 core.walk_goal = None;
+                core.smoothed_cam_target = core.desired_walk_target_f64();
             }
             core.step(dt_s, reduced);
-            let mut cam_yaw = core.yaw;
-            let mut cam_pitch = core.pitch;
-            let mut cam_zoom = core.active_zoom();
-            let mut cam_target = core.eye_target();
-            if core.regime == ScaleRegime::LocalEnu && !core.rhizosphere_xray {
-                let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
-                    [
-                        cam_target[0] as f64,
-                        cam_target[1] as f64,
-                        cam_target[2] as f64,
-                    ],
-                    cam_yaw as f64,
-                    cam_pitch as f64,
-                    cam_zoom as f64,
-                    crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M,
-                    |gx, gz| active_walk_bounds_and_height(gx, gz).0,
-                );
-                if clamped.clamped {
-                    cam_pitch = clamped.pitch as f32;
-                    cam_zoom = clamped.distance as f32;
-                    cam_target = [
-                        clamped.target[0] as f32,
-                        clamped.target[1] as f32,
-                        clamped.target[2] as f32,
-                    ];
+
+            if core.mode == MovementMode::WalkExplore && !core.third_person {
+                // 1st-Person Head Rig (`CAM-01`, `CAM-02`, `CAM-07`):
+                // True zero-offset eye pivot at `[pos.x, eye_y, pos.z]` (`1.65 m` standing,
+                // `1.05 m` crouching, `0.85 m` sitting) with full `+-1.48 rad` pitch and only
+                // a `0.12 m` safety floor (never forced to `2.0 m`!).
+                let bob_y = if reduced {
+                    0.0
+                } else {
+                    (core.character.last_pose.chest_expansion_m * 0.45) as f64
+                };
+                let mut eye_y = core.eye_y + bob_y;
+                if core.regime == ScaleRegime::LocalEnu && !core.rhizosphere_xray {
+                    let g = active_walk_bounds_and_height(core.pos[0], core.pos[2]).0;
+                    let floor_y = g + crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M;
+                    if eye_y < floor_y {
+                        eye_y = floor_y;
+                    }
                 }
-                let _ = &mut cam_yaw;
+                let eye = [core.pos[0] as f32, eye_y as f32, core.pos[2] as f32];
+                let quat = crate::camera_boundary::pose_6dof_quat_from_yaw_pitch_roll(
+                    core.yaw, core.pitch, 0.0,
+                );
+                pose_6dof_override = Some((eye, quat));
+
+                let micro = FIRST_PERSON_WALK_ZOOM as f64;
+                let horiz = micro * (core.pitch as f64).cos();
+                let fwd_target = [
+                    (core.pos[0] - horiz * (core.yaw as f64).sin()) as f32,
+                    (eye_y - micro * (core.pitch as f64).sin()) as f32,
+                    (core.pos[2] - horiz * (core.yaw as f64).cos()) as f32,
+                ];
+                core.smoothed_cam_target = [core.pos[0], eye_y, core.pos[2]];
+                w.camera.yaw = core.yaw;
+                w.camera.pitch = core.pitch;
+                w.camera.zoom = FIRST_PERSON_WALK_ZOOM;
+                w.camera.target = fwd_target;
+                w.goal = w.camera.clone();
+                core.last_camera_target = w.camera.target;
+            } else {
+                // 3rd-Person Over-Shoulder Walk (`+0.36 m` right, `-0.10 m` vertical, `tau = 55 ms`)
+                // or `FlyGlide` camera with 3D spring-arm distance pull-in (`CAM-06`, `CAM-07`).
+                let desired_t = core.desired_walk_target_f64();
+                let jump_sq = (desired_t[0] - core.smoothed_cam_target[0]).powi(2)
+                    + (desired_t[1] - core.smoothed_cam_target[1]).powi(2)
+                    + (desired_t[2] - core.smoothed_cam_target[2]).powi(2);
+                if reduced || dt_s <= 0.0 || jump_sq > 64.0 || core.mode == MovementMode::FlyGlide {
+                    core.smoothed_cam_target = desired_t;
+                } else {
+                    let alpha = 1.0 - (-dt_s / SHOULDER_FOLLOW_TAU_S).exp();
+                    for i in 0..3 {
+                        core.smoothed_cam_target[i] +=
+                            (desired_t[i] - core.smoothed_cam_target[i]) * alpha;
+                    }
+                }
+                let mut cam_yaw = core.yaw;
+                let mut cam_pitch = core.pitch;
+                let mut cam_zoom = core.active_zoom();
+                let mut cam_target = [
+                    core.smoothed_cam_target[0] as f32,
+                    core.smoothed_cam_target[1] as f32,
+                    core.smoothed_cam_target[2] as f32,
+                ];
+                if core.regime == ScaleRegime::LocalEnu && !core.rhizosphere_xray {
+                    let clearance = if cam_zoom <= 0.35 {
+                        crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M
+                    } else {
+                        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M
+                    };
+                    let clamped = crate::camera_boundary::resolve_spring_arm_occlusion(
+                        core.smoothed_cam_target,
+                        cam_yaw as f64,
+                        cam_pitch as f64,
+                        cam_zoom as f64,
+                        clearance,
+                        &obstacles_3d,
+                        |gx, gz| active_walk_bounds_and_height(gx, gz).0,
+                    );
+                    if clamped.clamped {
+                        cam_pitch = clamped.pitch as f32;
+                        cam_zoom = clamped.distance as f32;
+                        cam_target = [
+                            clamped.target[0] as f32,
+                            clamped.target[1] as f32,
+                            clamped.target[2] as f32,
+                        ];
+                    }
+                    if cam_zoom > 0.45 {
+                        let t64 = [
+                            cam_target[0] as f64,
+                            cam_target[1] as f64,
+                            cam_target[2] as f64,
+                        ];
+                        let eye64 = crate::camera_boundary::orbit_eye_xyz(
+                            t64,
+                            cam_yaw as f64,
+                            cam_pitch as f64,
+                            cam_zoom as f64,
+                        );
+                        let dx = eye64[0] - t64[0];
+                        let dy = eye64[1] - t64[1];
+                        let dz = eye64[2] - t64[2];
+                        let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+                        if dist > 1e-4 {
+                            let boom_dir = [dx / dist, dy / dist, dz / dist];
+                            if let Some(hit_d) =
+                                super::hmc_physics::raycast_camera_obb_distance(t64, boom_dir, dist)
+                            {
+                                cam_zoom = cam_zoom.min((hit_d - 0.18).max(0.45) as f32);
+                            }
+                        }
+                    }
+                    let _ = &mut cam_yaw;
+                }
+                w.camera.yaw = cam_yaw;
+                w.camera.pitch = cam_pitch;
+                w.camera.zoom = cam_zoom;
+                w.camera.target = cam_target;
+                w.goal = w.camera.clone();
+                core.last_camera_target = w.camera.target;
             }
-            w.camera.yaw = cam_yaw;
-            w.camera.pitch = cam_pitch;
-            w.camera.zoom = cam_zoom;
-            w.camera.target = cam_target;
-            w.goal = w.camera.clone();
-            core.last_camera_target = w.camera.target;
         });
-        super::set_camera(w)?;
+        w.portal.set_camera_fov(45.0);
+        if let Some((eye, quat)) = pose_6dof_override {
+            w.portal.set_camera_pose_6dof(
+                eye[0], eye[1], eye[2], quat[0], quat[1], quat[2], quat[3], 45.0, 0.04,
+            );
+        } else {
+            super::set_camera(w)?;
+        }
         sync_locomotion_receipt(w);
     }
 
@@ -1766,45 +2103,48 @@ fn update_riparian_water_wakes(w: &mut super::World) -> Result<(), JsValue> {
         return Ok(());
     }
     let t_s = (w.last_frame * 0.001) as f64;
-    let mut wakes = Vec::with_capacity(3 * 8);
+    let mut wakes = Vec::with_capacity(6 * 8);
 
-    // 1. Pacific black duck (Anas superciliosa) gliding across the Field Studio billabong pool
-    let duck_phase = t_s * 0.14;
-    let duck_z = 16.5 + 7.5 * duck_phase.sin();
-    let duck_vz = 7.5 * 0.14 * duck_phase.cos();
-    let duck_x = catchment_river_x(duck_z) + 2.2 * (duck_phase * 1.7).cos();
-    let duck_vx = (catchment_river_x(duck_z + 0.5) - catchment_river_x(duck_z - 0.5)) * duck_vz
-        - 2.2 * 1.7 * 0.14 * (duck_phase * 1.7).sin();
-    wakes.extend_from_slice(&[
-        duck_x as f32,
-        duck_z as f32,
-        t_s as f32,
-        0.38_f32,
-        duck_vx as f32,
-        duck_vz as f32,
-        0.022_f32,
-        1.0_f32, // KelvinVesselOrSwimmer
-    ]);
+    // 1. Live swimming aquatic fauna (platypus, Pacific black duck, Murray cod) & fording vehicles (`WP-28`)
+    let live_aquatic_count = super::play::append_live_water_wakes(t_s, &mut wakes);
+    if live_aquatic_count == 0 {
+        // Fallback gentle ambient riffle wakes inside the river channel before fauna packs stream in
+        let duck_phase = t_s * 0.14;
+        let duck_z = 16.5 + 7.5 * duck_phase.sin();
+        let duck_vz = 7.5 * 0.14 * duck_phase.cos();
+        let duck_x = catchment_river_x(duck_z) + 2.2 * (duck_phase * 1.7).cos();
+        let duck_vx = (catchment_river_x(duck_z + 0.5) - catchment_river_x(duck_z - 0.5)) * duck_vz
+            - 2.2 * 1.7 * 0.14 * (duck_phase * 1.7).sin();
+        wakes.extend_from_slice(&[
+            duck_x as f32,
+            duck_z as f32,
+            t_s as f32,
+            0.38_f32,
+            duck_vx as f32,
+            duck_vz as f32,
+            0.022_f32,
+            1.0_f32,
+        ]);
 
-    // 2. Cotter Bend platypus (Ornithorhynchus anatinus) foraging upstream near the riffle sill
-    let plat_phase = t_s * 0.19 + 1.4;
-    let plat_z = -7.0 + 5.8 * plat_phase.cos();
-    let plat_vz = -5.8 * 0.19 * plat_phase.sin();
-    let plat_x = catchment_river_x(plat_z) - 1.6 * (plat_phase * 1.3).sin();
-    let plat_vx = (catchment_river_x(plat_z + 0.5) - catchment_river_x(plat_z - 0.5)) * plat_vz
-        - 1.6 * 1.3 * 0.19 * (plat_phase * 1.3).cos();
-    wakes.extend_from_slice(&[
-        plat_x as f32,
-        plat_z as f32,
-        t_s as f32,
-        0.32_f32,
-        plat_vx as f32,
-        plat_vz as f32,
-        0.018_f32,
-        1.0_f32,
-    ]);
+        let plat_phase = t_s * 0.19 + 1.4;
+        let plat_z = -7.0 + 5.8 * plat_phase.cos();
+        let plat_vz = -5.8 * 0.19 * plat_phase.sin();
+        let plat_x = catchment_river_x(plat_z) - 1.6 * (plat_phase * 1.3).sin();
+        let plat_vx = (catchment_river_x(plat_z + 0.5) - catchment_river_x(plat_z - 0.5)) * plat_vz
+            - 1.6 * 1.3 * 0.19 * (plat_phase * 1.3).cos();
+        wakes.extend_from_slice(&[
+            plat_x as f32,
+            plat_z as f32,
+            t_s as f32,
+            0.32_f32,
+            plat_vx as f32,
+            plat_vz as f32,
+            0.018_f32,
+            1.0_f32,
+        ]);
+    }
 
-    // 3. Live explorer or vehicle wading/fording wake inside the active Cotter River channel
+    // 2. Live explorer wading wake inside the active Cotter River channel
     ENGINE.with(|e| {
         let core = e.borrow();
         if core.regime == ScaleRegime::LocalEnu {
@@ -2198,7 +2538,7 @@ mod tests {
         assert!(core.keydown("V", false, false));
         assert!(!core.third_person);
         assert_eq!(core.perspective_str(), "first-person");
-        assert!((core.walk_zoom - 0.15).abs() < 1e-4);
+        assert!((core.walk_zoom - FIRST_PERSON_WALK_ZOOM).abs() < 1e-4);
 
         // V key also toggles perspective while in DriveVehicle mode.
         core.set_mode(MovementMode::DriveVehicle, 0.0, 0.0, 6.5, [-22.0, 5.49, 28.0]);
@@ -2209,6 +2549,39 @@ mod tests {
         assert!(core.anatomy_xray);
         assert!(!core.toggle_anatomy_xray());
         assert!(!core.anatomy_xray);
+    }
+
+    #[test]
+    fn observer_saved_restores_overview_zoom_and_pitch_above_current_walker_position() {
+        let mut core = LocomotionCore::new();
+        core.set_mode(MovementMode::WalkExplore, 0.42, 0.08, 4.5, [-22.0, 5.49, 28.0]);
+        core.pos[0] = -14.0;
+        core.pos[2] = 18.0;
+        // Switching through FlyGlide must preserve original observer_saved
+        core.set_mode(MovementMode::FlyGlide, 0.42, 0.1, 0.05, [-14.0, 6.0, 18.0]);
+        core.set_mode(MovementMode::ObserveOrbit, 0.42, 0.1, 0.05, [-14.0, 6.0, 18.0]);
+        let (yaw, pitch, zoom, target) = core.take_restored_observer_camera();
+        assert!((yaw - 0.42).abs() < 1e-4);
+        assert!(pitch >= 0.24, "restored pitch ({pitch}) must be >= 0.24 rad");
+        assert!(zoom >= 12.0, "restored zoom ({zoom}) must be >= 12.0 m");
+        assert!((target[0] - (-14.0)).abs() < 1e-4);
+        assert!((target[2] - 18.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn crouch_and_sit_lower_eye_height_with_full_first_person_vertical_pitch() {
+        let mut core = LocomotionCore::new();
+        core.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 18.0, [-25.6, 5.49, 31.4]);
+        let ground = core.pos[1];
+        core.toggle_crouch();
+        core.step(0.05, true);
+        assert!((core.eye_y - (ground + CROUCH_EYE_HEIGHT_M)).abs() < 1e-5);
+        core.toggle_sit();
+        core.step(0.05, true);
+        assert!((core.eye_y - (ground + SIT_EYE_HEIGHT_M)).abs() < 1e-5);
+        // 1st-person permits full +-1.48 rad vertical pitch
+        core.apply_look_delta(0.0, -500.0);
+        assert!((core.pitch - (-PITCH_LIMIT_FIRST_PERSON)).abs() < 1e-4);
     }
 
     #[test]

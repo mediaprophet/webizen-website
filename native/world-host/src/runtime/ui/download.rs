@@ -46,7 +46,7 @@ pub(super) fn install(parent: &Element) -> Result<(), JsValue> {
         .create_element("a")?
         .dyn_into::<HtmlAnchorElement>()?;
     reading.set_id("native-ewm-download-manifest");
-    reading.set_href("/data/ewm/catalog.q42");
+    reading.set_href(&super::super::resolve_fetch_url("/data/ewm/catalog.q42"));
     reading.set_text_content(Some("Catalog Q42 for the reading view"));
     wrap.append_child(&reading)?;
     parent.append_child(&wrap)?;
@@ -101,8 +101,8 @@ async fn run() -> Result<(), JsValue> {
         .iter()
         .filter_map(|id| catalog.entry(id))
         .collect();
-    if identities.len() != 24 {
-        return Err(err("Download pack first-paint must stay 24"));
+    if identities.is_empty() {
+        return Err(err("Catalog Q42 contains zero first-paint entries to keep offline"));
     }
     let fetch = FetchRangeService::new(NetworkDisclosureRegistry::new());
     let controller = web_sys::AbortController::new()?;
@@ -120,14 +120,41 @@ async fn run() -> Result<(), JsValue> {
             ),
         );
         let url = row.url.as_str();
-        fetch.authorize(url).map_err(err)?;
-        let raw = fetch
-            .get_whole_entry(url, 64 * 1024 * 1024, None, Some(&controller.signal()))
-            .await
-            .map_err(|e| {
+        let candidates = super::super::candidate_fetch_urls(url);
+        let mut loaded_raw: Option<Vec<u8>> = None;
+        let mut last_err_msg = String::new();
+        for candidate_url in &candidates {
+            if fetch.authorize(candidate_url).is_ok() {
+                match fetch
+                    .get_whole_entry(
+                        candidate_url,
+                        64 * 1024 * 1024,
+                        None,
+                        Some(&controller.signal()),
+                    )
+                    .await
+                {
+                    Ok(buf) => {
+                        loaded_raw = Some(buf);
+                        break;
+                    }
+                    Err(e) => {
+                        last_err_msg = e.to_string();
+                    }
+                }
+            }
+        }
+        let raw = match loaded_raw {
+            Some(buf) => buf,
+            None => super::super::bytes(url, 64 * 1024 * 1024).await.map_err(|e| {
                 controller.abort();
-                err(e)
-            })?;
+                if last_err_msg.is_empty() {
+                    e
+                } else {
+                    err(last_err_msg)
+                }
+            })?,
+        };
         let want = row.sha256.as_str();
         if hash(&raw) != want {
             controller.abort();
@@ -143,7 +170,7 @@ async fn run() -> Result<(), JsValue> {
             save_file(&name, &raw)?;
         }
         if n + 1 < identities.len() {
-            pause_ms(400).await?;
+            pause_ms(120).await?;
         }
     }
     if opfs_dir.is_some() {

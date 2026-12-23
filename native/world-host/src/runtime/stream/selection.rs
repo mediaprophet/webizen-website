@@ -19,12 +19,15 @@
 pub mod unload;
 #[cfg(target_arch = "wasm32")]
 #[allow(unused_imports)]
-pub use unload::{abort_in_flight, plan_place_change, PlaceChange};
+pub use unload::{
+    abort_in_flight, evict_far_ring_asset_textures, evict_unloaded_textures, plan_place_change,
+    PlaceChange,
+};
 #[allow(unused_imports)]
 pub use unload::{
-    compute_incremental_delta, missing_ids, omitted_ids, static_member_url, DesiredAsset,
-    GpuResidencyLedger, LodLevel, LodTransition, ResidencyDelta, ResidentAsset, TierBudget,
-    V1_UNLOAD,
+    compute_incremental_delta, missing_ids, omitted_ids, static_member_url,
+    unreferenced_evicted_textures, AdmittedAssetReceipt, DesiredAsset, GpuResidencyLedger,
+    LodLevel, LodTransition, ResidencyDelta, ResidentAsset, TierBudget, V1_UNLOAD,
 };
 
 #[cfg(target_arch = "wasm32")]
@@ -67,71 +70,70 @@ const FIELD_STUDIO_PLACE: &str = "field-studio";
 // Distance + Frustum Hysteresis LOD Switching & Rhizosphere Layer Selection
 // ---------------------------------------------------------------------------
 
-/// Select the target [`LodLevel`] for an asset at `dist_m` metres from the camera,
-/// applying hysteresis bands so assets never thrash across LOD boundaries:
-///
-/// - `TierA` (WebGPU desktop): `LOD0 < 28 m`, `LOD1 24–95 m`, `LOD2 > 88 m`.
-///   When `rhizosphere_active` is `true`, aboveground flora is capped at `Lod1`
-///   (`aboveground_lod1`) so it pairs cleanly with the subterranean `rhizosphere` layer.
-/// - `TierB` / `TierC` (WebGL2 / mobile): capped at `LOD1` for `< 65 m`, `LOD2 > 60 m`.
-pub fn select_lod_for_distance(
-    dist_m: f32,
-    current_lod: Option<LodLevel>,
-    tier_id: &str,
-    rhizosphere_active: bool,
-) -> LodLevel {
-    if !dist_m.is_finite() {
-        return LodLevel::Lod2;
+/// Distance hysteresis multipliers (`~15%` deadband: `upgrade = boundary * 0.92`,
+/// `downgrade = boundary * 1.08`) preventing LOD thrashing along ring boundaries (`WP-07`).
+pub const LOD_HYSTERESIS_UPGRADE_FACTOR: f32 = 0.92;
+pub const LOD_HYSTERESIS_DOWNGRADE_FACTOR: f32 = 1.08;
+
+/// Resolve the baseline device LOD floor (`0 = Lod0`, `1 = Lod1`, `2 = Lod2`) for `tier_id`.
+pub fn device_lod_floor_for_tier(tier_id: &str, rhizosphere_active: bool) -> LodLevel {
+    if rhizosphere_active {
+        return LodLevel::Lod1;
     }
-    let d = dist_m.max(0.0);
     let tier_norm = tier_id.trim().to_ascii_lowercase();
-    let is_tier_a = matches!(tier_norm.as_str(), "tier-a" | "tiera" | "tier_a" | "a");
-
-    if is_tier_a {
-        if rhizosphere_active {
-            // Pair subterranean rhizosphere with aboveground_lod1 while keeping
-            // the TierA LOD1 <-> LOD2 hysteresis band [88 m, 95 m].
-            return match current_lod {
-                Some(LodLevel::Lod2) => {
-                    if d <= 88.0 {
-                        LodLevel::Lod1
-                    } else {
-                        LodLevel::Lod2
-                    }
-                }
-                _ => {
-                    if d > 95.0 {
-                        LodLevel::Lod2
-                    } else {
-                        LodLevel::Lod1
-                    }
-                }
-            };
+    match tier_norm.as_str() {
+        "tier-0" | "tier0" | "tier_0" | "0" | "native" | "tier-a" | "tiera" | "tier_a" | "a" => {
+            LodLevel::Lod0
         }
+        "tier-b" | "tierb" | "tier_b" | "b" => LodLevel::Lod0,
+        "tier-c-low" | "lod2-only" => LodLevel::Lod2,
+        _ => LodLevel::Lod1,
+    }
+}
 
+fn evaluate_distance_hysteresis(
+    d: f32,
+    current_lod: Option<LodLevel>,
+    b01: Option<f32>,
+    b12: f32,
+) -> LodLevel {
+    let up_12 = b12 * LOD_HYSTERESIS_UPGRADE_FACTOR;
+    let down_12 = b12 * LOD_HYSTERESIS_DOWNGRADE_FACTOR;
+    if let Some(boundary_01) = b01 {
+        let up_01 = boundary_01 * LOD_HYSTERESIS_UPGRADE_FACTOR;
+        let down_01 = boundary_01 * LOD_HYSTERESIS_DOWNGRADE_FACTOR;
         match current_lod {
-            None | Some(LodLevel::Lod0) => {
-                if d < 28.0 {
+            None => {
+                if d < boundary_01 {
                     LodLevel::Lod0
-                } else if d <= 95.0 {
+                } else if d <= b12 {
+                    LodLevel::Lod1
+                } else {
+                    LodLevel::Lod2
+                }
+            }
+            Some(LodLevel::Lod0) => {
+                if d < down_01 {
+                    LodLevel::Lod0
+                } else if d <= down_12 {
                     LodLevel::Lod1
                 } else {
                     LodLevel::Lod2
                 }
             }
             Some(LodLevel::Lod1) => {
-                if d < 24.0 {
+                if d <= up_01 {
                     LodLevel::Lod0
-                } else if d > 95.0 {
+                } else if d > down_12 {
                     LodLevel::Lod2
                 } else {
                     LodLevel::Lod1
                 }
             }
             Some(LodLevel::Lod2) => {
-                if d < 24.0 {
+                if d <= up_01 {
                     LodLevel::Lod0
-                } else if d <= 88.0 {
+                } else if d <= up_12 {
                     LodLevel::Lod1
                 } else {
                     LodLevel::Lod2
@@ -139,24 +141,92 @@ pub fn select_lod_for_distance(
             }
         }
     } else {
-        // TierB / TierC: cap flora at LOD1 for < 65 m, LOD2 > 60 m (hysteresis [60 m, 65 m]).
         match current_lod {
-            Some(LodLevel::Lod2) => {
-                if d <= 60.0 {
+            None => {
+                if d < b12 {
                     LodLevel::Lod1
                 } else {
                     LodLevel::Lod2
                 }
             }
-            _ => {
-                if d >= 65.0 {
+            Some(LodLevel::Lod0) | Some(LodLevel::Lod1) => {
+                if d >= down_12 {
                     LodLevel::Lod2
                 } else {
                     LodLevel::Lod1
+                }
+            }
+            Some(LodLevel::Lod2) => {
+                if d <= up_12 {
+                    LodLevel::Lod1
+                } else {
+                    LodLevel::Lod2
                 }
             }
         }
     }
+}
+
+/// Select the target [`LodLevel`] using `effective_lod = max_index(device_lod_floor, distance_lod(dist_m))`
+/// (`Quality = min(DeviceCeiling, ScreenSpaceDemand)`) with `0.92 / 1.08` distance hysteresis:
+///
+/// - `Tier0` / `TierA` (discrete desktop, `device_lod_floor = 0`):
+///   `< 38 m -> Lod0` (`[34.96, 41.04]`), `38..=110 m -> Lod1`, `> 110 m -> Lod2` (`[101.20, 118.80]`).
+/// - `TierB` (integrated laptop GPU, `device_lod_floor = 0` for hero `< 20 m` flora within budget):
+///   `< 20 m -> Lod0` (`[18.40, 21.60]`), `20..=75 m -> Lod1`, `> 75 m -> Lod2` (`[69.00, 81.00]`).
+/// - `TierC` / `TierD` / Mobile / WebGL2 (`device_lod_floor = 1` or `2`):
+///   `< 25 m -> Lod1` (`[23.00, 27.00]`), `>= 25 m -> Lod2`.
+/// - When `rhizosphere_active` is `true`, `device_lod_floor` is `Lod1` so `aboveground_lod1`
+///   pairs cleanly with the subterranean `rhizosphere` layer.
+pub fn select_lod_with_device_floor(
+    dist_m: f32,
+    current_lod: Option<LodLevel>,
+    tier_id: &str,
+    device_lod_floor: LodLevel,
+    rhizosphere_active: bool,
+) -> LodLevel {
+    if !dist_m.is_finite() {
+        return LodLevel::Lod2;
+    }
+    let d = dist_m.max(0.0);
+    let floor = std::cmp::max(
+        device_lod_floor,
+        device_lod_floor_for_tier(tier_id, rhizosphere_active),
+    );
+    if floor == LodLevel::Lod2 {
+        return LodLevel::Lod2;
+    }
+    let tier_norm = tier_id.trim().to_ascii_lowercase();
+    let distance_lod = match tier_norm.as_str() {
+        "tier-0" | "tier0" | "tier_0" | "0" | "native" | "tier-a" | "tiera" | "tier_a" | "a" => {
+            let b01 = if floor == LodLevel::Lod0 {
+                Some(38.0_f32)
+            } else {
+                None
+            };
+            evaluate_distance_hysteresis(d, current_lod, b01, 110.0_f32)
+        }
+        "tier-b" | "tierb" | "tier_b" | "b" => {
+            let b01 = if floor == LodLevel::Lod0 {
+                Some(20.0_f32)
+            } else {
+                None
+            };
+            evaluate_distance_hysteresis(d, current_lod, b01, 75.0_f32)
+        }
+        _ => evaluate_distance_hysteresis(d, current_lod, None, 25.0_f32),
+    };
+    std::cmp::max(floor, distance_lod)
+}
+
+pub fn select_lod_for_distance(
+    dist_m: f32,
+    current_lod: Option<LodLevel>,
+    tier_id: &str,
+    rhizosphere_active: bool,
+) -> LodLevel {
+    let floor = device_lod_floor_for_tier(tier_id, rhizosphere_active);
+    select_lod_with_device_floor(dist_m, current_lod, tier_id, floor, rhizosphere_active)
 }
 
 /// Selected `.10d` layers for a flora species at a given distance, tier, and rhizosphere mode.
@@ -921,59 +991,93 @@ mod tests {
 
     #[test]
     fn tier_a_lod_hysteresis_prevents_boundary_thrashing() {
-        // Initial close-up -> LOD0
+        // TierA boundary 0<->1 is 38.0 m (upgrade <= 34.96 m, downgrade >= 41.04 m)
         let mut lod = select_lod_for_distance(15.0, None, "TierA", false);
         assert_eq!(lod, LodLevel::Lod0);
 
-        // Moving away inside [24, 28) stays LOD0
-        lod = select_lod_for_distance(26.0, Some(lod), "TierA", false);
+        // Moving away inside [34.96, 41.04) stays LOD0
+        lod = select_lod_for_distance(39.5, Some(lod), "TierA", false);
         assert_eq!(lod, LodLevel::Lod0);
 
-        // Crossing >= 28 m switches to LOD1
-        lod = select_lod_for_distance(28.5, Some(lod), "TierA", false);
+        // Crossing >= 41.04 m (38 * 1.08) switches to LOD1
+        lod = select_lod_for_distance(41.5, Some(lod), "TierA", false);
         assert_eq!(lod, LodLevel::Lod1);
 
-        // Hovering back and forth inside [24, 28) stays LOD1 (no thrashing!)
-        for &d in &[27.5, 25.0, 26.8, 24.1] {
+        // Hovering back and forth inside (34.96, 41.04) stays LOD1 (no thrashing!)
+        for &d in &[40.2, 38.0, 36.5, 35.1] {
             lod = select_lod_for_distance(d, Some(lod), "TierA", false);
             assert_eq!(lod, LodLevel::Lod1);
         }
 
-        // Approaching < 24 m upgrades back to LOD0
-        lod = select_lod_for_distance(23.5, Some(lod), "TierA", false);
+        // Approaching <= 34.96 m (38 * 0.92) upgrades back to LOD0
+        lod = select_lod_for_distance(34.5, Some(lod), "TierA", false);
         assert_eq!(lod, LodLevel::Lod0);
 
-        // Far boundary hysteresis [88, 95]
-        lod = select_lod_for_distance(90.0, Some(LodLevel::Lod1), "tier-a", false);
+        // Far boundary 110.0 m hysteresis [101.20, 118.80]
+        lod = select_lod_for_distance(112.0, Some(LodLevel::Lod1), "tier-a", false);
         assert_eq!(lod, LodLevel::Lod1);
-        lod = select_lod_for_distance(96.0, Some(lod), "tier-a", false);
+        lod = select_lod_for_distance(119.5, Some(lod), "tier-a", false);
         assert_eq!(lod, LodLevel::Lod2);
-        // Hovering inside (88, 95] stays LOD2
-        lod = select_lod_for_distance(91.0, Some(lod), "tier-a", false);
+        // Hovering inside (101.20, 118.80] stays LOD2
+        lod = select_lod_for_distance(108.0, Some(lod), "tier-a", false);
         assert_eq!(lod, LodLevel::Lod2);
-        // Moving <= 88 m upgrades back to LOD1
-        lod = select_lod_for_distance(87.5, Some(lod), "tier-a", false);
+        // Moving <= 101.20 m upgrades back to LOD1
+        lod = select_lod_for_distance(100.5, Some(lod), "tier-a", false);
         assert_eq!(lod, LodLevel::Lod1);
     }
 
     #[test]
-    fn tier_b_and_tier_c_cap_flora_at_lod1_with_60_65_hysteresis() {
-        for tier in ["TierB", "tier-b", "TierC", "tier-c"] {
-            // Even at 5 m, flora is capped at LOD1 on TierB/TierC
-            let mut lod = select_lod_for_distance(5.0, None, tier, false);
+    fn tier_b_hero_lod0_and_tier_c_25m_hysteresis_follow_device_ceiling_law() {
+        // TierB (Dell iGPU laptop): hero < 20 m -> LOD0 ([18.4, 21.6]), 20..=75 m -> LOD1, > 75 m -> LOD2 ([69.0, 81.0])
+        for tier in ["TierB", "tier-b"] {
+            let mut lod = select_lod_for_distance(12.0, None, tier, false);
+            assert_eq!(lod, LodLevel::Lod0);
+            lod = select_lod_for_distance(20.5, Some(lod), tier, false);
+            assert_eq!(lod, LodLevel::Lod0);
+            lod = select_lod_for_distance(22.0, Some(lod), tier, false);
             assert_eq!(lod, LodLevel::Lod1);
-            // Moving out to 62 m stays LOD1
-            lod = select_lod_for_distance(62.0, Some(lod), tier, false);
+            lod = select_lod_for_distance(19.5, Some(lod), tier, false);
             assert_eq!(lod, LodLevel::Lod1);
-            // Crossing >= 65 m switches to LOD2
-            lod = select_lod_for_distance(65.5, Some(lod), tier, false);
+            lod = select_lod_for_distance(18.0, Some(lod), tier, false);
+            assert_eq!(lod, LodLevel::Lod0);
+
+            // Budget-clamped TierB asset (device_lod_floor = Lod1) skips LOD0 even at 5 m
+            let clamped = select_lod_with_device_floor(5.0, None, tier, LodLevel::Lod1, false);
+            assert_eq!(clamped, LodLevel::Lod1);
+
+            // Far TierB boundary 75 m ([69.0, 81.0])
+            lod = select_lod_for_distance(78.0, Some(LodLevel::Lod1), tier, false);
+            assert_eq!(lod, LodLevel::Lod1);
+            lod = select_lod_for_distance(82.0, Some(lod), tier, false);
             assert_eq!(lod, LodLevel::Lod2);
-            // Hovering inside (60, 65) stays LOD2
-            lod = select_lod_for_distance(62.0, Some(lod), tier, false);
+            lod = select_lod_for_distance(72.0, Some(lod), tier, false);
             assert_eq!(lod, LodLevel::Lod2);
-            // Coming within <= 60 m upgrades back to LOD1
-            lod = select_lod_for_distance(59.5, Some(lod), tier, false);
+            lod = select_lod_for_distance(68.5, Some(lod), tier, false);
             assert_eq!(lod, LodLevel::Lod1);
+        }
+
+        // TierC / TierD / Mobile / WebGL2: < 25 m -> LOD1, >= 25 m -> LOD2 with [23.0, 27.0] hysteresis
+        for tier in ["TierC", "tier-c", "tier-d", "webgl2"] {
+            let mut lod = select_lod_for_distance(10.0, None, tier, false);
+            assert_eq!(lod, LodLevel::Lod1);
+            assert_eq!(select_lod_for_distance(25.0, None, tier, false), LodLevel::Lod2);
+            // Moving out inside [23, 27) stays LOD1
+            lod = select_lod_for_distance(26.0, Some(lod), tier, false);
+            assert_eq!(lod, LodLevel::Lod1);
+            // Crossing >= 27.0 m (25 * 1.08) switches to LOD2
+            lod = select_lod_for_distance(27.2, Some(lod), tier, false);
+            assert_eq!(lod, LodLevel::Lod2);
+            // Hovering inside (23.0, 27.0) stays LOD2
+            lod = select_lod_for_distance(24.5, Some(lod), tier, false);
+            assert_eq!(lod, LodLevel::Lod2);
+            // Approaching <= 23.0 m (25 * 0.92) upgrades back to LOD1
+            lod = select_lod_for_distance(22.8, Some(lod), tier, false);
+            assert_eq!(lod, LodLevel::Lod1);
+            // Extreme device_lod_floor = Lod2 clamps < 25 m to Lod2
+            assert_eq!(
+                select_lod_with_device_floor(8.0, None, tier, LodLevel::Lod2, false),
+                LodLevel::Lod2
+            );
         }
     }
 
@@ -1000,8 +1104,8 @@ mod tests {
         assert_eq!(inactive.aboveground_layer, "aboveground_lod0");
         assert_eq!(inactive.subterranean_layer, None);
 
-        // Far distance (> 95 m) culls subterranean rhizosphere and uses aboveground_lod2
-        let far = select_flora_layers(120.0, Some(LodLevel::Lod1), "TierA", true);
+        // Far distance (> 118.8 m) culls subterranean rhizosphere and uses aboveground_lod2
+        let far = select_flora_layers(125.0, Some(LodLevel::Lod1), "TierA", true);
         assert_eq!(far.aboveground_lod, LodLevel::Lod2);
         assert_eq!(far.aboveground_layer, "aboveground_lod2");
         assert_eq!(far.subterranean_layer, None);

@@ -280,6 +280,12 @@ export class QualiaPortal {
      */
     etalon_worker_state(): number;
     /**
+     * Evicts all resident GPU textures matching `sha256_hex` (`64`-char hex digest) from WebGPU
+     * and/or WebGL2 and releases their VRAM reservations. Returns `true` if at least one resident
+     * texture was evicted.
+     */
+    evict_texture(sha256_hex: string): boolean;
+    /**
      * Configured compensation in stops (EV), including while GPU rendering is unavailable.
      */
     exposure_compensation(): number;
@@ -495,13 +501,15 @@ export class QualiaPortal {
      */
     load_scene_assets(assets: Array<any>): any;
     /**
-     * Hydrate one content-addressed PNG/JPEG/KTX2 dependency. Role 0 is sRGB
-     * base colour, 1 a linear tangent-space normal, 2 linear packed data and
-     * 3 sRGB alpha-masked colour. Returns false for an unavailable GPU backend
-     * or a KTX2/BasisU payload the adapter cannot transcode (mesh still draws).
-     * Call before scene submission so the material bind groups see residency.
+     * Admit one content-addressed encoded texture for subsequent PBR mesh uploads.
+     *
+     * `role`: `0` = sRGB colour, `1` = tangent normal, `2` = linear packed scalar, `3` = alpha-masked sRGB.
      */
-    load_texture_encoded(digest: Uint8Array, mime: string, encoded: Uint8Array, role: number, cutoff: number): boolean;
+    load_texture_encoded(digest: Uint8Array, mime: string, role: number, cutoff: number, encoded: Uint8Array): boolean;
+    /**
+     * Returns the configured maximum texture dimension.
+     */
+    max_texture_dimension(): number;
     /**
      * Byte stride of the packed mesh-instance record ABI exposed by `set_mesh_instances`.
      */
@@ -580,6 +588,15 @@ export class QualiaPortal {
      */
     push_sonic_token_raw(raw: bigint): boolean;
     /**
+     * Integer Hz sample rate of the admitted `.qac` stream (`0` when no source is admitted).
+     */
+    qac_sample_rate_hz(): number;
+    /**
+     * Direct zero-JSON extraction of `f32` PCM samples (`Float32Array` across `wasm-bindgen`)
+     * from the admitted `.qac` stream for WebAudio `AudioBuffer` playback.
+     */
+    qac_samples_f32(channel_id: string, max_samples: number, offset: number): Float32Array;
+    /**
      * Exact little-endian bytes plus layout; decimal index avoids JS Number rounding.
      */
     qac_window(start_record_decimal: string, records: number, channel: number): any;
@@ -617,6 +634,11 @@ export class QualiaPortal {
      * Generic scene alias for [`Self::body_render_receipt`] (QG-20).
      */
     scene_render_receipt(): any;
+    /**
+     * Unprojects viewport pixel `(px_x, px_y)` in `[0..width] x [0..height]` into a 6-float
+     * world-space ray `[ox, oy, oz, dx, dy, dz]` using the active `Hor+` / 6-DOF `view_projection`.
+     */
+    screen_ray(px_x: number, px_y: number, width: number, height: number): Float32Array;
     /**
      * Whether the backend supports the SSAO pass at all.
      */
@@ -656,9 +678,11 @@ export class QualiaPortal {
      */
     select_node_at(x: number, y: number, canvas_w: number, canvas_h: number): void;
     /**
-     * Joint IDs group the pieces of one actor without game-specific naming.
+     * Selects a skeletal clip on every actor matching `target_hash` by either root/skeleton
+     * joint hash (`actor.root_joint_hash == target_hash` / `attachment` / `has_joint`) OR
+     * asset/organ identifier hash (`actor.organ_id_hash == target_hash`).
      */
-    select_scene_animation_clip(joint_id: bigint, clip_id: bigint, fade_seconds: number): number;
+    select_scene_animation_clip(target_hash: bigint, clip_id: bigint, fade_seconds: number): number;
     /**
      * Queue the nearest visible pixel within a radius of 0 to 3 canvas pixels.
      * Region codes are 0 for uncut surface, 1 for cut tissue, and 2 for lumen.
@@ -712,6 +736,15 @@ export class QualiaPortal {
      */
     set_camera(yaw: number, pitch: number, zoom: number): void;
     /**
+     * Sets the camera far clip plane in metres (`>= 10.0`, default `250_000.0`).
+     */
+    set_camera_far_plane(far_m: number): void;
+    /**
+     * Sets vertical field-of-view in degrees (`Hor+` automatically enforces `>= 52°` horizontal
+     * FOV whenever `aspect < 1.0`).
+     */
+    set_camera_fov(fov_y_deg: number): void;
+    /**
      * Shared native lens state for hardware rendering and CPU picking.
      */
     set_camera_near_plane(near: number): void;
@@ -719,6 +752,12 @@ export class QualiaPortal {
      * RTS camera pan IPC (moves look-at center point in world space).
      */
     set_camera_pan(target_x: number, target_y: number, target_z: number): void;
+    /**
+     * Sets an explicit 6-DOF camera pose `(eye, quat_xyzw)` with full roll/bank, vertical
+     * `fov_y_deg`, and `near_m`. Cleared automatically if legacy `set_camera` / `set_camera_pan`
+     * / `set_camera_target` is subsequently called.
+     */
+    set_camera_pose_6dof(eye_x: number, eye_y: number, eye_z: number, qx: number, qy: number, qz: number, qw: number, fov_y_deg: number, near_m: number): void;
     /**
      * Full camera placement (yaw, pitch, zoom, and world-space target center).
      */
@@ -775,7 +814,13 @@ export class QualiaPortal {
      */
     set_lighting(sun_x: number, sun_y: number, sun_z: number, sun_intensity: number, ambient_intensity: number): void;
     /**
-     * Bind exact prototype triangle spans to disjoint native instance-record spans.
+     * Sets the maximum decoded/uploaded texture dimension for subsequent texture loads
+     * (e.g. `4096` TierA, `2048`/`1024` TierB, `512` TierC; default `4096`).
+     */
+    set_max_texture_dimension(max_dim: number): void;
+    /**
+     * Bind exact prototype triangle spans to disjoint native instance-record spans on WebGPU
+     * (`PortalGpu`) or WebGL2 (`AnatomyWebGl2` hardware `drawElementsInstanced`).
      */
     set_mesh_instance_groups(abi_version: number, descriptors: Uint32Array, packed_records: Uint8Array): any;
     /**
@@ -2818,6 +2863,7 @@ export interface InitOutput {
     readonly qualiaportal_etalon_session_generation: (a: number) => number;
     readonly qualiaportal_etalon_transport_mode: (a: number) => [number, number];
     readonly qualiaportal_etalon_worker_state: (a: number) => number;
+    readonly qualiaportal_evict_texture: (a: number, b: number, c: number) => number;
     readonly qualiaportal_exposure_compensation: (a: number) => number;
     readonly qualiaportal_exposure_transform_available: (a: number) => number;
     readonly qualiaportal_gpu_pass_timings: (a: number) => [number, number, number];
@@ -2855,6 +2901,7 @@ export interface InitOutput {
     readonly qualiaportal_load_rdf_graph_vibe: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
     readonly qualiaportal_load_scene_assets: (a: number, b: any) => [number, number, number];
     readonly qualiaportal_load_texture_encoded: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number) => [number, number, number];
+    readonly qualiaportal_max_texture_dimension: (a: number) => number;
     readonly qualiaportal_mesh_instance_record_stride: (a: number) => number;
     readonly qualiaportal_mesh_instance_record_version: (a: number) => number;
     readonly qualiaportal_mount_qapp: (a: number, b: number, c: number) => [number, number];
@@ -2872,6 +2919,8 @@ export interface InitOutput {
     readonly qualiaportal_publish_acoustic_sab: (a: number, b: any) => [number, number];
     readonly qualiaportal_push_control_command: (a: number, b: bigint) => number;
     readonly qualiaportal_push_sonic_token_raw: (a: number, b: bigint) => number;
+    readonly qualiaportal_qac_sample_rate_hz: (a: number) => number;
+    readonly qualiaportal_qac_samples_f32: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly qualiaportal_qac_window: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
     readonly qualiaportal_render_emf_preview: (a: number, b: number) => [number, number, number];
     readonly qualiaportal_render_emf_preview_with_mode: (a: number, b: number, c: number) => [number, number, number];
@@ -2880,6 +2929,7 @@ export interface InitOutput {
     readonly qualiaportal_sample_telemetry: (a: number) => [number, number, number];
     readonly qualiaportal_scene_animation_receipt: (a: number) => [number, number, number];
     readonly qualiaportal_scene_render_receipt: (a: number) => [number, number, number];
+    readonly qualiaportal_screen_ray: (a: number, b: number, c: number, d: number, e: number) => [number, number];
     readonly qualiaportal_screen_space_ao_available: (a: number) => number;
     readonly qualiaportal_screen_space_ao_enabled: (a: number) => number;
     readonly qualiaportal_screen_space_ao_height: (a: number) => number;
@@ -2901,8 +2951,11 @@ export interface InitOutput {
     readonly qualiaportal_set_auto_temporal_enabled: (a: number, b: number) => void;
     readonly qualiaportal_set_body_fit_json: (a: number, b: number, c: number) => void;
     readonly qualiaportal_set_camera: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly qualiaportal_set_camera_far_plane: (a: number, b: number) => void;
+    readonly qualiaportal_set_camera_fov: (a: number, b: number) => void;
     readonly qualiaportal_set_camera_near_plane: (a: number, b: number) => [number, number];
     readonly qualiaportal_set_camera_pan: (a: number, b: number, c: number, d: number) => [number, number];
+    readonly qualiaportal_set_camera_pose_6dof: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number) => void;
     readonly qualiaportal_set_camera_target: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number];
     readonly qualiaportal_set_clear_color: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly qualiaportal_set_display_mode: (a: number, b: number, c: number) => [number, number];
@@ -2917,6 +2970,7 @@ export interface InitOutput {
     readonly qualiaportal_set_hmc_marine_control: (a: number, b: number, c: number) => [number, number];
     readonly qualiaportal_set_hmc_semantic_feedback_goal: (a: number, b: number) => [number, number];
     readonly qualiaportal_set_lighting: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly qualiaportal_set_max_texture_dimension: (a: number, b: number) => void;
     readonly qualiaportal_set_mesh_instance_groups: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly qualiaportal_set_mesh_instances: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly qualiaportal_set_preserve_authored_frame: (a: number, b: number) => void;
@@ -3078,20 +3132,20 @@ export interface InitOutput {
     readonly xform_z_geometric: (a: any) => [number, number, number];
     readonly xform_z_transform: (a: any) => [number, number, number];
     readonly xform_z_unit_step: (a: any) => [number, number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___u32__f32__f32__core_37ee0ce0c4cd57d5___result__Result_wasm_bindgen_5c6a5a1d8e88550a___JsValue__wasm_bindgen_5c6a5a1d8e88550a___JsValue___true_: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__473: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__474: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___etalon_2a7bc9e84d1c2087___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true__472: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_d01a6b5a10283ad2___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_d01a6b5a10283ad2___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__true_: (a: number, b: number) => any;
-    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke_______true_: (a: number, b: number) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___u32__f32__f32__core_d941ad8722425d2e___result__Result_wasm_bindgen_aa29f7cfd792ef22___JsValue__wasm_bindgen_aa29f7cfd792ef22___JsValue___true_: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__482: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__483: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true__481: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__true_: (a: number, b: number) => any;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke_______true_: (a: number, b: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __externref_table_alloc: () => number;

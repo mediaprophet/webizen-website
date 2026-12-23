@@ -591,21 +591,60 @@ fn live_terrain_or_catchment_ground_at(x: f64, z: f64) -> f64 {
     custom.unwrap_or_else(|| play::live_camera_ground_at(x, z))
 }
 
+#[inline]
+pub(crate) fn wrap_angle_pi_f32(a: f32) -> f32 {
+    if !a.is_finite() {
+        return 0.0;
+    }
+    (a + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
+}
+
 fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
         return;
     }
+    c.yaw = wrap_angle_pi_f32(c.yaw);
+    let mode = locomotion::current_mode();
+    let is_first_person_or_cockpit = ((mode == locomotion::MovementMode::WalkExplore
+        || mode == locomotion::MovementMode::FlyGlide)
+        && !locomotion::third_person_active())
+        || play::is_interior_or_bonnet_vehicle_camera()
+        || c.zoom <= 0.35;
+
+    // 1st-person standing (1.65 m), crouching (1.05 m), sitting (0.85 m), and vehicle
+    // CockpitDriver (1.18 m) / BonnetHood (1.08 m): NEVER clamp eye to 2.0 m or whip pitch!
+    if is_first_person_or_cockpit {
+        let min_floor = if locomotion::rhizosphere_xray_active() {
+            0.05
+        } else {
+            crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M
+        };
+        let eye = crate::camera_boundary::orbit_eye_xyz(
+            [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
+            c.yaw as f64,
+            c.pitch as f64,
+            c.zoom as f64,
+        );
+        let g_eye = live_terrain_or_catchment_ground_at(eye[0], eye[2]);
+        if g_eye.is_finite() && eye[1] < g_eye + min_floor {
+            c.target[1] += ((g_eye + min_floor) - eye[1]) as f32;
+        }
+        return;
+    }
+
     let clearance = if locomotion::rhizosphere_xray_active() {
         crate::camera_boundary::RHIZOSPHERE_CAMERA_CLEARANCE_M
     } else {
-        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M.max(2.0)
+        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M
     };
-    let clamped = crate::camera_boundary::clamp_orbit_camera_above_ground(
+    let obstacles = play::active_camera_obstacles_3d();
+    let clamped = crate::camera_boundary::resolve_spring_arm_occlusion(
         [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
         c.yaw as f64,
         c.pitch as f64,
         c.zoom as f64,
         clearance,
+        &obstacles,
         live_terrain_or_catchment_ground_at,
     );
     if clamped.clamped {
@@ -634,6 +673,7 @@ fn eval(w: &mut World, name: &str, args: &[Value]) -> Result<Value, JsValue> {
     policy::evaluate(&mut w.host, &w.source, name, args).map_err(err)
 }
 fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
+    play::note_manual_camera_pan(false);
     let places = w.graph.places.clone();
     let chosen = eval(w, "select_place", &[places, json!(id)])?;
     let camera = Camera::place(&chosen).map_err(err)?;
@@ -645,9 +685,11 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
         "fit_view",
         &[serde_json::to_value(camera).map_err(err)?, json!(aspect)],
     )?;
-    let camera: Camera = serde_json::from_value(fitted).map_err(err)?;
+    let mut camera: Camera = serde_json::from_value(fitted).map_err(err)?;
+    camera.yaw = wrap_angle_pi_f32(camera.yaw);
     camera.validate().map_err(err)?;
     w.receipt["framing_viewport"] = viewport;
+    w.portal.set_camera_fov(45.0);
     w.goal = camera;
     if w.reduced {
         w.camera = w.goal.clone();
@@ -763,6 +805,9 @@ fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
     Ok(())
 }
 fn camera_input(w: &mut World, kind: &str, dx: f32, dy: f32) -> Result<(), JsValue> {
+    if kind == "pan" {
+        play::note_manual_camera_pan(true);
+    }
     let c = serde_json::to_value(&w.camera).map_err(err)?;
     let result = eval(
         w,
@@ -770,10 +815,12 @@ fn camera_input(w: &mut World, kind: &str, dx: f32, dy: f32) -> Result<(), JsVal
         &[c, json!({"kind":kind,"dx":dx,"dy":dy})],
     )?;
     let mut next: Camera = serde_json::from_value(result).map_err(err)?;
+    next.yaw = wrap_angle_pi_f32(next.yaw);
     next.validate().map_err(err)?;
     clamp_camera_to_ground_in_local_enu(&mut next);
     w.camera = next;
     w.goal = w.camera.clone();
+    w.portal.set_camera_fov(45.0);
     set_camera(w)
 }
 fn event(
@@ -991,6 +1038,7 @@ async fn run_ewm_tile_job(state: Shared, job: EwmTileJob) {
     }
     job.busy.store(false, Ordering::SeqCst);
 }
+#[allow(dead_code)]
 struct AnvilOutputRuntime {
     overrides: anvil_output_guard::AnvilShaderOverrides,
     harding_guard: anvil_output_guard::HardingFlashGuard,
@@ -1008,6 +1056,7 @@ struct AnvilOutputRuntime {
     exposure_damped: bool,
 }
 
+#[allow(dead_code)]
 impl AnvilOutputRuntime {
     fn new() -> Self {
         let overrides = anvil_output_guard::select_anvil_host_profile(
@@ -1272,11 +1321,238 @@ impl AnvilOutputRuntime {
     }
 }
 
-thread_local! {
-    static ANVIL_OUTPUT_RUNTIME: RefCell<AnvilOutputRuntime> = RefCell::new(AnvilOutputRuntime::new());
+#[derive(Default)]
+struct GraphicsRecoveryState {
+    in_flight: bool,
+    last_attempt_ms: f64,
+    attempts: u32,
 }
+
+thread_local! {
+    static GRAPHICS_RECOVERY_STATE: RefCell<GraphicsRecoveryState> =
+        RefCell::new(GraphicsRecoveryState::default());
+}
+
+fn diagnostics_requested() -> bool {
+    let Some(win) = web_sys::window() else {
+        return false;
+    };
+    if js_sys::Reflect::get(&win, &"__webizenDiag".into())
+        .ok()
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+    {
+        return true;
+    }
+    win.location()
+        .search()
+        .ok()
+        .map(|q| {
+            q.trim_start_matches('?').split('&').any(|pair| {
+                matches!(
+                    pair,
+                    "diag=1"
+                        | "diag=true"
+                        | "diagnostics=1"
+                        | "diagnostics=true"
+                        | "gpu-timing=1"
+                        | "proof=1"
+                )
+            })
+        })
+        .unwrap_or(false)
+}
+
+fn clone_fresh_canvas_in_dom(old_canvas: &HtmlCanvasElement) -> HtmlCanvasElement {
+    let Ok(el) = doc().create_element("canvas") else {
+        return old_canvas.clone();
+    };
+    let Ok(fresh) = el.dyn_into::<HtmlCanvasElement>() else {
+        return old_canvas.clone();
+    };
+    fresh.set_width(old_canvas.width().max(1));
+    fresh.set_height(old_canvas.height().max(1));
+    let names = old_canvas.get_attribute_names();
+    for idx in 0..names.length() {
+        if let Some(name) = names.get(idx).as_string() {
+            if let Some(val) = old_canvas.get_attribute(&name) {
+                let _ = fresh.set_attribute(&name, &val);
+            }
+        }
+    }
+    if let Some(parent) = old_canvas.parent_node() {
+        let _ = parent.replace_child(&fresh, old_canvas);
+    }
+    fresh
+}
+
+async fn recover_graphics_device(state: Shared) {
+    // Pause surface reallocation while the browser tab/app is backgrounded (`document.hidden`).
+    while doc().hidden() {
+        let sleep = js_sys::Promise::new(&mut |resolve, _reject| {
+            if let Some(win) = web_sys::window() {
+                let _ =
+                    win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 200);
+            }
+        });
+        let _ = JsFuture::from(sleep).await;
+    }
+
+    let mut snapshot: Option<(HtmlCanvasElement, bool, Vec<textures::Texture>)> = None;
+    for _ in 0..12 {
+        if let Ok(w) = state.try_borrow() {
+            snapshot = Some((
+                w.canvas.clone(),
+                w.portal.graphics_recovery_canvas_only(),
+                w.scene.textures.clone(),
+            ));
+            break;
+        }
+        yield_macrotask().await;
+    }
+
+    let Some((old_canvas, canvas_only, scene_textures)) = snapshot else {
+        GRAPHICS_RECOVERY_STATE.with(|st| st.borrow_mut().in_flight = false);
+        return;
+    };
+
+    let canvas_id = old_canvas.id();
+    let replaced_canvas = clone_fresh_canvas_in_dom(&old_canvas);
+    let mut selected_backend = String::from("canvas2d");
+
+    if !canvas_only {
+        if let Ok(report) = graphics::initialise(replaced_canvas.clone()).await {
+            if let Some(b) = report["selected_backend"].as_str() {
+                if !b.is_empty() {
+                    selected_backend = b.to_string();
+                }
+            }
+        }
+    }
+
+    let active_canvas = if !canvas_id.is_empty() {
+        doc()
+            .get_element_by_id(&canvas_id)
+            .and_then(|e| e.dyn_into::<HtmlCanvasElement>().ok())
+            .unwrap_or(replaced_canvas)
+    } else {
+        replaced_canvas
+    };
+
+    let mut rebind_input = false;
+    for _ in 0..16 {
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let w_px = active_canvas.width().max(1);
+            let h_px = active_canvas.height().max(1);
+            w.canvas = active_canvas.clone();
+            w.portal.complete_graphics_recovery(&selected_backend);
+            let _ = w.portal.resize(active_canvas.clone(), w_px, h_px);
+            rebind_input = true;
+            break;
+        }
+        yield_macrotask().await;
+    }
+
+    if rebind_input {
+        let _ = input::install_input(&state);
+    }
+
+    // Rehydrate active textures and resident scene geometry/water into the recovered GPU backend.
+    if matches!(selected_backend.as_str(), "webgpu" | "webgl2") {
+        for _ in 0..16 {
+            if state.try_borrow_mut().is_ok() {
+                break;
+            }
+            yield_macrotask().await;
+        }
+        if !scene_textures.is_empty() {
+            if let Ok(mut w) = state.try_borrow_mut() {
+                let _ = textures::hydrate(&mut w.portal, &scene_textures).await;
+            }
+        }
+        for _ in 0..16 {
+            if let Ok(mut w) = state.try_borrow_mut() {
+                let settings = w.receipt["presentation_settings"].clone();
+                if let Some(sun) = settings["sun"].as_array() {
+                    if sun.len() >= 5 {
+                        w.portal.set_lighting(
+                            sun[0].as_f64().unwrap_or(-0.48) as f32,
+                            sun[1].as_f64().unwrap_or(0.62) as f32,
+                            sun[2].as_f64().unwrap_or(0.42) as f32,
+                            sun[3].as_f64().unwrap_or(1.86) as f32,
+                            sun[4].as_f64().unwrap_or(0.26) as f32,
+                        );
+                    }
+                }
+                if let Some(ev) = settings["exposure_ev"].as_f64() {
+                    if ev.is_finite() {
+                        w.portal
+                            .set_exposure_compensation((ev as f32).clamp(-8.0, 8.0));
+                    }
+                }
+                if let Some(celestial) = w.celestial_js_assets.clone() {
+                    if let Ok(uploaded) = w.portal.load_scene_assets(&celestial) {
+                        if let Ok(Some(s)) = js_sys::JSON::stringify(&uploaded).map(|j| j.as_string()) {
+                            if let Ok(val) = serde_json::from_str::<Value>(&s) {
+                                w.upload = val;
+                            }
+                        }
+                    }
+                } else if let Some(resident) = w.resident_js_assets.clone() {
+                    if let Ok(uploaded) = w.portal.load_scene_assets(&resident) {
+                        if let Ok(Some(s)) = js_sys::JSON::stringify(&uploaded).map(|j| j.as_string()) {
+                            if let Ok(val) = serde_json::from_str::<Value>(&s) {
+                                w.upload = val;
+                            }
+                        }
+                    }
+                }
+                if let Some(ref mut ewm) = w.ewm {
+                    ewm.enhancement_pending = true;
+                }
+                if !w.water_hidden_for_space {
+                    if let Some(water) = w.scene.water.clone() {
+                        let _ = apply_scene_water(&mut w.portal, &water, &settings);
+                    }
+                }
+                instances::invalidate_fast_pack_cache();
+                if !w.upload.is_null() {
+                    let cam_xz = [w.camera.target[0] as f64, w.camera.target[2] as f64];
+                    let scene_snap = w.scene.clone();
+                    let upload_snap = w.upload.clone();
+                    let macros_snap = w.macros.clone();
+                    let _ = instances::bind_resident_culled_fast(
+                        &mut w.portal,
+                        &scene_snap,
+                        &upload_snap,
+                        macros_snap.as_ref(),
+                        cam_xz,
+                    );
+                }
+                let _ = set_camera(&mut w);
+                w.receipt["graphics_backend"] = json!(selected_backend);
+                break;
+            }
+            yield_macrotask().await;
+        }
+    }
+
+    text(
+        "native-world-status",
+        &format!("3D scene restored ({selected_backend})."),
+    );
+    ui::emit_custom_event(
+        "webizen:graphics-recover",
+        &json!({"phase": "restored", "backend": selected_backend}),
+    );
+    GRAPHICS_RECOVERY_STATE.with(|st| st.borrow_mut().in_flight = false);
+}
+
 fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     if doc().hidden() {
+        return Ok(());
+    }
+    if GRAPHICS_RECOVERY_STATE.with(|st| st.borrow().in_flight) {
         return Ok(());
     }
     let Ok(mut w) = state.try_borrow_mut() else {
@@ -1288,57 +1564,103 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     if w.benchmarking {
         return Ok(());
     }
-    let c = w.goal.clone();
-    let blend = if w.reduced {
-        1.
-    } else {
-        1. - (-dt * 0.004).exp()
-    };
-    let old = w.camera.clone();
-    w.camera.yaw += (c.yaw - w.camera.yaw) * blend;
-    w.camera.pitch += (c.pitch - w.camera.pitch) * blend;
-    w.camera.zoom += (c.zoom - w.camera.zoom) * blend;
-    for i in 0..3 {
-        w.camera.target[i] += (c.target[i] - w.camera.target[i]) * blend;
-    }
-    if (old.yaw - w.camera.yaw).abs()
-        + (old.pitch - w.camera.pitch).abs()
-        + (old.zoom - w.camera.zoom).abs()
-        + old
-            .target
-            .iter()
-            .zip(w.camera.target)
-            .map(|(a, b)| (a - b).abs())
-            .sum::<f32>()
-        > 0.00001
+
+    // Smooth goal -> camera blend strictly in ObserveOrbit (`CAM-04` wrapped yaw, `CAM-05` single owner).
+    if locomotion::current_mode() == locomotion::MovementMode::ObserveOrbit
+        && !play::is_vehicle_active()
     {
-        set_camera(&mut w)?;
+        let c = w.goal.clone();
+        let blend = if w.reduced {
+            1.
+        } else {
+            1. - (-dt * 0.0065).exp()
+        };
+        let old = w.camera.clone();
+        let yaw_delta = wrap_angle_pi_f32(c.yaw - w.camera.yaw);
+        w.camera.yaw = wrap_angle_pi_f32(w.camera.yaw + yaw_delta * blend);
+        w.camera.pitch += (c.pitch - w.camera.pitch) * blend;
+        w.camera.zoom += (c.zoom - w.camera.zoom) * blend;
+        for i in 0..3 {
+            w.camera.target[i] += (c.target[i] - w.camera.target[i]) * blend;
+        }
+        if wrap_angle_pi_f32(old.yaw - w.camera.yaw).abs()
+            + (old.pitch - w.camera.pitch).abs()
+            + (old.zoom - w.camera.zoom).abs()
+            + old
+                .target
+                .iter()
+                .zip(w.camera.target)
+                .map(|(a, b)| (a - b).abs())
+                .sum::<f32>()
+            > 0.00001
+        {
+            w.portal.set_camera_fov(45.0);
+            set_camera(&mut w)?;
+        }
     }
+
     let canvas = w.canvas.clone();
     let submission_start = now();
     locomotion::tick(&mut w, dt)?;
+    play::tick_ewm_and_vehicles(state, &mut w, stamp, dt)?;
     play::tick_space_camp(state, &mut w, dt)?;
     macros::tick(&mut w, dt)?;
     if w.play_mode {
         play::follow_camera(&mut w)?;
     }
-    w.portal.tick(canvas, dt)?;
+    let cam_alt_m = locomotion::with_core_mut(|core| core.altitude_m())
+        .max((w.camera.target[1] as f64 + w.camera.zoom as f64).max(0.0));
+    w.portal
+        .set_camera_far_plane(celestial_bodies::recommended_camera_far_plane_m(cam_alt_m));
+    let tick_res = w.portal.tick(canvas, dt);
     w.timings.record(now() - submission_start, interval);
-    if w.portal.graphics_recovery_requested() {
-        return Err(err("The graphics device was interrupted. Reload to restore the complete native scene, or continue with the reading view."));
+    if interval.is_finite() && (1.0..=250.0).contains(&interval) {
+        play::step_frame_quality_governor(&mut w, interval);
     }
+
+    // Non-destructive WebGPU/WebGL2 `device.lost` auto-recovery (`UI-05` / `WP-31`):
+    // Keep `requestAnimationFrame` alive and reinitialize the graphics surface asynchronously.
+    if w.portal.graphics_recovery_requested() {
+        let should_spawn = GRAPHICS_RECOVERY_STATE.with(|st| {
+            let mut st = st.borrow_mut();
+            if st.in_flight || (stamp - st.last_attempt_ms) < 750.0 {
+                false
+            } else {
+                st.in_flight = true;
+                st.last_attempt_ms = stamp;
+                st.attempts = st.attempts.saturating_add(1);
+                true
+            }
+        });
+        if should_spawn {
+            text(
+                "native-world-status",
+                "Graphics surface interrupted — automatically restoring 3D scene...",
+            );
+            ui::emit_custom_event(
+                "webizen:graphics-recover",
+                &json!({"phase": "recovering", "stamp_ms": stamp}),
+            );
+            let recover_state = state.clone();
+            spawn_local(async move {
+                recover_graphics_device(recover_state).await;
+            });
+        }
+        return Ok(());
+    }
+    tick_res?;
+
     w.frames += 1;
-    ANVIL_OUTPUT_RUNTIME.with(|rt| {
-        let mut rt = rt.borrow_mut();
-        rt.sync_profile(&w);
-        rt.evaluate_frame(&mut w, stamp);
+    let diag_on = diagnostics_requested();
+    anvil_output_guard::with_shared_runtime_mut(|rt| {
+        rt.evaluate_world_frame(&mut w, stamp, interval);
         if w.frames == 1 {
             let _ = w
                 .canvas
                 .set_attribute("data-anvil-profile", rt.overrides.profile.as_str());
         }
     });
-    if w.frames == 1 || w.frames % 60 == 0 {
+    if w.frames == 1 || (diag_on && w.frames % 60 == 0) {
         let place_id = w
             .ewm
             .as_ref()
@@ -1368,92 +1690,94 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
                 }
             }
         } else {
-        let index = w.portal.selected_node_index();
-        if index >= 0 {
-            let selected = w
-                .graph
-                .places
-                .as_array()
-                .unwrap()
-                .get(index as usize)
-                .and_then(|p| p["id"].as_str())
-                .map(String::from);
-            if let Some(id) = selected {
-                place(&mut w, &id)?;
-                w.receipt["picked_place"] = json!(id);
+            let index = w.portal.selected_node_index();
+            if index >= 0 {
+                let selected = w
+                    .graph
+                    .places
+                    .as_array()
+                    .unwrap()
+                    .get(index as usize)
+                    .and_then(|p| p["id"].as_str())
+                    .map(String::from);
+                if let Some(id) = selected {
+                    place(&mut w, &id)?;
+                    w.receipt["picked_place"] = json!(id);
+                    w.pending_pick = false;
+                }
+            }
+            let id = w.portal.selected_semantic_id();
+            if !id.is_empty() {
+                w.receipt["picked_semantic_id"] = json!(id);
+                let selected = w
+                    .graph
+                    .places
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|p| {
+                        format!(
+                            "{:016x}",
+                            qualia_core_db::mini_parser::hash_token(p["uri"].as_str().unwrap_or(""))
+                        ) == id
+                    })
+                    .and_then(|p| p["id"].as_str())
+                    .map(String::from);
+                if let Some(id) = selected {
+                    place(&mut w, &id)?;
+                }
                 w.pending_pick = false;
             }
         }
-        let id = w.portal.selected_semantic_id();
-        if !id.is_empty() {
-            w.receipt["picked_semantic_id"] = json!(id);
-            let selected = w
-                .graph
-                .places
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|p| {
-                    format!(
-                        "{:016x}",
-                        qualia_core_db::mini_parser::hash_token(p["uri"].as_str().unwrap_or(""))
-                    ) == id
-                })
-                .and_then(|p| p["id"].as_str())
-                .map(String::from);
-            if let Some(id) = selected {
-                place(&mut w, &id)?;
-            }
-            w.pending_pick = false;
-        }
-        }
     }
-    if stamp - w.last_receipt >= 1000. || w.frames == 2 {
+    if w.frames <= 2 || stamp - w.last_receipt >= 1000. {
         w.last_receipt = stamp;
-        let timing = w.timings.summary();
-        w.receipt["frame_timing"] = json!({"sample_count":timing.sample_count,"total_frames":timing.total_frames,"window_capacity":64,"quantile_method":"nearest rank","tick_cpu_submission_ms":{"p50":timing.tick_p50_ms,"p95":timing.tick_p95_ms},"raf_interval_ms":{"p50":timing.interval_p50_ms,"p95":timing.interval_p95_ms},"gpu_duration_measured":false,"scope":"Elapsed successful portal.tick CPU/submission call, not GPU execution duration; raw RAF intervals exclude benchmark-paused frames"});
-        w.receipt["gpu_pass_timing"] = match w.portal.gpu_pass_timings() {
-            Ok(snapshot) => js_sys::JSON::stringify(&snapshot)
-                .ok().and_then(|s| s.as_string())
-                .and_then(|s| serde_json::from_str(&s).ok())
-                .unwrap_or_else(|| json!({"available":false,"gpu_duration_measured":false,"reason":"Invalid native GPU timing snapshot"})),
-            Err(e) => json!({"available":false,"gpu_duration_measured":false,"reason":e.as_string().unwrap_or("GPU timing snapshot unavailable".into())}),
-        };
-        let receipt = w.portal.scene_render_receipt()?;
-        let report = js_sys::JSON::stringify(&receipt)?
-            .as_string()
-            .unwrap_or_default();
-        w.receipt["scene"] = serde_json::from_str(&report).unwrap_or(Value::Null);
         w.receipt["frames"] = json!(w.frames);
-        w.receipt["camera"] = serde_json::to_value(&w.camera).map_err(err)?;
-        let debug = w.portal.debug_scene_snapshot()?;
-        let debug_report = js_sys::JSON::stringify(&debug)?
-            .as_string()
-            .unwrap_or_default();
-        w.receipt["scene_debug"] = serde_json::from_str(&debug_report).unwrap_or(Value::Null);
-        let shader_js = w.portal.shader_pipeline_receipt();
-        if let Ok(shader_str) = js_sys::JSON::stringify(&shader_js) {
-            if let Some(s) = shader_str.as_string() {
-                let _ = w.canvas.set_attribute("data-shader-pipeline", &s);
-                w.receipt["shader_pipeline"] = serde_json::from_str(&s).unwrap_or(Value::Null);
-            }
-        }
-        ANVIL_OUTPUT_RUNTIME.with(|rt| {
-            let mut rt = rt.borrow_mut();
-            rt.sync_profile(&w);
+        let _ = w
+            .canvas
+            .set_attribute("data-rendered-frames", &w.frames.to_string());
+        anvil_output_guard::with_shared_runtime_mut(|rt| {
             let _ = w
                 .canvas
                 .set_attribute("data-anvil-profile", rt.overrides.profile.as_str());
             w.receipt["anvil_output_guard"] = rt.to_receipt_json();
         });
-        let _ = w
-            .canvas
-            .set_attribute("data-rendered-frames", &w.frames.to_string());
-        let parsed = js_sys::JSON::parse(&w.receipt.to_string())?;
-        let win = web_sys::window().unwrap();
-        js_sys::Reflect::set(&win, &"__webizenNativeWorld".into(), &parsed)?;
-        js_sys::Reflect::set(&win, &"__webizenNativeDebug".into(), &debug)?;
-        js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &shader_js)?;
+        // Gate heavy 1 Hz full-scene JSON / DOM attribute stringification behind frames <= 2 or explicit ?diag=1 (`WP-02`).
+        if w.frames <= 2 || diag_on {
+            let timing = w.timings.summary();
+            w.receipt["frame_timing"] = json!({"sample_count":timing.sample_count,"total_frames":timing.total_frames,"window_capacity":64,"quantile_method":"nearest rank","tick_cpu_submission_ms":{"p50":timing.tick_p50_ms,"p95":timing.tick_p95_ms},"raf_interval_ms":{"p50":timing.interval_p50_ms,"p95":timing.interval_p95_ms},"gpu_duration_measured":false,"scope":"Elapsed successful portal.tick CPU/submission call, not GPU execution duration; raw RAF intervals exclude benchmark-paused frames"});
+            w.receipt["gpu_pass_timing"] = match w.portal.gpu_pass_timings() {
+                Ok(snapshot) => js_sys::JSON::stringify(&snapshot)
+                    .ok()
+                    .and_then(|s| s.as_string())
+                    .and_then(|s| serde_json::from_str(&s).ok())
+                    .unwrap_or_else(|| json!({"available":false,"gpu_duration_measured":false,"reason":"Invalid native GPU timing snapshot"})),
+                Err(e) => json!({"available":false,"gpu_duration_measured":false,"reason":e.as_string().unwrap_or("GPU timing snapshot unavailable".into())}),
+            };
+            let receipt = w.portal.scene_render_receipt()?;
+            let report = js_sys::JSON::stringify(&receipt)?
+                .as_string()
+                .unwrap_or_default();
+            w.receipt["scene"] = serde_json::from_str(&report).unwrap_or(Value::Null);
+            w.receipt["camera"] = serde_json::to_value(&w.camera).map_err(err)?;
+            let debug = w.portal.debug_scene_snapshot()?;
+            let debug_report = js_sys::JSON::stringify(&debug)?
+                .as_string()
+                .unwrap_or_default();
+            w.receipt["scene_debug"] = serde_json::from_str(&debug_report).unwrap_or(Value::Null);
+            let shader_js = w.portal.shader_pipeline_receipt();
+            if let Ok(shader_str) = js_sys::JSON::stringify(&shader_js) {
+                if let Some(s) = shader_str.as_string() {
+                    let _ = w.canvas.set_attribute("data-shader-pipeline", &s);
+                    w.receipt["shader_pipeline"] = serde_json::from_str(&s).unwrap_or(Value::Null);
+                }
+            }
+            let parsed = js_sys::JSON::parse(&w.receipt.to_string())?;
+            let win = web_sys::window().unwrap();
+            js_sys::Reflect::set(&win, &"__webizenNativeWorld".into(), &parsed)?;
+            js_sys::Reflect::set(&win, &"__webizenNativeDebug".into(), &debug)?;
+            js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &shader_js)?;
+        }
     }
     let job = take_ewm_tile_job(&mut w)?;
     drop(w);

@@ -118,7 +118,7 @@ fn humancentrichealth_asset_spec(organ: &str) -> (String, String) {
         (
             format!("humancentrichealth-organ-{clean}"),
             format!(
-                "{HUMANCENTRICHEALTH_RAW_BASE}/anatomyAtlas-{clean}/main/dist/{clean}-v2-emf.10d"
+                "{HUMANCENTRICHEALTH_RAW_BASE}/anatomyAtlas-{clean}/main/dist/{clean}-hero-v2-emf.10d"
             ),
         )
     }
@@ -338,7 +338,7 @@ pub(super) fn register_plenum_hmc_actor(
 }
 
 struct LivePlayBridge {
-    ocs_tree: OcsFrameTree,
+    ocs_tree: Rc<OcsFrameTree>,
     floating_origin: FloatingOrigin,
     active_ocs_frame: String,
     rhizosphere_lens: RhizosphereLensState,
@@ -348,6 +348,7 @@ struct LivePlayBridge {
     placements: Vec<CatchmentPlacementRef>,
     telemetry: EwmStreamTelemetry,
     last_publish_ms: f64,
+    last_vehicle_publish_ms: f64,
     last_inspected_slug: Option<String>,
     last_inspected_placement: Option<String>,
     active_subject_id: String,
@@ -365,9 +366,14 @@ struct LivePlayBridge {
     vehicle_obstacles: Vec<CircleObstacle>,
     last_vehicle_stamp_ms: f64,
     last_vehicle_active: bool,
-    wildlife_homes: BTreeMap<String, Vec<([f64; 3], [f64; 4], [f64; 3])>>,
+    /// Authoritative home `(translation, rest_quat, scale, agl_offset_m)` per animated fauna asset.
+    wildlife_homes: BTreeMap<String, Vec<([f64; 3], [f64; 4], [f64; 3], f64)>>,
     wildlife_clips: BTreeMap<String, String>,
     wildlife_last_tod: String,
+    active_aquatic_wakes: Vec<[f32; 6]>,
+    manual_pan_active: bool,
+    last_macro_focus: Option<[f32; 3]>,
+    ssao_governor_muted: bool,
     player_explorer: PlayerExplorerState,
     last_explorer_sig: (i64, i64, i64, i32, u8, String),
     last_wildlife_sync_ms: f64,
@@ -409,7 +415,7 @@ struct LivePlayBridge {
 
 impl LivePlayBridge {
     fn new() -> Self {
-        let ocs_tree = OcsFrameTree::default_webizen_cosmos();
+        let ocs_tree = Rc::new(OcsFrameTree::default_webizen_cosmos());
         let origin_ecef = enu_to_ecef(
             [-22.0, 28.0, 4.49],
             CATCHMENT_ORIGIN_LAT_DEG,
@@ -433,6 +439,7 @@ impl LivePlayBridge {
             placements: Vec::new(),
             telemetry: EwmStreamTelemetry::default(),
             last_publish_ms: 0.0,
+            last_vehicle_publish_ms: 0.0,
             last_inspected_slug: None,
             last_inspected_placement: None,
             active_subject_id: EXPLORER_TIM_SUBJECT_ID.into(),
@@ -480,6 +487,10 @@ impl LivePlayBridge {
             wildlife_homes: BTreeMap::new(),
             wildlife_clips: BTreeMap::new(),
             wildlife_last_tod: String::new(),
+            active_aquatic_wakes: Vec::with_capacity(8),
+            manual_pan_active: false,
+            last_macro_focus: None,
+            ssao_governor_muted: false,
             player_explorer: PlayerExplorerState::default(),
             last_explorer_sig: (0, 0, 0, 0, 0, String::new()),
             last_wildlife_sync_ms: 0.0,
@@ -621,7 +632,7 @@ pub(super) fn init_ewm_bridge(
     if let Ok(mut w) = state.try_borrow_mut() {
         if let Ok(index) = super::knowledge::QuinIndex::from_host(&w.host) {
             PLAY_BRIDGE.with(|b| {
-                b.borrow_mut().ocs_tree.merge_from_quin_index(&index);
+                Rc::make_mut(&mut b.borrow_mut().ocs_tree).merge_from_quin_index(&index);
             });
         }
         publish_ewm_state(&mut w);
@@ -776,6 +787,141 @@ pub(super) fn publish_ewm_state(w: &mut World) {
 
 pub(super) fn is_vehicle_active() -> bool {
     PLAY_BRIDGE.with(|b| b.try_borrow().map(|br| br.vehicle.active).unwrap_or(false))
+}
+
+pub(super) fn is_interior_or_bonnet_vehicle_camera() -> bool {
+    PLAY_BRIDGE.with(|b| {
+        b.try_borrow()
+            .map(|br| {
+                br.vehicle.active
+                    && matches!(
+                        br.vehicle.camera_mode,
+                        DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
+                    )
+            })
+            .unwrap_or(false)
+    })
+}
+
+pub(super) fn note_manual_camera_pan(active: bool) {
+    PLAY_BRIDGE.with(|b| {
+        if let Ok(mut br) = b.try_borrow_mut() {
+            br.manual_pan_active = active;
+        }
+    });
+}
+
+/// Step the live Plenum frame-time governor (`WP-01`) and dynamically shed SSAO / water quality
+/// if sustained frame times exceed `24 ms` (`quality_q < 0.72`).
+pub(super) fn step_frame_quality_governor(w: &mut World, frame_ms: f64) {
+    let (q, mute_change) = PLAY_BRIDGE.with(|b| {
+        let Ok(mut br) = b.try_borrow_mut() else {
+            return (1.0, None);
+        };
+        let q = br.plenum.quality_governor.record_frame_ms(frame_ms);
+        let change = if q < 0.72 && !br.ssao_governor_muted {
+            br.ssao_governor_muted = true;
+            Some(true)
+        } else if q > 0.93 && br.ssao_governor_muted {
+            br.ssao_governor_muted = false;
+            Some(false)
+        } else {
+            None
+        };
+        (q, change)
+    });
+    let _ = q;
+    if let Some(mute) = mute_change {
+        if mute {
+            w.portal.set_screen_space_ao_enabled(false);
+        } else {
+            let desktop_webgpu = w.receipt["graphics_backend"].as_str() == Some("webgpu")
+                && !w.receipt["is_mobile"].as_bool().unwrap_or(false);
+            if desktop_webgpu {
+                w.portal.set_screen_space_ao_enabled(true);
+            }
+        }
+    }
+}
+
+/// Append live swimming aquatic fauna & fording vehicle Kelvin wakes (`8` floats each).
+pub(super) fn append_live_water_wakes(t_s: f64, wakes: &mut Vec<f32>) -> usize {
+    PLAY_BRIDGE.with(|b| {
+        let Ok(br) = b.try_borrow() else {
+            return 0;
+        };
+        for w in &br.active_aquatic_wakes {
+            wakes.extend_from_slice(&[
+                w[0],
+                w[1],
+                t_s as f32,
+                w[2],
+                w[3],
+                w[4],
+                w[5],
+                1.0_f32,
+            ]);
+        }
+        br.active_aquatic_wakes.len()
+    })
+}
+
+/// Build active 3D camera occlusion obstacles (parked camper trailer, parked vehicle, camp
+/// structures, and nearby solid trunks/boulders/buildings) for the spring-arm whisker solver (`WP-36`).
+pub(super) fn active_camera_obstacles_3d() -> Vec<crate::camera_boundary::CameraObstacle3d> {
+    use crate::camera_boundary::CameraObstacle3d;
+    PLAY_BRIDGE.with(|b| {
+        let Ok(br) = b.try_borrow() else {
+            return Vec::new();
+        };
+        let mut out = Vec::with_capacity(16);
+        let region_ref = br.drive_region.as_deref();
+        let rig = &br.vehicle;
+
+        // Include Jayco camper trailer OBB when parked (not actively towed in exterior chase).
+        if rig.trailer_present && (!rig.active || !rig.trailer.hitch_attached) {
+            let ty = live_ground_at(rig.trailer.x, rig.trailer.z, region_ref);
+            out.push(CameraObstacle3d::obb(
+                rig.trailer.x,
+                ty,
+                rig.trailer.z,
+                1.18,
+                2.55,
+                2.20,
+                rig.trailer.yaw,
+            ));
+        }
+        // Include parked tow car OBB when exploring on foot / orbit.
+        if !rig.active {
+            let cy = live_ground_at(rig.x, rig.z, region_ref);
+            out.push(CameraObstacle3d::obb(
+                rig.x, cy, rig.z, 0.96, 1.52, 2.40, rig.yaw,
+            ));
+        }
+        let anchor_xz = if rig.active {
+            [rig.x, rig.z]
+        } else {
+            let (wp, ..) = super::locomotion::walker_pose();
+            [wp[0], wp[2]]
+        };
+        for obs in &br.vehicle_obstacles {
+            if obs.radius >= 0.65 {
+                let dx = obs.x - anchor_xz[0];
+                let dz = obs.z - anchor_xz[1];
+                if dx * dx + dz * dz <= 34.0 * 34.0 {
+                    let gy = live_ground_at(obs.x, obs.z, region_ref);
+                    out.push(CameraObstacle3d::cylinder(
+                        obs.x,
+                        gy,
+                        obs.z,
+                        obs.radius.min(3.5),
+                        (obs.radius * 2.2).clamp(1.6, 5.5),
+                    ));
+                }
+            }
+        }
+        out
+    })
 }
 
 /// Authoritative ground height under `(x, z)` in `LocalEnu` for universal camera boundary clamping.
@@ -1174,6 +1320,58 @@ fn publish_vehicle_state(rig: &VehicleRig) {
 }
 
 pub(super) fn install_drive_region(state: &Shared, region: Rc<super::drive_region::DriveRegion>) {
+    // Harvest solid placed structures/trees/boulders from `scene.assets` so vehicles in
+    // GIS `DriveRegion` places collide realistically instead of ghosting through props (`ANIM-07`).
+    let scene_obstacles: Vec<CircleObstacle> = state
+        .try_borrow()
+        .map(|w| {
+            let mut extra = Vec::new();
+            for asset in &w.scene.assets {
+                let id_l = asset.id.to_ascii_lowercase();
+                if id_l.contains("terrain")
+                    || id_l.contains("road")
+                    || id_l.contains("grass")
+                    || id_l.contains("herb")
+                    || id_l.contains("fern")
+                    || id_l.contains("explorer")
+                    || id_l.contains("passat")
+                    || id_l.contains("jayco")
+                    || id_l.contains("wheel")
+                {
+                    continue;
+                }
+                let radius = if id_l.contains("building")
+                    || id_l.contains("shed")
+                    || id_l.contains("shelter")
+                    || id_l.contains("cabin")
+                    || id_l.contains("pavilion")
+                {
+                    2.4
+                } else if id_l.contains("tent")
+                    || id_l.contains("table")
+                    || id_l.contains("boulder")
+                    || id_l.contains("eucalyptus")
+                    || id_l.contains("casuarina")
+                {
+                    0.85
+                } else {
+                    continue;
+                };
+                for p in asset.placements.iter().take(64) {
+                    if !super::instances::is_stowed_scale(p.scale) {
+                        extra.push(CircleObstacle {
+                            x: p.translation[0],
+                            z: p.translation[2],
+                            radius,
+                            label: "drive-region-prop",
+                        });
+                    }
+                }
+            }
+            extra
+        })
+        .unwrap_or_default();
+
     let rig = PLAY_BRIDGE.with(|bridge| {
         let mut bridge = bridge.borrow_mut();
         bridge.vehicle = region.spawn();
@@ -1185,7 +1383,9 @@ pub(super) fn install_drive_region(state: &Shared, region: Rc<super::drive_regio
         let rig = bridge.vehicle.clone();
         bridge.vehicle_camera.snap_to_rig(&rig);
         bridge.drive_region = Some(region);
-        bridge.vehicle_obstacles.clear();
+        let mut obs = default_corridor_obstacles();
+        obs.extend(scene_obstacles);
+        bridge.vehicle_obstacles = obs;
         rig
     });
     {
@@ -1271,7 +1471,7 @@ fn live_ground_at(
     region: Option<&super::drive_region::DriveRegion>,
 ) -> f64 {
     if let Some(h) = super::sample_active_terrain_height(x, z) {
-        return h.max(0.94);
+        return super::locomotion::safe_walk_ground_height(x, z, h);
     }
     let raw = if let Some(r) = region {
         r.height(x, z)
@@ -2387,24 +2587,123 @@ fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     changed
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FaunaHabitatKind {
+    ObligateAquatic,
+    AvianOrArboreal,
+    TerrestrialDry,
+}
+
+fn classify_fauna_habitat(asset_id: &str, agl_offset_m: f64) -> FaunaHabitatKind {
+    let lower = asset_id.to_ascii_lowercase();
+    if lower.contains("ornithorhynchus")
+        || lower.contains("platypus")
+        || lower.contains("maccullochella")
+        || lower.contains("murray-cod")
+        || lower.contains("anas-superciliosa")
+        || lower.contains("black-duck")
+        || lower.contains("hydromys")
+        || lower.contains("rakali")
+        || lower.contains("chelodina")
+        || lower.contains("litoria")
+    {
+        return FaunaHabitatKind::ObligateAquatic;
+    }
+    let avian_or_arboreal_taxon = lower.contains("cacatua")
+        || lower.contains("cockatoo")
+        || lower.contains("aquila")
+        || lower.contains("eagle")
+        || lower.contains("dacelo")
+        || lower.contains("kookaburra")
+        || lower.contains("phascolarctos")
+        || lower.contains("koala")
+        || lower.contains("platycercus")
+        || lower.contains("rosella")
+        || lower.contains("malurus")
+        || lower.contains("fairy-wren")
+        || lower.contains("strepera")
+        || lower.contains("currawong")
+        || lower.contains("corvus")
+        || lower.contains("falco")
+        || lower.contains("hirundo");
+    if agl_offset_m > 1.35 || (agl_offset_m > 0.30 && avian_or_arboreal_taxon) {
+        return FaunaHabitatKind::AvianOrArboreal;
+    }
+    FaunaHabitatKind::TerrestrialDry
+}
+
+fn default_fauna_root_joint(asset_id: &str) -> String {
+    let lower = asset_id.to_ascii_lowercase();
+    if lower.contains("vombatus") || lower.contains("wombat") {
+        "wombat_root".to_string()
+    } else if lower.contains("macropus")
+        || lower.contains("wallabia")
+        || lower.contains("kangaroo")
+        || lower.contains("wallaby")
+    {
+        "pelvis_root".to_string()
+    } else if lower.contains("gymnorhina") || lower.contains("magpie") {
+        "magpie_root".to_string()
+    } else if lower.contains("ornithorhynchus") || lower.contains("platypus") {
+        "platypus_root".to_string()
+    } else {
+        asset_id.to_string()
+    }
+}
+
+/// Constrain `(x, z)` to wet river channel (`ObligateAquatic`) or dry bank (`TerrestrialDry`)
+/// in the Cotter catchment (`B-07`, `B-08`, `WP-28`).
+fn enforce_cotter_habitat_xz(
+    mut x: f64,
+    z: f64,
+    home_x: f64,
+    home_z: f64,
+    habitat: FaunaHabitatKind,
+    in_cotter_catchment: bool,
+) -> f64 {
+    if !in_cotter_catchment {
+        return x;
+    }
+    let rx = super::locomotion::catchment_river_x(z);
+    match habitat {
+        FaunaHabitatKind::ObligateAquatic => {
+            // Keep platypus, duck, and Murray cod strictly inside the wet river channel (<= 5.8 m).
+            let dx = x - rx;
+            if dx.abs() > 5.8 {
+                x = rx + dx.signum() * 5.8;
+            }
+            x
+        }
+        FaunaHabitatKind::TerrestrialDry => {
+            // Keep kangaroos, wombats, magpies, and Buddy strictly on dry banks (>= 9.2 m from river centreline).
+            let dx = x - rx;
+            if dx.abs() < 9.2 {
+                let home_rx = super::locomotion::catchment_river_x(home_z);
+                let bank_sign = if (home_x - home_rx) >= 0.0 { 1.0 } else { -1.0 };
+                let sign = if dx.abs() > 0.25 { dx.signum() } else { bank_sign };
+                x = rx + sign * 9.2;
+            }
+            x
+        }
+        FaunaHabitatKind::AvianOrArboreal => x,
+    }
+}
+
 fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
     if w.upload.is_null() {
         return false;
     }
     let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
-    let sample_ground = |x: f64, z: f64, _fallback_y: f64| -> f64 {
-        live_ground_at(x, z, region.as_deref())
-    };
+    let in_cotter_catchment = region.is_none();
+    let sample_ground = |x: f64, z: f64| -> f64 { live_ground_at(x, z, region.as_deref()) };
 
-    // Capture initial home translations, rest rotations & scales generically for all animated
-    // skeletal / Plenum-registered actors (zero hardcoded species IDs!).
-    let dt_s = PLAY_BRIDGE.with(|b| {
+    // Capture initial home translations, rest rotations, scales, and authored AGL elevation offsets
+    // (`home[1] - ground_y(home.xz)`) generically for all animated actors (`B-07`).
+    let (dt_s, fleet_actors) = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         let now_ms = js_sys::Date::now();
         let frame_ms = if br.plenum.last_frame_stamp_ms > 0.0 {
-            let ms = (now_ms - br.plenum.last_frame_stamp_ms).clamp(1.0, 250.0);
-            br.plenum.quality_governor.record_frame_ms(ms);
-            ms
+            (now_ms - br.plenum.last_frame_stamp_ms).clamp(1.0, 250.0)
         } else {
             16.67
         };
@@ -2418,15 +2717,27 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     && !asset.id.starts_with("ambient-")
                     && (asset.url.contains("skl1") || asset.url.contains("skl2")));
             if is_plenum_actor && !br.wildlife_homes.contains_key(&asset.id) {
-                let homes: Vec<([f64; 3], [f64; 4], [f64; 3])> = asset
+                let homes: Vec<([f64; 3], [f64; 4], [f64; 3], f64)> = asset
                     .placements
                     .iter()
-                    .map(|p| (p.translation, p.rotation, p.scale))
+                    .map(|p| {
+                        let base_gy = live_ground_at(
+                            p.translation[0],
+                            p.translation[2],
+                            br.drive_region.as_deref(),
+                        );
+                        let agl = if p.translation[1].is_finite() && base_gy.is_finite() {
+                            (p.translation[1] - base_gy).max(0.0)
+                        } else {
+                            0.0
+                        };
+                        (p.translation, p.rotation, p.scale, agl)
+                    })
                     .collect();
                 br.wildlife_homes.insert(asset.id.clone(), homes);
             }
         }
-        frame_ms * 0.001
+        (frame_ms * 0.001, br.wildlife.actors.clone())
     });
 
     let act_snap = super::proximity_scheduler::current_activity_snapshot();
@@ -2480,13 +2791,33 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         p.scale = [0.001, 0.001, 0.001];
     };
 
+    let mut new_aquatic_wakes: Vec<[f32; 6]> = Vec::with_capacity(6);
+    if in_cotter_catchment && rig.speed_mps.abs() > 0.15 {
+        let car_rdist = (rig.x - super::locomotion::catchment_river_x(rig.z)).abs();
+        if car_rdist < 8.2 {
+            let vx = -rig.yaw.sin() * rig.speed_mps;
+            let vz = -rig.yaw.cos() * rig.speed_mps;
+            let amp = (rig.speed_mps.abs() * 0.018).clamp(0.022, 0.085) as f32;
+            new_aquatic_wakes.push([
+                rig.x as f32,
+                rig.z as f32,
+                1.35_f32,
+                vx as f32,
+                vz as f32,
+                amp,
+            ]);
+        }
+    }
+
     let mut changed = false;
     let mut pending_clips: Vec<(String, String)> = Vec::new();
     for asset in &mut w.scene.assets {
         let Some(homes) = homes_map.get(&asset.id) else {
             continue;
         };
-        let manifest_opt = PLAY_BRIDGE.with(|b| b.borrow().plenum.actor_manifests.get(&asset.id).cloned());
+        let id_lower = asset.id.to_ascii_lowercase();
+        let manifest_opt =
+            PLAY_BRIDGE.with(|b| b.borrow().plenum.actor_manifests.get(&asset.id).cloned());
         let schedule = manifest_opt
             .as_ref()
             .map(|m| m.activity_schedule.as_str())
@@ -2512,10 +2843,10 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
             .as_ref()
             .map(|m| m.root_joint_name.clone())
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| asset.id.clone());
+            .unwrap_or_else(|| default_fauna_root_joint(&asset.id));
 
-        // Step Tier 1 "VBC1" bytecode controller if cached for this asset
-        let vbc1_stepped = PLAY_BRIDGE.with(|b| {
+        // Step Tier 1 "VBC1" bytecode controller if cached & read back its computed state (`ANIM-06`).
+        let vbc1_pose = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
             let prog = br.plenum.program_cache.get(&asset.id);
             let slot = br.plenum.actor_slots.get(&asset.id).copied();
@@ -2536,11 +2867,31 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     anim_s,
                     dist_m,
                 );
-                true
+                if slot < actor_bank.world_pos64.len() {
+                    Some([
+                        actor_bank.world_pos64[slot][0],
+                        actor_bank.world_pos64[slot][2],
+                    ])
+                } else {
+                    Some([0.0, 0.0])
+                }
             } else {
-                false
+                None
             }
         });
+
+        // Match optional `WildlifeFleet` Catmull-Rom spline actor (`wildlife_yield.rs`) for this species.
+        let matching_fleet_kind = if id_lower.contains("macropus") || id_lower.contains("kangaroo") {
+            Some(crate::runtime::wildlife_yield::WildlifeKind::EasternGreyKangaroo)
+        } else if id_lower.contains("vombatus") || id_lower.contains("wombat") {
+            Some(crate::runtime::wildlife_yield::WildlifeKind::Wombat)
+        } else if id_lower.contains("malurus") || id_lower.contains("wren") {
+            Some(crate::runtime::wildlife_yield::WildlifeKind::SuperbFairyWren)
+        } else if id_lower.contains("platycercus") || id_lower.contains("rosella") {
+            Some(crate::runtime::wildlife_yield::WildlifeKind::CrimsonRosella)
+        } else {
+            None
+        };
 
         let inactive_tod = match schedule.as_str() {
             "diurnal" => is_dusk,
@@ -2552,31 +2903,109 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         let step_count = super::plenum_actor::clip_propulsion_step(active_t, &clip_spec);
         let mut any_stepping = false;
 
-        for (i, (p, &(home, rest_q, sc))) in asset.placements.iter_mut().zip(homes.iter()).enumerate() {
+        for (i, (p, &(home, rest_q, sc, agl_offset))) in
+            asset.placements.iter_mut().zip(homes.iter()).enumerate()
+        {
             if inactive_tod && i >= 2 {
                 hide_placement(p, home);
                 continue;
             }
+            let habitat = classify_fauna_habitat(&asset.id, agl_offset);
             let off = (i as f64) * 1.91;
-            let r = if vbc1_stepped || in_burst {
-                3.2 + ((i % 3) as f64) * 1.1
+
+            // Check if a stepped WildlifeFleet spline actor lies near this placement's home territory.
+            let fleet_actor = matching_fleet_kind.and_then(|kind| {
+                fleet_actors
+                    .iter()
+                    .filter(|a| a.kind == kind)
+                    .nth(i)
+                    .filter(|a| (a.pos_enu[0] - home[0]).hypot(a.pos_enu[1] - home[2]) <= 65.0)
+            });
+
+            let (raw_x, raw_z, heading_override) = if let Some(fa) = fleet_actor {
+                (
+                    fa.pos_enu[0],
+                    fa.pos_enu[1],
+                    if fa.vel_enu[0].hypot(fa.vel_enu[1]) > 0.05 {
+                        Some(fa.vel_enu[0].atan2(fa.vel_enu[1]))
+                    } else {
+                        None
+                    },
+                )
             } else {
-                0.0
+                let r = if vbc1_pose.is_some() || in_burst || habitat == FaunaHabitatKind::ObligateAquatic {
+                    3.2 + ((i % 3) as f64) * 1.1
+                } else {
+                    0.0
+                };
+                let (vbx, vbz) = vbc1_pose
+                    .map(|v| (v[0].clamp(-2.5, 2.5), v[1].clamp(-2.5, 2.5)))
+                    .unwrap_or((0.0, 0.0));
+                let theta = step_count * 0.28 + off;
+                (
+                    home[0] + r * theta.cos() + vbx,
+                    home[2] + r * 0.78 * theta.sin() + vbz,
+                    None,
+                )
             };
-            let theta = step_count * 0.28 + off;
-            let raw_x = home[0] + r * theta.cos();
-            let raw_z = home[2] + r * 0.78 * theta.sin();
-            let (x, z) = avoid_vehicle_xz(raw_x, raw_z, rig, avoid_r);
+
+            let (ax, az) = avoid_vehicle_xz(raw_x, raw_z, rig, avoid_r);
+            let x = enforce_cotter_habitat_xz(ax, az, home[0], home[2], habitat, in_cotter_catchment);
+            let z = az;
+            let prev_xz = [p.translation[0], p.translation[2]];
             let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
             if moved {
                 any_stepping = true;
             }
-            let gy = sample_ground(x, z, home[1]);
-            p.translation = [x, gy, z];
-            p.rotation = if moved {
-                let dx = if r > 0.0 { -r * theta.sin() } else { x - home[0] };
-                let dz = if r > 0.0 { r * 0.78 * theta.cos() } else { z - home[2] };
-                let bank = if !inactive_tod && in_burst { -clip_spec.max_bank_rad } else { 0.0 };
+            let gy = sample_ground(x, z);
+            let world_y = match habitat {
+                FaunaHabitatKind::ObligateAquatic => {
+                    let submergence = if id_lower.contains("maccullochella")
+                        || id_lower.contains("cod")
+                    {
+                        0.22
+                    } else {
+                        0.04
+                    };
+                    let swim_y =
+                        (super::locomotion::CATCHMENT_WATER_LEVEL_M - submergence).max(gy + 0.02);
+                    if new_aquatic_wakes.len() < 6 {
+                        let vx = ((x - prev_xz[0]) / dt_s.max(0.016)).clamp(-2.5, 2.5);
+                        let vz = ((z - prev_xz[1]) / dt_s.max(0.016)).clamp(-2.5, 2.5);
+                        new_aquatic_wakes.push([
+                            x as f32,
+                            z as f32,
+                            0.35_f32,
+                            vx as f32,
+                            vz as f32,
+                            0.020_f32,
+                        ]);
+                    }
+                    swim_y
+                }
+                FaunaHabitatKind::AvianOrArboreal => {
+                    let soar_bob = if agl_offset > 1.5 {
+                        0.32 * (anim_s * 1.15 + off).sin()
+                    } else {
+                        0.0
+                    };
+                    gy + agl_offset + soar_bob
+                }
+                FaunaHabitatKind::TerrestrialDry => gy,
+            };
+
+            p.translation = [x, world_y, z];
+            p.rotation = if let Some(hdg) = heading_override {
+                quat_yaw_pitch_roll(hdg, 0.0, 0.0)
+            } else if moved {
+                let theta = step_count * 0.28 + off;
+                let dx = -theta.sin();
+                let dz = 0.78 * theta.cos();
+                let bank = if !inactive_tod && in_burst {
+                    -clip_spec.max_bank_rad
+                } else {
+                    0.0
+                };
                 quat_yaw_pitch_roll(dx.atan2(dz), 0.0, bank)
             } else {
                 rest_q
@@ -2594,9 +3023,13 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         changed = true;
     }
 
+    PLAY_BRIDGE.with(|b| {
+        b.borrow_mut().active_aquatic_wakes = new_aquatic_wakes;
+    });
+
     // 10. Emergent Idle Wildlife Encounters (Field Studio / Community Grounds):
-    //     When the visitor pauses and settles, Australian Magpie parents + playful juveniles
-    //     and Eastern Grey Kangaroos emerge from the bushline to forage, graze, and play.
+    //     Pass river-channel-aware ground sampler so `dry_ground_spot` never places kangaroos
+    //     or magpies on top of the Cotter River water surface (`B-08`).
     if has_ambient_wildlife && homes_map.is_empty() {
         let avoid_car = [rig.x, rig.z];
         let avoid_trailer = if rig.trailer_present {
@@ -2604,21 +3037,54 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
         } else {
             [rig.x, rig.z]
         };
-        let upd = super::proximity_scheduler::compute_ambient_encounter_update(
+        let mut upd = super::proximity_scheduler::compute_ambient_encounter_update(
             &act_snap,
             anim_s,
             is_dusk,
             avoid_car,
             avoid_trailer,
-            |x, z| live_ground_at(x, z, region.as_deref()),
+            |x, z| {
+                if in_cotter_catchment
+                    && (x - super::locomotion::catchment_river_x(z)).abs() < 9.2
+                {
+                    0.12
+                } else {
+                    live_ground_at(x, z, region.as_deref())
+                }
+            },
         );
+        if upd.active && in_cotter_catchment {
+            for list in [
+                &mut upd.magpie_placements,
+                &mut upd.roo_graze_placements,
+                &mut upd.roo_play_placements,
+            ] {
+                for p in list.iter_mut() {
+                    if !super::instances::is_stowed_scale(p.scale) {
+                        let dry_x = enforce_cotter_habitat_xz(
+                            p.translation[0],
+                            p.translation[2],
+                            act_snap.anchor_pos[0],
+                            act_snap.anchor_pos[2],
+                            FaunaHabitatKind::TerrestrialDry,
+                            true,
+                        );
+                        if (dry_x - p.translation[0]).abs() > 1e-4 {
+                            p.translation[0] = dry_x;
+                            p.translation[1] =
+                                live_ground_at(dry_x, p.translation[2], region.as_deref());
+                        }
+                    }
+                }
+            }
+        }
         for asset in &mut w.scene.assets {
             if asset.id == act_snap.policy.magpie_slug {
                 let already_stowed = !upd.active
                     && asset
                         .placements
                         .first()
-                        .map(|p| p.scale[0] <= 0.002)
+                        .map(|p| super::instances::is_stowed_scale(p.scale))
                         .unwrap_or(false);
                 if !already_stowed {
                     asset.placements = upd.magpie_placements.clone();
@@ -2629,7 +3095,7 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     && asset
                         .placements
                         .first()
-                        .map(|p| p.scale[0] <= 0.002)
+                        .map(|p| super::instances::is_stowed_scale(p.scale))
                         .unwrap_or(false);
                 if !already_stowed {
                     asset.placements = upd.roo_graze_placements.clone();
@@ -2640,7 +3106,7 @@ fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64)
                     && asset
                         .placements
                         .first()
-                        .map(|p| p.scale[0] <= 0.002)
+                        .map(|p| super::instances::is_stowed_scale(p.scale))
                         .unwrap_or(false);
                 if !already_stowed {
                     asset.placements = upd.roo_play_placements.clone();
@@ -2709,19 +3175,34 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
 
             if rig.active {
                 // Seated inside the VW Passat driver seat (Australian right-hand drive: right offset +0.36 m)
+                // Evaluate 28-joint `character.rs` seated driver & 2-bone steering-wheel arm IK (`WP-26`).
+                let seated_pose = super::character::evaluate_character_pose(
+                    super::character::CharacterPoseState::SeatedDriver,
+                    rig.y as f32,
+                    rig.y as f32,
+                    rig.pitch_rad as f32,
+                    rig.steer_rad as f32,
+                    0.016,
+                    w.reduced,
+                );
+                let _ = seated_pose.left_hand_target_local_m;
                 let fwd_x = -rig.yaw.sin();
                 let fwd_z = -rig.yaw.cos();
                 let right_x = rig.yaw.cos();
                 let right_z = -rig.yaw.sin();
-                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.28;
-                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.28;
-                let seat_y = rig.y - 0.36;
-                // Hide Explorer avatar across ALL Drive camera modes so head/hair never peeks through roof pod or windshield.
-                let hide = true;
+                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.24;
+                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.24;
+                let seat_y = rig.y + 0.04;
+                // Only hide seated driver in interior CockpitDriver / BonnetHood views; render
+                // seated driver inside cabin in exterior ChaseFollow / WideTowChase (`WP-26`).
+                let hide = matches!(
+                    rig.camera_mode,
+                    DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
+                );
                 br.player_explorer.facing_yaw = rig.yaw + std::f64::consts::PI;
                 (
                     sex,
-                    h_scale,
+                    h_scale * 0.86,
                     "seated".to_string(),
                     root,
                     [seat_x, seat_y, seat_z],
@@ -2769,7 +3250,11 @@ fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64)
                 } else {
                     "idle".to_string()
                 };
-                let hide_fp = !super::locomotion::third_person_active();
+                // Hide avatar in 1st-person AND whenever 3rd-person scroll-zoom approaches < 0.62 m (`CAM-07`).
+                let hide_fp = !super::character::avatar_visibility_for_zoom(
+                    super::locomotion::third_person_active(),
+                    super::locomotion::active_walk_zoom(),
+                );
                 (sex, h_scale, clip, root, [walk_pos[0], world_y, walk_pos[2]], facing, hide_fp)
             } else {
                 // ObserveOrbit while parked: in Field Studio stand clearly beside the camp desk;
@@ -2930,25 +3415,54 @@ pub(super) fn drive_position() -> [f64; 2] {
 }
 
 fn apply_vehicle_camera(w: &mut World, rig: &VehicleRig) {
-    let pose = PLAY_BRIDGE.with(|b| {
+    apply_vehicle_camera_dt(w, rig, 1.0 / 60.0);
+}
+
+fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64) {
+    let obstacles = active_camera_obstacles_3d();
+    let frame = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         let throttle = combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal).throttle;
         if let Some(region) = br.drive_region.clone() {
-            br.vehicle_camera
-                .step_for_rig(rig, throttle, 1.0 / 60.0, |x, z| region.height(x, z))
-                .pose
+            br.vehicle_camera.step_for_rig_with_obstacles(
+                rig,
+                throttle,
+                dt_s,
+                &obstacles,
+                |x, z| region.height(x, z),
+            )
         } else {
-            br.vehicle_camera
-                .step_for_rig(rig, throttle, 1.0 / 60.0, |x, z| live_ground_at(x, z, None))
-                .pose
+            br.vehicle_camera.step_for_rig_with_obstacles(
+                rig,
+                throttle,
+                dt_s,
+                &obstacles,
+                |x, z| live_ground_at(x, z, None),
+            )
         }
     });
-    w.camera.yaw = pose.yaw;
-    w.camera.pitch = pose.pitch;
-    w.camera.zoom = pose.zoom;
-    w.camera.target = pose.target;
+    w.camera.yaw = frame.pose.yaw;
+    w.camera.pitch = frame.pose.pitch;
+    w.camera.zoom = frame.pose.zoom;
+    w.camera.target = frame.pose.target;
     w.goal = w.camera.clone();
-    let _ = set_camera(w);
+    // Wire live speed-reactive Hor+ FOV (`54..68 deg`, `WP-30`) & 6-DOF rigid cockpit/bonnet pose (`CAM-08`)!
+    w.portal.set_camera_fov(frame.fov_deg);
+    if let Some((eye, quat)) = frame.pose_6dof {
+        w.portal.set_camera_pose_6dof(
+            eye[0],
+            eye[1],
+            eye[2],
+            quat[0],
+            quat[1],
+            quat[2],
+            quat[3],
+            frame.fov_deg,
+            0.04,
+        );
+    } else {
+        let _ = set_camera(w);
+    }
 }
 
 fn is_editable_target(target: Option<web_sys::EventTarget>) -> bool {
@@ -4739,7 +5253,7 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
                 "cockpit",
                 0.0_f32,
                 0.04_f32,
-                1.6_f32,
+                0.06_f32,
                 "Star Taxi Camera: Flight Deck",
             ),
             _ => (
@@ -4759,27 +5273,47 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
         });
         if let Ok(mut w) = s_taxi_cam.try_borrow_mut() {
             let _ = super::locomotion::set_perspective(&mut w, mode_key != "cockpit");
-            if super::locomotion::current_regime() != ScaleRegime::LocalEnu
-                || super::space_taxi::is_boarded()
-                || is_convertible_craft_flying()
-            {
-                let core_yaw = super::locomotion::with_core_mut(|c| {
-                    c.fly_zoom = zoom;
-                    c.yaw
-                });
-                w.camera.yaw = core_yaw + yaw_off;
-                w.camera.pitch = pitch;
-                w.camera.zoom = zoom;
-                w.camera.target = if mode_key == "cockpit" {
-                    [0.0, 0.32, 0.0]
-                } else if mode_key == "thruster" {
-                    [0.0, 0.15, 0.0]
-                } else {
-                    [0.0, 0.45, 0.0]
-                };
-                w.goal = w.camera.clone();
-                let _ = set_camera(&mut w);
-            }
+            let in_local_enu = super::locomotion::current_regime() == ScaleRegime::LocalEnu;
+            let boarded_or_flying =
+                super::space_taxi::is_boarded() || is_convertible_craft_flying();
+            let y_off = if mode_key == "cockpit" {
+                0.32_f32
+            } else if mode_key == "thruster" {
+                0.15_f32
+            } else {
+                0.45_f32
+            };
+            let (core_yaw, core_pos) = super::locomotion::with_core_mut(|c| {
+                c.fly_zoom = zoom;
+                (c.yaw, c.pos)
+            });
+            // In LocalEnu, aim at the actual Star Taxi world coordinates (`core_pos` when boarded,
+            // or the parked Star Taxi pad `[-18.0, taxi_y, 31.0]` when parked) — NEVER `[0, 0.45, 0]`! (`CAM-11`)
+            let resolved_target = if !in_local_enu {
+                [0.0, y_off, 0.0]
+            } else if boarded_or_flying {
+                [
+                    core_pos[0] as f32,
+                    core_pos[1] as f32 + y_off,
+                    core_pos[2] as f32,
+                ]
+            } else {
+                [
+                    super::space_taxi::TAXI_PARK_X as f32,
+                    super::space_taxi::taxi_park_y() as f32 + 1.15 + y_off,
+                    super::space_taxi::TAXI_PARK_Z as f32,
+                ]
+            };
+            w.camera.yaw = if !in_local_enu || boarded_or_flying {
+                core_yaw + yaw_off
+            } else {
+                -std::f32::consts::FRAC_PI_2 + yaw_off
+            };
+            w.camera.pitch = pitch;
+            w.camera.zoom = zoom;
+            w.camera.target = resolved_target;
+            w.goal = w.camera.clone();
+            let _ = set_camera(&mut w);
         }
         text("native-world-status", toast);
     })?;
@@ -4875,383 +5409,428 @@ fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     Ok(())
 }
 
-fn start_ewm_state_loop(state: &Shared) -> Result<(), JsValue> {
-    let closure = Rc::new(RefCell::new(None::<Closure<dyn FnMut(f64)>>));
-    let keep = closure.clone();
-    let s = state.clone();
-    *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
-        let in_local_enu = super::locomotion::current_regime() == ScaleRegime::LocalEnu;
-        // Step vehicle dynamics & publish window.__webizenVehicleState at frame rate
-        let (vehicle_snapshot, vehicle_active, wall_dt_s) = PLAY_BRIDGE.with(|b| {
-            let mut br = b.borrow_mut();
-            let raw_dt = if br.last_vehicle_stamp_ms > 0.0 {
-                ((stamp - br.last_vehicle_stamp_ms) * 0.001).clamp(0.0, 3.0)
-            } else {
-                0.0
-            };
-            let dt_s = raw_dt.min(0.05);
-            br.last_vehicle_stamp_ms = stamp;
-            if in_local_enu {
-                br.wildlife_clock_s += raw_dt.min(0.35);
-                if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
-                    let input = if br.vehicle.active {
-                        combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
-                    } else {
-                        VehicleInput {
-                            handbrake: true,
-                            ..VehicleInput::default()
-                        }
-                    };
-                    if let Some(region) = br.drive_region.clone() {
-                        let (x, z) = (br.vehicle.x, br.vehicle.z);
-                        let surface = region.surface(x, z);
-                        let mut input = input;
-                        if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
-                            // Arrest rollback before engaging forward drive on the measured slope.
-                            input.throttle = 0.;
-                            input.handbrake = true;
-                        } else if br.vehicle.speed_mps.abs() < 0.18 && input.throttle < 0.02 && input.brake < 0.02 {
-                            input.handbrake = true;
-                        }
-                        br.vehicle.step_with_terrain(input, dt_s, |x, z| region.height(x, z),
-                            Some(surface), &[]);
-                        if !region.contains(br.vehicle.x, br.vehicle.z) {
-                            let yaw = br.vehicle.yaw;
-                            br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
-                            br.vehicle.enter();
-                        }
-                    } else {
-                        let obstacles = br.vehicle_obstacles.clone();
-                        br.vehicle.step_with_terrain(
-                            input,
-                            dt_s,
-                            |x, z| live_ground_at(x, z, None),
-                            None,
-                            &obstacles,
-                        );
-                        let rig_for_clamp = br.vehicle.clone();
-                        let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
-                            br.vehicle.x,
-                            br.vehicle.z,
-                            1.35,
-                            &rig_for_clamp,
-                            false,
-                            !br.vehicle.trailer.hitch_attached,
-                            true,
-                        );
-                        if (cx - br.vehicle.x).hypot(cz - br.vehicle.z) > 1e-4 {
-                            br.vehicle.x = cx;
-                            br.vehicle.z = cz;
-                            br.vehicle.speed_mps *= 0.25;
-                            br.vehicle.vx *= 0.25;
-                            br.vehicle.vz *= 0.25;
-                        }
+/// Retired standalone RAF registration (`LOOP-01` / `WP-27`): EWM, vehicle physics, and wildlife
+/// now run deterministically inside the single `runtime::frame` 60 Hz scheduler via
+/// [`tick_ewm_and_vehicles`].
+fn start_ewm_state_loop(_state: &Shared) -> Result<(), JsValue> {
+    Ok(())
+}
+
+/// Synchronous per-frame EWM, vehicle, obstacle, and wildlife step called directly from `runtime::frame`.
+pub(super) fn tick_ewm_and_vehicles(
+    state: &Shared,
+    w: &mut World,
+    stamp: f64,
+    dt_ms: f32,
+) -> Result<(), JsValue> {
+    let in_local_enu = super::locomotion::current_regime() == ScaleRegime::LocalEnu;
+    let mode = current_mode();
+    let rhizo = rhizosphere_xray_active();
+    let (w_pos_pre, _w_yaw_pre, w_spd_pre, _w_spr_pre, _w_gnd_pre, _w_post_pre, w_dir_pre) =
+        super::locomotion::walker_full_state();
+
+    // Step vehicle dynamics & wildlife yield fleet at exact frame rate (`dt_ms`).
+    let (vehicle_snapshot, vehicle_active, wall_dt_s, sim_dt_s) = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let raw_dt = if br.last_vehicle_stamp_ms > 0.0 {
+            ((stamp - br.last_vehicle_stamp_ms) * 0.001).clamp(0.0, 3.0)
+        } else {
+            (dt_ms as f64 * 0.001).clamp(0.0, 0.05)
+        };
+        let dt_s = if dt_ms.is_finite() && dt_ms > 0.0 {
+            (dt_ms as f64 * 0.001).clamp(0.001, 0.05)
+        } else {
+            raw_dt.min(0.05)
+        };
+        br.last_vehicle_stamp_ms = stamp;
+        if in_local_enu {
+            br.wildlife_clock_s += raw_dt.min(0.35);
+            if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
+                let input = if br.vehicle.active {
+                    combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
+                } else {
+                    VehicleInput {
+                        handbrake: true,
+                        ..VehicleInput::default()
                     }
-                    let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
-                    br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
-                    let pos_enu = [br.vehicle.x, br.vehicle.z];
+                };
+                let obstacles = br.vehicle_obstacles.clone();
+                if let Some(region) = br.drive_region.clone() {
+                    let (x, z) = (br.vehicle.x, br.vehicle.z);
+                    let surface = region.surface(x, z);
+                    let mut input = input;
+                    if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
+                        input.throttle = 0.;
+                        input.handbrake = true;
+                    } else if br.vehicle.speed_mps.abs() < 0.18
+                        && input.throttle < 0.02
+                        && input.brake < 0.02
+                    {
+                        input.handbrake = true;
+                    }
+                    br.vehicle.step_with_terrain(
+                        input,
+                        dt_s,
+                        |x, z| region.height(x, z),
+                        Some(surface),
+                        &obstacles,
+                    );
+                    let rig_for_clamp = br.vehicle.clone();
+                    let in_camp_zone = (-45.0..=15.0).contains(&br.vehicle.x)
+                        && (5.0..=55.0).contains(&br.vehicle.z);
+                    let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                        br.vehicle.x,
+                        br.vehicle.z,
+                        1.35,
+                        &rig_for_clamp,
+                        false,
+                        !br.vehicle.trailer.hitch_attached,
+                        in_camp_zone,
+                    );
+                    if (cx - br.vehicle.x).hypot(cz - br.vehicle.z) > 1e-4 {
+                        br.vehicle.x = cx;
+                        br.vehicle.z = cz;
+                        br.vehicle.speed_mps *= 0.25;
+                        br.vehicle.vx *= 0.25;
+                        br.vehicle.vz *= 0.25;
+                    }
+                    if !region.contains(br.vehicle.x, br.vehicle.z) {
+                        let yaw = br.vehicle.yaw;
+                        br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
+                        br.vehicle.enter();
+                    }
+                } else {
+                    br.vehicle.step_with_terrain(
+                        input,
+                        dt_s,
+                        |x, z| live_ground_at(x, z, None),
+                        None,
+                        &obstacles,
+                    );
+                    let rig_for_clamp = br.vehicle.clone();
+                    let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                        br.vehicle.x,
+                        br.vehicle.z,
+                        1.35,
+                        &rig_for_clamp,
+                        false,
+                        !br.vehicle.trailer.hitch_attached,
+                        true,
+                    );
+                    if (cx - br.vehicle.x).hypot(cz - br.vehicle.z) > 1e-4 {
+                        br.vehicle.x = cx;
+                        br.vehicle.z = cz;
+                        br.vehicle.speed_mps *= 0.25;
+                        br.vehicle.vx *= 0.25;
+                        br.vehicle.vz *= 0.25;
+                    }
+                }
+                let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
+                br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
+                let pos_enu = [br.vehicle.x, br.vehicle.z];
+                br.plenum.frame_counter = br.plenum.frame_counter.wrapping_add(1);
+                if let Some(delta) = br.floating_origin.recenter_quantized_if_needed(pos_enu) {
+                    br.plenum.rebase_count = br.plenum.rebase_count.saturating_add(1);
+                    br.plenum.last_rebase_delta = Some(delta);
+                }
+            }
+            // Step ambient peaceful wildlife Catmull-Rom splines & yield corridor continuously (`WP-28`).
+            if dt_s > 0.0 {
+                let (yield_pos, yield_vel, safety_r) = if br.vehicle.active
+                    || br.vehicle.speed_mps.abs() > 0.02
+                {
                     let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
                     let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
-                    br.plenum.frame_counter = br.plenum.frame_counter.wrapping_add(1);
-                    if let Some(delta) = br.floating_origin.recenter_quantized_if_needed(pos_enu) {
-                        br.plenum.rebase_count = br.plenum.rebase_count.saturating_add(1);
-                        br.plenum.last_rebase_delta = Some(delta);
-                    }
-                    let _ = br.wildlife.step(dt_s, pos_enu, [vx, vz], 2.4);
-                }
-            }
-            (br.vehicle.clone(), br.vehicle.active, raw_dt)
-        });
-
-        let mode = current_mode();
-        let rhizo = rhizosphere_xray_active();
-        let (actively_walking, explorer_moved_or_posed) = if in_local_enu {
-            if mode == MovementMode::WalkExplore && !vehicle_active {
-                let is_field_studio = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_none());
-                super::locomotion::with_core_mut(|core| {
-                    let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
-                        core.pos[0],
-                        core.pos[2],
-                        0.42,
-                        &vehicle_snapshot,
-                        true,
-                        true,
-                        is_field_studio,
-                    );
-                    if (cx - core.pos[0]).hypot(cz - core.pos[2]) > 1e-4 {
-                        core.pos[0] = cx;
-                        core.pos[2] = cz;
-                    }
-                });
-            }
-            let (w_pos, w_yaw, walk_speed, _w_sprint, w_grounded, w_posture, _) =
-                super::locomotion::walker_full_state();
-            let explorer_sig = PLAY_BRIDGE.with(|b| {
-                let br = b.borrow();
-                let act_tag = br
-                    .player_explorer
-                    .action_override
-                    .as_ref()
-                    .map(|(a, _)| a.clone())
-                    .unwrap_or_default();
-                let p_code = match w_posture {
-                    super::locomotion::ExplorerPosture::Standing => 0u8,
-                    super::locomotion::ExplorerPosture::Crouching => 1u8,
-                    super::locomotion::ExplorerPosture::Sitting => 2u8,
-                } | if !w_grounded { 4u8 } else { 0u8 };
-                (
-                    (w_pos[0] * 100.0).round() as i64,
-                    (w_pos[1] * 100.0).round() as i64,
-                    (w_pos[2] * 100.0).round() as i64,
-                    (w_yaw * 100.0).round() as i32,
-                    p_code,
-                    act_tag,
-                )
-            });
-            let changed = PLAY_BRIDGE.with(|b| {
-                let mut br = b.borrow_mut();
-                let changed = br.last_explorer_sig != explorer_sig;
-                if changed {
-                    br.last_explorer_sig = explorer_sig;
-                }
-                changed
-            });
-            let walking = mode == MovementMode::WalkExplore
-                && (walk_speed > 0.02 || !w_grounded || changed);
-            (walking, changed)
-        } else {
-            (false, false)
-        };
-        let _ = explorer_moved_or_posed;
-        let act_snap = if in_local_enu {
-            super::proximity_scheduler::ensure_vibe_policy_streamed();
-            let (cam_t, cam_yaw, cam_pitch) = s
-                .try_borrow()
-                .ok()
-                .map(|w| (w.camera.target, w.camera.yaw, w.camera.pitch))
-                .unwrap_or(([-18.0, 4.5, 25.0], 0.0, 0.2));
-            let (vis_pos, explicit_spd) = if vehicle_active {
-                (
-                    [vehicle_snapshot.x, vehicle_snapshot.y, vehicle_snapshot.z],
-                    vehicle_snapshot.speed_mps.abs(),
-                )
-            } else if mode == MovementMode::WalkExplore {
-                let (wp, _, ws, _, _, _, _) = super::locomotion::walker_full_state();
-                (wp, ws)
-            } else {
-                // Observe / Fly: shift target 7.5 m toward camera eye so idle wildlife emerges
-                // right inside the viewport foreground/midground!
-                let fwd_x = -(cam_yaw as f64).sin();
-                let fwd_z = -(cam_yaw as f64).cos();
-                (
-                    [
-                        (cam_t[0] as f64) - fwd_x * 7.5,
-                        cam_t[1] as f64,
-                        (cam_t[2] as f64) - fwd_z * 7.5,
-                    ],
-                    0.0,
-                )
-            };
-            let snap = super::proximity_scheduler::step_visitor_activity(
-                wall_dt_s,
-                vis_pos,
-                cam_yaw,
-                cam_pitch,
-                explicit_spd,
-                vehicle_active || is_convertible_craft_flying(),
-            );
-            let cam_agl = PLAY_BRIDGE.with(|b| {
-                let br = b.borrow();
-                let gy = live_ground_at(vis_pos[0], vis_pos[2], br.drive_region.as_deref());
-                (vis_pos[1] - gy).max((cam_t[1] as f64) - gy)
-            });
-            let announce = PLAY_BRIDGE.with(|b| {
-                let mut br = b.borrow_mut();
-                if cam_agl > 18.0 {
-                    false
-                } else if snap.encounter_emergence >= 0.28 && !br.last_encounter_announced {
-                    br.last_encounter_announced = true;
-                    true
+                    ([br.vehicle.x, br.vehicle.z], [vx, vz], 2.4)
+                } else if mode == MovementMode::WalkExplore {
+                    (
+                        [w_pos_pre[0], w_pos_pre[2]],
+                        [w_dir_pre[0] * w_spd_pre, w_dir_pre[1] * w_spd_pre],
+                        1.4,
+                    )
                 } else {
-                    if snap.encounter_emergence < 0.04 {
-                        br.last_encounter_announced = false;
-                    }
-                    false
+                    ([br.vehicle.x, br.vehicle.z], [0.0, 0.0], 2.0)
+                };
+                let _ = br.wildlife.step(dt_s, yield_pos, yield_vel, safety_r);
+            }
+        }
+        (br.vehicle.clone(), br.vehicle.active, raw_dt, dt_s)
+    });
+
+    let (actively_walking, explorer_moved_or_posed) = if in_local_enu {
+        let _phys_delta = super::hmc_physics::step_pontoon_and_sway(stamp * 0.001, 3.2);
+        let cam_alt_m = ((w.camera.target[1] as f64) + (w.camera.zoom as f64)).max(0.0);
+        let _clip_summary = super::world_grid::update_world_grid_camera_origin(
+            w.camera.target[0] as f64,
+            w.camera.target[2] as f64,
+            cam_alt_m,
+        );
+        if mode == MovementMode::WalkExplore && !vehicle_active {
+            let is_field_studio = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_none());
+            super::locomotion::with_core_mut(|core| {
+                let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                    core.pos[0],
+                    core.pos[2],
+                    0.42,
+                    &vehicle_snapshot,
+                    true,
+                    true,
+                    is_field_studio,
+                );
+                if (cx - core.pos[0]).hypot(cz - core.pos[2]) > 1e-4 {
+                    core.pos[0] = cx;
+                    core.pos[2] = cz;
                 }
             });
-            if announce && super::instances::historical_epoch_year().is_none() {
-                text(
-                    "native-world-status",
-                    "Quiet bush clearing — a magpie family and eastern grey kangaroos have come out to forage and play.",
-                );
-            }
-            Some(snap)
-        } else {
-            None
-        };
-        let encounter_animating = act_snap
-            .as_ref()
-            .map(|sn| sn.encounter_emergence > 0.002)
-            .unwrap_or(false);
-        let (
-            should_publish,
-            should_animate_wildlife,
-            should_publish_vehicle,
-            vehicle_mode_changed,
-            camp_anim_dirty,
-            last_asset_count,
-            last_upload_parts,
-        ) = PLAY_BRIDGE.with(|b| {
-            let mut br = b.borrow_mut();
-            let veh_changed = vehicle_active != br.last_vehicle_active;
-            let camp_target = if vehicle_snapshot.camp_deployed
-                && !vehicle_snapshot.trailer.hitch_attached
-            {
-                1.0_f64
-            } else {
-                0.0_f64
-            };
-            let camp_step = (wall_dt_s * 2.4).clamp(0.01, 0.25);
-            let prev_t = br.camp_deploy_t;
-            if (br.camp_deploy_t - camp_target).abs() <= camp_step {
-                br.camp_deploy_t = camp_target;
-            } else if br.camp_deploy_t < camp_target {
-                br.camp_deploy_t += camp_step;
-            } else {
-                br.camp_deploy_t -= camp_step;
-            }
-            let camp_changed = vehicle_snapshot.camp_deployed != br.last_camp_deployed
-                || (br.camp_deploy_t - prev_t).abs() > 1e-5;
-            br.last_camp_deployed = vehicle_snapshot.camp_deployed;
-            let pub_now = mode != br.last_mode
-                || rhizo != br.last_rhizosphere_active
-                || veh_changed
-                || (stamp - br.last_publish_ms) >= 500.0;
-            let has_cotter_fauna = !br.wildlife_homes.is_empty();
-            let anim_now = if !in_local_enu {
-                false
-            } else if vehicle_active || actively_walking {
-                (stamp - br.last_wildlife_sync_ms) >= 40.0
-            } else if encounter_animating {
-                (stamp - br.last_wildlife_sync_ms) >= 75.0
-            } else if has_cotter_fauna {
-                (stamp - br.last_wildlife_sync_ms) >= 180.0
-            } else {
-                false
-            };
-            let veh_pub = in_local_enu && (vehicle_active || pub_now);
+        }
+        let (w_pos, w_yaw, walk_speed, _w_sprint, w_grounded, w_posture, _) =
+            super::locomotion::walker_full_state();
+        let explorer_sig = PLAY_BRIDGE.with(|b| {
+            let br = b.borrow();
+            let act_tag = br
+                .player_explorer
+                .action_override
+                .as_ref()
+                .map(|(a, _)| a.clone())
+                .unwrap_or_default();
+            let p_code = match w_posture {
+                super::locomotion::ExplorerPosture::Standing => 0u8,
+                super::locomotion::ExplorerPosture::Crouching => 1u8,
+                super::locomotion::ExplorerPosture::Sitting => 2u8,
+            } | if !w_grounded { 4u8 } else { 0u8 };
             (
-                pub_now,
-                anim_now,
-                veh_pub,
-                veh_changed,
-                camp_changed || br.last_scene_asset_count == 0,
-                br.last_scene_asset_count,
-                br.last_upload_part_count,
+                (w_pos[0] * 100.0).round() as i64,
+                (w_pos[1] * 100.0).round() as i64,
+                (w_pos[2] * 100.0).round() as i64,
+                (w_yaw * 100.0).round() as i32,
+                p_code,
+                act_tag,
             )
         });
-
-        if should_publish {
-            if let Some(ref sn) = act_snap {
-                super::proximity_scheduler::publish_proximity_telemetry(sn);
+        let changed = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let changed = br.last_explorer_sig != explorer_sig;
+            if changed {
+                br.last_explorer_sig = explorer_sig;
             }
-        }
-        if should_publish_vehicle {
-            publish_vehicle_state(&vehicle_snapshot);
-        }
+            changed
+        });
+        let walking =
+            mode == MovementMode::WalkExplore && (walk_speed > 0.02 || !w_grounded || changed);
+        (walking, changed)
+    } else {
+        (false, false)
+    };
+    let _ = explorer_moved_or_posed;
 
-        let scene_assets_changed = in_local_enu
-            && s.try_borrow()
-                .map(|w| {
-                    let parts_len = w
-                        .upload
-                        .get("parts")
-                        .and_then(Value::as_array)
-                        .map(Vec::len)
-                        .unwrap_or(0);
-                    !w.upload.is_null()
-                        && (w.scene.assets.len() != last_asset_count
-                            || parts_len != last_upload_parts)
-                })
-                .unwrap_or(false);
+    let act_snap = if in_local_enu {
+        super::proximity_scheduler::ensure_vibe_policy_streamed();
+        let (cam_t, cam_yaw, cam_pitch) = (w.camera.target, w.camera.yaw, w.camera.pitch);
+        let (vis_pos, explicit_spd) = if vehicle_active {
+            (
+                [vehicle_snapshot.x, vehicle_snapshot.y, vehicle_snapshot.z],
+                vehicle_snapshot.speed_mps.abs(),
+            )
+        } else if mode == MovementMode::WalkExplore {
+            let (wp, _, ws, _, _, _, _) = super::locomotion::walker_full_state();
+            (wp, ws)
+        } else {
+            let fwd_x = -(cam_yaw as f64).sin();
+            let fwd_z = -(cam_yaw as f64).cos();
+            (
+                [
+                    (cam_t[0] as f64) - fwd_x * 7.5,
+                    cam_t[1] as f64,
+                    (cam_t[2] as f64) - fwd_z * 7.5,
+                ],
+                0.0,
+            )
+        };
+        let snap = super::proximity_scheduler::step_visitor_activity(
+            wall_dt_s,
+            vis_pos,
+            cam_yaw,
+            cam_pitch,
+            explicit_spd,
+            vehicle_active || is_convertible_craft_flying(),
+        );
+        let cam_agl = PLAY_BRIDGE.with(|b| {
+            let br = b.borrow();
+            let gy = live_ground_at(vis_pos[0], vis_pos[2], br.drive_region.as_deref());
+            (vis_pos[1] - gy).max((cam_t[1] as f64) - gy)
+        });
+        let announce = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if cam_agl > 18.0 {
+                false
+            } else if snap.encounter_emergence >= 0.28 && !br.last_encounter_announced {
+                br.last_encounter_announced = true;
+                true
+            } else {
+                if snap.encounter_emergence < 0.04 {
+                    br.last_encounter_announced = false;
+                }
+                false
+            }
+        });
+        if announce && super::instances::historical_epoch_year().is_none() {
+            text(
+                "native-world-status",
+                "Quiet bush clearing — a magpie family and eastern grey kangaroos have come out to forage and play.",
+            );
+        }
+        Some(snap)
+    } else {
+        None
+    };
 
-        if (in_local_enu
-            && (vehicle_active
-                || actively_walking
-                || should_animate_wildlife
-                || camp_anim_dirty
-                || scene_assets_changed))
-            || should_publish
+    let encounter_animating = act_snap
+        .as_ref()
+        .map(|sn| sn.encounter_emergence > 0.002)
+        .unwrap_or(false);
+    let (
+        should_publish,
+        should_animate_wildlife,
+        should_publish_vehicle,
+        vehicle_mode_changed,
+        camp_anim_dirty,
+        last_asset_count,
+        last_upload_parts,
+    ) = PLAY_BRIDGE.with(|b| {
+        let mut br = b.borrow_mut();
+        let veh_changed = vehicle_active != br.last_vehicle_active;
+        let camp_target = if vehicle_snapshot.camp_deployed
+            && !vehicle_snapshot.trailer.hitch_attached
         {
-            if let Ok(mut w) = s.try_borrow_mut() {
-                let mut instances_dirty = false;
-                if in_local_enu {
-                if w.ewm.is_some() {
-                    // Coalesce explorer + Jayco camper + river rocks + stowed ambient wildlife in startup batch (Cotter Bend EWM realms only)
-                    request_local_jayco_stream(&s, &mut w);
-                    request_local_explorer_stream(&s, &w);
-                    request_local_river_habitat_stream(&s, &w);
-                    request_local_ambient_wildlife_stream(&s, &w);
-                }
-                    let cur_assets_len = w.scene.assets.len();
-                    let cur_upload_parts = w
-                        .upload
-                        .get("parts")
-                        .and_then(Value::as_array)
-                        .map(Vec::len)
-                        .unwrap_or(0);
-                    let need_asset_sync = !w.upload.is_null()
-                        && (cur_assets_len != last_asset_count
-                            || cur_upload_parts != last_upload_parts);
-                    if need_asset_sync {
-                        PLAY_BRIDGE.with(|b| {
-                            let mut br = b.borrow_mut();
-                            br.last_scene_asset_count = cur_assets_len;
-                            br.last_upload_part_count = cur_upload_parts;
-                        });
-                    }
-                    if vehicle_active {
-                        instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
-                        apply_vehicle_camera(&mut w, &vehicle_snapshot);
-                    } else if vehicle_mode_changed || camp_anim_dirty || need_asset_sync {
-                        instances_dirty |= apply_vehicle_scene_placements(&mut w, &vehicle_snapshot);
-                    }
-                    if should_animate_wildlife {
-                        let anim_s = PLAY_BRIDGE.with(|b| {
-                            let mut br = b.borrow_mut();
-                            br.last_wildlife_sync_ms = stamp;
-                            br.wildlife_clock_s
-                        });
-                        instances_dirty |=
-                            apply_wildlife_scene_placements(&mut w, &vehicle_snapshot, anim_s);
-                        instances_dirty |=
-                            apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
-                    } else if actively_walking {
-                        let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
-                        instances_dirty |=
-                            apply_player_explorer_placement(&mut w, &vehicle_snapshot, anim_s);
-                    }
-                    if instances_dirty {
-                        flush_resident_instances(&mut w);
-                    }
-                }
-                if should_publish {
-                    PLAY_BRIDGE.with(|b| {
-                        b.borrow_mut().last_publish_ms = stamp;
-                    });
-                    publish_ewm_state(&mut w);
-                }
+            1.0_f64
+        } else {
+            0.0_f64
+        };
+        let camp_step = (wall_dt_s * 2.4).clamp(0.01, 0.25);
+        let prev_t = br.camp_deploy_t;
+        if (br.camp_deploy_t - camp_target).abs() <= camp_step {
+            br.camp_deploy_t = camp_target;
+        } else if br.camp_deploy_t < camp_target {
+            br.camp_deploy_t += camp_step;
+        } else {
+            br.camp_deploy_t -= camp_step;
+        }
+        let camp_changed = vehicle_snapshot.camp_deployed != br.last_camp_deployed
+            || (br.camp_deploy_t - prev_t).abs() > 1e-5;
+        br.last_camp_deployed = vehicle_snapshot.camp_deployed;
+        let pub_now = mode != br.last_mode
+            || rhizo != br.last_rhizosphere_active
+            || veh_changed
+            || (stamp - br.last_publish_ms) >= 500.0;
+        let has_cotter_fauna = !br.wildlife_homes.is_empty();
+        let anim_now = if !in_local_enu {
+            false
+        } else if vehicle_active || actively_walking {
+            (stamp - br.last_wildlife_sync_ms) >= 40.0
+        } else if encounter_animating {
+            (stamp - br.last_wildlife_sync_ms) >= 75.0
+        } else if has_cotter_fauna {
+            (stamp - br.last_wildlife_sync_ms) >= 180.0
+        } else {
+            false
+        };
+        // Throttle `publish_vehicle_state` JSON/JS bridge writes to 10 Hz (`100 ms`) instead of 60 Hz (`LOOP-02`).
+        let veh_pub = in_local_enu
+            && (veh_changed
+                || pub_now
+                || (vehicle_active && (stamp - br.last_vehicle_publish_ms) >= 100.0));
+        if veh_pub {
+            br.last_vehicle_publish_ms = stamp;
+        }
+        (
+            pub_now,
+            anim_now,
+            veh_pub,
+            veh_changed,
+            camp_changed || br.last_scene_asset_count == 0,
+            br.last_scene_asset_count,
+            br.last_upload_part_count,
+        )
+    });
+
+    if should_publish {
+        if let Some(ref sn) = act_snap {
+            super::proximity_scheduler::publish_proximity_telemetry(sn);
+        }
+    }
+    if should_publish_vehicle {
+        publish_vehicle_state(&vehicle_snapshot);
+    }
+
+    let parts_len = w
+        .upload
+        .get("parts")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0);
+    let scene_assets_changed = in_local_enu
+        && !w.upload.is_null()
+        && (w.scene.assets.len() != last_asset_count || parts_len != last_upload_parts);
+
+    if (in_local_enu
+        && (vehicle_active
+            || actively_walking
+            || should_animate_wildlife
+            || camp_anim_dirty
+            || scene_assets_changed))
+        || should_publish
+    {
+        let mut instances_dirty = false;
+        if in_local_enu {
+            if w.ewm.is_some() {
+                request_local_jayco_stream(state, w);
+                request_local_explorer_stream(state, w);
+                request_local_river_habitat_stream(state, w);
+                request_local_ambient_wildlife_stream(state, w);
+            }
+            let cur_assets_len = w.scene.assets.len();
+            let cur_upload_parts = w
+                .upload
+                .get("parts")
+                .and_then(Value::as_array)
+                .map(Vec::len)
+                .unwrap_or(0);
+            let need_asset_sync = !w.upload.is_null()
+                && (cur_assets_len != last_asset_count || cur_upload_parts != last_upload_parts);
+            if need_asset_sync {
+                PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    br.last_scene_asset_count = cur_assets_len;
+                    br.last_upload_part_count = cur_upload_parts;
+                });
+            }
+            if vehicle_active {
+                instances_dirty |= apply_vehicle_scene_placements(w, &vehicle_snapshot);
+                apply_vehicle_camera_dt(w, &vehicle_snapshot, sim_dt_s);
+            } else if vehicle_mode_changed || camp_anim_dirty || need_asset_sync {
+                instances_dirty |= apply_vehicle_scene_placements(w, &vehicle_snapshot);
+            }
+            if should_animate_wildlife {
+                let anim_s = PLAY_BRIDGE.with(|b| {
+                    let mut br = b.borrow_mut();
+                    br.last_wildlife_sync_ms = stamp;
+                    br.wildlife_clock_s
+                });
+                instances_dirty |= apply_wildlife_scene_placements(w, &vehicle_snapshot, anim_s);
+                instances_dirty |= apply_player_explorer_placement(w, &vehicle_snapshot, anim_s);
+            } else if actively_walking {
+                let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+                instances_dirty |= apply_player_explorer_placement(w, &vehicle_snapshot, anim_s);
+            }
+            if instances_dirty {
+                flush_resident_instances(w);
             }
         }
-        if let Some(cb) = keep.borrow().as_ref() {
-            if let Some(win) = web_sys::window() {
-                let _ = win.request_animation_frame(cb.as_ref().unchecked_ref());
-            }
-        }
-    }));
-    if let Some(win) = web_sys::window() {
-        if let Some(cb) = closure.borrow().as_ref() {
-            win.request_animation_frame(cb.as_ref().unchecked_ref())?;
+        if should_publish {
+            PLAY_BRIDGE.with(|b| {
+                b.borrow_mut().last_publish_ms = stamp;
+            });
+            publish_ewm_state(w);
         }
     }
     Ok(())
@@ -6329,9 +6908,13 @@ fn request_humancentrichealth_anatomy_stream(
     target_yaw: f64,
     scale_h: f64,
 ) {
+    let organ_label = clean_anatomy_organ_slug(organ).replace('-', " ");
     let (asset_id, url) = humancentrichealth_asset_spec(organ);
     let allowlist = super::admission::default_allowlist();
     if !super::admission::is_allowed_asset_url(&url, &allowlist) {
+        let msg = format!("Anatomical organ URL blocked by source allowlist ({organ_label}).");
+        text("native-anatomy-organ-status", &msg);
+        text("native-world-status", &msg);
         return;
     }
     let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
@@ -6341,6 +6924,10 @@ fn request_humancentrichealth_anatomy_stream(
         has_scene_asset
     };
     if mounted {
+        text(
+            "native-anatomy-organ-status",
+            &format!("Active anatomical focus: {organ_label}"),
+        );
         return;
     }
     let already_inflight = PLAY_BRIDGE.with(|b| {
@@ -6355,6 +6942,10 @@ fn request_humancentrichealth_anatomy_stream(
     if already_inflight {
         return;
     }
+    text(
+        "native-anatomy-organ-status",
+        &format!("Streaming anatomical organ ({organ_label})..."),
+    );
     let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
     let asset = Asset {
         id: asset_id.clone(),
@@ -6382,14 +6973,25 @@ fn request_humancentrichealth_anatomy_stream(
         PLAY_BRIDGE.with(|b| {
             b.borrow_mut().anatomy_stream_inflight.remove(&asset_id);
         });
-        if res.is_ok() {
-            let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
-                let br = b.borrow();
-                (br.vehicle.clone(), br.wildlife_clock_s)
-            });
-            if let Ok(mut w) = s.try_borrow_mut() {
-                let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
-                flush_resident_instances(&mut w);
+        match res {
+            Ok(_) => {
+                let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
+                    let br = b.borrow();
+                    (br.vehicle.clone(), br.wildlife_clock_s)
+                });
+                if let Ok(mut w) = s.try_borrow_mut() {
+                    let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+                    flush_resident_instances(&mut w);
+                }
+                let ok_msg = format!("Active anatomical focus: {organ_label}");
+                text("native-anatomy-organ-status", &ok_msg);
+            }
+            Err(_) => {
+                let err_msg = format!(
+                    "Could not load anatomical organ ({organ_label}) — check connection or select another system."
+                );
+                text("native-anatomy-organ-status", &err_msg);
+                text("native-world-status", &err_msg);
             }
         }
     });
@@ -7049,7 +7651,7 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
         let mut br = b.borrow_mut();
         br.space_clock_s += dt_s;
         let space_clock_s = br.space_clock_s;
-        let tree = br.ocs_tree.clone();
+        let tree = Rc::clone(&br.ocs_tree);
 
         // Smoothly bank the convertible craft during turns/strafe
         let steer_in =
@@ -7490,11 +8092,11 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
             let chase_zoom = if third_person {
                 super::space_taxi::CHASE_ZOOM
             } else {
-                super::space_taxi::COCKPIT_FIRST_PERSON_ZOOM
+                0.06_f32
             };
             w.camera.target = [
                 core_pos[0] as f32,
-                (core_pos[1] + 0.15) as f32,
+                (core_pos[1] + if third_person { 0.15 } else { 0.32 }) as f32,
                 core_pos[2] as f32,
             ];
             w.camera.yaw = core_yaw;
@@ -7505,7 +8107,41 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
                 core.fly_zoom = chase_zoom;
                 core.last_camera_target = w.goal.target;
             });
-            set_camera(w)?;
+            let roll_f = if third_person {
+                (bank_roll_rad * 0.35) as f32
+            } else {
+                bank_roll_rad as f32
+            };
+            if !third_person || roll_f.abs() > 1e-4 {
+                let eye = crate::camera_boundary::orbit_eye_xyz(
+                    [
+                        w.camera.target[0] as f64,
+                        w.camera.target[1] as f64,
+                        w.camera.target[2] as f64,
+                    ],
+                    w.camera.yaw as f64,
+                    w.camera.pitch as f64,
+                    w.camera.zoom as f64,
+                );
+                let quat = crate::camera_boundary::pose_6dof_quat_from_yaw_pitch_roll(
+                    w.camera.yaw,
+                    w.camera.pitch,
+                    roll_f,
+                );
+                w.portal.set_camera_pose_6dof(
+                    eye[0] as f32,
+                    eye[1] as f32,
+                    eye[2] as f32,
+                    quat[0],
+                    quat[1],
+                    quat[2],
+                    quat[3],
+                    52.0,
+                    0.05,
+                );
+            } else {
+                set_camera(w)?;
+            }
         } else if moved {
             super::locomotion::with_core_mut(|core| {
                 w.camera.yaw = core.yaw;
@@ -7693,29 +8329,29 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
             br.star_taxi_cam_zoom,
         )
     });
-    let (chase_target, chase_zoom, desired_yaw, desired_pitch) =
-        if !third_person || cam_mode == "cockpit" {
-            (
-                [0.0, 0.32, 0.0],
-                1.6_f32,
-                core_yaw,
-                (core_pitch + 0.04).clamp(-0.65, 0.65),
-            )
-        } else if cam_mode == "thruster" {
-            (
-                [0.0, 0.15, 0.0],
-                cam_zoom_preset,
-                core_yaw + cam_yaw_off,
-                (core_pitch * 0.25 + cam_pitch_preset).clamp(0.06, 0.65),
-            )
-        } else {
-            (
-                [0.0, 0.45, 0.0],
-                cam_zoom_preset,
-                core_yaw + cam_yaw_off,
-                (core_pitch * 0.35 + cam_pitch_preset).clamp(0.14, 0.72),
-            )
-        };
+    let is_cockpit_flight = !third_person || cam_mode == "cockpit";
+    let (chase_target, chase_zoom, desired_yaw, desired_pitch) = if is_cockpit_flight {
+        (
+            [0.0, 0.32, 0.0],
+            0.06_f32,
+            core_yaw,
+            (core_pitch + 0.04).clamp(-0.85, 0.85),
+        )
+    } else if cam_mode == "thruster" {
+        (
+            [0.0, 0.15, 0.0],
+            cam_zoom_preset,
+            core_yaw + cam_yaw_off,
+            (core_pitch * 0.25 + cam_pitch_preset).clamp(0.06, 0.65),
+        )
+    } else {
+        (
+            [0.0, 0.45, 0.0],
+            cam_zoom_preset,
+            core_yaw + cam_yaw_off,
+            (core_pitch * 0.35 + cam_pitch_preset).clamp(0.14, 0.72),
+        )
+    };
     w.camera.target = chase_target;
     if current_mode() != MovementMode::ObserveOrbit {
         w.camera.yaw = desired_yaw;
@@ -7729,7 +8365,47 @@ pub(super) fn tick_space_camp(state: &Shared, w: &mut World, dt_ms: f32) -> Resu
         core.fly_zoom = chase_zoom;
         core.last_camera_target = w.goal.target;
     });
-    set_camera(w)?;
+    let roll_f = if is_cockpit_flight {
+        bank_roll_rad as f32
+    } else {
+        (bank_roll_rad * 0.35) as f32
+    };
+    let flight_fov = if stage == crate::propulsion::PropulsionStage::MetricWarp {
+        66.0_f32
+    } else {
+        54.0_f32
+    };
+    if current_mode() != MovementMode::ObserveOrbit && (is_cockpit_flight || roll_f.abs() > 1e-4) {
+        let eye = crate::camera_boundary::orbit_eye_xyz(
+            [
+                w.camera.target[0] as f64,
+                w.camera.target[1] as f64,
+                w.camera.target[2] as f64,
+            ],
+            w.camera.yaw as f64,
+            w.camera.pitch as f64,
+            w.camera.zoom as f64,
+        );
+        let quat = crate::camera_boundary::pose_6dof_quat_from_yaw_pitch_roll(
+            w.camera.yaw,
+            w.camera.pitch,
+            roll_f,
+        );
+        w.portal.set_camera_pose_6dof(
+            eye[0] as f32,
+            eye[1] as f32,
+            eye[2] as f32,
+            quat[0],
+            quat[1],
+            quat[2],
+            quat[3],
+            flight_fov,
+            0.05,
+        );
+    } else {
+        w.portal.set_camera_fov(flight_fov);
+        set_camera(w)?;
+    }
     #[cfg(target_arch = "wasm32")]
     {
         let dome_opacity = super::celestial_sky::star_dome_opacity(regime_now, alt_now, true);
@@ -7771,7 +8447,7 @@ fn load_charted_paths(state: &Shared) {
         };
         if super::knowledge::admit(&mut w.host, &raw, "space-paths", "space-paths.q42").is_err() {
             return;
-        }
+        };
         let Ok(index) = super::knowledge::QuinIndex::from_host(&w.host) else {
             return;
         };
@@ -7783,7 +8459,7 @@ fn load_charted_paths(state: &Shared) {
         }
         PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            br.ocs_tree.merge_from_quin_index(&index);
+            Rc::make_mut(&mut br.ocs_tree).merge_from_quin_index(&index);
             br.path_player = Some(player);
         });
         #[cfg(target_arch = "wasm32")]
@@ -7823,7 +8499,7 @@ fn load_space_datasets(state: &Shared) {
             return;
         };
         PLAY_BRIDGE.with(|b| {
-            b.borrow_mut().ocs_tree.merge_from_quin_index(&index);
+            Rc::make_mut(&mut b.borrow_mut().ocs_tree).merge_from_quin_index(&index);
         });
     });
 
@@ -8423,6 +9099,7 @@ pub(super) fn interact_nearest(w: &mut World) -> Result<bool, JsValue> {
 pub(super) fn follow_camera(w: &mut World) -> Result<(), JsValue> {
     if is_vehicle_active()
         || !w.play_mode
+        || w.drag.is_some()
         || super::locomotion::current_mode() != super::locomotion::MovementMode::ObserveOrbit
         || super::locomotion::current_regime() != ScaleRegime::LocalEnu
     {
@@ -8433,6 +9110,32 @@ pub(super) fn follow_camera(w: &mut World) -> Result<(), JsValue> {
     };
     let target = live.focus_world();
     if !target.iter().all(|v| v.is_finite()) {
+        return Ok(());
+    }
+    // Respect manual Shift+Drag / middle-drag panning (`CAM-05`): only re-lock onto `live.focus_world()`
+    // if the macro travelling party itself actively moved (`> 1 mm`), never fighting user pan!
+    let should_follow = PLAY_BRIDGE.with(|b| {
+        let Ok(mut br) = b.try_borrow_mut() else {
+            return false;
+        };
+        let focus_moved = match br.last_macro_focus {
+            Some(prev) => {
+                (prev[0] - target[0]).abs()
+                    + (prev[1] - target[1]).abs()
+                    + (prev[2] - target[2]).abs()
+                    > 1.0e-3
+            }
+            None => false,
+        };
+        br.last_macro_focus = Some(target);
+        if focus_moved {
+            br.manual_pan_active = false;
+            true
+        } else {
+            !br.manual_pan_active
+        }
+    });
+    if !should_follow {
         return Ok(());
     }
     if w.camera.target == target && w.goal.target == target {
@@ -9342,29 +10045,41 @@ mod tests {
             hero_url,
             "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-adult-male/main/dist/adult-male-hero-v2-emf.10d"
         );
-        let (heart_id, heart_url) = humancentrichealth_asset_spec("Heart");
-        assert_eq!(heart_id, "humancentrichealth-organ-heart");
-        assert_eq!(
-            heart_url,
-            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-heart/main/dist/heart-v2-emf.10d"
-        );
-        let (lung_id, lung_url) = humancentrichealth_asset_spec("lung-left");
-        assert_eq!(lung_id, "humancentrichealth-organ-lung-left");
-        assert_eq!(
-            lung_url,
-            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-lung-left/main/dist/lung-left-v2-emf.10d"
-        );
+        for organ in [
+            "heart",
+            "brain",
+            "lung-left",
+            "lung-right",
+            "liver",
+            "kidney-left",
+            "kidney-right",
+            "spine",
+            "ribcage",
+            "pelvis",
+        ] {
+            let (oid, ourl) = humancentrichealth_asset_spec(organ);
+            assert_eq!(oid, format!("humancentrichealth-organ-{organ}"));
+            assert_eq!(
+                ourl,
+                format!(
+                    "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-{organ}/main/dist/{organ}-hero-v2-emf.10d"
+                )
+            );
+        }
         let (ecorche_id, ecorche_url) = humancentrichealth_asset_spec("whole-body-ecorche");
         assert_eq!(ecorche_id, "humancentrichealth-adult-male-hero");
         assert_eq!(ecorche_url, hero_url);
         let (lungs_id, lungs_url) = humancentrichealth_asset_spec("lungs");
         assert_eq!(lungs_id, "humancentrichealth-organ-lung-left");
-        assert_eq!(lungs_url, lung_url);
+        assert_eq!(
+            lungs_url,
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-lung-left/main/dist/lung-left-hero-v2-emf.10d"
+        );
         let (kidneys_id, kidneys_url) = humancentrichealth_asset_spec("kidneys");
         assert_eq!(kidneys_id, "humancentrichealth-organ-kidney-left");
         assert_eq!(
             kidneys_url,
-            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-kidney-left/main/dist/kidney-left-v2-emf.10d"
+            "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-kidney-left/main/dist/kidney-left-hero-v2-emf.10d"
         );
         assert!(is_explorer_tim_subject(""));
         assert!(is_explorer_tim_subject("explorer-tim"));
@@ -9377,5 +10092,52 @@ mod tests {
         assert!(is_community_grounds_place("cotter-campground"));
         assert!(resolve_place_coords("talbingo-jounama").is_some());
         assert_eq!(sanitize_anatomy_organ("../evil/path"), "evilpath");
+    }
+
+    #[test]
+    fn fauna_habitat_classifier_and_cotter_wet_dry_boundaries() {
+        assert_eq!(
+            classify_fauna_habitat("ornithorhynchus-anatinus", 0.0),
+            FaunaHabitatKind::ObligateAquatic
+        );
+        assert_eq!(
+            classify_fauna_habitat("maccullochella-peelii", 0.0),
+            FaunaHabitatKind::ObligateAquatic
+        );
+        assert_eq!(
+            classify_fauna_habitat("cacatua-galerita", 12.0),
+            FaunaHabitatKind::AvianOrArboreal
+        );
+        assert_eq!(
+            classify_fauna_habitat("phascolarctos-cinereus", 4.5),
+            FaunaHabitatKind::AvianOrArboreal
+        );
+        assert_eq!(
+            classify_fauna_habitat("macropus-giganteus", 0.0),
+            FaunaHabitatKind::TerrestrialDry
+        );
+
+        let rx = super::super::locomotion::catchment_river_x(16.0);
+        // Kangaroo wandering onto the river centreline is pushed >= 9.2 m onto its home bank.
+        let dry_x = enforce_cotter_habitat_xz(
+            rx + 1.0,
+            16.0,
+            rx - 18.0,
+            16.0,
+            FaunaHabitatKind::TerrestrialDry,
+            true,
+        );
+        assert!((dry_x - rx).abs() >= 9.2 - 1e-6);
+
+        // Platypus wandering onto dry bank is kept <= 5.8 m inside the wet creek channel.
+        let wet_x = enforce_cotter_habitat_xz(
+            rx + 14.0,
+            16.0,
+            rx,
+            16.0,
+            FaunaHabitatKind::ObligateAquatic,
+            true,
+        );
+        assert!((wet_x - rx).abs() <= 5.8 + 1e-6);
     }
 }

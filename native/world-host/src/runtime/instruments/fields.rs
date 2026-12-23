@@ -164,8 +164,28 @@ async fn open(s: &State, lab: &Lab) -> Result<(), JsValue> {
             .get_element_by_id("native-field-canvas")
             .unwrap()
             .dyn_into::<HtmlCanvasElement>()?;
-        let report = super::super::graphics::initialise(canvas.clone()).await?;
-        let portal = QualiaPortal::new(canvas)?;
+        let saved_native_init = web_sys::window().and_then(|win| {
+            let v = js_sys::Reflect::get(&win, &"__webizenNativeInit".into()).ok()?;
+            if v.is_undefined() {
+                None
+            } else {
+                Some((win, v))
+            }
+        });
+        let report_res = super::super::graphics::initialise(canvas.clone()).await;
+        let portal_res = if report_res.is_ok() {
+            Some(QualiaPortal::new(canvas))
+        } else {
+            None
+        };
+        if let Some((win, prev_init)) = saved_native_init {
+            if let Ok(field_init) = js_sys::Reflect::get(&win, &"__webizenNativeInit".into()) {
+                let _ = js_sys::Reflect::set(&win, &"__webizenFieldPreviewInit".into(), &field_init);
+            }
+            let _ = js_sys::Reflect::set(&win, &"__webizenNativeInit".into(), &prev_init);
+        }
+        let report = report_res?;
+        let portal = portal_res.unwrap()?;
         s.borrow_mut().portal = Some(portal);
         Some(report)
     } else {

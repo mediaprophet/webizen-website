@@ -40,12 +40,72 @@ pub const CATCHMENT_TERRAIN_LOD1_ID: &str = "catchment-600m-lod1";
 pub const CATCHMENT_ROADS_ID: &str = "cotter-bend-roads";
 pub const CATCHMENT_WATER_ID: &str = "catchment-600m-water";
 
+pub const TIER_B_HERO_LOD0_MAX_BYTES: u64 = 4 * 1024 * 1024;
+pub const FORCE_TICK_COALESCE_MS: f64 = 450.0;
+
 thread_local! {
-    /// In-memory verified `.10d` bytes populated during `load_first_paint` (keyed by SHA-256)
-    /// so `spawn_catchment_streaming_loop` reuses all pinned campsite clearing exhibits in 0 ms
-    /// without re-fetching them over HTTP.
-    static FIRST_PAINT_VERIFIED_CACHE: RefCell<HashMap<String, Vec<u8>>> =
+    /// Lightweight post-upload receipts (`sha256`, `byte_len`, `uploaded: true`) replacing
+    /// permanent multi-megabyte raw `Vec<u8>` retention in WASM linear memory (`WP-09`).
+    static ADMITTED_ASSET_RECEIPTS: RefCell<HashMap<String, selection::AdmittedAssetReceipt>> =
         RefCell::new(HashMap::new());
+    /// Transient single-copy staging map holding newly verified `.10d` bytes only until the
+    /// next GPU upload consumes (`remove`s) and drops them (`WP-09`).
+    static STAGED_UPLOAD_10D: RefCell<HashMap<String, Vec<u8>>> =
+        RefCell::new(HashMap::new());
+}
+
+fn sha_cache_key(sha256: &str) -> String {
+    format!("/packages/by-sha256/{}", sha256.trim().to_ascii_lowercase())
+}
+
+pub fn admitted_asset_receipt(sha256: &str) -> Option<selection::AdmittedAssetReceipt> {
+    let key = sha256.trim().to_ascii_lowercase();
+    ADMITTED_ASSET_RECEIPTS.with(|c| c.borrow().get(&key).cloned())
+}
+
+pub fn record_admitted_asset_receipt(sha256: &str, byte_len: usize, uploaded: bool) {
+    let key = sha256.trim().to_ascii_lowercase();
+    ADMITTED_ASSET_RECEIPTS.with(|c| {
+        c.borrow_mut().insert(
+            key.clone(),
+            selection::AdmittedAssetReceipt {
+                sha256: key,
+                byte_len,
+                uploaded,
+            },
+        );
+    });
+}
+
+fn stage_single_copy_10d(sha256: &str, bytes: Vec<u8>) {
+    let key = sha256.trim().to_ascii_lowercase();
+    let byte_len = bytes.len();
+    STAGED_UPLOAD_10D.with(|c| {
+        c.borrow_mut().insert(key.clone(), bytes);
+    });
+    ADMITTED_ASSET_RECEIPTS.with(|c| {
+        let mut map = c.borrow_mut();
+        let prev_uploaded = map.get(&key).map(|r| r.uploaded).unwrap_or(false);
+        map.insert(
+            key.clone(),
+            selection::AdmittedAssetReceipt {
+                sha256: key,
+                byte_len,
+                uploaded: prev_uploaded,
+            },
+        );
+    });
+}
+
+fn take_staged_10d(sha256: &str) -> Option<Vec<u8>> {
+    let key = sha256.trim().to_ascii_lowercase();
+    STAGED_UPLOAD_10D.with(|c| c.borrow_mut().remove(&key))
+}
+
+fn has_staged_or_admitted_10d(sha256: &str) -> bool {
+    let key = sha256.trim().to_ascii_lowercase();
+    STAGED_UPLOAD_10D.with(|c| c.borrow().contains_key(&key))
+        || ADMITTED_ASSET_RECEIPTS.with(|c| c.borrow().contains_key(&key))
 }
 
 const DEFAULT_TERRAIN_LOD0_URL: &str =
@@ -257,12 +317,102 @@ pub(super) fn admit_and_cache_hmc_10d(
     let raw_sha = hash(bytes);
     let attested = ensure_catalog_attested_10d(id, url_or_path, bytes, &raw_sha)?;
     let final_sha = hash(&attested);
-    FIRST_PAINT_VERIFIED_CACHE.with(|c| {
-        let mut map = c.borrow_mut();
-        map.insert(raw_sha, attested.clone());
-        map.insert(final_sha.clone(), attested.clone());
+    let cache_sha_url = sha_cache_key(&final_sha);
+    let cache_bytes = attested.clone();
+    stage_single_copy_10d(&final_sha, attested.clone());
+    wasm_bindgen_futures::spawn_local(async move {
+        cache_put(&cache_sha_url, &cache_bytes).await;
     });
     Ok((final_sha, attested))
+}
+
+/// Normalize and validate an optional `<canvas data-asset-cdn="https://assets.webizen.au">`
+/// origin override (`WP-10`). Rejects non-HTTPS, path traversal, credentials, or whitespace.
+pub fn normalize_asset_cdn_origin(raw_attr: Option<&str>) -> Option<String> {
+    let trimmed = raw_attr?.trim().trim_end_matches('/');
+    if trimmed.is_empty()
+        || !trimmed.starts_with("https://")
+        || trimmed.contains("..")
+        || trimmed.contains('\\')
+        || trimmed.contains('@')
+        || trimmed.bytes().any(|b| b.is_ascii_control() || b.is_ascii_whitespace())
+    {
+        return None;
+    }
+    let after_scheme = trimmed.strip_prefix("https://")?;
+    if after_scheme.is_empty() || after_scheme.contains("//") {
+        return None;
+    }
+    let host = after_scheme.split('/').next().unwrap_or("");
+    if host.is_empty() {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+/// Read `<canvas id="native-world" data-asset-cdn="...">` if configured (`WP-10`).
+pub(crate) fn configured_asset_cdn_origin() -> Option<String> {
+    let attr = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| {
+            d.get_element_by_id("native-world")
+                .and_then(|el| el.get_attribute("data-asset-cdn"))
+                .or_else(|| {
+                    d.query_selector("canvas[data-asset-cdn]")
+                        .ok()
+                        .flatten()
+                        .and_then(|el| el.get_attribute("data-asset-cdn"))
+                })
+        });
+    normalize_asset_cdn_origin(attr.as_deref())
+}
+
+/// Order candidate fetch URLs so an explicit `<canvas data-asset-cdn="https://assets.webizen.au">`
+/// first-party R2 HTTP/3 endpoint is queried FIRST (`priority 0`) with automatic fallback to
+/// `https://raw.githubusercontent.com/` (`priority 1`) and same-origin paths (`WP-10`).
+/// When `asset_cdn_override` is `None`, unconfigured `assets.webizen.au` entries are deferred
+/// behind `raw.githubusercontent.com` so pre-sync builds incur zero failed DNS probes.
+pub fn prioritize_asset_candidates(
+    logical_url: &str,
+    mut candidates: Vec<String>,
+    asset_cdn_override: Option<&str>,
+    is_local_dev: bool,
+) -> Vec<String> {
+    let cdn = normalize_asset_cdn_origin(asset_cdn_override);
+    if let Some(ref cdn_base) = cdn {
+        if logical_url.starts_with('/') && !logical_url.starts_with("//") {
+            let cdn_url = format!("{cdn_base}{logical_url}");
+            if !candidates.iter().any(|u| u == &cdn_url) {
+                candidates.insert(0, cdn_url);
+            }
+        }
+    } else {
+        candidates.retain(|u| !u.starts_with("https://assets.webizen.au/"));
+    }
+
+    if !logical_url.starts_with('/') {
+        return candidates;
+    }
+
+    candidates.sort_by_key(|u| {
+        if let Some(ref cdn_base) = cdn {
+            let prefix = format!("{cdn_base}/");
+            if u.starts_with(&prefix) {
+                return 0_u8;
+            }
+        }
+        if is_local_dev && u.starts_with('/') {
+            return 1_u8;
+        }
+        if u.starts_with("https://raw.githubusercontent.com/") {
+            return 2_u8;
+        }
+        if u.starts_with("https://") {
+            return 3_u8;
+        }
+        4_u8
+    });
+    candidates
 }
 
 fn detect_stream_asset_format(
@@ -454,14 +604,22 @@ pub async fn fetch_verified_asset(
     max_bytes: usize,
     signal: Option<&web_sys::AbortSignal>,
 ) -> Result<(Vec<u8>, String), JsValue> {
-    let mut candidates =
+    let raw_candidates =
         super::admission::resolve_asset_candidates(logical_url, expected_sha256, allowlist)
             .map_err(err)?;
-    if !super::is_local_dev_host() && logical_url.starts_with('/') {
-        candidates.sort_by_key(|u| if u.starts_with("https://raw.githubusercontent.com/") { 0 } else if u.starts_with("https://") { 1 } else { 2 });
-    }
+    let cdn_override = configured_asset_cdn_origin();
+    let candidates = prioritize_asset_candidates(
+        logical_url,
+        raw_candidates,
+        cdn_override.as_deref(),
+        super::is_local_dev_host(),
+    );
 
-    if let Some(cached) = cache_get_verified(logical_url, expected_sha256).await {
+    let sha_key = sha_cache_key(expected_sha256);
+    if let Some(cached) = cache_get_verified(logical_url, expected_sha256)
+        .await
+        .or(cache_get_verified(&sha_key, expected_sha256).await)
+    {
         if cached.len() <= max_bytes {
             if let Ok(admitted) = admit_streamed_bytes(id, logical_url, &cached, expected_sha256) {
                 return Ok((admitted, format!("cache:{logical_url}")));
@@ -487,6 +645,7 @@ pub async fn fetch_verified_asset(
                 match admit_streamed_bytes(id, candidate, &bytes, expected_sha256) {
                     Ok(admitted) => {
                         cache_put(logical_url, &bytes).await;
+                        cache_put(&sha_key, &admitted).await;
                         super::rdf_diagnostics::with_timeline_mut(|tl| {
                             tl.record_transfer_verified(id, logical_url, candidate, admitted.len());
                         });
@@ -766,20 +925,18 @@ pub async fn load_first_paint(
             };
             (fetched, false)
         } else if url.starts_with('/') {
-            // Production non-localhost host (e.g. https://webizen.au): try Tier-2 GitHub raw mirrors first
-            // so first-paint streams in seconds without waiting on guaranteed same-origin 404 probes.
-            let mut candidates =
+            // Production non-localhost host: prioritize explicit `<canvas data-asset-cdn>` R2 HTTP/3
+            // when configured, falling back automatically to `raw.githubusercontent.com` (`WP-10`).
+            let raw_candidates =
                 super::admission::resolve_asset_candidates(url, want, &allowlist)
                     .unwrap_or_else(|_| vec![url.to_string()]);
-            candidates.sort_by_key(|u| {
-                if u.starts_with("https://raw.githubusercontent.com/") {
-                    0
-                } else if u.starts_with("https://") {
-                    1
-                } else {
-                    2
-                }
-            });
+            let cdn_override = configured_asset_cdn_origin();
+            let candidates = prioritize_asset_candidates(
+                url,
+                raw_candidates,
+                cdn_override.as_deref(),
+                false,
+            );
             let mut fetched_body = None;
             let mut last_err = err(format!("Could not stream first-paint asset {}", row.scene_id));
             for cand in candidates {
@@ -825,18 +982,29 @@ pub async fn load_first_paint(
         let id = row.scene_id.as_str();
         super::admission::check(id, &raw)?;
         super::rdf_diagnostics::with_timeline_mut(|tl| {
-            let src = if from_cache { "cache" } else if super::is_local_dev_host() { "local" } else { "github-raw" };
+            let src = if from_cache {
+                "cache"
+            } else if super::is_local_dev_host() {
+                "local"
+            } else if configured_asset_cdn_origin().is_some() {
+                "r2-cdn"
+            } else {
+                "github-raw"
+            };
             tl.record_transfer_verified(id, url, src, raw.len());
         });
         super::rdf_diagnostics::update_download_indicator_dom();
-        FIRST_PAINT_VERIFIED_CACHE.with(|cache| {
-            cache.borrow_mut().insert(want.to_string(), raw.clone());
-        });
+        let sha_key_url = sha_cache_key(want);
+        record_admitted_asset_receipt(want, raw.len(), true);
+        if !is_legacy_replaced_by_catchment(id) {
+            stage_single_copy_10d(want, raw.clone());
+        }
         if !from_cache {
             let cache_url = url.to_string();
             let cache_bytes = raw.clone();
             wasm_bindgen_futures::spawn_local(async move {
                 cache_put(&cache_url, &cache_bytes).await;
+                cache_put(&sha_key_url, &cache_bytes).await;
             });
         }
         texture_bindings +=
@@ -1003,38 +1171,121 @@ pub fn filter_base_ids_for_catchment(base_ids: &[String]) -> Vec<String> {
         .collect()
 }
 
-/// Choose the concrete [`SpeciesLodAsset`] for a species given the hysteresis-selected
-/// [`selection::LodLevel`] and Rhizosphere X-Ray state.
-///
-/// Prefer the above-ground flora layer for detailed views and Rhizosphere
-/// X-Ray. Use the lower-cost LOD2 when a compact variant was requested.
+/// Build a [`SpeciesLodAsset`] descriptor for the species' canonical root `dist/<slug>.10d`
+/// (`canonicalUrl` / `canonicalSha256`), which carries full PBR leaf texture bindings
+/// (`foliage-albedo.png`, `foliage-normal.png`, `foliage-orm.png`) in `MAT` (`FOL-01`, `WP-03`).
+pub fn canonical_species_lod_asset(species: &SpeciesCatalogEntry) -> Option<SpeciesLodAsset> {
+    if species.url.trim().is_empty() || !super::admission::is_valid_sha256_hex(&species.sha256) {
+        return None;
+    }
+    Some(SpeciesLodAsset {
+        tier: "lod0".into(),
+        distance_band: "near".into(),
+        url: species.url.clone(),
+        remote_url: species.remote_url.clone(),
+        sha256: species.sha256.clone(),
+        bytes: species.bytes,
+        triangles: species.triangles,
+        vertices: species.vertices,
+        aabb: species.aabb.clone(),
+    })
+}
+
+/// Compute `effective_lod = max_index(device_lod_floor, distance_lod(distance_m))` for a
+/// species (`Quality = min(DeviceCeiling, ScreenSpaceDemand)`, `WP-03`, `WP-07`):
+/// - `TierA` (`device_lod_floor = 0`): `< 38 m -> Lod0`, `38..=110 m -> Lod1`, `> 110 m -> Lod2`.
+/// - `TierB` (`device_lod_floor = 0` for hero `< 20 m` flora if `canonical_bytes <= 4 MiB`,
+///   otherwise `Lod1`): `< 20 m -> Lod0`, `20..=75 m -> Lod1`, `> 75 m -> Lod2`.
+/// - `TierC` / Mobile / WebGL2 (`device_lod_floor = 1`): `< 25 m -> Lod1`, `>= 25 m -> Lod2`.
+pub fn select_species_effective_lod(
+    species: &SpeciesCatalogEntry,
+    distance_m: f32,
+    prev_lod: Option<selection::LodLevel>,
+    tier_id: &str,
+    rhizosphere_active: bool,
+) -> selection::LodLevel {
+    let tier_norm = tier_id.trim().to_ascii_lowercase();
+    let is_tier_b = matches!(tier_norm.as_str(), "tier-b" | "tierb" | "tier_b" | "b");
+    let hero_within_tier_b_budget = species.bytes == 0 || species.bytes <= TIER_B_HERO_LOD0_MAX_BYTES;
+    let floor = if rhizosphere_active || (is_tier_b && !hero_within_tier_b_budget) {
+        selection::LodLevel::Lod1
+    } else {
+        selection::device_lod_floor_for_tier(tier_id, rhizosphere_active)
+    };
+    selection::select_lod_with_device_floor(
+        distance_m,
+        prev_lod,
+        tier_id,
+        floor,
+        rhizosphere_active,
+    )
+}
+
+/// Choose the concrete [`SpeciesLodAsset`] for a species given the continuous
+/// `Distance x Device-Ceiling` [`selection::LodLevel`] and Rhizosphere X-Ray state (`FOL-01`, `WP-03`):
+/// - `Lod0`: selects canonical textured `dist/<species>.10d` (`canonical_10d_url`) first so
+///   close-up trees display real PBR leaf textures (`foliage-albedo.png`), falling back to `lod0`,
+///   `aboveground_lod1`, `lod1`, `lod2`.
+/// - `Lod1` (or active Rhizosphere X-Ray on flora): selects `aboveground_lod1` / `lod1`,
+///   falling back gracefully to whichever URL exists on `species`.
+/// - `Lod2`: selects lightweight `lod2`, falling back gracefully to `lod1` / `aboveground_lod1` /
+///   `canonical` / `lod0`.
 pub fn select_species_lod_asset(
     species: &SpeciesCatalogEntry,
     target_lod: selection::LodLevel,
-    _rhizosphere_active: bool,
-) -> Option<&SpeciesLodAsset> {
-    // Prefer the verified leafy aboveground canopy mesh whenever present so canopy species
-    // never fall back to bare-trunk LODs stripped during the batch HMC v2 pass.
-    if let Some(leafy) = species.aboveground_lod1.as_ref() {
-        return Some(leafy);
-    }
-    match target_lod {
-        selection::LodLevel::Lod0 => species
-            .lod0
-            .as_ref()
-            .or(species.lod1.as_ref())
-            .or(species.lod2.as_ref()),
-        selection::LodLevel::Lod1 => species
-            .lod1
-            .as_ref()
-            .or(species.lod0.as_ref())
-            .or(species.lod2.as_ref()),
-        selection::LodLevel::Lod2 => species
-            .lod2
-            .as_ref()
-            .or(species.lod1.as_ref())
-            .or(species.lod0.as_ref()),
-    }
+    rhizosphere_active: bool,
+) -> Option<SpeciesLodAsset> {
+    let empty_excluded = BTreeSet::new();
+    select_species_lod_asset_excluding(species, target_lod, rhizosphere_active, &empty_excluded)
+}
+
+pub fn select_species_lod_asset_excluding(
+    species: &SpeciesCatalogEntry,
+    target_lod: selection::LodLevel,
+    rhizosphere_active: bool,
+    excluded_shas: &BTreeSet<String>,
+) -> Option<SpeciesLodAsset> {
+    let canonical = canonical_species_lod_asset(species);
+    let candidates: [Option<SpeciesLodAsset>; 5] = if rhizosphere_active
+        && species.kingdom.eq_ignore_ascii_case("flora")
+        && target_lod != selection::LodLevel::Lod2
+    {
+        [
+            species.aboveground_lod1.clone(),
+            species.lod1.clone(),
+            canonical,
+            species.lod0.clone(),
+            species.lod2.clone(),
+        ]
+    } else {
+        match target_lod {
+            selection::LodLevel::Lod0 => [
+                canonical,
+                species.lod0.clone(),
+                species.aboveground_lod1.clone(),
+                species.lod1.clone(),
+                species.lod2.clone(),
+            ],
+            selection::LodLevel::Lod1 => [
+                species.aboveground_lod1.clone(),
+                species.lod1.clone(),
+                canonical,
+                species.lod0.clone(),
+                species.lod2.clone(),
+            ],
+            selection::LodLevel::Lod2 => [
+                species.lod2.clone(),
+                species.lod1.clone(),
+                species.aboveground_lod1.clone(),
+                canonical,
+                species.lod0.clone(),
+            ],
+        }
+    };
+    candidates
+        .into_iter()
+        .flatten()
+        .find(|cand| !cand.url.is_empty() && !excluded_shas.contains(&cand.sha256))
 }
 
 fn species_tint(kingdom: &str, rhizosphere: bool) -> [f32; 4] {
@@ -1052,6 +1303,22 @@ pub(super) async fn sleep_ms(ms: i32) {
     let promise = js_sys::Promise::new(&mut |resolve, _reject| {
         if let Some(win) = web_sys::window() {
             let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, ms);
+        } else {
+            let _ = resolve.call0(&JsValue::NULL);
+        }
+    });
+    let _ = JsFuture::from(promise).await;
+}
+
+/// Yield back to the browser event loop until the next `requestAnimationFrame` boundary
+/// (bounded by a 32 ms timer fallback so backgrounded tabs never stall) (`WP-02`).
+pub(super) async fn next_animation_frame() {
+    let promise = js_sys::Promise::new(&mut |resolve, _reject| {
+        if let Some(win) = web_sys::window() {
+            let _ = win.request_animation_frame(&resolve);
+            let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 32);
+        } else {
+            let _ = resolve.call0(&JsValue::NULL);
         }
     });
     let _ = JsFuture::from(promise).await;
@@ -1171,11 +1438,34 @@ pub struct StreamStatsSnapshot {
 struct StreamCommandQueue {
     force_tick: bool,
     evict_lru_pending: usize,
+    coalesced_dirty_since_ms: Option<f64>,
+    last_force_tick_emitted_ms: f64,
 }
 
 thread_local! {
     static STREAM_COMMANDS: RefCell<StreamCommandQueue> = RefCell::new(StreamCommandQueue::default());
     static STREAM_HOOKS_INSTALLED: RefCell<bool> = const { RefCell::new(false) };
+}
+
+/// Request a debounced EWM streaming wave flush (`>= 450 ms` coalescing interval) so multi-kit
+/// `.hmc` waves and dynamic admissions coalesce into a single GPU rebuild (`WP-02`).
+pub(super) fn request_coalesced_force_tick() {
+    let now_ms = web_sys::window()
+        .and_then(|w| w.performance())
+        .map(|p| p.now())
+        .unwrap_or(0.0);
+    STREAM_COMMANDS.with(|q| {
+        let mut q = q.borrow_mut();
+        if q.last_force_tick_emitted_ms <= 0.0
+            || (now_ms - q.last_force_tick_emitted_ms) >= FORCE_TICK_COALESCE_MS
+        {
+            q.force_tick = true;
+            q.coalesced_dirty_since_ms = None;
+            q.last_force_tick_emitted_ms = now_ms;
+        } else if q.coalesced_dirty_since_ms.is_none() {
+            q.coalesced_dirty_since_ms = Some(now_ms);
+        }
+    });
 }
 
 fn publish_stream_note(note: &str) {
@@ -1302,11 +1592,22 @@ fn take_pending_stream_commands() -> (bool, usize) {
             }
         }
     }
+    let now_ms = web_sys::window()
+        .and_then(|w| w.performance())
+        .map(|p| p.now())
+        .unwrap_or(0.0);
     STREAM_COMMANDS.with(|q| {
         let mut q = q.borrow_mut();
-        let force = q.force_tick || cmd_force;
+        let due_coalesced = q
+            .coalesced_dirty_since_ms
+            .is_some_and(|since| (now_ms - since) >= FORCE_TICK_COALESCE_MS);
+        let force = q.force_tick || cmd_force || due_coalesced;
         let evict = q.evict_lru_pending.saturating_add(cmd_evict);
-        q.force_tick = false;
+        if force {
+            q.force_tick = false;
+            q.coalesced_dirty_since_ms = None;
+            q.last_force_tick_emitted_ms = now_ms;
+        }
         q.evict_lru_pending = 0;
         (force, evict)
     })
@@ -1946,10 +2247,13 @@ pub(super) fn spawn_catchment_streaming_loop(
         ledger_budget.max_triangles = ledger_budget.max_triangles.max(min_proto_tris);
         let mut ledger = selection::GpuResidencyLedger::new(ledger_budget);
         let allowlist = super::admission::default_allowlist();
-        // Seed in-memory verified cache from first-paint so pinned campsite exhibits are reused in 0 ms.
-        let mut verified_cache: HashMap<String, Vec<u8>> =
-            FIRST_PAINT_VERIFIED_CACHE.with(|c| c.borrow().clone());
+        // Track lightweight `AdmittedAssetReceipt` records instead of keeping permanent
+        // duplicate multi-megabyte raw `.10d` `Vec<u8>` caches in WASM RAM (`WP-09`).
+        let mut admitted_receipts: HashMap<String, selection::AdmittedAssetReceipt> =
+            ADMITTED_ASSET_RECEIPTS.with(|c| c.borrow().clone());
         let mut asset_sha_by_id: HashMap<String, String> = HashMap::new();
+        let mut asset_texture_shas: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut failed_lod_shas: BTreeSet<String> = BTreeSet::new();
         let mut hydrated_textures: BTreeSet<([u8; 32], u8)> = BTreeSet::new();
         let mut initial_uploaded = false;
         let mut last_cam = [f32::MAX; 3];
@@ -2012,7 +2316,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 stats.worker_active = worker_pool.is_active();
                 stats.worker_inflight = worker_pool.inflight();
                 stats.worker_completed = worker_pool.completed();
-                stats.cache_entries = verified_cache.len();
+                stats.cache_entries = admitted_receipts.len();
 
                 if initial_uploaded
                     && has_catchment
@@ -2268,9 +2572,11 @@ pub(super) fn spawn_catchment_streaming_loop(
             let mut uncached_scheduled: usize = 0;
             deferred_fetch_remaining = false;
 
-            let is_sha_cached = |sha: &str, vcache: &HashMap<String, Vec<u8>>| -> bool {
-                vcache.contains_key(sha)
-                    || FIRST_PAINT_VERIFIED_CACHE.with(|c| c.borrow().contains_key(sha))
+            let is_sha_cached = |sha: &str,
+                                 receipts: &HashMap<String, selection::AdmittedAssetReceipt>|
+             -> bool {
+                let norm = sha.trim().to_ascii_lowercase();
+                receipts.contains_key(&norm) || has_staged_or_admitted_10d(&norm)
             };
 
             let mut ranked_species: Vec<(f32, &SpeciesCatalogEntry)> = catalog_species
@@ -2305,7 +2611,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                 .collect();
             ranked_species.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.slug.cmp(&b.1.slug)));
 
-            let mobile_webgl = tier_id == "tier-c";
+            let fast_vehicle_motion = activity.phase
+                == super::proximity_scheduler::ActivityPhase::Moving
+                && activity.speed_mps > 6.9;
             for (dist_m, sp) in ranked_species {
                 // Keep already-resident species within 340 m even while moving so things behind you don't blink out;
                 // gate newly streamed species to the current proximity/stillness horizon_m.
@@ -2313,28 +2621,32 @@ pub(super) fn spawn_catchment_streaming_loop(
                 if prev_lod.is_none() && dist_m > horizon_m {
                     continue;
                 }
-                let base_lod =
-                    selection::select_lod_for_distance(dist_m, prev_lod, &tier_id, rhizo_active);
-                let mut target_lod = super::proximity_scheduler::adjust_lod_for_activity(
-                    base_lod,
-                    dist_m,
-                    activity.phase,
-                    &activity.policy,
-                    &tier_id,
-                    rhizo_active,
-                );
-                if mobile_webgl {
-                    target_lod = selection::LodLevel::Lod2;
+                let mut target_lod =
+                    select_species_effective_lod(sp, dist_m, prev_lod, &tier_id, rhizo_active);
+                if fast_vehicle_motion && target_lod == selection::LodLevel::Lod0 {
+                    target_lod = selection::LodLevel::Lod1;
                 }
-                let mut chosen = select_species_lod_asset(sp, target_lod, rhizo_active);
+                let mut chosen = select_species_lod_asset_excluding(
+                    sp,
+                    target_lod,
+                    rhizo_active,
+                    &failed_lod_shas,
+                );
                 if let Some(ref lod_asset) = chosen {
-                    if !is_sha_cached(&lod_asset.sha256, &verified_cache) {
+                    if !is_sha_cached(&lod_asset.sha256, &admitted_receipts) {
                         if uncached_scheduled >= max_fetches {
                             deferred_fetch_remaining = true;
-                            // Fall back to already-cached previous LOD if available; else defer to next tick
+                            // Fall back to already-admitted previous LOD if available; else defer to next tick
                             chosen = prev_lod
-                                .and_then(|pl| select_species_lod_asset(sp, pl, rhizo_active))
-                                .filter(|fb| is_sha_cached(&fb.sha256, &verified_cache));
+                                .and_then(|pl| {
+                                    select_species_lod_asset_excluding(
+                                        sp,
+                                        pl,
+                                        rhizo_active,
+                                        &failed_lod_shas,
+                                    )
+                                })
+                                .filter(|fb| is_sha_cached(&fb.sha256, &admitted_receipts));
                             if let Some(pl) = prev_lod {
                                 if chosen.is_some() {
                                     target_lod = pl;
@@ -2356,8 +2668,8 @@ pub(super) fn spawn_catchment_streaming_loop(
                     meta_map.insert(
                         sp.slug.clone(),
                         StreamAssetMeta {
-                            url: lod_asset.url.clone(),
-                            sha256: lod_asset.sha256.clone(),
+                            url: lod_asset.url,
+                            sha256: lod_asset.sha256,
                             colour: species_tint(&sp.kingdom, false),
                             bytes: lod_asset.bytes,
                             triangles: lod_asset.triangles,
@@ -2367,8 +2679,10 @@ pub(super) fn spawn_catchment_streaming_loop(
                 if rhizo_active && sp.kingdom.eq_ignore_ascii_case("flora") {
                     if let Some(ref rhizo_lod) = sp.rhizosphere {
                         let rhizo_id = format!("{}-rhizosphere", sp.slug);
-                        if !manual_evict_set.contains(&rhizo_id) {
-                            let cached = is_sha_cached(&rhizo_lod.sha256, &verified_cache);
+                        if !manual_evict_set.contains(&rhizo_id)
+                            && !failed_lod_shas.contains(&rhizo_lod.sha256)
+                        {
+                            let cached = is_sha_cached(&rhizo_lod.sha256, &admitted_receipts);
                             if cached || uncached_scheduled < max_fetches {
                                 if !cached {
                                     uncached_scheduled += 1;
@@ -2418,7 +2732,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 }
                 let is_cached = meta_map
                     .get(&opt.id)
-                    .map(|m| is_sha_cached(&m.sha256, &verified_cache))
+                    .map(|m| is_sha_cached(&m.sha256, &admitted_receipts))
                     .unwrap_or(true);
                 if !is_rig_or_camp && !is_cached && uncached_scheduled >= max_fetches {
                     deferred_fetch_remaining = true;
@@ -2483,23 +2797,29 @@ pub(super) fn spawn_catchment_streaming_loop(
                 .map(|d| d.id.clone())
                 .collect();
 
-            // Fetch uncached verified bytes concurrently off the main UI thread via WorkerAssetPool
-            // (`/world/asset-worker.js`, falling back cleanly to main-thread `fetch_verified_asset`).
+            // Single-copy WASM buffer lifecycle (`WP-09`): drain transient staged `.10d` bytes
+            // and rehydrate previously uploaded organs from browser `CacheStorage` (with `.hmc`
+            // range fallback if CacheStorage is disabled), then drop all `Vec<u8>` buffers
+            // immediately after `QualiaPortal::load_scene_assets` completes.
+            let mut tick_staging: HashMap<String, Vec<u8>> = HashMap::new();
             let mut missing: Vec<(String, String, String)> = Vec::new();
             let mut seen_shas: BTreeSet<String> = BTreeSet::new();
             for id in &ordered_ids {
                 if let Some(meta) = meta_map.get(id) {
-                    if !verified_cache.contains_key(&meta.sha256) {
-                        if let Some(hit) = FIRST_PAINT_VERIFIED_CACHE
-                            .with(|c| c.borrow().get(&meta.sha256).cloned())
+                    let sha_norm = meta.sha256.trim().to_ascii_lowercase();
+                    if !tick_staging.contains_key(&sha_norm) {
+                        if let Some(staged) = take_staged_10d(&sha_norm) {
+                            tick_staging.insert(sha_norm.clone(), staged);
+                        } else if let Some(cached) =
+                            cache_get_verified(&sha_cache_key(&sha_norm), &sha_norm)
+                                .await
+                                .or(cache_get_verified(&meta.url, &sha_norm).await)
                         {
-                            verified_cache.insert(meta.sha256.clone(), hit);
+                            tick_staging.insert(sha_norm.clone(), cached);
                         }
                     }
-                    if !verified_cache.contains_key(&meta.sha256)
-                        && seen_shas.insert(meta.sha256.clone())
-                    {
-                        missing.push((id.clone(), meta.url.clone(), meta.sha256.clone()));
+                    if !tick_staging.contains_key(&sha_norm) && seen_shas.insert(sha_norm.clone()) {
+                        missing.push((id.clone(), meta.url.clone(), sha_norm));
                     }
                 }
             }
@@ -2513,16 +2833,33 @@ pub(super) fn spawn_catchment_streaming_loop(
 
                 let fetched_map: Rc<RefCell<HashMap<String, Vec<u8>>>> =
                     Rc::new(RefCell::new(HashMap::new()));
+                let failed_shas_sink: Rc<RefCell<Vec<String>>> =
+                    Rc::new(RefCell::new(Vec::new()));
                 let fetch_errors: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
                 let promises = js_sys::Array::new();
+                let species_slug_lookup: BTreeSet<String> =
+                    catalog_species.iter().map(|s| s.slug.clone()).collect();
                 for (req_id, req_url, req_sha) in missing {
                     let allow = allowlist.clone();
                     let sink = fetched_map.clone();
+                    let failed_sink = failed_shas_sink.clone();
                     let errs = fetch_errors.clone();
                     let pool = worker_pool.clone();
+                    let is_species = species_slug_lookup.contains(&req_id);
                     let p = wasm_bindgen_futures::future_to_promise(async move {
-                        match pool
-                            .fetch_verified(
+                        let outcome = if let Some((hmc_url, entry_key)) = req_url.split_once('#') {
+                            super::hmc_zone_loader::fetch_hmc_single_entry_10d(
+                                &req_id,
+                                hmc_url,
+                                entry_key,
+                            )
+                            .await
+                            .and_then(|raw| {
+                                ensure_catalog_attested_10d(&req_id, hmc_url, &raw, &hash(&raw))
+                            })
+                            .map(|bytes| (bytes, hmc_url.to_string(), false))
+                        } else {
+                            pool.fetch_verified(
                                 &req_id,
                                 &req_url,
                                 &req_sha,
@@ -2530,11 +2867,15 @@ pub(super) fn spawn_catchment_streaming_loop(
                                 64 * 1024 * 1024,
                             )
                             .await
-                        {
+                        };
+                        match outcome {
                             Ok((bytes, _source, _used_worker)) => {
                                 sink.borrow_mut().insert(req_sha, bytes);
                             }
                             Err(e) => {
+                                if is_species {
+                                    failed_sink.borrow_mut().push(req_sha);
+                                }
                                 let msg = e.as_string().unwrap_or_else(|| format!("fetch-err:{req_id}"));
                                 errs.borrow_mut().push(msg);
                                 web_sys::console::warn_1(&e);
@@ -2546,7 +2887,11 @@ pub(super) fn spawn_catchment_streaming_loop(
                 }
                 let _ = JsFuture::from(js_sys::Promise::all(&promises)).await;
                 for (sha, bytes) in fetched_map.borrow_mut().drain() {
-                    verified_cache.insert(sha, bytes);
+                    tick_staging.insert(sha, bytes);
+                }
+                for bad_sha in failed_shas_sink.borrow_mut().drain(..) {
+                    failed_lod_shas.insert(bad_sha);
+                    deferred_fetch_remaining = true;
                 }
                 if let Some(first_err) = fetch_errors.borrow().first() {
                     stats.last_error = Some(first_err.clone());
@@ -2554,10 +2899,10 @@ pub(super) fn spawn_catchment_streaming_loop(
                 stats.worker_active = worker_pool.is_active();
                 stats.worker_inflight = worker_pool.inflight();
                 stats.worker_completed = worker_pool.completed();
-                stats.cache_entries = verified_cache.len();
+                stats.cache_entries = admitted_receipts.len();
                 publish_stream_stats(&stats);
-                // Yield to the browser UI thread after concurrent fetches complete.
-                sleep_ms(0).await;
+                // Yield to the browser animation loop after concurrent fetches settle.
+                next_animation_frame().await;
             }
 
             let assets_js = js_sys::Array::new();
@@ -2569,29 +2914,39 @@ pub(super) fn spawn_catchment_streaming_loop(
                 catalog_species.iter().map(|s| s.slug.as_str()).collect();
 
             let mut pending_tex_refs: Vec<(Option<String>, [u8; 32], u8, f32)> = Vec::new();
+            let mut tick_asset_textures: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            let mut tick_admitted_lens: Vec<(String, usize)> = Vec::new();
             for (idx, id) in ordered_ids.iter().enumerate() {
                 let Some(meta) = meta_map.get(id) else {
                     continue;
                 };
-                let normalized = match verified_cache.get(&meta.sha256) {
-                    Some(raw) => ensure_catalog_attested_10d(id, &meta.url, raw, &meta.sha256)
+                let sha_norm = meta.sha256.trim().to_ascii_lowercase();
+                let normalized = match tick_staging.get(&sha_norm) {
+                    Some(raw) => ensure_catalog_attested_10d(id, &meta.url, raw, &sha_norm)
                         .unwrap_or_else(|_| raw.clone()),
                     None => continue,
                 };
                 let normalized_len = normalized.len();
-                verified_cache.insert(meta.sha256.clone(), normalized.clone());
+                let mut asset_tex_hexes = Vec::new();
 
                 if id == CATCHMENT_TERRAIN_LOD0_ID
                     || id == CATCHMENT_TERRAIN_LOD1_ID
                     || id == CATCHMENT_WATER_ID
+                    || id.starts_with("cg-kit-")
                     || species_slug_set.contains(id.as_str())
                 {
+                    let hint_url = meta.url.split('#').next().unwrap_or(&meta.url).to_string();
                     for (digest, role, cutoff) in
                         super::textures::collect_material_texture_refs(&normalized)
                     {
-                        pending_tex_refs.push((Some(meta.url.clone()), digest, role, cutoff));
+                        let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+                        if !asset_tex_hexes.iter().any(|h| h == &hex) {
+                            asset_tex_hexes.push(hex);
+                        }
+                        pending_tex_refs.push((Some(hint_url.clone()), digest, role, cutoff));
                     }
                 }
+                tick_asset_textures.insert(id.clone(), asset_tex_hexes);
 
                 let obj = js_sys::Object::new();
                 if js_sys::Reflect::set(
@@ -2603,6 +2958,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 {
                     continue;
                 }
+                drop(normalized);
                 let _ = js_sys::Reflect::set(&obj, &"id".into(), &id.clone().into());
                 for (name, value) in ["r", "g", "b", "a"].iter().zip(meta.colour) {
                     let _ = js_sys::Reflect::set(
@@ -2612,6 +2968,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                     );
                 }
                 assets_js.push(&obj);
+                tick_admitted_lens.push((sha_norm, normalized_len));
                 actual_bytes += normalized_len as u64;
                 actual_triangles += meta.triangles;
                 if species_slug_set.contains(id.as_str()) {
@@ -2622,9 +2979,12 @@ pub(super) fn spawn_catchment_streaming_loop(
                 // Yield to the browser UI thread between heavy .10d decode/packing steps
                 // so HUD buttons, drawers, and camera/driving input remain responsive.
                 if normalized_len > 256 * 1024 || idx % 3 == 2 {
-                    sleep_ms(0).await;
+                    next_animation_frame().await;
                 }
             }
+            // Drop all WASM Vec<u8> staging buffers before texture decode & GPU upload (`WP-09`)!
+            drop(tick_staging);
+            STAGED_UPLOAD_10D.with(|c| c.borrow_mut().clear());
 
             if assets_js.length() == 0 {
                 stats.last_stream_note = "upload-skipped:zero-assets".into();
@@ -2632,15 +2992,53 @@ pub(super) fn spawn_catchment_streaming_loop(
                 continue;
             }
 
-            // Fetch any unhydrated terrain-v2 / water PBR maps off the borrow so
-            // `QualiaPortal::load_texture_encoded` binds albedo, normal, and ORM maps
-            // immediately before `load_scene_assets` constructs terrain/water GPU materials.
+            // Fetch any unhydrated terrain-v2 / foliage / kit PBR maps off the borrow, then
+            // upload ONE texture per animation frame (`next_animation_frame().await`, `WP-02`)
+            // while immediately dropping each raw encoded PNG/KTX2 `Vec<u8>` (`WP-09`).
             let fetched_textures = if !pending_tex_refs.is_empty() {
                 super::textures::fetch_catchment_textures(&pending_tex_refs, &hydrated_textures)
                     .await
             } else {
                 Vec::new()
             };
+
+            let mut aborted_for_space = false;
+            for (digest, mime, role, cutoff, encoded) in fetched_textures {
+                let mut uploaded_tex = false;
+                for _ in 0..8 {
+                    if let Ok(mut w) = state.try_borrow_mut() {
+                        if super::locomotion::current_regime()
+                            != super::ocs_frames::ScaleRegime::LocalEnu
+                            || w.celestial_js_assets.is_some()
+                        {
+                            aborted_for_space = true;
+                            break;
+                        }
+                        if let Ok(true) = w
+                            .portal
+                            .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
+                        {
+                            hydrated_textures.insert((digest, role));
+                        }
+                        uploaded_tex = true;
+                        break;
+                    }
+                    sleep_ms(8).await;
+                }
+                drop(encoded);
+                if aborted_for_space {
+                    break;
+                }
+                if uploaded_tex {
+                    next_animation_frame().await;
+                }
+            }
+            if aborted_for_space {
+                paused_for_space = true;
+                stats.last_stream_note = "catchment-paused-space-texture-upload".into();
+                publish_stream_stats(&stats);
+                continue;
+            }
 
             stats.streaming_phase = "uploading".into();
             stats.last_stream_note = format!(
@@ -2649,7 +3047,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 uploaded_species_slugs.len()
             );
             publish_stream_stats(&stats);
-            sleep_ms(0).await;
+            next_animation_frame().await;
 
             // Submit the budget-bounded merged scene to QualiaPortal (never borrowing across await).
             for _ in 0..16 {
@@ -2668,14 +3066,6 @@ pub(super) fn spawn_catchment_streaming_loop(
                             break;
                         }
                     }
-                    for (digest, mime, role, cutoff, encoded) in &fetched_textures {
-                        if let Ok(true) =
-                            w.portal
-                                .load_texture_encoded(digest, mime, encoded, *role, *cutoff)
-                        {
-                            hydrated_textures.insert((*digest, *role));
-                        }
-                    }
                     match w.portal.load_scene_assets(&assets_js) {
                         Ok(uploaded) => {
                             if let Ok(Some(json_str)) =
@@ -2684,6 +3074,15 @@ pub(super) fn spawn_catchment_streaming_loop(
                                 if let Ok(upload_receipt) = serde_json::from_str::<Value>(&json_str) {
                                     w.upload = upload_receipt.clone();
                                     w.receipt["upload"] = upload_receipt.clone();
+                                    for id in &ordered_ids {
+                                        if let (Some(meta), Some(existing)) = (
+                                            meta_map.get(id),
+                                            w.scene.assets.iter_mut().find(|a| &a.id == id),
+                                        ) {
+                                            existing.url = meta.url.clone();
+                                            existing.sha256 = meta.sha256.clone();
+                                        }
+                                    }
                                     let scene = w.scene.clone();
                                     let overlay = w.macros.clone();
                                     match super::instances::bind_budgeted_resident(
@@ -2783,23 +3182,98 @@ pub(super) fn spawn_catchment_streaming_loop(
                                                 }
                                             }
 
-                                            // Commit ledger & actively evict unloaded assets from verified_cache.
+                                            // Commit ledger, record lightweight `AdmittedAssetReceipt`s,
+                                            // and evict unreferenced far-ring / downgraded GPU textures (`WP-09`).
                                             ledger = next_ledger;
+                                            let prev_tex_set: BTreeSet<String> = asset_texture_shas
+                                                .values()
+                                                .flat_map(|v| v.iter().cloned())
+                                                .collect();
+                                            let mut evicted_tex_shas =
+                                                selection::evict_far_ring_asset_textures(
+                                                    &mut w.portal,
+                                                    &evicted_ids,
+                                                    &admitted_ids,
+                                                    &mut asset_texture_shas,
+                                                );
+                                            for (asset_id, tex_hexes) in tick_asset_textures {
+                                                asset_texture_shas.insert(asset_id, tex_hexes);
+                                            }
+                                            let next_tex_set: BTreeSet<String> = asset_texture_shas
+                                                .values()
+                                                .flat_map(|v| v.iter().cloned())
+                                                .collect();
+                                            let downgraded_tex_shas: Vec<String> = prev_tex_set
+                                                .into_iter()
+                                                .filter(|sha| {
+                                                    !next_tex_set.contains(sha)
+                                                        && !evicted_tex_shas.contains(sha)
+                                                })
+                                                .collect();
+                                            if !downgraded_tex_shas.is_empty() {
+                                                selection::evict_unloaded_textures(
+                                                    &mut w.portal,
+                                                    &downgraded_tex_shas,
+                                                );
+                                                evicted_tex_shas.extend(downgraded_tex_shas);
+                                            }
+                                            for ev_hex in &evicted_tex_shas {
+                                                if ev_hex.len() == 64 {
+                                                    let mut raw_digest = [0u8; 32];
+                                                    let mut ok = true;
+                                                    for i in 0..32 {
+                                                        if let Ok(b) = u8::from_str_radix(
+                                                            &ev_hex[i * 2..i * 2 + 2],
+                                                            16,
+                                                        ) {
+                                                            raw_digest[i] = b;
+                                                        } else {
+                                                            ok = false;
+                                                            break;
+                                                        }
+                                                    }
+                                                    if ok {
+                                                        hydrated_textures
+                                                            .retain(|(d, _)| d != &raw_digest);
+                                                    }
+                                                }
+                                            }
+
+                                            for (sha_norm, byte_len) in tick_admitted_lens {
+                                                let receipt = selection::AdmittedAssetReceipt::uploaded(
+                                                    sha_norm.clone(),
+                                                    byte_len,
+                                                );
+                                                admitted_receipts
+                                                    .insert(sha_norm.clone(), receipt);
+                                                record_admitted_asset_receipt(
+                                                    &sha_norm, byte_len, true,
+                                                );
+                                            }
                                             let active_shas: BTreeSet<String> = ordered_ids
                                                 .iter()
-                                                .filter_map(|id| meta_map.get(id).map(|m| m.sha256.clone()))
+                                                .filter_map(|id| {
+                                                    meta_map.get(id).map(|m| {
+                                                        m.sha256.trim().to_ascii_lowercase()
+                                                    })
+                                                })
                                                 .collect();
                                             for id in &ordered_ids {
                                                 if let Some(meta) = meta_map.get(id) {
-                                                    asset_sha_by_id
-                                                        .insert(id.clone(), meta.sha256.clone());
+                                                    asset_sha_by_id.insert(
+                                                        id.clone(),
+                                                        meta.sha256.trim().to_ascii_lowercase(),
+                                                    );
                                                 }
                                             }
                                             for ev_id in &evicted_ids {
                                                 if let Some(old_sha) = asset_sha_by_id.remove(ev_id)
                                                 {
                                                     if !active_shas.contains(&old_sha) {
-                                                        verified_cache.remove(&old_sha);
+                                                        admitted_receipts.remove(&old_sha);
+                                                        ADMITTED_ASSET_RECEIPTS.with(|c| {
+                                                            c.borrow_mut().remove(&old_sha);
+                                                        });
                                                     }
                                                 }
                                             }
@@ -2859,7 +3333,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                                             stats.worker_active = worker_pool.is_active();
                                             stats.worker_inflight = worker_pool.inflight();
                                             stats.worker_completed = worker_pool.completed();
-                                            stats.cache_entries = verified_cache.len();
+                                            stats.cache_entries = admitted_receipts.len();
                                             stats.streaming_phase = phase_str.into();
                                             stats.last_stream_note = phase_note.clone();
                                             if !eviction_reason.is_empty() {
@@ -2916,10 +3390,75 @@ pub(super) fn spawn_catchment_streaming_loop(
 #[cfg(test)]
 mod tests {
     use super::{
-        ewm_streaming_enabled, filter_base_ids_for_catchment, is_legacy_replaced_by_catchment,
-        select_catchment_terrain_for_tier, strip_angle_brackets, unquote_rdf_literal,
-        CatchmentTerrainSpec, CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID,
+        admitted_asset_receipt, ewm_streaming_enabled, filter_base_ids_for_catchment,
+        is_legacy_replaced_by_catchment, normalize_asset_cdn_origin, prioritize_asset_candidates,
+        record_admitted_asset_receipt, select_catchment_terrain_for_tier,
+        select_species_effective_lod, select_species_lod_asset, selection, strip_angle_brackets,
+        unquote_rdf_literal, CatchmentTerrainSpec, SpeciesCatalogEntry, SpeciesLodAsset,
+        CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID, TIER_B_HERO_LOD0_MAX_BYTES,
     };
+
+    fn sample_species_entry() -> SpeciesCatalogEntry {
+        let lod = |tier: &str, url: &str, ch: char, bytes: u64| SpeciesLodAsset {
+            tier: tier.into(),
+            distance_band: tier.into(),
+            url: url.into(),
+            remote_url: String::new(),
+            sha256: ch.to_string().repeat(64),
+            bytes,
+            triangles: 1000,
+            vertices: 1500,
+            aabb: None,
+        };
+        SpeciesCatalogEntry {
+            taxon_iri: "https://webizen.au/taxon/eucalyptus-camaldulensis".into(),
+            slug: "eucalyptus-camaldulensis".into(),
+            scientific_name: "Eucalyptus camaldulensis".into(),
+            vernacular_name: "River Red Gum".into(),
+            kingdom: "flora".into(),
+            ecological_zone: "riparian".into(),
+            url: "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d".into(),
+            remote_url: String::new(),
+            sha256: "a".repeat(64),
+            bytes: 1_450_000,
+            triangles: 32_000,
+            vertices: 48_000,
+            aabb: None,
+            sidecar_taxon_q42: None,
+            sidecar_field_emf: None,
+            sidecar_substrate_m64: None,
+            lod0: Some(lod(
+                "lod0",
+                "/intenteco/eucalyptus-camaldulensis/dist/lods/lod0.10d",
+                'b',
+                950_000,
+            )),
+            lod1: Some(lod(
+                "lod1",
+                "/intenteco/eucalyptus-camaldulensis/dist/lods/lod1.10d",
+                'c',
+                380_000,
+            )),
+            lod2: Some(lod(
+                "lod2",
+                "/intenteco/eucalyptus-camaldulensis/dist/lods/lod2.10d",
+                'd',
+                92_000,
+            )),
+            aboveground_lod1: Some(lod(
+                "aboveground_lod1",
+                "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-aboveground-lod1.10d",
+                'e',
+                420_000,
+            )),
+            rhizosphere: Some(lod(
+                "rhizosphere",
+                "/intenteco/eucalyptus-camaldulensis/dist/lods/rhizosphere.10d",
+                'f',
+                210_000,
+            )),
+        }
+    }
 
     #[test]
     fn ewm_streaming_enabled_by_default() {
@@ -3034,5 +3573,102 @@ mod tests {
             unquote_rdf_literal("\"67\"^^<http://www.w3.org/2001/XMLSchema#integer>"),
             "67"
         );
+    }
+
+    #[test]
+    fn select_species_lod_asset_loads_textured_canonical_lod0_up_close_and_lod2_far_or_mobile() {
+        let mut gum = sample_species_entry();
+
+        // TierA close-up (< 38 m): selects canonical textured `<species>.10d` (NOT untextured aboveground_lod1!)
+        let lod_near_a = select_species_effective_lod(&gum, 12.0, None, "tier-a", false);
+        assert_eq!(lod_near_a, selection::LodLevel::Lod0);
+        let asset_near_a = select_species_lod_asset(&gum, lod_near_a, false).expect("near lod0");
+        assert_eq!(
+            asset_near_a.url,
+            "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d"
+        );
+
+        // TierA mid-range (38..=110 m): selects aboveground_lod1 / lod1
+        let lod_mid_a = select_species_effective_lod(&gum, 64.0, None, "tier-a", false);
+        assert_eq!(lod_mid_a, selection::LodLevel::Lod1);
+        let asset_mid_a = select_species_lod_asset(&gum, lod_mid_a, false).expect("mid lod1");
+        assert!(asset_mid_a.url.contains("aboveground-lod1.10d"));
+
+        // TierA far-range (> 110 m): selects lightweight lod2
+        let lod_far_a = select_species_effective_lod(&gum, 140.0, None, "tier-a", false);
+        assert_eq!(lod_far_a, selection::LodLevel::Lod2);
+        let asset_far_a = select_species_lod_asset(&gum, lod_far_a, false).expect("far lod2");
+        assert_eq!(
+            asset_far_a.url,
+            "/intenteco/eucalyptus-camaldulensis/dist/lods/lod2.10d"
+        );
+
+        // TierB hero (< 20 m) within budget selects textured canonical LOD0; oversized clamps to LOD1
+        assert_eq!(
+            select_species_effective_lod(&gum, 14.0, None, "tier-b", false),
+            selection::LodLevel::Lod0
+        );
+        gum.bytes = TIER_B_HERO_LOD0_MAX_BYTES + 1024;
+        assert_eq!(
+            select_species_effective_lod(&gum, 14.0, None, "tier-b", false),
+            selection::LodLevel::Lod1
+        );
+
+        // TierC / Mobile / WebGL2: < 25 m -> LOD1, >= 25 m -> LOD2
+        assert_eq!(
+            select_species_effective_lod(&gum, 16.0, None, "tier-c", false),
+            selection::LodLevel::Lod1
+        );
+        let lod_far_c = select_species_effective_lod(&gum, 28.0, None, "tier-c", false);
+        assert_eq!(lod_far_c, selection::LodLevel::Lod2);
+        assert_eq!(
+            select_species_lod_asset(&gum, lod_far_c, false).unwrap().url,
+            "/intenteco/eucalyptus-camaldulensis/dist/lods/lod2.10d"
+        );
+    }
+
+    #[test]
+    fn data_asset_cdn_override_prioritizes_r2_with_github_raw_fallback_and_receipt_only_ram() {
+        assert_eq!(
+            normalize_asset_cdn_origin(Some(" https://assets.webizen.au/ ")).as_deref(),
+            Some("https://assets.webizen.au")
+        );
+        assert!(normalize_asset_cdn_origin(Some("http://assets.webizen.au")).is_none());
+
+        let logical = "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d";
+        let base_cands = vec![
+            logical.to_string(),
+            "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/eucalyptus-camaldulensis.10d".into(),
+            "https://assets.webizen.au/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d".into(),
+        ];
+
+        // With `data-asset-cdn="https://assets.webizen.au"`, R2 is Priority 0 and GitHub Raw is automatic fallback!
+        let with_cdn = prioritize_asset_candidates(
+            logical,
+            base_cands.clone(),
+            Some("https://assets.webizen.au"),
+            false,
+        );
+        assert_eq!(
+            with_cdn[0],
+            "https://assets.webizen.au/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d"
+        );
+        assert_eq!(
+            with_cdn[1],
+            "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/eucalyptus-camaldulensis.10d"
+        );
+
+        // Without `data-asset-cdn`, GitHub Raw comes first without probing unprovisioned R2.
+        let without_cdn = prioritize_asset_candidates(logical, base_cands, None, false);
+        assert_eq!(
+            without_cdn[0],
+            "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/eucalyptus-camaldulensis.10d"
+        );
+
+        let sha = "a".repeat(64);
+        record_admitted_asset_receipt(&sha, 312_400, true);
+        let rec = admitted_asset_receipt(&sha).expect("lightweight receipt present");
+        assert!(rec.uploaded);
+        assert_eq!(rec.byte_len, 312_400);
     }
 }
