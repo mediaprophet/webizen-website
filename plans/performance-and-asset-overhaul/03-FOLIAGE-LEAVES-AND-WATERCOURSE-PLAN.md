@@ -101,3 +101,12 @@ flowchart LR
      - `Tier 2 (Cinematic)` — `Tier0_Native` & `TierA_DiscreteWebGPU`: full spectral refraction (`water_opaque_copy` + `water_scene_depth`), dual-cascade caustics, analytical obstacle vortex streets.
      - `Tier 1 (Balanced)` — `TierB_IntegratedWebGPU` (Dell iGPU laptop): depth-based Beer-Lambert absorption + Fresnel sky reflection + 2-octave flow-advected normal KTX2 (`1024px BC5`) + shoreline foam (`55%` fewer ALU ops).
      - `Tier 0 (Mobile Fast)` — `TierC_MobileWebGPU` & `TierD_WebGL2`: single-pass alpha-blended Beer-Lambert depth tint + 1-octave flow normal (`512px EAC RG11`) + bank foam, **skipping both full-screen `water_opaque_copy` and `water_scene_depth` texture copies**!
+
+
+---
+
+## Wave-1 Execution Status (`2026-12-23`)
+
+- **Delivered & Pushed in Wave 1:** Fixed `FOL-01` in `select_species_lod_asset_excluding` (`stream/mod.rs`) so close-up hero trees load canonical textured `<species>.10d` (`foliage-albedo.png`), added sRGB-linear alpha-coverage mip pyramid generation (`etalon` `b147359` `generate_rgba8_mip_chain_alpha_coverage`), fixed flora LOD decimation/aggregation to preserve dual-submesh bark + foliage texture digests (`hypermedia-production` `fc1a5ac` `flora_lod_textures.rs`), admitted `SKL2` without mesh refusal (`qualiaDB` `0e6d75ca`), scaled water quality by `DeviceTier` (`0/1/2`), extracted `.hmc` TOC `inline_envelope` (`78.4` / `0.012`) skipping `2.10 MB` `water-optics.emf` downloads, and implemented the `610 m` spline-ribbon Cotter River generator (`cotter_watercourse.rs`).
+- **Remaining Track-A Polish -> [Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md) (`WP-40`, `WP-46`, `WP-49`):** Fix `RIV-06` `set_space_water_hidden(w, false)` space-return water level (`runtime.rs:448`), decode per-vertex channel-tangent flow in `water.wgsl`, wire `FoliageLodPipelineGpu` (`foliage_lod.wgsl` + `sggx_microflake.wgsl`), and expose `synth build-cotter-watercourse` & `preserve_flora_lod_textures_10d` CLI entrypoints.
+- **External-Credential Batch -> [Plan 12](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md):** Pushing regenerated `lush-woodland-water.hmc` to `intenteco/cotter-bend-river` and re-bound textured flora LODs to 63 `intenteco/*` repositories.

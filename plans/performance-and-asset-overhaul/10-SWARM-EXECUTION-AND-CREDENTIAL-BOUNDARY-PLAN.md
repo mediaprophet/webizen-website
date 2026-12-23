@@ -106,3 +106,18 @@ The dedicated **`supervisor-auditor`** subagent operates independently of the au
 5. **WASM Binary & Asset Budget Gate:** Verify `wasm-bindgen 0.2.129` + `wasm-opt -Oz` output shrinks `webizen_world_bg.wasm` substantially below `25.13 MB`, `receipt.py` updates `runtime-identity.json` digests cleanly, `python3 tooling/copy_aaa_review.py --check` exits `0`, and `python3 tooling/build_pages.py` produces a pruned `_site` (`< 75 MiB`, zero `> 25 MiB` files, immutable `Cache-Control` on fingerprinted/content-addressed assets).
 6. **Cross-Repo Pin Integrity:** When `etalon` and `qualiaDB` are pushed to `origin/0.0.41.6`, verify their exact pushed git SHA-1s are recorded accurately before building and pushing `webizen-website` `main`.
 7. **Clean Git Working Trees:** `git status` across all 5 `mediaprophet/*` repositories must show zero untracked scratch artifacts or uncommitted changes prior to sign-off.
+
+---
+
+## 4. Wave-1 Execution Ledger & Wave-2 / Track-B Continuation (`2026-12-23`)
+
+### 4.1 Pushed Wave-1 + `WP-37` Commits (`mediaprophet/*`)
+- **`mediaprophet/etalon`** (`branch: 0.0.41.6`): `b147359` — Passed **Supervisor Gate 1A** (`240/240` unit tests, `wasm32` check, `clippy -D warnings`, `33/33` executed GitHub Actions CI jobs).
+- **`mediaprophet/qualiaDB`** (`branch: 0.0.41.6`): `0e6d75ca` + `WP-37` follow-up — Passed **Supervisor Gate 1B** (`51/51` render/portal tests + all `6/6` GitHub Actions WASM capability profiles: `portal`, `webizen-lite-wasm`, `wasm-webcivics`, `wasm-logic`, `wasm-scientific`, `wasm-llm`).
+- **`mediaprophet/hypermedia-production`** (`branch: 0.0.41.6`): `fc1a5ac` — Passed **Supervisor Gate 1B** (`33/33` domain `.m64`, `.hmc` TOC, flora LOD texture, Cotter watercourse & `1,186`-morphism catalog tests).
+- **`mediaprophet/synth`** (`branch: 0.0.41.6`): `cba33bb` + `etalon` `b147359` pin — Passed **Supervisor Gate 1B** (`cargo check --lib` green; zero Track-B scripts or external-org mutations created in Wave 1).
+- **`mediaprophet/webizen-website`** (`branch: main`): `fcd6c1b` (plan pack), `75e462f` (full runtime, static HTML fixes & `13.63 MB` WASM) + `WP-37` (`cloudflare.yml` job-env deploy fix & `/pkg/native-world/*` cache coherence) — Passed **Final Supervisor Gate 2** (`101/101` native unit tests, `copy_aaa_review.py --check`, `build_pages.py` `56.02 MiB` `_site` with `0` files `> 25 MiB`).
+
+### 4.2 Continuation Plans
+- **Remaining Pushable `mediaprophet/*` Seam Completions, Multi-Actor GPU Skinning/Compressed-KTX2/Cluster-Lights/Reverse-Z Polish & `synth` CLI Subcommands (`WP-38` → `WP-50`):** See **[Plan 11 — Post-Wave-1 Fresh-Eyes Audit, Seam Completion, GPU Polish & `synth` Track-B CLI Readiness](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md)**.
+- **Turnkey Local-Session First Prompt & External-Credential Track-B Runbook (`intenteco/*`, `qualia-poiesis/*`, `humancentrichealth/*`, `WebCivics/australian-history`, Cloudflare R2 `assets.webizen.au`):** See **[Plan 12 — Local-Session First Prompt & Track-B Execution Runbook](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md)**.

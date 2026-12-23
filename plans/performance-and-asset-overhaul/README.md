@@ -25,7 +25,7 @@ It resolves **nine systemic production failure pillars** verified across `webize
 
 ---
 
-## Plan Pack Index (`01` → `10`)
+## Plan Pack Index (`01` → `12`)
 
 | Document | Scope & Engineering Deliverables | Owning Repositories |
 | :--- | :--- | :--- |
@@ -38,7 +38,23 @@ It resolves **nine systemic production failure pillars** verified across `webize
 | **[07-ANIMATION-WILDLIFE-AUDIO-AND-FRAME-LOOP.md](07-ANIMATION-WILDLIFE-AUDIO-AND-FRAME-LOOP.md)** | GPU Dual-Quaternion / PGA motor skinning (`upload_rig_motor_palette`, zero `60 Hz` full-world `Aabb` CPU scans, non-invalidating GPU picking), `SKL1`/`SKL2` dual admission + `character.rs` 28-joint IK, collapsing 3 concurrent `60 Hz` RAF loops into 1 zero-heap scheduler with dirty-instance delta slices, `.m64`-coupled fauna habitat & AGL flight preservation, and zero-copy 3D HRTF `.qac` spatial audio. | `etalon`, `qualiaDB`, `synth`, `intenteco/*`, `qualia-poiesis/*`, `webizen-website` |
 | **[08-INSTRUMENTS-VIEWPORT-FOV-INPUT-AND-SITE-INTEGRITY.md](08-INSTRUMENTS-VIEWPORT-FOV-INPUT-AND-SITE-INTEGRITY.md)** | Aspect-adaptive `Hor+` portrait FOV (`>= 52°` horizontal FOV + `set_camera_fov`), dynamic mouse/touch input modality (fixing Dell touchscreen laptops), `100dvh` non-overlapping mobile HUD + 2-finger pinch-zoom, non-destructive WebGPU `device.lost` auto-recovery + clamped `window.resize`, fixing `100%` clinical organ & historical map-plate `404`s, persistent compiled VibeScript sessions, authentic GPU `HardingFlashGuard` & Rhizosphere X-Ray instruments, and fixing broken `site/*.html` pages. | `etalon`, `qualiaDB`, `humancentrichealth/*`, `webizen-website` |
 | **[09-UNIFIED-CAMERA-ARCHITECTURE-AND-RIGGING.md](09-UNIFIED-CAMERA-ARCHITECTURE-AND-RIGGING.md)** | First-class 6-DOF camera pose (`eye + quaternion/motor + dynamic Hor+ FOV`) in `etalon-render`/`QualiaPortal`, deleting `runtime.rs:601`'s `.max(2.0)` ground-clamp bug, single authoritative `CameraDirector` with `SE(3)` SLERP transitions & wrapped yaw, 6 physical rigs (yaw-aligned non-ratcheting orbit pan, zero-offset 1st-person head, asymmetric over-the-shoulder 3rd-person + head-dither, chassis-parented car cockpit/bonnet + head-look, 6-DOF banking craft, bounding-sphere specimen framing), and 5-ray 3D spring-arm whisker occlusion. | `etalon`, `qualiaDB`, `webizen-website` |
-| **[10-SWARM-EXECUTION-AND-CREDENTIAL-BOUNDARY-PLAN.md](10-SWARM-EXECUTION-AND-CREDENTIAL-BOUNDARY-PLAN.md)** | Verified Track A (`mediaprophet/*` full push) vs. Track B (external asset orgs & Cloudflare R2 local handoff) split across `WP-01` → `WP-36`, multi-wave disjoint-file swarm topology, and mandatory 7-point independent Supervisor Agent sign-off protocol. | `etalon`, `qualiaDB`, `hypermedia-production`, `synth`, `webizen-website` |
+| **[10-SWARM-EXECUTION-AND-CREDENTIAL-BOUNDARY-PLAN.md](10-SWARM-EXECUTION-AND-CREDENTIAL-BOUNDARY-PLAN.md)** | Verified Track A (`mediaprophet/*` full push) vs. Track B (external asset orgs & Cloudflare R2 local handoff) split across `WP-01` → `WP-36`, multi-wave disjoint-file swarm topology, mandatory 7-point independent Supervisor Agent sign-off protocol, and **Wave-1 Execution Ledger**. | `etalon`, `qualiaDB`, `hypermedia-production`, `synth`, `webizen-website` |
+| **[11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md)** | **Post-Wave-1 Fresh-Eyes Audit & Wave-2 Track-A Completion Plan (`WP-37` → `WP-50`):** CI/Cloudflare fixes (`WP-37`), live `hmc_physics` floating-pontoon deck & sway flush (`WP-38`), mounted `PlenumWorld` `.m64` + 4-stratum epoch ground (`WP-39`), `RIV-06` water fix + per-vertex tangent flow (`WP-40`), `(52, 148)` vehicle road/oval unification (`WP-41`), `CameraDirector` `SE(3)` SLERP + Field Guide focus fix (`WP-42`), multi-actor GPU skinning SSBO + character IK (`WP-43`), incremental `indirect_slab` (`WP-44`), compressed KTX2 GPU upload (`WP-45`), `cluster_light.wgsl` headlights/lanterns (`WP-46`), 6-DOF `20 Hz` `AudioListener` (`WP-47`), Reverse-Z infinite depth (`WP-48`), and **`synth` Track-B CLI subcommands (`WP-49`, `WP-50`)**. | `etalon`, `qualiaDB`, `hypermedia-production`, `synth`, `webizen-website` |
+| **[12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md)** | **Copy-Paste First Prompt & Runbook for Local Track-B Session:** Regenerating & pushing `intenteco/*` (`cotter-bend-river`, `cotter-bend-terrain`, 63 flora/fauna), `qualia-poiesis/*` (67 repos), `humancentrichealth/*` (4 repos), `WebCivics/australian-history` (11 GIS plates), provisioning Cloudflare R2 `assets.webizen.au` (`COEP: require-corp` CORS + `CORP: cross-origin`), and syncing `webizen-website` SHA-256 manifests. | `intenteco/*`, `qualia-poiesis/*`, `humancentrichealth/*`, `WebCivics/*`, R2, `webizen-website` |
+
+---
+
+## Wave-1 Execution Status Summary (2026-12-23)
+
+- **Wave 1 Track-A Swarm (`9` workers + `3` independent `supervisor-auditor` sign-off gates): COMPLETED & PUSHED**
+  - `mediaprophet/etalon` (`0.0.41.6`): `b147359` (`240/240` unit tests + `wasm32` check + `33/33` Linux/Windows CI jobs green)
+  - `mediaprophet/qualiaDB` (`0.0.41.6`): `0e6d75ca` + `WP-37` WASM capability profile fix (`51/51` render tests + all `6/6` WASM CI profiles green)
+  - `mediaprophet/hypermedia-production` (`0.0.41.6`): `fc1a5ac` (`33/33` domain `.m64`, `.hmc` TOC, flora LOD, watercourse & `1,186`-morphism tests green)
+  - `mediaprophet/synth` (`0.0.41.6`): `cba33bb` + `etalon` `b147359` pin (`cargo check --lib` green)
+  - `mediaprophet/webizen-website` (`main`): `fcd6c1b` (plan pack), `75e462f` (`101/101` unit tests, `webizen_world_bg.wasm` shrunk **`25.13 MB → 13.63 MB` (`-45.8%`)**, `_site` shrunk **`195.74 MiB → 56.02 MiB` (`-71.4%`)**, GitHub Pages & Cloudflare deploy workflows green) + `WP-37` `cloudflare.yml` & `_headers` cache coherence fix
+- **Next Steps Before & During Local Handover:**
+  1. **Track-A Wave 2 ([Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md), `WP-38` → `WP-50`):** Execute remaining pushable `mediaprophet/*` runtime seam completions, multi-actor GPU skinning/compressed-KTX2/cluster-lights/Reverse-Z polish, and `synth` Track-B CLI subcommands (`WP-49`/`WP-50`).
+  2. **Track-B Local Session ([Plan 12](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md)):** Paste the ready-made first prompt into a local session with external GitHub org + Cloudflare R2 credentials to publish regenerated `.hmc`/`.10d`/`.m64`/`.ktx2` packages and `https://assets.webizen.au`.
 
 ---
 

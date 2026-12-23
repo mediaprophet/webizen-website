@@ -84,3 +84,12 @@ Earth persists continuously across time while specific physical, ecological, and
    - **Gate:** Scrub timeline `1834 → 1984 → 2026 → 2050` at Cotter Bend: verify `1834` removes modern road grading/bitumen and restores natural creek slope + `44 yr` younger tree cohorts; `1984` activates gravel road + vintage Jayco camp; `2026` activates sealed bitumen road; `2050` activates Community Grounds microgrid skids & wetland restoration.
 4. **`WP-24` — Planetary Fallback Coverage for All 150 `plenum-world-index.n3` Zones & Global Coordinates:**
    - Package a compact global `Levels 0..6` planetary `.m64`/`.ktx2` base globe (`~18 MB` total on R2 CDN, range-streamed in `~64 KB` quadtree tiles) + Australian `Levels 7..13` regional tiles covering all 7 biomes and 150 zones in `plenum-world-index.n3` so teleporting or flying to *any* coordinates on Earth always lands on valid geodetic ground, coastline, atmosphere, and biome flora priors.
+
+
+---
+
+## Wave-1 Execution Status (`2026-12-23`)
+
+- **Delivered & Pushed in Wave 1:** Implemented `BitemporalEarthClock` (`1788/1834..=2050`), `FourStratumEarthEvaluator` (reversible road/pad earthwork cuts, historical Cotter dam discharge regimes, 2003 Canberra bushfire canopy recovery), `EpistemicConfidence`, 5-ring `ToroidalClipmapState`, and altitude-ramped `250 km` `set_camera_far_plane` (`webizen-website` `75e462f`, `qualiaDB` `0e6d75ca`).
+- **Remaining Track-A Polish -> [Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md) (`WP-39`, `WP-48`):** Mount `PlenumWorld` live into `PlayBridge` / `history_dossier::apply_time_band_to_world` + spawn `stream_lazy_requested_morphology_tiles`, enable true Reverse-Z Infinite-Depth (`CompareFunction::GreaterEqual`, clear `0.0`) across `PortalGpu` for `6,371 km` Earth / `384,400 km` Moon scale, and decouple generic `locomotion.rs` from Cotter Bend `±298 m` sine waves.
+- **External-Credential Batch -> [Plan 12](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md):** Publishing planetary/regional `.m64` tile packs to Cloudflare R2 `https://assets.webizen.au`.

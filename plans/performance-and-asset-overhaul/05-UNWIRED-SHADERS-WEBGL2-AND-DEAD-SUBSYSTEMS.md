@@ -108,3 +108,11 @@ Auditing all **86 Rust modules** in `webizen-website/native/world-host/src/` unc
 4. **`WP-20` — Wire `hmc_physics.rs` Into Live Gameplay & Remove Fake Receipt Boot Probes:**
    - Integrate `hmc_physics.rs` into `play.rs` / `runtime.rs` so Community Grounds OBB building collisions, `river-pontoon` `Afloat` buoyancy, `Dry`/`Wading`/`Swimming` river states, damped tree sway, and ISO-Skid `BayBus` actuation actually run in the live world!
    - Remove `pub mod` WASM root exports on unused internal modules (`lib.rs:49`, `runtime.rs:36,49,54`) and delete the dummy boot-time `.vibe`/`.10d` throwaway downloads in `boot_world_grid_runtime` (`world_grid.rs:281-380`), replacing them with genuine GPU terrain rendering in Plan 06.
+
+
+---
+
+## Wave-1 Execution Status (`2026-12-23`)
+
+- **Delivered & Pushed in Wave 1:** Fixed the P0 WebGL2 cold-boot crash (`boot.rs`, `textures.rs`), added `AnatomyWebGl2` `#version 300 es` `a_uv` + `sampler2D u_base_tex` + alpha-cutout `discard` + `drawElementsInstanced` (`qualiaDB` `0e6d75ca`), raised `PORTAL_TEXTURE_DECODE_LIMITS` to `64 MiB`, confirmed `mip_generate.wgsl` active, unified `AnvilHostProfile` (`H0–H5`) with live `QualiaPortal` policies (`anvil_output_guard.rs` + `runtime.rs`), stopped `world_grid.rs`'s 10 cold-boot `.vibe` unit tests & 8 discarded `.10d` HTTP fetches, and wired `hmc_physics` walker/camera OBB collision hooks.
+- **Remaining Track-A Polish -> [Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md) (`WP-38`, `WP-44`, `WP-46`):** Apply `hmc_physics::step_pontoon_and_sway`'s `updated_placements` and `supported_deck_y` (preventing floating-pontoon riverbed sink) + `register_live_hmc_collider`, populate `PortalGpu.scene_lights` (`cluster_light.wgsl`) via `QualiaPortal::set_scene_lights`, and populate `PortalGpu.indirect_slab` (`instance_cull_indirect.wgsl`).

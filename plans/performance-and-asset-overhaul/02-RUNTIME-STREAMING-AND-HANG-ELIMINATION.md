@@ -96,3 +96,12 @@ flowchart LR
 | **Mobile (`TierC`/`TierD`) Cold-Boot Transfer Before Frame 1** | `~34+ MB` (`25.1 MB` WASM + `2.16 MB` water + 18 master PNGs) | **`<= 15.5 MB` (`~14 MB` `wasm-opt` WASM / `~4.8 MB` Brotli + `12 KB` coarse mip tails + `45 KB` water)** |
 | **Mobile Peak WASM Linear Memory + VRAM** | `350–650+ MB` (tab crash risk) | **`<= 110 MB` WASM heap + `<= 96 MB` compressed GPU VRAM** |
 | **Production `_site` Static Bundle Size** | `~252 MB` (`183 MB` dev evidence/migration) | **`<= 48 MB`** |
+
+
+---
+
+## Wave-1 Execution Status (`2026-12-23`)
+
+- **Delivered & Pushed in Wave 1:** `hmc_zone_loader` wave `force_tick` coalescing (`450 ms`), single-LOD `.hmc` range planning skipping `.emf`/`.m64`/`.qac` on web mount, per-texture RAF yields outside `RefCell` borrows, skipping `CpuBodyMesh::decimate` when hardware GPU admits meshes, dropping raw `.hmc` / `FIRST_PAINT_VERIFIED_CACHE` `Vec<u8>` buffers into `AdmittedAssetReceipt`, `PlenumQualityGovernor::step_frame_budget` (`SSAO -> water -> DPR -> temporal`), `wasm-opt -Oz` shrinking `webizen_world_bg.wasm` **`25.13 MB → 13.63 MB` (`-45.8%`)**, `build_pages.py` shrinking `_site` **`195.74 MiB → 56.02 MiB` (`-71.4%`)**, immutable binary `Cache-Control` + `/pkg/native-world/*.{js,wasm}` revalidation coherence (`WP-37`), and `<canvas data-asset-cdn="https://assets.webizen.au">` R2 priority resolver.
+- **Remaining Track-A Polish -> [Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md) (`WP-44`):** Wiring incremental `PortalGpu.indirect_slab` (`append_organ_10d` / `evict_organ_10d`) to eliminate monolithic `load_scene_assets` re-merges and drop retained JS `World.resident_js_assets` `Uint8Array`s.
+- **External-Credential Batch -> [Plan 12](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md):** Provisioning & syncing Cloudflare R2 `https://assets.webizen.au` with `COEP: require-corp` CORS + `Cross-Origin-Resource-Policy: cross-origin` headers.

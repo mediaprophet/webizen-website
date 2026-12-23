@@ -57,12 +57,19 @@ HEADERS = """\
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/p/*
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=0, must-revalidate
+
 /pkg/native-world/runtime-identity.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pkg/native-world/*.js
   Cache-Control: public, max-age=0, must-revalidate
 
 /pkg/native-world/*.wasm
   Content-Type: application/wasm
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /*.10d
   Content-Type: application/octet-stream

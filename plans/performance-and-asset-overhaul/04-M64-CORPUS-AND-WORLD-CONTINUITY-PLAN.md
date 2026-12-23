@@ -76,3 +76,12 @@ Remove the fallback that invokes `geodesy.compile_m64` (`Mode 0x02`) on non-geol
 2. **Remove Duplicate 11-Part Modern Camper Upload & Fix Non-Uniform Trailer Stretch (`play.rs:2200-2288`):**
    - Do not download or upload the 11 `vintage-windup-camper--*` `.10d` prototypes (`stowed at y - 500 m`) when `jayco-1980s-vintage-camper` is the active loadout trailer (saving 11 prototype draw groups and ~1.5 MB of geometry).
    - Separate `jayco-1980s-vintage-camper` into rigid sub-nodes (`chassis_and_wheels`, `pop_top_roof`, `front_bed_slide`, `rear_bed_slide`, `canvas_walls`) so camp deployment (`K`) raises the roof vertically and slides the beds outward **without** non-uniformly squashing the chassis and wheels (`scale = [0.82, 0.54, 0.64]`).
+
+
+---
+
+## Wave-1 Execution Status (`2026-12-23`)
+
+- **Delivered & Pushed in Wave 1:** Implemented domain-authentic `.m64` emitters across all 5 modes (`0x00` Celestial, `0x01` Flora `M64HoloRecord`, `0x02` positive-AHD Cotter Bend `catchment-600m.m64`, `0x04` Made-World `M64ShellRecord`, `0x05` Fauna/Clinical `M64BioTissueRecord`) + fail-closed `validate_domain_m64_bytes` (`hypermedia-production` `fc1a5ac`, `synth` `cba33bb`), and implemented the native CRC-32C `m64\0` (`v1/v2/v3`) decoder with legacy subterranean datum rebasing in `plenum_world.rs` & `tile_region.rs` (`webizen-website` `75e462f`).
+- **Remaining Track-A Polish -> [Plan 11](11-WAVE2-SEAM-COMPLETION-POLISH-AND-CLI-READINESS.md) (`WP-39`, `WP-41`, `WP-49`):** Instantiate `PlenumWorld` inside `PlayBridge` and mount `catchment-600m.m64` into `live_ground_at`, unify `vehicle.rs` road/oval surfaces & obstacles from `(354, 56)` to `CG_TERRACE_ANCHOR (52, 148)`, deduplicate 11-part `vintage-windup-camper--*` uploads & uniform Jayco scale, and wire `AssetArtifactKind::M64` into `synth upgrade-assets`.
+- **External-Credential Batch -> [Plan 12](12-LOCAL-SESSION-TRACK-B-FIRST-PROMPT.md):** Pushing regenerated domain-authentic `.m64` files across `intenteco/cotter-bend-terrain` and all 136 external asset repositories.
