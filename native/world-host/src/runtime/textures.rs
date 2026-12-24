@@ -392,14 +392,39 @@ pub(super) async fn fetch_catchment_textures(
                             || url.contains("phascolarctos-")
                             || url.contains("ornithorhynchus-")
                             || url.contains("dacelo-");
+                        let is_poiesis = url.contains("/poiesis/");
+                        let repo_root = &url[..dist_pos + 1];
                         if !is_fauna {
-                            let role_names: &[&str] = match role {
-                                1 => &["foliage-normal.png", "surface-normal.png"],
-                                2 => &["foliage-orm.png", "surface-orm.png"],
-                                _ => &["foliage-albedo.png", "surface-albedo.png"],
-                            };
-                            for name in role_names {
-                                candidates.push(format!("{dist_root}{name}"));
+                            if is_poiesis {
+                                let role_names: &[&str] = match role {
+                                    1 => &["surface-normal.png", "foliage-normal.png"],
+                                    2 => &["surface-orm.png", "foliage-orm.png"],
+                                    _ => &["surface-albedo.png", "foliage-albedo.png"],
+                                };
+                                for name in role_names {
+                                    candidates.push(format!("{dist_root}{name}"));
+                                }
+                            } else {
+                                let (dist_names, preview_names): (&[&str], &[&str]) = match role {
+                                    1 => (
+                                        &["foliage-normal.png", "bark-normal.png"],
+                                        &["previews/bark-normal.png"],
+                                    ),
+                                    2 => (
+                                        &["foliage-orm.png", "bark-orm.png"],
+                                        &["previews/bark-orm.png"],
+                                    ),
+                                    _ => (
+                                        &["foliage-albedo.png", "bark-albedo.png"],
+                                        &["previews/bark-albedo.png"],
+                                    ),
+                                };
+                                for name in dist_names {
+                                    candidates.push(format!("{dist_root}{name}"));
+                                }
+                                for name in preview_names {
+                                    candidates.push(format!("{repo_root}{name}"));
+                                }
                             }
                         }
                     }

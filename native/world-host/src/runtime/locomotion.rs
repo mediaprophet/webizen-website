@@ -890,7 +890,7 @@ impl LocomotionCore {
             return;
         }
         let lim = self.pitch_limit();
-        self.yaw = wrap_yaw_pi(self.yaw + dx * LOOK_SENSITIVITY);
+        self.yaw = wrap_yaw_pi(self.yaw - dx * LOOK_SENSITIVITY);
         self.pitch = (self.pitch + dy * LOOK_SENSITIVITY).clamp(-lim, lim);
     }
 
@@ -1154,7 +1154,7 @@ impl LocomotionCore {
         let pitch_dt = if self.look_down { 1.0 } else { 0.0 } - if self.look_up { 1.0 } else { 0.0 };
         if yaw_dt != 0.0 || pitch_dt != 0.0 {
             let lim = self.pitch_limit();
-            self.yaw = wrap_yaw_pi(self.yaw + (yaw_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32));
+            self.yaw = wrap_yaw_pi(self.yaw - (yaw_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32));
             self.pitch = (self.pitch + (pitch_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32))
                 .clamp(-lim, lim);
         }

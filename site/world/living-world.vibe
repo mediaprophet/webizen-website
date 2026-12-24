@@ -134,7 +134,7 @@ pure fn world_settings() -> Record {
         ],
         exposure_ev: 0.22,
         sun: [-0.48, 0.62, 0.42, 1.86, 0.26],
-        camera: {yaw: 0.63275, pitch: 0.17555, zoom: 18.8915, target: [-22.0, 5.490921689, 28.0]},
+        camera: {yaw: 0.56, pitch: 0.23, zoom: 17.5, target: [-22.4, 5.490921689, 28.2]},
         water: {colour: [0.047, 0.21, 0.23, 0.86], amplitude: 0.026, frequency: 1.18, quality: 1},
         max_dpr: 1.5
     };
@@ -180,7 +180,7 @@ pure fn input_camera(camera: Record, event: Record) -> Record {
     let orbit = event.kind == "orbit";
     let pan = event.kind == "pan";
     let zoom = event.kind == "zoom";
-    let raw_yaw = camera.yaw + if orbit { event.dx * 0.005 } else { 0.0 };
+    let raw_yaw = camera.yaw - if orbit { event.dx * 0.005 } else { 0.0 };
     let yaw = wrap_angle_pi(raw_yaw);
     let base_pitch = clamp(camera.pitch + if orbit { event.dy * 0.005 } else { 0.0 }, -0.55, 1.45);
     let distance = clamp(camera.zoom * if zoom { math.exp(event.dy * 0.001) } else { 1.0 }, 1.2, 4500.0);

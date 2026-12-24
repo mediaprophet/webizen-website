@@ -1060,6 +1060,115 @@ pub async fn load_first_paint(
             "Native GPU subset vertex total differs from declared first-paint ({got_vtx} vs {declared_vtx})"
         )));
     }
+
+    // Immediately hydrate any remaining Passat wheel/tire/trim/light submeshes and operator
+    // camp parts omitted from the 24-entry first-paint manifest so Frame 1 never renders
+    // a wheelless vehicle while catchment species stream in.
+    let mut uploaded = uploaded;
+    let mut upload_receipt = upload_receipt;
+    let mut selection = selection;
+    let extra_camp_entries: Vec<CatalogEntry> = catalog
+        .entries
+        .iter()
+        .filter(|e| {
+            (e.scene_id.starts_with("car-passat-b7--")
+                || e.scene_id.starts_with("field-studio-operator-"))
+                && !selection.ids.iter().any(|id| id == &e.scene_id)
+        })
+        .cloned()
+        .collect();
+    if !extra_camp_entries.is_empty() {
+        let mut appended_any = false;
+        for extra in extra_camp_entries {
+            let want = extra.sha256.as_str();
+            let url = extra.url.as_str();
+            let sha_key = sha_cache_key(want);
+            let fetched_opt = if let Some(cached) = cache_get_verified(&sha_key, want)
+                .await
+                .or(cache_get_verified(url, want).await)
+            {
+                Some((cached, true))
+            } else {
+                fetch_verified_asset(&extra.scene_id, url, want, &allowlist, 16 * 1024 * 1024, None)
+                    .await
+                    .ok()
+                    .map(|(b, _)| (b, false))
+            };
+            if let Some((raw, from_cache)) = fetched_opt {
+                if super::admission::check(&extra.scene_id, &raw).is_ok()
+                    && super::textures::verify_asset(
+                        &extra.scene_id,
+                        &raw,
+                        &scene.textures,
+                        &mut material_registry,
+                    )
+                    .is_ok()
+                {
+                    record_admitted_asset_receipt(want, raw.len(), true);
+                    stage_single_copy_10d(want, raw.clone());
+                    if !from_cache {
+                        let c_url = url.to_string();
+                        let c_sha = sha_key.clone();
+                        let c_bytes = raw.clone();
+                        wasm_bindgen_futures::spawn_local(async move {
+                            cache_put(&c_url, &c_bytes).await;
+                            cache_put(&c_sha, &c_bytes).await;
+                        });
+                    }
+                    let colour = scene
+                        .assets
+                        .iter()
+                        .find(|a| a.id == extra.scene_id)
+                        .map(|a| a.colour)
+                        .unwrap_or([1.0, 1.0, 1.0, 1.0]);
+                    let obj = js_sys::Object::new();
+                    let _ = js_sys::Reflect::set(
+                        &obj,
+                        &"bytes".into(),
+                        &js_sys::Uint8Array::from(raw.as_slice()),
+                    );
+                    let _ = js_sys::Reflect::set(&obj, &"id".into(), &extra.scene_id.as_str().into());
+                    for (name, value) in ["r", "g", "b", "a"].iter().zip(colour) {
+                        let _ = js_sys::Reflect::set(
+                            &obj,
+                            &(*name).into(),
+                            &JsValue::from_f64(value as f64),
+                        );
+                    }
+                    assets.push(&obj);
+                    total_bytes += raw.len();
+                    asset_receipts.push(json!({"id":extra.scene_id,"sha256":want,"streamed":true}));
+                    selection.ids.push(extra.scene_id.clone());
+                    appended_any = true;
+                }
+            }
+        }
+        if appended_any {
+            let clean_assets = js_sys::Array::new();
+            for idx in 0..assets.length() {
+                let item = assets.get(idx);
+                let item_id = js_sys::Reflect::get(&item, &"id".into())
+                    .ok()
+                    .and_then(|v| v.as_string())
+                    .unwrap_or_default();
+                if item_id != "prototype-eucalyptus-lush-mid" {
+                    clean_assets.push(&item);
+                }
+            }
+            if let Ok(re_up) = portal.load_scene_assets(&clean_assets) {
+                if let Ok(Some(s)) = js_sys::JSON::stringify(&re_up).map(|j| j.as_string()) {
+                    if let Ok(val) = serde_json::from_str::<Value>(&s) {
+                        uploaded = re_up;
+                        upload_receipt = val;
+                        selection
+                            .ids
+                            .retain(|id| id != "prototype-eucalyptus-lush-mid");
+                    }
+                }
+            }
+        }
+    }
+
     Ok(FirstPaint {
         uploaded,
         upload_receipt,
@@ -1150,11 +1259,14 @@ pub fn select_catchment_terrain_for_tier<'a>(
 pub fn is_legacy_replaced_by_catchment(id: &str) -> bool {
     id == "habitat-terrain"
         || id == "canberra-reference-terrain"
+        || id == "lush-casuarina-cunninghamiana"
         || id == "prototype-eucalyptus-lush-near"
         || id == "prototype-eucalyptus-lush-mid"
+        || id.starts_with("prototype-")
+        || id.starts_with("riparian-gum-")
+        || id.starts_with("understorey-shrub-")
         || id.starts_with("lush-lush-near")
         || id.starts_with("lush-lush-mid")
-        || id.starts_with("prototype-eucalyptus-lush-")
         || id.starts_with("eucalyptus--")
         || id.starts_with("eucalyptus-far--")
 }
@@ -1266,13 +1378,36 @@ pub fn select_species_lod_asset_excluding(
                 species.lod1.clone(),
                 species.lod2.clone(),
             ],
-            selection::LodLevel::Lod1 => [
-                species.aboveground_lod1.clone(),
-                species.lod1.clone(),
-                canonical,
-                species.lod0.clone(),
-                species.lod2.clone(),
-            ],
+            selection::LodLevel::Lod1 => {
+                // If an unpruned legacy `aboveground_lod1`/`lod1` file is heavier than the
+                // upgraded canonical `<species>.10d` canopy mesh (e.g. 3.4 MB vs 819 KB),
+                // prefer the compact canonical mesh so mid-range trees stream 4x faster with full leaves.
+                let prefer_canonical = canonical.as_ref().is_some_and(|canon| {
+                    canon.bytes > 0
+                        && species
+                            .aboveground_lod1
+                            .as_ref()
+                            .or(species.lod1.as_ref())
+                            .is_some_and(|l1| l1.bytes > canon.bytes)
+                });
+                if prefer_canonical {
+                    [
+                        canonical,
+                        species.aboveground_lod1.clone(),
+                        species.lod1.clone(),
+                        species.lod0.clone(),
+                        species.lod2.clone(),
+                    ]
+                } else {
+                    [
+                        species.aboveground_lod1.clone(),
+                        species.lod1.clone(),
+                        canonical,
+                        species.lod0.clone(),
+                        species.lod2.clone(),
+                    ]
+                }
+            }
             selection::LodLevel::Lod2 => [
                 species.lod2.clone(),
                 species.lod1.clone(),
@@ -2024,8 +2159,7 @@ pub(super) fn spawn_catchment_streaming_loop(
 
         // Strictly wait until initial first-paint (`__webizenNativeUpload.uploaded === true`
         // and `!ewm.busy`) has completed before doing any Q42 admit or GPU upload.
-        for _ in 0..80 {
-            sleep_ms(100).await;
+        for _ in 0..240 {
             let ready = if let Ok(w) = state.try_borrow() {
                 let uploaded = w.upload["uploaded"].as_bool() == Some(true);
                 let busy = w
@@ -2040,6 +2174,7 @@ pub(super) fn spawn_catchment_streaming_loop(
             if ready {
                 break;
             }
+            sleep_ms(25).await;
         }
 
         stats.streaming_phase = "fetching-catchment-q42".into();
@@ -2566,10 +2701,18 @@ pub(super) fn spawn_catchment_streaming_loop(
                 },
             );
 
-            // Keep the active place's base exhibits resident. Additional props
-            // remain optional so the window has budget for nearby living scenery.
+            // Keep the active place's base exhibits and all campsite/vehicle submeshes
+            // (including Passat tires, alloy wheels, trim, taillights, Jayco camper, solar,
+            // Starlink, and operator props) resident from the full catalog, not just the
+            // 24-item first-paint subset.
             let mut optional_exhibits = Vec::new();
-            let filtered_base = filter_base_ids_for_catchment(&selection_ids);
+            let mut all_base_candidates = selection_ids.clone();
+            for entry in &catalog_entries {
+                if !all_base_candidates.iter().any(|existing| existing == &entry.scene_id) {
+                    all_base_candidates.push(entry.scene_id.clone());
+                }
+            }
+            let filtered_base = filter_base_ids_for_catchment(&all_base_candidates);
             for id in &filtered_base {
                 if let Some(entry) = catalog_entries.iter().find(|e| e.scene_id == *id) {
                     let colour = scene_colours
@@ -2577,12 +2720,20 @@ pub(super) fn spawn_catchment_streaming_loop(
                         .find(|(k, _)| k == id)
                         .map(|(_, c)| *c)
                         .unwrap_or([0.55, 0.6, 0.45, 1.0]);
+                    let always_pin_camp_or_vehicle = id.starts_with("car-passat-b7--")
+                        || id.starts_with("jayco-")
+                        || id.starts_with("camper-jayco--")
+                        || id.starts_with("solar-array-")
+                        || id.starts_with("starlink-mini--")
+                        || id.starts_with("field-studio-operator-")
+                        || id == "cotter-dome-tent"
+                        || id == "cotter-bbq-shelter";
                     let exhibit = selection::DesiredAsset {
                         id: id.clone(),
                         lod_level: selection::LodLevel::Lod0,
                         bytes: entry.bytes,
                         triangles: entry.triangles,
-                        pinned: required_exhibits.contains(id),
+                        pinned: required_exhibits.contains(id) || always_pin_camp_or_vehicle,
                     };
                     if exhibit.pinned {
                         desired.push(exhibit);

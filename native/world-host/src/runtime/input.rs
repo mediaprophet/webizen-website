@@ -303,7 +303,8 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
                 }
                 w.drag = Some((id, nx, ny, sx, sy));
                 w.last_input = now();
-                route_look_delta(&mut w, nx - x, ny - y, p.shift_key() || (p.buttons() & 4) != 0);
+                let pan_mod = p.shift_key() || (p.buttons() & 4) != 0 || (p.buttons() & 2) != 0;
+                route_look_delta(&mut w, nx - x, ny - y, pan_mod);
             }
         }
     })?;
@@ -386,11 +387,18 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
                 let y =
                     (p.client_y() as f64 - rect.top()) * height as f64 / rect.height().max(1.0);
                 if p.button() == 2 {
-                    if let Err(e) =
-                        super::play::open_context_menu_at(&mut w, x as f32, y as f32, width, height)
-                    {
-                        show_error(e);
+                    if !RIGHT_DRAGGED.with(Cell::get) {
+                        if let Err(e) = super::play::open_context_menu_at(
+                            &mut w,
+                            x as f32,
+                            y as f32,
+                            width,
+                            height,
+                        ) {
+                            show_error(e);
+                        }
                     }
+                    RIGHT_DRAGGED.with(|c| c.set(false));
                 } else if p.button() == 0 {
                     let mode = super::locomotion::current_mode();
                     let driving_or_flying = mode == MovementMode::DriveVehicle
@@ -479,10 +487,10 @@ pub(super) fn install_input(state: &Shared) -> Result<(), JsValue> {
                 return;
             }
             let input = match e.key().as_str() {
-                "ArrowLeft" => Some(("orbit", -30., 0.)),
-                "ArrowRight" => Some(("orbit", 30., 0.)),
-                "ArrowUp" => Some(("orbit", 0., -25.)),
-                "ArrowDown" => Some(("orbit", 0., 25.)),
+                "ArrowLeft" => Some(("orbit", 30., 0.)),
+                "ArrowRight" => Some(("orbit", -30., 0.)),
+                "ArrowUp" => Some(("orbit", 0., 25.)),
+                "ArrowDown" => Some(("orbit", 0., -25.)),
                 "+" | "=" => Some(("zoom", 0., -90.)),
                 "-" => Some(("zoom", 0., 90.)),
                 _ => None,

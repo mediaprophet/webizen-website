@@ -138,7 +138,7 @@
     },
     {
       "path": "native/world-host/src/runtime/history_dossier.rs",
-      "sha256": "bbd253a7cbb167db80f6455249debab47021b59e188a1288007f9da71d4b5759"
+      "sha256": "c7c4db97ed4ec9ec29287840d40ca2a2e20d583c6946ebe24c8c2bac3c50a9fa"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics.rs",
@@ -154,7 +154,7 @@
     },
     {
       "path": "native/world-host/src/runtime/input.rs",
-      "sha256": "60f2ff7ee55a26aedabf32e2973da1a34f87fe9f433258f7544dd61defb36f8d"
+      "sha256": "f71900c29ed620a36cf660fbe042c7893d30845279ec246ff240c5ef4df839f4"
     },
     {
       "path": "native/world-host/src/runtime/instances.rs",
@@ -230,7 +230,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion.rs",
-      "sha256": "5faf504b2c50b0b779cf43a3fb46b8574825aca2530c5332d8fbf1099d685995"
+      "sha256": "ffea53af13407a5161b1b181360e94630620ddfe640b088a48f2aea6eb26af9f"
     },
     {
       "path": "native/world-host/src/runtime/macros.rs",
@@ -242,7 +242,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play.rs",
-      "sha256": "6289f83298ab6f203ba8d20c76cc4e68adfb5a1066d93ea3adab83199461ce3f"
+      "sha256": "2ea64a3fb42955e98e96a57500fd6f591c4ebeee221b71d14320e3a5c5809d16"
     },
     {
       "path": "native/world-host/src/runtime/plenum_actor.rs",
@@ -298,7 +298,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/mod.rs",
-      "sha256": "fb058db9050c1c25e4ba69e32b38bd8658af031cf762bb7b712ed460ba70e49c"
+      "sha256": "ee8553f73c37d3b9c443851735ec5168c4981a7531bdab38e1f8155291a7dffd"
     },
     {
       "path": "native/world-host/src/runtime/stream/selection.rs",
@@ -314,7 +314,7 @@
     },
     {
       "path": "native/world-host/src/runtime/textures.rs",
-      "sha256": "151a06cb4fe4063808155197188ee0dae18368cea301811e0750caa87d731c65"
+      "sha256": "6c35f9084e29f97db2a9c9b969782666afbd6caf1ff8f5fa33b826e240f8f028"
     },
     {
       "path": "native/world-host/src/runtime/tile_region.rs",
@@ -350,7 +350,7 @@
     },
     {
       "path": "native/world-host/src/runtime.rs",
-      "sha256": "155aa1be35b92edbc01699d5547fb1ae6418d043897601d7d74ad68b20a96e9f"
+      "sha256": "55886a1078b5f206adbb76b33c604fd9dfef936fc1bd2a1f0bb423b3cefdb5ad"
     }
   ],
   "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
@@ -363,12 +363,12 @@
     {
       "path": "site/pkg/native-world/webizen_world.js",
       "bytes": 428652,
-      "sha256": "be62ad506c4fe11753dd244429123be384072eb620f9d702f83b88cd22b0a1d1"
+      "sha256": "b3031f5012319a333a6640420f6c02240008703aa78dc2ca8e48420201e9536c"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14032793,
-      "sha256": "a5b1acdb734da26a125c39aaf1f6b7905be23ba03abf26e33c55a4ab41d49f92"
+      "bytes": 14934749,
+      "sha256": "7ea304621d783299096a4028107d2d427565fb03b112ad7f10c60bb4d9819b7d"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
@@ -387,11 +387,11 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14032793,
-      "sha256": "a5b1acdb734da26a125c39aaf1f6b7905be23ba03abf26e33c55a4ab41d49f92"
+      "bytes": 14934749,
+      "sha256": "7ea304621d783299096a4028107d2d427565fb03b112ad7f10c60bb4d9819b7d"
     },
-    "generated_loader_sha256": "be62ad506c4fe11753dd244429123be384072eb620f9d702f83b88cd22b0a1d1",
-    "host_source_fingerprint": "b5cef8788efbc067a0fa828f4cf55c13e7dc877b55140cdd4d3af7c7e10649ca",
+    "generated_loader_sha256": "b3031f5012319a333a6640420f6c02240008703aa78dc2ca8e48420201e9536c",
+    "host_source_fingerprint": "0011c3bb694bf0ee138549139506dfd21f6eead90ce3db37c728efb33dda638b",
     "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
@@ -559,8 +559,8 @@
     "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "qualified_bundle": {
-    "path": "site/pkg/native-world/qualified/ece5c157b3200f8cb0594eff4e2f79ef2508ad0f49e359a6bbbf81a92a41dc53",
-    "identity_sha256": "ece5c157b3200f8cb0594eff4e2f79ef2508ad0f49e359a6bbbf81a92a41dc53",
+    "path": "site/pkg/native-world/qualified/948a33c67fca5fba03e87cfaf2594645769cc96f0de6e0c59c356fac73e3db61",
+    "identity_sha256": "948a33c67fca5fba03e87cfaf2594645769cc96f0de6e0c59c356fac73e3db61",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

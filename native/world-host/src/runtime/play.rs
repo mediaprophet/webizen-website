@@ -9244,16 +9244,9 @@ pub(super) fn navigate_or_inspect_at(
         let dist_m = obj_pos
             .map(|p| (p[0] - cam_xz[0]).hypot(p[1] - cam_xz[1]))
             .unwrap_or(0.0);
-        if dist_m > 5.5 {
+        if dist_m > 5.5 && super::locomotion::current_mode() == super::locomotion::MovementMode::WalkExplore {
             if let Some([tx, tz]) = obj_pos {
                 close_toolbox();
-                if super::locomotion::current_mode() == super::locomotion::MovementMode::ObserveOrbit
-                {
-                    let _ = super::locomotion::set_mode(
-                        w,
-                        super::locomotion::MovementMode::WalkExplore,
-                    );
-                }
                 super::locomotion::set_walk_goal_world(tx, tz);
                 let label = display_label_for_picked_asset(w, &asset_id);
                 text(
