@@ -1723,6 +1723,7 @@ pub(super) async fn initialise_with_query(
         .any(|p| p.starts_with("webgpu-timeout="));
     let mut webgpu_probe_ms: Option<f64> = None;
     let mut webgpu_fallback_reason: Option<String> = None;
+    let mut webgpu_init_error: Option<String> = None;
     let mut adapter_facts = web_sys::window()
         .map(|w| {
             let (device_memory_gib, hardware_concurrency, _, _) = read_navigator_hints(&w);
@@ -1805,6 +1806,11 @@ pub(super) async fn initialise_with_query(
                         }
                     }
                     BoundedPortalInit::Completed(failure) => {
+                        webgpu_init_error = Some(match &failure {
+                            Err(e) => js_error(e),
+                            Ok(false) => "portal_init_webgpu returned false".to_string(),
+                            Ok(true) => String::new(),
+                        });
                         match decide_fallback(&policy, WebGpuProbeOutcome::InitFailed) {
                             FallbackDecision::UseWebGl2 { reason } => {
                                 webgpu_fallback_reason = Some(reason.to_string());
@@ -1906,7 +1912,18 @@ pub(super) async fn initialise_with_query(
             report["tier_budget"] = tier_budget_json(&tier_budget);
             report["is_mobile"] = json!(is_mobile);
             report["is_integrated_laptop"] = json!(is_integrated_laptop);
+            report["webgpu_error"] = match webgpu_init_error.as_deref() {
+                Some(s) if !s.is_empty() => json!(s),
+                _ => Value::Null,
+            };
             report["reading_fallback"] = json!(READING_FALLBACK_URL);
+            let _ = active_canvas.set_attribute(
+                "data-gpu-backend",
+                selected_backend.as_deref().unwrap_or("unknown"),
+            );
+            if let Some(detail) = webgpu_init_error.as_deref().filter(|s| !s.is_empty()) {
+                let _ = active_canvas.set_attribute("data-webgpu-fallback-detail", detail);
+            }
             sync_boot_phase_summary(
                 selected_backend.as_deref(),
                 webgpu_probe_ms,
@@ -1962,10 +1979,23 @@ pub(super) async fn initialise_with_query(
             report["tier_budget"] = tier_budget_json(&tier_budget);
             report["is_mobile"] = json!(is_mobile);
             report["is_integrated_laptop"] = json!(is_integrated_laptop);
-            report["error"] = json!(match failure {
+            let final_error = match failure {
                 Err(e) => js_error(&e),
                 _ => "Native WebGPU initialisation returned false (missing API, timeout, unavailable adapter or aborted initialisation)".into(),
-            });
+            };
+            report["error"] = json!(final_error);
+            report["webgpu_error"] = match webgpu_init_error.as_deref() {
+                Some(s) if !s.is_empty() => json!(s),
+                _ => Value::Null,
+            };
+            let _ = active_canvas.set_attribute(
+                "data-gpu-init-error",
+                &format!(
+                    "webgpu={} | final={}",
+                    webgpu_init_error.as_deref().unwrap_or("none"),
+                    report["error"].as_str().unwrap_or("")
+                ),
+            );
             report["reading_fallback"] = json!(READING_FALLBACK_URL);
             sync_boot_phase_summary(
                 Some("fallback"),
@@ -1980,7 +2010,12 @@ pub(super) async fn initialise_with_query(
                 publish(&report)?;
             }
             web_sys::console::error_2(
-                &"Webizen native WebGPU initialisation failed".into(),
+                &format!(
+                    "Webizen native WebGPU initialisation failed [webgpu={} | final={}]",
+                    webgpu_init_error.as_deref().unwrap_or("none"),
+                    report["error"].as_str().unwrap_or("")
+                )
+                .into(),
                 &report.to_string().into(),
             );
             portal_abort_webgpu();

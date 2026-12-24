@@ -355,6 +355,8 @@ fn install_history_responsive_styles() {
     const CSS: &str = concat!(
         "#history-epoch-bar { position: fixed; left: 16px; right: 176px; bottom: 122px; z-index: 26; max-height: calc(100dvh - 140px); }",
         "#history-story-drawer { position: fixed; top: 92px; left: 16px; max-height: calc(100dvh - 230px); width: min(460px, calc(100vw - 32px)); z-index: 30; }",
+        "@media (min-width: 1080px) { body:has(#history-story-drawer:not([hidden])) #history-epoch-bar { left: 492px !important; right: 20px !important; } }",
+        "@media (min-width: 821px) and (max-width: 1079px) { #history-story-drawer { max-height: calc(100dvh - 300px) !important; } }",
         "@media (max-width: 820px) {",
         "  #history-epoch-bar { left: 12px !important; right: 12px !important; bottom: 68px !important; max-width: calc(100vw - 24px) !important; max-height: min(36dvh, calc(100dvh - 128px)) !important; overflow-y: auto !important; padding: 6px 9px !important; }",
         "  #history-story-drawer { top: 86px !important; left: 12px !important; right: 12px !important; bottom: auto !important; width: auto !important; max-width: calc(100vw - 24px) !important; max-height: max(220px, min(60dvh, calc(100dvh - 172px))) !important; }",

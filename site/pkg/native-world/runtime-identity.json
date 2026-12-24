@@ -3,16 +3,16 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 14031146,
-    "sha256": "00e6527954222860c57f77aa3deaf0a310c94633239f620c4600ac42f0a5a4bf"
+    "bytes": 14032793,
+    "sha256": "a5b1acdb734da26a125c39aaf1f6b7905be23ba03abf26e33c55a4ab41d49f92"
   },
   "generated_loader_sha256": "be62ad506c4fe11753dd244429123be384072eb620f9d702f83b88cd22b0a1d1",
-  "host_source_fingerprint": "dd4fc04630229f74ea93b6d97be80b921d37dd3273e9c5021f06f7381ce519a2",
+  "host_source_fingerprint": "b5cef8788efbc067a0fa828f4cf55c13e7dc877b55140cdd4d3af7c7e10649ca",
   "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "08692d68dfcf3017c57196ddb680480165305b47",
-    "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 08692d68dfcf3017c57196ddb680480165305b47",
+    "revision": "0660aca026f64c08efc847c2274e6038309fb7ad",
+    "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 0660aca026f64c08efc847c2274e6038309fb7ad",
     "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
     "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
     "resolved_crates": [
@@ -166,10 +166,10 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "c97dba1574bc3423f7749afc33ae50b1449f38d8",
+    "revision": "5538db1287dc3d7478ee1ae3841fb53ba8bc2598",
     "tracked_dirty": [],
     "untracked_source_files": [],
-    "source_fingerprint": "dfd102b6bdfde1bad5cedcfbdd57dab19c7e4d3142492a2968bbbfae05a5fe52",
+    "source_fingerprint": "9108fe1c226884411100666ba1ddd997ca7d57c0c3e494d162b79121272fe6e6",
     "source_file_count": 4110
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
