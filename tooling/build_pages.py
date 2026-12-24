@@ -190,6 +190,13 @@ def rel_url(from_dir_posix: str, target_root_path: str) -> str:
 def rewrite_html(html_path: Path) -> None:
     rel_dir = html_path.parent.relative_to(OUT).as_posix()
     text = html_path.read_text(encoding="utf-8")
+    identity_path = ROOT / "site" / "pkg" / "native-world" / "runtime-identity.json"
+    wasm_short = ""
+    if identity_path.is_file():
+        try:
+            wasm_short = json.loads(identity_path.read_text(encoding="utf-8"))["wasm"]["sha256"][:12]
+        except Exception:
+            wasm_short = ""
 
     def replace_attr(m: re.Match) -> str:
         attr, quote, val = m.group(1), m.group(2), m.group(3)
@@ -203,11 +210,21 @@ def rewrite_html(html_path: Path) -> None:
         prefix, quote, val = m.group(1), m.group(2), m.group(3)
         if val.startswith("//"):
             return m.group(0)
-        return f"{prefix}{quote}{rel_url(rel_dir, val)}{quote}"
+        target = val
+        if wasm_short and target == "/pkg/native-world/webizen_world.js":
+            target = f"{target}?v={wasm_short}"
+        return f"{prefix}{quote}{rel_url(rel_dir, target)}{quote}"
 
     text = re.sub(r'(\bfrom\s+)(["\'])(/[^"\']+)\2', replace_import, text)
     text = re.sub(r'(\binit\s*\(\s*)(["\'])(/pkg/[^"\']+)\2', replace_import, text)
     text = re.sub(r'(\bmodule_or_path\s*:\s*)(["\'])(/pkg/[^"\']+)\2', replace_import, text)
+    if wasm_short and "/pkg/native-world/webizen_world.js" in html_path.read_text(encoding="utf-8"):
+        wasm_rel = rel_url(rel_dir, f"/pkg/native-world/webizen_world_bg.wasm?v={wasm_short}")
+        text = re.sub(
+            r'\bawait\s+init\(\s*\)',
+            f"await init({{ module_or_path: '{wasm_rel}' }})",
+            text,
+        )
     html_path.write_text(text, encoding="utf-8")
 
 

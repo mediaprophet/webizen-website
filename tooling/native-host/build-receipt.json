@@ -70,7 +70,7 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map.rs",
-      "sha256": "f2df3b2bee366ad0767a25e4aea2c282516d90f9b7c721edeaa7b7f0f1e86fd2"
+      "sha256": "dd745bea3faa337a8dcb2e3e45534ba5f0369a064904c858aca591f1957ba6a5"
     },
     {
       "path": "native/world-host/src/runtime/boot.rs",
@@ -318,7 +318,7 @@
     },
     {
       "path": "native/world-host/src/runtime/textures.rs",
-      "sha256": "6c35f9084e29f97db2a9c9b969782666afbd6caf1ff8f5fa33b826e240f8f028"
+      "sha256": "7e37d31b0d6b5c8fe7e33d11af028c15f725e957bf237e35531ae3dea8538fc5"
     },
     {
       "path": "native/world-host/src/runtime/tile_region.rs",
@@ -371,8 +371,8 @@
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 15028006,
-      "sha256": "8200345ddfb05572226b6151afe6babd89e0608e63d288f0bc78723a4f987181"
+      "bytes": 15028897,
+      "sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
@@ -391,11 +391,11 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 15028006,
-      "sha256": "8200345ddfb05572226b6151afe6babd89e0608e63d288f0bc78723a4f987181"
+      "bytes": 15028897,
+      "sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41"
     },
     "generated_loader_sha256": "d3692f049310a30df8261982665f3ed7187a8c3c2d44fc688a00093a8fddb5d1",
-    "host_source_fingerprint": "b70a9ba9f987bb183bedd06ad3921869812c4aa370e3e44cf6c8ff2213b40e25",
+    "host_source_fingerprint": "f821e88985613f37de797ec8e07024b38ab33eb5ef954c719e5e83df1598ca29",
     "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
@@ -563,8 +563,8 @@
     "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "qualified_bundle": {
-    "path": "site/pkg/native-world/qualified/ac1b5a0b5ffb08c09fc1e17bc27ffc36212952e40e443365abc7c0d8e840b40c",
-    "identity_sha256": "ac1b5a0b5ffb08c09fc1e17bc27ffc36212952e40e443365abc7c0d8e840b40c",
+    "path": "site/pkg/native-world/qualified/d73d1ef69ee4a111118595ce5bab5c467250dc9bf00bb867488505dde0357077",
+    "identity_sha256": "d73d1ef69ee4a111118595ce5bab5c467250dc9bf00bb867488505dde0357077",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

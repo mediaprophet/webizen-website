@@ -849,7 +849,24 @@ fn redraw_canvas() {
         }
     }
 
-    // 4. Layer: 7 Natural Bioregions
+    let mut occupied_labels: Vec<(f64, f64)> = Vec::new();
+    let claim_label = |occ: &mut Vec<(f64, f64)>, lx: f64, ly: f64, min_dx: f64, min_dy: f64, force: bool| -> bool {
+        if !force {
+            if lx < 36.0 || ly < 18.0 || lx > css_w - 36.0 || ly > css_h - 32.0 {
+                return false;
+            }
+            if occ
+                .iter()
+                .any(|(ox, oy)| (ox - lx).abs() < min_dx && (oy - ly).abs() < min_dy)
+            {
+                return false;
+            }
+        }
+        occ.push((lx, ly));
+        true
+    };
+
+    // 4. Layer: 7 Natural Bioregions (geometry first; labels decluttered at zoom >= 5.2)
     if layer_biomes {
         AUS_MAP.with(|m| {
             let st = m.borrow();
@@ -874,10 +891,6 @@ fn redraw_canvas() {
                 ctx.set_stroke_style_str("rgba(72, 208, 120, 0.55)");
                 ctx.set_line_width(1.3);
                 ctx.stroke();
-
-                if zoom >= 4.2 && zoom <= 11.5 {
-                    draw_halo_label(&ctx, &b.name, sx, sy - radius_px * 0.35, "600 10.5px system-ui, sans-serif", "#d8ffe2");
-                }
             }
         });
     }
@@ -896,19 +909,13 @@ fn redraw_canvas() {
                 None,
                 Some(("rgba(18, 128, 214, 0.86)", if *name == "Cotter River" { 2.8 } else { 2.1 })),
             );
-            if zoom >= 5.2 {
-                let mid = pts[pts.len() / 2];
-                let (mx, my) = project_to_screen(mid.0, mid.1, center_lat, center_lon, zoom, css_w, css_h);
-                if mx > 20.0 && my > 20.0 && mx < css_w - 20.0 && my < css_h - 20.0 {
-                    draw_halo_label(&ctx, name, mx, my - 6.0, "600 10px system-ui, sans-serif", "#9ce4ff");
-                }
-            }
         }
     }
 
     // 6. Layer: Highway Corridors
     if layer_corridors {
         for (name, pts) in HIGHWAY_CORRIDORS {
+            let _ = name;
             draw_poly_fill_stroke(
                 &ctx,
                 pts,
@@ -920,20 +927,13 @@ fn redraw_canvas() {
                 None,
                 Some(("rgba(198, 92, 232, 0.78)", 2.0)),
             );
-            if zoom >= 5.8 {
-                let mid = pts[pts.len() / 2];
-                let (mx, my) = project_to_screen(mid.0, mid.1, center_lat, center_lon, zoom, css_w, css_h);
-                if mx > 20.0 && my > 20.0 && mx < css_w - 20.0 && my < css_h - 20.0 {
-                    draw_halo_label(&ctx, name, mx, my + 11.0, "700 9.5px system-ui, sans-serif", "#f3d4ff");
-                }
-            }
         }
     }
 
     // 7. Layer: 1834–1866 Historical Survey Routes
     if layer_history {
         let _ = ctx.set_line_dash(&js_sys::Array::of2(&6.0.into(), &4.0.into()));
-        for (name, pts) in HISTORY_1834_TRACKS {
+        for (_name, pts) in HISTORY_1834_TRACKS {
             draw_poly_fill_stroke(
                 &ctx,
                 pts,
@@ -945,37 +945,14 @@ fn redraw_canvas() {
                 None,
                 Some(("#e8712a", 2.6)),
             );
-            if zoom >= 6.0 {
-                let mid = pts[pts.len() / 2];
-                let (mx, my) = project_to_screen(mid.0, mid.1, center_lat, center_lon, zoom, css_w, css_h);
-                draw_halo_label(&ctx, name, mx, my - 8.0, "700 10.5px Georgia, serif", "#ffd6a8");
-            }
         }
         let _ = ctx.set_line_dash(&js_sys::Array::new());
     }
 
-    // 8. Layer: First Nations Custodial Country
-    if layer_civics {
-        for (label, lat, lon) in CUSTODIAL_COUNTRY_LABELS {
-            let (sx, sy) = project_to_screen(*lat, *lon, center_lat, center_lon, zoom, css_w, css_h);
-            if sx > 24.0 && sy > 24.0 && sx < css_w - 24.0 && sy < css_h - 24.0 {
-                draw_halo_label(
-                    &ctx,
-                    label,
-                    sx,
-                    sy,
-                    "italic 700 11px Georgia, serif",
-                    "#ffe9a6",
-                );
-            }
-        }
-    }
-
-    // 9. Layer: 150 Webizen Spatial Zones & Surveyed OSM Bounds
+    // 8. Layer: 150 Webizen Spatial Zones & Surveyed OSM Bounds (drawn & claimed first!)
     if layer_zones || layer_history {
         AUS_MAP.with(|m| {
             let st = m.borrow();
-            let mut occupied_labels: Vec<(f64, f64)> = Vec::new();
             let mut sorted: Vec<&MapFeature> = st
                 .features
                 .iter()
@@ -990,7 +967,6 @@ fn redraw_canvas() {
                 .collect();
             sorted.sort_by(|a, b| b.priority.cmp(&a.priority));
 
-            // Draw OSM survey bounding footprints when zoomed in >= 11.2
             if zoom >= 11.2 {
                 for f in &sorted {
                     if let Some((minlat, minlon, maxlat, maxlon)) = f.bounds {
@@ -1044,17 +1020,13 @@ fn redraw_canvas() {
 
                 let show_lbl = is_sel
                     || is_hov
-                    || (f.priority >= 95 && zoom >= 4.0)
-                    || (f.priority >= 80 && zoom >= 6.2)
-                    || zoom >= 9.5;
+                    || (f.priority >= 96 && zoom >= 4.2)
+                    || (f.priority >= 82 && zoom >= 6.5)
+                    || zoom >= 9.8;
                 if show_lbl {
-                    let clash = !is_sel
-                        && !is_hov
-                        && occupied_labels
-                            .iter()
-                            .any(|(ox, oy)| (ox - sx).abs() < 92.0 && (oy - sy).abs() < 18.0);
-                    if !clash {
-                        occupied_labels.push((sx, sy));
+                    let ly = sy - r - 6.0;
+                    let can_draw = claim_label(&mut occupied_labels, sx, ly, 148.0, 22.0, is_sel || is_hov);
+                    if can_draw {
                         let short = if f.title.chars().count() > 30 && !is_sel && !is_hov {
                             let s: String = f.title.chars().take(28).collect();
                             format!("{s}…")
@@ -1065,7 +1037,7 @@ fn redraw_canvas() {
                             &ctx,
                             &short,
                             sx,
-                            sy - r - 5.0,
+                            ly,
                             if is_sel {
                                 "700 11.5px system-ui, sans-serif"
                             } else {
@@ -1077,6 +1049,63 @@ fn redraw_canvas() {
                 }
             }
         });
+    }
+
+    // 9. Decluttered Secondary Overlay Labels (Custodial Country, Bioregions, Rivers, Highways, History)
+    if layer_civics && zoom >= 4.8 {
+        for (label, lat, lon) in CUSTODIAL_COUNTRY_LABELS {
+            let (sx, sy) = project_to_screen(*lat, *lon, center_lat, center_lon, zoom, css_w, css_h);
+            if claim_label(&mut occupied_labels, sx, sy, 152.0, 22.0, false) {
+                draw_halo_label(&ctx, label, sx, sy, "italic 700 11px Georgia, serif", "#ffe9a6");
+            }
+        }
+    }
+    if layer_biomes && zoom >= 5.2 && zoom <= 11.5 {
+        AUS_MAP.with(|m| {
+            let st = m.borrow();
+            for b in &st.biomes {
+                let (sx, sy) = project_to_screen(
+                    b.wgs84_anchor.lat_deg,
+                    b.wgs84_anchor.lon_deg,
+                    center_lat,
+                    center_lon,
+                    zoom,
+                    css_w,
+                    css_h,
+                );
+                let ly = sy - 14.0;
+                if claim_label(&mut occupied_labels, sx, ly, 160.0, 22.0, false) {
+                    draw_halo_label(&ctx, &b.name, sx, ly, "600 10.5px system-ui, sans-serif", "#d8ffe2");
+                }
+            }
+        });
+    }
+    if layer_history && zoom >= 6.4 {
+        for (name, pts) in HISTORY_1834_TRACKS {
+            let mid = pts[pts.len() / 2];
+            let (mx, my) = project_to_screen(mid.0, mid.1, center_lat, center_lon, zoom, css_w, css_h);
+            if claim_label(&mut occupied_labels, mx, my - 8.0, 150.0, 20.0, false) {
+                draw_halo_label(&ctx, name, mx, my - 8.0, "700 10.5px Georgia, serif", "#ffd6a8");
+            }
+        }
+    }
+    if layer_hydro && zoom >= 5.8 {
+        for (name, pts) in RIVER_POLYLINES {
+            let mid = pts[pts.len() / 2];
+            let (mx, my) = project_to_screen(mid.0, mid.1, center_lat, center_lon, zoom, css_w, css_h);
+            if claim_label(&mut occupied_labels, mx, my - 6.0, 136.0, 20.0, false) {
+                draw_halo_label(&ctx, name, mx, my - 6.0, "600 10px system-ui, sans-serif", "#9ce4ff");
+            }
+        }
+    }
+    if layer_corridors && zoom >= 6.5 {
+        for (name, pts) in HIGHWAY_CORRIDORS {
+            let mid = pts[pts.len() / 2];
+            let (mx, my) = project_to_screen(mid.0, mid.1, center_lat, center_lon, zoom, css_w, css_h);
+            if claim_label(&mut occupied_labels, mx, my + 11.0, 140.0, 20.0, false) {
+                draw_halo_label(&ctx, name, mx, my + 11.0, "700 9.5px system-ui, sans-serif", "#f3d4ff");
+            }
+        }
     }
 
     // 10. Live 3D Explorer Beacon

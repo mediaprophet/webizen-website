@@ -405,17 +405,30 @@ pub(super) async fn fetch_catchment_textures(
                                     candidates.push(format!("{dist_root}{name}"));
                                 }
                             } else {
+                                let foliage_only_dist = url.contains("bursaria-spinosa");
                                 let (dist_names, preview_names): (&[&str], &[&str]) = match role {
                                     1 => (
-                                        &["foliage-normal.png", "bark-normal.png"],
+                                        if foliage_only_dist {
+                                            &["foliage-normal.png"]
+                                        } else {
+                                            &["foliage-normal.png", "bark-normal.png"]
+                                        },
                                         &["previews/bark-normal.png"],
                                     ),
                                     2 => (
-                                        &["foliage-orm.png", "bark-orm.png"],
+                                        if foliage_only_dist {
+                                            &["foliage-orm.png"]
+                                        } else {
+                                            &["foliage-orm.png", "bark-orm.png"]
+                                        },
                                         &["previews/bark-orm.png"],
                                     ),
                                     _ => (
-                                        &["foliage-albedo.png", "bark-albedo.png"],
+                                        if foliage_only_dist {
+                                            &["foliage-albedo.png"]
+                                        } else {
+                                            &["foliage-albedo.png", "bark-albedo.png"]
+                                        },
                                         &["previews/bark-albedo.png"],
                                     ),
                                 };
