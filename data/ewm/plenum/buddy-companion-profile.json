@@ -33,8 +33,8 @@
     "scene_asset_id": "cotter-buddy-border-collie",
     "cotter_10d_url": "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d",
     "world_expansion_10d_url": "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d",
-    "sha256": "0abc8c645794a8d28c9bdf6694cb17cc9dac9cc1ab90ef068124b9cbc0686e4c",
-    "bytes": 3700160,
+    "sha256": "7bc48e8080118c3fa8aff4c0779fb337dbf87c6594659c9b7a871123525f6bba",
+    "bytes": 3700352,
     "vertices": 26373,
     "container_format": "holographic-10d-v2",
     "holo_section": "0x0306",
@@ -156,7 +156,7 @@
         "CampChairRest",
         "FriendlyHeadTiltGreet"
       ],
-      "source_repo": "C:/github/eco-intent/canis-lupus-familiaris-border-collie"
+      "source_repo": "https://github.com/intenteco/canis-lupus-familiaris-border-collie"
     }
   },
   "ik_targets": {

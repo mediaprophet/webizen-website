@@ -7,8 +7,8 @@
     {
       "id": "canberra-reference-terrain",
       "url": "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d",
-      "sha256": "bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de",
-      "bytes": 1946992,
+      "sha256": "0bb8f66404f00a80ad1f5684c6a5e62cabb2570b5be211566fc26baedee5d0a2",
+      "bytes": 1955968,
       "colour": [
         1,
         1,
@@ -23,7 +23,7 @@
   "triangle_count": 33462,
   "totals": {
     "assets": 1,
-    "bytes": 1946992,
+    "bytes": 1955968,
     "vertices": 16992,
     "triangles": 33462
   },

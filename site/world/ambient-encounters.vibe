@@ -40,12 +40,12 @@ let startle_speed_mps = 1.25;
 
 let magpie_slug = "ambient-gymnorhina-family";
 let magpie_url = "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d";
-let magpie_sha256 = "4cd23a25f05b8f979b870c3ee64d089b4778b5cd0011449950610b9ead863fad";
+let magpie_sha256 = "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906";
 
 let kangaroo_graze_slug = "ambient-macropus-graze";
 let kangaroo_graze_url = "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d";
-let kangaroo_graze_sha256 = "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c";
+let kangaroo_graze_sha256 = "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc";
 
 let kangaroo_play_slug = "ambient-macropus-play";
 let kangaroo_play_url = "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d";
-let kangaroo_play_sha256 = "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c";
+let kangaroo_play_sha256 = "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc";

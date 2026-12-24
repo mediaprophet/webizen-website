@@ -93,8 +93,8 @@ pub mod pack_host {
             .expect("geometry/water-surface.10d present");
         let mesh = qualia_core_db::render::compile_10d::decode_10d_mesh(geom)
             .expect("valid Holographic 10D v2 water surface");
-        assert_eq!(mesh.positions.len(), 903);
-        assert_eq!(mesh.triangles.len(), 1536);
+        assert_eq!(mesh.positions.len(), 2567);
+        assert_eq!(mesh.triangles.len(), 4800);
         let q42 = bundle
             .get("ontology/hydrology.q42")
             .expect("ontology/hydrology.q42 present");

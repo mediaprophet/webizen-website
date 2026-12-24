@@ -4,7 +4,7 @@
     {
       "id": "cotter-terrain",
       "url": "/intenteco/cotter-bend-terrain/dist/variants/cotter-terrain-gis-b48f0dd1491f.10d",
-      "sha256": "b48f0dd1491f1956cd46ab0d9dcb3b7e48d3b35ff94db5c3660190c61e1594ae",
+      "sha256": "85730c2c8eaa673e494d1738dec8a4abc3ab0b9b4c38dbcea03c7b7029aeaa45",
       "colour": [
         1,
         1,
@@ -15,7 +15,7 @@
     {
       "id": "cotter-road",
       "url": "/intenteco/cotter-bend-terrain/dist/variants/cotter-road-gis-4a23a0d1cf11.10d",
-      "sha256": "4a23a0d1cf1178b9f5445196cb1c694effc747fbc6eba812e7e5cddd4f900352",
+      "sha256": "c69c96c831d4c8baa6b622639917d0fc317ff54dc1704d3714ffa76ef7a47fc4",
       "colour": [
         1,
         1,
@@ -26,7 +26,7 @@
     {
       "id": "cotter-river",
       "url": "/intenteco/cotter-bend-river/dist/variants/cotter-river-gis-f031820d7b10.10d",
-      "sha256": "f031820d7b10837b6cb1459b27a194773666593ac1fe6b82490be8cd5a18f69f",
+      "sha256": "e0fb60e9d5948e4392182de59017a474a3cf65b42b09258af4256693e5902fc1",
       "colour": [
         1,
         1,
@@ -37,7 +37,7 @@
     {
       "id": "cotter-commons-rig-workshop",
       "url": "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d",
-      "sha256": "b8f4a04bc518fb2a37f0b9be0d368f5452f8017edaa7e91143955d313ff79f15",
+      "sha256": "3c799f638829009aac499e9784f90435392d9e4ce12a78e27503d45402b4e2d0",
       "colour": [
         1,
         1,
@@ -88,7 +88,7 @@
     {
       "id": "cotter-offgrid-solar-battery-station",
       "url": "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d",
-      "sha256": "e96000b64782824d604a5409d147a19964eca53d79aedab1c286cbd69578567d",
+      "sha256": "a8913f8afdff65b563e3fe87413534befac7716fd8590b34d32a84e31ded6af6",
       "colour": [
         1,
         1,
@@ -158,7 +158,7 @@
     {
       "id": "cotter-community-mesh-comms-mast",
       "url": "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d",
-      "sha256": "c2c93dd7b3c4e2ac80df9d6eeb4f71a572032cd8ed2447a590be9d8e502dfbc6",
+      "sha256": "56c61c66d267c2616ab3fdea36850b54f4dab4420ffd3ed17f2d66e0ea2ac020",
       "colour": [
         1,
         1,
@@ -209,7 +209,7 @@
     {
       "id": "cotter-touring-campervan",
       "url": "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
-      "sha256": "0040816b7216027643d1d8a0c425a70371b57f1fe0043598b1da9c05b132e29a",
+      "sha256": "98515d8d2abec8702e1dc119b3a694e89b640a8f7871ef36ba0a73cb60a47734",
       "colour": [
         1,
         1,
@@ -279,7 +279,7 @@
     {
       "id": "cotter-rover-field-utility-4wd",
       "url": "/poiesis/rover-field-utility-4wd/dist/rover-field-utility-4wd-pbr.10d",
-      "sha256": "b4652fb29d5f271866fdd3a6e4a4191d9c1c61fbe215c93a28ea8d43bc6f10b2",
+      "sha256": "a0c613fca7f8936a13f46908097425532ee1db64e271941562a16958c102c218",
       "colour": [
         1,
         1,
@@ -311,7 +311,7 @@
     {
       "id": "cotter-camp-route-marker",
       "url": "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d",
-      "sha256": "b91e6673647298f5674ffcb6de6a3f3d0c93f34aab6dd484aea0c11ee24c47eb",
+      "sha256": "6f3184f9888cd5d85d5662d6b1514f98b9281a9d2857dd40eadb9c1a782f8125",
       "colour": [
         1,
         1,
@@ -381,7 +381,7 @@
     {
       "id": "cotter-eucalyptus-melliodora",
       "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
-      "sha256": "cd19296e36d34bd55d27b42ed0d046ec53177cf167dcb8f42d6abb27c3ee32d1",
+      "sha256": "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde",
       "colour": [
         1,
         1,
@@ -5334,7 +5334,7 @@
     {
       "id": "cotter-eucalyptus-dalrympleana",
       "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
-      "sha256": "32046fec5bf301535aea7a50d58a5bc209720fb9ad1fb8543f609acc84d1df0d",
+      "sha256": "b7838ba978c8ade5d4af02b7b9e1425d6e588459c2133f24169a8685d7effe87",
       "colour": [
         1,
         1,
@@ -6088,7 +6088,7 @@
     {
       "id": "cotter-acacia-pycnantha",
       "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
-      "sha256": "be6f7d83b80ea20ec1c700c2aa1878a7f9a251b0606139bc1b859658fee63189",
+      "sha256": "9ac147ea24b6b47720129bd0e9c62bd8f072b739bedc1d9c85f62524d9960026",
       "colour": [
         1,
         1,
@@ -9141,7 +9141,7 @@
     {
       "id": "cotter-themeda-triandra",
       "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
-      "sha256": "ea9f21ddf2629094e03dd2e698afc19a4c1e0689cd418666dd1a680f32edb744",
+      "sha256": "0811918b227731c91bea36a0924dc3c6c49ba6df50a3cbe3975f4d37f5a4f8ed",
       "colour": [
         1,
         1,
@@ -12346,7 +12346,7 @@
     {
       "id": "cotter-lomandra-longifolia",
       "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
-      "sha256": "d179a39f40cb61813ec9dcaa435bc7cdb3ea5527b22afdb03c6cbd19fe1f372f",
+      "sha256": "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4",
       "colour": [
         1,
         1,
@@ -15285,7 +15285,7 @@
     {
       "id": "cotter-macropus-giganteus",
       "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-      "sha256": "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c",
+      "sha256": "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc",
       "colour": [
         1,
         1,
@@ -15564,7 +15564,7 @@
     {
       "id": "cotter-macropus-giganteus-bounder",
       "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-      "sha256": "6361be6ac3308b5fcca91a6156a112a7ba2e1492e8413e5087ff53872188e03c",
+      "sha256": "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc",
       "colour": [
         1,
         1,
@@ -15691,7 +15691,7 @@
     {
       "id": "cotter-wallabia-bicolor",
       "url": "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d",
-      "sha256": "513be71892b6ddb412aa179dc22de586331e4ece67704df21f5f48cb89dc13ea",
+      "sha256": "401740a352774d1c691669a7c2dd28b737ec4f57aa18cb87cca1d0404c0c9894",
       "colour": [
         1,
         1,
@@ -15818,7 +15818,7 @@
     {
       "id": "cotter-vombatus-ursinus",
       "url": "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d",
-      "sha256": "6ffe3dbaf0c513febf1d8e54ca9cb5a86a89e122f0d9d9b563b0d1bba44294ea",
+      "sha256": "bff9803357d2b320bfcfc47dbc9ded6e3d319efa271edfcff18d1745b635e068",
       "colour": [
         1,
         1,
@@ -15945,7 +15945,7 @@
     {
       "id": "cotter-cacatua-galerita",
       "url": "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d",
-      "sha256": "d99d708f8292844b04ffdc28670b3a8e3e18c79cc89e8474c9a1617b24ddd4b2",
+      "sha256": "aa9e764aa457e726a9ec433bb28d8de9a6b3838676c94ac3bd9abab4f96ca532",
       "colour": [
         1,
         1,
@@ -16110,7 +16110,7 @@
     {
       "id": "cotter-dacelo-novaeguineae",
       "url": "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d",
-      "sha256": "a3914f0293b4cbe03e494843d4f60958d46e76a413f44acf4aa311367da6f51d",
+      "sha256": "c77913125ced755a45920369c496f5c5ede015a09816087a79d1c1420371fa2a",
       "colour": [
         1,
         1,
@@ -16218,7 +16218,7 @@
     {
       "id": "cotter-gymnorhina-tibicen",
       "url": "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
-      "sha256": "4cd23a25f05b8f979b870c3ee64d089b4778b5cd0011449950610b9ead863fad",
+      "sha256": "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906",
       "colour": [
         1,
         1,
@@ -16459,7 +16459,7 @@
     {
       "id": "cotter-corvus-coronoides",
       "url": "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d",
-      "sha256": "1ba24425955c4ee80e161d55fdba292aad4e323b881fa7f9288358a46f464960",
+      "sha256": "8c0b9bb27c4ff998e846e5bd096e816e42c947e0e0b7e5161b137c8122103de4",
       "colour": [
         1,
         1,
@@ -16624,7 +16624,7 @@
     {
       "id": "cotter-malurus-cyaneus-male",
       "url": "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d",
-      "sha256": "87b89b9b6dabe1e35fc4d18b7d211792c5c0965423524fd8b3f219f280296df7",
+      "sha256": "04cb7c67d076a034547ac15e7c0c71ab861cf8fedc7811b6643b81e7a7aba5a9",
       "colour": [
         1,
         1,
@@ -16713,7 +16713,7 @@
     {
       "id": "cotter-malurus-cyaneus-female",
       "url": "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d",
-      "sha256": "87b89b9b6dabe1e35fc4d18b7d211792c5c0965423524fd8b3f219f280296df7",
+      "sha256": "04cb7c67d076a034547ac15e7c0c71ab861cf8fedc7811b6643b81e7a7aba5a9",
       "colour": [
         1,
         1,
@@ -16916,7 +16916,7 @@
     {
       "id": "cotter-ornithorhynchus-anatinus",
       "url": "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d",
-      "sha256": "9be6b8d536b1a7a4eec3c322b54c8956f6ec4b2dba997addf759c238108342d2",
+      "sha256": "f8c8c5feb2caa6a1f5f5143d4e825fef9ca9b136bdc4d5104bf799494a7f2f15",
       "colour": [
         1,
         1,
@@ -17043,7 +17043,7 @@
     {
       "id": "cotter-cotter-picnic-shelter",
       "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
-      "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
+      "sha256": "6da1bb132b6576780c941255408e6d935974f0138484f7bd920dc155af36e57f",
       "colour": [
         1,
         1,
@@ -17132,7 +17132,7 @@
     {
       "id": "car-passat-b7--gold",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-gold-820594d422b1.10d",
-      "sha256": "820594d422b1cbf618ed34f3a475724319a394884d345353882b61d1a2f5630b",
+      "sha256": "eafd6e1544fec5575951a11c3f17ae56bd42bc5be867b5a4a9af3ab1bdb4f87a",
       "colour": [
         1.0,
         1.0,
@@ -17160,12 +17160,12 @@
           ]
         }
       ],
-      "bytes": 891072
+      "bytes": 898048
     },
     {
       "id": "car-passat-b7--glass",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-glass-d9d51e36719c.10d",
-      "sha256": "d9d51e36719c90c9f829c06550c1e34bb82a6412dd6b827971814b09057152f0",
+      "sha256": "16c3b7bdb07f9ed6e0cd373d6a38a8811d7ebeb114cef1d3c36cb92dcf7b7d76",
       "colour": [
         1.0,
         1.0,
@@ -17193,12 +17193,12 @@
           ]
         }
       ],
-      "bytes": 451840
+      "bytes": 458752
     },
     {
       "id": "car-passat-b7--chrome",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-chrome-388927dc9466.10d",
-      "sha256": "388927dc94662541cb136bb63fa66183e8c4d19626020d80120600908e0082bb",
+      "sha256": "1d0d10636f52a4fd3be42a62029da940a95deceafa0d9beaea3f54d02cb4c435",
       "colour": [
         1.0,
         1.0,
@@ -17226,12 +17226,12 @@
           ]
         }
       ],
-      "bytes": 1118656
+      "bytes": 1125632
     },
     {
       "id": "car-passat-b7--trim",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-trim-b297bf678926.10d",
-      "sha256": "b297bf678926dc7ae65f55b36705eaeeba778e0db69a881b4c1a37788887897f",
+      "sha256": "2159e03c36520785d08ec1899f1064b3f2550e7fd267eef558bb01fb926bd95d",
       "colour": [
         1.0,
         1.0,
@@ -17259,12 +17259,12 @@
           ]
         }
       ],
-      "bytes": 2108992
+      "bytes": 2115968
     },
     {
       "id": "car-passat-b7--rubber",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-rubber-8bca686fbc3d.10d",
-      "sha256": "8bca686fbc3d75b319523d8ac3010f32f866ce0e26da3a481dd1c3f1e9d1bd86",
+      "sha256": "14362dda7bdf8532614e8b3148a078d67a71432fe6f6b057317faf62171e508f",
       "colour": [
         1.0,
         1.0,
@@ -17292,12 +17292,12 @@
           ]
         }
       ],
-      "bytes": 942080
+      "bytes": 949056
     },
     {
       "id": "car-passat-b7--brake",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-brake-961a32e282f3.10d",
-      "sha256": "961a32e282f35c21a325ffb43818c283bda41256a31f5970be79d7fd9ebf8407",
+      "sha256": "3ee5920beed5cfa04b1ca12553b0648c69c836d1294e45cbe68fb44368fdfa3c",
       "colour": [
         1.0,
         1.0,
@@ -17325,12 +17325,12 @@
           ]
         }
       ],
-      "bytes": 199872
+      "bytes": 206848
     },
     {
       "id": "car-passat-b7--alloy",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-alloy-bfe63285dc87.10d",
-      "sha256": "bfe63285dc87f98cc3711d2483ab3f7bcdf34a1d3c244804e22108afe46e7b4d",
+      "sha256": "526aca3edad20117ff8c3d01395cb52e5c8e5c4fa4621ce1892526bf0aadb7cb",
       "colour": [
         1.0,
         1.0,
@@ -17358,12 +17358,12 @@
           ]
         }
       ],
-      "bytes": 945216
+      "bytes": 952192
     },
     {
       "id": "car-passat-b7--red",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-red-8eaeea273ba8.10d",
-      "sha256": "8eaeea273ba8e6520287c8856b19f17bdb23855bad4eb01473d4d3f79a07fd93",
+      "sha256": "a750a7604db3fe6213ff08a6abc1e921818e3d0f9b2652b05ce639468047221b",
       "colour": [
         1.0,
         1.0,
@@ -17391,12 +17391,12 @@
           ]
         }
       ],
-      "bytes": 414848
+      "bytes": 421824
     },
     {
       "id": "car-passat-b7--lamp",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-lamp-b2c1acc6f780.10d",
-      "sha256": "b2c1acc6f7800a6dbb13e55937ba81027a19ea2b7f5ce1f784d2c1869f71c1e9",
+      "sha256": "6446c4d3d0ce8d916a062a6b1747814602fb2c079b6a0d5bf54ddf21b1819978",
       "colour": [
         1.0,
         1.0,
@@ -17424,12 +17424,12 @@
           ]
         }
       ],
-      "bytes": 261888
+      "bytes": 268800
     },
     {
       "id": "car-passat-b7--plate",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-plate-c6b1f8f33fe7.10d",
-      "sha256": "c6b1f8f33fe7324c5f440ea3c328360734b517beac33b2a3a2247397c3e8d238",
+      "sha256": "a2d806b33f8c07c8895f81b29e428ff5da39bbc5fd31b10fa316b1a7e18c05a7",
       "colour": [
         1.0,
         1.0,
@@ -17457,12 +17457,12 @@
           ]
         }
       ],
-      "bytes": 229184
+      "bytes": 236160
     },
     {
       "id": "car-passat-b7--lamp-interior",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d",
-      "sha256": "9ee4261f2dd0289bde3a0446b3dec0d7004efd612fdd938527f2591c2ddd8328",
+      "sha256": "7d08b05493002686c5463353af95b22f1e2f003537f835bb9b28437d8af388d7",
       "colour": [
         1.0,
         1.0,
@@ -17490,12 +17490,12 @@
           ]
         }
       ],
-      "bytes": 772672
+      "bytes": 779584
     },
     {
       "id": "car-passat-b7--projector",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-projector-c808478e4382.10d",
-      "sha256": "c808478e438242eb3dd4814e22a1377e1aed77b364646ad87e06ba50bbdfe286",
+      "sha256": "d5d317c5a39e90d2305c8a4c35754496f1bb91847c590cf3b3d7b999f55ceb8b",
       "colour": [
         1.0,
         1.0,
@@ -17523,12 +17523,12 @@
           ]
         }
       ],
-      "bytes": 393408
+      "bytes": 400384
     },
     {
       "id": "car-passat-b7--roofbox-base",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-roofbox-base-0ad5a988c913.10d",
-      "sha256": "0ad5a988c913d76b3d951785c0829ec8881c0463b85c5e4f4fcfb5e9955678db",
+      "sha256": "964a1b784b781cb8d070eccac62b0fd24a80a1c1ff16048c854ee508d1dfb63c",
       "colour": [
         1.0,
         1.0,
@@ -17556,12 +17556,12 @@
           ]
         }
       ],
-      "bytes": 205952
+      "bytes": 212864
     },
     {
       "id": "car-passat-b7--roofbox",
       "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-roofbox-edf0f83154d5.10d",
-      "sha256": "edf0f83154d5ecc79a672de8ff0844fcd1549de615fa6620affaa179c3fd028d",
+      "sha256": "18d4f33b7e67a995ae76a998082f60ab1e871e2ae29b5a3ccbe57772b7230910",
       "colour": [
         1.0,
         1.0,
@@ -17589,12 +17589,12 @@
           ]
         }
       ],
-      "bytes": 105280
+      "bytes": 112192
     },
     {
       "id": "cotter-community-grounds-hall",
       "url": "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d",
-      "sha256": "ff20f362d2bf155db4e10904ae83d6f5393cd3a1395edbf127ec21d3ac6c7c9d",
+      "sha256": "7a9b4d6a9c6bd39c6566cd7b3637bdd02e641674dd4d23b3a4d8c93ec0f2ad20",
       "colour": [
         1.0,
         1.0,
@@ -17626,7 +17626,7 @@
     {
       "id": "cotter-community-grounds-garden",
       "url": "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d",
-      "sha256": "9afaa7d34f3ef9ca6c0401c4dad41d1fbc12e983ac3dcf0774a5f366ab999822",
+      "sha256": "58f42a23b48eb7278c87a961d710583edae00d940202de01733a5813f261cc6a",
       "colour": [
         1.0,
         1.0,
@@ -17658,7 +17658,7 @@
     {
       "id": "player-explorer-male",
       "url": "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d",
-      "sha256": "8645eee1a005bde3a136a9b8ff90dc8187b7fdbcebd439756ab803ae52a4ae83",
+      "sha256": "fd4e77803f691faa2e02b0fec216c46d09ecd28ec2b21d8a23c0ce4f817cd7f6",
       "colour": [
         1.0,
         1.0,
@@ -17690,7 +17690,7 @@
     {
       "id": "player-explorer-female",
       "url": "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d",
-      "sha256": "dcdeb30eca08c77d62bd8f47dd90f0c44ac8be0508e726cdee6658230e4b7857",
+      "sha256": "a887da19fe5144d149f11c1311f9a4a1739ed76d1560424c7828c83311f14185",
       "colour": [
         1.0,
         1.0,
@@ -17722,7 +17722,7 @@
     {
       "id": "cotter-river-granite-boulder-cluster",
       "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
-      "sha256": "84e4eaca87ae109da35b72296be6d7f3f37c608495c9045fce6571b07a0ad1f7",
+      "sha256": "b63035922ac4170619ebecf0331123a380eae426f9c410d9d5f4860e533651e6",
       "colour": [
         1.0,
         1.0,
@@ -19023,12 +19023,12 @@
           ]
         }
       ],
-      "bytes": 41920
+      "bytes": 42496
     },
     {
       "id": "cotter-river-cobble-shingle-bar",
       "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-river-cobbles-55f04457b8bc.10d",
-      "sha256": "55f04457b8bc8418c30f05b7578cb49a3a7ebefbca23165ace4f3b533bbed76b",
+      "sha256": "040376c3186d2c56e6565c3048fb918e4b936497a1336fbf5b3504693a54a0a7",
       "colour": [
         1.0,
         1.0,
@@ -20063,12 +20063,12 @@
           ]
         }
       ],
-      "bytes": 27456
+      "bytes": 28416
     },
     {
       "id": "cotter-river-riffle-foam-rocks",
       "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-ironstone-rock-da6b489d4315.10d",
-      "sha256": "da6b489d431565b7ed93840f2f6b037c184f87efea188cd4d9d5d467df13e2c6",
+      "sha256": "5420f55409047c7b643ab88471efd14ef7cc6e2cbbedd160d4b21560a2637391",
       "colour": [
         1.0,
         1.0,
@@ -20723,12 +20723,12 @@
           ]
         }
       ],
-      "bytes": 34880
+      "bytes": 35328
     },
     {
       "id": "cotter-buddy-border-collie",
       "url": "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d",
-      "sha256": "0abc8c645794a8d28c9bdf6694cb17cc9dac9cc1ab90ef068124b9cbc0686e4c",
+      "sha256": "7bc48e8080118c3fa8aff4c0779fb337dbf87c6594659c9b7a871123525f6bba",
       "placements": [
         {
           "id": "buddy-field-studio-camp",
@@ -20754,7 +20754,7 @@
     {
       "id": "cotter-strepera-graculina",
       "url": "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d",
-      "sha256": "5542373a4ea27d721ab04816ff4bc64dac1c2650d273460dc0869805a83e75bf",
+      "sha256": "23db615627e5c9db79ee0d941d4beac6d0a6551957044944ddf8187e068a6dea",
       "placements": [
         {
           "id": "currawong-fs-a",
@@ -20837,7 +20837,7 @@
     {
       "id": "cotter-ptilonorhynchus-violaceus",
       "url": "/intenteco/ptilonorhynchus-violaceus/dist/ptilonorhynchus-violaceus-pbr.10d",
-      "sha256": "5a8b79034d44aa1bf39ee72130c67bbea008b96483cd40fccd0499475aa3a16e",
+      "sha256": "c07936dd6d22f9545ba3449457436f8f4d17a501611e42acfe38e51f4da9619a",
       "placements": [
         {
           "id": "bowerbird-male-bower",
@@ -20882,7 +20882,7 @@
     {
       "id": "cotter-platycercus-elegans",
       "url": "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d",
-      "sha256": "141613c436d6332d91bb4b5cf28f6d04f7399356be487c8aef8d00b0b686cb13",
+      "sha256": "2556d56a311bf9e3dcd7a8fdc0638e86f8d929241abccc5e10062731687b802a",
       "placements": [
         {
           "id": "crimson-rosella-fs-1",
@@ -20965,7 +20965,7 @@
     {
       "id": "cotter-platycercus-eximius",
       "url": "/intenteco/platycercus-eximius/dist/platycercus-eximius-pbr.10d",
-      "sha256": "9c16e4219b296c26ce7f92c14d1163f438fc68f79a0b1cf6ab426b4dd3ce58f2",
+      "sha256": "ded32688393bbf374451fec804672e059652d8c64f5cdffc7f32ddc032c8ee4d",
       "placements": [
         {
           "id": "eastern-rosella-fs-1",
@@ -21029,7 +21029,7 @@
     {
       "id": "cotter-trichoglossus-moluccanus",
       "url": "/intenteco/trichoglossus-moluccanus/dist/trichoglossus-moluccanus-pbr.10d",
-      "sha256": "3931178c5b48c561b1cfbd532f204168eb2995b0d0ad3be71b90ad3ffb9472a9",
+      "sha256": "d65ebf334ab5b186e1745b54491f2d13e14724d4c2c38bc96cc356ca7a316d8a",
       "placements": [
         {
           "id": "lorikeet-wattle-1",
@@ -21112,7 +21112,7 @@
     {
       "id": "cotter-eolophus-roseicapilla",
       "url": "/intenteco/eolophus-roseicapilla/dist/eolophus-roseicapilla-pbr.10d",
-      "sha256": "a4604d2da4cd581537a75ea60a3793cc9245a233d5afddf48aee954f2f68360e",
+      "sha256": "e20d90f897dd1c449dd080c4b47c7dea016eabc83c2a4c9af1e875abcdb30e44",
       "placements": [
         {
           "id": "galah-fs-1",
@@ -21195,7 +21195,7 @@
     {
       "id": "cotter-callocephalon-fimbriatum",
       "url": "/intenteco/callocephalon-fimbriatum/dist/callocephalon-fimbriatum-pbr.10d",
-      "sha256": "0bdfcfdec6c36b1fddbf24f19e32f63834370c8a5eda6a0ed4e3abf3c762c542",
+      "sha256": "e79e138c96e79fba1baec75c05621d9798c65d0197dbbe00d1d02a693d034b69",
       "placements": [
         {
           "id": "gang-gang-euc-1",
@@ -21240,7 +21240,7 @@
     {
       "id": "cotter-aquila-audax",
       "url": "/intenteco/aquila-audax/dist/aquila-audax-pbr.10d",
-      "sha256": "2ac1529d69cd6e882507bd5794cd4c7a5ce9c44a0b668af8ad60c6ee46e6796a",
+      "sha256": "f941e7492fe2b0065bd1bd75024edca559226e49050589a49d4d226ea0d4ee7e",
       "placements": [
         {
           "id": "wedgetail-soar-1",
@@ -21285,7 +21285,7 @@
     {
       "id": "cotter-cygnus-atratus",
       "url": "/intenteco/cygnus-atratus/dist/cygnus-atratus-pbr.10d",
-      "sha256": "25d4d5e0be5a405d331acbaf4935b676bc5abffed39dc651b1c974c882d21f14",
+      "sha256": "472d28030bff7dfe3da24b2329b803f868ab835b62ab4858693421ee6585dea9",
       "placements": [
         {
           "id": "black-swan-river-1",
@@ -21330,7 +21330,7 @@
     {
       "id": "cotter-phascolarctos-cinereus",
       "url": "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-pbr.10d",
-      "sha256": "6eaa4e7a90fe6d52d0acda0008d840a12842e4bbca3071d3d02b7e5b60214104",
+      "sha256": "155010cb8925d46a551b3e5c0cbf70cf83171787598b4037f5a0a96128d3ea61",
       "placements": [
         {
           "id": "koala-euc-fs",
@@ -21375,7 +21375,7 @@
     {
       "id": "cotter-trichosurus-vulpecula",
       "url": "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d",
-      "sha256": "ae16d7159262155046b8e3a76b32b8629dc784e4636b7643a475906b76f08aa7",
+      "sha256": "17d7eb04aa8a073386ced2b7ddfe730ff8aee4c552d5f7fafd0e0976113a5287",
       "placements": [
         {
           "id": "brushtail-joey-shelter",
@@ -21420,7 +21420,7 @@
     {
       "id": "cotter-pseudocheirus-peregrinus",
       "url": "/intenteco/pseudocheirus-peregrinus/dist/pseudocheirus-peregrinus-pbr.10d",
-      "sha256": "269af354c35f2903d53036aad4bca3339fb16f860de23accea80e1e5485e5b78",
+      "sha256": "e31681ecb95c8c9e0cee17f94faa96ab86931501e3bc0ebaf2a9364927e1dd32",
       "placements": [
         {
           "id": "ringtail-wattle-1",
@@ -21465,7 +21465,7 @@
     {
       "id": "cotter-tachyglossus-aculeatus",
       "url": "/intenteco/tachyglossus-aculeatus/dist/tachyglossus-aculeatus-pbr.10d",
-      "sha256": "577cd5fa1dc698c54cf85ac932347d06215f6a33d46e3af907a5802b029b79c4",
+      "sha256": "33e1b8e00cfe63a6260a4f2b16b9b1c8425a8df7eaf12ab12af626bc5fa493c3",
       "placements": [
         {
           "id": "echidna-fs-edge",
@@ -21510,7 +21510,7 @@
     {
       "id": "cotter-osphranter-rufus",
       "url": "/intenteco/osphranter-rufus/dist/osphranter-rufus-pbr.10d",
-      "sha256": "70d97c77f96b06953210c619b425677640ae092f9318948f89e13a791d3a8642",
+      "sha256": "72b6f01a50d21413884b095887c16a53c1f036195534ce9bdd9482a60bc58834",
       "placements": [
         {
           "id": "red-roo-valley-1",
@@ -21555,7 +21555,7 @@
     {
       "id": "cotter-canis-dingo",
       "url": "/intenteco/canis-dingo/dist/canis-dingo-pbr.10d",
-      "sha256": "e900eac6b4ea96f2d29a68737f0d334b79a79c1346bc7a511a46dcbdd0a15125",
+      "sha256": "1ea86347b445e6959d5d50efc3ee9a6d17deae71bf89fa09f70c4ff7820d6e51",
       "placements": [
         {
           "id": "dingo-ridge-patrol",
@@ -21581,7 +21581,7 @@
     {
       "id": "cotter-peugeot-306-cabriolet-red",
       "url": "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
-      "sha256": "d43b4a052ef505aa34b51ea423bd5b74b19565902dd0c984127e9dc58be28e25",
+      "sha256": "0a1faa70e5ecf9c4656de1980d7f2e2fbcf712a01c9980d60252871d7bbc6d44",
       "placements": [
         {
           "id": "era-car-peugeot-306",
@@ -21607,7 +21607,7 @@
     {
       "id": "cotter-subaru-liberty-wagon-1996-white",
       "url": "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
-      "sha256": "66562efdc603f4a47e43b99a766d32b39a52cadfd3f33a76b6d5b4ef5442f799",
+      "sha256": "223c64939de85f41b2d6e24bb36a208e1e2b5d15f58026517c618d2eb9737a53",
       "placements": [
         {
           "id": "era-car-subaru-liberty-96",
@@ -21633,7 +21633,7 @@
     {
       "id": "cotter-volvo-xc70-2006-grey",
       "url": "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
-      "sha256": "b42856515c28f6110b59773e52f3b38cfa229d490c99e3bf9c292ca7a3a4b56d",
+      "sha256": "fdd3eee3e546d9e1f23fcb7d5068dfbf05dd33bc73daf7d816bb0c424e343325",
       "placements": [
         {
           "id": "era-car-volvo-xc70-06",
@@ -21659,7 +21659,7 @@
     {
       "id": "cotter-audi-a4-avant-2009-silver",
       "url": "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
-      "sha256": "025203ae44d133f75883222881ef2ebc848643793d20e49663606ce13953aad7",
+      "sha256": "3ed37d70fd43b3c8ab0e02e0e36f38c701ecc512bf8290d05d29a3af95644ee5",
       "placements": [
         {
           "id": "era-car-audi-a4-avant-09",
@@ -21685,8 +21685,8 @@
     {
       "id": "cotter-dome-tent",
       "url": "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
-      "sha256": "788cd53b41f038101fb7ed08b622b2db2e5b7a8efcde0d0e89462c3a174e2618",
-      "bytes": 214400,
+      "sha256": "965d4f433cb95bbb2f9aa8971946cdcda99143910396e11aba0af711df079fac",
+      "bytes": 214656,
       "colour": [
         1.0,
         1.0,
@@ -21718,8 +21718,8 @@
     {
       "id": "cotter-bbq-shelter",
       "url": "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
-      "sha256": "7dd207850c066f8c2a61b43fed9d2c6fef7977999c5ce90274f5595cbca00504",
-      "bytes": 271232,
+      "sha256": "5693058ebeeb90b91c382b3ab0a5a587b2d7195f18b64e2bfa7b165209fe2c38",
+      "bytes": 271424,
       "colour": [
         1.0,
         1.0,
@@ -21770,8 +21770,8 @@
     {
       "id": "cotter-river-access-steps",
       "url": "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d",
-      "sha256": "43936e0e398365d38deea57574539a4fd87c503462cd37ec50e65cc76d1c181b",
-      "bytes": 56000,
+      "sha256": "c8cb33ec888f9e102d7595f2d756ec35464ba4bddd548cbce9b229cf96f91201",
+      "bytes": 59712,
       "colour": [
         1.0,
         1.0,
@@ -21803,8 +21803,8 @@
     {
       "id": "cotter-casuarina-cunninghamiana",
       "url": "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
-      "sha256": "81b2d133e5f0f438ed279fe6695cda80ec7c6cbc930f8eed00435bc176d3b11f",
-      "bytes": 1383808,
+      "sha256": "fcc1e32e00b737e8f98d4ac06e441646480bdbd5cb2754e7abd3f8664e1b1e7c",
+      "bytes": 1384000,
       "colour": [
         1.0,
         1.0,
@@ -21874,8 +21874,8 @@
     {
       "id": "cotter-anas-superciliosa",
       "url": "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
-      "sha256": "4267123176d2a5703ce7c431935299cc090d6a75ea653c24fe2b09e4f7671d99",
-      "bytes": 2320640,
+      "sha256": "e02c129815d40fdd9de848f7568c7e5ef25e308dc5afc44248c2bbfb168ccad7",
+      "bytes": 2320896,
       "colour": [
         1.0,
         1.0,
@@ -21947,8 +21947,8 @@
       "title": "1980s Vintage Jayco Wind-Up Camper",
       "role": "camp-shelter",
       "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d",
-      "sha256": "36903009079cdf153ddb9595039ba3b78833e034c2384bf473dc04c5e1397f6a",
-      "bytes": 182016,
+      "sha256": "b3a25743e02ad45e74184fee07f19ded8cb3cf992bb6648da30079921f5703df",
+      "bytes": 195328,
       "vertices": 5812,
       "triangles": 2980,
       "colour": [

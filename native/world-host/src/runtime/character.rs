@@ -75,29 +75,29 @@ pub struct CharacterAssetDescriptor {
 
 pub const ASSET_LOD0: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_LOD0_URL,
-    sha256: "955ba0ec440cefc809f60647f8a83d512df43d4d0637f6a93a6d296637fb04bc",
-    bytes: 119_608,
+    sha256: "262af3778a55113ef2a21813451f1167ba9862740bb951a58c35687877c17825",
+    bytes: 140_800,
     triangle_count: 7_432,
 };
 
 pub const ASSET_LOD1: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_LOD1_URL,
-    sha256: "ccd2ab2eca7aa13a87682e42992e4fdb8f5d20c455865ac932e749cd1932db87",
-    bytes: 69_992,
+    sha256: "ebe7f0db2d86fb4c69c3b96668af89e266c826be78edf58cbfcffb8bb09a98bd",
+    bytes: 91_136,
     triangle_count: 3_616,
 };
 
 pub const ASSET_LOD2: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_LOD2_URL,
-    sha256: "eb4d9bae38d73ab275758cf1bcf97f3c402cbb6ba34e99c879cd28cd7cfa8e80",
-    bytes: 35_824,
+    sha256: "76146f1ccb6faeeb17e0b3b80ac6461389b83b2e1e0563fe9e53936be8eeadac",
+    bytes: 50_560,
     triangle_count: 1_900,
 };
 
 pub const ASSET_ANATOMY_XRAY: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_ANATOMY_XRAY_URL,
-    sha256: "fe3b32d4a9e9d695db5084d294b7ad813b3ff604e90bec16e71b9fe1446d0657",
-    bytes: 101_512,
+    sha256: "947652868a52901d7706252ff46fda214441ad787c5b4c7f00cbb44edbb38b49",
+    bytes: 133_184,
     triangle_count: 5_088,
 };
 
@@ -1467,7 +1467,7 @@ mod tests {
             let desc = select_character_asset(tier, AnatomyXRayMode::AnatomyXRay);
             assert_eq!(desc.url, HOMO_SAPIENS_ANATOMY_XRAY_URL);
             assert_eq!(desc.triangle_count, 5_088);
-            assert_eq!(desc.bytes, 101_512);
+            assert_eq!(desc.bytes, 133_184);
         }
         assert_eq!(
             select_character_asset_url_for_tier_id("tier-a", AnatomyXRayMode::Integument),

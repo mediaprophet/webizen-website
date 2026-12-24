@@ -423,8 +423,8 @@ mod tests {
         let raw = std::fs::read(&hmc_path)
             .unwrap_or_else(|e| panic!("failed to read {}: {e}", hmc_path.display()));
         let water = water_from_bytes(&raw).expect("valid lush-woodland-water.hmc");
-        assert_eq!(water.positions.len(), 903 * 3);
-        assert_eq!(water.indices.len(), 1536 * 3);
+        assert_eq!(water.positions.len(), 2567 * 3);
+        assert_eq!(water.indices.len(), 4800 * 3);
         let hyd = water.hydrology.expect("embedded hydrology.q42");
         assert_eq!(hyd.regime, "river");
         assert_eq!(hyd.profile, "eucalyptus_blackwater");

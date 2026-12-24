@@ -267,7 +267,7 @@
           "preview": "/poiesis/cotter-picnic-shelter/previews/three-quarter-view-assumed.png",
           "alt": "Gabled picnic shelter model",
           "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
-          "sha256": "e77ecc889f18ee4d03019cc8519004f9cb22c92592d7a6293968688bb4e470c3",
+          "sha256": "6da1bb132b6576780c941255408e6d935974f0138484f7bd920dc155af36e57f",
           "owner": "https://github.com/qualia-poiesis/cotter-picnic-shelter",
           "iri": "https://webizen.au/scenes/cotter/cotter-picnic-shelter"
         }

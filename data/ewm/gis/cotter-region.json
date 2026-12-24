@@ -5106,7 +5106,7 @@
         {
           "id": "cotter-banksia-integrifolia",
           "url": "/intenteco/banksia-integrifolia/dist/banksia-integrifolia-pbr.10d",
-          "sha256": "fbb652cfdf9369327c0a5280e2731efac74065885be8716d2ede078e897a8a26",
+          "sha256": "420652f64ff4cc795a19904319d322c99cfc9135d716ed41e26ad7cb31502905",
           "colour": [
             1,
             1,
@@ -6639,7 +6639,7 @@
         {
           "id": "cotter-bursaria-spinosa",
           "url": "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-pbr.10d",
-          "sha256": "c809a5db70907d6c42bf3ce9e7bb9c3d99029f49a90949c687a79ca37a5ec75b",
+          "sha256": "cc820a99d79e589a5f488b47da7bfb39f244b765d25ab8f1a3ba5217d31780de",
           "colour": [
             1,
             1,
@@ -8362,7 +8362,7 @@
         {
           "id": "cotter-poa-labillardierei",
           "url": "/intenteco/poa-labillardierei/dist/poa-labillardierei-pbr.10d",
-          "sha256": "bcf38e94f0f6c7f42ede9edc92f4a7ea26170c2125d2a82008843f25ad734921",
+          "sha256": "f19f658746b3dd760ed17c763533fd67c33a453223373a2b596aec63aae216e7",
           "colour": [
             1,
             1,
@@ -10085,7 +10085,7 @@
         {
           "id": "cotter-chrysocephalum-apiculatum",
           "url": "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum-pbr.10d",
-          "sha256": "b70c92778621858d55e4b7fd3d21084438642de77505937f3e55ee033134348c",
+          "sha256": "6c2a3077a0184bbc359e9f9911bd74d8d65e65d53f771735a2519d6092fa244a",
           "colour": [
             1,
             1,
@@ -11238,7 +11238,7 @@
         {
           "id": "cotter-wahlenbergia-capillaris",
           "url": "/intenteco/wahlenbergia-gloriosa/dist/wahlenbergia-gloriosa-pbr.10d",
-          "sha256": "3dd35f41aa8cfbacc73c9f69a2c4307bbdac5f6aec259347ef00f18656fafdc6",
+          "sha256": "b9d688a6b1b4605990bda870bc5d2071c39847f2e05afdf848bde6f510126402",
           "colour": [
             1,
             1,
@@ -12210,7 +12210,7 @@
         {
           "id": "cotter-community-civic-hall",
           "url": "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d",
-          "sha256": "ff20f362d2bf155db4e10904ae83d6f5393cd3a1395edbf127ec21d3ac6c7c9d",
+          "sha256": "7a9b4d6a9c6bd39c6566cd7b3637bdd02e641674dd4d23b3a4d8c93ec0f2ad20",
           "colour": [
             1,
             1,
@@ -12242,7 +12242,7 @@
         {
           "id": "cotter-community-grounds-growing-station",
           "url": "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d",
-          "sha256": "9afaa7d34f3ef9ca6c0401c4dad41d1fbc12e983ac3dcf0774a5f366ab999822",
+          "sha256": "58f42a23b48eb7278c87a961d710583edae00d940202de01733a5813f261cc6a",
           "colour": [
             1,
             1,
@@ -12274,7 +12274,7 @@
         {
           "id": "cotter-farmers-market-harvest-stall",
           "url": "/poiesis/farmers-market-harvest-stall/dist/farmers-market-harvest-stall-pbr.10d",
-          "sha256": "3a70d4162ee6a5a29a78f61dffccac6c1fc0ab064a069efc3a84d05875dd325a",
+          "sha256": "2962d36981b67b5438c8275c5c9a63840fad69e4574186ba2cf0bcb38146891b",
           "colour": [
             1,
             1,
@@ -12325,7 +12325,7 @@
         {
           "id": "cotter-windpump-water-tank-tower",
           "url": "/poiesis/windpump-water-tank-tower/dist/windpump-water-tank-tower-pbr.10d",
-          "sha256": "43758f0d739b3248a31b73c8759be4fdb86bd5c5fb7d5694f3a22e5ff63585e6",
+          "sha256": "f7428874fbc86ba8ca07ed2c178038fcd855037a8c7cc6b1fdd4db62224e9d38",
           "colour": [
             1,
             1,
@@ -12376,7 +12376,7 @@
         {
           "id": "cotter-timber-storage-barn",
           "url": "/poiesis/timber-storage-barn/dist/timber-storage-barn-pbr.10d",
-          "sha256": "b6fbced231c0e7927141c1bb49f31391f0344e07440e71461682134faf0c9e84",
+          "sha256": "6a96d08d8cb88c84fc3d490da5528f2a0a862cd2f954fde31985555b32bb5106",
           "colour": [
             1,
             1,
@@ -12408,7 +12408,7 @@
         {
           "id": "cotter-foldout-camp-shelter-trailer",
           "url": "/poiesis/foldout-camp-shelter-trailer/dist/foldout-camp-shelter-trailer-pbr.10d",
-          "sha256": "e6dbceeac857d6d4e71d2671ebe4df3b485177a463cad4ca2b4d7925e5cfeccb",
+          "sha256": "af10f44fbbe3bac092488fe6aaee4ee175b9f921c5cc6bd422883f01306e7348",
           "colour": [
             1,
             1,
@@ -12468,7 +12468,7 @@
         {
           "id": "cotter-timber-truss-footbridge",
           "url": "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge-pbr.10d",
-          "sha256": "cd1846219967fd3af4b74edc297e3216db5ad045928879763b86019e55fe18cb",
+          "sha256": "97e6063d3cadde3adf1635214f3f78c6dd043731788f87a23da141147af46d65",
           "colour": [
             1,
             1,
@@ -12500,7 +12500,7 @@
         {
           "id": "cotter-eucalyptus-camaldulensis",
           "url": "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-pbr.10d",
-          "sha256": "9eb8d35ef6e32b5cf7f5c3e23dce70a94995f8984d220d45a9af371dbb2624c6",
+          "sha256": "f23d0a2c002a58842d78a603f55768e2e7796c02b9318c889d4b5e8cabfe2c48",
           "colour": [
             1,
             1,
@@ -14793,7 +14793,7 @@
         {
           "id": "cotter-dicksonia-antarctica",
           "url": "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica-pbr.10d",
-          "sha256": "f3e38791d74271ac3008d77c44fc18b5edaabb254b541fc991039e373c2074e6",
+          "sha256": "c38073aa3041972e14e5930618311d0bedff9cc6f9059c9a9c8b63cb4df66382",
           "colour": [
             1,
             1,

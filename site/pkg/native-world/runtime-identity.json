@@ -3,17 +3,17 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 13730770,
-    "sha256": "81808c9ce5d6efd46ce029012f9a535ac0ad663eaee3a9f7b8209ab63b109455"
+    "bytes": 13718857,
+    "sha256": "8d1583a0f5f5ca323223546ec1b46b49db1fd252712641b106d9722312bfc87c"
   },
-  "generated_loader_sha256": "0627a1544542a68ced9a8b67cebf22f0af062a32138a899271020b0f96a93111",
-  "host_source_fingerprint": "81a29f5ebe51dfc6053069849cc94dda12e57fdb9f428cfe8d70b31f1eee32ff",
+  "generated_loader_sha256": "be62ad506c4fe11753dd244429123be384072eb620f9d702f83b88cd22b0a1d1",
+  "host_source_fingerprint": "dd4fc04630229f74ea93b6d97be80b921d37dd3273e9c5021f06f7381ce519a2",
   "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
     "revision": "08692d68dfcf3017c57196ddb680480165305b47",
     "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 08692d68dfcf3017c57196ddb680480165305b47",
-    "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
+    "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
     "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
     "resolved_crates": [
       {
@@ -166,11 +166,11 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "983330604fce6b1ccbb7a9356ca31bd6408ea1b2",
+    "revision": "c97dba1574bc3423f7749afc33ae50b1449f38d8",
     "tracked_dirty": [],
     "untracked_source_files": [],
-    "source_fingerprint": "52b688f348a8073f4f5a88e9b120a7836239d4a36c72eb8f20469e45fadac9ef",
+    "source_fingerprint": "dfd102b6bdfde1bad5cedcfbdd57dab19c7e4d3142492a2968bbbfae05a5fe52",
     "source_file_count": 4110
   },
-  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 }

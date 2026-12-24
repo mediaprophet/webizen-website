@@ -126,6 +126,54 @@ fn humancentrichealth_asset_spec(organ: &str) -> (String, String) {
     }
 }
 
+/// Verified SHA-256 pins for every discrete `humancentrichealth/anatomyAtlas-*` `*-hero-v2-emf.10d`
+/// organ container (`WP-48`, `WP-50`, `INST-01`), including bilateral `lung-left`/`lung-right`
+/// and `kidney-left`/`kidney-right`.
+fn humancentrichealth_expected_sha256(asset_id: &str) -> &'static str {
+    match asset_id {
+        "humancentrichealth-adult-male-hero" => {
+            "d01aa03b91473b51739324490a5b209c1fd113fd88f7952abbb350591b5854aa"
+        }
+        "humancentrichealth-organ-heart" => {
+            "9175947bdb3225feed5e6d98f23d86599da5f4edac119020a0ee1f979157be22"
+        }
+        "humancentrichealth-organ-brain" => {
+            "b8ffbffc4f5c1d9ed4399a2d143654a958f619a6831b8e22fadecc1f15f13922"
+        }
+        "humancentrichealth-organ-lung-left" => {
+            "89eb975df22fa552335839f9ae3cb5bd4efdb6332af21024400f584ddc1b3cb4"
+        }
+        "humancentrichealth-organ-lung-right" => {
+            "b5cdc1c4851710518c8083ca17a576bae3524bdf9cad4ae58d260d50b23c69ad"
+        }
+        "humancentrichealth-organ-resp-lungs" => {
+            "7fdc7207d309125e389d2ea779a95e7c40c9ce2427a4be8a62261860e80472ab"
+        }
+        "humancentrichealth-organ-liver" => {
+            "cb09a15af91710df15a72d3c2fed2c47dbdac13c51c5d5a2c8e837ccacc5ab58"
+        }
+        "humancentrichealth-organ-kidney-left" => {
+            "27b1b62aa0d20351aa7af0117eb89f14e7968fdb1f7c1cb13c7353b1cdc13df5"
+        }
+        "humancentrichealth-organ-kidney-right" => {
+            "b5150f407e9d78fc427b282ae9c6af25d52c53b23c948987ea1112b9738a8080"
+        }
+        "humancentrichealth-organ-uro-kidney" => {
+            "536a8b92ed49c385de2feb0a1befa07b9d5833d599e733d0a23c3da5f3b1a061"
+        }
+        "humancentrichealth-organ-spine" => {
+            "10fb8d158312f506571e8f1220c37d4094781f72b5ee2f7aaa2f8a78b583d9f4"
+        }
+        "humancentrichealth-organ-ribcage" => {
+            "6cf931d94375e44f7cf33792a541ea988d0eece3bcc8d1fe7fdbb3c3e557c995"
+        }
+        "humancentrichealth-organ-pelvis" => {
+            "3f7913f4a25bcd6632f73f51357238c6440401f09c0cfa32aca1b22aeceefd1b"
+        }
+        _ => "",
+    }
+}
+
 /// Resolve all clinical `.10d` organ assets for `organ`, mounting **both** bilateral halves
 /// simultaneously when `"lungs"` (`lung-left` + `lung-right`) or `"kidneys"` (`kidney-left` +
 /// `kidney-right`) is requested (`WP-48`).
@@ -7229,90 +7277,107 @@ fn request_humancentrichealth_anatomy_stream(
     scale_h: f64,
 ) {
     let organ_label = clean_anatomy_organ_slug(organ).replace('-', " ");
-    let (asset_id, url) = humancentrichealth_asset_spec(organ);
+    let specs = humancentrichealth_asset_specs(organ);
     let allowlist = super::admission::default_allowlist();
-    if !super::admission::is_allowed_asset_url(&url, &allowlist) {
-        let msg = format!("Anatomical organ URL blocked by source allowlist ({organ_label}).");
-        text("native-anatomy-organ-status", &msg);
-        text("native-world-status", &msg);
-        return;
+    let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
+    let mut to_stream: Vec<Asset> = Vec::new();
+    let mut all_mounted = true;
+
+    for (asset_id, url) in specs {
+        if !super::admission::is_allowed_asset_url(&url, &allowlist) {
+            let msg = format!("Anatomical organ URL blocked by source allowlist ({organ_label}).");
+            text("native-anatomy-organ-status", &msg);
+            text("native-world-status", &msg);
+            return;
+        }
+        let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
+        let mounted = if w.resident_js_assets.is_some() {
+            has_scene_asset && super::dynamic_world::resident_has_id(w, &asset_id)
+        } else {
+            has_scene_asset
+        };
+        if mounted {
+            continue;
+        }
+        all_mounted = false;
+        let already_inflight = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if br.anatomy_stream_inflight.contains(&asset_id) {
+                true
+            } else {
+                br.anatomy_stream_inflight.insert(asset_id.clone());
+                false
+            }
+        });
+        if already_inflight {
+            continue;
+        }
+        to_stream.push(Asset {
+            id: asset_id.clone(),
+            url,
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: humancentrichealth_expected_sha256(&asset_id).to_string(),
+            placements: vec![super::instances::Placement {
+                id: asset_id,
+                translation: target_pos,
+                rotation: rot,
+                scale: [scale_h, scale_h, scale_h],
+            }],
+        });
     }
-    let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
-    let mounted = if w.resident_js_assets.is_some() {
-        has_scene_asset && super::dynamic_world::resident_has_id(w, &asset_id)
-    } else {
-        has_scene_asset
-    };
-    if mounted {
+
+    if all_mounted {
         text(
             "native-anatomy-organ-status",
             &format!("Active anatomical focus: {organ_label}"),
         );
         return;
     }
-    let already_inflight = PLAY_BRIDGE.with(|b| {
-        let mut br = b.borrow_mut();
-        if br.anatomy_stream_inflight.contains(&asset_id) {
-            true
-        } else {
-            br.anatomy_stream_inflight.insert(asset_id.clone());
-            false
-        }
-    });
-    if already_inflight {
+    if to_stream.is_empty() {
         return;
     }
     text(
         "native-anatomy-organ-status",
         &format!("Streaming anatomical organ ({organ_label})..."),
     );
-    let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
-    let asset = Asset {
-        id: asset_id.clone(),
-        url,
-        colour: [1.0, 1.0, 1.0, 1.0],
-        sha256: String::new(),
-        placements: vec![super::instances::Placement {
-            id: asset_id.clone(),
-            translation: target_pos,
-            rotation: rot,
-            scale: [scale_h, scale_h, scale_h],
-        }],
-    };
     let s = state.clone();
     let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
     wasm_bindgen_futures::spawn_local(async move {
-        let res = super::dynamic_world::fetch_and_mount_dynamic_mesh(
-            "humancentrichealth-anatomy",
-            asset,
-            0,
-            &s,
-            &dw,
-        )
-        .await;
-        PLAY_BRIDGE.with(|b| {
-            b.borrow_mut().anatomy_stream_inflight.remove(&asset_id);
-        });
-        match res {
-            Ok(_) => {
-                let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
-                    let br = b.borrow();
-                    (br.vehicle.clone(), br.wildlife_clock_s)
-                });
-                if let Ok(mut w) = s.try_borrow_mut() {
-                    let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
-                    flush_resident_instances(&mut w);
-                }
-                let ok_msg = format!("Active anatomical focus: {organ_label}");
-                text("native-anatomy-organ-status", &ok_msg);
+        let mut any_err = false;
+        for asset in to_stream {
+            let aid = asset.id.clone();
+            let res = super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                "humancentrichealth-anatomy",
+                asset,
+                0,
+                &s,
+                &dw,
+            )
+            .await;
+            PLAY_BRIDGE.with(|b| {
+                b.borrow_mut().anatomy_stream_inflight.remove(&aid);
+            });
+            if res.is_err() {
+                any_err = true;
             }
-            Err(_) => {
-                let err_msg = format!(
-                    "Could not load anatomical organ ({organ_label}) — check connection or select another system."
-                );
-                text("native-anatomy-organ-status", &err_msg);
-                text("native-world-status", &err_msg);
+        }
+        if !any_err {
+            let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                (br.vehicle.clone(), br.wildlife_clock_s)
+            });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+                flush_resident_instances(&mut w);
             }
+            let ok_msg = format!("Active anatomical focus: {organ_label}");
+            text("native-anatomy-organ-status", &ok_msg);
+        } else {
+            let err_msg = format!(
+                "Could not load anatomical organ ({organ_label}) — check connection or select another system."
+            );
+            text("native-anatomy-organ-status", &err_msg);
+            text("native-world-status", &err_msg);
         }
     });
 }
@@ -10404,6 +10469,33 @@ mod tests {
             kidneys_url,
             "https://raw.githubusercontent.com/humancentrichealth/anatomyAtlas-kidney-left/main/dist/kidney-left-hero-v2-emf.10d"
         );
+        let bilateral_lungs = humancentrichealth_asset_specs("lungs");
+        assert_eq!(bilateral_lungs.len(), 2);
+        assert_eq!(bilateral_lungs[0].0, "humancentrichealth-organ-lung-left");
+        assert_eq!(bilateral_lungs[1].0, "humancentrichealth-organ-lung-right");
+        let bilateral_kidneys = humancentrichealth_asset_specs("kidneys");
+        assert_eq!(bilateral_kidneys.len(), 2);
+        assert_eq!(bilateral_kidneys[0].0, "humancentrichealth-organ-kidney-left");
+        assert_eq!(bilateral_kidneys[1].0, "humancentrichealth-organ-kidney-right");
+        for (aid, _) in [
+            humancentrichealth_asset_spec("adult-male"),
+            humancentrichealth_asset_spec("heart"),
+            humancentrichealth_asset_spec("brain"),
+            humancentrichealth_asset_spec("lung-left"),
+            humancentrichealth_asset_spec("lung-right"),
+            humancentrichealth_asset_spec("resp-lungs"),
+            humancentrichealth_asset_spec("liver"),
+            humancentrichealth_asset_spec("kidney-left"),
+            humancentrichealth_asset_spec("kidney-right"),
+            humancentrichealth_asset_spec("uro-kidney"),
+            humancentrichealth_asset_spec("spine"),
+            humancentrichealth_asset_spec("ribcage"),
+            humancentrichealth_asset_spec("pelvis"),
+        ] {
+            let pin = humancentrichealth_expected_sha256(&aid);
+            assert_eq!(pin.len(), 64, "missing 64-hex SHA-256 pin for {aid}");
+            assert!(pin.bytes().all(|b| b.is_ascii_hexdigit()));
+        }
         assert!(is_explorer_tim_subject(""));
         assert!(is_explorer_tim_subject("explorer-tim"));
         assert!(is_explorer_tim_subject("tim"));
