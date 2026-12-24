@@ -3,11 +3,11 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 14934749,
-    "sha256": "7ea304621d783299096a4028107d2d427565fb03b112ad7f10c60bb4d9819b7d"
+    "bytes": 15028006,
+    "sha256": "8200345ddfb05572226b6151afe6babd89e0608e63d288f0bc78723a4f987181"
   },
-  "generated_loader_sha256": "b3031f5012319a333a6640420f6c02240008703aa78dc2ca8e48420201e9536c",
-  "host_source_fingerprint": "0011c3bb694bf0ee138549139506dfd21f6eead90ce3db37c728efb33dda638b",
+  "generated_loader_sha256": "d3692f049310a30df8261982665f3ed7187a8c3c2d44fc688a00093a8fddb5d1",
+  "host_source_fingerprint": "b70a9ba9f987bb183bedd06ad3921869812c4aa370e3e44cf6c8ff2213b40e25",
   "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",

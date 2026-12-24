@@ -109,17 +109,17 @@ fn has_staged_or_admitted_10d(sha256: &str) -> bool {
 }
 
 const DEFAULT_TERRAIN_LOD0_URL: &str =
-    "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m-lod0.10d";
+    "/intenteco/cotter-bend-terrain/dist/variants/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d";
 const DEFAULT_TERRAIN_LOD0_SHA: &str =
-    "7b36d3fb49b746eb780781d464986e4e64e551cddb889697331d0d2cb30b9b2f";
-const DEFAULT_TERRAIN_LOD0_BYTES: u64 = 7_375_288;
+    "35a7b88a71da162efb5a6639760981634d368b5eb7fcf193a4798ca8c455fd37";
+const DEFAULT_TERRAIN_LOD0_BYTES: u64 = 7_384_576;
 const DEFAULT_TERRAIN_LOD0_TRIS: u64 = 115_200;
 
 const DEFAULT_TERRAIN_LOD1_URL: &str =
-    "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m-lod1.10d";
+    "/intenteco/cotter-bend-terrain/dist/variants/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d";
 const DEFAULT_TERRAIN_LOD1_SHA: &str =
-    "5cfe9b46cd0bfc18ff2ae256d0b1f78d211da179a6b993d7e77d24d4ec6a362f";
-const DEFAULT_TERRAIN_LOD1_BYTES: u64 = 1_851_896;
+    "b36efdd2ac99e75a1d8f66c9b2635c07afa94c07d14ba43b672ff671ab81321a";
+const DEFAULT_TERRAIN_LOD1_BYTES: u64 = 1_861_184;
 const DEFAULT_TERRAIN_LOD1_TRIS: u64 = 28_800;
 
 const DEFAULT_ROADS_URL: &str =
@@ -1223,14 +1223,17 @@ impl Default for CatchmentTerrainSpec {
     }
 }
 
-/// Keep the mobile and WebGL2 tiers on the compact terrain so the
-/// campsite and nearby ecology have room in the resident geometry budget.
+/// Use full 115,200-triangle GIS DEM (`lod0`) on desktop/laptop WebGPU (`TierA` and `TierB`)
+/// and reserve compact `lod1` for mobile/WebGL2 (`TierC`).
 pub fn select_catchment_terrain_for_tier<'a>(
     tier_id: &str,
     spec: &'a CatchmentTerrainSpec,
 ) -> (&'static str, &'static str, &'a str, &'a str, u64, u64) {
     let norm = tier_id.trim().to_ascii_lowercase();
-    if !matches!(norm.as_str(), "tier-a" | "tiera" | "tier_a" | "a") {
+    if !matches!(
+        norm.as_str(),
+        "tier-a" | "tiera" | "tier_a" | "a" | "tier-b" | "tierb" | "tier_b" | "b"
+    ) {
         (
             CATCHMENT_TERRAIN_LOD1_ID,
             "lod1",
@@ -1354,19 +1357,22 @@ pub fn select_species_lod_asset(
 pub fn select_species_lod_asset_excluding(
     species: &SpeciesCatalogEntry,
     target_lod: selection::LodLevel,
-    rhizosphere_active: bool,
+    _rhizosphere_active: bool,
     excluded_shas: &BTreeSet<String>,
 ) -> Option<SpeciesLodAsset> {
     let canonical = canonical_species_lod_asset(species);
-    let candidates: [Option<SpeciesLodAsset>; 5] = if rhizosphere_active
-        && species.kingdom.eq_ignore_ascii_case("flora")
-        && target_lod != selection::LodLevel::Lod2
+    let is_flora = species.kingdom.eq_ignore_ascii_case("flora");
+    // For botanical taxa with `aboveground_lod1`, `aboveground-lod1.10d` carries the complete
+    // leafy canopy (31k+ foliar triangles, textured with `foliage-{albedo,normal,orm}.png`) and
+    // clean root-collar truncation (`y >= -0.42 m`), whereas `<slug>.10d` and `lod2.10d` carry
+    // the 4.8k/2.5k leafless branch-and-subterranean-root skeleton (`y = -5.4 m`).
+    let candidates: [Option<SpeciesLodAsset>; 5] = if is_flora && species.aboveground_lod1.is_some()
     {
         [
             species.aboveground_lod1.clone(),
             species.lod1.clone(),
-            canonical,
             species.lod0.clone(),
+            canonical,
             species.lod2.clone(),
         ]
     } else {
@@ -1378,36 +1384,13 @@ pub fn select_species_lod_asset_excluding(
                 species.lod1.clone(),
                 species.lod2.clone(),
             ],
-            selection::LodLevel::Lod1 => {
-                // If an unpruned legacy `aboveground_lod1`/`lod1` file is heavier than the
-                // upgraded canonical `<species>.10d` canopy mesh (e.g. 3.4 MB vs 819 KB),
-                // prefer the compact canonical mesh so mid-range trees stream 4x faster with full leaves.
-                let prefer_canonical = canonical.as_ref().is_some_and(|canon| {
-                    canon.bytes > 0
-                        && species
-                            .aboveground_lod1
-                            .as_ref()
-                            .or(species.lod1.as_ref())
-                            .is_some_and(|l1| l1.bytes > canon.bytes)
-                });
-                if prefer_canonical {
-                    [
-                        canonical,
-                        species.aboveground_lod1.clone(),
-                        species.lod1.clone(),
-                        species.lod0.clone(),
-                        species.lod2.clone(),
-                    ]
-                } else {
-                    [
-                        species.aboveground_lod1.clone(),
-                        species.lod1.clone(),
-                        canonical,
-                        species.lod0.clone(),
-                        species.lod2.clone(),
-                    ]
-                }
-            }
+            selection::LodLevel::Lod1 => [
+                species.aboveground_lod1.clone(),
+                species.lod1.clone(),
+                canonical,
+                species.lod0.clone(),
+                species.lod2.clone(),
+            ],
             selection::LodLevel::Lod2 => [
                 species.lod2.clone(),
                 species.lod1.clone(),
@@ -2361,14 +2344,14 @@ pub(super) fn spawn_catchment_streaming_loop(
                     upsert_scene_asset(Asset {
                         id: CATCHMENT_TERRAIN_LOD0_ID.into(),
                         url: terrain_spec.lod0_url.clone(),
-                        colour: [0.32, 0.42, 0.24, 1.0],
+                        colour: [1.0, 1.0, 1.0, 1.0],
                         sha256: terrain_spec.lod0_sha256.clone(),
                         placements: Vec::new(),
                     });
                     upsert_scene_asset(Asset {
                         id: CATCHMENT_TERRAIN_LOD1_ID.into(),
                         url: terrain_spec.lod1_url.clone(),
-                        colour: [0.32, 0.42, 0.24, 1.0],
+                        colour: [1.0, 1.0, 1.0, 1.0],
                         sha256: terrain_spec.lod1_sha256.clone(),
                         placements: Vec::new(),
                     });
@@ -2457,12 +2440,13 @@ pub(super) fn spawn_catchment_streaming_loop(
 
         let mut ledger_budget = selection::TierBudget::from(&tier_budget);
         let tier_norm = tier_id.trim().to_ascii_lowercase();
-        let (min_proto_tris, instanced_draw_budget) = match tier_norm.as_str() {
-            "tier-a" | "tiera" | "tier_a" | "a" => (850_000_u64, 8_500_000_u64),
-            "tier-b" | "tierb" | "tier_b" | "b" => (520_000_u64, 5_000_000_u64),
-            _ => (280_000_u64, 2_000_000_u64),
+        let (min_proto_tris, min_proto_bytes, instanced_draw_budget) = match tier_norm.as_str() {
+            "tier-a" | "tiera" | "tier_a" | "a" => (1_200_000_u64, 384 * 1024 * 1024_u64, 18_000_000_u64),
+            "tier-b" | "tierb" | "tier_b" | "b" => (850_000_u64, 256 * 1024 * 1024_u64, 12_000_000_u64),
+            _ => (420_000_u64, 128 * 1024 * 1024_u64, 5_000_000_u64),
         };
         ledger_budget.max_triangles = ledger_budget.max_triangles.max(min_proto_tris);
+        ledger_budget.max_bytes = ledger_budget.max_bytes.max(min_proto_bytes);
         let mut ledger = selection::GpuResidencyLedger::new(ledger_budget);
         let allowlist = super::admission::default_allowlist();
         // Track lightweight `AdmittedAssetReceipt` records instead of keeping permanent
@@ -2653,9 +2637,9 @@ pub(super) fn spawn_catchment_streaming_loop(
             let mut tick_ring_partitions: BTreeMap<String, (Vec<Placement>, Vec<Placement>)> =
                 BTreeMap::new();
 
-            // 1. Pinned upgraded 600 m catchment terrain (single unified river surface is owned
-            //    exclusively by QualiaPortal's `water.wgsl` `.hmc` bundle — never mount the legacy
-            //    opaque `catchment-600m-water.10d` `mesh.wgsl` plane that caused dual-water occlusion).
+            // 1. Pinned upgraded 600 m GIS catchment terrain with untinted [1,1,1] natural PBR
+            //    albedo/normal/ORM maps (do NOT mount the untextured `cotter-bend-roads.10d`
+            //    polygon-pad/cube overlay or legacy opaque water plane).
             desired.push(selection::DesiredAsset {
                 id: terrain_id.to_string(),
                 lod_level: if terrain_lod_label == "lod1" {
@@ -2672,32 +2656,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                 StreamAssetMeta {
                     url: terrain_url.to_string(),
                     sha256: terrain_sha.to_string(),
-                    colour: [0.32, 0.42, 0.24, ground_opacity],
+                    colour: [1.0, 1.0, 1.0, ground_opacity],
                     bytes: terrain_bytes,
                     triangles: terrain_tris,
-                },
-            );
-
-            // 1b. Pinned Cotter Bend Valley Road, gravel camp access track, clearing pad,
-            //     roadside guide posts & riverbank granite boulders (conformed to catchment_height_at).
-            desired.push(selection::DesiredAsset {
-                id: CATCHMENT_ROADS_ID.to_string(),
-                lod_level: selection::LodLevel::Lod0,
-                bytes: DEFAULT_ROADS_BYTES,
-                triangles: DEFAULT_ROADS_TRIS,
-                pinned: true,
-            });
-            meta_map.insert(
-                CATCHMENT_ROADS_ID.to_string(),
-                StreamAssetMeta {
-                    url: DEFAULT_ROADS_URL.to_string(),
-                    sha256: DEFAULT_ROADS_SHA.to_string(),
-                    // `cotter-bend-roads.10d` bakes `[0.9, 0.9, 0.9]` white-grey vertices;
-                    // tint to dry Australian compacted granite/ochre gravel so the turnaround
-                    // pad beside the campsite never reads as glare or standing water.
-                    colour: [0.42, 0.35, 0.25, 1.0],
-                    bytes: DEFAULT_ROADS_BYTES,
-                    triangles: DEFAULT_ROADS_TRIS,
                 },
             );
 
@@ -2929,11 +2890,12 @@ pub(super) fn spawn_catchment_streaming_loop(
                     );
                 }
 
-                // Concurrent multi-LOD flora distance rings (`WP-45`): when placements span both
-                // near/mid (`lod0`/`lod1`) and far (`lod2`) bands simultaneously, mount `<slug>#lod2`
-                // alongside `<slug>` with disjoint placement partitions!
+                // Concurrent multi-LOD flora distance rings (`WP-45`): only split to `#lod2`
+                // for groundcover/taxa lacking `aboveground_lod1`, so canopy trees (`aboveground_lod1`)
+                // retain full leafy crowns across all distances instead of swapping to leafless `lod2`.
                 if target_lod != selection::LodLevel::Lod2
                     && sp.kingdom.eq_ignore_ascii_case("flora")
+                    && sp.aboveground_lod1.is_none()
                     && primary_sha_opt.is_some()
                 {
                     if let Some(all_ps) = species_placements.get(&sp.slug) {
@@ -3367,6 +3329,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                 let mut asset_tex_hexes = Vec::new();
 
                 let base_id = id.strip_suffix("#lod2").unwrap_or(id.as_str());
+                if id == CATCHMENT_TERRAIN_LOD0_ID || id == CATCHMENT_TERRAIN_LOD1_ID {
+                    super::register_terrain_height_grid_from_10d(&normalized);
+                }
                 if id == CATCHMENT_TERRAIN_LOD0_ID
                     || id == CATCHMENT_TERRAIN_LOD1_ID
                     || id == CATCHMENT_WATER_ID
@@ -4082,31 +4047,24 @@ mod tests {
     fn select_species_lod_asset_loads_textured_canonical_lod0_up_close_and_lod2_far_or_mobile() {
         let mut gum = sample_species_entry();
 
-        // TierA close-up (< 38 m): selects canonical textured `<species>.10d` (NOT untextured aboveground_lod1!)
+        // Canopy flora with `aboveground_lod1` selects the full leafy `aboveground-lod1.10d`
+        // across near/mid/far ranges so trees never degrade into leafless root/branch skeletons.
         let lod_near_a = select_species_effective_lod(&gum, 12.0, None, "tier-a", false);
         assert_eq!(lod_near_a, selection::LodLevel::Lod0);
         let asset_near_a = select_species_lod_asset(&gum, lod_near_a, false).expect("near lod0");
-        assert_eq!(
-            asset_near_a.url,
-            "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d"
-        );
+        assert!(asset_near_a.url.contains("aboveground-lod1.10d"));
 
-        // TierA mid-range (38..=110 m): selects aboveground_lod1 / lod1
         let lod_mid_a = select_species_effective_lod(&gum, 64.0, None, "tier-a", false);
         assert_eq!(lod_mid_a, selection::LodLevel::Lod1);
         let asset_mid_a = select_species_lod_asset(&gum, lod_mid_a, false).expect("mid lod1");
         assert!(asset_mid_a.url.contains("aboveground-lod1.10d"));
 
-        // TierA far-range (> 110 m): selects lightweight lod2
         let lod_far_a = select_species_effective_lod(&gum, 140.0, None, "tier-a", false);
         assert_eq!(lod_far_a, selection::LodLevel::Lod2);
         let asset_far_a = select_species_lod_asset(&gum, lod_far_a, false).expect("far lod2");
-        assert_eq!(
-            asset_far_a.url,
-            "/intenteco/eucalyptus-camaldulensis/dist/lods/lod2.10d"
-        );
+        assert!(asset_far_a.url.contains("aboveground-lod1.10d"));
 
-        // TierB hero (< 20 m) within budget selects textured canonical LOD0; oversized clamps to LOD1
+        // TierB hero (< 20 m) within budget selects LOD0; oversized clamps to LOD1
         assert_eq!(
             select_species_effective_lod(&gum, 14.0, None, "tier-b", false),
             selection::LodLevel::Lod0
@@ -4117,16 +4075,18 @@ mod tests {
             selection::LodLevel::Lod1
         );
 
-        // TierC / Mobile / WebGL2: < 25 m -> LOD1, >= 25 m -> LOD2
+        // TierC / Mobile / WebGL2: < 25 m -> LOD1, >= 25 m -> LOD2, still preserving leafy canopy
         assert_eq!(
             select_species_effective_lod(&gum, 16.0, None, "tier-c", false),
             selection::LodLevel::Lod1
         );
         let lod_far_c = select_species_effective_lod(&gum, 28.0, None, "tier-c", false);
         assert_eq!(lod_far_c, selection::LodLevel::Lod2);
-        assert_eq!(
-            select_species_lod_asset(&gum, lod_far_c, false).unwrap().url,
-            "/intenteco/eucalyptus-camaldulensis/dist/lods/lod2.10d"
+        assert!(
+            select_species_lod_asset(&gum, lod_far_c, false)
+                .unwrap()
+                .url
+                .contains("aboveground-lod1.10d")
         );
     }
 

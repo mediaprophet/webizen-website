@@ -1,6 +1,8 @@
 pub mod activity;
 mod admission;
 pub mod anvil_output_guard;
+#[cfg(target_arch = "wasm32")]
+mod australia_map;
 mod boot;
 pub mod camera_director;
 mod catalog;
@@ -631,7 +633,7 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
         let min_floor = if locomotion::rhizosphere_xray_active() {
             0.05
         } else {
-            crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M
+            (crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M).max(0.55)
         };
         let eye = crate::camera_boundary::orbit_eye_xyz(
             [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],

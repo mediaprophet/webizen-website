@@ -1008,24 +1008,55 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "#native-anatomy-drawer .anat-switch-btn { width: 100%; padding: 7px 11px; border-radius: 999px; border: 1px solid rgba(223, 192, 119, 0.55); background: rgba(223, 192, 119, 0.18); color: #fff4d2; font-size: 11.5px; font-weight: 700; cursor: pointer; }",
         "#native-anatomy-drawer .anat-switch-btn:hover { background: #dfc077; color: #10261f; }",
         "html.clean-view #native-anatomy-drawer { display: none !important; }",
-        "#native-atlas-drawer { position: fixed; top: 108px; right: 16px; left: auto; z-index: 13; width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 184px); overflow-y: auto; padding: 14px 16px; border-radius: 16px; background: rgba(10, 26, 21, 0.92); border: 1px solid rgba(182, 222, 196, 0.26); box-shadow: 0 20px 56px rgba(2, 10, 8, 0.72); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); color: #f4f1e6; font-size: 12px; line-height: 1.42; pointer-events: auto; overscroll-behavior: contain; }",
+        "#native-atlas-drawer { position: fixed; top: 92px; left: 16px; right: 16px; bottom: 66px; z-index: 48; width: auto; max-height: none; display: flex; flex-direction: column; overflow: hidden; padding: 12px 14px; border-radius: 18px; background: rgba(8, 22, 18, 0.95); border: 1px solid rgba(182, 222, 196, 0.32); box-shadow: 0 24px 64px rgba(2, 10, 8, 0.82); backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%); color: #f4f1e6; font-size: 12px; line-height: 1.4; pointer-events: auto; overscroll-behavior: contain; }",
         "#native-atlas-drawer[hidden] { display: none !important; }",
-        "#native-atlas-drawer .atlas-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 9px; margin-bottom: 8px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); }",
-        "#native-atlas-drawer .atlas-head h2 { margin: 0; font: 700 17px/1.15 var(--font-serif, Georgia, serif); color: #fff7df; }",
-        "#native-atlas-drawer .atlas-close { width: 26px; height: 26px; padding: 0; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(20, 58, 48, 0.85); color: #f4f1e6; font-size: 12px; line-height: 1; cursor: pointer; }",
-        "#native-atlas-drawer .atlas-intro { margin: 0 0 10px; font-size: 11px; color: #c4ddd1; }",
-        "#native-atlas-drawer .atlas-section-title { margin: 0 0 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #dfc077; }",
-        "#native-atlas-drawer .atlas-zone-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }",
-        "#native-atlas-drawer .atlas-zone-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 11px; border-radius: 11px; border: 1px solid rgba(158, 216, 199, 0.24); background: rgba(16, 46, 38, 0.84); color: #f4f7f3; text-align: left; cursor: pointer; transition: background-color 110ms ease, border-color 110ms ease, transform 110ms ease; }",
-        "#native-atlas-drawer .atlas-zone-btn:hover { background: rgba(26, 72, 58, 0.94); border-color: rgba(223, 192, 119, 0.62); transform: translateY(-1px); }",
-        "#native-atlas-drawer .atlas-zone-title { font-size: 12px; font-weight: 700; color: #fff8e6; }",
-        "#native-atlas-drawer .atlas-zone-coords { font: 500 10.5px/1.3 var(--font-mono, monospace); color: #9be6d2; }",
-        "#native-atlas-drawer .atlas-zone-note { font-size: 10.5px; line-height: 1.35; color: #cfe0d6; margin-top: 2px; }",
-        "#native-atlas-drawer .atlas-footer { padding-top: 9px; border-top: 1px solid rgba(182, 222, 196, 0.16); display: flex; flex-direction: column; gap: 6px; }",
-        "#native-atlas-drawer .atlas-footer-label { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: rgba(210, 232, 222, 0.72); }",
-        "#native-atlas-drawer .atlas-ref-links { display: flex; flex-wrap: wrap; gap: 5px; }",
-        "#native-atlas-drawer .atlas-ref-link { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.22); background: rgba(12, 32, 27, 0.72); color: #bfe3d3; font-size: 10.5px; text-decoration: none; }",
+        "#native-atlas-drawer .atlas-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); flex-shrink: 0; }",
+        "#native-atlas-drawer .atlas-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; min-width: 0; }",
+        "#native-atlas-drawer .atlas-head h2 { margin: 0; font: 700 16.5px/1.15 var(--font-serif, Georgia, serif); color: #fff7df; white-space: nowrap; }",
+        "#native-atlas-drawer .aus-preset-bar { display: flex; flex-wrap: wrap; gap: 4px; }",
+        "#native-atlas-drawer .aus-preset-pill { padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(158, 216, 199, 0.28); background: rgba(18, 52, 43, 0.85); color: #dcf4ea; font-size: 10.5px; font-weight: 600; cursor: pointer; }",
+        "#native-atlas-drawer .aus-preset-pill:hover { border-color: #dfc077; color: #fff7df; background: rgba(28, 76, 62, 0.95); }",
+        "#native-atlas-drawer .atlas-close { width: 28px; height: 28px; padding: 0; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.3); background: rgba(20, 58, 48, 0.88); color: #f4f1e6; font-size: 13px; line-height: 1; cursor: pointer; flex-shrink: 0; }",
+        "#native-atlas-drawer .aus-atlas-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 12px; }",
+        "#native-atlas-drawer .aus-atlas-sidebar { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow-y: auto; padding-right: 4px; }",
+        "#native-atlas-drawer .atlas-section-title { margin: 2px 0 1px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #dfc077; }",
+        "#native-atlas-drawer .aus-base-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }",
+        "#native-atlas-drawer .aus-base-btn { padding: 5px 6px; border-radius: 8px; border: 1px solid rgba(158, 216, 199, 0.24); background: rgba(14, 38, 32, 0.82); color: #cbe6da; font-size: 11px; font-weight: 600; cursor: pointer; }",
+        "#native-atlas-drawer .aus-base-btn.is-active { background: rgba(42, 112, 88, 0.95); border-color: #dfc077; color: #fff9e8; }",
+        "#native-atlas-drawer .aus-layers-list { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; border-radius: 10px; background: rgba(12, 33, 28, 0.72); border: 1px solid rgba(158, 216, 199, 0.16); }",
+        "#native-atlas-drawer .aus-layer-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #e6f4ed; cursor: pointer; user-select: none; }",
+        "#native-atlas-drawer .aus-layer-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }",
+        "#native-atlas-drawer .aus-era-bar { display: flex; flex-wrap: wrap; gap: 3px; }",
+        "#native-atlas-drawer .aus-era-pill { padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(158, 216, 199, 0.22); background: rgba(14, 38, 32, 0.76); color: #bfdacf; font-size: 10px; font-weight: 600; cursor: pointer; }",
+        "#native-atlas-drawer .aus-era-pill.is-active { background: rgba(131, 89, 33, 0.9); border-color: #dfc077; color: #fff8e6; }",
+        "#native-atlas-drawer .aus-search-input { width: 100%; box-sizing: border-box; padding: 6px 9px; border-radius: 8px; border: 1px solid rgba(158, 216, 199, 0.28); background: rgba(6, 18, 15, 0.86); color: #f5f9f7; font-size: 11.5px; }",
+        "#native-atlas-drawer .aus-zone-count { font-size: 10px; color: #9ed8c7; font-weight: 600; }",
+        "#native-atlas-drawer .atlas-zone-list { flex: 1; min-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 2px; }",
+        "#native-atlas-drawer .atlas-zone-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 6px 9px; border-radius: 9px; border: 1px solid rgba(158, 216, 199, 0.2); background: rgba(16, 44, 37, 0.82); color: #f4f7f3; text-align: left; cursor: pointer; }",
+        "#native-atlas-drawer .atlas-zone-btn:hover, #native-atlas-drawer .atlas-zone-btn.is-selected { background: rgba(28, 78, 63, 0.95); border-color: rgba(223, 192, 119, 0.75); }",
+        "#native-atlas-drawer .atlas-zone-title { font-size: 11.5px; font-weight: 700; color: #fff8e6; }",
+        "#native-atlas-drawer .atlas-zone-coords { font: 500 10px/1.25 var(--font-mono, monospace); color: #9be6d2; }",
+        "#native-atlas-drawer .atlas-ref-links { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 4px; border-top: 1px solid rgba(182, 222, 196, 0.14); }",
+        "#native-atlas-drawer .atlas-ref-link { display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.22); background: rgba(12, 32, 27, 0.72); color: #bfe3d3; font-size: 10px; text-decoration: none; }",
         "#native-atlas-drawer .atlas-ref-link:hover { border-color: rgba(223, 192, 119, 0.55); color: #fff4d2; }",
+        "#native-atlas-drawer .aus-map-stage { position: relative; min-width: 0; min-height: 260px; border-radius: 13px; overflow: hidden; border: 1px solid rgba(158, 216, 199, 0.28); background: #0c2233; }",
+        "#native-atlas-drawer .aus-map-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }",
+        "#native-atlas-drawer .aus-map-canvas:active { cursor: grabbing; }",
+        "#native-atlas-drawer .aus-map-controls { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 5px; z-index: 3; }",
+        "#native-atlas-drawer .aus-map-controls button { width: 32px; height: 32px; padding: 0; border-radius: 9px; border: 1px solid rgba(182, 222, 196, 0.36); background: rgba(8, 24, 20, 0.9); color: #fff7df; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }",
+        "#native-atlas-drawer .aus-map-controls button:hover { border-color: #dfc077; background: rgba(22, 62, 50, 0.96); }",
+        "#native-atlas-drawer .aus-map-inspector { position: absolute; left: 10px; bottom: 34px; max-width: min(430px, calc(100% - 20px)); padding: 10px 12px; border-radius: 12px; background: rgba(8, 22, 19, 0.93); border: 1px solid rgba(223, 192, 119, 0.48); box-shadow: 0 10px 28px rgba(0,0,0,0.6); z-index: 3; display: flex; flex-direction: column; gap: 4px; }",
+        "#native-atlas-drawer .aus-map-inspector[hidden] { display: none !important; }",
+        "#native-atlas-drawer .aus-insp-title { font-size: 13px; color: #fff6dc; }",
+        "#native-atlas-drawer .aus-insp-meta { font: 500 10.5px/1.3 var(--font-mono, monospace); color: #9be6d2; }",
+        "#native-atlas-drawer .aus-insp-note { margin: 0; font-size: 11px; color: #d8ebe2; line-height: 1.35; }",
+        "#native-atlas-drawer .aus-insp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }",
+        "#native-atlas-drawer .aus-btn-primary { padding: 5px 10px; border-radius: 8px; border: 1px solid #dfc077; background: linear-gradient(180deg, #2d7a5e, #1d5742); color: #fffaf0; font-size: 11px; font-weight: 700; cursor: pointer; }",
+        "#native-atlas-drawer .aus-btn-secondary, #native-atlas-drawer .aus-btn-link { padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(158, 216, 199, 0.32); background: rgba(16, 46, 38, 0.9); color: #d8f2e7; font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }",
+        "#native-atlas-drawer .aus-map-hudbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 10px; background: rgba(5, 14, 12, 0.86); border-top: 1px solid rgba(158, 216, 199, 0.18); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10.5px; color: #cde6dc; z-index: 2; }",
+        "#native-atlas-drawer .aus-scale-pill { padding: 1px 8px; border-left: 2px solid #9be6d2; border-right: 2px solid #9be6d2; border-bottom: 2px solid #9be6d2; font: 600 10px/1.1 var(--font-mono, monospace); color: #fff6dc; }",
+        "#native-atlas-drawer .aus-map-attrib { font-size: 10px; color: rgba(205, 230, 220, 0.82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+        "@media (max-width: 860px) { #native-atlas-drawer .aus-atlas-body { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 42%) minmax(0, 1fr); } }",
         "html.clean-view #native-atlas-drawer { display: none !important; }",
         "#native-minimap[hidden] { display: none !important; }",
         "#native-minimap .mm-layer, #native-minimap .mm-arrow-mode { display: none; }",
@@ -1085,7 +1116,7 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #webizen-explorer-bar { right: 10px !important; top: 54px; padding: 3px; gap: 2px; max-width: min(316px, calc(100vw - 20px)) !important; justify-content: flex-start !important; overflow-x: auto; }",
         "  #webizen-explorer-bar button { min-height: 27px; padding: 4px 7px; font-size: 10.5px; }",
         "  #native-compass-scale { top: 94px !important; left: 50% !important; transform: translateX(-50%) !important; min-height: 30px; padding: 4px 10px; gap: 5px; font-size: 10.5px; max-width: min(320px, calc(100vw - 24px)) !important; }",
-        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer, #native-atlas-drawer { top: 132px !important; max-height: calc(100dvh - 202px) !important; }",
+        "  #native-tour-drawer, #native-field-guide-drawer, #native-stats-drawer, #native-debug-drawer, #native-world-ui.native-panel, #webizen-explorer-drawer, #native-anatomy-drawer { top: 132px !important; max-height: calc(100dvh - 202px) !important; }",
         "  #star-taxi-hud, .star-taxi-hud { top: 134px !important; }",
         "}",
         "html[data-active-input=\"mouse\"] #native-touch-joystick, html[data-active-input=\"keyboard\"] #native-touch-joystick, html[data-active-input=\"mouse\"] #native-drive-touch, html[data-active-input=\"keyboard\"] #native-drive-touch { display: none !important; }",
@@ -1097,7 +1128,7 @@ fn install_hud_layout_styles() -> Result<(), JsValue> {
         "  #native-hud-toast, #native-status-toast { max-width: calc(100vw - 24px) !important; }",
         "  #native-fly-controls { right: 12px !important; bottom: 62px !important; }",
         "  #native-world-status, html.drive-mode #native-world-status { left: 12px !important; right: 12px !important; bottom: 56px !important; transform: none !important; max-width: calc(100vw - 24px) !important; }",
-        "  #native-anatomy-drawer, #native-atlas-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
+        "  #native-anatomy-drawer { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: calc(100dvh - 160px) !important; }",
         "  #native-dash-phone { top: 88px !important; left: 10px !important; right: 10px !important; width: auto !important; max-height: max(220px, min(65dvh, calc(100dvh - 160px))) !important; }",
         "}",
         "#star-taxi-hud, #native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer, #native-atlas-drawer { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.28) transparent; }",
@@ -1930,6 +1961,18 @@ fn set_atlas_drawer_open(open: bool) {
         let _ = btn.set_attribute("aria-pressed", if open { "true" } else { "false" });
     }
     sync_minimap_visibility();
+    #[cfg(target_arch = "wasm32")]
+    super::australia_map::on_atlas_open(open);
+}
+
+pub(super) fn close_atlas_drawer_public() {
+    set_atlas_drawer_open(false);
+}
+
+pub(super) fn set_text_if_present(id: &str, value: &str) {
+    if let Some(el) = doc().get_element_by_id(id) {
+        el.set_text_content(Some(value));
+    }
 }
 
 fn toggle_atlas_drawer() -> bool {
@@ -1939,7 +1982,7 @@ fn toggle_atlas_drawer() -> bool {
     next
 }
 
-fn navigate_world_zone(zone_id: &str, label: &str, lat: f64, lon: f64) {
+pub(super) fn navigate_world_zone(zone_id: &str, label: &str, lat: f64, lon: f64) {
     set_atlas_drawer_open(false);
     set_active_top_drawer(None, false);
     emit_custom_event(
@@ -1955,150 +1998,14 @@ fn navigate_world_zone(zone_id: &str, label: &str, lat: f64, lon: f64) {
 }
 
 fn install_atlas_drawer() -> Result<(), JsValue> {
-    let drawer = element("native-atlas-drawer", "aside")?;
-    drawer.set_attribute("role", "region")?;
-    drawer.set_attribute(
-        "aria-label",
-        "In-World 3D Atlas and Coordinate Navigator",
-    )?;
-    drawer.set_attribute("hidden", "")?;
-    drawer.set_text_content(None);
-
-    let head = doc().create_element("div")?;
-    head.set_class_name("atlas-head");
-    let title = doc().create_element("h2")?;
-    title.set_text_content(Some("3D Atlas & Coordinate Navigator"));
-    head.append_child(&title)?;
-
-    let close_btn = button(&head, "✕")?;
-    close_btn.set_id("native-atlas-close");
-    close_btn.set_class_name("atlas-close");
-    close_btn.set_attribute("aria-label", "Close 3D Atlas and Coordinate Navigator")?;
-    event(close_btn.unchecked_ref(), "click", move |_| {
-        set_atlas_drawer_open(false);
-    })?;
-    drawer.append_child(&head)?;
-
-    let intro = doc().create_element("p")?;
-    intro.set_class_name("atlas-intro");
-    intro.set_text_content(Some(
-        "Navigate directly between live 3D coordinate zones over WGS84 / OCS / ICRF without leaving the world browser.",
-    ));
-    drawer.append_child(&intro)?;
-
-    let sec_title = doc().create_element("h3")?;
-    sec_title.set_class_name("atlas-section-title");
-    sec_title.set_text_content(Some("In-World 3D Coordinate Zones"));
-    drawer.append_child(&sec_title)?;
-
-    let zone_list = doc().create_element("div")?;
-    zone_list.set_id("native-atlas-zone-list");
-    zone_list.set_class_name("atlas-zone-list");
-
-    const ATLAS_ZONES: [(&str, &str, &str, &str, f64, f64); 5] = [
-        (
-            "field-studio",
-            "Field Studio & Camp",
-            "-35.3250°, 148.9516°",
-            "Bushland clearing · Solar camper · 30 native species",
-            -35.3250,
-            148.9516,
-        ),
-        (
-            "community-grounds",
-            "Cotter Campground & Community Grounds",
-            "-35.3250°, 148.9516°",
-            "BBQ shelters, pre-Jan dome tent, River Access steps, fire hearth & civics.au cooperative modules",
-            -35.3250,
-            148.9516,
-        ),
-        (
-            "talbingo-jounama",
-            "Talbingo / Jounama Pondage",
-            "-35.5850°, 148.3000°",
-            "Snowy Mountains pondage · Alpine catchment waypoint",
-            -35.5850,
-            148.3000,
-        ),
-        (
-            "murrumbidgee-corridor",
-            "Murrumbidgee Corridor",
-            "-35.3400°, 148.9600°",
-            "Riparian woodland corridor · River terrace & wetlands",
-            -35.3400,
-            148.9600,
-        ),
-        (
-            "earth-solar-orbit",
-            "Earth & Solar System",
-            "WGS84 / ICRF",
-            "Planetary globe · Moon · Sun · Deep-space navigation",
-            0.0,
-            0.0,
-        ),
-    ];
-
-    for (zone_id, label, coords, note, lat, lon) in ATLAS_ZONES {
-        let btn = doc().create_element("button")?;
-        btn.set_attribute("type", "button")?;
-        btn.set_id(&format!("native-atlas-zone-{zone_id}"));
-        btn.set_class_name("atlas-zone-btn");
-        btn.set_attribute("data-zone-id", zone_id)?;
-        btn.set_attribute(
-            "aria-label",
-            &format!("Navigate in 3D world to {label} ({coords})"),
-        )?;
-
-        let title_el = doc().create_element("span")?;
-        title_el.set_class_name("atlas-zone-title");
-        title_el.set_text_content(Some(&format!("{label} · {coords}")));
-        btn.append_child(&title_el)?;
-
-        let coords_el = doc().create_element("span")?;
-        coords_el.set_class_name("atlas-zone-coords");
-        coords_el.set_text_content(Some(&format!("zone_id: {zone_id}")));
-        btn.append_child(&coords_el)?;
-
-        if !note.is_empty() {
-            let note_el = doc().create_element("span")?;
-            note_el.set_class_name("atlas-zone-note");
-            note_el.set_text_content(Some(note));
-            btn.append_child(&note_el)?;
-        }
-
-        event(btn.unchecked_ref(), "click", move |_| {
-            navigate_world_zone(zone_id, label, lat, lon);
-        })?;
-        zone_list.append_child(&btn)?;
+    #[cfg(target_arch = "wasm32")]
+    {
+        return super::australia_map::install_atlas_drawer();
     }
-    drawer.append_child(&zone_list)?;
-
-    let footer = doc().create_element("footer")?;
-    footer.set_class_name("atlas-footer");
-    let footer_label = doc().create_element("span")?;
-    footer_label.set_class_name("atlas-footer-label");
-    footer_label.set_text_content(Some("External Reference Docs (opens new tab)"));
-    footer.append_child(&footer_label)?;
-
-    let ref_links = doc().create_element("div")?;
-    ref_links.set_class_name("atlas-ref-links");
-    for (href, text_lbl) in [
-        ("/atlas/world-zones.html", "World Zones Doc ↗"),
-        ("/atlas/world-expansion.html", "World Expansion Doc ↗"),
-        ("/atlas/", "Atlas Index ↗"),
-    ] {
-        let a = doc().create_element("a")?;
-        a.set_class_name("atlas-ref-link");
-        a.set_attribute("href", href)?;
-        a.set_attribute("target", "_blank")?;
-        a.set_attribute("rel", "noopener")?;
-        a.set_text_content(Some(text_lbl));
-        ref_links.append_child(&a)?;
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        Ok(())
     }
-    footer.append_child(&ref_links)?;
-    drawer.append_child(&footer)?;
-
-    Ok(())
 }
 
 fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
@@ -4121,6 +4028,13 @@ fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
                 k.stop_propagation();
                 k.stop_immediate_propagation();
                 super::explorer_ui::close_drawer();
+                return;
+            }
+            if is_element_open(&doc(), "native-atlas-drawer") {
+                k.prevent_default();
+                k.stop_propagation();
+                k.stop_immediate_propagation();
+                set_atlas_drawer_open(false);
                 return;
             }
             if active_top_drawer().is_some() {
