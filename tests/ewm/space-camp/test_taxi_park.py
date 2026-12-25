@@ -6,7 +6,13 @@ import importlib.util
 import json
 import math
 import subprocess
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "adapters/qualiadb/q42_web.exe"
@@ -196,11 +202,11 @@ def test_space06_does_not_own_integrator_or_excluded_paths():
     producer = TOOL.read_text(encoding="utf-8")
     assert "first-paint.json" in producer
     assert "Does not write first-paint.json" in producer or "must not rewrite" in producer
-    boot = BOOT.read_text(encoding="utf-8")
+    boot = read_rust_module(BOOT)
     # SPACE-12 closeout: integrator_route landed; boot loads the sidecar volume.
     assert "taxi-park.q42" in boot
     assert "/data/ewm/space-camp/taxi-park.q42" in boot
-    catalog = CATALOG_RS.read_text(encoding="utf-8")
+    catalog = read_rust_module(CATALOG_RS)
     assert "ocs-star-taxi" not in catalog
     vibe = VIBE.read_text(encoding="utf-8")
     assert "ocs-star-taxi" not in vibe

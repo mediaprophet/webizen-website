@@ -1,7 +1,13 @@
 """LW-09: headed evidence PNGs, wasm sha under 23.5 MiB, no art claim."""
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 EVIDENCE = ROOT / "evidence/ewm/living-world"
@@ -56,9 +62,7 @@ def test_does_not_flip_streaming_default():
     catalog = json.loads((ROOT / "data/ewm/first-paint.json").read_text(encoding="utf-8"))
     pointer = json.loads((ROOT / "packages/current.json").read_text(encoding="utf-8"))
     index = json.loads((ROOT / "data/ewm/place-index.json").read_text(encoding="utf-8"))
-    flag = (ROOT / "native/world-host/src/runtime/stream/flag.rs").read_text(
-        encoding="utf-8"
-    )
+    flag = read_rust_module(ROOT / "native/world-host/src/runtime/stream/flag.rs")
     ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
     assert catalog["streaming"]["default"] is False
     assert catalog["inner_ranges"] is False

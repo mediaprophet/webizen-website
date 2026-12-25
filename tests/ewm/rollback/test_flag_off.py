@@ -1,11 +1,17 @@
 """Flag off fails closed; woodland no longer whole-file loads scene.json."""
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_boot_fails_closed_without_ewm_on_q42_scene():
-    boot = (ROOT / "native/world-host/src/runtime/boot.rs").read_text(encoding="utf-8")
+    boot = read_rust_module(ROOT / "native/world-host/src/runtime/boot.rs")
     assert "ewm_streaming" in boot
     assert "ewm_query_enabled" in boot
     assert "gpu-timing=1" in boot
@@ -25,7 +31,7 @@ def test_homepage_points_at_scene_q42():
 
 
 def test_flag_helper_documents_rollback():
-    flag = (ROOT / "native/world-host/src/runtime/stream/flag.rs").read_text(encoding="utf-8")
+    flag = read_rust_module(ROOT / "native/world-host/src/runtime/stream/flag.rs")
     assert "streaming.default false" in flag
     assert "reading view" in flag
     md = (ROOT / "tooling/ewm_flag.md").read_text(encoding="utf-8")

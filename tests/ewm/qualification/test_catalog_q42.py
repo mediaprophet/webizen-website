@@ -1,7 +1,13 @@
 """EWM catalog is Q42 CBOR-LD. GIS place IRIs join the woodland scene assets."""
 import json
 import subprocess
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "adapters/qualiadb/q42_web.exe"
@@ -89,13 +95,9 @@ def test_catalog_gis_joins_scene_assets():
 
 
 def test_host_admits_q42_volumes_not_json_catalogs():
-    boot = (ROOT / "native/world-host/src/runtime/boot.rs").read_text(encoding="utf-8")
-    stream = (ROOT / "native/world-host/src/runtime/stream/mod.rs").read_text(
-        encoding="utf-8"
-    )
-    download = (ROOT / "native/world-host/src/runtime/ui/download.rs").read_text(
-        encoding="utf-8"
-    )
+    boot = read_rust_module(ROOT / "native/world-host/src/runtime/boot.rs")
+    stream = read_rust_module(ROOT / "native/world-host/src/runtime/stream/mod.rs")
+    download = read_rust_module(ROOT / "native/world-host/src/runtime/ui/download.rs")
     assert "/publication/world.q42" in boot
     assert "/publication/current.json" not in boot
     assert "/data/ewm/catalog.q42" in boot
@@ -104,8 +106,6 @@ def test_host_admits_q42_volumes_not_json_catalogs():
     assert "first-paint.json" not in stream
     assert "first-paint.json" not in download
     assert "/data/ewm/catalog.q42" in download
-    knowledge = (ROOT / "native/world-host/src/runtime/knowledge.rs").read_text(
-        encoding="utf-8"
-    )
+    knowledge = read_rust_module(ROOT / "native/world-host/src/runtime/knowledge.rs")
     assert "admit_q42_slice" in knowledge
     assert "GraphDatabase.sparql" in knowledge

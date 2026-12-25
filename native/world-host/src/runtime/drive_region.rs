@@ -36,7 +36,7 @@ struct RegionDescriptor {
     scenery: Vec<Scenery>,
 }
 
-pub(super) struct DriveRegion {
+pub(crate) struct DriveRegion {
     descriptor: RegionDescriptor,
     heights: Vec<f32>,
 }

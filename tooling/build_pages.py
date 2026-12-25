@@ -115,6 +115,18 @@ HEADERS = """\
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
+/*.q42.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.cborld
+  Content-Type: application/cbor
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.n3
+  Content-Type: text/n3; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
 /packages/*
   Accept-Ranges: bytes
 

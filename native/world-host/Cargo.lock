@@ -4836,6 +4836,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "webizen-cartridge"
+version = "0.1.0"
+dependencies = [
+ "ciborium",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "webizen-kinematics"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "webizen-plenum"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "webizen-world-host"
 version = "0.1.0"
 dependencies = [
@@ -4853,6 +4880,9 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
+ "webizen-cartridge",
+ "webizen-kinematics",
+ "webizen-plenum",
 ]
 
 [[package]]

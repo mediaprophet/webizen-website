@@ -1,0 +1,55 @@
+// Cotter Catchment 36-Technique Automated Realism Rig — VibeScript 0.1
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+module cotter_realism_rig;
+
+pure fn techniques_active() -> i64 {
+    return 36;
+}
+
+pure fn exposure_ev() -> f64 {
+    return 0.0;
+}
+
+pure fn volumetric_fog_density() -> f64 {
+    return 0.0004;
+}
+
+pure fn emissive_bloom_strength() -> f64 {
+    return 0.12;
+}
+
+pure fn harding_flash_guard_hz_max() -> f64 {
+    return 3.0;
+}
+
+pure fn aces_filmic_enabled() -> bool {
+    return true;
+}
+
+pure fn soft_directional_shadows_enabled() -> bool {
+    return true;
+}
+
+pure fn water_caustics_enabled() -> bool {
+    return true;
+}
+
+pure fn planar_reflection_enabled() -> bool {
+    return true;
+}
+
+pure fn two_sided_foliage_cutout_enabled() -> bool {
+    return true;
+}
+
+pure fn spherical_cluster_normals_enabled() -> bool {
+    return true;
+}
+
+pure fn wind_vertex_animation_enabled() -> bool {
+    return true;
+}
+
+pure fn txvr_mip_hints_enabled() -> bool {
+    return true;
+}

@@ -16,6 +16,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
+
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "adapters/qualiadb/q42_web.exe"
 EVIDENCE = ROOT / "evidence/space-camp"
@@ -613,7 +618,7 @@ def test_streaming_default_still_false():
     catalog = first_paint()
     assert catalog["streaming"]["default"] is False
     assert catalog["inner_ranges"] is False
-    flag = FLAG_RS.read_text(encoding="utf-8")
+    flag = read_rust_module(FLAG_RS)
     assert "Leave streaming.default false" in flag
     assert WRANGLER.is_file()
     assert PACKAGES.is_file()
@@ -724,7 +729,7 @@ def test_dual_asset_lock_and_trademarks_in_owned_sources():
         for token in ("Tesla", "SpaceX", "Elon"):
             assert token not in text, (path, token)
     for path in (SPACE_TAXI, HUD, PATHS, BODIES, SKY):
-        text = path.read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
+        text = read_rust_module(path, include_tests=False).split("#[cfg(test)]", 1)[0]
         ids = re.findall(r'"(did:[^"]+|urn:[^"]+)"', text)
         ids += re.findall(
             r'pub const (?:PLAYABLE_SLUG|PLAYABLE_CRAFT_SLUG|ID_\w+|MESH_\w+)\s*:\s*&str\s*=\s*"([^"]+)"',
@@ -735,30 +740,30 @@ def test_dual_asset_lock_and_trademarks_in_owned_sources():
             assert "tesla" not in lowered, (path, value)
             assert "spacex" not in lowered, (path, value)
             assert "elon" not in lowered, (path, value)
-    bodies = BODIES.read_text(encoding="utf-8")
+    bodies = read_rust_module(BODIES)
     assert STARMAN_DESIGN in bodies
     assert "did:q42:design:ocs_star_taxi" in bodies
     assert 'ID_STARMAN: &str = "starman-roadster"' in bodies
-    sky = SKY.read_text(encoding="utf-8")
+    sky = read_rust_module(SKY)
     assert "NAV04_OPTION_B_REJECTED: bool = true" in sky
     assert "EARTH_SOLAR_ORBIT_Y_M: f64 = 12_500_000.0" in sky
-    paths = PATHS.read_text(encoding="utf-8")
+    paths = read_rust_module(PATHS)
     assert 'if path == "moon"' not in paths
     assert "camp.rs" not in paths
-    taxi = SPACE_TAXI.read_text(encoding="utf-8")
+    taxi = read_rust_module(SPACE_TAXI)
     assert 'if id == "car"' not in taxi
 
 
 def test_host_unit_tests_named_for_orbit_and_board():
-    bodies = BODIES.read_text(encoding="utf-8")
+    bodies = read_rust_module(BODIES)
     assert "fn camera_at_y_12500000_has_earth_instance_finite_no_nan" in bodies
     assert "fn heliocentric_look_at_moon_sun_starman_distinct_rebased_positions" in bodies
     assert "fn zero_jitter_across_local_enu_planetary_heliocentric" in bodies
-    sky = SKY.read_text(encoding="utf-8")
+    sky = read_rust_module(SKY)
     assert "fn sky_preset_zero_carries_starfield_and_at_least_one_celestial_mesh" in sky
-    taxi = SPACE_TAXI.read_text(encoding="utf-8")
+    taxi = read_rust_module(SPACE_TAXI)
     assert "fn near_taxi_plus_board_sets_flyglide_alight_walkexplore_local_enu" in taxi
-    hud = HUD.read_text(encoding="utf-8")
+    hud = read_rust_module(HUD)
     assert "star-taxi-hud-regime" in hud
     assert "star-taxi-hud-usri" in hud
     assert "star-taxi-hud-path" in hud
@@ -798,7 +803,7 @@ def test_celestial_meshes_are_enhancement_not_first_paint():
     ):
         assert mesh not in catalog["first_paint"]
     assert (PROD / "ocs-star-taxi.10d").is_file()
-    bodies = BODIES.read_text(encoding="utf-8")
+    bodies = read_rust_module(BODIES)
     assert 'ROLE_ENHANCEMENT: &str = "Enhancement"' in bodies
     assert "FIRST_PAINT_FOUR_TUPLE: usize = 24" in bodies
     assert "fn to_scene_asset" in bodies
@@ -807,9 +812,9 @@ def test_celestial_meshes_are_enhancement_not_first_paint():
 
 def test_assets_stream_in_not_packaged_in_wasm():
     """Wasm is the player. Taxi/celestial .10d Range in; they are not compiled in."""
-    boot = (ROOT / "native/world-host/src/runtime/boot.rs").read_text(encoding="utf-8")
-    play = (ROOT / "native/world-host/src/runtime/play.rs").read_text(encoding="utf-8")
-    bodies = BODIES.read_text(encoding="utf-8")
+    boot = read_rust_module(ROOT / "native/world-host/src/runtime/boot.rs")
+    play = read_rust_module(ROOT / "native/world-host/src/runtime/play.rs")
+    bodies = read_rust_module(BODIES)
     park = TAXI_N3.read_text(encoding="utf-8")
     contract = (ROOT / "plans/space-camp/SPACE-CAMP-TO-SPACE.md").read_text(encoding="utf-8")
     assert "append_celestial_body_assets" not in boot

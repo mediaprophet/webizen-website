@@ -1434,6 +1434,8 @@ export function detect_functional_groups_wasm(val: any): any;
  */
 export function device_storage_policy_wasm(): any;
 
+export function eject_cartridge(cartridge_id: string): string;
+
 /**
  * Enforces the rights ontology prior to transmission (e.g., checking DID constraints)
  */
@@ -1811,10 +1813,16 @@ export function list_capabilities_wasm(): any;
  */
 export function list_hmc_bundle_entries_wasm(bundle_bytes: Uint8Array): any;
 
+export function list_mounted_cartridges_json(): string;
+
 /**
  * Names that are intentionally native-only (UE-035/044/045) — never stubbed in browser.
  */
 export function list_native_only_capabilities_wasm(): any;
+
+export function mount_cartridge_bytes(name: string, bytes: Uint8Array): string;
+
+export function mount_cartridge_url(url: string): Promise<string>;
 
 /**
  * Airy functions `Ai(x)` and `Bi(x)` (both, from one Maclaurin-series evaluation).
@@ -2731,6 +2739,7 @@ export interface InitOutput {
     readonly design_encode_wasm: (a: number, b: number) => [number, number, number];
     readonly detect_functional_groups_wasm: (a: any) => [number, number, number];
     readonly device_storage_policy_wasm: () => [number, number, number];
+    readonly eject_cartridge: (a: number, b: number) => [number, number, number, number];
     readonly enforce_rights_ontology: (a: bigint) => number;
     readonly entity_verify_10d_wasm: (a: number, b: number) => any;
     readonly entity_verify_bundle_wasm: (a: number, b: number) => any;
@@ -2792,7 +2801,10 @@ export interface InitOutput {
     readonly la_transpose_wasm: (a: any) => [number, number, number];
     readonly list_capabilities_wasm: () => [number, number, number];
     readonly list_hmc_bundle_entries_wasm: (a: number, b: number) => [number, number, number];
+    readonly list_mounted_cartridges_json: () => [number, number];
     readonly list_native_only_capabilities_wasm: () => [number, number, number];
+    readonly mount_cartridge_bytes: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly mount_cartridge_url: (a: number, b: number) => any;
     readonly num_airy_wasm: (a: any) => [number, number, number];
     readonly num_arithmetic_functions_wasm: (a: any) => [number, number, number];
     readonly num_bessel_i_wasm: (a: any) => [number, number, number];
@@ -3171,20 +3183,20 @@ export interface InitOutput {
     readonly xform_z_geometric: (a: any) => [number, number, number];
     readonly xform_z_transform: (a: any) => [number, number, number];
     readonly xform_z_unit_step: (a: any) => [number, number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___u32__f32__f32__core_d941ad8722425d2e___result__Result_wasm_bindgen_aa29f7cfd792ef22___JsValue__wasm_bindgen_aa29f7cfd792ef22___JsValue___true_: (a: number, b: number, c: number, d: number, e: number) => [number, number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__488: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__489: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true__487: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__true_: (a: number, b: number) => any;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke_______true_: (a: number, b: number) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined___js_sys_1737057afacf072a___Function_fn_wasm_bindgen_5c6a5a1d8e88550a___JsValue_____wasm_bindgen_5c6a5a1d8e88550a___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_c89f737b10aadae3___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_c89f737b10aadae3___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__493: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___sys__JsNullable_etalon_c89f737b10aadae3___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_5c6a5a1d8e88550a___JsError___true__494: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___etalon_c89f737b10aadae3___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true__487: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue______true__492: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_c16b46aa3c4e49f1___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___web_sys_c16b46aa3c4e49f1___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke___wasm_bindgen_5c6a5a1d8e88550a___JsValue__true_: (a: number, b: number) => any;
+    readonly wasm_bindgen_5c6a5a1d8e88550a___convert__closures_____invoke_______true_: (a: number, b: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __externref_table_alloc: () => number;

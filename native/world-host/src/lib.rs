@@ -5,9 +5,14 @@
 
 #[cfg(feature = "qualia-runtime")]
 pub mod graph;
-pub mod camera_boundary;
+pub mod camera_boundary {
+    pub use webizen_kinematics::camera_boundary::*;
+}
+mod cartridge_bridge;
 pub mod native_accelerator;
-pub mod propulsion;
+pub mod propulsion {
+    pub use webizen_kinematics::propulsion::*;
+}
 #[cfg(feature = "qualia-runtime")]
 pub mod policy;
 pub mod port_4242_bridge;
@@ -26,8 +31,14 @@ pub fn install_native_tls_provider() {
 mod runtime;
 
 #[cfg(any(all(test, not(target_arch = "wasm32")), not(feature = "qualia-runtime")))]
+#[allow(unused_imports)]
+pub(crate) use pack_host as runtime;
+
+#[cfg(any(all(test, not(target_arch = "wasm32")), not(feature = "qualia-runtime")))]
 #[path = "runtime"]
 pub mod pack_host {
+    #[allow(unused_imports)]
+    pub(crate) use crate::cartridge_bridge::*;
     pub mod activity;
     #[cfg(test)]
     pub mod admission;
@@ -37,17 +48,17 @@ pub mod pack_host {
     pub mod journal;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_actor;
-    pub mod plenum_render_governor;
+    pub use webizen_plenum::plenum_render_governor;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_choreography;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_world;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_events;
-    pub mod plenum_safety;
-    #[cfg(feature = "qualia-runtime")]
-    pub mod plenum_world_expansion;
+    pub use webizen_plenum::plenum_safety;
+    pub use webizen_plenum::plenum_world_expansion;
     pub mod rdf_diagnostics;
+    pub use webizen_kinematics::vehicle;
 
     #[cfg(all(test, not(target_arch = "wasm32")))]
     #[test]
@@ -304,6 +315,81 @@ async fn probe_port_4242_pure_rust() {
             let _ = js_sys::Reflect::set(&win, &JsValue::from_str("__webizenNative4242"), &js_obj);
         }
     }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn sync_wasm_cartridge_deck_state() {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        runtime::play::set_cartridge_pin_map(cartridge_bridge::cartridge_pin_map_snapshot());
+        runtime::play::set_cartridge_origin_wgs84(cartridge_bridge::cartridge_origin_wgs84());
+    }
+    if let Some(win) = web_sys::window() {
+        let raw = cartridge_bridge::list_mounted_cartridges_json();
+        if let Ok(parsed) = js_sys::JSON::parse(&raw) {
+            let _ = js_sys::Reflect::set(&win, &JsValue::from_str("__webizenCartridgeDeck"), &parsed);
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn list_mounted_cartridges_json() -> String {
+    cartridge_bridge::list_mounted_cartridges_json()
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn eject_cartridge(cartridge_id: &str) -> Result<String, JsValue> {
+    let out = cartridge_bridge::eject_cartridge_by_id(cartridge_id)
+        .map_err(|e| JsValue::from_str(&e))?;
+    sync_wasm_cartridge_deck_state();
+    Ok(out)
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn mount_cartridge_bytes(name: &str, bytes: &[u8]) -> Result<String, JsValue> {
+    let info = cartridge_bridge::mount_cartridge_raw_bytes(name, bytes)
+        .map_err(|e| JsValue::from_str(&e))?;
+    let out = if info.kind == webizen_cartridge::ContainerKind::YamlLdQ42.as_str()
+        || info.kind == webizen_cartridge::ContainerKind::CborLd.as_str()
+        || info.kind == webizen_cartridge::ContainerKind::CartridgeManifestJson.as_str()
+    {
+        let receipt = cartridge_bridge::mount_cartridge_manifest_bytes(
+            bytes,
+            &format!("api:{name}"),
+            true,
+        )
+        .map_err(|e| JsValue::from_str(&e))?;
+        serde_json::to_string(&receipt).map_err(|e| JsValue::from_str(&e.to_string()))?
+    } else {
+        serde_json::to_string(&info).map_err(|e| JsValue::from_str(&e.to_string()))?
+    };
+    sync_wasm_cartridge_deck_state();
+    Ok(out)
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+#[wasm_bindgen]
+pub async fn mount_cartridge_url(url: String) -> Result<String, JsValue> {
+    let norm = if url.starts_with('/') && !url.starts_with("//") && !url.contains("..") {
+        url
+    } else {
+        return Err(JsValue::from_str("Invalid same-origin cartridge URL"));
+    };
+    let win = web_sys::window().ok_or_else(|| JsValue::from_str("No browser window"))?;
+    let resp_val = wasm_bindgen_futures::JsFuture::from(win.fetch_with_str(&norm)).await?;
+    let resp: web_sys::Response = wasm_bindgen::JsCast::dyn_into(resp_val)?;
+    if !resp.ok() {
+        return Err(JsValue::from_str(&format!(
+            "Cartridge fetch failed ({}): {norm}",
+            resp.status()
+        )));
+    }
+    let ab = wasm_bindgen_futures::JsFuture::from(resp.array_buffer()?).await?;
+    let raw = js_sys::Uint8Array::new(&ab).to_vec();
+    mount_cartridge_bytes(&norm, &raw)
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]

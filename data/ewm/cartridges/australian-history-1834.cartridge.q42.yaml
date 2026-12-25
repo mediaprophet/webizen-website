@@ -1,0 +1,182 @@
+%YAML 1.2
+---
+"@context":
+  q42: "https://qualia.io/ontology/q42#"
+  cartridge: "https://qualia.io/ontology/cartridge#"
+  values: "https://ns.webcivics.net/values/"
+  spc: "https://ns.webcivics.net/social-permissive-commons/"
+"@id": "urn:qualia:cartridge:australian-history-1834:1.0.0"
+"@type": "cartridge:WorldCartridge"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+maturity_tier: "M1"
+id: "australian-history-1834"
+title: "Australian History 1834 — Beyond the Limits"
+version: "1.0.0"
+kind: "history-exhibit"
+multi_scale_layers:
+  - "L0Continuum"
+  - "L1RigidArticulatedPgaXpbd"
+  - "L2SoftBodyFluid"
+  - "L3MolecularChemical"
+  - "L4CellularBiological"
+  - "L5EcologicalGeomorphic"
+  - "L6QuantumPhysics"
+origin_wgs84: null
+q42_volumes:
+  - id: "stories-registry-v2"
+    url: "/data/ewm/history-exhibit-01/vaults/stories_registry_v2.q42"
+    sha256: "258824f4cb13501734e51516f24b330101428c3ace29d26bee793aed01683793"
+    bytes: 34983
+    role: "history-stories"
+    optional: false
+  - id: "australian-history-core-v1"
+    url: "/data/ewm/history-exhibit-01/vaults/australian_history_core_v1.q42"
+    sha256: "2da69142bfe8677eeccec21f12ef5d3157f1a4e08c15a208abe07065b4cd0de1"
+    bytes: 24516
+    role: "history-core"
+    optional: false
+  - id: "georef-plates-v1"
+    url: "/data/ewm/history-exhibit-01/vaults/georef_plates_v1.q42"
+    sha256: "d3df7eb76b0bb6a25d67c26d21c6a149091acbca8cda86e13b62cd35de7eb6ed"
+    bytes: 5769
+    role: "history-plates"
+    optional: false
+vibe_scripts: []
+hmc_bundles: []
+assets: []
+texture_digests: []
+species: []
+temporal_events:
+  - date_label: "1834-03-06"
+    title: "Mt William / Alps"
+    year_start: 1834
+    year_end: 1834
+    target_xyz: [-52.0, 24.0, -45.0]
+    yaw: 0.72
+    pitch: 0.22
+    zoom: 46.0
+    summary: "6 Mar 1834 · Dr. John Lhotsky ascends Mt William (Snowy Mountains), sights Omeo plains to SSW, and records Ngarigu hydrographic intelligence of Lake Omeo."
+  - date_label: "1834-03-10"
+    title: "Kariwon Camp"
+    year_start: 1834
+    year_end: 1834
+    target_xyz: [20.0, 4.6, 17.5]
+    yaw: 0.58
+    pitch: 0.2
+    zoom: 24.0
+    summary: "10 Mar 1834 · Lhotsky's 1834 cart & expedition camp at Kariwon (Plato's Plains) on the Snowy River — no colonial huts or gaol exist yet."
+  - date_label: "1834-08-28"
+    title: "Monaro Blizzard"
+    year_start: 1834
+    year_end: 1834
+    target_xyz: [-12.0, 12.0, -18.0]
+    yaw: 0.35
+    pitch: 0.24
+    zoom: 38.0
+    summary: "28 Aug 1834 · Great Monaro Blizzard (4–15 ft snow) buries cattle across western alpine runs, exposing the lack of a known pass to Hume's country."
+  - date_label: "1836"
+    title: "McFarlane Huts"
+    year_start: 1836
+    year_end: 1836
+    target_xyz: [-24.0, 5.8, 15.0]
+    yaw: -0.55
+    pitch: 0.22
+    zoom: 24.0
+    summary: "1835–1836 · James Macfarlane, Hyland & Pendergasts drive stock overland from Kariwon to Omeo; vertical-slab huts with stone fireplaces rise on the terraces."
+  - date_label: "1842"
+    title: "Bilgalera & Arrowsmith"
+    year_start: 1842
+    year_end: 1842
+    target_xyz: [56.0, 5.5, 40.0]
+    yaw: -0.45
+    pitch: 0.2
+    zoom: 26.0
+    summary: "1842 · Arrowsmith London map engraves 'McFarlanes' at Lake Omeo linked to Twofold Bay / Bilgalera whaling & pastoral corridor."
+  - date_label: "1858"
+    title: "Omeo Log Gaol"
+    year_start: 1858
+    year_end: 1866
+    target_xyz: [-33.0, 6.2, 11.0]
+    yaw: 0.78
+    pitch: 0.22
+    zoom: 25.0
+    summary: "1858–1866 · Omeo Gold Rush era: the horizontal-log Omeo Gaol stands above Livingstone Creek alluvial diggings."
+archival_plates:
+  - title: "Strzelecki 1840 — McFarlin's Station (Lake Omeo)"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p1_strzelecki1840_mcfarlins_sn.png"
+    source: "House of Commons Paper 120 (9 Mar 1841, John Arrowsmith lithog.)"
+    gis_bounds: "WGS84 -36.7636°, 147.6212° (Lake Omeo · McFarlins Sn)"
+    year: 1840
+    target_xyz: [-24.0, 6.0, 15.0]
+    note: "Primary cartographic proof engraving 'McFarlins Sn' and 'Irelands Sn' beside Lake Omeo SW of Mt Kosciusko."
+  - title: "Arrowsmith 1842 — Omeo, Monaro & Twofold Bay"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p1_arrowsmith1842_omeo_twofold.png"
+    source: "John Arrowsmith, London (1842)"
+    gis_bounds: "WGS84 -38.98° to -34.95°, 145.03°E to 154.19°E"
+    year: 1842
+    target_xyz: [4.0, 8.0, 14.0]
+    note: "Links 'McFarlanes' at Lake Omeo northeast across the Australian Alps to Moneroo Plains and Twofold Bay."
+  - title: "1848–1850 Monaro Squatting Runs Map"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p18_monaro_runs_1848_1850.png"
+    source: "Cooma-Monaro Shire Thematic History (Plowman 2007, p. 18)"
+    gis_bounds: "WGS84 -36.85°, 148.26° (Currawang / Delegate / Cooma)"
+    year: 1848
+    target_xyz: [24.0, 5.5, 16.0]
+    note: "Shows Currawang (Kariwon), Delegate, Mowamba, and William Bradley's consolidated Monaro runs."
+  - title: "Lhotsky 1834 — Kariwon Manuscript Field Notes"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_alps_expedition_corpus_p15_ms_notes_kariwon.png"
+    source: "Dr. John Lhotsky MS Notes (10 Mar 1834, p. 197 Andrews ed.)"
+    gis_bounds: "WGS84 -36.8524°, 148.2625° (Kariwon / Plato's Plains)"
+    year: 1834
+    target_xyz: [20.0, 4.6, 17.5]
+    note: "Unfiltered in-field entry: '10 March... arrived at Kariwon or Plato's plains 20 Miles from Mutong.'"
+  - title: "Lhotsky 1834 — Statistical Return of 30 Menero Stations"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_alps_expedition_corpus_p1_stat_return_1834.png"
+    source: "Lhotsky / Mr. Bath of Kuma (early 1834, p. 169)"
+    gis_bounds: "WGS84 -36.23°, 149.13° (Kuma / Monaro 30 Runs)"
+    year: 1834
+    target_xyz: [28.0, 5.2, 13.0]
+    note: "Earliest quantitative census of pre-1836 Monaro squatting: 22,950 cattle & 39,800 sheep across 30 runs."
+  - title: "Oswald Brierly 1847 — Bilgalera / Twofold Bay"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/bundian_way_and_chains_of_ponds_ecology_p7_brierly1847_bilgalera.png"
+    source: "Oswald Brierly (1847)"
+    gis_bounds: "WGS84 -37.08°, 149.90° (Twofold Bay / Bilgalera)"
+    year: 1847
+    target_xyz: [56.0, 5.5, 40.0]
+    note: "Coastal endpoint of the Bundian Way & Twofold Bay maritime-to-alpine whaling and pastoral corridor."
+  - title: "Bundian Way — First Peoples Alpine-to-Coast Route Maps"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/bundian_way_and_chains_of_ponds_ecology_p3_bundian_route_maps.png"
+    source: "Bundian Way & Chains of Ponds Ecology Dossier"
+    gis_bounds: "WGS84 -36.46°, 148.26° → -37.08°, 149.90°"
+    year: 1834
+    target_xyz: [0.0, 12.0, 0.0]
+    note: "Ancient Aboriginal pathway from Targangal (Kosciuszko) via Monaro and Delegate to Bilgalera (Twofold Bay)."
+  - title: "Strzelecki 1840 — Kosciuszko Geological Section"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/bundian_way_and_chains_of_ponds_ecology_p9_strzelecki_kosciusko_section.png"
+    source: "E. P. Strzelecki (1840)"
+    gis_bounds: "WGS84 -36.456°, 148.263° (Mt Kosciuszko / Snowy Gorge)"
+    year: 1840
+    target_xyz: [-52.0, 24.0, -45.0]
+    note: "Alpine geological cross-section across the Kosciuszko Batholith and Snowy River watershed."
+  - title: "Andrews 1977 — Lhotsky 1834 Expedition Route Map"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_alps_expedition_corpus_p16_andrews1977_route_map.png"
+    source: "Alan E. J. Andrews (1977/1979)"
+    gis_bounds: "WGS84 -35.3° to -37.0°, 148.2°E to 149.2°E"
+    year: 1834
+    target_xyz: [10.0, 10.0, 10.0]
+    note: "Reconstruction of Lhotsky's Jan–Apr 1834 route from Limestone Plains across Monaro to Mt William & Pass Britannia."
+  - title: "Andrews — Lhotsky, McFarlane & Townsend Survey Routes"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/mcfarlane_omeo_gippsland_cartography_p1_andrews_lhotsky_townsend_route.png"
+    source: "Alan E. J. Andrews Critical Commentary"
+    gis_bounds: "WGS84 -36.45° to -37.15°, 147.6°E to 148.9°E"
+    year: 1842
+    target_xyz: [-15.0, 12.0, 0.0]
+    note: "Overlays Lhotsky (1834), McFarlane/MacKillop (1835), Ryrie (1840), and Townsend's Main Range surveys (1842–47)."
+  - title: "NLA Composite — 1834 Monaro Women's Song (ICIP Custody Notice)"
+    url: "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/plates/lhotsky_1834_menero_women_song_icip_p1_nla_composite.png"
+    source: "National Library of Australia — Fail-Closed ICIP / TK–BC Custody"
+    gis_bounds: "WGS84 Monaro Country (Ngarigu Custodianship)"
+    year: 1834
+    target_xyz: [20.0, 5.0, 17.5]
+    note: "Archival bibliographic record only. Ceremonial audio & performance remain fail-closed pending Ngarigu custodian authorization."

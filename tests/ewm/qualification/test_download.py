@@ -1,7 +1,13 @@
 """Download pack identities match the streamed first-paint catalog."""
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -42,9 +48,9 @@ def test_pointer_keeps_streaming_off():
 
 
 def test_host_does_not_fetch_json_catalog_files():
-    boot = (ROOT / "native/world-host/src/runtime/boot.rs").read_text(encoding="utf-8")
-    stream = (ROOT / "native/world-host/src/runtime/stream/mod.rs").read_text(encoding="utf-8")
-    download = (ROOT / "native/world-host/src/runtime/ui/download.rs").read_text(encoding="utf-8")
+    boot = read_rust_module(ROOT / "native/world-host/src/runtime/boot.rs")
+    stream = read_rust_module(ROOT / "native/world-host/src/runtime/stream/mod.rs")
+    download = read_rust_module(ROOT / "native/world-host/src/runtime/ui/download.rs")
     assert "json_file(\"/packages/current.json\"" not in stream
     assert "json_file(\"/data/ewm/first-paint.json\"" not in stream
     assert "json_file(\"/packages/download/first-paint.json\"" not in download
@@ -102,7 +108,7 @@ def test_qualification_stays_honest():
 
 
 def test_download_button_locks_in_flight():
-    source = (ROOT / "native/world-host/src/runtime/ui/download.rs").read_text(encoding="utf-8")
+    source = read_rust_module(ROOT / "native/world-host/src/runtime/ui/download.rs")
     assert "DOWNLOAD_BUSY" in source
     assert "aria-busy" in source
     assert "pause_ms(400)" in source

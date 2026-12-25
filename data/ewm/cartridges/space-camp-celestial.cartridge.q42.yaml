@@ -1,0 +1,138 @@
+%YAML 1.2
+---
+"@context":
+  q42: "https://qualia.io/ontology/q42#"
+  cartridge: "https://qualia.io/ontology/cartridge#"
+  values: "https://ns.webcivics.net/values/"
+  spc: "https://ns.webcivics.net/social-permissive-commons/"
+"@id": "urn:qualia:cartridge:space-camp-celestial:1.0.0"
+"@type": "cartridge:WorldCartridge"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+maturity_tier: "M1"
+id: "space-camp-celestial"
+title: "Space Camp Celestial Bodies Pack"
+version: "1.0.0"
+kind: "celestial-pack"
+multi_scale_layers:
+  - "L0Continuum"
+  - "L1RigidArticulatedPgaXpbd"
+  - "L2SoftBodyFluid"
+  - "L3MolecularChemical"
+  - "L4CellularBiological"
+  - "L5EcologicalGeomorphic"
+  - "L6QuantumPhysics"
+origin_wgs84: null
+q42_volumes:
+  - id: "cosmos-catalog"
+    url: "/data/ewm/cosmos-catalog.q42"
+    sha256: "d02c2c5a7746cf9eefbb6ddb06400217d10927e5ca5a680349bbc7af6bdf1c73"
+    bytes: 29073
+    role: "cosmos-catalog"
+    optional: false
+vibe_scripts: []
+hmc_bundles: []
+assets:
+  - id: "earth"
+    url: "/intenteco/celestial-earth/dist/celestial-earth.10d"
+    sha256: "1f3d2c826d3e3125d443e90ce17a7ec66e3790ed3df7da3181df002b23e98823"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:earth"
+    mesh_id: "celestial-earth"
+    design_did: "did:q42:design:celestial_earth"
+    usri: "urn:omni:v1:physical:observable:standard:earth:wgs84"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 2378368
+  - id: "earth-atmosphere"
+    url: "/intenteco/celestial-earth/dist/variants/celestial-earth-atmosphere.10d"
+    sha256: "e97fef44e63f886d51a3c80447a46b75dc603c1b074392d32066605691956b3b"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:earth"
+    mesh_id: "celestial-earth-atmosphere"
+    design_did: "did:q42:design:celestial_earth"
+    usri: "urn:omni:v1:physical:observable:standard:earth:wgs84"
+    authored_radius: 1.016
+    scale_from_node_radius: true
+    bytes: 1314560
+  - id: "moon"
+    url: "/intenteco/celestial-moon/dist/celestial-moon.10d"
+    sha256: "54ebf5f7a8f9b29fdc8e104015b0e79cd35ec0729079bd6075092f4ca15027ca"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:moon"
+    mesh_id: "celestial-moon"
+    design_did: "did:q42:design:celestial_moon"
+    usri: "urn:omni:v1:physical:observable:standard:moon:icrf"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 2378368
+  - id: "sun"
+    url: "/intenteco/celestial-sun/dist/celestial-sun.10d"
+    sha256: "728df3d1bc3cd1dde880846e36c405f5885a6ade964afb07d62022d59037ca13"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:sun"
+    mesh_id: "celestial-sun"
+    design_did: "did:q42:design:celestial_sun"
+    usri: "urn:omni:v1:physical:observable:standard:sun:icrf"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 2378368
+  - id: "starman-roadster"
+    url: "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.10d"
+    sha256: "22e78d770e5801d38115a04707359feed8847403f77b299c28d4282e45ef124e"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:starman-roadster"
+    mesh_id: "starman-roadster-exhibit"
+    design_did: "did:q42:design:starman_roadster_exhibit"
+    usri: "urn:omni:v1:physical:observable:standard:sol:starman-roadster"
+    authored_radius: 1.0
+    scale_from_node_radius: false
+    bytes: 741696
+  - id: "venus"
+    url: "/intenteco/celestial-venus/dist/celestial-venus.10d"
+    sha256: "c6af2f928d15474faca7abc7d9434fab072910e30fa7790b578c4bd050932cd0"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:venus"
+    mesh_id: "celestial-venus"
+    design_did: "did:q42:design:celestial_venus"
+    usri: "urn:omni:v1:physical:observable:standard:venus:icrf"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 132032
+  - id: "mars"
+    url: "/intenteco/celestial-mars/dist/celestial-mars.10d"
+    sha256: "446445eda48263294317b70ab51896722db98f22f2c956f29fc8bf03ba15ab43"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:mars"
+    mesh_id: "celestial-mars"
+    design_did: "did:q42:design:celestial_mars"
+    usri: "urn:omni:v1:physical:observable:standard:mars:icrf"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 139456
+  - id: "jupiter"
+    url: "/intenteco/celestial-jupiter/dist/celestial-jupiter.10d"
+    sha256: "7b7253c0e075a55365c679f9387437f1434dd27cf80c75bac370819ad5bdcbe2"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:jupiter"
+    mesh_id: "celestial-jupiter"
+    design_did: "did:q42:design:celestial_jupiter"
+    usri: "urn:omni:v1:physical:observable:standard:jupiter:icrf"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 132096
+  - id: "saturn"
+    url: "/intenteco/celestial-saturn/dist/celestial-saturn.10d"
+    sha256: "c26fcc8c9ce9538e4aef2b414ba27b90ed0ce9f44f41093b2353610988f5a9a0"
+    role: "Enhancement"
+    frame_id: "did:q42:cosmos:saturn"
+    mesh_id: "celestial-saturn"
+    design_did: "did:q42:design:celestial_saturn"
+    usri: "urn:omni:v1:physical:observable:standard:saturn:icrf"
+    authored_radius: 1.0
+    scale_from_node_radius: true
+    bytes: 153600
+texture_digests: []
+species: []
+temporal_events: []
+archival_plates: []

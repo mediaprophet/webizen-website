@@ -1,0 +1,78 @@
+//! Living Biosphere Species Instrument:
+//! - Full 11-guild multi-kingdom biosphere model (`guilds.rs`, parity with Synth `v0.0.41.35`).
+//! - Generic, data-driven fauna behavioral state machine (`Grazing`, `AlertTurn`,
+//!   `Foraging`, `Perching`, `Vocalizing`) across 5 locomotion classes.
+//! - Guild-aware flora/fungi/lichen/bryophyte/kelp wind & surge kinematics (`flora_kinematics.rs`).
+//! - Opt-in spatial `.qac` vocalization trigger with inverse-distance attenuation.
+//! - Rhizosphere & Mycelium X-Ray Lens controller (`RhizosphereLensState`).
+//! - Q42 SPARQL Species Inspection Card & Field Guide drawer builders (`card_renderer.rs`).
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+#![allow(dead_code)]
+
+#[cfg(target_arch = "wasm32")]
+mod audio_wasm;
+mod card_renderer;
+mod entry;
+mod fauna_fsm;
+#[cfg(target_arch = "wasm32")]
+mod field_guide_wasm;
+mod flora_kinematics;
+mod guilds;
+#[cfg(target_arch = "wasm32")]
+mod instrument_panel;
+#[cfg(target_arch = "wasm32")]
+mod q42_index;
+#[cfg(target_arch = "wasm32")]
+mod qac_wasm;
+mod rhizosphere_lens;
+#[cfg(target_arch = "wasm32")]
+mod soundscape_wasm;
+mod tour_atmosphere;
+mod vocalization;
+
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+mod tests_guilds;
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) use audio_wasm::sync_audio_listener_pose_6dof;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use soundscape_wasm::set_bush_soundscape;
+pub use card_renderer::render_species_card_html_with_lens;
+#[cfg(not(target_arch = "wasm32"))]
+pub use entry::InstanceState64;
+pub use entry::SpeciesCatalogEntry;
+pub use fauna_fsm::{
+    evaluate_fauna_behavior, FaunaBehaviorState, LocomotionClass,
+};
+#[cfg(target_arch = "wasm32")]
+pub(crate) use field_guide_wasm::{
+    current_time_of_day, discovery_badge_text, focus_species_in_world, mark_species_discovered, set_current_time_of_day, set_field_guide_filter,
+    species_count_loaded, sync_field_guide_ui,
+};
+#[cfg(not(target_arch = "wasm32"))]
+pub use field_guide_stub::hydrate_entries;
+#[cfg(target_arch = "wasm32")]
+pub use field_guide_wasm::hydrate_entries;
+pub use flora_kinematics::evaluate_flora_wind_sway;
+#[cfg(target_arch = "wasm32")]
+pub(super) use instrument_panel::{controls, install};
+pub use rhizosphere_lens::RhizosphereLensState;
+pub use tour_atmosphere::{
+    find_tour_stop, format_streaming_status_pill, resolve_atmosphere_for_altitude,
+    AtmosphereLightingSpec, EcologicalTourStop, TimeOfDayPreset, ECOLOGICAL_TOUR_STOPS,
+};
+pub use vocalization::{
+    is_audio_opt_in_granted,
+    set_audio_opt_in, vocalize_species_call,
+};
+
+#[cfg(not(target_arch = "wasm32"))]
+mod field_guide_stub {
+    use super::SpeciesCatalogEntry;
+
+    pub fn hydrate_entries(_entries: Vec<SpeciesCatalogEntry>) {}
+}

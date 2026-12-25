@@ -1,5 +1,11 @@
 """LW-09: hitch while far is refused by deontic/proximity, not a special-case id."""
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 N3 = ROOT / "data/ewm/camp-sequence.n3"
@@ -27,8 +33,8 @@ def test_n3_hitch_radius_and_near_far_norms():
 
 
 def test_player_refuses_hitch_pose_when_gate_parked_far():
-    macros = MACROS.read_text(encoding="utf-8")
-    loco = LOCO.read_text(encoding="utf-8")
+    macros = read_rust_module(MACROS)
+    loco = read_rust_module(LOCO)
     assert "DEFAULT_HITCH_RADIUS_M: f32 = 4.0" in macros
     assert "fn hitch_near" in macros
     assert "parked_within_radius" in macros

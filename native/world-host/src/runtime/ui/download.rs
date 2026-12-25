@@ -120,7 +120,7 @@ async fn run() -> Result<(), JsValue> {
             ),
         );
         let url = row.url.as_str();
-        let candidates = super::super::candidate_fetch_urls(url);
+        let candidates = crate::runtime::http_fetch::candidate_fetch_urls(url);
         let mut loaded_raw: Option<Vec<u8>> = None;
         let mut last_err_msg = String::new();
         for candidate_url in &candidates {

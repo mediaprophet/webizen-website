@@ -1,0 +1,42 @@
+%YAML 1.2
+---
+"@context":
+  q42: "https://qualia.io/ontology/q42#"
+  cartridge: "https://qualia.io/ontology/cartridge#"
+  values: "https://ns.webcivics.net/values/"
+  spc: "https://ns.webcivics.net/social-permissive-commons/"
+"@id": "urn:qualia:cartridge-index:webizen-world:v2"
+"@type": "cartridge:CartridgeIndex"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+maturity_tier: "M1"
+boot_cartridges:
+  - "cotter-field-study"
+  - "clinical-anatomy"
+  - "space-camp-celestial"
+  - "australian-history-1834"
+available_cartridges:
+  - id: "australian-history-1834"
+    title: "Australian History 1834 — Beyond the Limits"
+    kind: "history-exhibit"
+    url: "/data/ewm/cartridges/australian-history-1834.cartridge.q42.yaml"
+    sha256: "e27e55c2ca24cd9b2967789fd5115c164f24310895f6e299560c5bd7ce16a325"
+    default_boot: true
+  - id: "clinical-anatomy"
+    title: "Human-Centric Clinical Anatomy Atlas"
+    kind: "clinical-anatomy"
+    url: "/data/ewm/cartridges/clinical-anatomy.cartridge.q42.yaml"
+    sha256: "a728b2f8e54e1015b066ce1f7f313318ba23b4d5c421c71a58d208a2c550a869"
+    default_boot: true
+  - id: "cotter-field-study"
+    title: "Cotter Catchment Field Study"
+    kind: "realm-world"
+    url: "/data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml"
+    sha256: "0e3458ff1529c45ced45bb19dc3c05ab531685772025b6626613e5f4defe941a"
+    default_boot: true
+  - id: "space-camp-celestial"
+    title: "Space Camp Celestial Bodies Pack"
+    kind: "celestial-pack"
+    url: "/data/ewm/cartridges/space-camp-celestial.cartridge.q42.yaml"
+    sha256: "d7510611c9725dea38b31b4c176fdbe9ad0b26f92ba87be67c2e827cbb94ebe1"
+    default_boot: true

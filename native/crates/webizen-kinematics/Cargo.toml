@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
+
+[package]
+name = "webizen-kinematics"
+version = "0.1.0"
+edition = "2021"
+license = "CC-BY-NC-ND-4.0"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

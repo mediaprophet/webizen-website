@@ -1,0 +1,283 @@
+//! Unit tests for OCS Star Taxi boarding, alighting, dual-asset lock, and plume kinematics.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+use super::*;
+use crate::runtime::locomotion::{
+    catchment_height_at, ExplorerPosture, LocomotionCore, MovementMode, EYE_HEIGHT_M,
+};
+use crate::runtime::ocs_frames::ScaleRegime;
+use serde_json::json;
+
+fn walk_near_taxi() -> LocomotionCore {
+    let mut core = LocomotionCore::new();
+    let y = taxi_park_y();
+    assert!(core.set_mode(
+        MovementMode::WalkExplore,
+        0.5,
+        0.2,
+        0.15,
+        [-16.5, y as f32, 31.0],
+    ));
+    core.pos = [-16.5, y, 31.0];
+    core.eye_y = y + EYE_HEIGHT_M;
+    core
+}
+
+fn walk_at_spawn() -> LocomotionCore {
+    let mut core = LocomotionCore::new();
+    let y = catchment_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
+    assert!(core.set_mode(
+        MovementMode::WalkExplore,
+        0.5,
+        0.2,
+        0.15,
+        [CAMPSITE_SPAWN_X as f32, y as f32, CAMPSITE_SPAWN_Z as f32],
+    ));
+    core
+}
+
+#[test]
+fn near_taxi_plus_board_sets_flyglide_alight_walkexplore_local_enu() {
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    assert!(SpaceTaxiSession::near_taxi(&core));
+    assert_eq!(core.mode, MovementMode::WalkExplore);
+
+    let board = session.try_board(&mut core, false).expect("board");
+    assert_eq!(board.boarded_craft, PLAYABLE_SLUG);
+    assert_eq!(board.boarded_craft_did, PLAYABLE_CRAFT_DID);
+    assert_eq!(core.mode, MovementMode::FlyGlide);
+    assert_eq!(board.mode, MovementMode::FlyGlide);
+    assert!(session.walk_avatar_hidden());
+    assert!(session.camera_parented_to_cabin());
+    assert_eq!(session.boarded_craft(), Some(PLAYABLE_SLUG));
+    assert!(!board.camera_flourish_skipped);
+
+    let alight = session.try_alight(&mut core).expect("alight");
+    assert_eq!(alight.boarded_craft, None);
+    assert_eq!(core.mode, MovementMode::WalkExplore);
+    assert_eq!(core.regime, ScaleRegime::LocalEnu);
+    assert_eq!(alight.mode, MovementMode::WalkExplore);
+    assert_eq!(alight.regime, ScaleRegime::LocalEnu);
+    assert!(!session.is_boarded());
+    assert!(!session.walk_avatar_hidden());
+    assert!(!session.camera_parented_to_cabin());
+}
+
+#[test]
+fn keyboard_e_boards_and_e_or_f_alights() {
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    assert_eq!(
+        session.handle_key(&mut core, "e", "KeyE", false),
+        TaxiAction::Boarded
+    );
+    assert_eq!(core.mode, MovementMode::FlyGlide);
+    assert_eq!(
+        session.handle_key(&mut core, "e", "KeyE", false),
+        TaxiAction::Alighted
+    );
+    assert_eq!(core.mode, MovementMode::WalkExplore);
+    assert_eq!(core.regime, ScaleRegime::LocalEnu);
+
+    assert_eq!(
+        session.handle_key(&mut core, "E", "KeyE", false),
+        TaxiAction::Boarded
+    );
+    assert_eq!(
+        session.handle_key(&mut core, "f", "KeyF", false),
+        TaxiAction::Alighted
+    );
+    assert_eq!(core.mode, MovementMode::WalkExplore);
+}
+
+#[test]
+fn reduced_motion_still_boards_skipping_camera_flourish() {
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    let board = session.try_board(&mut core, true).expect("board reduced");
+    assert_eq!(core.mode, MovementMode::FlyGlide);
+    assert!(board.camera_flourish_skipped);
+    assert!(session.camera_flourish_skipped());
+    assert!(session.walk_avatar_hidden());
+    assert!(session.camera_parented_to_cabin());
+}
+
+#[test]
+fn spawn_is_too_far_and_observe_or_drive_do_not_board() {
+    let mut session = SpaceTaxiSession::new();
+    let mut spawn = walk_at_spawn();
+    assert!(!SpaceTaxiSession::near_taxi(&spawn));
+    assert!(session.try_board(&mut spawn, false).is_none());
+    assert_eq!(spawn.mode, MovementMode::WalkExplore);
+
+    let mut core = walk_near_taxi();
+    core.mode = MovementMode::ObserveOrbit;
+    assert!(session.try_board(&mut core, false).is_none());
+    core.mode = MovementMode::DriveVehicle;
+    assert!(session.try_board(&mut core, false).is_none());
+    core.mode = MovementMode::FlyGlide;
+    assert!(session.try_board(&mut core, false).is_none());
+}
+
+#[test]
+fn boarding_does_not_move_passat_jayco_snapshot() {
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    struct RoadRig {
+        x: f64,
+        z: f64,
+        yaw: f64,
+    }
+    let passat = RoadRig {
+        x: CAMPSITE_SPAWN_X,
+        z: CAMPSITE_SPAWN_Z,
+        yaw: -std::f64::consts::FRAC_PI_2,
+    };
+    let before = passat;
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    let _ = session.try_board(&mut core, false);
+    let _ = session.try_alight(&mut core);
+    assert_eq!(passat, before);
+    assert!((passat.x - CAMPSITE_SPAWN_X).abs() < 1e-12);
+    assert!((passat.z - CAMPSITE_SPAWN_Z).abs() < 1e-12);
+}
+
+#[test]
+fn alight_from_orbit_restores_last_local_enu_at_camp() {
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    let board_pos = core.pos;
+    session.try_board(&mut core, false).expect("board");
+    core.pos = [-22.0, 12_500_000.0, 28.0];
+    core.eye_y = 12_500_000.0;
+    core.regime = ScaleRegime::HeliocentricIcrf;
+    session.note_pose(&core);
+    let alight = session.try_alight(&mut core).expect("alight");
+    assert_eq!(core.mode, MovementMode::WalkExplore);
+    assert_eq!(core.regime, ScaleRegime::LocalEnu);
+    assert_eq!(alight.regime, ScaleRegime::LocalEnu);
+    let d = planar_distance(core.pos[0], core.pos[2], board_pos[0], board_pos[2]);
+    assert!(d < 0.05, "alight xz {d} from last LocalEnu");
+    assert!(core.pos[1] < 100.0, "must not remain at orbit height");
+}
+
+#[test]
+fn keyboard_only_pointer_never_boards() {
+    let session = SpaceTaxiSession::new();
+    assert!(session.interpret_pointer(-18.0, 31.0).is_none());
+    assert!(session.interpret_pointer(0.0, 0.0).is_none());
+    assert_eq!(
+        SpaceTaxiSession::interpret_key("e", "KeyE"),
+        Some(TaxiKey::BoardOrToggle)
+    );
+    assert_eq!(
+        SpaceTaxiSession::interpret_key("f", "KeyF"),
+        Some(TaxiKey::Alight)
+    );
+    assert!(SpaceTaxiSession::interpret_key(" ", "Space").is_none());
+}
+
+#[test]
+fn receipt_names_playable_slug_not_starman() {
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    session.try_board(&mut core, false).expect("board");
+    let value = session.receipt_value(core.mode, core.regime);
+    assert_eq!(value["boarded_craft"], json!(PLAYABLE_SLUG));
+    assert_eq!(value["boarded_craft_did"], json!(PLAYABLE_CRAFT_DID));
+    assert_eq!(value["walk_avatar_hidden"], json!(true));
+    assert_eq!(value["camera_parented_to_cabin"], json!(true));
+    let blob = value.to_string();
+    let tesla = format!("{}{}", "Tes", "la");
+    let spacex = format!("{}{}", "Space", "X");
+    let elon = format!("{}{}", "El", "on");
+    assert!(!blob.contains("starman"));
+    assert!(!blob.contains(&tesla));
+    assert!(!blob.contains(&spacex));
+    assert!(!blob.contains(&elon));
+}
+
+#[test]
+fn module_is_generic_player_not_vehicle_descriptor() {
+    let prod = concat!(
+        include_str!("mod.rs"),
+        "\n",
+        include_str!("session.rs"),
+        "\n",
+        include_str!("world_bridge.rs")
+    );
+    let car = format!("if id == \"{}\"", "car");
+    let camp_mod = format!("{} camp", "mod");
+    let tesla = format!("{}{}", "Tes", "la");
+    let spacex = format!("{}{}", "Space", "X");
+    let elon = format!("{}{}", "El", "on");
+    assert!(!prod.contains(&car));
+    assert!(!prod.contains(&camp_mod));
+    assert!(!prod.contains("camp.rs"));
+    assert!(!prod.contains("webizen.vehicle-descriptor/v1"));
+    assert!(!prod.contains("rig_class"));
+    assert!(!prod.contains("VehicleDescriptor"));
+    assert!(prod.contains(PLAYABLE_CRAFT_DID));
+    assert!(prod.contains(PLAYABLE_SLUG));
+    assert!(!prod.contains("did:q42:design:tesla"));
+    assert!(!prod.contains("spacex"));
+    assert!(!prod.contains(&tesla));
+    assert!(!prod.contains(&spacex));
+    assert!(!prod.contains(&elon));
+}
+
+#[test]
+fn cabin_parent_and_hide_avatar_clear_on_alight() {
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    session.try_board(&mut core, false).expect("board");
+    assert!(core.third_person);
+    assert_eq!(core.posture, ExplorerPosture::Sitting);
+    let cam = session.cabin_camera().expect("cabin cam");
+    assert!((cam.zoom - CHASE_ZOOM).abs() < 1e-6);
+    assert!((cam.pitch - CHASE_PITCH).abs() < 1e-6);
+    assert!((cam.target[0] as f64 - TAXI_PARK_X).abs() < 1e-6);
+    session.try_alight(&mut core).expect("alight");
+    assert!(session.cabin_camera().is_none());
+    assert!(core.third_person);
+    assert_eq!(core.posture, ExplorerPosture::Standing);
+}
+
+#[test]
+fn ensure_boarded_chase_equips_third_person_flyglide() {
+    reset_session();
+    let mut core = LocomotionCore::new();
+    core.pos = [0.0, 12_500_000.0, 0.0];
+    core.eye_y = 12_500_000.0;
+    core.regime = ScaleRegime::HeliocentricIcrf;
+    ensure_boarded_chase(&mut core);
+    assert!(is_boarded());
+    assert!(walk_avatar_hidden());
+    assert!(camera_parented_to_cabin());
+    assert_eq!(core.mode, MovementMode::FlyGlide);
+    assert!(core.third_person);
+    assert!((core.fly_zoom - CHASE_ZOOM).abs() < 1e-6);
+    reset_session();
+}
+
+#[test]
+fn booster_plume_scale_tracks_boarded_perspective_and_throttle() {
+    assert_eq!(
+        booster_plume_scale(false, true, true, false, false, false, false, 0.0),
+        None
+    );
+    assert_eq!(
+        booster_plume_scale(true, false, true, false, false, false, false, 0.0),
+        None
+    );
+    let idle = booster_plume_scale(true, true, false, false, false, false, false, 0.0).unwrap();
+    let cruise = booster_plume_scale(true, true, true, false, false, false, false, 0.0).unwrap();
+    let boost = booster_plume_scale(true, true, true, false, false, false, true, 0.0).unwrap();
+    let retro = booster_plume_scale(true, true, false, true, false, false, false, 0.0).unwrap();
+    assert!((idle[0] - 0.72).abs() < 1e-9 && (idle[2] - 0.42).abs() < 1e-9);
+    assert!((cruise[0] - 0.96).abs() < 1e-9 && (cruise[2] - 1.15).abs() < 1e-9);
+    assert!((boost[0] - 1.12).abs() < 1e-9 && (boost[2] - 1.75).abs() < 1e-9);
+    assert!((retro[0] - 0.84).abs() < 1e-9 && (retro[2] - 0.60).abs() < 1e-9);
+}

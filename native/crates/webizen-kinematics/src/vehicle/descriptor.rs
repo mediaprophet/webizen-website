@@ -1,0 +1,378 @@
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//!
+//! Declarative multi-rig descriptor schema (`webizen.vehicle-descriptor/v1`).
+
+use super::constants::{
+    JAYCO_DRAWBAR_LEN_M, JAYCO_MASS_KG, JAYCO_MAX_JACKKNIFE_DEG, PASSAT_HITCH_OFFSET_Z_M,
+    PASSAT_KERB_MASS_KG, PASSAT_MAX_STEER_RAD, PASSAT_WHEELBASE_M, PASSAT_WHEEL_RADIUS_M,
+    VEHICLE_DESCRIPTOR_SCHEMA,
+};
+use super::surface::SurfaceType;
+use serde::{Deserialize, Serialize};
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_auto_recenter_s() -> f64 {
+    2.2
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RigClass {
+    SoloCar,
+    CarCamperTrailer,
+    Campervan,
+    #[serde(rename = "4wd-caravan")]
+    FourWdCaravan,
+    #[serde(rename = "4wd-rooftop-tent")]
+    FourWdRooftopTent,
+}
+
+impl RigClass {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            RigClass::SoloCar => "solo-car",
+            RigClass::CarCamperTrailer => "car-camper-trailer",
+            RigClass::Campervan => "campervan",
+            RigClass::FourWdCaravan => "4wd-caravan",
+            RigClass::FourWdRooftopTent => "4wd-rooftop-tent",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Drivetrain {
+    Fwd,
+    Rwd,
+    Awd,
+    #[serde(rename = "4wd")]
+    FourWd,
+}
+
+impl Drivetrain {
+    /// Modest off-bitumen traction multiplier for AWD/4WD rigs (strictly capped by physics).
+    pub const fn loose_surface_grip_scale(self, surface: SurfaceType) -> f64 {
+        match (self, surface) {
+            (Drivetrain::FourWd, SurfaceType::GravelTrack) => 1.12,
+            (Drivetrain::FourWd, SurfaceType::GrassClearing) => 1.15,
+            (Drivetrain::FourWd, SurfaceType::AlluvialSilt) => 1.22,
+            (Drivetrain::FourWd, SurfaceType::CreekBank) => 1.25,
+            (Drivetrain::Awd, SurfaceType::GravelTrack) => 1.08,
+            (Drivetrain::Awd, SurfaceType::GrassClearing) => 1.10,
+            (Drivetrain::Awd, SurfaceType::AlluvialSilt) => 1.12,
+            (Drivetrain::Awd, SurfaceType::CreekBank) => 1.14,
+            _ => 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TrailerKind {
+    CamperTrailer,
+    CaravanSingleAxle,
+    CaravanTandem,
+    UtilityTrailer,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum DeployFeature {
+    PopTop,
+    Awning,
+    StabiliserLegs,
+    PortableSolar,
+    StarlinkDish,
+    Annex,
+    RooftopTent,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TowVehicleSpec {
+    #[serde(default)]
+    pub asset_10d_url: Option<String>,
+    #[serde(default)]
+    pub asset_sha256: Option<String>,
+    pub length_m: f64,
+    pub width_m: f64,
+    pub height_m: f64,
+    pub wheelbase_m: f64,
+    pub wheel_radius_m: f64,
+    pub kerb_mass_kg: f64,
+    pub gvm_kg: f64,
+    pub gcm_kg: f64,
+    pub max_braked_tow_kg: f64,
+    pub max_towball_kg: f64,
+    pub top_speed_kmh: f64,
+    pub accel_mps2: f64,
+    pub brake_mps2: f64,
+    pub max_steer_deg: f64,
+    pub drivetrain: Drivetrain,
+    #[serde(default)]
+    pub hitch_offset_z_m: Option<f64>,
+}
+
+impl TowVehicleSpec {
+    pub fn effective_hitch_offset_z_m(&self) -> f64 {
+        self.hitch_offset_z_m
+            .unwrap_or_else(|| -(self.length_m * 0.49))
+    }
+
+    pub fn effective_track_width_m(&self) -> f64 {
+        (self.width_m - 0.268).clamp(1.30, 2.25)
+    }
+
+    pub fn effective_max_steer_rad(&self) -> f64 {
+        self.max_steer_deg.to_radians().clamp(0.30, 0.80)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrailerSpec {
+    pub id: String,
+    pub title: String,
+    pub kind: TrailerKind,
+    #[serde(default)]
+    pub asset_10d_url: Option<String>,
+    #[serde(default)]
+    pub asset_sha256: Option<String>,
+    pub length_m: f64,
+    pub width_m: f64,
+    pub height_m: f64,
+    pub axle_offset_m: f64,
+    pub atm_kg: f64,
+    pub towball_kg: f64,
+    pub max_articulation_deg: f64,
+    pub occludes_rear_mirror: bool,
+    #[serde(default = "default_true")]
+    pub hitchable_default: bool,
+}
+
+impl TrailerSpec {
+    pub fn effective_track_width_m(&self) -> f64 {
+        (self.width_m - 0.23).clamp(1.20, 2.35)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CameraSpec {
+    pub chase_distance_m: f64,
+    pub chase_height_m: f64,
+    pub wide_tow_distance_m: f64,
+    pub wide_tow_height_m: f64,
+    pub fov_min_deg: f64,
+    pub fov_max_deg: f64,
+    #[serde(default = "default_auto_recenter_s")]
+    pub auto_recenter_s: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThermalSpec {
+    pub normal_coolant_c: f64,
+    pub warn_coolant_c: f64,
+    pub normal_oil_c: f64,
+    pub warn_oil_c: f64,
+    pub grade_load_factor: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LivingFitoutSpec {
+    pub berths: u8,
+    pub supports_camp_deploy: bool,
+    #[serde(default)]
+    pub deploy_features: Vec<DeployFeature>,
+    pub solar_watts: f64,
+    pub battery_kwh: f64,
+    pub water_litres: f64,
+    pub self_contained: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EconomicsAudSpec {
+    pub purchase_estimate_aud: f64,
+    pub fitout_estimate_aud: f64,
+    pub weekly_fuel_maint_aud: f64,
+    #[serde(default)]
+    pub fuel_l_per_100km_solo: Option<f64>,
+    #[serde(default)]
+    pub fuel_l_per_100km_towing: Option<f64>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VehicleDescriptor {
+    pub schema: String,
+    pub id: String,
+    pub title: String,
+    pub rig_class: RigClass,
+    #[serde(default)]
+    pub description: Option<String>,
+    pub tow_vehicle: TowVehicleSpec,
+    #[serde(default)]
+    pub trailer: Option<TrailerSpec>,
+    pub camera: CameraSpec,
+    pub thermal: ThermalSpec,
+    pub living_fitout: LivingFitoutSpec,
+    pub economics_aud: EconomicsAudSpec,
+}
+
+impl VehicleDescriptor {
+    /// Parse and validate a `webizen.vehicle-descriptor/v1` JSON document.
+    pub fn parse_json(raw: &str) -> Result<Self, String> {
+        let desc: Self =
+            serde_json::from_str(raw).map_err(|e| format!("Invalid vehicle descriptor JSON: {e}"))?;
+        desc.validate()?;
+        Ok(desc)
+    }
+
+    /// Structural and physical sanity checks mirroring `vehicle-descriptor.schema.json`.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.schema != VEHICLE_DESCRIPTOR_SCHEMA {
+            return Err(format!(
+                "Unsupported vehicle descriptor schema '{}', expected '{}'",
+                self.schema, VEHICLE_DESCRIPTOR_SCHEMA
+            ));
+        }
+        if self.id.len() < 2 || self.id.len() > 49 {
+            return Err(format!("Invalid vehicle id length: '{}'", self.id));
+        }
+        if !self
+            .id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            || self.id.starts_with('-')
+        {
+            return Err(format!("Invalid vehicle id characters: '{}'", self.id));
+        }
+        if self.title.trim().is_empty() {
+            return Err("Vehicle title must not be empty".into());
+        }
+        if !(2.5..=10.0).contains(&self.tow_vehicle.length_m)
+            || !(1.8..=6.0).contains(&self.tow_vehicle.wheelbase_m)
+            || !(700.0..=5500.0).contains(&self.tow_vehicle.kerb_mass_kg)
+            || !(40.0..=140.0).contains(&self.tow_vehicle.top_speed_kmh)
+            || !(0.8..=6.0).contains(&self.tow_vehicle.accel_mps2)
+            || !(2.5..=14.0).contains(&self.tow_vehicle.brake_mps2)
+        {
+            return Err(format!("Tow vehicle physical parameters out of bounds for '{}'", self.id));
+        }
+        if self.camera.fov_max_deg < self.camera.fov_min_deg {
+            return Err("camera.fov_max_deg must be >= camera.fov_min_deg".into());
+        }
+        if self.camera.wide_tow_distance_m < self.camera.chase_distance_m {
+            return Err("camera.wide_tow_distance_m must be >= camera.chase_distance_m".into());
+        }
+        if self.thermal.warn_coolant_c <= self.thermal.normal_coolant_c
+            || self.thermal.warn_oil_c <= self.thermal.normal_oil_c
+        {
+            return Err("thermal warning thresholds must exceed normal operating temps".into());
+        }
+        if let Some(tr) = &self.trailer {
+            if !(1.2..=6.5).contains(&tr.axle_offset_m)
+                || !(350.0..=3800.0).contains(&tr.atm_kg)
+                || !(45.0..=82.0).contains(&tr.max_articulation_deg)
+            {
+                return Err(format!("Trailer physical parameters out of bounds for '{}'", tr.id));
+            }
+        }
+        Ok(())
+    }
+
+    /// Built-in default descriptor for the gold VW Passat B7 + 1980s Jayco Swan camper-trailer.
+    pub fn default_passat_b7_jayco() -> Self {
+        Self {
+            schema: VEHICLE_DESCRIPTOR_SCHEMA.to_string(),
+            id: "passat-b7-jayco".to_string(),
+            title: "VW Passat B7 + 1980s Jayco Swan Camper-Trailer".to_string(),
+            rig_class: RigClass::CarCamperTrailer,
+            description: Some(
+                "Gold VW Passat B7 Wagon paired with an articulated 1980s Jayco Swan wind-up camper-trailer."
+                    .to_string(),
+            ),
+            tow_vehicle: TowVehicleSpec {
+                asset_10d_url: None,
+                asset_sha256: None,
+                length_m: 4.77,
+                width_m: 1.82,
+                height_m: 1.52,
+                wheelbase_m: PASSAT_WHEELBASE_M,
+                wheel_radius_m: PASSAT_WHEEL_RADIUS_M,
+                kerb_mass_kg: PASSAT_KERB_MASS_KG,
+                gvm_kg: 2150.0,
+                gcm_kg: 3950.0,
+                max_braked_tow_kg: 1800.0,
+                max_towball_kg: 90.0,
+                top_speed_kmh: 135.0,
+                accel_mps2: 3.4,
+                brake_mps2: 8.5,
+                max_steer_deg: PASSAT_MAX_STEER_RAD.to_degrees(),
+                drivetrain: Drivetrain::Fwd,
+                hitch_offset_z_m: Some(PASSAT_HITCH_OFFSET_Z_M),
+            },
+            trailer: Some(TrailerSpec {
+                id: "jayco-swan-1986".to_string(),
+                title: "1980s Jayco Swan Wind-Up Camper".to_string(),
+                kind: TrailerKind::CamperTrailer,
+                asset_10d_url: None,
+                asset_sha256: None,
+                length_m: 4.35,
+                width_m: 2.08,
+                height_m: 1.62,
+                axle_offset_m: JAYCO_DRAWBAR_LEN_M,
+                atm_kg: JAYCO_MASS_KG,
+                towball_kg: 82.0,
+                max_articulation_deg: JAYCO_MAX_JACKKNIFE_DEG,
+                occludes_rear_mirror: false,
+                hitchable_default: true,
+            }),
+            camera: CameraSpec {
+                chase_distance_m: 7.8,
+                chase_height_m: 2.6,
+                wide_tow_distance_m: 13.8,
+                wide_tow_height_m: 4.2,
+                fov_min_deg: 54.0,
+                fov_max_deg: 67.0,
+                auto_recenter_s: 2.2,
+            },
+            thermal: ThermalSpec {
+                normal_coolant_c: 89.0,
+                warn_coolant_c: 104.0,
+                normal_oil_c: 94.0,
+                warn_oil_c: 126.0,
+                grade_load_factor: 1.05,
+            },
+            living_fitout: LivingFitoutSpec {
+                berths: 4,
+                supports_camp_deploy: true,
+                deploy_features: vec![
+                    DeployFeature::PopTop,
+                    DeployFeature::Awning,
+                    DeployFeature::StabiliserLegs,
+                    DeployFeature::PortableSolar,
+                    DeployFeature::StarlinkDish,
+                    DeployFeature::Annex,
+                ],
+                solar_watts: 360.0,
+                battery_kwh: 2.56,
+                water_litres: 82.0,
+                self_contained: false,
+            },
+            economics_aud: EconomicsAudSpec {
+                purchase_estimate_aud: 19500.0,
+                fitout_estimate_aud: 4200.0,
+                weekly_fuel_maint_aud: 185.0,
+                fuel_l_per_100km_solo: Some(6.2),
+                fuel_l_per_100km_towing: Some(9.8),
+            },
+        }
+    }
+}

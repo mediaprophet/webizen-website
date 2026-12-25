@@ -1,0 +1,290 @@
+//! Subject-aware humancentrichealth anatomy streaming and organ mounting.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+#![allow(unused_imports)]
+
+use super::super::*;
+use super::prelude::*;
+use super::*;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn request_humancentrichealth_anatomy_stream(
+    _state: &Shared,
+    _w: &World,
+    _organ: &str,
+    _target_pos: [f64; 3],
+    _target_yaw: f64,
+    _scale_h: f64,
+) {
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(super) fn request_humancentrichealth_anatomy_stream(
+    state: &Shared,
+    w: &World,
+    organ: &str,
+    target_pos: [f64; 3],
+    target_yaw: f64,
+    scale_h: f64,
+) {
+    let organ_label = clean_anatomy_organ_slug(organ).replace('-', " ");
+    let specs = humancentrichealth_asset_specs(organ);
+    let allowlist = super::super::admission::default_allowlist();
+    let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
+    let mut to_stream: Vec<Asset> = Vec::new();
+    let mut all_mounted = true;
+
+    for (asset_id, url) in specs {
+        if !super::super::admission::is_allowed_asset_url(&url, &allowlist) {
+            let msg = format!("Anatomical organ URL blocked by source allowlist ({organ_label}).");
+            text("native-anatomy-organ-status", &msg);
+            text("native-world-status", &msg);
+            return;
+        }
+        let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
+        let mounted = if w.resident_js_assets.is_some() {
+            has_scene_asset && super::super::dynamic_world::resident_has_id(w, &asset_id)
+        } else {
+            has_scene_asset
+        };
+        if mounted {
+            continue;
+        }
+        all_mounted = false;
+        let already_inflight = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if br.anatomy_stream_inflight.contains(&asset_id) {
+                true
+            } else {
+                br.anatomy_stream_inflight.insert(asset_id.clone());
+                false
+            }
+        });
+        if already_inflight {
+            continue;
+        }
+        to_stream.push(Asset {
+            id: asset_id.clone(),
+            url,
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: clinical_expected_sha256(&asset_id),
+            placements: vec![super::super::instances::Placement {
+                id: asset_id,
+                translation: target_pos,
+                rotation: rot,
+                scale: [scale_h, scale_h, scale_h],
+            }],
+        });
+    }
+
+    if all_mounted {
+        text(
+            "native-anatomy-organ-status",
+            &format!("Active anatomical focus: {organ_label}"),
+        );
+        return;
+    }
+    if to_stream.is_empty() {
+        return;
+    }
+    text(
+        "native-anatomy-organ-status",
+        &format!("Streaming anatomical organ ({organ_label})..."),
+    );
+    let s = state.clone();
+    let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
+    wasm_bindgen_futures::spawn_local(async move {
+        let mut any_err = false;
+        for asset in to_stream {
+            let aid = asset.id.clone();
+            let res = super::super::dynamic_world::fetch_and_mount_dynamic_mesh(
+                "humancentrichealth-anatomy",
+                asset,
+                0,
+                &s,
+                &dw,
+            )
+            .await;
+            PLAY_BRIDGE.with(|b| {
+                b.borrow_mut().anatomy_stream_inflight.remove(&aid);
+            });
+            if res.is_err() {
+                any_err = true;
+            }
+        }
+        if !any_err {
+            let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
+                let br = b.borrow();
+                (br.vehicle.clone(), br.wildlife_clock_s)
+            });
+            if let Ok(mut w) = s.try_borrow_mut() {
+                let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+                flush_resident_instances(&mut w);
+            }
+            let ok_msg = format!("Active anatomical focus: {organ_label}");
+            text("native-anatomy-organ-status", &ok_msg);
+        } else {
+            let err_msg = format!(
+                "Could not load anatomical organ ({organ_label}) — check connection or select another system."
+            );
+            text("native-anatomy-organ-status", &err_msg);
+            text("native-world-status", &err_msg);
+        }
+    });
+}
+
+pub(super) fn apply_subject_aware_anatomy(
+    state: &Shared,
+    desired_active: Option<bool>,
+    explicit_subject: Option<String>,
+    explicit_organ: Option<String>,
+) {
+    let next_active =
+        desired_active.unwrap_or_else(|| !super::super::locomotion::anatomy_xray_active());
+
+    let (subject_id, subject_label, organ, rig, anim_s, species_focus_pos, species_has_rhizo) =
+        PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            if let Some(raw_sub) = explicit_subject {
+                let clean = raw_sub.trim().to_ascii_lowercase();
+                if is_explorer_tim_subject(&clean) {
+                    br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
+                    br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
+                } else {
+                    let label = br
+                        .species_entries
+                        .iter()
+                        .find(|s| s.slug == clean)
+                        .map(|s| {
+                            if s.vernacular_name.is_empty() {
+                                s.scientific_name.clone()
+                            } else {
+                                format!("{} ({})", s.vernacular_name, s.scientific_name)
+                            }
+                        })
+                        .unwrap_or_else(|| clean.replace('-', " "));
+                    br.active_subject_id = clean;
+                    br.active_subject_label = label;
+                }
+            } else if explicit_organ.is_some() || is_explorer_tim_subject(&br.active_subject_id) {
+                br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
+                br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
+            }
+
+            if let Some(raw_org) = explicit_organ {
+                br.active_anatomy_organ = clean_anatomy_organ_slug(&raw_org);
+            }
+
+            let is_tim_now = is_explorer_tim_subject(&br.active_subject_id);
+            let sub_id = if is_tim_now {
+                EXPLORER_TIM_SUBJECT_ID.to_string()
+            } else {
+                br.active_subject_id.clone()
+            };
+            let sub_label = if is_tim_now {
+                EXPLORER_TIM_SUBJECT_LABEL.to_string()
+            } else {
+                br.active_subject_label.clone()
+            };
+            let org = br.active_anatomy_organ.clone();
+            let species_pos = if !is_tim_now {
+                br.last_inspected_placement
+                    .as_ref()
+                    .and_then(|pid| br.placements.iter().find(|p| &p.id == pid))
+                    .or_else(|| br.placements.iter().find(|p| p.slug == sub_id))
+                    .map(|p| p.pos)
+            } else {
+                None
+            };
+            let has_rhizo = if !is_tim_now {
+                br.species_entries
+                    .iter()
+                    .find(|s| s.slug == sub_id)
+                    .map(|s| s.rhizosphere_url.is_some())
+                    .unwrap_or(false)
+            } else {
+                false
+            };
+            (
+                sub_id,
+                sub_label,
+                org,
+                br.vehicle.clone(),
+                br.wildlife_clock_s,
+                species_pos,
+                has_rhizo,
+            )
+        });
+
+    let is_tim = is_explorer_tim_subject(&subject_id);
+    let payload = if is_tim {
+        json!({
+            "active": next_active,
+            "kind": "personal",
+            "taxon": "tim-homo-sapiens",
+            "subject_id": EXPLORER_TIM_SUBJECT_ID,
+            "subject_label": EXPLORER_TIM_SUBJECT_LABEL,
+            "label": EXPLORER_TIM_SUBJECT_LABEL,
+            "species_class": "homo-sapiens-male",
+            "organ": organ,
+            "custody": "sanctuary-private",
+            "clinical_gate": "held-pending-qualified-review",
+        })
+    } else {
+        json!({
+            "active": next_active,
+            "kind": "species",
+            "subject_id": subject_id,
+            "subject_label": subject_label,
+            "label": subject_label,
+            "species_class": "species",
+            "organ": serde_json::Value::Null,
+            "custody": "sanctuary-private",
+            "clinical_gate": "held-pending-qualified-review",
+        })
+    };
+
+    if let Ok(mut w) = state.try_borrow_mut() {
+        super::super::locomotion::set_anatomy_xray(&mut w, next_active);
+        html_class(next_active, "anatomy-xray");
+        if next_active {
+            w.portal.set_tensor_projection_enabled(true);
+            if is_tim {
+                let (tim_pos, tim_yaw, scale_h, is_driving) = resolve_explorer_tim_pose();
+                if !is_driving {
+                    if current_mode() == MovementMode::WalkExplore
+                        && !super::super::locomotion::third_person_active()
+                    {
+                        super::super::locomotion::set_perspective(&mut w, true);
+                    }
+                    w.goal.target = [
+                        tim_pos[0] as f32,
+                        (tim_pos[1] + 1.05) as f32,
+                        tim_pos[2] as f32,
+                    ];
+                    w.goal.zoom = w.goal.zoom.clamp(2.2, 3.6);
+                }
+                request_humancentrichealth_anatomy_stream(
+                    state, &w, &organ, tim_pos, tim_yaw, scale_h,
+                );
+            } else {
+                if species_has_rhizo {
+                    super::super::locomotion::set_rhizosphere_xray(&mut w, true);
+                }
+                if let Some(pos) = species_focus_pos {
+                    w.goal.target = [pos[0], pos[1] + 1.0, pos[2]];
+                    w.goal.zoom = w.goal.zoom.clamp(2.5, 6.0);
+                }
+            }
+        } else {
+            w.portal
+                .set_tensor_projection_enabled(super::super::locomotion::rhizosphere_xray_active());
+        }
+        w.receipt["anatomy_dyad"] = payload.clone();
+        let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+        flush_resident_instances(&mut w);
+    }
+
+    super::super::ui::emit_custom_event("webizen:anatomy-state", &payload);
+}

@@ -54,10 +54,6 @@ pub fn from_host(host: &PoetSnapshot) -> Result<SceneGraph, String> {
     from_index(&QuinIndex::from_host(host)?)
 }
 
-pub fn project(bytes: &[u8]) -> Result<SceneGraph, String> {
-    from_index(&quin_index_from_q42_bytes(bytes)?)
-}
-
 fn quin_index_from_q42_bytes(bytes: &[u8]) -> Result<QuinIndex, String> {
     let reader = WasmSliceQ42Reader::open(bytes).map_err(|e| e.to_string())?;
     if !reader.is_unified_volume() || reader.version() != 4 {

@@ -1,0 +1,211 @@
+%YAML 1.2
+---
+"@context":
+  q42: "https://qualia.io/ontology/q42#"
+  cartridge: "https://qualia.io/ontology/cartridge#"
+  values: "https://ns.webcivics.net/values/"
+  spc: "https://ns.webcivics.net/social-permissive-commons/"
+"@id": "urn:qualia:cartridge:cotter-field-study:1.0.0"
+"@type": "cartridge:WorldCartridge"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+maturity_tier: "M1"
+id: "cotter-field-study"
+title: "Cotter Catchment Field Study"
+version: "1.0.0"
+kind: "realm-world"
+multi_scale_layers:
+  - "L0Continuum"
+  - "L1RigidArticulatedPgaXpbd"
+  - "L2SoftBodyFluid"
+  - "L3MolecularChemical"
+  - "L4CellularBiological"
+  - "L5EcologicalGeomorphic"
+  - "L6QuantumPhysics"
+origin_wgs84: [-35.29, 149.07, 541.0]
+q42_volumes:
+  - id: "species-catalog"
+    url: "/data/ewm/species-catalog.q42"
+    sha256: "69743e5c75a5afb21a79d51e283c5a2eda99f933df10c6514f80985586a04c7f"
+    bytes: 164735
+    role: "species-catalog"
+    optional: false
+  - id: "abs-erp-asgs2016-act-sa2"
+    url: "/data/ewm/abs/abs-erp-asgs2016-act-sa2.q42"
+    sha256: "b844ad0ff4094e7d446758ca2d83bc201a652d71874f657497f9bf18a08799dc"
+    bytes: 11165
+    role: "statistics-cube"
+    optional: true
+  - id: "abs-erp-asgs2021-act-sa2"
+    url: "/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42"
+    sha256: "9c9a982c9c3f7a552c4f64d9d7e3a277202b7cf0b0c5168a349c81aafaa70f73"
+    bytes: 9910
+    role: "statistics-cube"
+    optional: true
+  - id: "statistical-instruments"
+    url: "/data/ewm/statistical-instruments.q42"
+    sha256: "d6839753655b4286988cd16f38173a8c96e13f6b70e8edfa78b92ae19d556bb8"
+    bytes: 4110
+    role: "semantic-instruments"
+    optional: true
+vibe_scripts:
+  - id: "cotter-realism-rig"
+    url: "/data/ewm/cartridges/cotter-realism-rig.vibe"
+    sha256: "799c7a4af41ef8e71d17be793616dd2bcc8e8b7180711d3a69fed30ec0028e7e"
+    bytes: 1006
+    role: "realism-rig"
+    optional: false
+hmc_bundles: []
+assets:
+  - id: "cotter-terrain-lod0"
+    url: "/intenteco/cotter-bend-terrain/dist/variants/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d"
+    sha256: "35a7b88a71da162efb5a6639760981634d368b5eb7fcf193a4798ca8c455fd37"
+    bytes: 7384576
+    triangles: 115200
+    role: "terrain-lod0"
+  - id: "cotter-terrain-lod1"
+    url: "/intenteco/cotter-bend-terrain/dist/variants/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d"
+    sha256: "b36efdd2ac99e75a1d8f66c9b2635c07afa94c07d14ba43b672ff671ab81321a"
+    bytes: 1861184
+    triangles: 28800
+    role: "terrain-lod1"
+  - id: "cotter-roads"
+    url: "/intenteco/cotter-bend-terrain/dist/variants/cotter-bend-roads.10d"
+    sha256: "627ad8f6a20b3e4661bbdda76530df081df02fc42a22880ab019323a15d03d1f"
+    bytes: 208640
+    triangles: 8400
+    role: "roads"
+  - id: "cotter-water"
+    url: "/intenteco/cotter-bend-river/dist/variants/catchment-600m-water.10d"
+    sha256: "8eabb59cb8803e99ebdb4919c57aef974690864935fc12516acfc4b15d0ba751"
+    bytes: 361920
+    triangles: 4640
+    role: "water"
+  - id: "homo-sapiens-lod0"
+    url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod0.10d"
+    sha256: "262af3778a55113ef2a21813451f1167ba9862740bb951a58c35687877c17825"
+    bytes: 140800
+    triangles: 7432
+    role: "character-lod0"
+  - id: "homo-sapiens-lod1"
+    url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod1.10d"
+    sha256: "ebe7f0db2d86fb4c69c3b96668af89e266c826be78edf58cbfcffb8bb09a98bd"
+    bytes: 91136
+    triangles: 3616
+    role: "character-lod1"
+  - id: "homo-sapiens-lod2"
+    url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod2.10d"
+    sha256: "76146f1ccb6faeeb17e0b3b80ac6461389b83b2e1e0563fe9e53936be8eeadac"
+    bytes: 50560
+    triangles: 1900
+    role: "character-lod2"
+  - id: "homo-sapiens-anatomy-xray"
+    url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-anatomy-xray.10d"
+    sha256: "947652868a52901d7706252ff46fda214441ad787c5b4c7f00cbb44edbb38b49"
+    bytes: 133184
+    triangles: 5088
+    role: "character-xray"
+texture_digests:
+  - sha256: "cbfbdc9f89885b2390146928156051a8d1262f89218f100f7f422e329bf016b0"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/terrain-albedo.png"
+    label: "terrain-albedo"
+  - sha256: "46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/terrain-normal.png"
+    label: "terrain-normal"
+  - sha256: "76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/terrain-orm.png"
+    label: "terrain-orm"
+  - sha256: "7e878f0e92d3170e8b772ebc1a1c154cfc08ebb05ad46fafa09dc4ca541667e1"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-river/dist/textures/water-albedo.png"
+    label: "water-albedo"
+  - sha256: "0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-bend-river/dist/textures/water-normal.png"
+    label: "water-normal"
+  - sha256: "0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-bend-river/dist/textures/water-orm.png"
+    label: "water-orm"
+species:
+  - taxon_iri: "did:q42:taxon:casuarina-cunninghamiana"
+    slug: "casuarina-cunninghamiana"
+    scientific_name: "Casuarina cunninghamiana Miq. subsp. cunninghamiana"
+    vernacular_name: "River She-oak"
+    kingdom: "flora"
+    ecological_zone: "Riparian corridors & cobble riverbanks (SE Australian tablelands & coast)"
+    catchment_zone: "riparian-cobble-bank"
+    locomotion_class: "sessile_flora"
+    biosphere_guild: "australian_sclerophyll"
+    bioluminescent: false
+    custodial_country: "Ngunnawal & Ngambri Country (Murrumbidgee & Cotter River corridors); Wiradjuri Country (Western Slopes rivers)"
+    mycorrhizal_type: "Actinorhizal Frankia N2-fixing root nodules & ectomycorrhizae (ECM)"
+    rhizosphere_signaling: "0.1-50 Hz bio-electric root potentials; Frankia nitrogen fixation & riparian bank stabilisation"
+    natural_sway_freq_hz: 0.72
+    url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
+    remote_url: "https://raw.githubusercontent.com/intenteco/casuarina-cunninghamiana/main/dist/casuarina-cunninghamiana.10d"
+    sha256: "81b2d133e5f0f438ed279fe6695cda80ec7c6cbc930f8eed00435bc176d3b11f"
+    taxon_q42_url: "/intenteco/casuarina-cunninghamiana/dist/taxon.q42"
+    field_emf_url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-field.emf"
+    substrate_m64_url: null
+    call_qac_url: null
+    call_qac_remote_url: null
+    call_name: ""
+    call_fundamental_hz: 0.0
+    aboveground_lod1_url: null
+    rhizosphere_url: null
+    lod0_url: null
+    intenteco_repo_url: "https://github.com/intenteco/casuarina-cunninghamiana"
+    hmc_package_url: "https://github.com/intenteco/casuarina-cunninghamiana/tree/main/dist"
+  - taxon_iri: "did:q42:taxon:anas-superciliosa"
+    slug: "anas-superciliosa"
+    scientific_name: "Anas superciliosa Gmelin, 1789"
+    vernacular_name: "Pacific Black Duck"
+    kingdom: "fauna"
+    ecological_zone: "Freshwater rivers, billabongs & shaded riparian pools (SE Australia)"
+    catchment_zone: "riparian-pool"
+    locomotion_class: "semi_aquatic"
+    custodial_country: "Ngunnawal & Ngambri Country (Murrumbidgee & Cotter wetlands); pan-Australian freshwater Country"
+    mycorrhizal_type: ""
+    rhizosphere_signaling: ""
+    natural_sway_freq_hz: 0.0
+    url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d"
+    remote_url: "https://raw.githubusercontent.com/intenteco/anas-superciliosa/main/dist/anas-superciliosa.10d"
+    sha256: "4267123176d2a5703ce7c431935299cc090d6a75ea653c24fe2b09e4f7671d99"
+    taxon_q42_url: "/intenteco/anas-superciliosa/dist/taxon.q42"
+    field_emf_url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-field.emf"
+    substrate_m64_url: null
+    call_qac_url: null
+    call_qac_remote_url: null
+    call_name: "Resonant descending decrescendo quack"
+    call_fundamental_hz: 680.0
+    aboveground_lod1_url: null
+    rhizosphere_url: null
+    lod0_url: null
+    intenteco_repo_url: "https://github.com/intenteco/anas-superciliosa"
+    hmc_package_url: "https://github.com/intenteco/anas-superciliosa/tree/main/dist"
+temporal_events: []
+archival_plates: []
+realism_rig:
+  schema: "synth.realism-rig/v1"
+  techniques_active: 36
+  aces_filmic: true
+  exposure_ev: 0.0
+  soft_directional_shadows: true
+  volumetric_fog_density: 0.0004
+  emissive_bloom_strength: 0.12
+  water_caustics: true
+  planar_reflection: true
+  two_sided_foliage_cutout: true
+  spherical_cluster_normals: true
+  wind_vertex_animation: true
+  txvr_mip_hints: true

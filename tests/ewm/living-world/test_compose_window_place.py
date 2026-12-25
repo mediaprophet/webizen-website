@@ -1,7 +1,13 @@
 """LW-09: compose_window(river) omits camper unless river Base keeps it."""
 import json
 import math
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 CATALOG = ROOT / "data/ewm/first-paint.json"
@@ -115,8 +121,8 @@ def test_compose_window_river_omits_camper_that_field_studio_keeps():
 
 
 def test_selection_source_uses_live_place_base_not_immortal_first_paint():
-    src = SELECTION.read_text(encoding="utf-8")
-    unload = UNLOAD.read_text(encoding="utf-8")
+    src = read_rust_module(SELECTION)
+    unload = read_rust_module(UNLOAD)
     ttl = CATALOG_TTL.read_text(encoding="utf-8")
     assert "pub fn compose_window" in src
     assert "live_place_base" in src

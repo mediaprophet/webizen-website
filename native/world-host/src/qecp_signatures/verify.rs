@@ -1,0 +1,136 @@
+//! Strict fail-closed QECP dual signature verification (`Ed25519` AND `ML-DSA-87`/`65`).
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+use super::alg::{QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN};
+use super::helpers::{build_domain_digest, build_ed25519_preimage, decode_hex, validate_context};
+use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey};
+use fips204::{
+    ml_dsa_65, ml_dsa_87,
+    traits::{SerDes, Verifier as _},
+};
+
+/// Strictly verify BOTH the Ed25519 signature AND the ML-DSA-87 / ML-DSA-65 signature
+/// over `payload` under domain separation context `ctx`.
+pub fn verify_qecp_detached(
+    alg: QecpSignatureAlg,
+    ctx: &[u8],
+    payload: &[u8],
+    combined_public_key: &[u8],
+    combined_signature: &[u8],
+) -> Result<(), String> {
+    validate_context(ctx)?;
+
+    let expected_pk_len = alg.combined_pk_len();
+    if combined_public_key.len() != expected_pk_len {
+        return Err(format!(
+            "Invalid {} public key length: got {} bytes, expected {}",
+            alg.as_str(),
+            combined_public_key.len(),
+            expected_pk_len
+        ));
+    }
+    let expected_sig_len = alg.combined_sig_len();
+    if combined_signature.len() != expected_sig_len {
+        return Err(format!(
+            "Invalid {} signature length: got {} bytes, expected {}",
+            alg.as_str(),
+            combined_signature.len(),
+            expected_sig_len
+        ));
+    }
+
+    let (ed_pk_slice, ml_pk_slice) = combined_public_key.split_at(ED25519_PK_LEN);
+    let (ed_sig_slice, ml_sig_slice) = combined_signature.split_at(ED25519_SIG_LEN);
+
+    if ed_pk_slice.iter().all(|&b| b == 0) || ml_pk_slice.iter().all(|&b| b == 0) {
+        return Err("Refused degenerate all-zero QECP public key component".to_string());
+    }
+
+    let digest_message = build_domain_digest(ctx, payload);
+
+    // 1. Strict Ed25519 verification (`verify_strict` rejects weak keys and malleable S).
+    let ed_pk_arr: [u8; ED25519_PK_LEN] = ed_pk_slice
+        .try_into()
+        .map_err(|_| "Invalid Ed25519 public key slice".to_string())?;
+    let ed_vk = VerifyingKey::from_bytes(&ed_pk_arr)
+        .map_err(|_| "Invalid Ed25519 public key encoding".to_string())?;
+    if ed_vk.is_weak() {
+        return Err("Refused weak small-order Ed25519 public key".to_string());
+    }
+    let ed_sig_arr: [u8; ED25519_SIG_LEN] = ed_sig_slice
+        .try_into()
+        .map_err(|_| "Invalid Ed25519 signature slice".to_string())?;
+    let ed_sig = Ed25519Signature::from_bytes(&ed_sig_arr);
+    let ed_preimage = build_ed25519_preimage(ctx, &digest_message);
+    ed_vk
+        .verify_strict(&ed_preimage, &ed_sig)
+        .map_err(|_| "QECP Ed25519 component verification failed".to_string())?;
+
+    // 2. Strict FIPS 204 ML-DSA-87 / ML-DSA-65 lattice verification with domain context `ctx`.
+    match alg {
+        QecpSignatureAlg::Ed25519MlDsa87 => {
+            let ml_pk_arr: [u8; ml_dsa_87::PK_LEN] = ml_pk_slice
+                .try_into()
+                .map_err(|_| "Invalid ML-DSA-87 public key slice".to_string())?;
+            let ml_sig_arr: [u8; ml_dsa_87::SIG_LEN] = ml_sig_slice
+                .try_into()
+                .map_err(|_| "Invalid ML-DSA-87 signature slice".to_string())?;
+            let ml_pk = ml_dsa_87::PublicKey::try_from_bytes(ml_pk_arr)
+                .map_err(|e| format!("Invalid ML-DSA-87 public key encoding: {e}"))?;
+            if !ml_pk.verify(&digest_message, &ml_sig_arr, ctx) {
+                return Err("QECP ML-DSA-87 component verification failed".to_string());
+            }
+        }
+        QecpSignatureAlg::Ed25519MlDsa65 => {
+            let ml_pk_arr: [u8; ml_dsa_65::PK_LEN] = ml_pk_slice
+                .try_into()
+                .map_err(|_| "Invalid ML-DSA-65 public key slice".to_string())?;
+            let ml_sig_arr: [u8; ml_dsa_65::SIG_LEN] = ml_sig_slice
+                .try_into()
+                .map_err(|_| "Invalid ML-DSA-65 signature slice".to_string())?;
+            let ml_pk = ml_dsa_65::PublicKey::try_from_bytes(ml_pk_arr)
+                .map_err(|e| format!("Invalid ML-DSA-65 public key encoding: {e}"))?;
+            if !ml_pk.verify(&digest_message, &ml_sig_arr, ctx) {
+                return Err("QECP ML-DSA-65 component verification failed".to_string());
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Parse `alg_str`, `public_key_hex`, and `signature_hex` and verify both QECP branches over `payload`.
+pub fn verify_qecp_detached_hex(
+    alg_str: &str,
+    ctx: &[u8],
+    payload: &[u8],
+    public_key_hex: &str,
+    signature_hex: &str,
+) -> Result<QecpSignatureAlg, String> {
+    let alg = QecpSignatureAlg::parse(alg_str)?;
+    let pk_bytes = decode_hex(public_key_hex)
+        .map_err(|e| format!("Invalid QECP public_key_hex: {e}"))?;
+    let sig_bytes = decode_hex(signature_hex)
+        .map_err(|e| format!("Invalid QECP signature_hex: {e}"))?;
+    verify_qecp_detached(alg, ctx, payload, &pk_bytes, &sig_bytes)?;
+    Ok(alg)
+}
+
+/// Verify a `QecpManifestEnvelope` against `payload` under domain context `ctx`.
+pub fn verify_manifest_envelope(
+    envelope: &QecpManifestEnvelope,
+    ctx: &[u8],
+    payload: &[u8],
+) -> Result<QecpSignatureAlg, String> {
+    if envelope.signer_identifier.trim().len() < 4 {
+        return Err("Refused QECP envelope: signer_identifier is missing or too short".to_string());
+    }
+    verify_qecp_detached_hex(
+        &envelope.signature_alg,
+        ctx,
+        payload,
+        &envelope.public_key_hex,
+        &envelope.signature_hex,
+    )
+}

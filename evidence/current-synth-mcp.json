@@ -1,47 +1,142 @@
 {
-  "date": "2026-11-16",
+  "date": "2026-12-25",
   "transport": "fresh stdio MCP connection; existing app connection unchanged",
-  "count": 150,
+  "count": 1186,
   "production": {
     "antigravity_embed_hint": null,
-    "document_digest": "44fdd66acf0c6ea335d1c47b4d2049a043584579362dd8e1800dac885c06fa79",
-    "package_sha256": "a144afe9b136652ae5d60b72afaa398392e426db1d2a1987ec8be149b0b80fb2",
+    "document_digest": "44f33b0b5f3e1b573bd6364dde39cc194df414cb455ead7eb49b7b941cb286a6",
+    "open_annotations_count": 0,
+    "package_sha256": "dc5b9875578a1dc4f5c3df6fcd3220e5237213274c157f249630b9b1092d3663",
     "presentation_html": null,
     "producer": "files",
     "producer_version": "2",
     "receipt": {
       "binary": {
-        "path": "C:\\github\\synth\\target-prod\\debug\\synth.exe",
-        "sha256": "62095c5c1c126bfade382c1251a6293be9c87b41abb88902dedc834ff742618e",
-        "version": "0.1.0"
+        "binary_drift_detected": false,
+        "cargo_pkg_version": "0.1.0",
+        "copyright": "Copyright (c) 2026 Timothy Charles Holborn",
+        "current_exe": "C:\\Users\\Hp\\AppData\\Local\\Programs\\Webizen AI Synth\\synth-mcp.exe",
+        "current_exe_sha256": "f17c1618ed85f69f542d5416394b910caa477952940548d98810cb0405716dbe",
+        "drift_advice": null,
+        "enabled_features": [
+          "holographic-10d-v2",
+          "cc-by-nc-nd-4.0",
+          "preview",
+          "native-ui"
+        ],
+        "license": "CC-BY-NC-ND-4.0",
+        "product": "Webizen AI Synth",
+        "release_version": "0.0.41.35",
+        "schema": "synth.build-identity/v1",
+        "sha256": "f17c1618ed85f69f542d5416394b910caa477952940548d98810cb0405716dbe",
+        "sibling_synth_exe_sha256": "f17c1618ed85f69f542d5416394b910caa477952940548d98810cb0405716dbe",
+        "sibling_synth_mcp_exe_sha256": "f17c1618ed85f69f542d5416394b910caa477952940548d98810cb0405716dbe"
       },
       "catalog": {
-        "count": 150,
-        "sha256": "a7bf6c1b7cb15ccd58358caf3516c1a332d58a8c675cb2612dc35eb7641d414e"
+        "count": 1186,
+        "sha256": "f3a3b49543cf2d253b981742432e94f7e934d4831dc03a961d3158df08870813"
       },
       "execution_host": "synth.production",
+      "gpu_runtime_profile": {
+        "cuda_runtime": {
+          "active_inference_mode": "portable",
+          "compiled_with_cuda": true,
+          "coopmat_available": true,
+          "cuda_path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.5",
+          "driver_available": true,
+          "forge_cuda_ready": true,
+          "rt_cores_available": true
+        },
+        "enumerated_adapters": [
+          {
+            "backend": "vulkan",
+            "device_id": "0x2d58",
+            "device_type": "DiscreteGpu",
+            "driver": "NVIDIA",
+            "index": 0,
+            "is_discrete": true,
+            "is_integrated": false,
+            "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+            "role": "primary-discrete",
+            "vendor_id": "0x10de"
+          },
+          {
+            "backend": "vulkan",
+            "device_id": "0xa788",
+            "device_type": "IntegratedGpu",
+            "driver": "Intel Corporation",
+            "index": 1,
+            "is_discrete": false,
+            "is_integrated": true,
+            "name": "Intel(R) RaptorLake-S Mobile Graphics Controller",
+            "role": "secondary",
+            "vendor_id": "0x8086"
+          }
+        ],
+        "execution_tier": "local-native-gpu-standalone",
+        "gpu_selection_config": {
+          "adapter_name_filter": null,
+          "backend": "vulkan",
+          "preference": "discrete-only",
+          "reject_igpu": true,
+          "schema": "synth.gpu-selection-config/v1"
+        },
+        "holographic_10d_pipeline": {
+          "klod_tiers_supported": [
+            "KLOD0",
+            "KLOD1",
+            "KLOD2",
+            "KLOD3"
+          ],
+          "max_raymarch_steps": 32,
+          "proxy_lens_triangles": 12
+        },
+        "schema": "synth.runtime-gpu-profile/v1",
+        "selected_gpu_backend": "vulkan",
+        "supported_backends": [
+          "vulkan",
+          "cuda",
+          "dx12",
+          "metal",
+          "gl",
+          "webgpu-wasm",
+          "webgl2-wasm",
+          "cpu"
+        ],
+        "supported_preferences": [
+          "discrete-only",
+          "discrete",
+          "integrated",
+          "name:<adapter>"
+        ],
+        "webizen_desktop_probe": {
+          "delegation_active": false,
+          "port_4242_ws_online": false,
+          "port_8080_http_online": false
+        }
+      },
       "handle_lifetime": "one source evaluation; only encoded resources in this receipt are durable",
       "hmc": {
-        "bytes": 10630,
-        "path": "\\\\?\\C:\\github\\qualiaDB\\docs\\plans\\webizen-site-renewal-2026-11-13\\mockups\\current-runtime-verification\\ring-1794783310587.hmc",
-        "sha256": "a144afe9b136652ae5d60b72afaa398392e426db1d2a1987ec8be149b0b80fb2"
+        "bytes": 17240,
+        "path": null,
+        "sha256": "dc5b9875578a1dc4f5c3df6fcd3220e5237213274c157f249630b9b1092d3663"
       },
       "inputs": [],
       "limits": {
         "accounting_scope": "per-revision logical component allowances; overlapping candidates and clones are not a process-peak or allocator bound",
         "asset_work_units": 50000000,
         "combined_logical_budget_bytes": 111149056,
-        "effective_asset_work_units": 49998528,
-        "effective_host_bytes": 67061760,
+        "effective_asset_work_units": 49999568,
+        "effective_host_bytes": 67095040,
         "evaluation_steps": 100000,
         "evaluation_workspace_bytes": 44040192,
         "package_bytes": 83886080,
         "resource_bytes": 16777216,
         "source_available_bytes": 524288,
-        "source_bytes": 368,
-        "source_reservation_bytes": 47104,
+        "source_bytes": 108,
+        "source_reservation_bytes": 13824,
         "source_reservation_kind": "conservative logical estimate, not an allocator bound",
-        "source_work_units": 1472,
+        "source_work_units": 432,
         "standalone_wire_bytes": 4194304,
         "total_resource_bytes": 67108864
       },
@@ -55,31 +150,68 @@
       "requested_reviews": [],
       "resources": [
         {
-          "bytes": 9768,
-          "key": "observatory-ring.10d",
-          "kind": "10d",
-          "path": "\\\\?\\C:\\github\\qualiaDB\\docs\\plans\\webizen-site-renewal-2026-11-13\\mockups\\current-runtime-verification\\ring-1794783310587\\observatory-ring.10d",
-          "sha256": "636c488f372908a3e4a633adac2edde48cc74ae1afc4a8460252b734688debc6"
+          "bytes": 38,
+          "key": "evidence-refresh.txt",
+          "kind": "txt",
+          "path": null,
+          "sha256": "098744d957212796f1fbf7adc721a4152834fe21b1ef317bd0b95933190af7c0"
         }
       ],
       "review_status": "not_requested",
       "schema": "synth.production-receipt/v1",
-      "source_sha256": "6c75a4504c1f44ae1a271ba18b169637c82ad83087306eae2b37f522a2635962",
+      "session_slot": {
+        "agent_id": "agent-pid-40784",
+        "created_at_epoch_s": 1798199517,
+        "last_active_epoch_s": 1798199517,
+        "lease_expires_epoch_s": 1798199697,
+        "pid": 40784,
+        "project_root": "\\\\?\\C:\\synth-output",
+        "quality_profile": "preview",
+        "reserved_ram_mib": 80,
+        "reserved_vram_mib": 128,
+        "session_id": "sess-40784-1798199517-1",
+        "status": "active"
+      },
+      "source_sha256": "1c06f50e9a61d47e8fb9a42c82d51a24b225b195976f442860e22381a240c4a3",
       "strict_replay_verified": true,
-      "visual_acceptance": "pending inspection"
+      "visual_acceptance": "pending inspection",
+      "workspace_run": {
+        "artifacts_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\artifacts",
+        "previews_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\previews",
+        "project": "evidence-refresh",
+        "project_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh",
+        "receipts_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\receipts",
+        "run_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50",
+        "run_id": "run-1798199517-192776-9f50",
+        "scratch_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\scratch",
+        "staged_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\staged",
+        "workspace_root": "\\\\?\\C:\\synth-output"
+      }
     },
     "resources": [
       {
-        "bytes": 9768,
-        "key": "observatory-ring.10d",
-        "kind": "10d",
-        "modality": "spatial",
-        "sha256": "636c488f372908a3e4a633adac2edde48cc74ae1afc4a8460252b734688debc6"
+        "bytes": 38,
+        "key": "evidence-refresh.txt",
+        "kind": "txt",
+        "modality": "data",
+        "sha256": "098744d957212796f1fbf7adc721a4152834fe21b1ef317bd0b95933190af7c0"
       }
     ],
     "revision": 1,
-    "saved_hmc": "\\\\?\\C:\\github\\qualiaDB\\docs\\plans\\webizen-site-renewal-2026-11-13\\mockups\\current-runtime-verification\\ring-1794783310587.hmc",
+    "saved_hmc": null,
     "schema": "synth.presentation-html/v1",
-    "strict_replay_verified": true
+    "strict_replay_verified": true,
+    "workspace_run": {
+      "artifacts_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\artifacts",
+      "previews_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\previews",
+      "project": "evidence-refresh",
+      "project_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh",
+      "receipts_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\receipts",
+      "run_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50",
+      "run_id": "run-1798199517-192776-9f50",
+      "scratch_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\runs\\run-1798199517-192776-9f50\\scratch",
+      "staged_dir": "\\\\?\\C:\\synth-output\\projects\\evidence-refresh\\staged",
+      "workspace_root": "\\\\?\\C:\\synth-output"
+    }
   }
 }

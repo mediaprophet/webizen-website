@@ -1,7 +1,13 @@
 """Woodland scene graph is Q42 CBOR-LD, not a runtime JSON catalog."""
 import json
 import subprocess
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "adapters/qualiadb/q42_web.exe"
@@ -66,9 +72,9 @@ def test_scene_q42_volume_roundtrips():
 
 
 def test_host_decodes_q42_not_woodland_json():
-    boot = (ROOT / "native/world-host/src/runtime/boot.rs").read_text(encoding="utf-8")
-    decoder = (ROOT / "native/world-host/src/runtime/scene_q42.rs").read_text(encoding="utf-8")
-    runtime = (ROOT / "native/world-host/src/runtime.rs").read_text(encoding="utf-8")
+    boot = read_rust_module(ROOT / "native/world-host/src/runtime/boot.rs")
+    decoder = read_rust_module(ROOT / "native/world-host/src/runtime/scene_q42.rs")
+    runtime = read_rust_module(ROOT / "native/world-host/src/runtime.rs")
     assert "scene_q42::from_host" in boot
     assert "never fetches scene.json" in decoder
     assert "webizen.native-world/v1" in decoder

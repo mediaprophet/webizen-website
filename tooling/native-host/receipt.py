@@ -56,7 +56,16 @@ for name in [
     files.append({"path": rel_posix(f), "bytes": f.stat().st_size, "sha256": sha(f)})
 assert files[1]["bytes"] < 32 * 1024 * 1024
 
-for source in (ROOT / "native/world-host/src").rglob("*.rs"):
+native_root = ROOT / "native"
+native_rs = sorted(
+    (
+        p
+        for p in native_root.rglob("*.rs")
+        if not any(part.startswith("target") for part in p.relative_to(native_root).parts[:-1])
+    ),
+    key=lambda p: p.relative_to(ROOT).as_posix(),
+)
+for source in native_rs:
     text = source.read_text(encoding="utf-8")
     assert "\ufffd" not in text, (
         f"Replacement character in {rel_posix(source)}; host source must be valid UTF-8 so every language can live in the served copy"
@@ -64,7 +73,7 @@ for source in (ROOT / "native/world-host/src").rglob("*.rs"):
 
 sources = [
     {"path": f.relative_to(ROOT).as_posix(), "sha256": sha(f)}
-    for f in sorted((ROOT / "native/world-host/src").rglob("*.rs"))
+    for f in native_rs
 ]
 
 
@@ -123,7 +132,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "bc023de1a7fb3a1e3449171c4d9c523d53222dec"
+    "WEBIZEN_ETALON_REV", "42b9698349358c40a68bad88a2f5ffd127e07b5d"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(

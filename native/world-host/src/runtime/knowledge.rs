@@ -14,7 +14,6 @@ pub const PLACE_KIND: &str = "https://webizen.au/catalog/PublicPlace";
 pub const ENTRY_KIND: &str = "https://webizen.au/catalog/Entry";
 pub const CATALOG_KIND: &str = "https://webizen.au/catalog/Catalog";
 pub const LAYER_KIND: &str = "https://webizen.au/catalog/NoosphereLayer";
-pub const GEO_WKT: &str = "http://www.opengis.net/ont/geosparql#asWKT";
 
 pub const GIS_JOIN: &str = concat!(
     "SELECT ?place ?terrain WHERE { ",
@@ -119,6 +118,7 @@ pub fn asset_id(iri: &str) -> Option<&str> {
 
 pub struct QuinIndex {
     pub index: BTreeMap<(String, String), Vec<String>>,
+    #[allow(dead_code)]
     pub rows: usize,
 }
 

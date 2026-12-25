@@ -1,5 +1,11 @@
 """Play mode: observer-to-agent stance, click-to-toolbox, N3 aboutGroup."""
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import module_exists, read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 N3 = ROOT / "data/ewm/camp-sequence.n3"
@@ -15,10 +21,10 @@ PRODUCER = ROOT / "tooling/ewm_camp_q42.py"
 
 
 def test_play_mode_host_exists_without_camp_rs():
-    play = PLAY.read_text(encoding="utf-8")
-    runtime = RUNTIME.read_text(encoding="utf-8")
-    macros = MACROS.read_text(encoding="utf-8")
-    assert PLAY.is_file()
+    play = read_rust_module(PLAY)
+    runtime = read_rust_module(RUNTIME)
+    macros = read_rust_module(MACROS)
+    assert module_exists(PLAY)
     assert "mod play;" in runtime
     assert "mod camp;" not in runtime
     assert "camp.rs" not in runtime
@@ -36,7 +42,7 @@ def test_play_mode_host_exists_without_camp_rs():
     assert "pub(super) fn pick_at" in play
     assert "fn nearest_asset" in play
     assert "fn screen_from_world" in play
-    input_rs = (ROOT / "native/world-host/src/runtime/input.rs").read_text(encoding="utf-8")
+    input_rs = read_rust_module(ROOT / "native/world-host/src/runtime/input.rs")
     assert "play::pick_at" in input_rs
     assert "pending_pick_age" in runtime
 
@@ -60,7 +66,7 @@ def test_play_mode_n3_about_group():
 
 
 def test_play_mode_sparql_and_css():
-    knowledge = KNOWLEDGE.read_text(encoding="utf-8")
+    knowledge = read_rust_module(KNOWLEDGE)
     css = CSS.read_text(encoding="utf-8")
     loader = LOADER.read_text(encoding="utf-8")
     assert "actions_about_group_query" in knowledge

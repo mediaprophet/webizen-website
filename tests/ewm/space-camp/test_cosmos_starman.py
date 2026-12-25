@@ -4,7 +4,13 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "adapters/qualiadb/q42_web.exe"
@@ -145,7 +151,7 @@ def test_heliocentric_catalog_nodes_include_starman():
 
 
 def test_boot_still_loads_cosmos_catalog_q42():
-    boot = BOOT.read_text(encoding="utf-8")
+    boot = read_rust_module(BOOT)
     assert "/data/ewm/cosmos-catalog.q42" in boot
     assert COSMOS_Q42.is_file()
     assert COSMOS_Q42.read_bytes()[:3] == b"Q42"
@@ -155,7 +161,7 @@ def test_integrator_tree_node_id_matches_catalog_did():
     """Catalog DID the integrator must add in default_webizen_cosmos()."""
     ttl = COSMOS_TTL.read_text(encoding="utf-8")
     assert f"<{STARMAN_DID}>" in ttl
-    frames = OCS_FRAMES.read_text(encoding="utf-8")
+    frames = read_rust_module(OCS_FRAMES)
     if STARMAN_DID in frames:
         assert f'id: "{STARMAN_DID}"' in frames
 

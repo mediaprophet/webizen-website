@@ -3,17 +3,17 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 15980006,
-    "sha256": "9016ec475168083c9bdf7859c7614365b4e7a8483037a7bbc9134f98f3cf0aa3"
+    "bytes": 16339234,
+    "sha256": "21dc412f11268c684149b68f2a9ee475b4d588d5fcfc5742cfe2f70b056e4e74"
   },
-  "generated_loader_sha256": "f6bf8db0c6267fe63b3e32d7b63db9c2ccf12f355ac4f47b7504a9cf1140d6c2",
-  "host_source_fingerprint": "0fda6690fc5620df2a726ba534f31a53e779ba72d95f55ff9b48d7a5e969ab9f",
-  "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
+  "generated_loader_sha256": "ae62ddd224bf86b5d0f283484676bcf7078bb61973d6c5a6c18681a13b04a80d",
+  "host_source_fingerprint": "9ee9527aa96cc2af550b3270e816440e712d1f8e4a1c45bda41efbb26d7e5e6c",
+  "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
-    "revision": "bc023de1a7fb3a1e3449171c4d9c523d53222dec",
-    "source_kind": "local sibling path patches of mediaprophet/etalon at git revision bc023de1a7fb3a1e3449171c4d9c523d53222dec",
-    "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
+    "revision": "42b9698349358c40a68bad88a2f5ffd127e07b5d",
+    "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 42b9698349358c40a68bad88a2f5ffd127e07b5d",
+    "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
     "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
     "resolved_crates": [
       {
@@ -166,11 +166,11 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "8b3c6c636d3bc9ac22868cec3702680b1fe7345e",
+    "revision": "a60fa5b18e557f7c9e24025cd813e3beec1b5734",
     "tracked_dirty": [],
     "untracked_source_files": [],
-    "source_fingerprint": "81ea1deda7187508595fe206aaea4ac68a6f50f96b7f60314e0d0c4ea28078c9",
+    "source_fingerprint": "70d5ab719bee4f8523870aea4cfcd011a90e08ab41d4ac5172f93ba7c56753e0",
     "source_file_count": 4110
   },
-  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
 }

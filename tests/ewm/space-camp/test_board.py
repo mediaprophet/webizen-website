@@ -4,7 +4,13 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import module_exists, read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 SPACE_TAXI = ROOT / "native/world-host/src/runtime/space_taxi.rs"
@@ -28,12 +34,12 @@ CONST_RE = re.compile(
 
 
 def rust_src() -> str:
-    assert SPACE_TAXI.is_file(), SPACE_TAXI
-    return SPACE_TAXI.read_text(encoding="utf-8")
+    assert module_exists(SPACE_TAXI), SPACE_TAXI
+    return read_rust_module(SPACE_TAXI)
 
 
 def production_src() -> str:
-    src = rust_src()
+    src = read_rust_module(SPACE_TAXI, include_tests=False)
     return src.split("#[cfg(test)]", 1)[0]
 
 
@@ -47,9 +53,9 @@ def rust_f64(consts: dict[str, str], name: str) -> float:
 
 
 def test_owned_sources_exist():
-    assert SPACE_TAXI.is_file(), SPACE_TAXI
+    assert module_exists(SPACE_TAXI), SPACE_TAXI
     assert TEST_BOARD.is_file(), TEST_BOARD
-    assert SPACE_TAXI.stat().st_size > 2000
+    assert len(rust_src()) > 2000
 
 
 def test_playable_craft_did_and_slug():
@@ -80,7 +86,7 @@ def test_no_trademarks_or_timeline_in_owned_sources():
 
 
 def test_no_new_vehicle_descriptor_rig_class():
-    src = VEHICLE.read_text(encoding="utf-8")
+    src = read_rust_module(VEHICLE)
     assert "webizen.vehicle-descriptor/v1" in src
     assert "ocs-star-taxi" not in src
     assert DID not in src
@@ -95,10 +101,10 @@ def test_no_new_vehicle_descriptor_rig_class():
 
 
 def test_specialist_did_not_edit_integrator_or_excluded_paths():
-    vehicle = VEHICLE.read_text(encoding="utf-8")
-    macros = MACROS.read_text(encoding="utf-8")
+    vehicle = read_rust_module(VEHICLE)
+    macros = read_rust_module(MACROS)
     cargo = CARGO.read_text(encoding="utf-8")
-    boot = BOOT.read_text(encoding="utf-8")
+    boot = read_rust_module(BOOT)
     assert "ocs-star-taxi" not in vehicle
     assert DID not in vehicle
     assert CAR_BRANCH not in macros

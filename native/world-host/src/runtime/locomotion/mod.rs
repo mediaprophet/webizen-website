@@ -1,0 +1,45 @@
+//! Playable locomotion, deterministic 600 m catchment terrain physics,
+//! catchment-to-orbit flight, and mobile virtual joystick normalization.
+//! Generic player only: no per-scene or per-species hardcoding.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+mod core;
+mod core_step;
+mod effects;
+mod input;
+mod math;
+mod state;
+mod terrain;
+mod tick;
+mod types;
+
+#[cfg(test)]
+mod tests_core;
+#[cfg(test)]
+mod tests_terrain;
+
+pub use self::core::LocomotionCore;
+pub use input::{
+    apply_look_input, apply_zoom_input, clear_all_inputs, clear_joystick_input,
+    keydown_mods, keyup, set_joystick_input, set_vertical_input, set_walk_goal_world,
+    tap_terrain_at,
+};
+pub use math::fly_speed_mps;
+pub use state::{
+    active_walk_zoom, anatomy_xray_active, current_mode, current_regime,
+    ensure_walk_mode, place_walker_at, rhizosphere_xray_active,
+    set_anatomy_xray, set_mode, set_perspective, set_posture, set_rhizosphere_xray,
+    third_person_active, toggle_anatomy_xray, toggle_crouch, toggle_perspective,
+    toggle_rhizosphere_xray, toggle_sit, trigger_jump, walker_full_state, walker_pose,
+    with_core_mut,
+};
+pub use terrain::{
+    catchment_height_at, catchment_normal_at, catchment_river_x,
+    catchment_slope_rad_at,
+    safe_walk_ground_height, sample_contact_plane, terrain_datum_at,
+};
+pub use tick::tick;
+pub use types::{
+    ExplorerPosture, MovementMode, CATCHMENT_WATER_LEVEL_M, EYE_HEIGHT_M, JOYSTICK_MAX_RADIUS_PX, SIT_EYE_HEIGHT_M,
+};

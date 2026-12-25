@@ -1,0 +1,28 @@
+//! QECP Hybrid Post-Quantum Signature Signing & Strict Dual Verification
+//! (`ed25519+ml-dsa-87` and `ed25519+ml-dsa-65`).
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//!
+//! Enforces strict post-quantum hybrid verification across Webizen World Packs,
+//! Social-Graph World Contributions, and dynamic container admission:
+//! - **Classical branch**: `Ed25519` (`ed25519-dalek` strict non-malleable `verify_strict`).
+//! - **Lattice branch**: FIPS 204 `ML-DSA-87` or `ML-DSA-65` (`fips204` with domain context).
+//! - **Fail-closed AND gate**: Both signatures must verify independently over the canonical
+//!   domain-separated SHA-256 preimage; classical-only `"ed25519"` is rejected.
+
+mod alg;
+mod helpers;
+mod keypair;
+mod verify;
+
+#[cfg(test)]
+mod tests;
+
+pub use alg::{
+    QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN,
+    QECP_CTX_ASSET_ADMISSION, QECP_CTX_RUNTIME_IDENTITY, QECP_CTX_WORLD_CONTRIBUTION,
+    QECP_CTX_WORLD_PACK,
+};
+pub use helpers::{canonical_json_bytes, decode_hex, encode_hex};
+pub use keypair::QecpSigningKeypair;
+pub use verify::{verify_manifest_envelope, verify_qecp_detached, verify_qecp_detached_hex};

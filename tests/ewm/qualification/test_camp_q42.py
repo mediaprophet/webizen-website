@@ -1,7 +1,13 @@
 """Camp logic macros live in Q42; Vibe authors the spatial rig."""
 import json
 import subprocess
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 HELPER = ROOT / "adapters/qualiadb/q42_web.exe"
@@ -54,11 +60,11 @@ def test_camp_q42_volume():
 
 
 def test_host_plays_macros_not_per_scene_rust():
-    macros = HOST.read_text(encoding="utf-8")
+    macros = read_rust_module(HOST)
     vibe = VIBE.read_text(encoding="utf-8")
-    boot = BOOT.read_text(encoding="utf-8")
-    decoder = DECODER.read_text(encoding="utf-8")
-    runtime = RUNTIME.read_text(encoding="utf-8")
+    boot = read_rust_module(BOOT)
+    decoder = read_rust_module(DECODER)
+    runtime = read_rust_module(RUNTIME)
     scene_ttl = SCENE_TTL.read_text(encoding="utf-8")
     assert "evaluate_predicate_triggers_zero_heap" in macros
     assert "evaluate_deontic_contract" in macros
@@ -143,6 +149,6 @@ def test_pack_up_sides_fold_stow_then_lid():
     assert 'id: "sides"' in vibe
     assert 'id: "panels-three"' in vibe
     assert "solar-array-three" in vibe
-    macros = HOST.read_text(encoding="utf-8")
+    macros = read_rust_module(HOST)
     assert "overlay_scale" in macros
     assert "fold_goals" in macros

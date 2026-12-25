@@ -1,6 +1,12 @@
 """Bounded GIS ingest job stays opt-in, create-only, and public-Canberra."""
 import json
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 PUBLIC_BBOX = [149.06, -35.30, 149.08, -35.28]
@@ -30,9 +36,7 @@ def test_ewm_ingest_helper_refuses_without_opt_in():
 
 
 def test_gis_ingest_rs_default_deny_and_measured_member():
-    source = (ROOT / "native/world-host/src/runtime/gis_ingest.rs").read_text(
-        encoding="utf-8"
-    )
+    source = read_rust_module(ROOT / "native/world-host/src/runtime/gis_ingest.rs")
     assert "pub fn public_boot_calls_live_adapters() -> bool" in source
     start = source.index("pub fn public_boot_calls_live_adapters() -> bool")
     body = source[start : start + 80]

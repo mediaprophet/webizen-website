@@ -1,7 +1,13 @@
 """Camera-move SelectionIntent: tile debounce, window ≤64, streaming stays off."""
 import json
 import math
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -66,9 +72,7 @@ def test_tile_debounce_unchanged_then_changed():
     assert not tile_changed(origin, same)
     assert tile_changed((0, 0), (1, 0))
     assert tile_changed(origin, east)
-    source = (ROOT / "native/world-host/src/runtime/stream/selection.rs").read_text(
-        encoding="utf-8"
-    )
+    source = read_rust_module(ROOT / "native/world-host/src/runtime/stream/selection.rs")
     assert "pub fn tile_changed" in source
 
 
@@ -100,11 +104,9 @@ def test_enhancement_is_after_base_and_optional():
         assert row["shard"] == "enhancement"
         src = ROOT / row["url"].lstrip("/")
         assert src.is_file(), src
-    source = (ROOT / "native/world-host/src/runtime/stream/selection.rs").read_text(
-        encoding="utf-8"
-    )
+    source = read_rust_module(ROOT / "native/world-host/src/runtime/stream/selection.rs")
     assert "pub fn compose_window" in source
-    runtime = (ROOT / "native/world-host/src/runtime.rs").read_text(encoding="utf-8")
+    runtime = read_rust_module(ROOT / "native/world-host/src/runtime.rs")
     assert "enhancement_pending" in runtime
 
 
@@ -116,9 +118,7 @@ def test_catalog_keeps_streaming_default_false():
 
 
 def test_selection_source_apis_exist_and_do_not_enable_streaming():
-    source = (ROOT / "native/world-host/src/runtime/stream/selection.rs").read_text(
-        encoding="utf-8"
-    )
+    source = read_rust_module(ROOT / "native/world-host/src/runtime/stream/selection.rs")
     for name in (
         "prepare_window",
         "admit_prepared",
@@ -134,7 +134,7 @@ def test_selection_source_apis_exist_and_do_not_enable_streaming():
 
 
 def test_runtime_world_has_ewm_and_scene_soft_integrator_hook():
-    runtime = (ROOT / "native/world-host/src/runtime.rs").read_text(encoding="utf-8")
+    runtime = read_rust_module(ROOT / "native/world-host/src/runtime.rs")
     assert "ewm: Option" in runtime
     assert "scene: Scene" in runtime
     # Integrator may still be landing take_ewm_tile_job; do not fail if absent.

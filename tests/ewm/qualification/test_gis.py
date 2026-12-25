@@ -1,7 +1,13 @@
 """GIS named-place AABB / tile membership without personal coordinates."""
 import json
 import math
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -76,9 +82,7 @@ def test_frames_noosphere_layer():
 
 
 def test_camera_move_is_implemented_not_later():
-    selection = (ROOT / "native/world-host/src/runtime/stream/selection.rs").read_text(
-        encoding="utf-8"
-    )
+    selection = read_rust_module(ROOT / "native/world-host/src/runtime/stream/selection.rs")
     assert "prepare_window" in selection
     assert "admit_prepared" in selection
     assert "SelectionIntent" in selection

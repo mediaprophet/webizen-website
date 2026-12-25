@@ -15,7 +15,7 @@ Local repository initialised on 16 November 2026. No remote, publication or doma
 - [Full source-page and demonstration inventory](data/demos.json)
 - [Module coverage](data/modules.json)
 - [World/discipline mapping](data/places.json)
-- [150-operation capability inventory](data/capabilities.json)
+- [1,186-operation capability inventory across 84 categories](data/capabilities.json)
 - [Current Synth MCP verification](evidence/current-synth-mcp.json)
 
 ## Implementation plan and revised review world

@@ -1,5 +1,11 @@
 """LW-09: P1 unhitch regression. Dual travel flags, no camp.rs, no id == car."""
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 N3 = ROOT / "data/ewm/camp-sequence.n3"
@@ -16,7 +22,7 @@ def test_unhitch_facts_and_dual_travel_flags():
     n3 = N3.read_text(encoding="utf-8")
     ttl = TTL.read_text(encoding="utf-8")
     vibe = VIBE.read_text(encoding="utf-8")
-    macros = MACROS.read_text(encoding="utf-8")
+    macros = read_rust_module(MACROS)
     assert "unhitch" in n3
     assert 'rel:id "unhitch"' in n3
     assert 'rel:label "Unhitch"' in n3
@@ -40,8 +46,8 @@ def test_unhitch_facts_and_dual_travel_flags():
 
 
 def test_unhitched_travel_skips_standing_groups_in_source():
-    macros = MACROS.read_text(encoding="utf-8")
-    loco = LOCO.read_text(encoding="utf-8")
+    macros = read_rust_module(MACROS)
+    loco = read_rust_module(LOCO)
     assert "fn group_travels" in macros
     assert "travels_unhitched" in macros
     assert "Unhitched groups accumulate WASD" in loco or "unhitched" in loco
@@ -51,9 +57,9 @@ def test_unhitched_travel_skips_standing_groups_in_source():
 
 
 def test_no_camp_rs_and_no_special_case_car_id():
-    runtime = RUNTIME.read_text(encoding="utf-8")
-    macros = MACROS.read_text(encoding="utf-8")
-    loco = LOCO.read_text(encoding="utf-8")
+    runtime = read_rust_module(RUNTIME)
+    macros = read_rust_module(MACROS)
+    loco = read_rust_module(LOCO)
     assert "mod camp;" not in runtime
     assert "camp.rs" not in runtime
     assert not (HOST_SRC / "camp.rs").exists()

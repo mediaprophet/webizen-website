@@ -1,14 +1,18 @@
 """Origin Private File System wiring in download.rs; pack identities stay catalog SHA-256s."""
 import json
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_download_rs_wires_opfs_via_reflect_not_superblock():
-    source = (ROOT / "native/world-host/src/runtime/ui/download.rs").read_text(
-        encoding="utf-8"
-    )
+    source = read_rust_module(ROOT / "native/world-host/src/runtime/ui/download.rs")
     assert "js_sys::Reflect" in source
     assert "getDirectory" in source
     assert "navigator" in source

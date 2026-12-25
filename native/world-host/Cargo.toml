@@ -2,7 +2,6 @@
 name = "webizen-world-host"
 version = "0.1.0"
 edition = "2021"
-license = "CC-BY-NC-ND-4.0"
 license-file = "../../LICENSE"
 publish = false
 
@@ -17,6 +16,9 @@ qualia-runtime = ["dep:qualia-core-db", "dep:vibe"]
 native-accelerator = []
 
 [dependencies]
+webizen-cartridge = { path = "../crates/webizen-cartridge" }
+webizen-kinematics = { path = "../crates/webizen-kinematics" }
+webizen-plenum = { path = "../crates/webizen-plenum" }
 qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal"], optional = true }
 vibe = { path = "../../../qualiaDB/crates/vibe", optional = true }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
@@ -35,7 +37,7 @@ rustls = { version = "0.23", default-features = false, features = ["std", "tls12
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3.106"
-web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "HtmlImageElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url"] }
+web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "HtmlImageElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DragEvent", "DataTransfer", "File", "FileList", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url"] }
 
 [patch.crates-io]
 imap-proto = { path = "../../../qualiaDB/vendor/imap-proto" }
@@ -90,3 +92,10 @@ opt-level = "z"
 
 [profile.release.package.webizen-world-host]
 opt-level = "z"
+
+[profile.wasm-dev]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+strip = "none"

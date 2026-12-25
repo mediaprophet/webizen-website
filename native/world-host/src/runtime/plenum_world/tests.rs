@@ -1,0 +1,378 @@
+//! Unit tests for FloatingOrigin, SpatialZoneRegistry, `.m64` decoder, and Four-Stratum clock.
+//!
+//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+use super::super::plenum_actor::SocialTrustPrincipal;
+use super::live_singleton::reset_live_plenum_for_test;
+use super::m64_types::m64_header_crc_covering_flags;
+use super::*;
+
+fn build_test_m64_container(
+    version: u32,
+    width: usize,
+    height: usize,
+    datum_base_m: f32,
+    cell_fn: impl Fn(usize, usize) -> (i32, u16, [i16; 2], u16),
+) -> Vec<u8> {
+    if version == 3 {
+        let chunks_x = width.div_ceil(64);
+        let chunks_y = height.div_ceil(64);
+        let chunks = chunks_x * chunks_y;
+        let header_bytes = 192usize;
+        let dir_bytes = chunks * 64;
+        let payload_start = header_bytes + dir_bytes;
+        let total_bytes = payload_start + chunks * 4096 * 64;
+        let mut buf = vec![0u8; total_bytes];
+
+        let origin_lat = -35.3240_f64;
+        let origin_lon = 148.9480_f64;
+        let origin_elev_mm = (datum_base_m * 1000.0).round() as i32;
+
+        buf[0..4].copy_from_slice(&M64_CONTAINER_MAGIC);
+        buf[4..8].copy_from_slice(&3u32.to_le_bytes());
+        buf[8..16].copy_from_slice(&(header_bytes as u64).to_le_bytes());
+        buf[16..24].copy_from_slice(&(total_bytes as u64).to_le_bytes());
+        buf[24..28].copy_from_slice(&(origin_lat as f32).to_le_bytes());
+        buf[28..32].copy_from_slice(&(origin_lon as f32).to_le_bytes());
+        buf[32..36].copy_from_slice(&((origin_elev_mm as f32) / 1000.0).to_le_bytes());
+        buf[36..40].copy_from_slice(&1.0_f32.to_le_bytes());
+        buf[40..48].copy_from_slice(&(header_bytes as u64).to_le_bytes());
+        buf[48..56].copy_from_slice(&(chunks as u64).to_le_bytes());
+        buf[60..64].copy_from_slice(&0u32.to_le_bytes());
+        let h_crc = m64_header_crc_covering_flags(&buf[0..64]);
+        buf[56..60].copy_from_slice(&h_crc.to_le_bytes());
+
+        {
+            let grm = &mut buf[64..192];
+            grm[0..4].copy_from_slice(&M64_GRM3_MAGIC);
+            grm[4..6].copy_from_slice(&1u16.to_le_bytes());
+            grm[6..8].copy_from_slice(&128u16.to_le_bytes());
+            grm[8..16].copy_from_slice(&(width as u64).to_le_bytes());
+            grm[16..24].copy_from_slice(&(height as u64).to_le_bytes());
+            grm[24..32].copy_from_slice(&origin_lat.to_bits().to_le_bytes());
+            grm[32..40].copy_from_slice(&origin_lon.to_bits().to_le_bytes());
+            grm[40..44].copy_from_slice(&origin_elev_mm.to_le_bytes());
+            grm[44..48].copy_from_slice(&1000u32.to_le_bytes());
+            grm[48..52].copy_from_slice(&2026.0_f32.to_bits().to_le_bytes());
+            grm[52..56].copy_from_slice(&7844u32.to_le_bytes());
+            grm[56..58].copy_from_slice(&5711u16.to_le_bytes());
+            grm[58] = 1;
+            grm[61] = 1;
+            grm[68..72].copy_from_slice(&64u32.to_le_bytes());
+            let total_recs = (chunks * 4096) as u64;
+            grm[72..80].copy_from_slice(&total_recs.to_le_bytes());
+            grm[80..88].copy_from_slice(&(chunks as u64).to_le_bytes());
+            grm[88..96].copy_from_slice(&(total_recs * 64).to_le_bytes());
+            let g_crc = m64_crc32c(&grm[..124]);
+            grm[124..128].copy_from_slice(&g_crc.to_le_bytes());
+        }
+
+        for c in 0..chunks {
+            let d_off = header_bytes + c * 64;
+            let c_byte_off = payload_start + c * 4096 * 64;
+            {
+                let row = &mut buf[d_off..d_off + 64];
+                row[24..32].copy_from_slice(&(c_byte_off as u64).to_le_bytes());
+                row[32..36].copy_from_slice(&((4096 * 64) as u32).to_le_bytes());
+                row[36..40].copy_from_slice(&4096u32.to_le_bytes());
+                row[40..44].copy_from_slice(&7844u32.to_le_bytes());
+                row[46] = M64_MODE_STRATA_COLUMN;
+                row[47] = M64_CODEC_RAW;
+                let r_crc = m64_crc32c(&row[..60]);
+                row[60..64].copy_from_slice(&r_crc.to_le_bytes());
+            }
+            let cx = c % chunks_x;
+            let cy = c / chunks_x;
+            for r in 0..4096 {
+                let ix = (cx * 64 + (r % 64)).min(width - 1);
+                let iz = (cy * 64 + (r / 64)).min(height - 1);
+                let (elev_mm, depth_mm, vel_xy, shear_kpa) = cell_fn(ix, iz);
+                let rec_off = c_byte_off + r * 64;
+                let rec = &mut buf[rec_off..rec_off + 64];
+                rec[0..4].copy_from_slice(&elev_mm.to_le_bytes());
+                rec[4..6].copy_from_slice(&1200u16.to_le_bytes());
+                rec[6..8].copy_from_slice(&depth_mm.to_le_bytes());
+                rec[8..10].copy_from_slice(&vel_xy[0].to_le_bytes());
+                rec[10..12].copy_from_slice(&vel_xy[1].to_le_bytes());
+                rec[28] = 1;
+                rec[34] = 96;
+                rec[52..54].copy_from_slice(&shear_kpa.to_le_bytes());
+                let crc = m64_crc32c(&rec[..60]);
+                rec[60..64].copy_from_slice(&crc.to_le_bytes());
+            }
+        }
+        buf
+    } else {
+        let rec_count = width * height;
+        let total_bytes = 64 + 64 + rec_count * 64;
+        let mut buf = vec![0u8; total_bytes];
+        buf[0..4].copy_from_slice(&M64_CONTAINER_MAGIC);
+        buf[4..8].copy_from_slice(&version.to_le_bytes());
+        buf[8..16].copy_from_slice(&64u64.to_le_bytes());
+        buf[16..24].copy_from_slice(&(total_bytes as u64).to_le_bytes());
+        buf[24..28].copy_from_slice(&(-35.3240_f32).to_le_bytes());
+        buf[28..32].copy_from_slice(&148.9480_f32.to_le_bytes());
+        buf[32..36].copy_from_slice(&datum_base_m.to_le_bytes());
+        buf[36..40].copy_from_slice(&1.0_f32.to_le_bytes());
+        buf[40..48].copy_from_slice(&64u64.to_le_bytes());
+        buf[48..56].copy_from_slice(&1u64.to_le_bytes());
+        let h_crc = m64_header_crc_covering_flags(&buf[0..64]);
+        buf[56..60].copy_from_slice(&h_crc.to_le_bytes());
+
+        {
+            let row = &mut buf[64..128];
+            row[24..32].copy_from_slice(&128u64.to_le_bytes());
+            row[32..36].copy_from_slice(&((rec_count * 64) as u32).to_le_bytes());
+            row[36..40].copy_from_slice(&(rec_count as u32).to_le_bytes());
+            row[40..44].copy_from_slice(&4326u32.to_le_bytes());
+            row[46] = M64_MODE_STRATA_COLUMN;
+            row[47] = M64_CODEC_RAW;
+            let r_crc = m64_crc32c(&row[..60]);
+            row[60..64].copy_from_slice(&r_crc.to_le_bytes());
+        }
+
+        for iz in 0..height {
+            for ix in 0..width {
+                let idx = iz * width + ix;
+                let (elev_mm, depth_mm, vel_xy, shear_kpa) = cell_fn(ix, iz);
+                let rec = &mut buf[128 + idx * 64..128 + (idx + 1) * 64];
+                rec[0..4].copy_from_slice(&elev_mm.to_le_bytes());
+                rec[4..6].copy_from_slice(&900u16.to_le_bytes());
+                rec[6..8].copy_from_slice(&depth_mm.to_le_bytes());
+                rec[8..10].copy_from_slice(&vel_xy[0].to_le_bytes());
+                rec[10..12].copy_from_slice(&vel_xy[1].to_le_bytes());
+                rec[28] = 2;
+                rec[34] = 120;
+                rec[52..54].copy_from_slice(&shear_kpa.to_le_bytes());
+                let crc = m64_crc32c(&rec[..60]);
+                rec[60..64].copy_from_slice(&crc.to_le_bytes());
+            }
+        }
+        buf
+    }
+}
+
+#[test]
+fn floating_origin_rebases_at_500m_snapped_to_128m_grid_with_exact_delta() {
+    let mut fo = FloatingOrigin::new(WorldPos64::new(0.0, 0.0, 0.0));
+    assert!(fo.recenter_if_needed(WorldPos64::new(499.0, 10.0, 0.0)).is_none());
+
+    let delta = fo
+        .recenter_if_needed(WorldPos64::new(515.0, 10.0, 260.0))
+        .expect("must rebase past 500 m");
+    assert_eq!(delta.new_anchor.x, 512.0);
+    assert_eq!(delta.new_anchor.z, 256.0);
+    assert_eq!(delta.shift, [512.0, 0.0, 256.0]);
+    assert_eq!(fo.rebase_count, 1);
+
+    let r = fo.to_render_f32(WorldPos64::new(515.25, 10.5, 260.125));
+    assert!((r[0] - 3.25).abs() < 1e-6);
+    assert!((r[1] - 10.5).abs() < 1e-6);
+    assert!((r[2] - 4.125).abs() < 1e-6);
+}
+
+#[test]
+fn continuous_world_resolves_social_trust_paraconsistent_overlap_exclusions_and_feather_height() {
+    let mut reg = SpatialZoneRegistry::default();
+    reg.register_zone(SpatialZoneDescriptor {
+        zone_uri: "qualia://eco-intent/cotter-valley-base".into(),
+        sha256: "aaaa".into(),
+        min_xz: [-1000.0, -1000.0],
+        max_xz: [2000.0, 2000.0],
+        priority_layer: 0,
+        trust_principal: SocialTrustPrincipal::SubscribedCommons,
+        epoch_valid_from: 0,
+        epoch_valid_until: None,
+        base_elevation_m: 500.0,
+        feather_margin_m: 10.0,
+        edge_skirt_m: 2.0,
+        exclusions: vec![],
+    });
+    reg.register_zone(SpatialZoneDescriptor {
+        zone_uri: "qualia://community/field-studio-steward".into(),
+        sha256: "bbbb".into(),
+        min_xz: [1480.0, 440.0],
+        max_xz: [1540.0, 500.0],
+        priority_layer: 2,
+        trust_principal: SocialTrustPrincipal::TrustedCircle,
+        epoch_valid_from: 100,
+        epoch_valid_until: None,
+        base_elevation_m: 504.0,
+        feather_margin_m: 10.0,
+        edge_skirt_m: 2.0,
+        exclusions: vec![ExclusionVolume {
+            min_xz: [1500.0, 460.0],
+            max_xz: [1515.0, 475.0],
+        }],
+    });
+    reg.register_zone(SpatialZoneDescriptor {
+        zone_uri: "qualia://peer/alt-studio-proposal".into(),
+        sha256: "cccc".into(),
+        min_xz: [1485.0, 445.0],
+        max_xz: [1535.0, 495.0],
+        priority_layer: 2,
+        trust_principal: SocialTrustPrincipal::UntrustedSandbox,
+        epoch_valid_from: 200,
+        epoch_valid_until: None,
+        base_elevation_m: 510.0,
+        feather_margin_m: 10.0,
+        edge_skirt_m: 2.0,
+        exclusions: vec![],
+    });
+
+    let view = reg.resolve_view(WorldPos64::new(1505.0, 504.0, 465.0), 100.0, 500);
+    assert_eq!(view.mounted_zones.len(), 2);
+    assert_eq!(
+        view.mounted_zones[1].zone_uri,
+        "qualia://community/field-studio-steward"
+    );
+    assert_eq!(view.paraconsistent_alternatives.len(), 1);
+    assert!(reg.is_excluded_for_layer(&view, 0, 1505.0, 465.0));
+    assert!(!reg.is_excluded_for_layer(&view, 0, 1490.0, 450.0));
+    assert!((reg.sample_ground_height(&view, 1510.0, 470.0) - 504.0).abs() < 1e-6);
+    let edge_h = reg.sample_ground_height(&view, 1485.0, 470.0);
+    assert!(
+        edge_h > 500.5 && edge_h < 503.5,
+        "expected smooth feather height, got {edge_h}"
+    );
+}
+
+#[test]
+fn m64_decoder_reads_v2_and_v3_bilinear_hydrology_and_normalizes_corrupt_subterranean_datum() {
+    let v2_bytes = build_test_m64_container(2, 16, 16, 531.4, |ix, iz| {
+        let elev_mm = 4_000 + (ix as i32) * 200 + (iz as i32) * 100;
+        let is_river = (6..=9).contains(&ix);
+        let depth_mm = if is_river { 850 } else { 0 };
+        let vel = if is_river { [120, 640] } else { [0, 0] };
+        let shear = if is_river { 28 } else { 185 };
+        (elev_mm, depth_mm, vel, shear)
+    });
+    let decoded_v2 = decode_m64_height_and_hydrology(&v2_bytes).expect("valid v2 m64");
+    assert_eq!(decoded_v2.version, 2);
+    assert_eq!(decoded_v2.grid_size, [16, 16]);
+    assert!(!decoded_v2.legacy_subterranean_datum_rebased);
+
+    let mut plenum = PlenumWorld::new(WorldPos64::new(0.0, 0.0, 0.0));
+    plenum
+        .mount_m64_bytes("cotter-near", [0.0, 0.0], [15.0, 15.0], &v2_bytes)
+        .expect("mount v2");
+    let (elev, depth, flow, shear) = plenum.sample_ground_and_water(7.5, 4.5);
+    assert!(
+        (elev - 5.95).abs() < 1e-4,
+        "expected 5.95 m bilinear elev, got {elev}"
+    );
+    assert!(depth > 0.75, "expected river depth > 0.75 m, got {depth}");
+    assert!(
+        flow[1] > 0.50,
+        "expected southward flow > 0.5 m/s, got {:?}",
+        flow
+    );
+    assert!((shear - 28.0).abs() < 1.0);
+
+    let corrupt_v3 = build_test_m64_container(3, 64, 64, -300.0, |ix, iz| {
+        let t = ((ix + iz) as f64) / 126.0;
+        let mm = (-301_500.0 + t * (301_500.0 - 241_700.0)).round() as i32;
+        (mm, 0, [0, 0], 0)
+    });
+    let rebased = decode_m64_height_and_hydrology(&corrupt_v3).expect("v3 rebased cleanly");
+    assert_eq!(rebased.version, 3);
+    assert_eq!(rebased.header_bytes, 192);
+    assert!(rebased.legacy_subterranean_datum_rebased);
+    assert!((rebased.applied_datum_rebase_m - 300.0).abs() < 1e-5);
+    assert!((rebased.heights_m[0] - (-1.5)).abs() < 1e-3);
+    assert!((*rebased.heights_m.last().unwrap() - 58.3).abs() < 1e-2);
+
+    let mut tampered = v2_bytes.clone();
+    tampered[140] ^= 0xFF;
+    assert!(decode_m64_height_and_hydrology(&tampered).is_err());
+}
+
+#[test]
+fn four_stratum_bitemporal_clock_rewinds_earthworks_in_1834_and_recovers_2003_fire() {
+    let mut plenum = PlenumWorld::new(WorldPos64::new(0.0, 0.0, 0.0));
+    let modern_lidar = build_test_m64_container(2, 16, 16, 531.4, |_ix, _iz| {
+        (4_500, 420, [0, 500], 950)
+    });
+    plenum
+        .mount_m64_bytes("cotter-main", [-100.0, -50.0], [100.0, 200.0], &modern_lidar)
+        .unwrap();
+
+    assert_eq!(
+        BitemporalEarthClock::from_legacy_epoch("present", 0).valid_year,
+        2026.0
+    );
+    assert!(BitemporalEarthClock::from_legacy_epoch("nearFuture", 0).valid_year > 2026.0);
+    assert!(BitemporalEarthClock::from_legacy_epoch("Pre-2013", 0).valid_year < 2013.0);
+    assert_eq!(
+        BitemporalEarthClock::from_legacy_epoch("2013-2026", 0).valid_year,
+        2026.0
+    );
+    assert!(BitemporalEarthClock::from_legacy_epoch("2027+", 0).valid_year > 2026.0);
+    assert_eq!(
+        BitemporalEarthClock::from_legacy_epoch("1834", 0).valid_year,
+        1834.0
+    );
+
+    plenum.set_epoch_str("2026", 1_798_000_000);
+    let s_2026 = plenum.sample_four_strata(-20.0, 148.0);
+    assert!((s_2026.earthwork_weight_01 - 1.0).abs() < 1e-6);
+    assert!((s_2026.effective_elevation_m - 4.5).abs() < 1e-3);
+    assert!(s_2026.effective_shear_kpa > 900.0);
+
+    plenum.set_epoch_str("1834", 1_798_000_000);
+    let s_1834 = plenum.sample_four_strata(-20.0, 148.0);
+    assert_eq!(s_1834.earthwork_weight_01, 0.0);
+    assert_eq!(s_1834.earthwork_cut_fill_delta_m, 0.0);
+    assert!((s_1834.effective_elevation_m - (4.5 + 0.68)).abs() < 1e-3);
+    assert!((s_1834.effective_shear_kpa - DEFAULT_NATURAL_REGOLITH_SHEAR_KPA).abs() < 1e-3);
+    assert!(s_1834.river_discharge_m3s > s_2026.river_discharge_m3s);
+    assert_eq!(s_1834.canopy_fire_recovery_01, 1.0);
+
+    plenum.set_epoch_str("1920", 1_798_000_000);
+    let pad_1920 = plenum.sample_four_strata(24.0, 18.0);
+    assert_eq!(pad_1920.earthwork_weight_01, 0.0);
+    plenum.set_epoch_str("1980s", 1_798_000_000);
+    let pad_1984 = plenum.sample_four_strata(24.0, 18.0);
+    assert!((pad_1984.earthwork_weight_01 - 1.0).abs() < 1e-6);
+
+    plenum.set_epoch_str("2003.1", 1_798_000_000);
+    let fire_2003 = plenum.sample_four_strata(0.0, 0.0);
+    assert!(fire_2003.canopy_fire_recovery_01 < 0.25);
+    assert!(fire_2003.fire_char_intensity_01 > 0.85);
+    assert!(s_2026.canopy_fire_recovery_01 > 0.90);
+    assert!((0.15..=1.35).contains(&s_2026.species_age_factor));
+}
+
+#[test]
+fn live_plenum_singleton_fallback_and_mounted_m64_rewind_earthworks() {
+    ensure_catchment_m64_streamed();
+    reset_live_plenum_for_test();
+
+    set_live_plenum_epoch("2026");
+    assert!(sample_live_plenum_ground(-20.0, 148.0).is_none());
+    let fb_2026 = sample_live_plenum_with_fallback(-20.0, 148.0, 4.50);
+    assert!((fb_2026.effective_elevation_m - 4.50).abs() < 1e-4);
+
+    set_live_plenum_epoch("1834");
+    let fb_1834 = sample_live_plenum_with_fallback(-20.0, 148.0, 4.50);
+    assert_eq!(fb_1834.earthwork_weight_01, 0.0);
+    assert!((fb_1834.effective_elevation_m - 5.18).abs() < 1e-3);
+    assert!(sample_live_plenum_ground(-20.0, 148.0).is_some());
+
+    let m64_bytes = build_test_m64_container(2, 16, 16, 531.4, |_ix, _iz| {
+        (3_800, 600, [0, 450], 950)
+    });
+    mount_live_catchment_m64(&m64_bytes).expect("mount live catchment m64");
+    assert!(live_plenum_has_mounted_m64());
+
+    set_live_plenum_epoch("present");
+    let live_2026 = sample_live_plenum_ground(10.0, 148.0).expect("mounted m64 sample");
+    assert!((live_2026.effective_elevation_m - 3.80).abs() < 1e-3);
+    assert!(live_2026.fluid_depth_m > 0.50);
+
+    let via_fb = sample_live_plenum_with_fallback(10.0, 148.0, 99.0);
+    assert!(
+        (via_fb.effective_elevation_m - 3.80).abs() < 1e-3,
+        "mounted m64 overrides fallback"
+    );
+}

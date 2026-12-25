@@ -1,6 +1,12 @@
 """LW-03: sail-track awning is its own organ; desk no longer carries the sail."""
 import json
+import sys
 from pathlib import Path
+
+_EWM_DIR = Path(__file__).resolve().parents[1]
+if str(_EWM_DIR) not in sys.path:
+    sys.path.insert(0, str(_EWM_DIR))
+from _rust_src import read_rust_module
 
 ROOT = Path(__file__).resolve().parents[3]
 VIBE = ROOT / "site/world/field-study.vibe"
@@ -79,7 +85,7 @@ def test_desk_is_not_the_only_awning_carrier():
 
 
 def test_no_camp_rs_and_first_paint_stays_24():
-    runtime = RUNTIME.read_text(encoding="utf-8")
+    runtime = read_rust_module(RUNTIME)
     assert "mod camp;" not in runtime
     assert "camp.rs" not in runtime
     assert not (HOST_SRC / "camp.rs").exists()
