@@ -111,6 +111,13 @@ export class QualiaPortal {
      */
     animation_snapshot_json(): string;
     /**
+     * Atomically apply an Anvil `H0..=H6MultiDisplay` (`0..=6`) runtime profile on `PortalGpu`,
+     * governing SVT atlas budgets, meshlet error thresholds, GI ladder (`H0H1IblOnly` vs `DDGI` vs
+     * `SurfelBvh`), SSR, CSM shadow cascade count, AO, 3D froxel volumetric fog (`None` on `H0`/`H1`),
+     * and TAA/CAS. Returns `true` when applied on an active `PortalGpu` backend.
+     */
+    apply_anvil_runtime_tier(tier_u8: number): boolean;
+    /**
      * Phase 2 — whether the artefact's proposed motion is currently being refused (clamped).
      */
     artefact_refused(): boolean;
@@ -2851,6 +2858,7 @@ export interface InitOutput {
     readonly qualiaportal_ambient_intensity: (a: number) => number;
     readonly qualiaportal_animate_artefact: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly qualiaportal_animation_snapshot_json: (a: number) => [number, number, number, number];
+    readonly qualiaportal_apply_anvil_runtime_tier: (a: number, b: number) => number;
     readonly qualiaportal_artefact_refused: (a: number) => number;
     readonly qualiaportal_bind_hmc_aeroelastic_wind: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number) => [number, number];
     readonly qualiaportal_bind_hmc_dca_chain: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number, i: number, j: number, k: number, l: number, m: number, n: number, o: number) => [number, number, number];
@@ -3168,11 +3176,11 @@ export interface InitOutput {
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined___js_sys_6ff6ec1519257fc5___Function_fn_wasm_bindgen_aa29f7cfd792ef22___JsValue_____wasm_bindgen_aa29f7cfd792ef22___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__487: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__488: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___sys__JsNullable_etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_aa29f7cfd792ef22___JsError___true__489: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___etalon_25f46b486b688e3f___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true__486: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue______true__487: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___web_sys_81d5f4e3f5638c63___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_aa29f7cfd792ef22___convert__closures_____invoke___wasm_bindgen_aa29f7cfd792ef22___JsValue__true_: (a: number, b: number) => any;

@@ -277,6 +277,18 @@ pub async fn cache_put(url: &str, bytes: &[u8]) {
     }
 }
 
+/// Per-frame instanced triangle submission budget scaled by hardware capability tier:
+/// - `TierA` (discrete workstation/desktop WebGPU): `4_500_000` triangles
+/// - `TierB` (integrated laptop iGPU / mobile WebGPU): `1_400_000` triangles
+/// - `TierC` (WebGL2 / mobile WebGL2 / software fallback): `550_000` triangles
+pub fn instanced_draw_budget_for_tier(tier_id: &str) -> u64 {
+    match tier_id.trim().to_ascii_lowercase().as_str() {
+        "tier-a" | "tiera" | "tier_a" | "a" => 4_500_000,
+        "tier-b" | "tierb" | "tier_b" | "b" => 1_400_000,
+        _ => 550_000,
+    }
+}
+
 async fn fetch_candidate_bytes(
     url: &str,
     max_bytes: usize,
@@ -285,7 +297,7 @@ async fn fetch_candidate_bytes(
     let resolved_url = super::resolve_fetch_url(url);
     let opts = web_sys::RequestInit::new();
     opts.set_method("GET");
-    if resolved_url.starts_with("https://") {
+    if resolved_url.starts_with("https://") || resolved_url.starts_with("http://") {
         opts.set_mode(web_sys::RequestMode::Cors);
     } else {
         opts.set_mode(web_sys::RequestMode::SameOrigin);
@@ -327,11 +339,11 @@ pub(super) fn admit_and_cache_hmc_10d(
 }
 
 /// Normalize and validate an optional `<canvas data-asset-cdn="https://assets.webizen.au">`
-/// origin override (`WP-10`). Rejects non-HTTPS, path traversal, credentials, or whitespace.
+/// origin override (`WP-10`). Allows `https://` origins and local `http://localhost[:port]` /
+/// `http://127.0.0.1[:port]` HTTP dev mirrors while rejecting remote cleartext HTTP, traversal, or credentials.
 pub fn normalize_asset_cdn_origin(raw_attr: Option<&str>) -> Option<String> {
     let trimmed = raw_attr?.trim().trim_end_matches('/');
     if trimmed.is_empty()
-        || !trimmed.starts_with("https://")
         || trimmed.contains("..")
         || trimmed.contains('\\')
         || trimmed.contains('@')
@@ -339,7 +351,18 @@ pub fn normalize_asset_cdn_origin(raw_attr: Option<&str>) -> Option<String> {
     {
         return None;
     }
-    let after_scheme = trimmed.strip_prefix("https://")?;
+    let after_scheme = if let Some(rest) = trimmed.strip_prefix("https://") {
+        rest
+    } else if let Some(rest) = trimmed.strip_prefix("http://") {
+        let host_port = rest.split('/').next().unwrap_or("");
+        let host_only = host_port.split(':').next().unwrap_or("");
+        if !matches!(host_only, "localhost" | "127.0.0.1") {
+            return None;
+        }
+        rest
+    } else {
+        return None;
+    };
     if after_scheme.is_empty() || after_scheme.contains("//") {
         return None;
     }
@@ -372,12 +395,48 @@ pub(crate) fn configured_asset_cdn_origin() -> Option<String> {
 /// `https://raw.githubusercontent.com/` (`priority 1`) and same-origin paths (`WP-10`).
 /// When `asset_cdn_override` is `None`, unconfigured `assets.webizen.au` entries are deferred
 /// behind `raw.githubusercontent.com` so pre-sync builds incur zero failed DNS probes.
+pub fn canonicalize_catalog_asset_path(raw: &str) -> String {
+    let mut norm = super::admission::normalize_qualia_or_http_logical_url(raw);
+    if let Some(rest) = norm.strip_prefix("https://raw.githubusercontent.com/intenteco/") {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let _branch = parts.next().unwrap_or("");
+        let sub = parts.next().unwrap_or("");
+        if !slug.is_empty() && !sub.is_empty() {
+            norm = format!("/intenteco/{slug}/{sub}");
+        }
+    } else if let Some(rest) =
+        norm.strip_prefix("https://raw.githubusercontent.com/qualia-poiesis/")
+    {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let _branch = parts.next().unwrap_or("");
+        let sub = parts.next().unwrap_or("");
+        if !slug.is_empty() && !sub.is_empty() {
+            norm = format!("/poiesis/{slug}/{sub}");
+        }
+    } else if let Some(rest) =
+        norm.strip_prefix("https://raw.githubusercontent.com/humancentrichealth/")
+    {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let _branch = parts.next().unwrap_or("");
+        let sub = parts.next().unwrap_or("");
+        if !slug.is_empty() && !sub.is_empty() {
+            norm = format!("/humancentrichealth/{slug}/{sub}");
+        }
+    }
+    norm
+}
+
 pub fn prioritize_asset_candidates(
     logical_url: &str,
     mut candidates: Vec<String>,
     asset_cdn_override: Option<&str>,
     is_local_dev: bool,
 ) -> Vec<String> {
+    let canonical = canonicalize_catalog_asset_path(logical_url);
+    let logical_url = canonical.as_str();
     let cdn = normalize_asset_cdn_origin(asset_cdn_override);
     if let Some(ref cdn_base) = cdn {
         if logical_url.starts_with('/') && !logical_url.starts_with("//") {
@@ -861,7 +920,8 @@ pub async fn load_first_paint(
                 selected.len()
             ),
         );
-        let url = row.url.as_str();
+        let canonical_url = canonicalize_catalog_asset_path(row.url.as_str());
+        let url = canonical_url.as_str();
         let want = row.sha256.as_str();
         let limit = 64 * 1024 * 1024;
         let signal = controller.signal();
@@ -1223,17 +1283,15 @@ impl Default for CatchmentTerrainSpec {
     }
 }
 
-/// Use full 115,200-triangle GIS DEM (`lod0`) on desktop/laptop WebGPU (`TierA` and `TierB`)
-/// and reserve compact `lod1` for mobile/WebGL2 (`TierC`).
+/// Use full 115,200-triangle GIS DEM (`lod0`) strictly on discrete desktop/workstation WebGPU
+/// (`TierA`) and use compact 28,800-triangle `lod1` (`1.86 MiB`) on integrated laptop GPUs,
+/// desktop WebGL2, and mobile (`TierB` and `TierC`).
 pub fn select_catchment_terrain_for_tier<'a>(
     tier_id: &str,
     spec: &'a CatchmentTerrainSpec,
 ) -> (&'static str, &'static str, &'a str, &'a str, u64, u64) {
     let norm = tier_id.trim().to_ascii_lowercase();
-    if !matches!(
-        norm.as_str(),
-        "tier-a" | "tiera" | "tier_a" | "a" | "tier-b" | "tierb" | "tier_b" | "b"
-    ) {
+    if !matches!(norm.as_str(), "tier-a" | "tiera" | "tier_a" | "a") {
         (
             CATCHMENT_TERRAIN_LOD1_ID,
             "lod1",
@@ -1354,6 +1412,57 @@ pub fn select_species_lod_asset(
     select_species_lod_asset_excluding(species, target_lod, rhizosphere_active, &empty_excluded)
 }
 
+/// Returns `true` for tall woody canopy trees and tree-ferns (`height >= 4 m`, e.g.
+/// `eucalyptus-*`, `acacia-*`, `banksia-*`, `casuarina-*`, `dicksonia-*`) whose `lod2.10d`
+/// is a leafless branch/root skeleton whereas `aboveground-lod1.10d` carries the full
+/// PBR-textured leafy crown. Understorey grasses, sedges, shrubs, and herbs (`< 4 m`)
+/// return `false` so they freely use compact `19–37 KiB` / `744–1,050`-triangle `lod2.10d`.
+pub fn is_tall_canopy_tree(species: &SpeciesCatalogEntry) -> bool {
+    if !species.kingdom.eq_ignore_ascii_case("flora") {
+        return false;
+    }
+    if let Some(ref aabb) = species.aabb {
+        let h = aabb.max[1];
+        if h >= 4.0 {
+            return true;
+        }
+        if h > 0.0 && h < 4.0 {
+            return false;
+        }
+    }
+    if let Some(ref ag) = species.aboveground_lod1 {
+        if let Some(ref ag_aabb) = ag.aabb {
+            return ag_aabb.max[1] >= 4.0;
+        }
+        if ag.bytes >= 1_000_000 {
+            return true;
+        }
+    }
+    let s = species.slug.as_str();
+    s.starts_with("eucalyptus-")
+        || s.starts_with("acacia-")
+        || s.starts_with("banksia-")
+        || s.starts_with("casuarina-")
+        || s.starts_with("dicksonia-")
+}
+
+/// Screen-space prominence priority bonus (metres) so `15–37 m` tall canopy trees and
+/// `0.7–2 m` riparian tussocks/shrubs frame the woodland skyline in Wave 1 ahead of
+/// `< 0.3 m` groundcover herbs at similar radial distance.
+fn species_visual_rank_bonus_m(species: &SpeciesCatalogEntry) -> f32 {
+    if is_tall_canopy_tree(species) {
+        26.0
+    } else if species
+        .aabb
+        .as_ref()
+        .is_some_and(|b| b.max[1] >= 0.65)
+    {
+        8.0
+    } else {
+        0.0
+    }
+}
+
 pub fn select_species_lod_asset_excluding(
     species: &SpeciesCatalogEntry,
     target_lod: selection::LodLevel,
@@ -1361,45 +1470,45 @@ pub fn select_species_lod_asset_excluding(
     excluded_shas: &BTreeSet<String>,
 ) -> Option<SpeciesLodAsset> {
     let canonical = canonical_species_lod_asset(species);
-    let is_flora = species.kingdom.eq_ignore_ascii_case("flora");
-    // For botanical taxa with `aboveground_lod1`, `aboveground-lod1.10d` carries the complete
-    // leafy canopy (31k+ foliar triangles, textured with `foliage-{albedo,normal,orm}.png`) and
-    // clean root-collar truncation (`y >= -0.42 m`), whereas `<slug>.10d` and `lod2.10d` carry
-    // the 4.8k/2.5k leafless branch-and-subterranean-root skeleton (`y = -5.4 m`).
-    let candidates: [Option<SpeciesLodAsset>; 5] = if is_flora && species.aboveground_lod1.is_some()
-    {
-        [
-            species.aboveground_lod1.clone(),
-            species.lod1.clone(),
-            species.lod0.clone(),
-            canonical,
-            species.lod2.clone(),
-        ]
-    } else {
-        match target_lod {
-            selection::LodLevel::Lod0 => [
-                canonical,
-                species.lod0.clone(),
+    let tall_canopy = is_tall_canopy_tree(species);
+    // Tall canopy trees (`>= 4 m`) keep `aboveground-lod1.10d` so their leafy PBR crowns
+    // (`foliage-{albedo,normal,orm}.png`, truncated cleanly at `y >= -0.30 m`) never degrade
+    // into leafless branch/root skeletons, while understorey grasses/herbs/shrubs (`< 4 m`)
+    // honor `target_lod` (`Lod2` = `19–37 KiB`, `744–1,050` tris).
+    let candidates: [Option<SpeciesLodAsset>; 5] =
+        if tall_canopy && species.aboveground_lod1.is_some() {
+            [
                 species.aboveground_lod1.clone(),
                 species.lod1.clone(),
-                species.lod2.clone(),
-            ],
-            selection::LodLevel::Lod1 => [
-                species.aboveground_lod1.clone(),
-                species.lod1.clone(),
-                canonical,
                 species.lod0.clone(),
-                species.lod2.clone(),
-            ],
-            selection::LodLevel::Lod2 => [
-                species.lod2.clone(),
-                species.lod1.clone(),
-                species.aboveground_lod1.clone(),
                 canonical,
-                species.lod0.clone(),
-            ],
-        }
-    };
+                species.lod2.clone(),
+            ]
+        } else {
+            match target_lod {
+                selection::LodLevel::Lod0 => [
+                    canonical,
+                    species.lod0.clone(),
+                    species.aboveground_lod1.clone(),
+                    species.lod1.clone(),
+                    species.lod2.clone(),
+                ],
+                selection::LodLevel::Lod1 => [
+                    species.aboveground_lod1.clone(),
+                    species.lod1.clone(),
+                    canonical,
+                    species.lod0.clone(),
+                    species.lod2.clone(),
+                ],
+                selection::LodLevel::Lod2 => [
+                    species.lod2.clone(),
+                    species.lod1.clone(),
+                    species.aboveground_lod1.clone(),
+                    canonical,
+                    species.lod0.clone(),
+                ],
+            }
+        };
     candidates
         .into_iter()
         .flatten()
@@ -1893,7 +2002,7 @@ fn species_in_active_ring_or_range(
 }
 
 fn parse_species_lod_from_qindex(index: &QuinIndex, lod_iri: &str) -> Option<SpeciesLodAsset> {
-    let url = qindex_text(index, lod_iri, "url")?;
+    let url = canonicalize_catalog_asset_path(&qindex_text(index, lod_iri, "url")?);
     let sha256 = qindex_text(index, lod_iri, "sha256")?;
     if url.is_empty() || !super::admission::is_valid_sha256_hex(&sha256) {
         return None;
@@ -1934,21 +2043,41 @@ fn parse_species_lod_from_qindex(index: &QuinIndex, lod_iri: &str) -> Option<Spe
 /// Parse `species-catalog.q42` (`webizen.species-catalog/v1`) entries directly from
 /// `QuinIndex`, handling Turtle `<iri>` and `"literal"^^<xsd:...>` lexicon encoding.
 fn parse_species_catalog_from_index(index: &QuinIndex) -> Vec<SpeciesCatalogEntry> {
-    let mut taxon_iris = qindex_rel(
+    let mut taxon_iris = Vec::new();
+    let mut push_unique = |raw: &str| {
+        let clean = strip_angle_brackets(raw);
+        if !clean.is_empty() && !taxon_iris.iter().any(|existing| existing == clean) {
+            taxon_iris.push(clean.to_string());
+        }
+    };
+    for iri in qindex_rel(
         index,
         "https://webizen.au/catalog/se-australia-species",
         "hasSpecies",
-    );
-    if taxon_iris.is_empty() {
-        taxon_iris = qindex_rel(
-            index,
-            "https://webizen.au/catalog/place/se-australia-catchment",
-            "hasSpecies",
-        );
+    ) {
+        push_unique(&iri);
+    }
+    for iri in qindex_rel(
+        index,
+        "https://webizen.au/catalog/place/se-australia-catchment",
+        "hasSpecies",
+    ) {
+        push_unique(&iri);
+    }
+    let slug_pred = format!("{}slug", super::knowledge::REL);
+    for (subj, pred) in index.index.keys() {
+        if strip_angle_brackets(pred) == slug_pred {
+            let clean_s = strip_angle_brackets(subj);
+            if clean_s.starts_with("did:q42:taxon:")
+                || qindex_text(index, clean_s, "canonicalUrl").is_some()
+                || !qindex_rel(index, clean_s, "hasLod").is_empty()
+            {
+                push_unique(clean_s);
+            }
+        }
     }
     let mut out = Vec::new();
-    for raw_iri in taxon_iris {
-        let taxon_iri = strip_angle_brackets(&raw_iri).to_string();
+    for taxon_iri in taxon_iris {
         let Some(slug) = qindex_text(index, &taxon_iri, "slug") else {
             continue;
         };
@@ -1966,7 +2095,9 @@ fn parse_species_catalog_from_index(index: &QuinIndex) -> Vec<SpeciesCatalogEntr
                 .unwrap_or_else(|| slug.clone());
         let kingdom = qindex_text(index, &taxon_iri, "kingdom").unwrap_or_else(|| "flora".into());
         let ecological_zone = qindex_text(index, &taxon_iri, "ecologicalZone").unwrap_or_default();
-        let url = qindex_text(index, &taxon_iri, "canonicalUrl").unwrap_or_default();
+        let url = canonicalize_catalog_asset_path(
+            &qindex_text(index, &taxon_iri, "canonicalUrl").unwrap_or_default(),
+        );
         let remote_url = qindex_text(index, &taxon_iri, "canonicalRemoteUrl").unwrap_or_default();
         let sha256 = qindex_text(index, &taxon_iri, "canonicalSha256").unwrap_or_default();
         let bytes = qindex_u64(index, &taxon_iri, "canonicalBytes").unwrap_or(0);
@@ -2084,7 +2215,7 @@ fn parse_catchment_terrain_spec(index: &QuinIndex) -> CatchmentTerrainSpec {
     spec
 }
 
-fn upload_has_catchment_terrain(upload: &Value) -> bool {
+pub(super) fn upload_has_catchment_terrain(upload: &Value) -> bool {
     upload
         .get("parts")
         .and_then(Value::as_array)
@@ -2140,9 +2271,47 @@ pub(super) fn spawn_catchment_streaming_loop(
         };
         publish_stream_stats(&stats);
 
+        // Immediately start prefetching the tier-appropriate Stage-0 catchment terrain `.10d`
+        // (`1.86 MiB` lod1 on TierB/TierC, `7.38 MiB` lod0 on TierA) in parallel with first-paint
+        // and `se-australia-catchment.q42` so the 600 m ground mesh mounts on Tick 1 (`< 2s`).
+        {
+            let (pre_id, pre_url, pre_sha) = if tier_id.eq_ignore_ascii_case("tier-a") {
+                (
+                    CATCHMENT_TERRAIN_LOD0_ID,
+                    DEFAULT_TERRAIN_LOD0_URL,
+                    DEFAULT_TERRAIN_LOD0_SHA,
+                )
+            } else {
+                (
+                    CATCHMENT_TERRAIN_LOD1_ID,
+                    DEFAULT_TERRAIN_LOD1_URL,
+                    DEFAULT_TERRAIN_LOD1_SHA,
+                )
+            };
+            if !has_staged_or_admitted_10d(pre_sha) {
+                let pool_pre = worker_pool.clone();
+                let allow_pre = super::admission::default_allowlist();
+                wasm_bindgen_futures::spawn_local(async move {
+                    if let Some(cached) = cache_get_verified(&sha_cache_key(pre_sha), pre_sha)
+                        .await
+                        .or(cache_get_verified(pre_url, pre_sha).await)
+                    {
+                        stage_single_copy_10d(pre_sha, cached);
+                        return;
+                    }
+                    if let Ok((bytes, _src, _used_worker)) = pool_pre
+                        .fetch_verified(pre_id, pre_url, pre_sha, &allow_pre, 16 * 1024 * 1024)
+                        .await
+                    {
+                        let _ = admit_and_cache_hmc_10d(pre_id, pre_url, &bytes);
+                    }
+                });
+            }
+        }
+
         // Strictly wait until initial first-paint (`__webizenNativeUpload.uploaded === true`
         // and `!ewm.busy`) has completed before doing any Q42 admit or GPU upload.
-        for _ in 0..240 {
+        for _ in 0..1200 {
             let ready = if let Ok(w) = state.try_borrow() {
                 let uploaded = w.upload["uploaded"].as_bool() == Some(true);
                 let busy = w
@@ -2208,12 +2377,28 @@ pub(super) fn spawn_catchment_streaming_loop(
                         .as_ref()
                         .map(|e| e.catalog.species.clone())
                         .unwrap_or_default();
-                    if catalog_species.is_empty() {
-                        catalog_species = parse_species_catalog_from_index(&index);
-                        if !catalog_species.is_empty() {
-                            if let Some(ewm) = w.ewm.as_mut() {
-                                ewm.catalog.species = catalog_species.clone();
+                    for sp in parse_species_catalog_from_index(&index) {
+                        if !catalog_species.iter().any(|existing| existing.slug == sp.slug) {
+                            catalog_species.push(sp);
+                        }
+                    }
+                    for sp in &mut catalog_species {
+                        sp.url = canonicalize_catalog_asset_path(&sp.url);
+                        for lod_opt in [
+                            &mut sp.lod0,
+                            &mut sp.lod1,
+                            &mut sp.lod2,
+                            &mut sp.aboveground_lod1,
+                            &mut sp.rhizosphere,
+                        ] {
+                            if let Some(lod) = lod_opt.as_mut() {
+                                lod.url = canonicalize_catalog_asset_path(&lod.url);
                             }
+                        }
+                    }
+                    if !catalog_species.is_empty() {
+                        if let Some(ewm) = w.ewm.as_mut() {
+                            ewm.catalog.species = catalog_species.clone();
                         }
                     }
 
@@ -2440,13 +2625,33 @@ pub(super) fn spawn_catchment_streaming_loop(
 
         let mut ledger_budget = selection::TierBudget::from(&tier_budget);
         let tier_norm = tier_id.trim().to_ascii_lowercase();
-        let (min_proto_tris, min_proto_bytes, instanced_draw_budget) = match tier_norm.as_str() {
-            "tier-a" | "tiera" | "tier_a" | "a" => (1_200_000_u64, 384 * 1024 * 1024_u64, 18_000_000_u64),
-            "tier-b" | "tierb" | "tier_b" | "b" => (850_000_u64, 256 * 1024 * 1024_u64, 12_000_000_u64),
-            _ => (420_000_u64, 128 * 1024 * 1024_u64, 5_000_000_u64),
+        let is_software_fallback = tier_budget.max_render_dim <= 512;
+        let is_webgl2_or_mobile = !is_software_fallback && tier_budget.water_quality == 0;
+        let instanced_draw_budget = if is_software_fallback {
+            385_000_u64
+        } else if is_webgl2_or_mobile {
+            560_000_u64
+        } else if matches!(tier_norm.as_str(), "tier-a" | "tiera" | "tier_a" | "a") {
+            instanced_draw_budget_for_tier(&tier_norm)
+        } else {
+            920_000_u64
         };
-        ledger_budget.max_triangles = ledger_budget.max_triangles.max(min_proto_tris);
-        ledger_budget.max_bytes = ledger_budget.max_bytes.max(min_proto_bytes);
+        super::instances::set_active_instanced_draw_budget(instanced_draw_budget);
+        if is_software_fallback {
+            ledger_budget.max_triangles = 440_000;
+            ledger_budget.max_bytes = 128 * 1024 * 1024;
+        } else if is_webgl2_or_mobile {
+            ledger_budget.max_triangles = ledger_budget.max_triangles.max(560_000);
+            ledger_budget.max_bytes = ledger_budget.max_bytes.max(160 * 1024 * 1024);
+        } else {
+            let (min_proto_tris, min_proto_bytes) = match tier_norm.as_str() {
+                "tier-a" | "tiera" | "tier_a" | "a" => (1_200_000_u64, 384 * 1024 * 1024_u64),
+                "tier-b" | "tierb" | "tier_b" | "b" => (750_000_u64, 224 * 1024 * 1024_u64),
+                _ => (520_000_u64, 160 * 1024 * 1024_u64),
+            };
+            ledger_budget.max_triangles = ledger_budget.max_triangles.max(min_proto_tris);
+            ledger_budget.max_bytes = ledger_budget.max_bytes.max(min_proto_bytes);
+        }
         let mut ledger = selection::GpuResidencyLedger::new(ledger_budget);
         let allowlist = super::admission::default_allowlist();
         // Track lightweight `AdmittedAssetReceipt` records instead of keeping permanent
@@ -2460,6 +2665,7 @@ pub(super) fn spawn_catchment_streaming_loop(
         let mut probed_missing_rhizo_slugs: BTreeSet<String> = BTreeSet::new();
         let mut hydrated_textures: BTreeSet<([u8; 32], u8)> = BTreeSet::new();
         let mut initial_uploaded = false;
+        let mut has_any_species_mounted = false;
         let mut last_cam = [f32::MAX; 3];
         let mut last_rhizo = false;
         let mut last_place = String::new();
@@ -2469,7 +2675,12 @@ pub(super) fn spawn_catchment_streaming_loop(
         let mut paused_for_space = false;
 
         loop {
-            sleep_ms(if initial_uploaded { 240 } else { 80 }).await;
+            sleep_ms(if !initial_uploaded || deferred_fetch_remaining {
+                60
+            } else {
+                240
+            })
+            .await;
             stream_frame = stream_frame.saturating_add(1);
             let (mut force_tick, evict_lru_pending) = take_pending_stream_commands();
             let activity = super::proximity_scheduler::current_activity_snapshot();
@@ -2662,13 +2873,27 @@ pub(super) fn spawn_catchment_streaming_loop(
                 },
             );
 
-            // Keep the active place's base exhibits and all campsite/vehicle submeshes
-            // (including Passat tires, alloy wheels, trim, taillights, Jayco camper, solar,
-            // Starlink, and operator props) resident from the full catalog, not just the
-            // 24-item first-paint subset.
+            let is_sha_cached = |sha: &str,
+                                 receipts: &HashMap<String, selection::AdmittedAssetReceipt>|
+             -> bool {
+                let norm = sha.trim().to_ascii_lowercase();
+                receipts.contains_key(&norm) || has_staged_or_admitted_10d(&norm)
+            };
+            deferred_fetch_remaining = false;
+            // Stage 0 (`!has_catchment`) mounts the 600 m GIS terrain first; Stage 1
+            // (`has_catchment && !has_any_species_mounted`) immediately mounts the first
+            // wave of woodland canopy trees & riparian tussocks before streaming secondary props.
+            let stage_terrain_or_first_woodland = !has_catchment || !has_any_species_mounted;
+
             let mut optional_exhibits = Vec::new();
             let mut all_base_candidates = selection_ids.clone();
             for entry in &catalog_entries {
+                if stage_terrain_or_first_woodland
+                    && !is_sha_cached(&entry.sha256, &admitted_receipts)
+                {
+                    deferred_fetch_remaining = true;
+                    continue;
+                }
                 if !all_base_candidates.iter().any(|existing| existing == &entry.scene_id) {
                     all_base_candidates.push(entry.scene_id.clone());
                 }
@@ -2676,6 +2901,12 @@ pub(super) fn spawn_catchment_streaming_loop(
             let filtered_base = filter_base_ids_for_catchment(&all_base_candidates);
             for id in &filtered_base {
                 if let Some(entry) = catalog_entries.iter().find(|e| e.scene_id == *id) {
+                    if stage_terrain_or_first_woodland
+                        && !is_sha_cached(&entry.sha256, &admitted_receipts)
+                    {
+                        deferred_fetch_remaining = true;
+                        continue;
+                    }
                     let colour = scene_colours
                         .iter()
                         .find(|(k, _)| k == id)
@@ -2724,6 +2955,12 @@ pub(super) fn spawn_catchment_streaming_loop(
                     {
                         continue;
                     }
+                    if stage_terrain_or_first_woodland
+                        && !is_sha_cached(&asset.sha256, &admitted_receipts)
+                    {
+                        deferred_fetch_remaining = true;
+                        continue;
+                    }
                     let (bytes_est, tris_est) = if asset.id == "player-explorer-male"
                         || asset.id == "player-explorer-female"
                     {
@@ -2746,7 +2983,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                         lod_level: selection::LodLevel::Lod0,
                         bytes: bytes_est,
                         triangles: tris_est,
-                        pinned: true,
+                        pinned: !asset.id.starts_with("cg-kit-"),
                     });
                     meta_map.insert(
                         asset.id.clone(),
@@ -2761,32 +2998,45 @@ pub(super) fn spawn_catchment_streaming_loop(
                 }
             }
 
-            // 3. Admitted intenteco species filtered by the active 3x3 tile ring & proximity
-            //    horizon (expanding as visitor settles -> idle), sorted nearest-first with
-            //    per-tick fetch pacing so movement never spikes network/GPU.
+            // 3. Admitted intenteco species filtered by the active 3x3 tile ring & tier-scaled
+            //    proximity horizon, ranked by screen-space canopy prominence + distance with
+            //    per-tick fetch pacing so movement and low-power GPUs never spike network/GPU.
             let current_lods = ledger.lod_map();
             let has_placements = !species_placements.is_empty();
             let active_tiles = tile_ring.active_tiles();
-            let horizon_m =
-                super::proximity_scheduler::species_horizon_m(&activity.policy, activity.phase);
-            let max_fetches = if !initial_uploaded {
-                usize::MAX
+            let is_low_tier = !tier_id.eq_ignore_ascii_case("tier-a");
+            let (tier_horizon_cap_m, max_species_cap, tier_opt_cap): (f32, usize, usize) =
+                if is_software_fallback {
+                    (78.0, 7, 4)
+                } else if is_webgl2_or_mobile {
+                    (105.0, 11, 8)
+                } else if is_low_tier {
+                    (145.0, 16, 16)
+                } else {
+                    (340.0, usize::MAX, usize::MAX)
+                };
+            let horizon_m = super::proximity_scheduler::species_horizon_m(
+                &activity.policy,
+                activity.phase,
+            )
+            .min(tier_horizon_cap_m);
+            let max_fetches = if !has_catchment {
+                0
+            } else if is_software_fallback {
+                6
+            } else if is_low_tier {
+                6
+            } else if !initial_uploaded {
+                8
             } else {
                 super::proximity_scheduler::max_fetches_per_tick(&activity.policy, activity.phase)
             };
             let opt_cap =
-                super::proximity_scheduler::optional_exhibit_cap(&activity.policy, activity.phase);
+                super::proximity_scheduler::optional_exhibit_cap(&activity.policy, activity.phase)
+                    .min(tier_opt_cap);
             let mut uncached_scheduled: usize = 0;
-            deferred_fetch_remaining = false;
 
-            let is_sha_cached = |sha: &str,
-                                 receipts: &HashMap<String, selection::AdmittedAssetReceipt>|
-             -> bool {
-                let norm = sha.trim().to_ascii_lowercase();
-                receipts.contains_key(&norm) || has_staged_or_admitted_10d(&norm)
-            };
-
-            let mut ranked_species: Vec<(f32, &SpeciesCatalogEntry)> = catalog_species
+            let mut ranked_species: Vec<(f32, f32, &SpeciesCatalogEntry)> = catalog_species
                 .iter()
                 .filter(|sp| {
                     if manual_evict_set.contains(&sp.slug) {
@@ -2813,23 +3063,31 @@ pub(super) fn spawn_catchment_streaming_loop(
                         .get(&sp.slug)
                         .map(|ps| min_distance_to_placements(cam_target, ps))
                         .unwrap_or(120.0);
-                    (dist, sp)
+                    let rank_score = dist - species_visual_rank_bonus_m(sp);
+                    (rank_score, dist, sp)
                 })
                 .collect();
-            ranked_species.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.slug.cmp(&b.1.slug)));
+            ranked_species
+                .sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.2.slug.cmp(&b.2.slug)));
 
             let fast_vehicle_motion = activity.phase
                 == super::proximity_scheduler::ActivityPhase::Moving
                 && activity.speed_mps > 6.9;
-            for (dist_m, sp) in ranked_species {
-                // Keep already-resident species within 340 m even while moving so things behind you don't blink out;
-                // gate newly streamed species to the current proximity/stillness horizon_m.
-                let prev_lod = current_lods.get(&sp.slug).copied();
-                if prev_lod.is_none() && dist_m > horizon_m {
+            let mut scheduled_species_count: usize = 0;
+            for (_rank_score, dist_m, sp) in ranked_species {
+                if !has_catchment {
+                    deferred_fetch_remaining = true;
+                    break;
+                }
+                if dist_m > horizon_m || scheduled_species_count >= max_species_cap {
                     continue;
                 }
-                let mut target_lod =
-                    select_species_effective_lod(sp, dist_m, prev_lod, &tier_id, rhizo_active);
+                let prev_lod = current_lods.get(&sp.slug).copied();
+                let mut target_lod = if is_software_fallback {
+                    selection::LodLevel::Lod2
+                } else {
+                    select_species_effective_lod(sp, dist_m, prev_lod, &tier_id, rhizo_active)
+                };
                 if fast_vehicle_motion && target_lod == selection::LodLevel::Lod0 {
                     target_lod = selection::LodLevel::Lod1;
                 }
@@ -2842,6 +3100,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                         rhizo_active,
                         &failed_lod_shas,
                     )
+                    .or_else(|| select_species_lod_asset(sp, target_lod, rhizo_active))
                 };
                 if let Some(ref lod_asset) = chosen {
                     if !is_sha_cached(&lod_asset.sha256, &admitted_receipts) {
@@ -2870,13 +3129,14 @@ pub(super) fn spawn_catchment_streaming_loop(
                 }
                 let mut primary_sha_opt: Option<String> = None;
                 if let Some(lod_asset) = chosen {
+                    scheduled_species_count += 1;
                     primary_sha_opt = Some(lod_asset.sha256.clone());
                     desired.push(selection::DesiredAsset {
                         id: sp.slug.clone(),
                         lod_level: target_lod,
                         bytes: lod_asset.bytes,
                         triangles: lod_asset.triangles,
-                        pinned: false,
+                        pinned: scheduled_species_count <= 4,
                     });
                     meta_map.insert(
                         sp.slug.clone(),
@@ -2890,12 +3150,12 @@ pub(super) fn spawn_catchment_streaming_loop(
                     );
                 }
 
-                // Concurrent multi-LOD flora distance rings (`WP-45`): only split to `#lod2`
-                // for groundcover/taxa lacking `aboveground_lod1`, so canopy trees (`aboveground_lod1`)
-                // retain full leafy crowns across all distances instead of swapping to leafless `lod2`.
+                // Concurrent multi-LOD flora distance rings (`WP-45`): split `#lod2` for
+                // understorey/groundcover flora (`!is_tall_canopy_tree`) while keeping tall
+                // canopy trees (`>= 4 m`) on full leafy crowns.
                 if target_lod != selection::LodLevel::Lod2
                     && sp.kingdom.eq_ignore_ascii_case("flora")
-                    && sp.aboveground_lod1.is_none()
+                    && !is_tall_canopy_tree(sp)
                     && primary_sha_opt.is_some()
                 {
                     if let Some(all_ps) = species_placements.get(&sp.slug) {
@@ -3093,22 +3353,24 @@ pub(super) fn spawn_catchment_streaming_loop(
                     || opt.id.starts_with("field-studio-operator-desk")
                     || opt.id.starts_with("field-studio-operator-laptop")
                     || opt.id.starts_with("field-studio-operator-awning");
+                let bypass_fetch_cap =
+                    has_catchment && has_any_species_mounted && is_rig_or_camp && !is_software_fallback;
                 let already_res = ledger.get(&opt.id).is_some();
-                if !is_rig_or_camp && !already_res && scheduled_opt >= opt_cap {
+                if !bypass_fetch_cap && !already_res && scheduled_opt >= opt_cap {
                     continue;
                 }
                 let is_cached = meta_map
                     .get(&opt.id)
                     .map(|m| is_sha_cached(&m.sha256, &admitted_receipts))
                     .unwrap_or(true);
-                if !is_rig_or_camp && !is_cached && uncached_scheduled >= max_fetches {
+                if !bypass_fetch_cap && !is_cached && uncached_scheduled >= max_fetches {
                     deferred_fetch_remaining = true;
                     continue;
                 }
                 if !is_cached {
                     uncached_scheduled += 1;
                 }
-                if !is_rig_or_camp {
+                if !bypass_fetch_cap {
                     scheduled_opt += 1;
                 }
                 desired.push(opt);
@@ -3300,8 +3562,8 @@ pub(super) fn spawn_catchment_streaming_loop(
                 stats.worker_completed = worker_pool.completed();
                 stats.cache_entries = admitted_receipts.len();
                 publish_stream_stats(&stats);
-                // Yield to the browser animation loop after concurrent fetches settle.
-                next_animation_frame().await;
+                // Yield via timer task so streaming never stalls behind slow animation frames.
+                sleep_ms(4).await;
             }
 
             let assets_js = js_sys::Array::new();
@@ -3309,13 +3571,15 @@ pub(super) fn spawn_catchment_streaming_loop(
             let mut rhizo_mounted: usize = 0;
             let mut actual_bytes: u64 = 0;
             let mut actual_triangles: u64 = 0;
+            let mut tick_has_terrain = false;
             let species_slug_set: BTreeSet<&str> =
                 catalog_species.iter().map(|s| s.slug.as_str()).collect();
 
             let mut pending_tex_refs: Vec<(Option<String>, [u8; 32], u8, f32)> = Vec::new();
             let mut tick_asset_textures: BTreeMap<String, Vec<String>> = BTreeMap::new();
             let mut tick_admitted_lens: Vec<(String, usize)> = Vec::new();
-            for (idx, id) in ordered_ids.iter().enumerate() {
+            let mut last_yield_ms = super::now();
+            for (_idx, id) in ordered_ids.iter().enumerate() {
                 let Some(meta) = meta_map.get(id) else {
                     continue;
                 };
@@ -3331,11 +3595,11 @@ pub(super) fn spawn_catchment_streaming_loop(
                 let base_id = id.strip_suffix("#lod2").unwrap_or(id.as_str());
                 if id == CATCHMENT_TERRAIN_LOD0_ID || id == CATCHMENT_TERRAIN_LOD1_ID {
                     super::register_terrain_height_grid_from_10d(&normalized);
+                    tick_has_terrain = true;
                 }
                 if id == CATCHMENT_TERRAIN_LOD0_ID
                     || id == CATCHMENT_TERRAIN_LOD1_ID
                     || id == CATCHMENT_WATER_ID
-                    || id.starts_with("cg-kit-")
                     || species_slug_set.contains(base_id)
                 {
                     let hint_url = meta.url.split('#').next().unwrap_or(&meta.url).to_string();
@@ -3381,10 +3645,12 @@ pub(super) fn spawn_catchment_streaming_loop(
                 } else if id.ends_with("-rhizosphere") {
                     rhizo_mounted += 1;
                 }
-                // Yield to the browser UI thread between heavy .10d decode/packing steps
-                // so HUD buttons, drawers, and camera/driving input remain responsive.
-                if normalized_len > 256 * 1024 || idx % 3 == 2 {
-                    next_animation_frame().await;
+                // Yield to the browser UI thread only when >= 6.0 ms of main-thread work
+                // has accumulated so HUD controls stay responsive without stalling waves.
+                let now_ms = super::now();
+                if now_ms - last_yield_ms >= 6.0 {
+                    sleep_ms(4).await;
+                    last_yield_ms = super::now();
                 }
             }
             // Drop all WASM Vec<u8> staging buffers before texture decode & GPU upload (`WP-09`)!
@@ -3396,10 +3662,16 @@ pub(super) fn spawn_catchment_streaming_loop(
                 publish_stream_stats(&stats);
                 continue;
             }
+            if !tick_has_terrain {
+                deferred_fetch_remaining = false;
+                stats.last_stream_note = "upload-deferred:awaiting-catchment-terrain".into();
+                publish_stream_stats(&stats);
+                continue;
+            }
 
             // Fetch any unhydrated terrain-v2 / foliage / kit PBR maps off the borrow, then
-            // upload ONE texture per animation frame (`next_animation_frame().await`, `WP-02`)
-            // while immediately dropping each raw encoded PNG/KTX2 `Vec<u8>` (`WP-09`).
+            // upload textures within a 6.0 ms wall-clock frame budget while immediately
+            // dropping each raw encoded PNG/KTX2 `Vec<u8>` (`WP-09`).
             let fetched_textures = if !pending_tex_refs.is_empty() {
                 super::textures::fetch_catchment_textures(&pending_tex_refs, &hydrated_textures)
                     .await
@@ -3408,6 +3680,7 @@ pub(super) fn spawn_catchment_streaming_loop(
             };
 
             let mut aborted_for_space = false;
+            last_yield_ms = super::now();
             for (digest, mime, role, cutoff, encoded) in fetched_textures {
                 let mut uploaded_tex = false;
                 for _ in 0..8 {
@@ -3434,8 +3707,9 @@ pub(super) fn spawn_catchment_streaming_loop(
                 if aborted_for_space {
                     break;
                 }
-                if uploaded_tex {
-                    next_animation_frame().await;
+                if uploaded_tex && super::now() - last_yield_ms >= 6.0 {
+                    sleep_ms(4).await;
+                    last_yield_ms = super::now();
                 }
             }
             if aborted_for_space {
@@ -3452,7 +3726,7 @@ pub(super) fn spawn_catchment_streaming_loop(
                 uploaded_species_slugs.len()
             );
             publish_stream_stats(&stats);
-            next_animation_frame().await;
+            sleep_ms(4).await;
 
             // Submit the budget-bounded merged scene to QualiaPortal (never borrowing across await).
             for _ in 0..16 {
@@ -3810,6 +4084,20 @@ pub(super) fn spawn_catchment_streaming_loop(
                                             stats.last_error = None;
                                             publish_stream_stats(&stats);
 
+                                            if !confirmed_species.is_empty() {
+                                                has_any_species_mounted = true;
+                                            }
+                                            let _ = w.canvas.set_attribute(
+                                                "data-streamed-species",
+                                                &confirmed_species.len().to_string(),
+                                            );
+                                            let _ = w
+                                                .canvas
+                                                .set_attribute("data-stream-phase", phase_str);
+                                            let _ = w.canvas.set_attribute(
+                                                "data-resident-triangles",
+                                                &gpu_tris.to_string(),
+                                            );
                                             w.receipt["catchment_stream_note"] = json!(phase_note);
                                             super::play::update_ewm_stream_telemetry(&mut w, telemetry);
                                             text(
@@ -3958,6 +4246,11 @@ mod tests {
         assert_eq!(id_a, CATCHMENT_TERRAIN_LOD0_ID);
         assert_eq!(lod_a, "lod0");
         assert_eq!(tris_a, 115_200);
+
+        let (id_b, lod_b, _, _, _, tris_b) = select_catchment_terrain_for_tier("tier-b", &spec);
+        assert_eq!(id_b, CATCHMENT_TERRAIN_LOD1_ID);
+        assert_eq!(lod_b, "lod1");
+        assert!(tris_b <= 32_000);
 
         let (id_c, lod_c, _, _, _, tris_c) = select_catchment_terrain_for_tier("tier-c", &spec);
         assert_eq!(id_c, CATCHMENT_TERRAIN_LOD1_ID);
@@ -4172,5 +4465,43 @@ mod tests {
             .contains(&"/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-rhizosphere.10d".into()));
         assert!(rhizo_urls
             .contains(&"/intenteco/eucalyptus-camaldulensis/dist/rhizosphere.10d".into()));
+    }
+
+    #[test]
+    fn parses_real_species_catalog_and_catchment_q42_volumes() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let sp_bytes =
+            std::fs::read(root.join("data/ewm/species-catalog.q42")).expect("species-catalog.q42");
+        let ca_bytes = std::fs::read(root.join("data/ewm/places/se-australia-catchment.q42"))
+            .expect("se-australia-catchment.q42");
+        let mut host = qualia_core_db::vibe_host::PoetSnapshot::new();
+        super::super::knowledge::admit(&mut host, &sp_bytes, "species-catalog", "species-catalog.q42")
+            .expect("admit species-catalog.q42");
+        super::super::knowledge::admit(
+            &mut host,
+            &ca_bytes,
+            "catchment",
+            "se-australia-catchment.q42",
+        )
+        .expect("admit se-australia-catchment.q42");
+        let index = QuinIndex::from_host(&host).expect("QuinIndex");
+        let species = parse_species_catalog_from_index(&index);
+        assert!(
+            species.len() >= 17,
+            "expected >= 17 species from real .q42 volumes, got {}",
+            species.len()
+        );
+        assert!(species.iter().any(|s| s.slug == "eucalyptus-camaldulensis"));
+        assert!(species.iter().any(|s| s.slug == "themeda-triandra"));
+        let placements = qindex_rel(
+            &index,
+            "https://webizen.au/catalog/place/se-australia-catchment",
+            "hasPlacement",
+        );
+        assert!(
+            placements.len() >= 200,
+            "expected >= 200 catchment placements, got {}",
+            placements.len()
+        );
     }
 }

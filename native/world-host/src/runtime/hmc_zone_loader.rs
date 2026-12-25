@@ -241,16 +241,47 @@ pub struct SpatialDirectory {
 }
 
 impl SpatialDirectory {
-    /// Resolve a spatial zone by `qualia://...` URI, `/p/<region>/<zone>/` route, `zoneSlug`, or `id`.
+    /// Resolve a spatial zone by HTTP/HTTPS URL, `/p/<region>/<zone>/` route, `qualia://...` URI, `zoneSlug`, or `id`.
     pub fn resolve_zone(&self, query: &str) -> Option<&SpatialDirectoryEntry> {
         let q = query.trim().trim_end_matches('/');
         if q.is_empty() {
             return None;
         }
-        let q_no_query = q.split('?').next().unwrap_or(q).trim_end_matches('/');
+        let q_no_query = q
+            .split('?')
+            .next()
+            .unwrap_or(q)
+            .split('#')
+            .next()
+            .unwrap_or(q)
+            .trim_end_matches('/');
+        let mut slug_candidate = q_no_query;
+        if let Some((_, after_scheme)) = slug_candidate.split_once("://") {
+            if let Some((host, path)) = after_scheme.split_once('/') {
+                let host_l = host.to_ascii_lowercase();
+                if host_l == "spatial" || host_l == "construct" {
+                    slug_candidate = path
+                        .strip_prefix("webizen/")
+                        .unwrap_or(path)
+                        .trim_matches('/');
+                } else {
+                    slug_candidate = path.trim_matches('/');
+                }
+            }
+        }
+        slug_candidate = slug_candidate.trim_start_matches('/');
+        if let Some(after_p) = slug_candidate.strip_prefix("p/") {
+            slug_candidate = after_p.trim_matches('/');
+        }
+        let route_candidate = format!("/p/{slug_candidate}");
         self.entries.iter().find(|e| {
             let subj = e.subject_iri.trim_end_matches('/');
-            if subj.eq_ignore_ascii_case(q_no_query) || e.id.eq_ignore_ascii_case(q_no_query) || e.slug.eq_ignore_ascii_case(q_no_query) {
+            if subj.eq_ignore_ascii_case(q_no_query)
+                || e.id.eq_ignore_ascii_case(q_no_query)
+                || e.slug.eq_ignore_ascii_case(q_no_query)
+                || e.id.eq_ignore_ascii_case(slug_candidate)
+                || e.slug.eq_ignore_ascii_case(slug_candidate)
+            {
                 return true;
             }
             if let Some(ref z_uri) = e.zone_uri {
@@ -259,7 +290,10 @@ impl SpatialDirectory {
                 }
             }
             if let Some(ref route) = e.https_route {
-                if route.trim_end_matches('/').eq_ignore_ascii_case(q_no_query) {
+                let r_clean = route.trim_end_matches('/');
+                if r_clean.eq_ignore_ascii_case(q_no_query)
+                    || r_clean.eq_ignore_ascii_case(&route_candidate)
+                {
                     return true;
                 }
             }
@@ -873,24 +907,32 @@ pub fn plan_selective_hmc_fetches_with_policy(
                     (codec_mismatch, e.length, e.offset)
                 });
             if let Some(ktx) = chosen_ktx {
-                let (first_mip, prefix_len) = extract_ktx2_mip_prefix_spec(
+                let planned_prefix = match extract_ktx2_mip_prefix_spec(
                     ktx.meta.as_deref(),
                     policy.max_texture_dim,
                     policy.distance_m,
-                )
-                .map(|(m, len)| (m, len.min(ktx.length)))
-                .unwrap_or((0, ktx.length));
-                if prefix_len > 0 && prefix_len <= MAX_10D_ENTRY_BYTES as u64 {
-                    if let Some(end) = ktx.offset.checked_add(prefix_len - 1) {
-                        items.push(SelectiveFetchItem {
-                            entry: ktx.clone(),
-                            fetch_kind: SelectiveFetchKind::TextureKtx2Prefix {
-                                first_resident_mip: first_mip,
-                            },
-                            start: ktx.offset,
-                            end_inclusive: end,
-                            verify_full_sha256: prefix_len == ktx.length,
-                        });
+                ) {
+                    Some((m, len)) => Some((m, len.min(ktx.length))),
+                    None if ktx.length <= 256 * 1024
+                        || (policy.max_texture_dim >= 2048 && policy.distance_m <= 45.0) =>
+                    {
+                        Some((0, ktx.length))
+                    }
+                    None => None,
+                };
+                if let Some((first_mip, prefix_len)) = planned_prefix {
+                    if prefix_len > 0 && prefix_len <= MAX_10D_ENTRY_BYTES as u64 {
+                        if let Some(end) = ktx.offset.checked_add(prefix_len - 1) {
+                            items.push(SelectiveFetchItem {
+                                entry: ktx.clone(),
+                                fetch_kind: SelectiveFetchKind::TextureKtx2Prefix {
+                                    first_resident_mip: first_mip,
+                                },
+                                start: ktx.offset,
+                                end_inclusive: end,
+                                verify_full_sha256: prefix_len == ktx.length,
+                            });
+                        }
                     }
                 }
             }
@@ -2036,13 +2078,24 @@ fn prop_f64(idx: &QuinIndex, subject: &str, local_name: &str) -> Option<f64> {
 const CG_TERRACE_ANCHOR_X: f64 = 52.0;
 #[cfg(target_arch = "wasm32")]
 const CG_TERRACE_ANCHOR_Z: f64 = 148.0;
+#[cfg(target_arch = "wasm32")]
+const CG_LEGACY_ORIGIN_X: f64 = 330.0;
+#[cfg(target_arch = "wasm32")]
+const CG_LEGACY_ORIGIN_Z: f64 = 55.1;
 
 /// Convert a [`ZonePlacementRecord`] directly into canonical world-frame ENU coordinates
-/// (no `* 0.72` coordinate distortion), sampling ground elevation cleanly.
+/// (1:1 metric scale with zero `* 0.72` distortion), translating legacy `(330.0, 55.1)`
+/// zone records onto `CG_TERRACE_ANCHOR (52.0, 148.0)` and sampling ground elevation cleanly.
 #[cfg(target_arch = "wasm32")]
 fn place_zone_record_on_ground(rec: &ZonePlacementRecord) -> super::instances::Placement {
-    let px = rec.position[0];
-    let pz = rec.position[2];
+    let (px, pz) = if rec.position[0] > 260.0 {
+        (
+            (CG_TERRACE_ANCHOR_X + (rec.position[0] - CG_LEGACY_ORIGIN_X)).clamp(-275.0, 275.0),
+            (CG_TERRACE_ANCHOR_Z + (rec.position[2] - CG_LEGACY_ORIGIN_Z)).clamp(-275.0, 275.0),
+        )
+    } else {
+        (rec.position[0], rec.position[2])
+    };
     let ground = super::locomotion::catchment_height_at(px, pz);
     let mut mapped = rec.clone();
     mapped.position = [px, ground + rec.position[1], pz];
@@ -2100,12 +2153,23 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
         let mut last_cam_anchor = [f64::MAX; 2];
         let mut last_wave_tick_ms: f64 = 0.0;
 
+        let mut terrain_wait_ticks: u32 = 0;
+
         loop {
             if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
                 sleep_zone_ms(500).await;
                 continue;
             }
-            let (first_paint_ready, cam_near, cam_xz, active_tier) = state
+            let (
+                first_paint_ready,
+                has_catchment_terrain,
+                has_streamed_species,
+                cam_near,
+                cam_xz,
+                active_tier,
+                budget_max_tex,
+                budget_max_render,
+            ) = state
                 .try_borrow()
                 .ok()
                 .map(|w| {
@@ -2115,6 +2179,11 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         .as_ref()
                         .map(|e| e.busy.load(std::sync::atomic::Ordering::SeqCst))
                         .unwrap_or(false);
+                    let has_terrain = super::stream::upload_has_catchment_terrain(&w.upload);
+                    let sp_loaded = w.receipt["ewm_stream"]["streamed_species_count"]
+                        .as_u64()
+                        .unwrap_or(0)
+                        > 0;
                     let cx = w.camera.target[0] as f64;
                     let cz = w.camera.target[2] as f64;
                     let dx = cx - CG_TERRACE_ANCHOR_X;
@@ -2124,16 +2193,44 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                         .or_else(|| w.receipt["device_tier"].as_str())
                         .unwrap_or("tier-a")
                         .to_string();
+                    let max_tex = w.receipt["tier_budget"]["max_texture_dim"]
+                        .as_u64()
+                        .unwrap_or(1024) as u32;
+                    let max_ren = w.receipt["tier_budget"]["max_render_dim"]
+                        .as_u64()
+                        .unwrap_or(1600) as u32;
                     (
                         uploaded && !busy,
+                        has_terrain,
+                        sp_loaded,
                         (dx * dx + dz * dz).sqrt() <= 245.0,
                         [cx, cz],
                         tier,
+                        max_tex,
+                        max_ren,
                     )
                 })
-                .unwrap_or((false, false, [0.0, 0.0], "tier-a".to_string()));
+                .unwrap_or((
+                    false,
+                    false,
+                    false,
+                    false,
+                    [0.0, 0.0],
+                    "tier-b".to_string(),
+                    1024,
+                    1600,
+                ));
 
             if !first_paint_ready {
+                sleep_zone_ms(180).await;
+                continue;
+            }
+
+            if loaded_manifest.is_none()
+                && (!has_catchment_terrain || !has_streamed_species)
+                && terrain_wait_ticks < 24
+            {
+                terrain_wait_ticks += 1;
                 sleep_zone_ms(180).await;
                 continue;
             }
@@ -2200,8 +2297,18 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
             };
 
             let act = super::proximity_scheduler::current_activity_snapshot();
+            let tier_hmc_cap_m = if budget_max_render <= 512 {
+                48.0
+            } else if budget_max_tex <= 512 {
+                75.0
+            } else if !active_tier.eq_ignore_ascii_case("tier-a") {
+                115.0
+            } else {
+                245.0
+            };
             let hmc_horizon_m =
-                super::proximity_scheduler::hmc_kit_horizon_m(&act.policy, act.phase);
+                super::proximity_scheduler::hmc_kit_horizon_m(&act.policy, act.phase)
+                    .min(tier_hmc_cap_m);
             let moved_18m =
                 (cam_xz[0] - last_cam_anchor[0]).hypot(cam_xz[1] - last_cam_anchor[1]) >= 18.0;
             let phase_woke = last_hmc_phase != Some(act.phase);
@@ -2302,8 +2409,9 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                     for (dist_m, slug, hmc_url, placements) in ordered_kits {
                         let asset_id = format!("cg-kit-{slug}");
                         let prev_lod = kit_lods.get(&slug).copied();
-                        let policy =
+                        let mut policy =
                             HmcFetchPolicy::for_runtime_view(&active_tier, dist_m as f32, prev_lod);
+                        policy.max_texture_dim = policy.max_texture_dim.min(budget_max_tex);
                         let was_admitted = cached_hmc_package(&hmc_url).is_some_and(|c| {
                             c.admitted_receipt.is_some()
                                 && (c.selected_lod.is_none()
@@ -2350,7 +2458,7 @@ pub(super) fn spawn_community_grounds_hmc_streamer(state: super::Shared) {
                             }
                         }
                         if !was_admitted {
-                            super::dynamic_world::next_animation_frame().await;
+                            sleep_zone_ms(8).await;
                         }
                     }
 

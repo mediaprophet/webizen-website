@@ -391,14 +391,20 @@ impl AdapterProbeFacts {
         if self.is_fallback_adapter {
             return true;
         }
+        let vendor = self.vendor.to_ascii_lowercase();
+        if vendor == "google" {
+            return true;
+        }
         let text = self.combined_lower();
         [
             "swiftshader",
+            "subzero",
             "llvmpipe",
             "lavapipe",
             "microsoft basic render",
             "warp",
             "software adapter",
+            "software rasterizer",
         ]
         .iter()
         .any(|needle| text.contains(needle))
@@ -508,78 +514,15 @@ impl AdapterProbeFacts {
         is_apple_workstation
     }
 
-    /// Detect integrated, shared-memory, mobile-SoC, or software-fallback laptop/desktop GPUs
-    /// (e.g. Dell Intel UHD / Iris Xe / Arc iGPU, AMD Radeon Graphics / Vega / Phoenix / Rembrandt APU,
-    /// Qualcomm Adreno / ARM Mali / Apple base Air, SwiftShader/WARP, or `deviceMemory <= 8 GiB` without dGPU).
+    /// Detect integrated, shared-memory, mobile-SoC, software-fallback, or privacy-masked
+    /// laptop/desktop GPUs. Fail-safe: any adapter lacking a positive [`Self::has_discrete_gpu_signature`]
+    /// defaults to `TierB` (`true`) so Dell Intel iGPUs, AMD Ryzen APUs with masked `adapter.info`,
+    /// and Mesa/headless adapters can never be promoted to 4-cascade shadow + froxel-fog `TierA`.
     pub(crate) fn is_integrated_or_shared_laptop_gpu(&self) -> bool {
         if self.is_software_or_fallback() {
             return true;
         }
-        if self.has_discrete_gpu_signature() {
-            return false;
-        }
-        let vendor = self.vendor.to_ascii_lowercase();
-        let text = self.combined_lower();
-
-        let matches_integrated_vendor_or_arch = vendor.contains("intel")
-            || vendor.contains("qualcomm")
-            || vendor.contains("arm")
-            || vendor.contains("imagination")
-            || vendor.contains("apple")
-            || vendor.contains("google")
-            || vendor.contains("microsoft")
-            || [
-                "intel",
-                "uhd",
-                "iris",
-                "hd graphics",
-                "xe",
-                "arc",
-                "radeon(tm) graphics",
-                "radeon graphics",
-                "vega",
-                "phoenix",
-                "rembrandt",
-                "cezanne",
-                "barcelo",
-                "mendocino",
-                "hawk point",
-                "strix",
-                "gcn-5",
-                "780m",
-                "760m",
-                "740m",
-                "680m",
-                "660m",
-                "610m",
-                "880m",
-                "890m",
-                "adreno",
-                "mali",
-                "immortalis",
-                "powervr",
-            ]
-            .iter()
-            .any(|needle| text.contains(needle));
-        if matches_integrated_vendor_or_arch {
-            return true;
-        }
-
-        if self
-            .device_memory_gib
-            .is_some_and(|mem| mem.is_finite() && mem <= 8.0)
-        {
-            return true;
-        }
-        if self.max_storage_buffer_binding_size > 0
-            && self.max_storage_buffer_binding_size < 256 * 1024 * 1024
-        {
-            return true;
-        }
-        if self.max_buffer_size > 0 && self.max_buffer_size < 512 * 1024 * 1024 {
-            return true;
-        }
-        false
+        !self.has_discrete_gpu_signature()
     }
 
     /// Map probed hardware facts into canonical [`super::anvil_output_guard::AnvilAdapterLimits`]
@@ -757,8 +700,18 @@ impl DeviceTier {
                         .is_some_and(|m| m.is_finite() && m <= 8.0);
                 let mut b = t.budget();
                 b.max_dpr = if low_mem_or_sw { 1.0 } else { 1.25 };
-                b.max_render_dim = if low_mem_or_sw { 2048 } else { 2560 };
-                b.max_texture_dim = 1024;
+                b.max_render_dim = if is_software {
+                    512
+                } else if low_mem_or_sw {
+                    1600
+                } else {
+                    1920
+                };
+                b.max_texture_dim = if is_software { 512 } else { 1024 };
+                if is_software {
+                    b.max_resident_triangles = 165_000;
+                    b.max_gpu_memory_bytes = 96 * 1024 * 1024;
+                }
                 b.enable_ssao = false;
                 b.water_quality = if is_software { 0 } else { 1 };
                 b.is_integrated_gpu = true;
@@ -781,8 +734,15 @@ impl DeviceTier {
                 let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
                 let mut b = t.budget();
                 b.max_dpr = 1.0;
-                b.max_render_dim = 1600;
-                b.max_texture_dim = 1024;
+                b.max_render_dim = if is_software { 512 } else { 1280 };
+                b.max_texture_dim = if is_software { 512 } else { 1024 };
+                if is_software {
+                    b.max_resident_triangles = 165_000;
+                    b.max_gpu_memory_bytes = 96 * 1024 * 1024;
+                } else {
+                    b.max_resident_triangles = 320_000;
+                    b.max_gpu_memory_bytes = 160 * 1024 * 1024;
+                }
                 b.enable_ssao = false;
                 b.water_quality = 0;
                 b.is_integrated_gpu = true;
@@ -1380,7 +1340,91 @@ fn extract_gpu_adapter_facts(adapter: &JsValue, window: Option<&web_sys::Window>
             }
         }
     }
+    populate_webgl2_renderer_facts_if_missing(&mut facts);
     facts
+}
+
+#[cfg(target_arch = "wasm32")]
+fn populate_webgl2_renderer_facts_if_missing(facts: &mut AdapterProbeFacts) {
+    if !facts.device.is_empty() || !facts.description.is_empty() {
+        return;
+    }
+    let Some(doc) = web_sys::window().and_then(|w| w.document()) else {
+        return;
+    };
+    let Ok(el) = doc.create_element("canvas") else {
+        return;
+    };
+    let Ok(c) = el.dyn_into::<HtmlCanvasElement>() else {
+        return;
+    };
+    c.set_width(1);
+    c.set_height(1);
+    if let Ok(Some(ctx_obj)) = c.get_context("webgl2") {
+        let get_ext = js_sys::Reflect::get(&ctx_obj, &JsValue::from_str("getExtension"))
+            .ok()
+            .and_then(|v| v.dyn_into::<js_sys::Function>().ok());
+        let get_param = js_sys::Reflect::get(&ctx_obj, &JsValue::from_str("getParameter"))
+            .ok()
+            .and_then(|v| v.dyn_into::<js_sys::Function>().ok());
+        if let (Some(ext_fn), Some(param_fn)) = (&get_ext, &get_param) {
+            let dbg_ext = ext_fn
+                .call1(&ctx_obj, &JsValue::from_str("WEBGL_debug_renderer_info"))
+                .ok()
+                .filter(|v| !v.is_null() && !v.is_undefined());
+            if dbg_ext.is_some() {
+                // UNMASKED_VENDOR_WEBGL = 0x9245, UNMASKED_RENDERER_WEBGL = 0x9246
+                if facts.vendor.is_empty() {
+                    if let Some(v) = param_fn
+                        .call1(&ctx_obj, &JsValue::from_f64(0x9245 as f64))
+                        .ok()
+                        .and_then(|v| v.as_string())
+                    {
+                        facts.vendor = v.trim().to_string();
+                    }
+                }
+                if let Some(r) = param_fn
+                    .call1(&ctx_obj, &JsValue::from_f64(0x9246 as f64))
+                    .ok()
+                    .and_then(|v| v.as_string())
+                {
+                    facts.description = r.trim().to_string();
+                }
+            }
+            // Fallback to standard VENDOR (0x1F00) / RENDERER (0x1F01) if debug extension is disabled.
+            if facts.description.is_empty() {
+                if let Some(r) = param_fn
+                    .call1(&ctx_obj, &JsValue::from_f64(0x1F01 as f64))
+                    .ok()
+                    .and_then(|v| v.as_string())
+                {
+                    facts.description = r.trim().to_string();
+                }
+            }
+            if facts.vendor.is_empty() {
+                if let Some(v) = param_fn
+                    .call1(&ctx_obj, &JsValue::from_f64(0x1F00 as f64))
+                    .ok()
+                    .and_then(|v| v.as_string())
+                {
+                    facts.vendor = v.trim().to_string();
+                }
+            }
+            if let Some(lose_ext) = ext_fn
+                .call1(&ctx_obj, &JsValue::from_str("WEBGL_lose_context"))
+                .ok()
+                .filter(|v| !v.is_null() && !v.is_undefined())
+            {
+                if let Some(lose_fn) =
+                    js_sys::Reflect::get(&lose_ext, &JsValue::from_str("loseContext"))
+                        .ok()
+                        .and_then(|v| v.dyn_into::<js_sys::Function>().ok())
+                {
+                    let _ = lose_fn.call0(&lose_ext);
+                }
+            }
+        }
+    }
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -1750,6 +1794,20 @@ pub(super) async fn initialise_with_query(
         adapter_facts = probed_facts;
         webgpu_probe_ms = Some(probe_ms);
         match decide_fallback(&policy, probe_outcome) {
+            FallbackDecision::AttemptWebGpu
+                if policy.allow_webgl2_fallback && adapter_facts.is_software_or_fallback() =>
+            {
+                let soft_reason = "software-webgpu-adapter-prefer-webgl2".to_string();
+                record_boot_phase("webgpu-probe-fallback", Some(&soft_reason));
+                webgpu_fallback_reason = Some(soft_reason);
+                sync_boot_phase_summary(
+                    None,
+                    webgpu_probe_ms,
+                    webgpu_fallback_reason.as_deref(),
+                );
+                record_boot_phase("webgl2-fallback-start", webgpu_fallback_reason.as_deref());
+                portal_init_with_backend(active_canvas.clone(), true).await
+            }
             FallbackDecision::AttemptWebGpu => {
                 record_boot_phase(
                     "webgpu-probe-ok",
@@ -1860,6 +1918,7 @@ pub(super) async fn initialise_with_query(
         }
     };
 
+    populate_webgl2_renderer_facts_if_missing(&mut adapter_facts);
     report["duration_ms"] = json!(round_ms(now() - started));
     report["webgpu_probe_ms"] = match webgpu_probe_ms {
         Some(ms) => json!(ms),

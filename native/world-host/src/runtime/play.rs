@@ -2035,109 +2035,118 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
         return;
     }
 
-    let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
-    let ground = |px: f64, pz: f64| -> f64 { live_ground_at(px, pz, region.as_deref()) };
-
-    let mk_placement = |id: String, dx: f64, dz: f64, yaw: f64, sc: f64| {
-        let px = cx + dx;
-        let pz = cz + dz;
-        let py = ground(px, pz);
-        super::instances::Placement {
-            id,
-            translation: [px, py, pz],
-            rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
-            scale: [sc, sc, sc],
-        }
-    };
-
-    let assets: Vec<Asset> = vec![
-        // 2 Galvanised Skillion BBQ Shelters flanking the campground clearing
-        Asset {
-            id: "cotter-cg-bbq-shelter".into(),
-            url: "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d".into(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: vec![
-                mk_placement("cotter-cg-bbq-shelter-west".into(), -6.5, -4.0, 0.35, 1.0),
-                mk_placement("cotter-cg-bbq-shelter-east".into(), 7.5, -7.5, -0.55, 1.0),
-            ],
-        },
-        // Pre-January Grey/Orange Dome Tent pitched right beside the main BBQ shelter
-        Asset {
-            id: "cotter-cg-dome-tent".into(),
-            url: "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d".into(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: vec![mk_placement(
-                "cotter-cg-dome-tent-main".into(),
-                -2.2,
-                -6.2,
-                0.65,
-                1.0,
-            )],
-        },
-        // River Access Timber Steps & Bollard descending toward the creek/river
-        Asset {
-            id: "cotter-cg-river-steps".into(),
-            url: "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d"
-                .into(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: vec![mk_placement(
-                "cotter-cg-river-steps-main".into(),
-                4.0,
-                6.5,
-                2.35,
-                1.0,
-            )],
-        },
-        // Weathered Dark Granite Border Boulders ringing the campground loop
-        Asset {
-            id: "cotter-cg-granite-boulder".into(),
-            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d"
-                .into(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: vec![
-                mk_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
-                mk_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
-                mk_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
-                mk_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96),
-                mk_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
-                mk_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
-            ],
-        },
-        // River She-oaks (Casuarina cunninghamiana) framing the riverside
-        Asset {
-            id: "cotter-cg-she-oak".into(),
-            url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
-                .into(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: vec![
-                mk_placement("cotter-cg-she-oak-01".into(), 10.5, 9.5, 0.25, 1.0),
-                mk_placement("cotter-cg-she-oak-02".into(), 1.5, 12.5, 1.9, 1.1),
-                mk_placement("cotter-cg-she-oak-03".into(), -7.5, 11.0, 3.4, 0.95),
-                mk_placement("cotter-cg-she-oak-04".into(), 14.0, 2.0, 4.8, 1.05),
-            ],
-        },
-        // Pacific Black Ducks (Anas superciliosa) on the water edge
-        Asset {
-            id: "cotter-cg-pacific-black-duck".into(),
-            url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d".into(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: vec![
-                mk_placement("cotter-cg-duck-01".into(), 5.8, 10.2, 0.8, 1.0),
-                mk_placement("cotter-cg-duck-02".into(), 7.2, 11.4, -1.2, 0.95),
-                mk_placement("cotter-cg-duck-03".into(), 3.4, 11.0, 2.1, 1.0),
-            ],
-        },
-    ];
-
     let s = state.clone();
     let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
     wasm_bindgen_futures::spawn_local(async move {
+        for _ in 0..24 {
+            let has_terrain = s
+                .try_borrow()
+                .map(|w| super::stream::upload_has_catchment_terrain(&w.upload))
+                .unwrap_or(false);
+            if has_terrain {
+                break;
+            }
+            super::stream::sleep_ms(250).await;
+        }
+
+        let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
+        let mk_placement = |id: String, dx: f64, dz: f64, yaw: f64, sc: f64| {
+            let px = cx + dx;
+            let pz = cz + dz;
+            let py = live_ground_at(px, pz, region.as_deref());
+            super::instances::Placement {
+                id,
+                translation: [px, py, pz],
+                rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
+                scale: [sc, sc, sc],
+            }
+        };
+
+        let assets: Vec<Asset> = vec![
+            // 2 Galvanised Skillion BBQ Shelters flanking the campground clearing
+            Asset {
+                id: "cotter-cg-bbq-shelter".into(),
+                url: "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d".into(),
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256: String::new(),
+                placements: vec![
+                    mk_placement("cotter-cg-bbq-shelter-west".into(), -6.5, -4.0, 0.35, 1.0),
+                    mk_placement("cotter-cg-bbq-shelter-east".into(), 7.5, -7.5, -0.55, 1.0),
+                ],
+            },
+            // Pre-January Grey/Orange Dome Tent pitched right beside the main BBQ shelter
+            Asset {
+                id: "cotter-cg-dome-tent".into(),
+                url: "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d".into(),
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256: String::new(),
+                placements: vec![mk_placement(
+                    "cotter-cg-dome-tent-main".into(),
+                    -2.2,
+                    -6.2,
+                    0.65,
+                    1.0,
+                )],
+            },
+            // River Access Timber Steps & Bollard descending toward the creek/river
+            Asset {
+                id: "cotter-cg-river-steps".into(),
+                url: "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d"
+                    .into(),
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256: String::new(),
+                placements: vec![mk_placement(
+                    "cotter-cg-river-steps-main".into(),
+                    4.0,
+                    6.5,
+                    2.35,
+                    1.0,
+                )],
+            },
+            // Weathered Dark Granite Border Boulders ringing the campground loop
+            Asset {
+                id: "cotter-cg-granite-boulder".into(),
+                url: "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d"
+                    .into(),
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256: String::new(),
+                placements: vec![
+                    mk_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
+                    mk_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
+                    mk_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
+                    mk_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96),
+                    mk_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
+                    mk_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
+                ],
+            },
+            // River She-oaks (Casuarina cunninghamiana) framing the riverside
+            Asset {
+                id: "cotter-cg-she-oak".into(),
+                url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
+                    .into(),
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256: String::new(),
+                placements: vec![
+                    mk_placement("cotter-cg-she-oak-01".into(), 10.5, 9.5, 0.25, 1.0),
+                    mk_placement("cotter-cg-she-oak-02".into(), 1.5, 12.5, 1.9, 1.1),
+                    mk_placement("cotter-cg-she-oak-03".into(), -7.5, 11.0, 3.4, 0.95),
+                    mk_placement("cotter-cg-she-oak-04".into(), 14.0, 2.0, 4.8, 1.05),
+                ],
+            },
+            // Pacific Black Ducks (Anas superciliosa) on the water edge
+            Asset {
+                id: "cotter-cg-pacific-black-duck".into(),
+                url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d".into(),
+                colour: [1.0, 1.0, 1.0, 1.0],
+                sha256: String::new(),
+                placements: vec![
+                    mk_placement("cotter-cg-duck-01".into(), 5.8, 10.2, 0.8, 1.0),
+                    mk_placement("cotter-cg-duck-02".into(), 7.2, 11.4, -1.2, 0.95),
+                    mk_placement("cotter-cg-duck-03".into(), 3.4, 11.0, 2.1, 1.0),
+                ],
+            },
+        ];
+
         for asset in assets {
             let _ = super::dynamic_world::fetch_and_mount_dynamic_mesh(
                 "community-grounds",
@@ -2147,6 +2156,7 @@ fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64) {
                 &dw,
             )
             .await;
+            super::stream::sleep_ms(8).await;
         }
         if let Ok(mut w) = s.try_borrow_mut() {
             flush_resident_instances(&mut w);
@@ -6150,7 +6160,7 @@ pub(super) fn tick_ewm_and_vehicles(
     {
         let mut instances_dirty = env_instances_moved;
         if in_local_enu {
-            if w.ewm.is_some() {
+            if w.ewm.is_some() && super::stream::upload_has_catchment_terrain(&w.upload) {
                 request_local_jayco_stream(state, w);
                 request_local_explorer_stream(state, w);
                 request_local_river_habitat_stream(state, w);
@@ -7069,7 +7079,8 @@ fn request_local_jayco_stream(state: &Shared, w: &mut World) {
     }
     let already_uploaded = uploaded_ids(w)
         .map(|ids| ids.contains(JAYCO_ID))
-        .unwrap_or(false);
+        .unwrap_or(false)
+        || (w.ewm.is_some() && w.scene.assets.iter().any(|a| a.id == JAYCO_ID));
     if already_uploaded {
         PLAY_BRIDGE.with(|b| b.borrow_mut().jayco_mesh_streamed = true);
         return;
@@ -8904,6 +8915,9 @@ fn load_space_datasets(state: &Shared) {
     // 3. Hydrate 5-stage Sun -> L1 -> Canberra space-weather coupling & verify Q42EMF64 header
     let s_swx = state.clone();
     wasm_bindgen_futures::spawn_local(async move {
+        if super::locomotion::current_regime() == ScaleRegime::LocalEnu {
+            super::stream::sleep_ms(3000).await;
+        }
         if let Ok(raw) = super::bytes(
             super::instruments::space_weather_hud::VOLUME_URL,
             1024 * 1024,
@@ -8927,12 +8941,24 @@ fn load_space_datasets(state: &Shared) {
                 }
             }
         }
-        if let Ok(emf_raw) = super::bytes(
+        let emf_prefix = match super::hmc_zone_loader::fetch_byte_range(
             super::instruments::space_weather_hud::EMF_URL,
+            0,
+            127,
             8 * 1024 * 1024,
         )
         .await
         {
+            Ok(prefix) => Ok(prefix),
+            Err(_) => {
+                super::bytes(
+                    super::instruments::space_weather_hud::EMF_URL,
+                    8 * 1024 * 1024,
+                )
+                .await
+            }
+        };
+        if let Ok(emf_raw) = emf_prefix {
             if let Some(summary) =
                 super::instruments::space_weather_hud::verify_emf_header(&emf_raw)
             {

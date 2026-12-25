@@ -116,10 +116,87 @@ fn push_unique_allowed(out: &mut Vec<String>, candidate: String, allowlist: &[St
     }
 }
 
+/// Translate `qualia://...` logical asset/place URIs, `https://webizen.au/...` canonical URLs,
+/// and local `http://localhost[:port]/...` / `http://127.0.0.1[:port]/...` HTTP development URLs
+/// into canonical same-origin HTTP paths (`/intenteco/...`, `/poiesis/...`, `/data/ewm/...`, `/p/...`)
+/// so every asset remains accessible over standard HTTP/HTTPS while preserving `qualia://`
+/// forward/backward compatibility.
+pub fn normalize_qualia_or_http_logical_url(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    for prefix in ["qualia://intenteco/", "qualia://eco-intent/"] {
+        if lower.starts_with(prefix) {
+            let rest = &trimmed[prefix.len()..];
+            return format!("/intenteco/{}", rest.trim_start_matches('/'));
+        }
+    }
+    for prefix in ["qualia://poiesis/", "qualia://qualia-poiesis/"] {
+        if lower.starts_with(prefix) {
+            let rest = &trimmed[prefix.len()..];
+            return format!("/poiesis/{}", rest.trim_start_matches('/'));
+        }
+    }
+    if lower.starts_with("qualia://humancentrichealth/") {
+        let rest = &trimmed["qualia://humancentrichealth/".len()..];
+        return format!("/humancentrichealth/{}", rest.trim_start_matches('/'));
+    }
+    for prefix in [
+        "qualia://spatial/webizen/",
+        "qualia://construct/webizen/",
+        "qualia://webizen/",
+    ] {
+        if lower.starts_with(prefix) {
+            let rest = trimmed[prefix.len()..].trim_start_matches('/');
+            let rest_lower = rest.to_ascii_lowercase();
+            if rest_lower.starts_with("data/")
+                || rest_lower.starts_with("packages/")
+                || rest_lower.starts_with("realms/")
+                || rest_lower.starts_with("manifolds/")
+                || rest_lower.starts_with("intenteco/")
+                || rest_lower.starts_with("poiesis/")
+                || rest_lower.starts_with("humancentrichealth/")
+                || rest_lower.starts_with("world/")
+                || rest_lower.starts_with("publication/")
+                || rest_lower.starts_with("pkg/")
+                || rest_lower.starts_with("p/")
+            {
+                return format!("/{rest}");
+            }
+            return format!("/p/{rest}");
+        }
+    }
+    if lower.starts_with("https://webizen.au/") {
+        return format!("/{}", trimmed["https://webizen.au/".len()..].trim_start_matches('/'));
+    }
+    if let Some(after_http) = lower
+        .strip_prefix("http://")
+        .or_else(|| lower.strip_prefix("https://"))
+    {
+        let host_port = after_http.split('/').next().unwrap_or("");
+        let host_only = if host_port.starts_with('[') {
+            host_port.split(']').next().unwrap_or("").trim_start_matches('[')
+        } else {
+            host_port.split(':').next().unwrap_or("")
+        };
+        if matches!(host_only, "localhost" | "127.0.0.1" | "::1") {
+            let scheme_len = if lower.starts_with("https://") { 8 } else { 7 };
+            let after_orig = &trimmed[scheme_len..];
+            if let Some((_, path_rest)) = after_orig.split_once('/') {
+                return format!("/{}", path_rest.trim_start_matches('/'));
+            }
+        }
+    }
+    trimmed.to_string()
+}
+
 /// Resolve an ordered, deduplicated list of allowlisted candidate URLs for a content-addressed
 /// asset. Tier 1 same-origin paths (including `/intenteco/`) are always tried before Tier 2
 /// CORS-enabled remote mirrors (`raw.githubusercontent.com/intenteco/`, Cloudflare R2, Webizen
-/// Hosts). Requires a valid 64-character SHA-256 hex digest.
+/// Hosts). Transparently normalizes `qualia://...`, `https://webizen.au/...`, and local `http://`
+/// development URLs into HTTP/HTTPS candidates. Requires a valid 64-character SHA-256 hex digest.
 pub fn resolve_asset_candidates(
     logical_url: &str,
     sha256: &str,
@@ -128,6 +205,8 @@ pub fn resolve_asset_candidates(
     if !is_valid_sha256_hex(sha256) {
         return Err("Asset resolution requires a valid 64-character SHA-256 digest".into());
     }
+    let normalized = normalize_qualia_or_http_logical_url(logical_url);
+    let logical_url = normalized.as_str();
     if has_forbidden_url_pattern(logical_url) {
         return Err(format!("Rejected forbidden asset URL: {logical_url}"));
     }
@@ -777,5 +856,36 @@ mod tests {
             )
             .is_err());
         }
+    }
+
+    #[test]
+    fn resolves_qualia_uris_and_http_urls_with_backwards_compatibility() {
+        let allow = default_allowlist();
+        for raw_input in [
+            "qualia://intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d",
+            "qualia://eco-intent/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d",
+            "https://webizen.au/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d",
+            "http://localhost:8787/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d",
+            "http://127.0.0.1:8080/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d",
+        ] {
+            let candidates =
+                resolve_asset_candidates(raw_input, SAMPLE_SHA, &allow).expect("must resolve to HTTP");
+            assert_eq!(
+                candidates[0],
+                "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d"
+            );
+            assert_eq!(
+                candidates[1],
+                "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-lod1.10d"
+            );
+        }
+
+        // Untrusted remote cleartext HTTP remains rejected.
+        assert!(resolve_asset_candidates(
+            "http://evil.example/intenteco/eucalyptus-camaldulensis/dist/a.10d",
+            SAMPLE_SHA,
+            &allow
+        )
+        .is_err());
     }
 }

@@ -1984,13 +1984,46 @@ pub const ECOLOGICAL_TOUR_STOPS: &[EcologicalTourStop] = &[
 ];
 
 pub fn find_tour_stop(id: &str) -> Option<&'static EcologicalTourStop> {
-    let raw = id.trim().trim_matches('/');
+    let mut raw = id.trim();
+    if let Some((before_q, _)) = raw.split_once('?') {
+        raw = before_q;
+    }
+    if let Some((before_h, _)) = raw.split_once('#') {
+        raw = before_h;
+    }
+    raw = raw.trim().trim_matches('/');
+    let lower = raw.to_ascii_lowercase();
+    for prefix in [
+        "qualia://spatial/webizen/",
+        "qualia://construct/webizen/",
+        "qualia://webizen/",
+        "https://webizen.au/p/",
+        "https://webizen.au/",
+    ] {
+        if lower.starts_with(prefix) {
+            raw = raw[prefix.len()..].trim_matches('/');
+            break;
+        }
+    }
+    if (raw.starts_with("http://") || raw.starts_with("https://"))
+        && raw.split_once("://").and_then(|(_, r)| r.split_once('/')).is_some()
+    {
+        if let Some((_, after_scheme)) = raw.split_once("://") {
+            if let Some((_, path_part)) = after_scheme.split_once('/') {
+                raw = path_part.trim_matches('/');
+            }
+        }
+    }
+    if let Some(after_p) = raw.strip_prefix("p/") {
+        raw = after_p.trim_matches('/');
+    }
     let canonical = match raw {
         "field-studio" | "cotter-field-studio" | "field-studio/riparian-creek" => "campsite-clearing",
-        "cotter-corridor/community-grounds" | "skid-plant" | "cotter-corridor/skid-plant"
+        "cotter" | "cotter-corridor/community-grounds" | "m1/community-grounds"
+        | "skid-plant" | "cotter-corridor/skid-plant"
         | "living-water" | "cotter-corridor/living-water" => "community-grounds",
         "river-pontoon" | "cotter-corridor/river-pontoon" => "platypus-creek",
-        "field-studio/star-taxi-pad" => "star-taxi-pad",
+        "field-studio/star-taxi-pad" | "m2/star-taxi-pad" => "star-taxi-pad",
         "earth-orbit" | "heliosphere/earth-orbit" | "heliosphere" | "saturn"
         | "heliosphere/saturn" => "earth-solar-orbit",
         other => other,
@@ -3422,9 +3455,32 @@ pub(super) fn controls(lab: &Lab) -> Result<(), JsValue> {
 
 #[cfg(target_arch = "wasm32")]
 pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
-    let raw = bytes(CATCHMENT_PLACE_Q42, 4 * 1024 * 1024).await?;
+    let world_rc_init = lab.borrow().world.clone();
+    let ewm_active = world_rc_init
+        .try_borrow()
+        .map(|w| w.ewm.is_some())
+        .unwrap_or(false);
+    let mut admitted_via_ewm = false;
+    if ewm_active {
+        for _ in 0..24 {
+            let ready = world_rc_init
+                .try_borrow()
+                .map(|w| {
+                    QuinIndex::from_host(&w.host)
+                        .map(|idx| !collect_species_entries_from_index(&idx, &[]).is_empty())
+                        .unwrap_or(false)
+                })
+                .unwrap_or(false);
+            if ready {
+                admitted_via_ewm = true;
+                break;
+            }
+            super::super::stream::sleep_ms(250).await;
+        }
+    }
     let mut needs_species_catalog = false;
-    {
+    if !admitted_via_ewm {
+        let raw = bytes(CATCHMENT_PLACE_Q42, 4 * 1024 * 1024).await?;
         let world_rc = lab.borrow().world.clone();
         let mut world = world_rc.borrow_mut();
         knowledge::admit(&mut world.host, &raw, "catchment", "se-australia-catchment.q42")

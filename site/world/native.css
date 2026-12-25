@@ -221,7 +221,7 @@ html[data-active-input="keyboard"] button[data-key]::after {
   border: 1px solid var(--glass-border);
   box-shadow: 0 10px 30px rgba(3, 12, 10, 0.42);
   backdrop-filter: blur(16px) saturate(140%);
-  max-width: calc(50vw - 108px);
+  max-width: calc(62vw - 96px);
   overflow-x: auto;
   scrollbar-width: none;
   pointer-events: auto;
@@ -232,7 +232,7 @@ html[data-active-input="keyboard"] button[data-key]::after {
   position: fixed;
   z-index: 8;
   top: 56px;
-  left: 50%;
+  left: 64%;
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;

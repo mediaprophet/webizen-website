@@ -224,18 +224,18 @@ impl AnvilHostProfile {
                 enable_ssao: false,
                 ssao_sample_count: 0,
                 enable_temporal_cie_xyz: false,
-                enable_shadows: true,
+                enable_shadows: false,
                 water_quality: 0,
                 max_dpr: 1.0,
                 max_texture_dim: 1024,
-                max_render_dim: 2048,
+                max_render_dim: 1280,
             },
             Self::H2MobileTile => AnvilPortalPolicy {
                 profile: self,
                 enable_ssao: false,
                 ssao_sample_count: 0,
                 enable_temporal_cie_xyz: false,
-                enable_shadows: true,
+                enable_shadows: false,
                 water_quality: 0,
                 max_dpr: 1.25,
                 max_texture_dim: 512,
@@ -245,12 +245,12 @@ impl AnvilHostProfile {
                 profile: self,
                 enable_ssao: false,
                 ssao_sample_count: 0,
-                enable_temporal_cie_xyz: true,
-                enable_shadows: true,
+                enable_temporal_cie_xyz: false,
+                enable_shadows: false,
                 water_quality: 1,
-                max_dpr: 1.25,
+                max_dpr: 1.0,
                 max_texture_dim: 1024,
-                max_render_dim: 2560,
+                max_render_dim: 1920,
             },
             Self::H4DesktopDiscrete => AnvilPortalPolicy {
                 profile: self,
@@ -2688,6 +2688,13 @@ mod wasm_portal_bridge {
             reduced_motion: bool,
             water_hidden: bool,
         ) {
+            let runtime_tier_u8 = match self.overrides.profile {
+                AnvilHostProfile::H0WebGl2Safe | AnvilHostProfile::H1WebGpuCompat => 0,
+                AnvilHostProfile::H2MobileTile | AnvilHostProfile::H3DesktopIntegrated => 1,
+                AnvilHostProfile::H4DesktopDiscrete => 3,
+                AnvilHostProfile::H5WorkstationUltra => 4,
+            };
+            let _ = portal.apply_anvil_runtime_tier(runtime_tier_u8);
             portal.set_screen_space_ao_enabled(self.quality_governor.live_ssao_enabled);
             if self.portal_policy.ssao_sample_count > 0 {
                 portal.set_screen_space_ao_sample_count(self.portal_policy.ssao_sample_count);
@@ -2772,17 +2779,21 @@ mod wasm_portal_bridge {
             if forced_hud.is_none() {
                 if let Some(ref session) = probed {
                     let b = &session.tier_budget;
+                    let is_discrete_tier_a =
+                        !is_webgl2 && !session.is_mobile && !b.is_integrated_gpu;
                     self.active_max_dpr = b.max_dpr;
                     self.active_max_render_dim = b.max_render_dim;
                     self.portal_policy.max_dpr = b.max_dpr;
                     self.portal_policy.max_render_dim = b.max_render_dim;
                     self.portal_policy.max_texture_dim = b.max_texture_dim;
+                    self.portal_policy.enable_shadows = is_discrete_tier_a;
                     self.portal_policy.enable_ssao = b.enable_ssao;
+                    self.portal_policy.enable_temporal_cie_xyz = is_discrete_tier_a;
                     self.portal_policy.water_quality = b.water_quality;
                     let refined_ceiling = QualityGovernorCeiling {
                         allow_ssao: b.enable_ssao,
                         max_water_quality: b.water_quality,
-                        allow_temporal: !is_webgl2 && !session.is_mobile,
+                        allow_temporal: is_discrete_tier_a,
                         max_dpr_scale: 1.0,
                         min_dpr_scale: GOVERNOR_REDUCED_DPR_SCALE,
                     };
@@ -2818,7 +2829,9 @@ mod wasm_portal_bridge {
             stamp_ms: f64,
             frame_ms: f64,
         ) {
-            let _ = self.sync_world(w);
+            if w.frames <= 2 || w.frames % 30 == 0 {
+                let _ = self.sync_world(w);
+            }
 
             if let Some(action) = self.step_frame_budget(frame_ms) {
                 match action {

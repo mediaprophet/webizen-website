@@ -103,9 +103,9 @@ pub(super) async fn hydrate(
             }
             "gpu-texture-upload-skipped-mesh-fallback"
         };
-        // Yield back to the browser event loop after each texture decode/upload so
-        // large multi-asset scenes never lock up the main thread or OS compositor.
-        next_animation_frame().await;
+        // Yield back to the browser event loop via timer macrotask so slow GPU frames
+        // never stall startup or catchment texture hydration.
+        super::stream::sleep_ms(2).await;
         receipts.push(json!({
             "url": texture.url,
             "sha256": texture.sha256,
@@ -383,7 +383,9 @@ pub(super) async fn fetch_catchment_textures(
             _ => {
                 // If this texture ref came from a specific species/asset URL (e.g. `/intenteco/<slug>/dist/...`),
                 // probe that repo's `dist/` foliage & surface PBR maps based on texture role.
-                if let Some(url) = asset_url.as_deref() {
+                if let Some(raw_url) = asset_url.as_deref() {
+                    let norm_url = super::stream::canonicalize_catalog_asset_path(raw_url);
+                    let url = norm_url.as_str();
                     if let Some(dist_pos) = url.find("/dist/") {
                         let dist_root = &url[..dist_pos + 6];
                         let is_fauna = url.contains("wallabia-")
@@ -405,32 +407,10 @@ pub(super) async fn fetch_catchment_textures(
                                     candidates.push(format!("{dist_root}{name}"));
                                 }
                             } else {
-                                let foliage_only_dist = url.contains("bursaria-spinosa");
                                 let (dist_names, preview_names): (&[&str], &[&str]) = match role {
-                                    1 => (
-                                        if foliage_only_dist {
-                                            &["foliage-normal.png"]
-                                        } else {
-                                            &["foliage-normal.png", "bark-normal.png"]
-                                        },
-                                        &["previews/bark-normal.png"],
-                                    ),
-                                    2 => (
-                                        if foliage_only_dist {
-                                            &["foliage-orm.png"]
-                                        } else {
-                                            &["foliage-orm.png", "bark-orm.png"]
-                                        },
-                                        &["previews/bark-orm.png"],
-                                    ),
-                                    _ => (
-                                        if foliage_only_dist {
-                                            &["foliage-albedo.png"]
-                                        } else {
-                                            &["foliage-albedo.png", "bark-albedo.png"]
-                                        },
-                                        &["previews/bark-albedo.png"],
-                                    ),
+                                    1 => (&["foliage-normal.png"], &["previews/bark-normal.png"]),
+                                    2 => (&["foliage-orm.png"], &["previews/bark-orm.png"]),
+                                    _ => (&["foliage-albedo.png"], &["previews/bark-albedo.png"]),
                                 };
                                 for name in dist_names {
                                     candidates.push(format!("{dist_root}{name}"));
@@ -450,9 +430,9 @@ pub(super) async fn fetch_catchment_textures(
                 if actual == digest {
                     if let Some(mime) = detect_texture_mime(&encoded) {
                         out.push((digest, mime, role, cutoff, encoded));
-                        // Yield across frame boundaries during sequential catchment texture
-                        // verification so multi-texture bursts never stall the main thread.
-                        next_animation_frame().await;
+                        // Yield via timer task during catchment texture verification
+                        // so slow GPU frames never stall Stage-0 terrain texture uploads.
+                        super::stream::sleep_ms(2).await;
                         break;
                     }
                 }

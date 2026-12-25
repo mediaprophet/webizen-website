@@ -753,6 +753,15 @@ fn bind_parts(
     Ok(receipt)
 }
 
+thread_local! {
+    static ACTIVE_INSTANCED_DRAW_BUDGET: std::cell::Cell<u64> =
+        const { std::cell::Cell::new(1_400_000) };
+}
+
+pub(super) fn set_active_instanced_draw_budget(budget_triangles: u64) {
+    ACTIVE_INSTANCED_DRAW_BUDGET.with(|c| c.set(budget_triangles.max(150_000)));
+}
+
 /// Generic species-agnostic cull radius (metres) computed purely from bounding radius
 /// and the active Plenum quality scalar (`0.15..=1.0`).
 /// Returns `None` for single world-spanning terrain/road/hero meshes.
@@ -761,27 +770,35 @@ fn runtime_cull_radius_m(part: &Value, placement_count: usize, quality_scalar: f
     if placement_count <= 1 {
         return None;
     }
+    let q = quality_scalar.clamp(0.35, 1.0);
     let bound_r = part["bounding_radius_m"]
         .as_f64()
         .filter(|r| r.is_finite() && *r > 0.05)
         .unwrap_or_else(|| {
             if placement_count > 64 {
-                1.2
+                0.75
             } else if placement_count > 12 {
-                2.5
+                2.2
             } else {
                 4.0
             }
         });
-    Some(super::plenum_actor::generic_cull_radius_m(
-        bound_r,
-        quality_scalar,
-    ))
+    let raw_r = super::plenum_actor::generic_cull_radius_m(bound_r, q);
+    let max_cap_m = if placement_count > 80 && bound_r <= 2.2 {
+        65.0 * q.sqrt()
+    } else if bound_r <= 1.5 {
+        85.0 * q.sqrt()
+    } else if bound_r <= 4.5 {
+        145.0 * q.sqrt()
+    } else {
+        235.0 * q.sqrt()
+    };
+    Some(raw_r.min(max_cap_m).max(24.0))
 }
 
-/// Fast zero-JSON, zero-String-alloc resident instance re-bind with camera-distance culling and
-/// complete omission of stowed placements (`scale <= 0.0105`). Skips `set_mesh_instance_groups`
-/// automatically when the packed transform/group buffers are bit-identical to the previous frame.
+/// Fast zero-JSON, zero-String-alloc resident instance re-bind with camera-distance culling,
+/// tier-budgeted nearest-first triangle admission, and complete omission of stowed placements (`scale <= 0.0105`).
+/// Skips `set_mesh_instance_groups` automatically when the packed transform/group buffers are bit-identical.
 #[cfg(target_arch = "wasm32")]
 pub(super) fn bind_resident_culled_fast(
     portal: &mut QualiaPortal,
@@ -794,6 +811,34 @@ pub(super) fn bind_resident_culled_fast(
         return Ok(());
     };
     let q = super::play::plenum_quality_scalar();
+    let tri_budget = ACTIVE_INSTANCED_DRAW_BUDGET.with(|c| c.get());
+
+    // Pre-account single-instance pinned parts so multi-instance species cohorts share the remaining budget fairly.
+    let mut base_single_tris: u64 = 0;
+    let mut multi_part_count: u64 = 0;
+    for part in parts {
+        let Some(part_id) = part["id"].as_str() else {
+            continue;
+        };
+        let tris = part["index_count"].as_u64().unwrap_or(0) / 3;
+        let p_cnt = scene
+            .assets
+            .iter()
+            .find(|a| a.id == part_id)
+            .map(|a| a.placements.len())
+            .unwrap_or(0);
+        if p_cnt <= 1 {
+            base_single_tris = base_single_tris.saturating_add(tris);
+        } else if tris > 0 {
+            multi_part_count = multi_part_count.saturating_add(1);
+        }
+    }
+    let mut remaining_multi_tris = tri_budget.saturating_sub(base_single_tris);
+    let per_species_soft_cap = if multi_part_count > 0 {
+        (remaining_multi_tris / multi_part_count.min(10)).max(75_000)
+    } else {
+        remaining_multi_tris
+    };
 
     FAST_PACK_SCRATCH.with(|scratch| {
         let mut ws = scratch.borrow_mut();
@@ -815,6 +860,7 @@ pub(super) fn bind_resident_culled_fast(
         let mut first_record = 0u32;
         let mut covered_indices = 0u32;
         let mut first_index_sum = 0u64;
+        let mut dist_order: Vec<(f64, usize)> = Vec::with_capacity(256);
 
         for part in parts {
             let Some(part_id) = part["id"].as_str() else {
@@ -832,6 +878,7 @@ pub(super) fn bind_resident_culled_fast(
             if index_count == 0 {
                 continue;
             }
+            let part_tris = u64::from(index_count / 3).max(1);
             first_index_sum = first_index_sum.wrapping_add(u64::from(first_index));
             covered_indices = covered_indices.max(first_index.saturating_add(index_count));
             let placement_count = asset.map(|a| a.placements.len()).unwrap_or(0);
@@ -846,34 +893,71 @@ pub(super) fn bind_resident_culled_fast(
 
             let start_rec = first_record;
             if let Some(a) = asset.filter(|a| !a.placements.is_empty()) {
-                for placement in &a.placements {
-                    // Skip hidden / stowed (`<= 0.0105`) / out-of-epoch placements completely (zero GPU cost!)
-                    if is_stowed_scale(placement.scale)
-                        || !is_placement_visible_in_epoch(&placement.id)
+                if a.placements.len() == 1 {
+                    let placement = &a.placements[0];
+                    if !is_stowed_scale(placement.scale)
+                        && is_placement_visible_in_epoch(&placement.id)
                     {
-                        continue;
+                        let sem = interned_placement_semantic_id(&placement.id);
+                        push_instance_with_semantic(
+                            transforms,
+                            ids,
+                            seen_semantics,
+                            sem,
+                            &placement.id,
+                            placement.translation,
+                            placement.rotation,
+                            placement.scale,
+                            extra,
+                            extra_scale,
+                        )?;
+                        first_record += 1;
                     }
-                    if let Some(r2) = cull_r2 {
-                        let dx = (placement.translation[0] + extra[0]) - cam_xz[0];
-                        let dz = (placement.translation[2] + extra[2]) - cam_xz[1];
-                        if dx * dx + dz * dz > r2 {
+                } else {
+                    dist_order.clear();
+                    for (p_idx, placement) in a.placements.iter().enumerate() {
+                        if is_stowed_scale(placement.scale)
+                            || !is_placement_visible_in_epoch(&placement.id)
+                        {
                             continue;
                         }
+                        let dx = (placement.translation[0] + extra[0]) - cam_xz[0];
+                        let dz = (placement.translation[2] + extra[2]) - cam_xz[1];
+                        let d2 = dx * dx + dz * dz;
+                        if let Some(r2) = cull_r2 {
+                            if d2 > r2 {
+                                continue;
+                            }
+                        }
+                        dist_order.push((d2, p_idx));
                     }
-                    let sem = interned_placement_semantic_id(&placement.id);
-                    push_instance_with_semantic(
-                        transforms,
-                        ids,
-                        seen_semantics,
-                        sem,
-                        &placement.id,
-                        placement.translation,
-                        placement.rotation,
-                        placement.scale,
-                        extra,
-                        extra_scale,
-                    )?;
-                    first_record += 1;
+                    dist_order.sort_unstable_by(|x, y| x.0.total_cmp(&y.0));
+                    let mut species_used_tris: u64 = 0;
+                    for &(_d2, p_idx) in &dist_order {
+                        if remaining_multi_tris < part_tris
+                            || (species_used_tris > 0
+                                && species_used_tris.saturating_add(part_tris) > per_species_soft_cap)
+                        {
+                            break;
+                        }
+                        let placement = &a.placements[p_idx];
+                        let sem = interned_placement_semantic_id(&placement.id);
+                        push_instance_with_semantic(
+                            transforms,
+                            ids,
+                            seen_semantics,
+                            sem,
+                            &placement.id,
+                            placement.translation,
+                            placement.rotation,
+                            placement.scale,
+                            extra,
+                            extra_scale,
+                        )?;
+                        first_record += 1;
+                        remaining_multi_tris = remaining_multi_tris.saturating_sub(part_tris);
+                        species_used_tris = species_used_tris.saturating_add(part_tris);
+                    }
                 }
             } else if !is_stowed_scale(extra_scale) {
                 let sem = interned_placement_semantic_id(part_id);

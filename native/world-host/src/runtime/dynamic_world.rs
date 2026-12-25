@@ -876,6 +876,37 @@ pub fn expand_dynamic_asset_candidates(
     asset_cdn_override: Option<&str>,
     is_local_dev: bool,
 ) -> Vec<String> {
+    let mut norm = super::admission::normalize_qualia_or_http_logical_url(logical_url);
+    if let Some(rest) = norm.strip_prefix("https://raw.githubusercontent.com/intenteco/") {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let _branch = parts.next().unwrap_or("");
+        let sub = parts.next().unwrap_or("");
+        if !slug.is_empty() && !sub.is_empty() {
+            norm = format!("/intenteco/{slug}/{sub}");
+        }
+    } else if let Some(rest) =
+        norm.strip_prefix("https://raw.githubusercontent.com/qualia-poiesis/")
+    {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let _branch = parts.next().unwrap_or("");
+        let sub = parts.next().unwrap_or("");
+        if !slug.is_empty() && !sub.is_empty() {
+            norm = format!("/poiesis/{slug}/{sub}");
+        }
+    } else if let Some(rest) =
+        norm.strip_prefix("https://raw.githubusercontent.com/humancentrichealth/")
+    {
+        let mut parts = rest.splitn(3, '/');
+        let slug = parts.next().unwrap_or("");
+        let _branch = parts.next().unwrap_or("");
+        let sub = parts.next().unwrap_or("");
+        if !slug.is_empty() && !sub.is_empty() {
+            norm = format!("/humancentrichealth/{slug}/{sub}");
+        }
+    }
+    let logical_url = norm.as_str();
     if !logical_url.starts_with('/') || logical_url.starts_with("//") {
         return vec![logical_url.to_string()];
     }
@@ -930,7 +961,7 @@ pub fn expand_dynamic_asset_candidates(
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(super) async fn next_animation_frame() {
-    super::stream::next_animation_frame().await;
+    super::stream::sleep_ms(2).await;
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
@@ -941,6 +972,8 @@ async fn fetch_dynamic_bytes_with_cdn(
     use wasm_bindgen::JsCast;
     use wasm_bindgen_futures::JsFuture;
 
+    let normalized = super::admission::normalize_qualia_or_http_logical_url(path_or_url);
+    let path_or_url = normalized.as_str();
     if path_or_url.starts_with('/') {
         super::same_origin(path_or_url)?;
     } else if !super::admission::is_allowed_asset_url(

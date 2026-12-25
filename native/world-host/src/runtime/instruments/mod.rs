@@ -281,39 +281,63 @@ pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
     wesl_forge_hud::controls(&state)?;
     output_guard_hud::controls(&state)?;
     story_studio_hud::controls(&state)?;
-    statistics_hud::controls(&state)?;
     data::controls(&state)?;
     science::controls(&state)?;
     measures::controls(&state)?;
     fields::controls(&state)?;
     species::controls(&state)?;
-    let catalogue = json_file("/data/publications/aaa/catalogue.json", 1024 * 1024).await?;
-    if catalogue["schema"] != "webizen.proof-data/v1" {
-        return Err(err("Unsupported proof dataset catalogue"));
-    }
-    let rows = catalogue["datasets"]
-        .as_array()
-        .filter(|a| !a.is_empty() && a.len() <= 32)
-        .ok_or(err("Dataset catalogue must contain 1..32 descriptors"))?;
-    let selector = doc()
-        .get_element_by_id("native-dataset")
-        .ok_or(err("Missing dataset selector"))?;
-    for d in rows {
-        option(
-            &selector,
-            d["id"].as_str().ok_or(err("Dataset has no ID"))?,
-            d["title"].as_str().ok_or(err("Dataset has no title"))?,
-        )?;
-    }
-    let first = rows[0].clone();
-    state.borrow_mut().catalogue = catalogue;
-    data::load(&state, first).await?;
-    references::install(&state).await?;
     if let Err(e) = species::install(&state).await {
         error(e);
     }
-    if let Err(e) = production::install(&state).await {
-        error(e);
+
+    async fn hydrate_heavy_lab_datasets(state: Lab) -> Result<(), JsValue> {
+        statistics_hud::controls(&state)?;
+        let catalogue = json_file("/data/publications/aaa/catalogue.json", 1024 * 1024).await?;
+        if catalogue["schema"] != "webizen.proof-data/v1" {
+            return Err(err("Unsupported proof dataset catalogue"));
+        }
+        let rows = catalogue["datasets"]
+            .as_array()
+            .filter(|a| !a.is_empty() && a.len() <= 32)
+            .ok_or(err("Dataset catalogue must contain 1..32 descriptors"))?;
+        let selector = doc()
+            .get_element_by_id("native-dataset")
+            .ok_or(err("Missing dataset selector"))?;
+        for d in rows {
+            option(
+                &selector,
+                d["id"].as_str().ok_or(err("Dataset has no ID"))?,
+                d["title"].as_str().ok_or(err("Dataset has no title"))?,
+            )?;
+        }
+        let first = rows[0].clone();
+        state.borrow_mut().catalogue = catalogue;
+        data::load(&state, first).await?;
+        references::install(&state).await?;
+        if let Err(e) = production::install(&state).await {
+            error(e);
+        }
+        Ok(())
+    }
+
+    if lab_requested {
+        hydrate_heavy_lab_datasets(state).await?;
+    } else {
+        let hydrated = Rc::new(std::cell::Cell::new(false));
+        let root_watch = root.clone();
+        let state_lazy = state.clone();
+        event(root.unchecked_ref(), "toggle", move |_| {
+            if hydrated.get() || !root_watch.has_attribute("open") {
+                return;
+            }
+            hydrated.set(true);
+            let st = state_lazy.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Err(e) = hydrate_heavy_lab_datasets(st).await {
+                    error(e);
+                }
+            });
+        })?;
     }
     Ok(())
 }

@@ -814,11 +814,35 @@ pub fn parse_query_param(search: &str, key: &str) -> Option<String> {
     None
 }
 
-/// Canonical `qualia://spatial/webizen/...` Place URI for sharing and `dev.civics.au` binding.
+/// Canonical `qualia://spatial/webizen/...` semantic Place URI for RDF graphs.
 pub fn build_place_uri(manifold: &str, zone: &str, epoch: TimeViewport) -> String {
     let m = sanitize_path_segment(manifold, "m1");
     let z = sanitize_path_segment(zone, "community-grounds");
     format!("qualia://spatial/webizen/{m}/{z}?epoch={}", epoch.as_slug())
+}
+
+/// Standard browser-accessible HTTP/HTTPS Place URL (`<origin>/p/<region>/<zone>/?epoch=<epoch>`).
+pub fn build_place_http_url(
+    origin: &str,
+    manifold: &str,
+    zone: &str,
+    epoch: TimeViewport,
+) -> String {
+    let base = origin.trim().trim_end_matches('/');
+    let base = if base.is_empty() {
+        "https://webizen.au"
+    } else {
+        base
+    };
+    let raw_m = sanitize_path_segment(manifold, "cotter-corridor");
+    let region = match raw_m.as_str() {
+        "m1" => "cotter-corridor",
+        "m2" => "field-studio",
+        "m3" => "heliosphere",
+        other => other,
+    };
+    let z = sanitize_path_segment(zone, "community-grounds");
+    format!("{base}/p/{region}/{z}/?epoch={}", epoch.as_slug())
 }
 
 /// Standard `dev.civics.au` credentialless iframe embed snippet.
@@ -899,8 +923,8 @@ pub fn esc_html(input: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// Copy Place URI & embed snippet (on wasm32, invokes `navigator.clipboard.writeText` when available
-/// and emits `webizen:copy-place-uri`). Always returns `(uri, iframe_html)`.
+/// Copy Place HTTP link & embed snippet (on wasm32, invokes `navigator.clipboard.writeText` when available
+/// and emits `webizen:copy-place-uri`). Always returns `(http_url, iframe_html)`.
 pub fn trigger_copy_place_uri_and_embed(
     origin: &str,
     manifold: &str,
@@ -908,18 +932,20 @@ pub fn trigger_copy_place_uri_and_embed(
     epoch: TimeViewport,
     slug: Option<&str>,
 ) -> (String, String) {
-    let uri = build_place_uri(manifold, zone, epoch);
+    let http_url = build_place_http_url(origin, manifold, zone, epoch);
+    let semantic_uri = build_place_uri(manifold, zone, epoch);
     let iframe = build_embed_iframe_html(origin, manifold, zone, epoch);
     LAST_PLACE_COPY.with(|cell| {
-        *cell.borrow_mut() = Some((uri.clone(), iframe.clone()));
+        *cell.borrow_mut() = Some((http_url.clone(), iframe.clone()));
     });
 
     #[cfg(target_arch = "wasm32")]
     {
-        let combined = format!("{uri}\n{iframe}");
+        let combined = format!("{http_url}\n{iframe}");
         try_clipboard_write(&combined);
         let detail = serde_json::json!({
-            "uri": uri,
+            "http_url": http_url,
+            "uri": semantic_uri,
             "embed": iframe,
             "manifold": manifold,
             "zone": zone,
@@ -929,9 +955,9 @@ pub fn trigger_copy_place_uri_and_embed(
         emit_custom_event_json(EVENT_COPY_PLACE_URI, &detail.to_string());
     }
     #[cfg(not(target_arch = "wasm32"))]
-    let _ = slug;
+    let _ = (slug, semantic_uri);
 
-    (uri, iframe)
+    (http_url, iframe)
 }
 
 pub fn last_copied_place_pair() -> Option<(String, String)> {
@@ -1135,7 +1161,7 @@ pub fn render_inspector_html(
         out.push_str(r#"<button type="button" data-civics-act="cycle-clip" style="flex:1;min-width:130px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#f4f7f2;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Cycle Animation Clip</button>"#);
     }
     out.push_str(r#"<button type="button" data-civics-act="evaluate-proposal" style="flex:1;min-width:165px;border:1px solid rgba(243,210,133,0.55);background:rgba(210,168,102,0.22);color:#fff6dc;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Evaluate Cooperative Proposal</button>"#);
-    out.push_str(r#"<button type="button" data-civics-act="copy-place-uri" style="flex:1;min-width:140px;border:1px solid rgba(154,232,179,0.55);background:rgba(74,154,102,0.34);color:#ffffff;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Copy Place URI / Embed</button>"#);
+    out.push_str(r#"<button type="button" data-civics-act="copy-place-uri" style="flex:1;min-width:140px;border:1px solid rgba(154,232,179,0.55);background:rgba(74,154,102,0.34);color:#ffffff;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">Copy Place Link / Embed</button>"#);
     out.push_str("</div>");
 
     if let Some(summary) = LAST_DECISION_SUMMARY.with(|s| s.borrow().clone()) {
@@ -1151,7 +1177,7 @@ pub fn render_inspector_html(
             out,
             concat!(
                 r#"<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#a9bdb0;">"#,
-                r#"<label>Place URI</label><input type="text" readonly value="{}" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,0.18);background:rgba(8,13,11,0.9);color:#f4f7f2;border-radius:6px;padding:4px 6px;font-size:10.5px;">"#,
+                r#"<label>Place HTTP Link</label><input type="text" readonly value="{}" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,0.18);background:rgba(8,13,11,0.9);color:#f4f7f2;border-radius:6px;padding:4px 6px;font-size:10.5px;">"#,
                 r#"<label>dev.civics.au Embed</label><input type="text" readonly value="{}" style="width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,0.18);background:rgba(8,13,11,0.9);color:#f4f7f2;border-radius:6px;padding:4px 6px;font-size:10.5px;">"#,
                 r#"</div>"#
             ),
@@ -1583,6 +1609,26 @@ mod tests {
         assert_eq!(
             uri,
             "qualia://spatial/webizen/m1/community-grounds?epoch=nearFuture"
+        );
+        let http_url = build_place_http_url(
+            "https://webizen.au/",
+            "cotter-corridor",
+            "community-grounds",
+            TimeViewport::NearFuture,
+        );
+        assert_eq!(
+            http_url,
+            "https://webizen.au/p/cotter-corridor/community-grounds/?epoch=nearFuture"
+        );
+        let local_http_url = build_place_http_url(
+            "http://localhost:8787",
+            "cotter-corridor",
+            "community-grounds",
+            TimeViewport::Present,
+        );
+        assert_eq!(
+            local_http_url,
+            "http://localhost:8787/p/cotter-corridor/community-grounds/?epoch=present"
         );
         let iframe = build_embed_iframe_html(
             "https://webizen.au/",

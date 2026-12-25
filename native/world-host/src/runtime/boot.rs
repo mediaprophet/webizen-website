@@ -3,7 +3,7 @@ use super::stream::selection::unload;
 use std::sync::atomic::AtomicBool;
 
 const SPATIAL_GRAPH_VOLUME: &str = "/data/ewm/spatial-graph.q42";
-const DEFAULT_PUBLIC_REALM_VOLUME: &str = "/data/ewm/realms/field-studio-camp.q42";
+const DEFAULT_PUBLIC_REALM_VOLUME: &str = "/data/ewm/realms/public-field-atlas.q42";
 const DEFAULT_CAMP_LOGIC_VOLUME: &str = "/data/ewm/camp.q42";
 const DEFAULT_TAXI_PARK_VOLUME: &str = "/data/ewm/space-camp/taxi-park.q42";
 const TAXI_PARK_FRAGMENT_IRI: &str = "https://webizen.au/catalog/space-camp-taxi-park";
@@ -352,9 +352,17 @@ pub async fn boot() -> Result<(), JsValue> {
     } else {
         0
     };
-    portal.set_shadows_enabled(backend == "webgpu");
-    // Gate full-screen multi-pass SSAO strictly on discrete workstation TierA WebGPU
-    // (never on Dell/laptop integrated GPUs, mobile WebGPU, or WebGL2).
+    let shadows_override = query
+        .trim_start_matches('?')
+        .split('&')
+        .find_map(|p| match p {
+            "shadows=1" | "shadows=true" => Some(true),
+            "shadows=0" | "shadows=false" => Some(false),
+            _ => None,
+        });
+    // Gate 4-cascade sun shadow maps and full-screen SSAO strictly on discrete TierA WebGPU
+    // so Dell/laptop integrated GPUs, mobile GPUs, and WebGL2 never stall on multi-pass foliage overdraw.
+    portal.set_shadows_enabled(shadows_override.unwrap_or(is_discrete_tier_a));
     portal.set_screen_space_ao_enabled(is_discrete_tier_a);
     let temporal_override = query
         .trim_start_matches('?')
@@ -369,9 +377,15 @@ pub async fn boot() -> Result<(), JsValue> {
         .map(|m| m.matches())
         .unwrap_or(false);
     let enable_temporal_cie_xyz = temporal_override
-        .unwrap_or(backend == "webgpu" && !graphics_init.is_mobile && !reduced_motion_pre);
+        .unwrap_or(is_discrete_tier_a && !reduced_motion_pre);
     portal.set_auto_temporal_enabled(enable_temporal_cie_xyz);
-    super::play::configure_plenum_gpu_backend(backend == "webgpu", graphics_init.is_mobile);
+    super::instances::set_active_instanced_draw_budget(
+        super::stream::instanced_draw_budget_for_tier(graphics_init.device_tier.as_str()),
+    );
+    super::play::configure_plenum_gpu_backend(
+        backend == "webgpu",
+        graphics_init.is_mobile || graphics_init.is_integrated_laptop,
+    );
     if let Some(win) = web_sys::window() {
         if let Ok(val) = js_sys::JSON::parse(&super::play::plenum_gpu_telemetry_json().to_string()) {
             let _ = js_sys::Reflect::set(&win, &"__webizenPlenum".into(), &val);
@@ -1017,6 +1031,10 @@ pub async fn boot() -> Result<(), JsValue> {
     super::anvil_output_guard::with_shared_runtime_mut(|rt| {
         if let Ok(mut w) = state.try_borrow_mut() {
             let _ = rt.sync_world(&mut w);
+            let reduced = w.reduced;
+            let water_hidden = w.water_hidden_for_space;
+            let canvas_clone = w.canvas.clone();
+            rt.apply_portal_policy(&mut w.portal, &canvas_clone, reduced, water_hidden);
             rt.evaluate_world_frame(&mut w, super::now(), 16.67);
             w.receipt["anvil_output_guard"] = rt.to_receipt_json();
         }

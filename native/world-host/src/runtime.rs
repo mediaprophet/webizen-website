@@ -194,17 +194,25 @@ fn text(id: &str, value: &str) {
     }
 }
 fn same_origin(path: &str) -> Result<(), JsValue> {
-    if !path.starts_with('/')
-        || path.starts_with("//")
-        || path.contains("..")
-        || path.contains('\\')
+    let norm = admission::normalize_qualia_or_http_logical_url(path);
+    if !norm.starts_with('/')
+        || norm.starts_with("//")
+        || norm.contains("..")
+        || norm.contains('\\')
     {
         Err(err("Invalid same-origin artifact path"))
     } else {
         Ok(())
     }
 }
+pub(crate) fn is_http_page_context() -> bool {
+    web_sys::window()
+        .and_then(|w| w.location().protocol().ok())
+        .is_some_and(|p| p.eq_ignore_ascii_case("http:"))
+}
 pub(crate) fn resolve_fetch_url(path: &str) -> String {
+    let normalized = admission::normalize_qualia_or_http_logical_url(path);
+    let path = normalized.as_str();
     if let Some(rest) = path.strip_prefix("/source/") {
         return format!("https://mediaprophet.github.io/qualiaDB/{rest}");
     }
@@ -242,17 +250,22 @@ fn configured_asset_mirrors() -> Vec<String> {
         .and_then(|d| d.get_element_by_id("native-world"))
         .and_then(|el| el.get_attribute("data-asset-mirror"))
         .unwrap_or_default();
+    let allow_http = is_local_dev_host() || is_http_page_context();
     attr.split(',')
         .map(str::trim)
-        .filter(|s| s.starts_with("https://"))
+        .filter(|s| {
+            s.starts_with("https://") || (allow_http && s.starts_with("http://"))
+        })
         .map(|s| s.trim_end_matches('/').to_string())
         .collect()
 }
 
-fn candidate_fetch_urls(path: &str) -> Vec<String> {
+fn candidate_fetch_urls(raw_path: &str) -> Vec<String> {
+    let norm = admission::normalize_qualia_or_http_logical_url(raw_path);
+    let path = norm.as_str();
     let local_url = resolve_fetch_url(path);
     let mut remote_urls: Vec<String> = Vec::new();
-    // 1. Honor any host/RDF-configured asset mirror base URLs first (host-agnostic).
+    // 1. Honor any host/RDF-configured HTTP/HTTPS asset mirror base URLs first (host-agnostic).
     if path.starts_with("/intenteco/")
         || path.starts_with("/poiesis/")
         || path.starts_with("/humancentrichealth/")
@@ -261,7 +274,7 @@ fn candidate_fetch_urls(path: &str) -> Vec<String> {
             remote_urls.push(format!("{mirror}{path}"));
         }
     }
-    // 2. Fallback to allowlisted public repository mirrors declared in admission.rs.
+    // 2. Fallback to allowlisted public HTTPS repository mirrors declared in admission.rs.
     if let Some(rest) = path.strip_prefix("/intenteco/") {
         if let Some((slug, sub)) = rest.split_once('/') {
             if !slug.is_empty() && !sub.is_empty() {
@@ -308,7 +321,9 @@ fn candidate_fetch_urls(path: &str) -> Vec<String> {
     urls
 }
 
-async fn bytes(path: &str, limit: usize) -> Result<Vec<u8>, JsValue> {
+async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsValue> {
+    let norm = admission::normalize_qualia_or_http_logical_url(raw_path);
+    let path = norm.as_str();
     same_origin(path)?;
     let candidates = candidate_fetch_urls(path);
     let win = web_sys::window().ok_or_else(|| err("No browser window"))?;
@@ -322,6 +337,9 @@ async fn bytes(path: &str, limit: usize) -> Result<Vec<u8>, JsValue> {
         };
         if !response.ok() {
             last_status = response.status();
+            if last_status == 404 && is_local_dev_host() && fetch_url.starts_with('/') {
+                break;
+            }
             continue;
         }
         let ab = JsFuture::from(response.array_buffer()?).await?;
@@ -1767,7 +1785,7 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     }
     let tick_res = w.portal.tick(canvas, dt);
     w.timings.record(now() - submission_start, interval);
-    if interval.is_finite() && (1.0..=250.0).contains(&interval) {
+    if interval.is_finite() && (1.0..=2500.0).contains(&interval) && !doc().hidden() {
         play::step_frame_quality_governor(&mut w, interval);
     }
 
@@ -1945,12 +1963,49 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
 fn start_frames(state: Shared) -> Result<(), JsValue> {
     let closure = Rc::new(RefCell::new(None::<Closure<dyn FnMut(f64)>>));
     let keep = closure.clone();
+    let prev_stamp = Rc::new(std::cell::Cell::new(0.0_f64));
     *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
+        let last = prev_stamp.replace(stamp);
+        let raf_gap_ms = if last > 0.0 && stamp > last {
+            stamp - last
+        } else {
+            16.7
+        };
+        let frame_t0 = now();
         if let Err(e) = frame(&state, stamp) {
             fail(&e);
             return;
         }
-        if let Some(cb) = keep.borrow().as_ref() {
+        let cpu_ms = now() - frame_t0;
+        let tab_hidden = doc().hidden();
+        let gpu_paced_ms = if !tab_hidden {
+            raf_gap_ms.min(600.0)
+        } else {
+            cpu_ms
+        };
+        let effective_ms = cpu_ms.max(gpu_paced_ms);
+        if cpu_ms > 12.0 || effective_ms > 28.0 {
+            let yield_ms = if effective_ms > 55.0 {
+                (cpu_ms * 0.90).max(effective_ms * 0.72).clamp(32.0, 320.0) as i32
+            } else {
+                (cpu_ms * 0.65).max(effective_ms * 0.45).clamp(20.0, 260.0) as i32
+            };
+            let keep_delayed = keep.clone();
+            let cb = Closure::once(move || {
+                if let Some(raf_cb) = keep_delayed.borrow().as_ref() {
+                    if let Some(win) = web_sys::window() {
+                        let _ = win.request_animation_frame(raf_cb.as_ref().unchecked_ref());
+                    }
+                }
+            });
+            if let Some(win) = web_sys::window() {
+                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
+                    cb.as_ref().unchecked_ref(),
+                    yield_ms,
+                );
+            }
+            cb.forget();
+        } else if let Some(cb) = keep.borrow().as_ref() {
             let _ = web_sys::window()
                 .unwrap()
                 .request_animation_frame(cb.as_ref().unchecked_ref());
