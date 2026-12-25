@@ -10,7 +10,7 @@
     },
     {
       "path": "native/crates/webizen-cartridge/src/codec.rs",
-      "sha256": "9254450cbc89f377ef96fc27e1020e0d381e128848a5c263e21d39fbece1b412"
+      "sha256": "11a8f64b4980fe4748f26b28c926c1ff12732798a34d281783a58e5c1a26581b"
     },
     {
       "path": "native/crates/webizen-cartridge/src/deck.rs",
@@ -18,7 +18,7 @@
     },
     {
       "path": "native/crates/webizen-cartridge/src/lib.rs",
-      "sha256": "ecb3e047b18f683cb4a71ed4cf602ee3bd57423728aa5de07026c2fb8f408a5e"
+      "sha256": "57a21c8b32ae6ce25405bb05d0e7196b672aefa0f391c503cf5b2af0f6518c4c"
     },
     {
       "path": "native/crates/webizen-cartridge/src/manifest.rs",
@@ -35,6 +35,10 @@
     {
       "path": "native/crates/webizen-cartridge/src/verify.rs",
       "sha256": "e1902138d696362375c57e11e01fd09919cdfe7b3c65f814ebc462ef49c452ce"
+    },
+    {
+      "path": "native/crates/webizen-cartridge/tests/live_cartridges.rs",
+      "sha256": "a6263883fa88bf4b8c326ceb598cd68cf57eb76c94d2a07f329d33482985008a"
     },
     {
       "path": "native/crates/webizen-kinematics/src/camera_boundary/constraints.rs",
@@ -434,7 +438,7 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/wasm_portal_bridge.rs",
-      "sha256": "de521836e4161f0b886a46c1c1fba5b36b0a18d9e8f6823ef2ee14d8401a9748"
+      "sha256": "3b1531c26e1646643f12d9bbc0d3a891688bf784d34082c9764068cb61853e44"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/canvas_painter.rs",
@@ -490,7 +494,7 @@
     },
     {
       "path": "native/world-host/src/runtime/boot/mod.rs",
-      "sha256": "dca2e1652a9656a8e8eec884da7bf6ff01bbd0f4ca50911bd436000bcb3bd5b4"
+      "sha256": "22d69bdfcfce6814165881373433685efdac2d099ad1e715915bdf49357450c4"
     },
     {
       "path": "native/world-host/src/runtime/boot/portal_init.rs",
@@ -498,7 +502,11 @@
     },
     {
       "path": "native/world-host/src/runtime/boot/q42_admit.rs",
-      "sha256": "fe78d49b0dda79f95dde4991b90f3014d840847a0848e38d029b4da9a5ede193"
+      "sha256": "18d702bbccc5396f1a66d3300959f807c9c58f536e7290035722f73adb63447f"
+    },
+    {
+      "path": "native/world-host/src/runtime/boot/static_scene_load.rs",
+      "sha256": "c6fcd02f98220e7d49577088b1526df00165b44531d08297ffb7abf8ee78c70a"
     },
     {
       "path": "native/world-host/src/runtime/boot/vibe_resolve.rs",
@@ -626,15 +634,15 @@
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/lifecycle.rs",
-      "sha256": "c151ff98dcdc2ab9d24143e263e6784873c6f4733bda19919b32d7d816b9c1af"
+      "sha256": "768d85cf3a32cc59c522bb6800a3ebcb1aa7e4c04b3170bb3d31a6caa0cb6631"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/mod.rs",
-      "sha256": "2265d96b2dec6cf2848e57ef77051413f467d815a150084a6f4c54b5d916b0cf"
+      "sha256": "5fe55e208c905e7a82941f876341779676fa4f88635cb9b553748296469de945"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/state.rs",
-      "sha256": "f359994e1f8e079d673b424c409362182ca65ad87c8fa1b3f09747d422c6e8e6"
+      "sha256": "c61170c6cf4f06a9111e4181b3c02c58ba8fa085580d5b6a4ad003ec6e7094db"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/svg.rs",
@@ -734,7 +742,7 @@
     },
     {
       "path": "native/world-host/src/runtime/frame_loop.rs",
-      "sha256": "d4ee77192fb1673a92aa73bf47d9e8c081d8bf3a03b1a03bc964a8266ebaacbf"
+      "sha256": "839a6af3fa0efcebed8cd077e128ea21c9c535970cf2a59d137a19d55bca9401"
     },
     {
       "path": "native/world-host/src/runtime/frame_telemetry.rs",
@@ -790,11 +798,11 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/probe.rs",
-      "sha256": "026f075299e4e3bdc067d25cc8f1f40f41e2b9c1365924cb171dff760f589299"
+      "sha256": "220ae2e12bd5452f9396662ab806b49fc930a8b09e84e454f5109e99ff9a1a6e"
     },
     {
       "path": "native/world-host/src/runtime/graphics/settings.rs",
-      "sha256": "f9381c614f2994f0bbeb769d468b0a52b8302b194067b34e2dedeb2374a07414"
+      "sha256": "71d9445dfb4cf8b3a793a60ddf229bdc047cea89704c9eac13b0983d7831f785"
     },
     {
       "path": "native/world-host/src/runtime/graphics/telemetry_wasm.rs",
@@ -950,7 +958,7 @@
     },
     {
       "path": "native/world-host/src/runtime/http_fetch.rs",
-      "sha256": "60f35f4f7d84276ec667f524fbc6eb14e6c9df873abfafbdda2fae7c5fae2dfb"
+      "sha256": "256f3aa84e6dc3930fb26f121847646d6913632615b4c6ecbcd9ef0bff3fe043"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome/catalog.rs",
@@ -1782,7 +1790,7 @@
     },
     {
       "path": "native/world-host/src/runtime/textures/fetch.rs",
-      "sha256": "4024f0d79ffc67fea02ad5b20c9285826c60502db35629c64c12fdd2e4d08277"
+      "sha256": "3bf97e93e207262c9920180dd01dfb881be317ae49a71582a84c58594d38a373"
     },
     {
       "path": "native/world-host/src/runtime/textures/mod.rs",
@@ -1975,12 +1983,12 @@
     {
       "path": "site/pkg/native-world/webizen_world.js",
       "bytes": 435257,
-      "sha256": "ae62ddd224bf86b5d0f283484676bcf7078bb61973d6c5a6c18681a13b04a80d"
+      "sha256": "4ddcfed90ede49580cf5c5689c6f5a110765861157b6958be5633603438a3779"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16339234,
-      "sha256": "21dc412f11268c684149b68f2a9ee475b4d588d5fcfc5742cfe2f70b056e4e74"
+      "bytes": 16106081,
+      "sha256": "a8c32bd66f10d3d9383a9c9e4ebb677c7e9039a63d3e0b8062941b5034b174ec"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
@@ -1999,11 +2007,11 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16339234,
-      "sha256": "21dc412f11268c684149b68f2a9ee475b4d588d5fcfc5742cfe2f70b056e4e74"
+      "bytes": 16106081,
+      "sha256": "a8c32bd66f10d3d9383a9c9e4ebb677c7e9039a63d3e0b8062941b5034b174ec"
     },
-    "generated_loader_sha256": "ae62ddd224bf86b5d0f283484676bcf7078bb61973d6c5a6c18681a13b04a80d",
-    "host_source_fingerprint": "9ee9527aa96cc2af550b3270e816440e712d1f8e4a1c45bda41efbb26d7e5e6c",
+    "generated_loader_sha256": "4ddcfed90ede49580cf5c5689c6f5a110765861157b6958be5633603438a3779",
+    "host_source_fingerprint": "edcdc27b66c904e00a391da0a65a8ab432f4923df219017fc935a88b6238241d",
     "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
@@ -2163,16 +2171,44 @@
     "native_core": {
       "repository": "qualiaDB",
       "revision": "a60fa5b18e557f7c9e24025cd813e3beec1b5734",
-      "tracked_dirty": [],
+      "tracked_dirty": [
+        " M crates/qualia-core-db/src/render/gpu/mesh_upload.rs",
+        " M crates/qualia-core-db/src/render/gpu/mod.rs",
+        " M crates/qualia-core-db/src/render/gpu/native_device.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/anvil_profile.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/biome_scatter.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/cohort_deform.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/constructors.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi_atlas.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi_pipelines.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_reflections.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/indirect_slab_cull.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/init.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/lighting_passes.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/meshlet_dag_gpu.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/post_optics/mod.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/refraction_glass.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/render_frame.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/sota16_bundle.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/svt_atlas.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/terrain.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/tests.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/thermal_emf.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/uniforms.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/verification.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/volumetric_fog.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/wind_field.rs"
+      ],
       "untracked_source_files": [],
-      "source_fingerprint": "70d5ab719bee4f8523870aea4cfcd011a90e08ab41d4ac5172f93ba7c56753e0",
+      "source_fingerprint": "0eff81cdaf7a9426489595f1e1471700990e4406e9837ca6f64e843a47c2ab82",
       "source_file_count": 4110
     },
     "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
   },
   "qualified_bundle": {
-    "path": "site/pkg/native-world/qualified/301c990f68d3e220e2ce27536c1e7da2d725fecb2a70ff8c3120eed7becf0d6e",
-    "identity_sha256": "301c990f68d3e220e2ce27536c1e7da2d725fecb2a70ff8c3120eed7becf0d6e",
+    "path": "site/pkg/native-world/qualified/79046fd777a894ee7958a04ac2b593ba505697ccbcf7c9df2a1a6459b36ac8d1",
+    "identity_sha256": "79046fd777a894ee7958a04ac2b593ba505697ccbcf7c9df2a1a6459b36ac8d1",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

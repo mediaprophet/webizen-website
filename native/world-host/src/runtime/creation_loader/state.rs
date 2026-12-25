@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 pub(super) const SVG_NS: &str = "http://www.w3.org/2000/svg";
 pub(super) const LOADER_ID: &str = "creation-loader";
-pub(super) const LOADER_ART_URL: &str = "/world/loader-art.json";
+pub(super) const LOADER_ART_URL: &str = "/world/loader-art.q42.yaml";
 
 #[derive(Clone, Debug, Deserialize)]
 pub(super) struct LoaderArtBundle {

@@ -6,7 +6,11 @@ use super::super::*;
 use super::vibe_resolve::{append_space_camp_enhancement_assets, DEFAULT_PUBLIC_REALM_VOLUME, SPATIAL_GRAPH_VOLUME};
 
 pub(super) async fn load_and_verify_runtime_identity() -> Result<Value, JsValue> {
-    let runtime_identity = json_file("/pkg/native-world/runtime-identity.json", 512 * 1024).await?;
+    let runtime_identity: Value =
+        match bytes("/pkg/native-world/runtime-identity.q42.yaml", 512 * 1024).await {
+            Ok(raw) => webizen_cartridge::parse_yaml_value::<Value>(&raw).map_err(err)?,
+            Err(_) => json_file("/pkg/native-world/runtime-identity.json", 512 * 1024).await?,
+        };
     if runtime_identity["schema"] != "webizen.native-runtime-identity/v1" {
         return Err(err("Unsupported served native build identity"));
     }

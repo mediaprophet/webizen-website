@@ -139,7 +139,23 @@ pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsVal
     let win = web_sys::window().ok_or_else(|| err("No browser window"))?;
     let mut last_status: u16 = 0;
     for fetch_url in &candidates {
-        let Ok(resp_val) = JsFuture::from(win.fetch_with_str(fetch_url)).await else {
+        let revalidate_same_origin = fetch_url.starts_with('/')
+            && (fetch_url.ends_with(".q42")
+                || fetch_url.ends_with(".q42.yaml")
+                || fetch_url.ends_with(".vibe")
+                || fetch_url.ends_with(".cborld"));
+        let fetch_promise = if revalidate_same_origin {
+            let init = web_sys::RequestInit::new();
+            let _ = js_sys::Reflect::set(
+                &init,
+                &JsValue::from_str("cache"),
+                &JsValue::from_str("no-cache"),
+            );
+            win.fetch_with_str_and_init(fetch_url, &init)
+        } else {
+            win.fetch_with_str(fetch_url)
+        };
+        let Ok(resp_val) = JsFuture::from(fetch_promise).await else {
             continue;
         };
         let Ok(response) = resp_val.dyn_into::<web_sys::Response>() else {

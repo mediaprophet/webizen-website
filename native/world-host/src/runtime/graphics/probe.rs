@@ -5,7 +5,7 @@
 use super::super::*;
 use super::adapter_facts::AdapterProbeFacts;
 use super::adapter_probe_wasm::{extract_gpu_adapter_facts, read_navigator_hints};
-use super::settings::{clamp_webgpu_timeout_ms, round_ms, WebGpuProbeOutcome};
+use super::settings::{clamp_portal_init_timeout_ms, round_ms, WebGpuProbeOutcome};
 use super::telemetry_wasm::{js_error, record_boot_phase};
 use std::cell::Cell;
 use wasm_bindgen_futures::future_to_promise;
@@ -17,7 +17,7 @@ use wasm_bindgen_futures::future_to_promise;
 pub(super) async fn probe_webgpu_adapter_bounded(
     timeout_ms: u32,
 ) -> (WebGpuProbeOutcome, f64, Option<String>, AdapterProbeFacts) {
-    let bounded_ms = clamp_webgpu_timeout_ms(timeout_ms);
+    let bounded_ms = clamp_portal_init_timeout_ms(timeout_ms);
     let probe_start = now();
     record_boot_phase("webgpu-probe-start", Some(&format!("timeout={bounded_ms}ms")));
 
@@ -197,7 +197,7 @@ pub(super) async fn race_portal_webgpu_init(
     canvas: HtmlCanvasElement,
     timeout_ms: u32,
 ) -> BoundedPortalInit {
-    let bounded_ms = clamp_webgpu_timeout_ms(timeout_ms);
+    let bounded_ms = clamp_portal_init_timeout_ms(timeout_ms);
     let settled = Rc::new(Cell::new(false));
     let timer_id: Rc<Cell<Option<i32>>> = Rc::new(Cell::new(None));
     let outcome_slot: Rc<RefCell<Option<Result<bool, JsValue>>>> = Rc::new(RefCell::new(None));

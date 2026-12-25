@@ -9,6 +9,36 @@ use super::probe::{
 use super::Texture;
 use std::collections::{BTreeMap, BTreeSet};
 
+const TEXTURE_FETCH_BATCH_SIZE: usize = 8;
+
+async fn fetch_texture_batch(batch: &[String]) -> Vec<Result<Vec<u8>, JsValue>> {
+    let promises = js_sys::Array::new();
+    let slots: Vec<Rc<RefCell<Option<Result<Vec<u8>, JsValue>>>>> = batch
+        .iter()
+        .map(|url| {
+            let slot = Rc::new(RefCell::new(None));
+            let slot_clone = slot.clone();
+            let fetch_url = url.clone();
+            let p = wasm_bindgen_futures::future_to_promise(async move {
+                let res = bytes(&fetch_url, 16 * 1024 * 1024).await;
+                *slot_clone.borrow_mut() = Some(res);
+                Ok(JsValue::UNDEFINED)
+            });
+            promises.push(&p);
+            slot
+        })
+        .collect();
+    let _ = JsFuture::from(js_sys::Promise::all(&promises)).await;
+    slots
+        .into_iter()
+        .map(|slot| {
+            slot.borrow_mut()
+                .take()
+                .unwrap_or_else(|| Err(err("Texture fetch batch dropped result")))
+        })
+        .collect()
+}
+
 pub(in crate::runtime) async fn hydrate(
     portal: &mut QualiaPortal,
     textures: &[Texture],
@@ -16,11 +46,8 @@ pub(in crate::runtime) async fn hydrate(
     if textures.len() > 128 {
         return Err(err("Native world exceeds 128 texture dependencies"));
     }
-    let mut total = 0usize;
-    let mut resident_count = 0usize;
-    let mut skipped_count = 0usize;
     let mut seen = BTreeSet::new();
-    let mut receipts = Vec::new();
+    let mut validated: Vec<&Texture> = Vec::with_capacity(textures.len());
     for texture in textures {
         if texture.role > 3
             || !matches!(
@@ -37,59 +64,72 @@ pub(in crate::runtime) async fn hydrate(
         if !seen.insert((texture.sha256.clone(), texture.role, cutoff.to_bits())) {
             return Err(err("Duplicate native texture dependency"));
         }
-        text(
-            "native-world-status",
-            &format!(
-                "Opening native material maps — {} of {}",
-                receipts.len() + 1,
-                textures.len()
-            ),
-        );
-        let encoded = bytes(&texture.url, 16 * 1024 * 1024).await?;
-        total += encoded.len();
-        if total > 256 * 1024 * 1024 {
-            return Err(err("Native texture dependencies exceed 256 MiB"));
-        }
-        let digest: [u8; 32] = Sha256::digest(&encoded).into();
-        if hash(&encoded) != texture.sha256 {
-            return Err(err(format!("Texture digest mismatch: {}", texture.url)));
-        }
-        let uploaded = portal.load_texture_encoded(
-            &digest,
-            &texture.mime_type,
-            texture.role,
-            cutoff,
-            &encoded,
-        )?;
-        let admission_note = if uploaded {
-            resident_count += 1;
-            "admitted"
-        } else {
-            skipped_count += 1;
-            if skipped_count == 1 {
-                web_sys::console::warn_1(
-                    &format!(
-                        "[webizen::textures] GPU texture upload skipped on active fallback/WebGL2 backend (meshes continue drawing): {}",
-                        texture.url
-                    )
-                    .into(),
-                );
+        validated.push(texture);
+    }
+
+    let mut total = 0usize;
+    let mut resident_count = 0usize;
+    let mut skipped_count = 0usize;
+    let mut receipts = Vec::with_capacity(validated.len());
+    for chunk in validated.chunks(TEXTURE_FETCH_BATCH_SIZE) {
+        let urls: Vec<String> = chunk.iter().map(|t| t.url.clone()).collect();
+        let fetched_batch = fetch_texture_batch(&urls).await;
+        for (texture, fetched) in chunk.iter().zip(fetched_batch.into_iter()) {
+            let cutoff = texture.cutoff.unwrap_or(0.5);
+            text(
+                "native-world-status",
+                &format!(
+                    "Opening native material maps — {} of {}",
+                    receipts.len() + 1,
+                    validated.len()
+                ),
+            );
+            let encoded = fetched?;
+            total += encoded.len();
+            if total > 256 * 1024 * 1024 {
+                return Err(err("Native texture dependencies exceed 256 MiB"));
             }
-            "gpu-texture-upload-skipped-mesh-fallback"
-        };
-        // Yield back to the browser event loop via timer macrotask so slow GPU frames
-        // never stall startup or catchment texture hydration.
-        super::super::stream::sleep_ms(2).await;
-        receipts.push(json!({
-            "url": texture.url,
-            "sha256": texture.sha256,
-            "mime_type": texture.mime_type,
-            "role": texture.role,
-            "cutoff": cutoff,
-            "encoded_bytes": encoded.len(),
-            "native_resident": uploaded,
-            "admission_note": admission_note,
-        }));
+            let digest: [u8; 32] = Sha256::digest(&encoded).into();
+            if hash(&encoded) != texture.sha256 {
+                return Err(err(format!("Texture digest mismatch: {}", texture.url)));
+            }
+            let uploaded = portal.load_texture_encoded(
+                &digest,
+                &texture.mime_type,
+                texture.role,
+                cutoff,
+                &encoded,
+            )?;
+            let admission_note = if uploaded {
+                resident_count += 1;
+                "admitted"
+            } else {
+                skipped_count += 1;
+                if skipped_count == 1 {
+                    web_sys::console::warn_1(
+                        &format!(
+                            "[webizen::textures] GPU texture upload skipped on active fallback/WebGL2 backend (meshes continue drawing): {}",
+                            texture.url
+                        )
+                        .into(),
+                    );
+                }
+                "gpu-texture-upload-skipped-mesh-fallback"
+            };
+            // Yield back to the browser event loop via timer macrotask so slow GPU frames
+            // never stall startup or catchment texture hydration.
+            super::super::stream::sleep_ms(2).await;
+            receipts.push(json!({
+                "url": texture.url,
+                "sha256": texture.sha256,
+                "mime_type": texture.mime_type,
+                "role": texture.role,
+                "cutoff": cutoff,
+                "encoded_bytes": encoded.len(),
+                "native_resident": uploaded,
+                "admission_note": admission_note,
+            }));
+        }
     }
     let diagnostic_note = if skipped_count > 0 {
         let msg = format!(

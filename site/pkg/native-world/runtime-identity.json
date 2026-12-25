@@ -3,11 +3,11 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 16339234,
-    "sha256": "21dc412f11268c684149b68f2a9ee475b4d588d5fcfc5742cfe2f70b056e4e74"
+    "bytes": 16106081,
+    "sha256": "a8c32bd66f10d3d9383a9c9e4ebb677c7e9039a63d3e0b8062941b5034b174ec"
   },
-  "generated_loader_sha256": "ae62ddd224bf86b5d0f283484676bcf7078bb61973d6c5a6c18681a13b04a80d",
-  "host_source_fingerprint": "9ee9527aa96cc2af550b3270e816440e712d1f8e4a1c45bda41efbb26d7e5e6c",
+  "generated_loader_sha256": "4ddcfed90ede49580cf5c5689c6f5a110765861157b6958be5633603438a3779",
+  "host_source_fingerprint": "edcdc27b66c904e00a391da0a65a8ab432f4923df219017fc935a88b6238241d",
   "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
@@ -167,9 +167,37 @@
   "native_core": {
     "repository": "qualiaDB",
     "revision": "a60fa5b18e557f7c9e24025cd813e3beec1b5734",
-    "tracked_dirty": [],
+    "tracked_dirty": [
+      " M crates/qualia-core-db/src/render/gpu/mesh_upload.rs",
+      " M crates/qualia-core-db/src/render/gpu/mod.rs",
+      " M crates/qualia-core-db/src/render/gpu/native_device.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/anvil_profile.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/biome_scatter.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/cohort_deform.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/constructors.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi_atlas.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi_pipelines.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_reflections.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/indirect_slab_cull.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/init.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/lighting_passes.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/meshlet_dag_gpu.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/post_optics/mod.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/refraction_glass.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/render_frame.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/sota16_bundle.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/svt_atlas.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/terrain.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/tests.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/thermal_emf.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/uniforms.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/verification.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/volumetric_fog.rs",
+      " M crates/qualia-core-db/src/render/gpu/portal_gpu/wind_field.rs"
+    ],
     "untracked_source_files": [],
-    "source_fingerprint": "70d5ab719bee4f8523870aea4cfcd011a90e08ab41d4ac5172f93ba7c56753e0",
+    "source_fingerprint": "0eff81cdaf7a9426489595f1e1471700990e4406e9837ca6f64e843a47c2ab82",
     "source_file_count": 4110
   },
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"

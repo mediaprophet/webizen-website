@@ -106,11 +106,21 @@ impl AnvilOutputRuntime {
         reduced_motion: bool,
         water_hidden: bool,
     ) {
-        let runtime_tier_u8 = match self.overrides.profile {
-            AnvilHostProfile::H0WebGl2Safe | AnvilHostProfile::H1WebGpuCompat => 0,
-            AnvilHostProfile::H2MobileTile | AnvilHostProfile::H3DesktopIntegrated => 1,
-            AnvilHostProfile::H4DesktopDiscrete => 3,
-            AnvilHostProfile::H5WorkstationUltra => 4,
+        let runtime_tier_u8 = if read_hud_forced_profile().is_none() {
+            // Keep automatic browser boot on H1 (IBL + HDR Rgba16Float + Bloom + CSM + SSAO +
+            // Temporal CIE-XYZ) without unsolicited WASM32 CPU SAH BVH rebuilds or 3D Froxel fog.
+            // Explicit #native-wesl-profile HUD selections unlock H2..H5 on demand.
+            match self.overrides.profile {
+                AnvilHostProfile::H0WebGl2Safe => 0,
+                _ => 1,
+            }
+        } else {
+            match self.overrides.profile {
+                AnvilHostProfile::H0WebGl2Safe | AnvilHostProfile::H1WebGpuCompat => 0,
+                AnvilHostProfile::H2MobileTile | AnvilHostProfile::H3DesktopIntegrated => 1,
+                AnvilHostProfile::H4DesktopDiscrete => 3,
+                AnvilHostProfile::H5WorkstationUltra => 4,
+            }
         };
         let _ = portal.apply_anvil_runtime_tier(runtime_tier_u8);
         portal.set_screen_space_ao_enabled(self.quality_governor.live_ssao_enabled);

@@ -143,6 +143,9 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         let backend = w.receipt["graphics_backend"].as_str();
         graphics::mark_first_frame(backend);
     }
+    if w.frames == 2 {
+        creation_loader::finish(false);
+    }
     if w.pending_pick {
         if w.play_mode {
             if play::consume_pick(&mut w)? {

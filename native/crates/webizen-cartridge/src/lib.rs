@@ -16,7 +16,7 @@ mod tests;
 pub use asset_table::{decode_sha256_bytes, CartridgeAssetRegistry};
 pub use codec::{
     encode_manifest_cborld, encode_manifest_yaml_ld, parse_index_bytes, parse_manifest_bytes,
-    parse_manifest_cborld, parse_manifest_yaml_ld,
+    parse_manifest_cborld, parse_manifest_yaml_ld, parse_yaml_value,
 };
 pub use deck::{
     CartridgeDeck, CartridgeEjectReceipt, CartridgeMountReceipt, CartridgeSlot,

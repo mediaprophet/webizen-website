@@ -56,12 +56,12 @@ pub fn install(ewm_streaming: bool) {
     let _ = doc.add_event_listener_with_callback("keydown", key_cb.as_ref().unchecked_ref());
     key_cb.forget();
 
-    // Load /world/loader-art.json and start mark progression
+    // Load /world/loader-art.q42.yaml and start mark progression
     wasm_bindgen_futures::spawn_local(async move {
         let Ok(raw) = super::super::bytes(LOADER_ART_URL, 512 * 1024).await else {
             return;
         };
-        let Ok(bundle) = serde_json::from_slice::<LoaderArtBundle>(&raw) else {
+        let Ok(bundle) = webizen_cartridge::parse_yaml_value::<LoaderArtBundle>(&raw) else {
             return;
         };
         draw_wordmark(&bundle);
@@ -154,14 +154,14 @@ pub fn on_status_update(message: &str) {
     if ready_now {
         finish(false);
     } else if trigger_ewm_fallback_timer {
-        // Safety cap: if remote species take > 5.5 s after boot, unveil cleanly anyway
+        // Safety cap: if remote species take > 1.5 s after boot, unveil cleanly anyway
         if let Some(win) = web_sys::window() {
             let cb = Closure::once_into_js(move || {
                 finish(false);
             });
             let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
                 cb.unchecked_ref(),
-                5500,
+                1500,
             );
         }
     }

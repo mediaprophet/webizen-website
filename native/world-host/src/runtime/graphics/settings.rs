@@ -9,9 +9,11 @@ pub(crate) const DEFAULT_WEBGPU_TIMEOUT_MS: u32 = 3_500;
 /// Cold WebGPU shader/pipeline compilation budget once `navigator.gpu.requestAdapter()` has
 /// already succeeded (prevents false timeout aborts on first-visit cold browser GPU caches).
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-pub(crate) const WEBGPU_INIT_COLD_BUDGET_MS: u32 = 10_000;
+pub(crate) const WEBGPU_INIT_COLD_BUDGET_MS: u32 = 18_000;
 pub(crate) const MIN_WEBGPU_TIMEOUT_MS: u32 = 500;
 pub(crate) const MAX_WEBGPU_TIMEOUT_MS: u32 = 10_000;
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) const MAX_PORTAL_INIT_TIMEOUT_MS: u32 = 20_000;
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub(super) const MAX_BOOT_PHASE_RECORDS: usize = 128;
 
@@ -37,16 +39,23 @@ pub(crate) fn parse_webgpu_timeout_ms(query: &str) -> u32 {
     default_webgpu_timeout_ms()
 }
 
+/// Clamp portal WebGPU init timeout budget (`500..=20000` ms) to accommodate cold D3D12 caches
+/// without relaxing the pre-canvas adapter probe ceiling (`500..=10000` ms).
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn clamp_portal_init_timeout_ms(ms: u32) -> u32 {
+    ms.clamp(MIN_WEBGPU_TIMEOUT_MS, MAX_PORTAL_INIT_TIMEOUT_MS)
+}
+
 /// Remaining timeout budget for `portal_init_webgpu` after the adapter pre-probe finishes.
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 pub(crate) fn remaining_init_timeout_ms(total_budget_ms: u32, probe_elapsed_ms: f64) -> u32 {
-    let clamped_total = clamp_webgpu_timeout_ms(total_budget_ms);
+    let clamped_total = clamp_portal_init_timeout_ms(total_budget_ms);
     let spent = if probe_elapsed_ms.is_finite() && probe_elapsed_ms > 0.0 {
         probe_elapsed_ms.round().min(u32::MAX as f64) as u32
     } else {
         0
     };
-    clamp_webgpu_timeout_ms(clamped_total.saturating_sub(spent).max(MIN_WEBGPU_TIMEOUT_MS))
+    clamp_portal_init_timeout_ms(clamped_total.saturating_sub(spent).max(MIN_WEBGPU_TIMEOUT_MS))
 }
 
 /// Outcome of the bounded pre-canvas WebGPU probe or portal init race.

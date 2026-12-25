@@ -103,3 +103,11 @@ pub fn parse_index_bytes(bytes: &[u8]) -> Result<CartridgeIndex, String> {
     validate_index(&index)?;
     Ok(index)
 }
+
+/// Deserialize a typed value from UTF-8 `yaml-ld-q42` (or YAML 1.2) bytes.
+pub fn parse_yaml_value<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, String> {
+    let text = core::str::from_utf8(bytes)
+        .map_err(|_| "Non-UTF-8 yaml-ld-q42 payload".to_string())?;
+    serde_yaml::from_str(text)
+        .map_err(|e| format!("Failed to parse yaml-ld-q42 payload: {e}"))
+}

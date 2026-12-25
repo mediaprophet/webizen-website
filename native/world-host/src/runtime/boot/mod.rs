@@ -6,6 +6,7 @@
 mod cartridge_boot;
 mod portal_init;
 mod q42_admit;
+mod static_scene_load;
 mod vibe_resolve;
 
 use super::stream::selection::unload;
@@ -168,7 +169,7 @@ pub async fn boot() -> Result<(), JsValue> {
         );
     }
 
-    let mut total_bytes = 0usize;
+    let total_bytes: usize;
     let mut pointer_sha256 = String::new();
     let mut overlapping = Vec::new();
     let mut infosphere = false;
@@ -206,52 +207,17 @@ pub async fn boot() -> Result<(), JsValue> {
             paint.texture_bindings,
         )
     } else {
-        let assets = js_sys::Array::new();
-        let mut texture_bindings = 0;
-        let mut material_registry = Vec::new();
-        let mut asset_receipts = Vec::new();
-        for (n, a) in bundle.scene.assets.iter().enumerate() {
-            text(
-                "native-world-status",
-                &format!("Opening the landscape — {} of {}", n + 1, bundle.scene.assets.len()),
-            );
-            let raw = match bytes(&a.url, 64 * 1024 * 1024).await {
-                Ok(raw) => raw,
-                Err(_) if super::celestial_bodies::is_celestial_mesh_id(&a.id) => continue,
-                Err(e) => return Err(e),
-            };
-            total_bytes += raw.len();
-            if total_bytes > 256 * 1024 * 1024 {
-                return Err(err("Native world exceeds its asset byte budget"));
-            }
-            if hash(&raw) != a.sha256 {
-                if super::celestial_bodies::is_celestial_mesh_id(&a.id) {
-                    continue;
-                }
-                return Err(err(format!("Asset digest mismatch: {}", a.id)));
-            }
-            super::admission::check(&a.id, &raw)?;
-            if a.id.contains("terrain") {
-                super::register_terrain_height_grid_from_10d(&raw);
-            }
-            texture_bindings += super::textures::verify_asset(
-                &a.id,
-                &raw,
-                &bundle.scene.textures,
-                &mut material_registry,
-            )?;
-            assets.push(&vibe_resolve::scene_asset_object(a, &raw)?);
-            asset_receipts.push(json!({"id":a.id,"sha256":a.sha256}));
-        }
-        let uploaded = portal_setup.portal.load_scene_assets(&assets)?;
-        regional_assets = Some(assets);
-        let upload_receipt: Value = serde_json::from_str(
-            &js_sys::JSON::stringify(&uploaded)?
-                .as_string()
-                .ok_or(err("Invalid native upload receipt"))?,
+        let static_load =
+            static_scene_load::load_static_scene_assets(&mut portal_setup.portal, &bundle.scene)
+                .await?;
+        total_bytes = static_load.total_bytes;
+        regional_assets = Some(static_load.regional_assets);
+        (
+            static_load.uploaded,
+            static_load.upload_receipt,
+            static_load.asset_receipts,
+            static_load.texture_bindings,
         )
-        .map_err(err)?;
-        (uploaded, upload_receipt, asset_receipts, texture_bindings)
     };
 
     js_sys::Reflect::set(

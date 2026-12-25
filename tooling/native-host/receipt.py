@@ -246,8 +246,49 @@ identity = {
 if a.local_preview:
     identity["identity_kind"] = "local preview build identity"
     identity["qualification"] = "local-preview"
+def _to_yaml(v, indent=0) -> str:
+    pad = "  " * indent
+    if isinstance(v, dict):
+        lines = []
+        for k, val in v.items():
+            ks = str(k)
+            if not ks or any(c in ks for c in "@:#- \t\n\"'[]{},&*!|>%@`"):
+                ks = json.dumps(ks, ensure_ascii=False)
+            if isinstance(val, dict) and val:
+                lines.append(f"{pad}{ks}:")
+                lines.append(_to_yaml(val, indent + 1))
+            elif isinstance(val, list) and val:
+                lines.append(f"{pad}{ks}:")
+                lines.append(_to_yaml(val, indent + 1))
+            else:
+                lines.append(f"{pad}{ks}: {_to_yaml(val, 0)}")
+        return "\n".join(lines)
+    if isinstance(v, list):
+        if not v:
+            return "[]"
+        lines = []
+        for item in v:
+            if isinstance(item, dict) and item:
+                sub = _to_yaml(item, indent + 1).splitlines()
+                lines.append(f"{pad}- {sub[0].lstrip()}")
+                lines.extend(sub[1:])
+            else:
+                lines.append(f"{pad}- {_to_yaml(item, 0)}")
+        return "\n".join(lines)
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if v is None:
+        return "null"
+    if isinstance(v, (int, float)):
+        return str(v)
+    return json.dumps(str(v), ensure_ascii=False)
+
+
 (a.output / "runtime-identity.json").write_text(
     json.dumps(identity, indent=2), encoding="utf-8"
+)
+(a.output / "runtime-identity.q42.yaml").write_text(
+    "%YAML 1.2\n---\n" + _to_yaml(identity) + "\n", encoding="utf-8"
 )
 if a.local_preview:
     print(

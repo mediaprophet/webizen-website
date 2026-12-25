@@ -64,6 +64,10 @@ HEADERS = """\
 /pkg/native-world/runtime-identity.json
   Cache-Control: public, max-age=0, must-revalidate
 
+/pkg/native-world/runtime-identity.q42.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
 /pkg/native-world/*.js
   Cache-Control: public, max-age=0, must-revalidate
 
@@ -79,12 +83,7 @@ HEADERS = """\
 /*.q42
   Content-Type: application/octet-stream
   Accept-Ranges: bytes
-  Cache-Control: public, max-age=31536000, immutable
-
-/publication/*.q42
-  Content-Type: application/octet-stream
-  Accept-Ranges: bytes
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
 
 /*.hmc
   Content-Type: application/octet-stream
@@ -156,7 +155,7 @@ def ignore_filter(directory: str, contents: list[str]) -> set[str]:
         if name in ("__pycache__", ".git", ".preview", "runs") or name.startswith("rustc"):
             ignored.add(name)
             continue
-        if name.endswith((".pyc", ".exe", ".pdb", ".o")):
+        if name.endswith((".pyc", ".py", ".sh", ".ps1", ".bat", ".exe", ".pdb", ".o")):
             ignored.add(name)
             continue
         if name.endswith((".js", ".mjs")) and name != "webizen_world.js":
