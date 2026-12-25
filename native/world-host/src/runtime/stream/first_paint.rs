@@ -105,7 +105,6 @@ pub async fn load_first_paint(
     let declared_vtx: u64 = selected.iter().map(|r| r.vertices).sum();
     compile_first_paint_schedule(identity, &selected, &catalog)?;
 
-    let fetch = FetchRangeService::new(NetworkDisclosureRegistry::new());
     let controller = web_sys::AbortController::new()?;
     let assets = js_sys::Array::new();
     let mut total_bytes = 0usize;
@@ -116,122 +115,144 @@ pub async fn load_first_paint(
     super::super::rdf_diagnostics::with_timeline_mut(|tl| {
         tl.set_expected_total(selected.len());
     });
-    for (n, row) in selected.iter().enumerate() {
-        super::super::rdf_diagnostics::with_timeline_mut(|tl| {
-            tl.record_transfer_downloading(&row.scene_id, &row.url);
-        });
-        super::super::rdf_diagnostics::update_download_indicator_dom();
-        text(
-            "native-world-status",
-            &format!(
-                "Opening the streamed landscape — {} of {}",
-                n + 1,
-                selected.len()
-            ),
-        );
-        let canonical_url = canonicalize_catalog_asset_path(row.url.as_str());
-        let url = canonical_url.as_str();
-        let want = row.sha256.as_str();
-        let limit = 64 * 1024 * 1024;
-        let signal = controller.signal();
-        let (raw, from_cache) = if let Some(cached) = cache_get_verified(url, want).await {
-            (cached, true)
-        } else if url.starts_with('/') && super::super::is_local_dev_host() {
-            fetch.authorize(url).map_err(err)?;
-            let local_attempt = if row.bytes > 0 {
-                match fetch
-                    .get_range(
-                        url,
-                        0,
-                        row.bytes - 1,
-                        FallbackPolicy::FORBIDDEN,
-                        None,
-                        limit,
-                        Some(&signal),
-                    )
-                    .await
-                {
-                    Ok(body) => Ok(body),
-                    Err(_) => fetch
-                        .get_whole_entry(url, limit, None, Some(&signal))
-                        .await
-                        .map_err(err),
-                }
-            } else {
-                fetch
-                    .get_whole_entry(url, limit, None, Some(&signal))
-                    .await
-                    .map_err(err)
-            };
-            let fetched = match local_attempt {
-                Ok(body) => body,
-                Err(local_err) => {
-                    let candidates =
-                        super::super::admission::resolve_asset_candidates(url, want, &allowlist)
-                            .unwrap_or_default();
-                    let mut remote_body = None;
-                    let mut last_err = local_err;
-                    for cand in candidates {
-                        if cand == url {
-                            continue;
-                        }
-                        match fetch_candidate_bytes(&cand, limit, Some(&signal)).await {
-                            Ok(body) => {
-                                remote_body = Some(body);
-                                break;
+    const FIRST_PAINT_BATCH_SIZE: usize = 8;
+    let mut processed = 0usize;
+    for chunk in selected.chunks(FIRST_PAINT_BATCH_SIZE) {
+        let promises = js_sys::Array::new();
+        let slots: Vec<Rc<RefCell<Option<Result<(Vec<u8>, bool), JsValue>>>>> = chunk
+            .iter()
+            .map(|row| {
+                super::super::rdf_diagnostics::with_timeline_mut(|tl| {
+                    tl.record_transfer_downloading(&row.scene_id, &row.url);
+                });
+                let slot = Rc::new(RefCell::new(None));
+                let slot_clone = slot.clone();
+                let canonical_url = canonicalize_catalog_asset_path(row.url.as_str());
+                let want = row.sha256.clone();
+                let row_id = row.scene_id.clone();
+                let row_bytes = row.bytes;
+                let allow = allowlist.clone();
+                let sig = controller.signal();
+                let p = wasm_bindgen_futures::future_to_promise(async move {
+                    let url = canonical_url.as_str();
+                    let limit = 64 * 1024 * 1024;
+                    let res = if let Some(cached) = cache_get_verified(url, &want).await {
+                        Ok((cached, true))
+                    } else if url.starts_with('/') && super::super::is_local_dev_host() {
+                        let lf = FetchRangeService::new(NetworkDisclosureRegistry::new());
+                        let local_attempt = match lf.authorize(url).map_err(err) {
+                            Ok(()) => {
+                                if row_bytes > 0 {
+                                    match lf
+                                        .get_range(
+                                            url,
+                                            0,
+                                            row_bytes - 1,
+                                            FallbackPolicy::FORBIDDEN,
+                                            None,
+                                            limit,
+                                            Some(&sig),
+                                        )
+                                        .await
+                                    {
+                                        Ok(body) => Ok(body),
+                                        Err(_) => lf
+                                            .get_whole_entry(url, limit, None, Some(&sig))
+                                            .await
+                                            .map_err(err),
+                                    }
+                                } else {
+                                    lf.get_whole_entry(url, limit, None, Some(&sig))
+                                        .await
+                                        .map_err(err)
+                                }
                             }
-                            Err(e) => last_err = e,
+                            Err(e) => Err(e),
+                        };
+                        match local_attempt {
+                            Ok(body) => Ok((body, false)),
+                            Err(local_err) => {
+                                let cands =
+                                    super::super::admission::resolve_asset_candidates(url, &want, &allow)
+                                        .unwrap_or_default();
+                                let mut fetched_body = None;
+                                let mut last_err = local_err;
+                                for cand in cands {
+                                    if cand == url {
+                                        continue;
+                                    }
+                                    match fetch_candidate_bytes(&cand, limit, Some(&sig)).await {
+                                        Ok(body) => {
+                                            fetched_body = Some(body);
+                                            break;
+                                        }
+                                        Err(e) => last_err = e,
+                                    }
+                                }
+                                fetched_body.map(|b| (b, false)).ok_or(last_err)
+                            }
                         }
-                    }
-                    match remote_body {
-                        Some(body) => body,
-                        None => {
-                            controller.abort();
-                            return Err(last_err);
+                    } else if url.starts_with('/') {
+                        let raw_cands =
+                            super::super::admission::resolve_asset_candidates(url, &want, &allow)
+                                .unwrap_or_else(|_| vec![url.to_string()]);
+                        let cdn_override = configured_asset_cdn_origin();
+                        let cands = prioritize_asset_candidates(
+                            url,
+                            raw_cands,
+                            cdn_override.as_deref(),
+                            false,
+                        );
+                        let mut fetched_body = None;
+                        let mut last_err = err(format!("Could not stream first-paint asset {row_id}"));
+                        for cand in cands {
+                            match fetch_candidate_bytes(&cand, limit, Some(&sig)).await {
+                                Ok(body) => {
+                                    fetched_body = Some(body);
+                                    break;
+                                }
+                                Err(e) => last_err = e,
+                            }
                         }
-                    }
-                }
-            };
-            (fetched, false)
-        } else if url.starts_with('/') {
-            let raw_candidates =
-                super::super::admission::resolve_asset_candidates(url, want, &allowlist)
-                    .unwrap_or_else(|_| vec![url.to_string()]);
-            let cdn_override = configured_asset_cdn_origin();
-            let candidates = prioritize_asset_candidates(
-                url,
-                raw_candidates,
-                cdn_override.as_deref(),
-                false,
+                        fetched_body.map(|b| (b, false)).ok_or(last_err)
+                    } else {
+                        fetch_candidate_bytes(url, limit, Some(&sig))
+                            .await
+                            .map(|b| (b, false))
+                    };
+                    *slot_clone.borrow_mut() = Some(res);
+                    Ok(JsValue::UNDEFINED)
+                });
+                promises.push(&p);
+                slot
+            })
+            .collect();
+        super::super::rdf_diagnostics::update_download_indicator_dom();
+        let _ = JsFuture::from(js_sys::Promise::all(&promises)).await;
+        for (row, slot) in chunk.iter().zip(slots.into_iter()) {
+            processed += 1;
+            text(
+                "native-world-status",
+                &format!(
+                    "Opening the streamed landscape — {} of {}",
+                    processed,
+                    selected.len()
+                ),
             );
-            let mut fetched_body = None;
-            let mut last_err = err(format!("Could not stream first-paint asset {}", row.scene_id));
-            for cand in candidates {
-                match fetch_candidate_bytes(&cand, limit, Some(&signal)).await {
-                    Ok(body) => {
-                        fetched_body = Some(body);
-                        break;
-                    }
-                    Err(e) => last_err = e,
-                }
-            }
-            let fetched = match fetched_body {
-                Some(body) => body,
-                None => {
+            let canonical_url = canonicalize_catalog_asset_path(row.url.as_str());
+            let url = canonical_url.as_str();
+            let want = row.sha256.as_str();
+            let (raw, from_cache) = match slot
+                .borrow_mut()
+                .take()
+                .unwrap_or_else(|| Err(err("First-paint fetch batch dropped result")))
+            {
+                Ok(v) => v,
+                Err(e) => {
                     controller.abort();
-                    return Err(last_err);
+                    return Err(e);
                 }
             };
-            (fetched, false)
-        } else {
-            let fetched = fetch_candidate_bytes(url, limit, Some(&signal))
-                .await
-                .map_err(|e| {
-                    controller.abort();
-                    e
-                })?;
-            (fetched, false)
-        };
         total_bytes += raw.len();
         if total_bytes as u64 > declared_bytes + 64 * 1024 {
             controller.abort();
@@ -292,8 +313,10 @@ pub async fn load_first_paint(
         for (name, value) in ["r", "g", "b", "a"].iter().zip(colour) {
             js_sys::Reflect::set(&obj, &(*name).into(), &JsValue::from_f64(value as f64))?;
         }
-        assets.push(&obj);
-        asset_receipts.push(json!({"id":id,"sha256":want,"streamed":true}));
+            assets.push(&obj);
+            asset_receipts.push(json!({"id":id,"sha256":want,"streamed":true}));
+            super::sleep_ms(2).await;
+        }
     }
     let mut uploaded = portal.load_scene_assets(&assets)?;
     let mut upload_receipt: Value = serde_json::from_str(

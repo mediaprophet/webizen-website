@@ -41,6 +41,7 @@ pub async fn boot() -> Result<(), JsValue> {
         cartridge_boot::load_boot_cartridges(&canvas, &query).await;
 
     let mut admitted_graph = q42_admit::admit_initial_graph(&canvas, &source).await?;
+    super::vibe_theme::evaluate_and_apply_vibe_theme(&mut admitted_graph.host, &source, &canvas);
     let gpu_timing = query
         .trim_start_matches('?')
         .split('&')
@@ -119,6 +120,7 @@ pub async fn boot() -> Result<(), JsValue> {
         &query,
         &admitted_graph.settings,
         realism_rig_json.as_ref(),
+        &admitted_graph.camera,
     )?;
     super::instances::set_active_instanced_draw_budget(
         super::stream::instanced_draw_budget_for_tier(graphics_init.device_tier.as_str()),
@@ -161,7 +163,7 @@ pub async fn boot() -> Result<(), JsValue> {
     };
 
     let texture_receipts =
-        super::textures::hydrate(&mut portal_setup.portal, &bundle.scene.textures).await?;
+        super::textures::hydrate(&mut portal_setup.portal, &canvas, &bundle.scene.textures).await?;
     if let Some(skipped) = texture_receipts["skipped_count"].as_u64().filter(|&n| n > 0) {
         super::graphics::record_boot_phase(
             "textures-fallback-skipped",
@@ -219,6 +221,10 @@ pub async fn boot() -> Result<(), JsValue> {
             static_load.texture_bindings,
         )
     };
+    portal_init::activate_authored_sky_and_lighting(
+        &mut portal_setup.portal,
+        &admitted_graph.settings,
+    )?;
 
     js_sys::Reflect::set(
         &web_sys::window().unwrap(),

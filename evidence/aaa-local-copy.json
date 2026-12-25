@@ -4,7 +4,7 @@
   "homepage_html_replaced": false,
   "shared_homepage_dependencies_updated": true,
   "external_publication": false,
-  "previous_files_backup": "C:\\github\\webizen-website\\evidence\\prior-local-files\\20261225T132726619199Z",
+  "previous_files_backup": "C:\\github\\webizen-website\\evidence\\prior-local-files\\20261225T141936694844Z",
   "files": [
     {
       "path": "data/ewm/catalog.q42",
@@ -818,8 +818,8 @@
     },
     {
       "path": "native/world-host/Cargo.toml",
-      "bytes": 5219,
-      "sha256": "c8742d467f9100a546b6709629d39ea423f51dccd98b82bffcbc8933b5707190"
+      "bytes": 5534,
+      "sha256": "526f1b248af399de0877625087a5f13067dbd3d26839f6ed888e55388c559ff1"
     },
     {
       "path": "native/world-host/README.md",
@@ -893,8 +893,13 @@
     },
     {
       "path": "native/world-host/src/policy.rs",
-      "bytes": 18512,
-      "sha256": "b4233c631ee8fc4f7b5d3261b600830c038a2dd859de5270fddab658b3940f50"
+      "bytes": 15849,
+      "sha256": "693271fe15bca41babd17840549437be38e740123b581842a0331d1f9342878e"
+    },
+    {
+      "path": "native/world-host/src/policy_tests.rs",
+      "bytes": 3619,
+      "sha256": "c116aa99bcedc62ec8a011585ea523795122e523721c65d9fe2e33dadd978813"
     },
     {
       "path": "native/world-host/src/port_4242_bridge.rs",
@@ -1128,13 +1133,13 @@
     },
     {
       "path": "native/world-host/src/runtime/boot/mod.rs",
-      "bytes": 18883,
-      "sha256": "22d69bdfcfce6814165881373433685efdac2d099ad1e715915bdf49357450c4"
+      "bytes": 19151,
+      "sha256": "eb175d17b3df035f058f699d492fbbb845fa1516d7ca915865960df9c529ac0a"
     },
     {
       "path": "native/world-host/src/runtime/boot/portal_init.rs",
-      "bytes": 11130,
-      "sha256": "c2ee89fbaf88441c045de7307d3c9b5c2e2d540d490db9c35eb77fa3347a666d"
+      "bytes": 11879,
+      "sha256": "a44a1a2f3a6d3bbf7a470499e8a7ed2ab0eaf475cf6a492817366b307e48d579"
     },
     {
       "path": "native/world-host/src/runtime/boot/q42_admit.rs",
@@ -1178,8 +1183,8 @@
     },
     {
       "path": "native/world-host/src/runtime/cartridge_mount.rs",
-      "bytes": 4299,
-      "sha256": "fb481835908bdb16964823dcfefa613ad0c5666b74753b2499258406f4f098b2"
+      "bytes": 4433,
+      "sha256": "5be4a5829b1d436caff5b472c52a9729ff54ea88d83237f78043fb58e0e91a39"
     },
     {
       "path": "native/world-host/src/runtime/catalog/loader.rs",
@@ -2163,8 +2168,8 @@
     },
     {
       "path": "native/world-host/src/runtime/mod.rs",
-      "bytes": 6644,
-      "sha256": "15232918dfe5e1656a9b1f484770417e60643bc5cb8d7502346c79e2df045aef"
+      "bytes": 6671,
+      "sha256": "e6239c83acba163f0eead082b75f415d9bb2ee74be72bb9e0d6207d3375485d6"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/colocated.rs",
@@ -2558,8 +2563,8 @@
     },
     {
       "path": "native/world-host/src/runtime/recovery.rs",
-      "bytes": 8386,
-      "sha256": "5fb6ee7f5f017ab055598c9fd7ea3d61d0c9bc5d27c7f3cb628ff1a7e9eecc77"
+      "bytes": 8442,
+      "sha256": "6eb18e40439149925e4b2c2863574f744687ac80dca0bf489363e298ff854999"
     },
     {
       "path": "native/world-host/src/runtime/scene_q42.rs",
@@ -2658,8 +2663,8 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint.rs",
-      "bytes": 13724,
-      "sha256": "da5eb503390f4a2da311c2128ddda21bcf4125b1464d95ddd9b1fcc0fdaab476"
+      "bytes": 16051,
+      "sha256": "6eebe1f55d65b90c2b74093d2f93eb4736b05d17e2b14eb8cda54499d5eb3cfd"
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint_extras.rs",
@@ -2753,8 +2758,8 @@
     },
     {
       "path": "native/world-host/src/runtime/textures/fetch.rs",
-      "bytes": 7709,
-      "sha256": "3bf97e93e207262c9920180dd01dfb881be317ae49a71582a84c58594d38a373"
+      "bytes": 7793,
+      "sha256": "462e504ade462cbddae16533d1b68db1bf1e7761074ddc20a18d578078dba5a6"
     },
     {
       "path": "native/world-host/src/runtime/textures/mod.rs",
@@ -2950,6 +2955,11 @@
       "path": "native/world-host/src/runtime/ui/vehicle_hud_sync.rs",
       "bytes": 7058,
       "sha256": "eb04eb25337916ccaf09b773885a5a0c31ec9d92ec9a9794208f4cb16a3d440d"
+    },
+    {
+      "path": "native/world-host/src/runtime/vibe_theme.rs",
+      "bytes": 5663,
+      "sha256": "0b925ebf0d1d6a58ecc5c6518c288c5a3a05b1b8bd4591e9b8f5c6c03a8dc2b9"
     },
     {
       "path": "native/world-host/src/runtime/water_apply.rs",
@@ -3173,13 +3183,13 @@
     },
     {
       "path": "site/pkg/native-world/runtime-identity.json",
-      "bytes": 7780,
-      "sha256": "e6d93e209dbbed550cf1e90bd9033b5cd8bdfa6c713316703224f3907ebdd769"
+      "bytes": 5740,
+      "sha256": "653af64a6cdec429a476f2553b5cb39d41a5b6aed687cf0f7e225bdbf0cb5376"
     },
     {
       "path": "site/pkg/native-world/runtime-identity.q42.yaml",
-      "bytes": 6690,
-      "sha256": "f07aab44b61facefd238306e87a930788d91ccdc41a079284c52aa53d0a6459c"
+      "bytes": 4685,
+      "sha256": "625eb64d3d95c2a59ade50810d7053368149d49b399772ce5dc5c46e69c76c53"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
@@ -3189,12 +3199,12 @@
     {
       "path": "site/pkg/native-world/webizen_world.js",
       "bytes": 435257,
-      "sha256": "4ddcfed90ede49580cf5c5689c6f5a110765861157b6958be5633603438a3779"
+      "sha256": "c02ef08611f4ce24253acd4a9dbf858c48b2c0eadfb4133129d81ad76cacd42d"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16106081,
-      "sha256": "a8c32bd66f10d3d9383a9c9e4ebb677c7e9039a63d3e0b8062941b5034b174ec"
+      "bytes": 16191833,
+      "sha256": "7cbf86f0ef2ab718a994f41061f07152291074397b7a679d0d0a3f1152b6b4a4"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
@@ -3218,8 +3228,8 @@
     },
     {
       "path": "site/realms/public-field-atlas.vibe",
-      "bytes": 15432,
-      "sha256": "d81e73e41cbdb1f2fa5bf6df7f66c4c444b6eee315dbb71703fedf62d490794b"
+      "bytes": 16069,
+      "sha256": "14cb8299611ec65e1f858cc211a151fb75da4c09da2532f3abacf2e799efc949"
     },
     {
       "path": "site/terrain-proof.html",
@@ -3228,13 +3238,13 @@
     },
     {
       "path": "site/world/field-study.vibe",
-      "bytes": 15474,
-      "sha256": "e61a0c881fcea73bcd55a99f93a46369d50a0c340b3e43e8d1da22e79a6eb0b7"
+      "bytes": 16128,
+      "sha256": "15bcb7b716d5215e9ca40a3df381f0265ddc53bae73dd92113e5ac955119eac6"
     },
     {
       "path": "site/world/native.css",
-      "bytes": 59085,
-      "sha256": "ac7e27df0f1378ad4d4bacca6d9f6291f1e96b2fe71f851f8a0d8296a2c9d9ab"
+      "bytes": 59091,
+      "sha256": "bd3c45bdb7fd3b213d376db93f5c686eea9892233e6afd7151a0730c340d3969"
     },
     {
       "path": "site/world/terrain-proof.vibe",
@@ -4038,8 +4048,8 @@
     },
     {
       "path": "tooling/native-host/build-receipt.json",
-      "bytes": 94292,
-      "sha256": "589fe1e10c48f94c26496dcc571b3a394926ccd62088ae6abffabab6aa569731"
+      "bytes": 92512,
+      "sha256": "8e5f255d51056c502bba881087c8f52dd3fcb7128dcd208deb73784fef285a97"
     },
     {
       "path": "tooling/native-host/build.ps1",
@@ -4194,7 +4204,7 @@
     {
       "path": "tooling/native-host/receipt.py",
       "bytes": 11801,
-      "sha256": "ea861792207e92a9f33e1f3583b013b75fefb9ba340032183ca684dc245555d6"
+      "sha256": "ecacbedf627158cd68917eaa3965cd517523d2893affec2c490c6f4f35779005"
     },
     {
       "path": "tooling/native-host/resolved-etalon-crates.json",

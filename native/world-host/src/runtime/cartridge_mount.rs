@@ -54,8 +54,10 @@ pub(crate) fn mount_cartridge_bytes_into_world(
         }
         k if k == ContainerKind::VibeScript.as_str() => {
             let src = String::from_utf8(bytes.to_vec()).map_err(err)?;
-            let _ = policy::evaluate(&mut w.host, &src, "world_settings", &[]);
-            w.source = src;
+            let w_ref = &mut *w;
+            let _ = policy::evaluate(&mut w_ref.host, &src, "world_settings", &[]);
+            vibe_theme::evaluate_and_apply_vibe_theme(&mut w_ref.host, &src, &w_ref.canvas);
+            w_ref.source = src;
             Ok(format!("Loaded VibeScript cartridge '{name}' ({} bytes).", bytes.len()))
         }
         k if k == ContainerKind::TenD.as_str() || k == ContainerKind::Hmc.as_str() => {

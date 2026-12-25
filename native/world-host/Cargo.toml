@@ -90,6 +90,24 @@ strip = "symbols"
 [profile.release.package.fips204]
 opt-level = "z"
 
+[profile.release.package.png]
+opt-level = 3
+
+[profile.release.package.fdeflate]
+opt-level = 3
+
+[profile.release.package.miniz_oxide]
+opt-level = 3
+
+[profile.release.package.flate2]
+opt-level = 3
+
+[profile.release.package.sha2]
+opt-level = 3
+
+[profile.release.package.etalon-render]
+opt-level = 2
+
 [profile.release.package.webizen-world-host]
 opt-level = "z"
 

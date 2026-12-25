@@ -132,7 +132,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "42b9698349358c40a68bad88a2f5ffd127e07b5d"
+    "WEBIZEN_ETALON_REV", "cc2d626d5bd3f35b5a5cf0d4f39a35e7ca8ed380"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(

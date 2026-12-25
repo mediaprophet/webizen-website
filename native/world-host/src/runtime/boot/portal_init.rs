@@ -10,41 +10,13 @@ pub(super) struct PortalBootSetup {
     pub(super) enable_temporal_cie_xyz: bool,
 }
 
-pub(super) fn init_portal_for_settings(
-    canvas: &HtmlCanvasElement,
-    graphics_init: &super::super::graphics::GraphicsInit,
-    clamped_w: u32,
-    clamped_h: u32,
-    dpr_changed: bool,
-    gpu_timing: bool,
-    query: &str,
+pub(super) fn activate_authored_sky_and_lighting(
+    portal: &mut QualiaPortal,
     settings: &Value,
-    realism_rig: Option<&Value>,
-) -> Result<PortalBootSetup, JsValue> {
-    let backend = graphics_init.selected_backend.as_deref().unwrap_or("");
-    let mut portal = QualiaPortal::new(canvas.clone())?;
-    portal.set_max_texture_dimension(graphics_init.tier_budget.max_texture_dim);
-    portal.set_camera_far_plane(250_000.0);
-    if dpr_changed {
-        portal.resize(canvas.clone(), clamped_w, clamped_h)?;
-    }
-    portal.set_gpu_pass_timing_enabled(gpu_timing);
-    portal.set_preserve_authored_frame(true);
-    portal.set_tensor_projection_enabled(false);
-    portal.set_ambient_enabled(false);
-    portal.set_camera_near_plane(0.05);
+) -> Result<(), JsValue> {
     portal.set_sky_preset(settings["sky_preset"].as_u64().unwrap_or(1) as u32);
     let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone()).map_err(err)?;
     portal.set_lighting(sun[0], sun[1], sun[2], sun[3], sun[4]);
-    let effective_ev = settings["exposure_ev"]
-        .as_f64()
-        .or_else(|| realism_rig.and_then(|r| r["exposure_ev"].as_f64()));
-    if let Some(ev) = effective_ev {
-        if !ev.is_finite() || !(-8.0..=8.0).contains(&ev) {
-            return Err(err("Invalid Vibe exposure"));
-        }
-        portal.set_exposure_compensation(ev as f32);
-    }
     if let Some(rgb) = settings["sky_colour"].as_array() {
         if rgb.len() != 3 {
             return Err(err("Invalid Vibe sky colour"));
@@ -60,6 +32,55 @@ pub(super) fn init_portal_for_settings(
             .collect::<Result<_, _>>()?;
         portal.set_clear_color(values[0] as f64, values[1] as f64, values[2] as f64, 1.);
     }
+    Ok(())
+}
+
+pub(super) fn init_portal_for_settings(
+    canvas: &HtmlCanvasElement,
+    graphics_init: &super::super::graphics::GraphicsInit,
+    clamped_w: u32,
+    clamped_h: u32,
+    dpr_changed: bool,
+    gpu_timing: bool,
+    query: &str,
+    settings: &Value,
+    realism_rig: Option<&Value>,
+    initial_camera: &crate::policy::Camera,
+) -> Result<PortalBootSetup, JsValue> {
+    let backend = graphics_init.selected_backend.as_deref().unwrap_or("");
+    let mut portal = QualiaPortal::new(canvas.clone())?;
+    portal.set_max_texture_dimension(graphics_init.tier_budget.max_texture_dim);
+    portal.set_camera_far_plane(250_000.0);
+    if dpr_changed {
+        portal.resize(canvas.clone(), clamped_w, clamped_h)?;
+    }
+    portal.set_gpu_pass_timing_enabled(gpu_timing);
+    portal.set_preserve_authored_frame(true);
+    portal.set_tensor_projection_enabled(false);
+    portal.set_ambient_enabled(false);
+    portal.set_camera_near_plane(0.05);
+    // Start in Tron Holodeck mode while assets & textures stream so no blank sky-blue clear flashes.
+    let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone()).map_err(err)?;
+    portal.set_sky_preset(0);
+    portal.set_lighting(sun[0], sun[1], sun[2], 0.0, 0.02);
+    let effective_ev = settings["exposure_ev"]
+        .as_f64()
+        .or_else(|| realism_rig.and_then(|r| r["exposure_ev"].as_f64()));
+    if let Some(ev) = effective_ev {
+        if !ev.is_finite() || !(-8.0..=8.0).contains(&ev) {
+            return Err(err("Invalid Vibe exposure"));
+        }
+        portal.set_exposure_compensation(ev as f32);
+    }
+    let _ = portal.set_camera_target(
+        initial_camera.yaw,
+        initial_camera.pitch,
+        initial_camera.zoom,
+        initial_camera.target[0],
+        initial_camera.target[1],
+        initial_camera.target[2],
+    );
+    let _ = portal.tick(canvas.clone(), 0.016);
     if !settings["environment_fallback"].is_null() || !settings["environment_probes"].is_null() {
         let rgb: [f32; 3] = if settings["environment_fallback"].is_null() {
             [0.; 3]

@@ -58,6 +58,7 @@ mod hyg_star_dome;
 mod space_paths;
 mod space_taxi;
 mod stream;
+pub(crate) mod vibe_theme;
 mod terrain_grid;
 mod textures;
 pub mod tile_region;

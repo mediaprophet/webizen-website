@@ -41,6 +41,7 @@ async fn fetch_texture_batch(batch: &[String]) -> Vec<Result<Vec<u8>, JsValue>> 
 
 pub(in crate::runtime) async fn hydrate(
     portal: &mut QualiaPortal,
+    canvas: &HtmlCanvasElement,
     textures: &[Texture],
 ) -> Result<Value, JsValue> {
     if textures.len() > 128 {
@@ -130,6 +131,7 @@ pub(in crate::runtime) async fn hydrate(
                 "admission_note": admission_note,
             }));
         }
+        let _ = portal.tick(canvas.clone(), 0.016);
     }
     let diagnostic_note = if skipped_count > 0 {
         let msg = format!(

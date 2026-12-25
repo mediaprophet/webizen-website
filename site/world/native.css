@@ -15,7 +15,7 @@
   --text-muted: #c2d1c4;
   font-family: var(--font-sans);
   color: var(--text-main);
-  background: #102922;
+  background-color: #02060d;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }

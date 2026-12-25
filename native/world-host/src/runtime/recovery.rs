@@ -147,7 +147,8 @@ pub(super) async fn recover_graphics_device(state: Shared) {
         }
         if !scene_textures.is_empty() {
             if let Ok(mut w) = state.try_borrow_mut() {
-                let _ = textures::hydrate(&mut w.portal, &scene_textures).await;
+                let w_ref = &mut *w;
+                let _ = textures::hydrate(&mut w_ref.portal, &w_ref.canvas, &scene_textures).await;
             }
         }
         for _ in 0..16 {
