@@ -1065,7 +1065,7 @@ impl VehicleRig {
     /// facing east along the corridor, with the 1980s Jayco Wind-Up Camper positioned
     /// directly behind the rear hitch ball ready to hitch and drive.
     pub fn spawn_campsite() -> Self {
-        // Visual camp soil is the living-world catchment (~4.49 m), not the
+        // Visual camp soil is the spatial field catchment (~4.49 m), not the
         // 2.85 m corridor pad. Wheels use the same datum as walkers and the taxi.
         Self::spawn_at(
             CAMPSITE_SPAWN_X,

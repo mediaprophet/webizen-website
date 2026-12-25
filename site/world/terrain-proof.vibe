@@ -1,6 +1,6 @@
-// The world is authored here and in the Q42 graph. Rust hosts this program;
-// the browser's generated WASM loader does not construct or control the scene.
-module living_world;
+// The reference terrain study is authored here and in the Q42 graph. Rust hosts this program;
+// the browser's generated WASM loader does not build or control the scene.
+module terrain_proof;
 import "vibe:0.1/math" as math;
 
 pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {

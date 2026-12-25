@@ -2,7 +2,7 @@ use super::*;
 use super::stream::selection::unload;
 use std::sync::atomic::AtomicBool;
 
-const CONSTRUCT_GRAPH_VOLUME: &str = "/data/ewm/construct-graph.q42";
+const SPATIAL_GRAPH_VOLUME: &str = "/data/ewm/spatial-graph.q42";
 const DEFAULT_PUBLIC_REALM_VOLUME: &str = "/data/ewm/realms/field-studio-camp.q42";
 const DEFAULT_CAMP_LOGIC_VOLUME: &str = "/data/ewm/camp.q42";
 const DEFAULT_TAXI_PARK_VOLUME: &str = "/data/ewm/space-camp/taxi-park.q42";
@@ -142,7 +142,7 @@ pub(super) fn scene_asset_object(asset: &Asset, raw: &[u8]) -> Result<JsValue, J
 pub async fn boot() -> Result<(), JsValue> {
     super::creation_loader::install(true);
     element("native-world-status", "p")?.set_attribute("role", "status")?;
-    text("native-world-status", "Opening the spatiotemporal place-synthesis manifold…");
+    text("native-world-status", "Initialising QualiaPortal spatial field view…");
     let canvas = element("native-world", "canvas")?.dyn_into::<HtmlCanvasElement>()?;
     let explicit_vibe_attr = canvas
         .get_attribute("data-boot-vibe")
@@ -157,10 +157,10 @@ pub async fn boot() -> Result<(), JsValue> {
         (url, raw)
     } else if let Some(inline_src) = read_inline_realm_vibescript() {
         ("inline:application/vnd.qualia.vibescript".to_string(), inline_src.into_bytes())
-    } else if let Ok(raw) = bytes("/realms/public-construct.vibe", 512 * 1024).await {
-        ("/realms/public-construct.vibe".to_string(), raw)
+    } else if let Ok(raw) = bytes("/realms/public-field-atlas.vibe", 512 * 1024).await {
+        ("/realms/public-field-atlas.vibe".to_string(), raw)
     } else {
-        let fallback = "/world/living-world.vibe".to_string();
+        let fallback = "/world/field-study.vibe".to_string();
         let raw = bytes(&fallback, 512 * 1024).await?;
         (fallback, raw)
     };
@@ -188,15 +188,20 @@ pub async fn boot() -> Result<(), JsValue> {
     let q42_hash = hash(&q42);
     let mut host = PoetSnapshot::default();
     super::knowledge::admit(&mut host, &q42, "publication", "world.q42").map_err(err)?;
-    let mut construct_graph_sha256 = String::new();
-    let mut construct_graph_admitted = false;
-    if let Ok(cg_bytes) = bytes(CONSTRUCT_GRAPH_VOLUME, 4 * 1024 * 1024).await {
-        construct_graph_sha256 = hash(&cg_bytes);
-        construct_graph_admitted = super::knowledge::admit(
+    let spatial_graph_url = canvas
+        .get_attribute("data-spatial-graph")
+        .or_else(|| canvas.get_attribute("data-construct-graph"))
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| SPATIAL_GRAPH_VOLUME.to_string());
+    let mut spatial_graph_sha256 = String::new();
+    let mut spatial_graph_admitted = false;
+    if let Ok(cg_bytes) = bytes(&spatial_graph_url, 4 * 1024 * 1024).await {
+        spatial_graph_sha256 = hash(&cg_bytes);
+        spatial_graph_admitted = super::knowledge::admit(
             &mut host,
             &cg_bytes,
-            "construct-graph",
-            "construct-graph.q42",
+            "spatial-graph",
+            "spatial-graph.q42",
         )
         .is_ok();
     }
@@ -396,7 +401,7 @@ pub async fn boot() -> Result<(), JsValue> {
     }
     if scene_url.ends_with(".json") {
         return Err(err(
-            "JSON scene manifests are retired; point the Construct runtime at a .q42 realm volume and .vibe boot script",
+            "JSON scene manifests are retired; point the spatial field runtime at a .q42 realm volume and .vibe boot script",
         ));
     }
     if !scene_url.ends_with(".q42") {
@@ -420,12 +425,17 @@ pub async fn boot() -> Result<(), JsValue> {
             "cosmos-catalog.q42",
         );
     }
-    if let Ok(construct_dir_bytes) = bytes("/data/ewm/construct-directory.q42", 512 * 1024).await {
+    let spatial_dir_url = canvas
+        .get_attribute("data-spatial-dir")
+        .or_else(|| canvas.get_attribute("data-construct-dir"))
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "/data/ewm/spatial-directory.q42".to_string());
+    if let Ok(spatial_dir_bytes) = bytes(&spatial_dir_url, 512 * 1024).await {
         let _ = super::knowledge::admit(
             &mut host,
-            &construct_dir_bytes,
-            "construct-directory",
-            "construct-directory.q42",
+            &spatial_dir_bytes,
+            "spatial-directory",
+            "spatial-directory.q42",
         );
     }
     let q42_bytes = bytes(&scene_url, 16 * 1024 * 1024).await?;
@@ -826,13 +836,13 @@ pub async fn boot() -> Result<(), JsValue> {
         super::dynamic_world::PermissiveCommonsContractSummary::for_context(
             super::dynamic_world::CommonsUsageContext::PeopleLedCivicsNoCharge,
         );
-    let construct_runtime = json!({
-        "construct_iri": "qualia://construct/webizen",
+    let spatial_runtime = json!({
+        "spatial_iri": "qualia://spatial/webizen",
         "chora_compatible_iri": "qualia://chora/universe",
-        "construct_graph_q42": {
-            "url": CONSTRUCT_GRAPH_VOLUME,
-            "sha256": construct_graph_sha256,
-            "admitted": construct_graph_admitted,
+        "spatial_graph_q42": {
+            "url": spatial_graph_url,
+            "sha256": spatial_graph_sha256,
+            "admitted": spatial_graph_admitted,
         },
         "boot_vibe_origin": source_origin,
         "realm_q42_url": scene_url,
@@ -916,12 +926,12 @@ pub async fn boot() -> Result<(), JsValue> {
     });
     super::rdf_diagnostics::publish_dom_n3(super::now());
     if let Some(win) = web_sys::window() {
-        if let Ok(js_construct) = js_sys::JSON::parse(&construct_runtime.to_string()) {
-            let _ = js_sys::Reflect::set(&win, &"__webizenConstruct".into(), &js_construct);
+        if let Ok(js_spatial) = js_sys::JSON::parse(&spatial_runtime.to_string()) {
+            let _ = js_sys::Reflect::set(&win, &"__webizenSpatial".into(), &js_spatial);
         }
         let _ = js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &initial_shader_js);
     }
-    let receipt = json!({"schema":"webizen.native-world-receipt/v1","construct_runtime":construct_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":scene_graph_receipt,"served_build_identity":runtime_identity,"renderer":backend,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":q42_hash,"q42_rows":graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
+    let receipt = json!({"schema":"webizen.native-world-receipt/v1","spatial_runtime":spatial_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":scene_graph_receipt,"served_build_identity":runtime_identity,"renderer":backend,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":q42_hash,"q42_rows":graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
     let state = Rc::new(RefCell::new(World {
         portal,
         canvas: canvas.clone(),
@@ -1048,7 +1058,7 @@ pub async fn boot() -> Result<(), JsValue> {
         if super::instances::historical_epoch_year().is_some() {
             "1834 · Dr. John Lhotsky's Expedition across the Monaro & Snowy River — no huts, no gaol, no modern vehicles. Use the Epoch & Fire-Ecology bar below to navigate 1834–1866."
         } else {
-            "Explore the world. Your chosen path changes the presentation, never your rights."
+            "Explore the spatial model. Your chosen path changes the presentation, never your rights."
         },
     );
     let lab_world = state.clone();

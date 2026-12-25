@@ -1,9 +1,9 @@
 """Real codec, query, corruption and changed-policy checks; no mock Q42 reader."""
-import copy,hashlib,importlib.util,json,subprocess,unittest,uuid
+import copy,hashlib,importlib.util,json,os,subprocess,unittest,uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('graph_paths',ROOT/'adapters/qualiadb/graph_paths.py');gp=importlib.util.module_from_spec(spec);spec.loader.exec_module(gp)
-HELPER=ROOT/'adapters/qualiadb/q42_web.exe';PUB=ROOT/'publication/generated'
+HELPER=Path(os.environ.get('Q42_WEB_HELPER') or (ROOT/'adapters/qualiadb/q42_web.exe'));PUB=ROOT/'publication/generated'
 spec=importlib.util.spec_from_file_location('publisher',ROOT/'publication/publish.py');publisher=importlib.util.module_from_spec(spec);spec.loader.exec_module(publisher)
 def native(*args):
  r=subprocess.run([str(HELPER),*map(str,args)],capture_output=True,text=True,encoding='utf-8',timeout=30)
@@ -17,7 +17,7 @@ class PublicationTests(unittest.TestCase):
   decoded=native('inspect',self.volume);expected=json.loads((PUB/'triples.json').read_text(encoding='utf-8'));self.assertEqual(sorted(decoded['rows']),sorted(expected));self.assertTrue(decoded['verified_blocks']);self.assertEqual(decoded['version'],4)
  def test_native_places_preserve_vibe_camera_and_position(self):
   layout=json.loads((ROOT/'data/native-world-layout.json').read_text(encoding='utf-8'));rows=native('inspect',self.volume)['rows'];bundle=json.loads((PUB/'publication.json').read_text(encoding='utf-8'))
-  self.assertEqual(layout['source_sha256'],hashlib.sha256((ROOT/'site/world/living-world.vibe').read_bytes()).hexdigest())
+  self.assertEqual(layout['source_sha256'],hashlib.sha256((ROOT/'site/world/field-study.vibe').read_bytes()).hexdigest())
   for place in layout['places']:
    published=next(e for e in bundle['exhibits'] if e['id']==place['id'])
    for key in ('position','camera'):

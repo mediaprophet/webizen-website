@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 // Zero-JSON, No-Login Public Website Realm Boot Script (QualiaDB VibeScript + Q42).
-// Targets `qualia://construct/webizen` (`qualia://chora/universe` compatible) via `/data/ewm/realms/public-construct.q42`.
-module public_construct_realm;
+// Targets `qualia://spatial/webizen` (`qualia://chora/universe` compatible) via `/data/ewm/realms/public-field-atlas.q42`.
+module public_field_atlas_realm;
 import "vibe:0.1/math" as math;
 
 pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
@@ -113,13 +113,13 @@ pure fn scene_positions() -> List {
 
 pure fn realm_boot() -> Record {
     return {
-        construct_iri: "qualia://construct/webizen",
+        spatial_iri: "qualia://spatial/webizen",
         chora_compatible_iri: "qualia://chora/universe",
-        construct_graph_q42: "/data/ewm/construct-graph.q42",
-        realm_id: "public-construct",
-        realm_q42: "/data/ewm/realms/public-construct.q42",
-        manifold_iri: "qualia://construct/webizen/manifold/M2-field-studio",
-        place_uri: "qualia://construct/webizen/field-studio/riparian-creek",
+        spatial_graph_q42: "/data/ewm/spatial-graph.q42",
+        realm_id: "public-field-atlas",
+        realm_q42: "/data/ewm/realms/public-field-atlas.q42",
+        region_iri: "qualia://spatial/webizen/region/M2-field-studio",
+        place_uri: "qualia://spatial/webizen/field-studio/riparian-creek",
         scale_regime: "LocalEnu",
         epistemic_layer: "EMPIRICAL",
         epoch: "present",
@@ -134,7 +134,7 @@ pure fn realm_boot() -> Record {
 pure fn world_settings() -> Record {
     return {
         default_locale: "en-AU",
-        realm_q42: "/data/ewm/realms/public-construct.q42",
+        realm_q42: "/data/ewm/realms/public-field-atlas.q42",
         catchment_owns_window: true,
         marker_height: 3.0,
         marker_sigma: 0.42,

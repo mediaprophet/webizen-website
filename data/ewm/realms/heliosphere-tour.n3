@@ -1,12 +1,12 @@
 # Zero-JSON Public Realm — Heliosphere & Planetary ICRF Tour
 # Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
-<qualia://construct/webizen/realm/heliosphere-tour> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .
-<qualia://construct/webizen/realm/heliosphere-tour> <http://www.w3.org/2000/01/rdf-schema#label> "Heliosphere & Planetary ICRF Tour Realm" .
-<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#constructGraphVolume> "/data/ewm/construct-graph.q42" .
-<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#defaultZone> <qualia://construct/webizen/heliosphere/earth-orbit> .
-<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#orbitalCatalogVolume> "/data/ewm/space-camp/orbital-catalog.q42" .
-<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spaceWeatherVolume> "/data/ewm/space-camp/space-weather-coupling.q42" .
-<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .
+<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .
+<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/2000/01/rdf-schema#label> "Heliosphere & Planetary ICRF Tour Realm" .
+<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .
+<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/heliosphere/earth-orbit> .
+<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#orbitalCatalogVolume> "/data/ewm/space-camp/orbital-catalog.q42" .
+<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spaceWeatherVolume> "/data/ewm/space-camp/space-weather-coupling.q42" .
+<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourA> 1.0 .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourB> 1.0 .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourG> 1.0 .

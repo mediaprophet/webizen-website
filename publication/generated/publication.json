@@ -1,52 +1,52 @@
 {
   "schema": "webizen.publication/v1",
-  "id": "living-world",
+  "id": "field-study",
   "stage": "draft",
   "default_locale": "en-AU",
-  "created_at": "2026-11-16T03:55:36.969543+00:00",
+  "created_at": "2026-12-25T00:31:03.733418+00:00",
   "sources": [
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "data/world.json",
-      "sha256": "e638c60d34c770a6f59e571d991bb1044b3c6b9f4339c822d29e599fefc96afc"
+      "sha256": "304bd32f27cbe54e64ae6b44362a0520a2b7ae085b82241ea9ebeb8a3228ab25"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "site/locales/en-AU.json",
-      "sha256": "1bff769e882004440c4c573a572458d1960277b48c74aaceef17195e59574428"
+      "sha256": "636c8afe4636846e727078ecc5a79041c97a4c63f8b5e4714bfd7ac5d5fc8cd2"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "migration/baseline/modules.json",
-      "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+      "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "data/journey.json",
       "sha256": "66289dccc49b615c7c246c8bdc3b97478426f6a61d2acf06e0078b0e231380c6"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "data/native-world-layout.json",
-      "sha256": "2ea418bf8e23f5df8a6366beb75cd581acdcda9c5bb35efe8232b185e76999ca"
+      "sha256": "1cc0fc263ded5418912807509faabaae2150cc2e6358fc86ee6b3f2d223aeb00"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
-      "path": "site/world/living-world.vibe",
-      "sha256": "1b7842fbba396723a10467c3c5bcf87e4f04f017fd8c21a720dbcb917446f999"
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
+      "path": "site/world/field-study.vibe",
+      "sha256": "e61a0c881fcea73bcd55a99f93a46369d50a0c340b3e43e8d1da22e79a6eb0b7"
     }
   ],
   "runtimes": [
     {
       "id": "native-q42",
       "profile": "native",
-      "version": "qualia-core-db/0.0.41; adapter 548fde84a89bc174",
+      "version": "qualia-core-db/0.0.41; adapter f71be4e1f83f2201",
       "device": null,
       "backend": "native Q42 writer/reader"
     }
@@ -63,9 +63,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -84,9 +84,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -105,9 +105,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -126,9 +126,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -147,9 +147,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -168,9 +168,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -189,9 +189,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -210,9 +210,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -231,9 +231,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -252,9 +252,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -273,9 +273,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -294,9 +294,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -315,9 +315,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -336,9 +336,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -349,17 +349,17 @@
     {
       "schema": "webizen.module/v1",
       "id": "ecopunk",
-      "name": "Ecopunk and living-world work",
-      "purpose": "Environmental systems and living-world experiences",
+      "name": "Ecopunk and ecological modelling",
+      "purpose": "Environmental systems and ecological field studies",
       "difference": "Module-specific comparison awaits source-qualified editorial review.",
       "human_significance": "Part of the human-centric computing ecosystem; detailed human-facing profile is in editorial development.",
       "qualification": "not-yet-qualified",
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -378,9 +378,9 @@
       "sources": [
         {
           "repository": "webizen-website",
-          "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+          "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
           "path": "migration/baseline/modules.json",
-          "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+          "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
         }
       ],
       "capabilities": [],
@@ -401,7 +401,7 @@
         "synth"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         0.0,
         3.3569028586758782,
@@ -431,7 +431,7 @@
         "qualiadb"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         -20.0,
         3.9784226191161283,
@@ -460,7 +460,7 @@
         "webizen-host"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         -17.0,
         3.688931231681775,
@@ -491,7 +491,7 @@
         "vibescript"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         20.0,
         5.666177230070194,
@@ -520,7 +520,7 @@
         "synth"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         -15.0,
         2.16498867324049,
@@ -549,7 +549,7 @@
         "qualiadb"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         17.0,
         4.825541311079283,
@@ -576,16 +576,16 @@
         "webizen"
       ],
       "experiment_id": null,
-      "environment": "living-catchment",
+      "environment": "catchment-field-study",
       "position": [
         -22.0,
         5.4909216892549235,
         28.0
       ],
       "camera": [
-        -32.0,
-        8.900000000254924,
-        44.0
+        -11.0,
+        8.790921689254922,
+        43.0
       ],
       "reading_route": "/publication/reading.html#field-studio",
       "asset_ids": [],
@@ -605,7 +605,7 @@
       "locale": "en-AU",
       "default": true,
       "source_locale": "en-AU",
-      "source_revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "source_revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "direction": "ltr",
       "messages": {
         "brand": {
@@ -615,7 +615,7 @@
           "reviewer": null
         },
         "worldMap": {
-          "value": "Explore the world",
+          "value": "Explore the field model",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -627,7 +627,7 @@
           "reviewer": null
         },
         "about": {
-          "value": "About this world",
+          "value": "About this field study",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -639,13 +639,13 @@
           "reviewer": null
         },
         "headline": {
-          "value": "A living world.\nA human future.",
+          "value": "Human-centric computing.\nFor real places and people.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
         },
         "intro": {
-          "value": "Follow a river. Enter a forest. Discover how a computing ecosystem can serve the people and living world it belongs to.",
+          "value": "Explore an interactive catchment study. Discover how a computing ecosystem can serve real people, communities, and the living world outside the screen.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -729,7 +729,7 @@
           "reviewer": null
         },
         "loading": {
-          "value": "Opening the living world…",
+          "value": "Loading spatial field model…",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -741,7 +741,7 @@
           "reviewer": null
         },
         "river": {
-          "value": "The living river",
+          "value": "The river study",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -771,7 +771,7 @@
           "reviewer": null
         },
         "biology": {
-          "value": "The living body",
+          "value": "Biological systems",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -933,7 +933,7 @@
           "reviewer": null
         },
         "fallback": {
-          "value": "Untranslated passages are shown in English and marked with their language. Translation packs can be added without changing the world.",
+          "value": "Untranslated passages are shown in English and marked with their language. Translation packs can be added without changing the underlying model.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -999,7 +999,7 @@
           "reviewer": null
         },
         "mapIntro": {
-          "value": "One connected catchment. Many ways to understand, create and participate.",
+          "value": "One connected catchment study. Many ways to understand, create and participate.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -1041,7 +1041,7 @@
           "reviewer": null
         },
         "opening": {
-          "value": "Opening…",
+          "value": "Loading…",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -1065,13 +1065,13 @@
           "reviewer": null
         },
         "aboutTitle": {
-          "value": "A world to explore.\nAn ecosystem to understand.",
+          "value": "An authored field model.\nAn ecosystem to understand.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
         },
         "aboutCopy": {
-          "value": "This revised review scene is a continuous, authored natural landscape. The landscape presentation uses Three.js; the local demonstration host executes the current Synth/QualiaDB operations and returns their actual resources and receipts. The terrain is also imported and sealed as a native .10d asset through Synth.",
+          "value": "This catchment study is an authored spatial model rendered natively by QualiaPortal via Rust/WASM over Q42 and VibeScript. The terrain and structures are imported and sealed as native .10d and .hmc assets through Synth.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -1101,7 +1101,7 @@
           "reviewer": null
         },
         "canopyBody": {
-          "value": "A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The world is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope.",
+          "value": "A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The scene is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -1149,7 +1149,7 @@
           "reviewer": null
         },
         "field-studioBody": {
-          "value": "A gold 2012–13 Volkswagen Passat wagon with a streamlined charcoal roof box, a 1980 Jayco wind-up camper, two three-panel solar arrays and one two-panel array on the ground, and a Starlink Mini on the camper roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models.",
+          "value": "A gold 2013 Volkswagen Passat wagon, a 1980 Jayco wind-up camper, solar panels on the ground and a Starlink Mini on the roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models.",
           "language": "en-AU",
           "review_state": "draft",
           "reviewer": null
@@ -1163,15 +1163,15 @@
   "observers": [],
   "migrations": [],
   "graph": {
-    "uri": "/publication/world-d8d19492c1e6e4a0.q42",
-    "sha256": "71d716c6301ed57f3f2370e08ca19b7a64bc8312f6d0a97f7594d0a3ec863423",
+    "uri": "/publication/world-59fd421e74eb7b0f.q42",
+    "sha256": "bf2d3065867b01631c56f812794505525df4bc021294d8e754def944a04a359e",
     "format": "q42",
     "reader_identity": "qualia_core_db::q42_volume::Q42Volume",
     "roundtrip_evidence": {
       "kind": "runtime",
       "uri": "/publication/q42-receipt.json",
-      "sha256": "c17856236556b13cc0bb69bce0beee5e76667de05690b6c2a8436eda1f2df90a",
-      "observed_at": "2026-11-16T03:55:36.969543+00:00"
+      "sha256": "2ddec6271bd136245a9abcdb8562e03158c16dee16c1259cd92ed45229cd06ee",
+      "observed_at": "2026-12-25T00:31:03.733418+00:00"
     }
   }
 }

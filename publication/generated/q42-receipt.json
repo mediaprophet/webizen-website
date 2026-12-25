@@ -1,12 +1,12 @@
 {
   "schema": "webizen.q42-publication-evidence/v1",
-  "observed_at": "2026-11-16T03:55:36.969543+00:00",
-  "canonical_triples_sha256": "d8d19492c1e6e4a08d94b05c8d3e6355d4f56b7fe26d8f0156e09234e5164eb8",
-  "q42_uri": "/publication/world-d8d19492c1e6e4a0.q42",
-  "q42_sha256": "71d716c6301ed57f3f2370e08ca19b7a64bc8312f6d0a97f7594d0a3ec863423",
-  "q42_bytes": 17092,
-  "replay_uri": "/publication/replay-df659ce22376.q42",
-  "replay_sha256": "ae322bd1727c74256eb03c26ce27df3cf3b8f4ad5b8aa73f605d8884c81665fe",
+  "observed_at": "2026-12-25T00:31:03.733418+00:00",
+  "canonical_triples_sha256": "59fd421e74eb7b0f674d48ffca5844c68b1a7e378cd5cd66d3d702882d20c1a5",
+  "q42_uri": "/publication/world-59fd421e74eb7b0f.q42",
+  "q42_sha256": "bf2d3065867b01631c56f812794505525df4bc021294d8e754def944a04a359e",
+  "q42_bytes": 17006,
+  "replay_uri": "/publication/replay-e58255cfde95.q42",
+  "replay_sha256": "28057963a9f1efc8ea73337c0fbb9a9144faa5c9c0de4e5d5b9a9fd64c4162f9",
   "strict_replay_verified": false,
   "canonical_replay_equal": true,
   "native_byte_replay_note": "QualiaDB UnifiedVolumeBuilder records current timestamps in the DAG and header; native bytes are not expected to replay identically. No header/DAG bytes are rewritten.",
@@ -26,44 +26,44 @@
     "verified_blocks": true,
     "total_quins": 215
   },
-  "adapter_binary_sha256": "548fde84a89bc17435c9ce91fe591a5bf60b759f353e843daa494a9ff1c37dca",
+  "adapter_binary_sha256": "f71be4e1f83f22019b215885f2535e8307864ea0467f652deaf9c4ec0b024921",
   "scope": "Authored public website entities; no personal data or authority grants; actual QualiaDB codec/reader, native token hashing and embedded lexicon.",
   "sources": [
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "data/world.json",
-      "sha256": "e638c60d34c770a6f59e571d991bb1044b3c6b9f4339c822d29e599fefc96afc"
+      "sha256": "304bd32f27cbe54e64ae6b44362a0520a2b7ae085b82241ea9ebeb8a3228ab25"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "site/locales/en-AU.json",
-      "sha256": "1bff769e882004440c4c573a572458d1960277b48c74aaceef17195e59574428"
+      "sha256": "636c8afe4636846e727078ecc5a79041c97a4c63f8b5e4714bfd7ac5d5fc8cd2"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "migration/baseline/modules.json",
-      "sha256": "7ed5d505cafafad35af5959a9fbf82c2b720e541c967019097fbc3556e1d10b1"
+      "sha256": "d71c1b66fc0677fac4b6c326179164856e9672414dad3d3c26a3956d7c6897d1"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "data/journey.json",
       "sha256": "66289dccc49b615c7c246c8bdc3b97478426f6a61d2acf06e0078b0e231380c6"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
       "path": "data/native-world-layout.json",
-      "sha256": "2ea418bf8e23f5df8a6366beb75cd581acdcda9c5bb35efe8232b185e76999ca"
+      "sha256": "1cc0fc263ded5418912807509faabaae2150cc2e6358fc86ee6b3f2d223aeb00"
     },
     {
       "repository": "webizen-website",
-      "revision": "content-sha256:3600db5e2d8c1fda885aac4e7d0ecf47ce590e130e537d77a35c042e87768f9e",
-      "path": "site/world/living-world.vibe",
-      "sha256": "1b7842fbba396723a10467c3c5bcf87e4f04f017fd8c21a720dbcb917446f999"
+      "revision": "content-sha256:14af5e5b385436f148616b01b69221ffb918dae1c991a22be053fb8fb7561613",
+      "path": "site/world/field-study.vibe",
+      "sha256": "e61a0c881fcea73bcd55a99f93a46369d50a0c340b3e43e8d1da22e79a6eb0b7"
     }
   ],
   "journey": {

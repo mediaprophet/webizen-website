@@ -5,7 +5,7 @@ Outputs under C:/github/webizen-website:
   - production/civics-kit/<slug>.hmc (all 50 poiesis kit leaf HMCs)
   - data/ewm/civics-grounds/place.{n3,q42}
   - production/zones/community-grounds.hmc
-  - data/ewm/construct-directory.{n3,q42}
+  - data/ewm/spatial-directory.{n3,q42}
 
 Copyright (c) 2026 Timothy Charles Holborn.
 Licensed under CC BY-NC-ND 4.0.
@@ -32,8 +32,8 @@ KIT_Q42_EXPECTED_SHA256 = "79ffab9a3eb0168b79365513d68236e80cae0229247d4f0b1cfcf
 CIVICS_KIT_OUT = ROOT / "production" / "civics-kit"
 GROUNDS_DIR = ROOT / "data" / "ewm" / "civics-grounds"
 ZONES_OUT = ROOT / "production" / "zones"
-CONSTRUCT_N3 = ROOT / "data" / "ewm" / "construct-directory.n3"
-CONSTRUCT_Q42 = ROOT / "data" / "ewm" / "construct-directory.q42"
+CONSTRUCT_N3 = ROOT / "data" / "ewm" / "spatial-directory.n3"
+CONSTRUCT_Q42 = ROOT / "data" / "ewm" / "spatial-directory.q42"
 
 BUNDLE_MAGIC = b"QBDL"
 BUNDLE_VERSION = 1
@@ -586,8 +586,8 @@ def build_community_grounds_place(dims: dict[str, dict]) -> dict:
         "@prefix rel:    <https://webizen.au/relation/> .",
         "@prefix zone:   <https://webizen.au/zones/community-grounds#> .",
         "",
-        "<qualia://construct/webizen/cotter-corridor/community-grounds>",
-        "    a ocs:ConstructZone, made:CivicsFacility ;",
+        "<qualia://spatial/webizen/cotter-corridor/community-grounds>",
+        "    a ocs:SpatialZone, made:CivicsFacility ;",
         '    rdfs:label "Community Grounds & Cotter River Reach" ;',
         '    dct:title "Cotter Corridor — Community Grounds Compositional Zone" ;',
         '    ocs:httpsRoute "/p/cotter-corridor/community-grounds/" ;',
@@ -698,24 +698,24 @@ def build_construct_directory() -> dict:
         "@prefix ocs:  <https://webizen.au/ontology/ocs#> .",
         "@prefix rel:  <https://webizen.au/relation/> .",
         "",
-        "<qualia://construct/webizen>",
-        "    a ocs:ConstructDirectory ;",
-        '    rdfs:label "The Construct · Webizen Zone Directory" ;',
-        '    dct:title "Canonical qualia://construct/webizen Place & Zone Directory" ;',
+        "<qualia://spatial/webizen>",
+        "    a ocs:SpatialDirectory ;",
+        '    rdfs:label "Webizen Spatial Field Zone Directory" ;',
+        '    dct:title "Canonical qualia://spatial/webizen Place & Zone Directory" ;',
         f'    ocs:zoneCount "{len(zones)}"^^xsd:integer ;',
     ]
     for slug, *_ in zones:
-        lines.append(f"    ocs:hasZone <qualia://construct/webizen/{slug}> ;")
+        lines.append(f"    ocs:hasZone <qualia://spatial/webizen/{slug}> ;")
     lines[-1] = lines[-1].rstrip(" ;") + " ."
     lines.append("")
 
     for slug, manifold, hmc_url, spawn, yaw, regime, epoch, label in zones:
-        uri = f"qualia://construct/webizen/{slug}"
+        uri = f"qualia://spatial/webizen/{slug}"
         route = f"/p/{slug}/"
         lines.extend(
             [
                 f"<{uri}>",
-                "    a ocs:ConstructZone ;",
+                "    a ocs:SpatialZone ;",
                 f'    rdfs:label "{label}" ;',
                 f'    ocs:zoneSlug "{slug}" ;',
                 f'    ocs:httpsRoute "{route}" ;',

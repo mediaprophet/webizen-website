@@ -1,8 +1,8 @@
 {
   "schema": "webizen.native-world-build/v1",
-  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
   "binding_generator": "wasm-bindgen 0.2.129",
-  "binding_generator_sha256": "7923ed91d8ece7a2986dc5de9395bff2a8e5cae483330b13d0ec97a955b0e351",
+  "binding_generator_sha256": "b7cc5e9282c004b725a38748586449f961137ab733f4fa8e1b6e4ee864d8a771",
   "source_files": [
     {
       "path": "native/world-host/src/camera_boundary.rs",
@@ -30,7 +30,7 @@
     },
     {
       "path": "native/world-host/src/policy.rs",
-      "sha256": "2cc68acf3a8c05c1c1784b368cc7e11084112be3f3f1495b08add05d5894b077"
+      "sha256": "b4233c631ee8fc4f7b5d3261b600830c038a2dd859de5270fddab658b3940f50"
     },
     {
       "path": "native/world-host/src/port_4242_bridge.rs",
@@ -38,7 +38,7 @@
     },
     {
       "path": "native/world-host/src/port_4242_bridge_tests.rs",
-      "sha256": "12e205a0786e6e99e9ad4e1b4685b024055c28ee3276ca37f439b44b4a70da64"
+      "sha256": "7c50e7d36f24a30328fd9ad7657688b383923f948c52d23945d5ed8f6058cbd6"
     },
     {
       "path": "native/world-host/src/port_4242_native_client.rs",
@@ -70,11 +70,11 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map.rs",
-      "sha256": "dd745bea3faa337a8dcb2e3e45534ba5f0369a064904c858aca591f1957ba6a5"
+      "sha256": "85742e68488cf538a1daf687a31f2cea0490803aeaf58fb02a0dfe2d98402c7f"
     },
     {
       "path": "native/world-host/src/runtime/boot.rs",
-      "sha256": "f462d33f5b4273e154136b2241273dfcd2395cd936bf487b023999cc52a22132"
+      "sha256": "b080d94854cb889f9f38ca5f5026c9ef9106031d0c8c04ef83b1e41f053d7b15"
     },
     {
       "path": "native/world-host/src/runtime/camera_director.rs",
@@ -106,7 +106,7 @@
     },
     {
       "path": "native/world-host/src/runtime/creation_loader.rs",
-      "sha256": "e938ab3b1287afa3df8bcc2a003fe7aa55dc5e1f8000814b559b321a1217c243"
+      "sha256": "c7cb1233c044b7550d1a85d04bd805f3b2907932308a3b8de305c64f12454a25"
     },
     {
       "path": "native/world-host/src/runtime/drive_region.rs",
@@ -114,7 +114,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world.rs",
-      "sha256": "329f717e8fb7db73b97d098c33f1e737104d4b186fc580b62ab857cd318710db"
+      "sha256": "eecf24771d76e9c36726e31f2336feacaf6df5d0709c48136ca855f8529815eb"
     },
     {
       "path": "native/world-host/src/runtime/epistemic_grid.rs",
@@ -122,7 +122,7 @@
     },
     {
       "path": "native/world-host/src/runtime/explorer_ui.rs",
-      "sha256": "c27078ce7dcedccaedc7bf4cd54e56c523e6662f84a43138fc4fa16d9b5f2768"
+      "sha256": "7b56c59f60cc687eadf2ddb20868a7ecc91cb95b6d44b5cea16f69587dbd75b3"
     },
     {
       "path": "native/world-host/src/runtime/frame_telemetry.rs",
@@ -150,7 +150,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader.rs",
-      "sha256": "cc8add437266a4ad687299bb055087bff433e2a54ba7260025cf1eb107467bac"
+      "sha256": "5d3b87acf71a9627b2cfcc78228b64608d943187c244b46af8f59fccc8428d22"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome.rs",
@@ -166,7 +166,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/civics_kit_hud.rs",
-      "sha256": "a4790e89bbb69a1a85490b67b9adb740960e97d6f8ef12acc05c02f1d8c33121"
+      "sha256": "24e2774bd0009504f17f2dd9766976185787858625f75e5ef563554028c40000"
     },
     {
       "path": "native/world-host/src/runtime/instruments/data.rs",
@@ -206,7 +206,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species.rs",
-      "sha256": "fbac5828197b42c5bfcc77daa41026dd2025d71721a844f6214acb6ef2a541d1"
+      "sha256": "27081a799b81504f30cb689bc7cd4e856f0e64f3891adcf6309f2c9fce89fa9b"
     },
     {
       "path": "native/world-host/src/runtime/instruments/star_taxi_hud.rs",
@@ -234,7 +234,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion.rs",
-      "sha256": "ffea53af13407a5161b1b181360e94630620ddfe640b088a48f2aea6eb26af9f"
+      "sha256": "64f2ba7c7968462e9c606b7f861a5d656b670f5a67dca9f8944bcaf1baf229b1"
     },
     {
       "path": "native/world-host/src/runtime/macros.rs",
@@ -246,7 +246,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play.rs",
-      "sha256": "2ea64a3fb42955e98e96a57500fd6f591c4ebeee221b71d14320e3a5c5809d16"
+      "sha256": "fc020d965dab977e3e0f0f898e56ba6c63c09ab5de66f8f2edcfb4051b7b06d8"
     },
     {
       "path": "native/world-host/src/runtime/plenum_actor.rs",
@@ -330,15 +330,15 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/reference.rs",
-      "sha256": "ec9325a9a1ba5f8faddc009b944db8f527a95c169fc071797f07a9c564332590"
+      "sha256": "f1adbe0150e1fdbba84bbba6ec9fe8baf1b9af2cad0feeaa5dfb583c3c6cd59d"
     },
     {
       "path": "native/world-host/src/runtime/ui.rs",
-      "sha256": "30b9d5424208296f4a7493008fedad50b191591f031d902b95e789330e70163a"
+      "sha256": "289fd015d90315f70c8d5db2db5204dcce7f5d65261764ac2be9e29ec484b232"
     },
     {
       "path": "native/world-host/src/runtime/vehicle.rs",
-      "sha256": "43e927424b575cae7632b2022b6aef93948da9b630df04f7b88ecc13a5b3f4b7"
+      "sha256": "12303796092fcb25f0b8fd0475085af71849582499f9979c2630fe7ae72f7593"
     },
     {
       "path": "native/world-host/src/runtime/vehicle_camera.rs",
@@ -367,22 +367,22 @@
     {
       "path": "site/pkg/native-world/webizen_world.js",
       "bytes": 431018,
-      "sha256": "d3692f049310a30df8261982665f3ed7187a8c3c2d44fc688a00093a8fddb5d1"
+      "sha256": "0e8340d75cc59e7ea3e94873a96da2d5ebe7ab4f6d04b45bf4c55493f30a5796"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 15028897,
-      "sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41"
+      "bytes": 15855297,
+      "sha256": "d53c94e2aa42444dbe4e93313e4c645a797fdac539cf001367adaa7abeda7904"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
       "bytes": 152970,
-      "sha256": "0daf3bf4962e233abb80d2f4a1b25377bd8e018bbdf85bc145f89fa381ea6205"
+      "sha256": "dd7e2beb3721d1f79c3bb27bbe786f64e5eb83d2f993429ffe243b7d7407aac9"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
       "bytes": 47160,
-      "sha256": "cf4ed4b90abf90251a68869a6741e421db7155d21886ffa4d2ba4f98de9feae3"
+      "sha256": "8dc0f4bc0b99b6c2d7124708113d2e6148e28769f40b836915bdc4796a275b83"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -391,17 +391,17 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 15028897,
-      "sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41"
+      "bytes": 15855297,
+      "sha256": "d53c94e2aa42444dbe4e93313e4c645a797fdac539cf001367adaa7abeda7904"
     },
-    "generated_loader_sha256": "d3692f049310a30df8261982665f3ed7187a8c3c2d44fc688a00093a8fddb5d1",
-    "host_source_fingerprint": "f821e88985613f37de797ec8e07024b38ab33eb5ef954c719e5e83df1598ca29",
+    "generated_loader_sha256": "0e8340d75cc59e7ea3e94873a96da2d5ebe7ab4f6d04b45bf4c55493f30a5796",
+    "host_source_fingerprint": "424dd5238bef1cafb134c026f2a04cd87af567f96b6f609f63c23976f1c8c691",
     "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
       "revision": "0660aca026f64c08efc847c2274e6038309fb7ad",
       "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 0660aca026f64c08efc847c2274e6038309fb7ad",
-      "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
+      "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
       "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
       "resolved_crates": [
         {
@@ -554,17 +554,17 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "5538db1287dc3d7478ee1ae3841fb53ba8bc2598",
+      "revision": "a6653443cf2c9b393fdaacf8599452743f7cb432",
       "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "9108fe1c226884411100666ba1ddd997ca7d57c0c3e494d162b79121272fe6e6",
+      "source_fingerprint": "e3cf8d6bb4b09ea9a7dfd54f3277485fd42faae553158c3a1a3ae542a7ea43f0",
       "source_file_count": 4110
     },
-    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
   },
   "qualified_bundle": {
-    "path": "site/pkg/native-world/qualified/d73d1ef69ee4a111118595ce5bab5c467250dc9bf00bb867488505dde0357077",
-    "identity_sha256": "d73d1ef69ee4a111118595ce5bab5c467250dc9bf00bb867488505dde0357077",
+    "path": "site/pkg/native-world/qualified/fea449378dc590cd0fb56b6afe6babace4730d191d3198e883fe87172c6893ac",
+    "identity_sha256": "fea449378dc590cd0fb56b6afe6babace4730d191d3198e883fe87172c6893ac",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

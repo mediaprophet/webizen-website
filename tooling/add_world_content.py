@@ -16,6 +16,7 @@ License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import json
 import math
@@ -41,7 +42,7 @@ GEOSPATIAL_LAYERS_JSON = DATA_EWM / "geospatial-layers.json"
 WORLD_TILES_JSON = DATA_EWM / "world-tiles.json"
 BUILD_WORLD_TILES_PY = ROOT / "tooling" / "build_world_tiles.py"
 VALIDATE_SCHEMAS_PY = ROOT / "tooling" / "validate_open_world_schemas.py"
-Q42_HELPER = ROOT / "adapters" / "qualiadb" / "q42_web.exe"
+Q42_HELPER = Path(os.environ.get("Q42_WEB_HELPER") or (ROOT / "adapters" / "qualiadb" / "q42_web.exe"))
 
 CLOUDFLARE_LIMIT_BYTES = 25 * 1024 * 1024  # 26,214,400 bytes hard Cloudflare Pages ceiling
 SCHEMA_ARTIFACT_MAX_BYTES = 25165824       # 24 MiB ceiling pinned in JSON schemas

@@ -35,7 +35,7 @@
       "drape_3d_terrain": false,
       "pin_category": "heritage",
       "bounds_wgs84": [149.06, -35.3, 149.08, -35.28],
-      "attribution": "Webizen Living World Place Index (Southern Tablelands)",
+      "attribution": "Webizen Spatial Field Place Index (Southern Tablelands)",
       "licence": "CC BY-NC-ND 4.0",
       "cache_ttl_hours": 168
     },

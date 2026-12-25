@@ -377,12 +377,12 @@
   [
     "https://webizen.au/module/ecopunk",
     "https://webizen.au/relation/purpose",
-    "\"Environmental systems and living-world experiences\""
+    "\"Environmental systems and ecological field studies\""
   ],
   [
     "https://webizen.au/module/ecopunk",
     "https://webizen.au/relation/title",
-    "\"Ecopunk and living-world work\""
+    "\"Ecopunk and ecological modelling\""
   ],
   [
     "https://webizen.au/module/etalon",
@@ -697,7 +697,7 @@
   [
     "https://webizen.au/world/biology",
     "https://webizen.au/relation/title",
-    "\"The living body\""
+    "\"Biological systems\""
   ],
   [
     "https://webizen.au/world/canopy",
@@ -707,7 +707,7 @@
   [
     "https://webizen.au/world/canopy",
     "https://webizen.au/relation/description",
-    "\"A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The world is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope.\""
+    "\"A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The scene is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope.\""
   ],
   [
     "https://webizen.au/world/canopy",
@@ -837,12 +837,12 @@
   [
     "https://webizen.au/world/field-studio",
     "https://webizen.au/relation/camera",
-    "[-32.0,8.900000000254924,44.0]"
+    "[-11.0,8.790921689254922,43.0]"
   ],
   [
     "https://webizen.au/world/field-studio",
     "https://webizen.au/relation/description",
-    "\"A gold 2012–13 Volkswagen Passat wagon with a streamlined charcoal roof box, a 1980 Jayco wind-up camper, two three-panel solar arrays and one two-panel array on the ground, and a Starlink Mini on the camper roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models.\""
+    "\"A gold 2013 Volkswagen Passat wagon, a 1980 Jayco wind-up camper, solar panels on the ground and a Starlink Mini on the roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models.\""
   ],
   [
     "https://webizen.au/world/field-studio",
@@ -1072,6 +1072,6 @@
   [
     "https://webizen.au/world/river",
     "https://webizen.au/relation/title",
-    "\"The living river\""
+    "\"The river study\""
   ]
 ]

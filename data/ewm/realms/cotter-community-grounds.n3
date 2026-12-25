@@ -1,11 +1,11 @@
 # Zero-JSON Public Realm — Cotter Corridor & Community Grounds (5-Epoch REQ-CIVICS-001)
 # Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
-<qualia://construct/webizen/realm/cotter-community-grounds> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .
-<qualia://construct/webizen/realm/cotter-community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Corridor & Community Grounds Realm" .
-<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#constructGraphVolume> "/data/ewm/construct-graph.q42" .
-<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#defaultZone> <qualia://construct/webizen/cotter-corridor/community-grounds> .
-<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#zoneBundleUrl> "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
-<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .
+<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .
+<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Corridor & Community Grounds Realm" .
+<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .
+<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/cotter-corridor/community-grounds> .
+<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#zoneBundleUrl> "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .
+<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourA> 1.0 .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourB> 1.0 .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourG> 1.0 .

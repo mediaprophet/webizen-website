@@ -4,7 +4,7 @@ N3 is the producer RDF. Visitors never read N3. q42_web.exe seals
 taxi-park.q42 (Q42VOL v4). attest.exe hash-compares before copy into
 production/space-camp/. HTTP Range whole-entry static .10d.
 
-Does not write first-paint.json, catalog.rs, living-world.vibe,
+Does not write first-paint.json, catalog.rs, field-study.vibe,
 packages/current.json, destinations.n3, charted-path.n3, or space-paths.q42.
 Four-tuple stays 24. streaming.default stays false. inner_ranges stays false.
 Taxi is not a VehicleDescriptor. No JSON or JS under data/ewm/space-camp or

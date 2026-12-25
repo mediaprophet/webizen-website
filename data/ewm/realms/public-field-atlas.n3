@@ -1,11 +1,11 @@
-# Zero-JSON Public Construct Entry Realm — qualia://construct/webizen
+# Zero-JSON Public Spatial Field Atlas Realm — qualia://spatial/webizen
 # Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
-<qualia://construct/webizen/realm/public-construct> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .
-<qualia://construct/webizen/realm/public-construct> <http://www.w3.org/2000/01/rdf-schema#label> "The Construct — Public Entry Realm" .
-<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#constructGraphVolume> "/data/ewm/construct-graph.q42" .
-<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#defaultZone> <qualia://construct/webizen/field-studio/riparian-creek> .
-<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .
-<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#sanctuaryStagingMount> <sanctuary://qap/staging/collected> .
+<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .
+<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/2000/01/rdf-schema#label> "Webizen Public Spatial Field Atlas" .
+<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .
+<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/field-studio/riparian-creek> .
+<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .
+<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#sanctuaryStagingMount> <sanctuary://qap/staging/collected> .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourA> 1.0 .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourB> 1.0 .
 <https://webizen.au/scene/asset/biology--helix-gold> <https://webizen.au/relation/colourG> 1.0 .

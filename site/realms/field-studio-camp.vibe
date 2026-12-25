@@ -112,13 +112,13 @@ pure fn scene_positions() -> List {
 
 pure fn realm_boot() -> Record {
     return {
-        construct_iri: "qualia://construct/webizen",
+        spatial_iri: "qualia://spatial/webizen",
         chora_compatible_iri: "qualia://chora/universe",
-        construct_graph_q42: "/data/ewm/construct-graph.q42",
+        spatial_graph_q42: "/data/ewm/spatial-graph.q42",
         realm_id: "field-studio-camp",
         realm_q42: "/data/ewm/realms/field-studio-camp.q42",
-        manifold_iri: "qualia://construct/webizen/manifold/M2-field-studio",
-        place_uri: "qualia://construct/webizen/field-studio/riparian-creek",
+        region_iri: "qualia://spatial/webizen/region/M2-field-studio",
+        place_uri: "qualia://spatial/webizen/field-studio/riparian-creek",
         scale_regime: "LocalEnu",
         epistemic_layer: "EMPIRICAL",
         epoch: "present",

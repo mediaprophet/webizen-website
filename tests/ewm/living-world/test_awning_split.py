@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-VIBE = ROOT / "site/world/living-world.vibe"
+VIBE = ROOT / "site/world/field-study.vibe"
 RECIPE = ROOT / "production/native-world/recipes/field-studio-operator.vibe"
 WORKING = ROOT / "production/native-world/working/field-studio-operator"
 RUNTIME = ROOT / "native/world-host/src/runtime.rs"

@@ -32,7 +32,7 @@ def validate_journey(value):
 
 SOURCE_LINK_LABELS={
  '/source/domains-solvers.html':'Domains & solvers',
- '/source/playground/living-world-showcase.html':'Living-world showcase',
+ '/source/playground/living-world-showcase.html':'Catchment model showcase',
  '/source/graph.html':'Knowledge graph',
  '/source/agreement-instruments.html':'Agreement instruments',
  '/source/agreement-ledger.html':'Agreement ledger',
@@ -41,7 +41,7 @@ SOURCE_LINK_LABELS={
  '/source/emf-qac-showcase.html':'EMF & QAC showcase',
  '/source/vision-showcase.html':'Vision showcase',
  '/source/benchmark.html':'Benchmarks',
- '/source/playground/anatomy.html':'Living anatomy',
+ '/source/playground/anatomy.html':'Anatomical models',
 }
 def render_reading_html(entities):
  def link_label(href,idx):
@@ -55,7 +55,7 @@ def render_reading_html(entities):
   anchors=' · '.join('<a href="'+html.escape(link)+'">'+html.escape(link_label(link,i))+'</a>' for i,link in enumerate(links))
   links_html='<p>'+anchors+'</p>' if anchors else ''
   sections.append('<section id="'+html.escape(e['id'])+'"><h2>'+html.escape(e['title'])+'</h2><p>'+html.escape(e['description'])+'</p>'+links_html+'</section>')
- return '<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Living-world publication</title><style>body{font:18px/1.7 system-ui;max-width:850px;margin:auto;padding:2rem;color:#203c32;background:#f3efdf}section{margin:3rem 0}a{color:#15594e}</style><main><a href="/">Return to the world</a><h1>A living world, shared understanding</h1>'+''.join(sections)+'</main></html>'
+ return '<!doctype html><html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webizen — Field study publication</title><style>body{font:18px/1.7 system-ui;max-width:850px;margin:auto;padding:2rem;color:#203c32;background:#f3efdf}section{margin:3rem 0}a{color:#15594e}</style><main><a href="/">Return to spatial view</a><h1>Human-centric computing, shared understanding</h1>'+''.join(sections)+'</main></html>'
 def decoded_journey(rows):
  """Project allowlisted chapter data exclusively from real native decoded terms."""
  index={}
@@ -88,7 +88,7 @@ def publish(website,baseline,out,helper,journey_path=None):
  world_path=website/'data/world.json';locale_path=website/'site/locales/en-AU.json';modules_path=baseline/'modules.json'
  world=json.loads(world_path.read_text(encoding='utf-8'));language=json.loads(locale_path.read_text(encoding='utf-8'));modules=json.loads(modules_path.read_text(encoding='utf-8'))['modules']
  journey_path=Path(journey_path or website/'data/journey.json');journey=validate_journey(json.loads(journey_path.read_text(encoding='utf-8')))
- layout_path=website/'data/native-world-layout.json';vibe_path=website/'site/world/living-world.vibe'
+ layout_path=website/'data/native-world-layout.json';vibe_path=website/'site/world/field-study.vibe'
  layout=json.loads(layout_path.read_text(encoding='utf-8'))
  if layout.get('schema')!='webizen.vibe-world-layout/v1' or layout.get('source_sha256')!=digest(vibe_path):raise ValueError('Native Vibe layout is stale or invalid')
  placements={p['id']:p for p in layout['places']}
@@ -135,7 +135,7 @@ def publish(website,baseline,out,helper,journey_path=None):
  graph_uri='/publication/'+q42.name
  decoded=decoded_journey(loaded['rows'])
  if decoded!=journey:raise RuntimeError('Native journey projection changed sanitised source semantics')
- input_sources=[(world_path,'data/world.json'),(locale_path,'site/locales/en-AU.json'),(modules_path,'migration/baseline/modules.json'),(journey_path,'data/journey.json'),(layout_path,'data/native-world-layout.json'),(vibe_path,'site/world/living-world.vibe')]
+ input_sources=[(world_path,'data/world.json'),(locale_path,'site/locales/en-AU.json'),(modules_path,'migration/baseline/modules.json'),(journey_path,'data/journey.json'),(layout_path,'data/native-world-layout.json'),(vibe_path,'site/world/field-study.vibe')]
  revision='content-sha256:'+hashlib.sha256(''.join(digest(path) for path,name in input_sources).encode()).hexdigest()
  sources=[{'repository':'webizen-website','revision':revision,'path':name,'sha256':digest(path)} for path,name in input_sources]
  receipt={'schema':'webizen.q42-publication-evidence/v1','observed_at':datetime.now(timezone.utc).isoformat(),'canonical_triples_sha256':canonical_digest,'q42_uri':graph_uri,'q42_sha256':digest(q42),'q42_bytes':q42.stat().st_size,'replay_uri':'/publication/'+replay.name,'replay_sha256':digest(replay),'strict_replay_verified':replay_equal,'canonical_replay_equal':canonical_replay_equal,'native_byte_replay_note':'QualiaDB UnifiedVolumeBuilder records current timestamps in the DAG and header; native bytes are not expected to replay identically. No header/DAG bytes are rewritten.','decoded_triples_equal':True,'native':build,'readback':{'reader':loaded['reader'],'version':loaded['version'],'verified_blocks':loaded['verified_blocks'],'total_quins':loaded['total_quins']},'adapter_binary_sha256':digest(helper),'scope':'Authored public website entities; no personal data or authority grants; actual QualiaDB codec/reader, native token hashing and embedded lexicon.'}
@@ -149,7 +149,7 @@ def publish(website,baseline,out,helper,journey_path=None):
  # The source identity is the combined reviewed input snapshot; each input keeps its own byte hash.
  module_ids={m['name'].casefold():m['id'] for m in modules};module_ids.update({'hypermedia':'hypermedia','webcivics':'web-civics','webizen host':'webizen-host','vibe':'vibescript','webizen':'webizen','web civics':'web-civics','ecopunk':'ecopunk'})
  def rec(kind,id,**kwargs):return {'schema':'webizen.'+kind+'/v1','id':id,**kwargs}
- bundle=rec('publication','living-world',stage='draft',default_locale='en-AU',created_at=receipt['observed_at'],sources=sources,runtimes=[{'id':'native-q42','profile':'native','version':'qualia-core-db/0.0.41; adapter '+digest(helper)[:16],'device':None,'backend':'native Q42 writer/reader'}],modules=[rec('module',m['id'],name=m['name'],purpose=m['purpose'],difference='Module-specific comparison awaits source-qualified editorial review.',human_significance='Part of the human-centric computing ecosystem; detailed human-facing profile is in editorial development.',qualification='not-yet-qualified',sources=[sources[2]],capabilities=[],runtime_ids=[],related_modules=[],evidence=[]) for m in modules],exhibits=[],experiments=[],test_runs=[],benchmarks=[],locales=[rec('locale','locale-en-au',locale='en-AU',default=True,source_locale='en-AU',source_revision=revision,direction='ltr',messages={k:{'value':v,'language':'en-AU','review_state':'draft','reviewer':None} for k,v in language.items()},fallbacks=[],evidence=[])],assets=[],observers=[],migrations=[],graph={'uri':graph_uri,'sha256':digest(q42),'format':'q42','reader_identity':loaded['reader'],'roundtrip_evidence':{'kind':'runtime','uri':'/publication/q42-receipt.json','sha256':digest(out/'q42-receipt.json'),'observed_at':receipt['observed_at']}})
+ bundle=rec('publication','field-study',stage='draft',default_locale='en-AU',created_at=receipt['observed_at'],sources=sources,runtimes=[{'id':'native-q42','profile':'native','version':'qualia-core-db/0.0.41; adapter '+digest(helper)[:16],'device':None,'backend':'native Q42 writer/reader'}],modules=[rec('module',m['id'],name=m['name'],purpose=m['purpose'],difference='Module-specific comparison awaits source-qualified editorial review.',human_significance='Part of the human-centric computing ecosystem; detailed human-facing profile is in editorial development.',qualification='not-yet-qualified',sources=[sources[2]],capabilities=[],runtime_ids=[],related_modules=[],evidence=[]) for m in modules],exhibits=[],experiments=[],test_runs=[],benchmarks=[],locales=[rec('locale','locale-en-au',locale='en-AU',default=True,source_locale='en-AU',source_revision=revision,direction='ltr',messages={k:{'value':v,'language':'en-AU','review_state':'draft','reviewer':None} for k,v in language.items()},fallbacks=[],evidence=[])],assets=[],observers=[],migrations=[],graph={'uri':graph_uri,'sha256':digest(q42),'format':'q42','reader_identity':loaded['reader'],'roundtrip_evidence':{'kind':'runtime','uri':'/publication/q42-receipt.json','sha256':digest(out/'q42-receipt.json'),'observed_at':receipt['observed_at']}})
  for e in world['exhibits']:
   mids=sorted({module_ids.get(n.casefold()) for n in e['modules']} - {None})
   if not mids:raise RuntimeError('No source-qualified module mapping for '+e['id'])

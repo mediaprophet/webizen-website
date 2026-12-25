@@ -73,8 +73,8 @@
 <https://webizen.au/module/cooperation> <https://webizen.au/relation/purpose> "Care, participation, shared work and cooperative primitives" .
 <https://webizen.au/module/cooperation> <https://webizen.au/relation/title> "Wellfare, cooperation and work graph" .
 <https://webizen.au/module/ecopunk> <https://webizen.au/relation/kind> <https://webizen.au/module/module> .
-<https://webizen.au/module/ecopunk> <https://webizen.au/relation/purpose> "Environmental systems and living-world experiences" .
-<https://webizen.au/module/ecopunk> <https://webizen.au/relation/title> "Ecopunk and living-world work" .
+<https://webizen.au/module/ecopunk> <https://webizen.au/relation/purpose> "Environmental systems and ecological field studies" .
+<https://webizen.au/module/ecopunk> <https://webizen.au/relation/title> "Ecopunk and ecological modelling" .
 <https://webizen.au/module/etalon> <https://webizen.au/relation/kind> <https://webizen.au/module/module> .
 <https://webizen.au/module/etalon> <https://webizen.au/relation/purpose> "Rendering, computation, inference, signals and sensing" .
 <https://webizen.au/module/etalon> <https://webizen.au/relation/title> "Etalon" .
@@ -137,9 +137,9 @@
 <https://webizen.au/world/biology> <https://webizen.au/relation/readingRoute> "/publication/reading.html#biology" .
 <https://webizen.au/world/biology> <https://webizen.au/relation/source> <https://webizen.au/source/playground/anatomy.html> .
 <https://webizen.au/world/biology> <https://webizen.au/relation/source> <https://webizen.au/source/playground/living-world-showcase.html> .
-<https://webizen.au/world/biology> <https://webizen.au/relation/title> "The living body" .
+<https://webizen.au/world/biology> <https://webizen.au/relation/title> "Biological systems" .
 <https://webizen.au/world/canopy> <https://webizen.au/relation/camera> "[-10.0,11.978422619116127,-4.0]" .
-<https://webizen.au/world/canopy> <https://webizen.au/relation/description> "A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The world is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope." .
+<https://webizen.au/world/canopy> <https://webizen.au/relation/description> "A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The scene is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope." .
 <https://webizen.au/world/canopy> <https://webizen.au/relation/kind> <https://webizen.au/world/relationships> .
 <https://webizen.au/world/canopy> <https://webizen.au/relation/knowledge> <https://webizen.au/world/biology> .
 <https://webizen.au/world/canopy> <https://webizen.au/relation/module> <https://webizen.au/module/ecopunk> .
@@ -165,8 +165,8 @@
 <https://webizen.au/world/commons> <https://webizen.au/relation/source> <https://webizen.au/source/agreement-instruments.html> .
 <https://webizen.au/world/commons> <https://webizen.au/relation/source> <https://webizen.au/source/agreement-ledger.html> .
 <https://webizen.au/world/commons> <https://webizen.au/relation/title> "The commons" .
-<https://webizen.au/world/field-studio> <https://webizen.au/relation/camera> "[-32.0,8.900000000254924,44.0]" .
-<https://webizen.au/world/field-studio> <https://webizen.au/relation/description> "A gold 2012–13 Volkswagen Passat wagon with a streamlined charcoal roof box, a 1980 Jayco wind-up camper, two three-panel solar arrays and one two-panel array on the ground, and a Starlink Mini on the camper roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models." .
+<https://webizen.au/world/field-studio> <https://webizen.au/relation/camera> "[-11.0,8.790921689254922,43.0]" .
+<https://webizen.au/world/field-studio> <https://webizen.au/relation/description> "A gold 2013 Volkswagen Passat wagon, a 1980 Jayco wind-up camper, solar panels on the ground and a Starlink Mini on the roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models." .
 <https://webizen.au/world/field-studio> <https://webizen.au/relation/hasChapter> <https://webizen.au/journey/central-victoria> .
 <https://webizen.au/world/field-studio> <https://webizen.au/relation/hasChapter> <https://webizen.au/journey/high-country> .
 <https://webizen.au/world/field-studio> <https://webizen.au/relation/hasChapter> <https://webizen.au/journey/northern-rivers> .
@@ -212,4 +212,4 @@
 <https://webizen.au/world/river> <https://webizen.au/relation/readingRoute> "/publication/reading.html#river" .
 <https://webizen.au/world/river> <https://webizen.au/relation/source> <https://webizen.au/source/domains-solvers.html> .
 <https://webizen.au/world/river> <https://webizen.au/relation/source> <https://webizen.au/source/playground/living-world-showcase.html> .
-<https://webizen.au/world/river> <https://webizen.au/relation/title> "The living river" .
+<https://webizen.au/world/river> <https://webizen.au/relation/title> "The river study" .

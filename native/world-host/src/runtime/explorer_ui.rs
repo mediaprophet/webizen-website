@@ -16,8 +16,8 @@ use std::collections::BTreeSet;
 const VIBE_URL: &str = "/world/explorer-character.vibe";
 const PROFILE_STORAGE_KEY: &str = "webizen.character-profile.v2";
 const CG_STORAGE_KEY: &str = "webizen.community-grounds-progress.v1";
-const SHARED_CONSTRUCT_RULES: &str =
-    "Seamless multi-scale world · Streamed Q42, VibeScript & HMC";
+const SHARED_SPATIAL_RULES: &str =
+    "Multi-scale spatial field models · Streamed Q42, VibeScript & HMC";
 
 #[derive(Clone, Debug)]
 struct ExplorerUiState {
@@ -33,7 +33,7 @@ struct ExplorerUiState {
     time_presets: Vec<Value>,
     postures: Vec<Value>,
     nav_routes: Vec<Value>,
-    construct_uri: String,
+    spatial_uri: String,
     shared_rules: String,
     manifolds: Vec<Value>,
     chart_routes: Vec<Value>,
@@ -76,8 +76,8 @@ impl Default for ExplorerUiState {
             time_presets: Vec::new(),
             postures: Vec::new(),
             nav_routes: Vec::new(),
-            construct_uri: "qualia://construct/webizen".into(),
-            shared_rules: SHARED_CONSTRUCT_RULES.into(),
+            spatial_uri: "qualia://spatial/webizen".into(),
+            shared_rules: SHARED_SPATIAL_RULES.into(),
             manifolds: Vec::new(),
             chart_routes: Vec::new(),
             completed_milestones: BTreeSet::new(),
@@ -610,7 +610,7 @@ fn render_bar() {
                     r#"<span class="wex-embed-title" style="padding:4px 10px;border-radius:999px;background:rgba(10,16,13,0.9);border:1px solid rgba(164,219,173,0.36);color:#f4f7f2;font-size:11.5px;font-weight:600;">{}</span>"#,
                     r#"<span class="wex-embed-epochs wex-epoch-bar" role="group" aria-label="Time Viewport Epochs" style="display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;">{}</span>"#,
                     r#"<button type="button" data-act="copy-place-uri">{}</button>"#,
-                    r#"<a href="{}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(14,21,18,0.88);border:1px solid rgba(164,219,173,0.45);color:#cfead6;font-size:11.5px;font-weight:600;text-decoration:none;">Open Construct ↗</a>"#
+                    r#"<a href="{}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:rgba(14,21,18,0.88);border:1px solid rgba(164,219,173,0.45);color:#cfead6;font-size:11.5px;font-weight:600;text-decoration:none;">Open Spatial View ↗</a>"#
                 ),
                 esc_html(current_place_title(manifold_id)),
                 pills,
@@ -796,7 +796,7 @@ fn render_drawer() {
                     let href = m["href"].as_str().unwrap_or("/");
                     let desc = m["desc"].as_str().unwrap_or("");
                     let is_cur = id == active_manifold;
-                    let pill_lbl = if is_cur { "Active" } else { "Launch Manifold" };
+                    let pill_lbl = if is_cur { "Active" } else { "Open Region" };
                     manifold_cards.push_str(&format!(
                         concat!(
                             r#"<button type="button" class="wex-nav-link wex-manifold-card" data-manifold-href="{}"{} aria-current="{}">"#,
@@ -834,7 +834,7 @@ fn render_drawer() {
                 let mut links = String::new();
                 if s.nav_routes.is_empty() {
                     for (href, label, desc) in [
-                        ("/publication/reading.html", "Read the world", "Accessible text & diagrams"),
+                        ("/publication/reading.html", "Read the publication", "Accessible text & diagrams"),
                         ("#community-grounds", "Community Grounds", "Establish the shared river precinct"),
                         ("/atlas/", "Ecosystem guide", "Sixteen platform parts, explained"),
                         ("/journey/", "The journey", "Overland stages & story"),
@@ -866,7 +866,7 @@ fn render_drawer() {
                         r#"<div class="wex-construct-explorer">Explorer: <strong>{} ({})</strong></div>"#,
                         r#"<p class="wex-construct-rules">{}</p>"#,
                         r#"</div>"#,
-                        r#"<div class="wex-field"><label>World Regions</label>"#,
+                        r#"<div class="wex-field"><label>Spatial Study Regions</label>"#,
                         r#"<div class="wex-nav-list">{}</div></div>"#,
                         r#"{}"#,
                         r#"<div class="wex-field wex-chart-bar"><label>Solar System Destinations</label>"#,
@@ -924,7 +924,7 @@ fn render_drawer() {
 
         format!(
             concat!(
-                r#"<div class="wex-head"><h2>Explorer &amp; World</h2>"#,
+                r#"<div class="wex-head"><h2>Explorer &amp; Regions</h2>"#,
                 r#"<button type="button" class="wex-close" data-act="close">Close</button></div>"#,
                 r#"<div class="wex-tabs wex-tabs-4" role="tablist">"#,
                 r#"<button type="button" role="tab" data-tab="character" aria-selected="{}">Explorer</button>"#,
@@ -1404,7 +1404,9 @@ pub(super) fn spawn_mount(state: Shared) {
                 let t = crate::policy::evaluate(&mut w.host, &vibe_source, "bush_time_presets", &[]).ok();
                 let p = crate::policy::evaluate(&mut w.host, &vibe_source, "explorer_postures", &[]).ok();
                 let n = crate::policy::evaluate(&mut w.host, &vibe_source, "site_nav_routes", &[]).ok();
-                let c = crate::policy::evaluate(&mut w.host, &vibe_source, "construct_manifolds", &[]).ok();
+                let c = crate::policy::evaluate(&mut w.host, &vibe_source, "spatial_regions", &[])
+                    .ok()
+                    .or_else(|| crate::policy::evaluate(&mut w.host, &vibe_source, "construct_manifolds", &[]).ok());
                 (d, o, m, t, p, n, c)
             } else {
                 (None, None, None, None, None, None, None)
@@ -1471,9 +1473,9 @@ pub(super) fn spawn_mount(state: Shared) {
                 s.nav_routes = arr;
             }
             if let Some(c) = construct_meta {
-                if let Some(uri) = c["construct_uri"].as_str() {
+                if let Some(uri) = c["spatial_uri"].as_str().or_else(|| c["construct_uri"].as_str()) {
                     if !uri.trim().is_empty() {
-                        s.construct_uri = uri.to_string();
+                        s.spatial_uri = uri.to_string();
                     }
                 }
                 if let Some(rules) = c["shared_rules"].as_str() {
@@ -1481,7 +1483,7 @@ pub(super) fn spawn_mount(state: Shared) {
                         s.shared_rules = rules.to_string();
                     }
                 }
-                if let Some(Value::Array(arr)) = c.get("manifolds").cloned() {
+                if let Some(Value::Array(arr)) = c.get("regions").or_else(|| c.get("manifolds")).cloned() {
                     if !arr.is_empty() {
                         s.manifolds = arr;
                     }

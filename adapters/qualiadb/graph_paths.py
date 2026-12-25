@@ -2,7 +2,7 @@
 
 This is website route selection, not authentication or an access-control grant.
 """
-import hashlib,json,subprocess
+import hashlib,json,os,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 W='https://webizen.au/world/';R='https://webizen.au/relation/';P='https://webizen.au/purpose/'
@@ -10,7 +10,7 @@ RELATIONS=('information','knowledge','socioeconomic')
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 class GraphPaths:
  def __init__(self,publication=None,helper=None):
-  self.publication=Path(publication or ROOT/'publication/generated');self.helper=Path(helper or Path(__file__).with_name('q42_web.exe'))
+  self.publication=Path(publication or ROOT/'publication/generated');self.helper=Path(helper or os.environ.get('Q42_WEB_HELPER') or Path(__file__).with_name('q42_web.exe'))
  def _query(self,volume,predicate,subject='*',object='*'):
   run=subprocess.run([str(self.helper),'query',str(volume),predicate,subject,object],capture_output=True,text=True,encoding='utf-8',timeout=15)
   if run.returncode:raise RuntimeError(run.stderr.strip() or 'Native Q42 query failed')

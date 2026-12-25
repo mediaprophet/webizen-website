@@ -49,14 +49,45 @@ for r in ['site/index.html','site/native.html',
           'site/aaa-proof.html','site/aaa-full-proof.html','site/aaa-instanced-proof.html','site/terrain-proof.html',
           'site/atlas/index.html','site/atlas/world-expansion.html','site/atlas/ecosystem.css',
           'site/journey/index.html','site/journey/journey.css',
-          'site/world/native.css','site/world/living-world.vibe','site/world/terrain-proof.vibe',
-          'site/realms/public-construct.vibe','site/realms/field-studio-camp.vibe',
+          'site/world/native.css','site/world/field-study.vibe','site/world/terrain-proof.vibe',
+          'site/realms/public-field-atlas.vibe','site/realms/field-studio-camp.vibe',
           'site/realms/cotter-community-grounds.vibe','site/realms/heliosphere-tour.vibe',
-          'data/ewm/construct-graph.q42','data/ewm/construct-directory.q42',
+          'data/ewm/spatial-graph.q42','data/ewm/spatial-directory.q42',
           'data/ewm/catalog.q42','data/ewm/species-catalog.q42','data/ewm/cosmos-catalog.q42',
-          'data/ewm/realms/public-construct.q42','data/ewm/realms/field-studio-camp.q42',
+          'data/ewm/realms/public-field-atlas.q42','data/ewm/realms/field-studio-camp.q42',
           'data/ewm/realms/cotter-community-grounds.q42','data/ewm/realms/heliosphere-tour.q42']:
     add(r)
+
+BANNED_SIMULATIONIST_COPY = (
+    'Webizen — The living world',
+    'A living world of human',
+    'Opening the living world',
+    'Opening the native living world',
+    'You are in the world',
+    'Show the world',
+    'Read the world',
+    'Return to the living world',
+    'Return to Living World',
+    'Permissive Commons Living World',
+    'place-synthesis manifold',
+    'The Construct',
+    'Open Construct',
+    'qualia://construct/',
+    '/realms/public-construct.vibe',
+    '/data/ewm/construct-graph.q42',
+    '/data/ewm/construct-directory.q42',
+)
+for check_root in (ROOT / 'site', ROOT / 'publication/generated'):
+    for p in check_root.rglob('*'):
+        if not p.is_file() or p.suffix.lower() not in {'.html', '.json', '.vibe', '.md'}:
+            continue
+        if 'pkg/native-world' in p.as_posix():
+            continue
+        txt = p.read_text(encoding='utf-8', errors='ignore')
+        for banned in BANNED_SIMULATIONIST_COPY:
+            if banned in txt:
+                raise ValueError(f'Banned simulationist software copy {banned!r} in {p.relative_to(ROOT)}')
+
 for p in (ROOT/'site/pkg/native-world').iterdir():
     if p.is_file() and p.name != '.gitignore':
         add(p.relative_to(ROOT))

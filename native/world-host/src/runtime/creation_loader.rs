@@ -160,7 +160,7 @@ pub fn install(ewm_streaming: bool) {
         add_class(&html_el, "cl-loading");
     }
 
-    // Wire "Show the world" skip button and Escape key
+    // Wire "Open spatial view" skip button and Escape key
     if let Ok(Some(skip_btn)) = root.query_selector(".cl-skip") {
         let cb = Closure::wrap(Box::new(move |_e: web_sys::Event| {
             finish(true);
@@ -389,7 +389,7 @@ fn estimate_progress(message: &str, wait_for_ewm_species: bool) -> (Option<f64>,
     if lower.contains("species loaded") || lower.contains("placements submitted") {
         return (Some(1.0), true, false);
     }
-    if lower.contains("explore the world") {
+    if lower.contains("explore the spatial model") || lower.contains("explore the world") {
         if wait_for_ewm_species {
             return (Some(0.84), false, true);
         }
@@ -412,7 +412,7 @@ fn estimate_progress(message: &str, wait_for_ewm_species: bool) -> (Option<f64>,
             }
         }
     }
-    if lower.contains("opening") {
+    if lower.contains("initialising") || lower.contains("loading") || lower.contains("opening") {
         return (Some(0.08), false, false);
     }
     (None, false, false)
@@ -440,8 +440,8 @@ pub fn on_status_update(message: &str) {
     if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
         if let Some(root) = doc.get_element_by_id(LOADER_ID) {
             if let Ok(Some(st_el)) = root.query_selector(".cl-state") {
-                let display = if message.contains("Explore the world") {
-                    "Streaming Southeast Australian bushland & catchment…"
+                let display = if message.contains("Explore the spatial model") || message.contains("Explore the world") {
+                    "Streaming Southeast Australian catchment & field model…"
                 } else {
                     message
                 };

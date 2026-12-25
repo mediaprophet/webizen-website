@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "id": "living-catchment-v2",
-  "environment": "living-catchment",
+  "id": "catchment-field-study-v2",
+  "environment": "catchment-field-study",
   "exhibits": [
     {
       "id": "river",

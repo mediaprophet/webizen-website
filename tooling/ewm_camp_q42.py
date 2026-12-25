@@ -6,7 +6,7 @@ writes SuperBlocks of NQuins from triples.json. The woodland host compiles
 holographic and deontic NQuins from these facts with QualiaDB
 `pack_preset_command_quin` / `compile_norm_quin`, then evaluates them with
 `evaluate_predicate_triggers_zero_heap` and `evaluate_deontic_contract`. Spatial
-prefixes live in living-world.vibe `camp_rig()`. Changing this volume must not
+prefixes live in field-study.vibe `camp_rig()`. Changing this volume must not
 require a per-scene Rust file.
 
 streaming.default stays false. Four-tuple stays 24. Awning is a split of

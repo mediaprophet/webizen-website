@@ -2,15 +2,15 @@
   "schema": "webizen.public-entities/v1",
   "default_locale": "en-AU",
   "graph": {
-    "uri": "/publication/world-d8d19492c1e6e4a0.q42",
-    "sha256": "71d716c6301ed57f3f2370e08ca19b7a64bc8312f6d0a97f7594d0a3ec863423",
+    "uri": "/publication/world-59fd421e74eb7b0f.q42",
+    "sha256": "bf2d3065867b01631c56f812794505525df4bc021294d8e754def944a04a359e",
     "receipt_uri": "/publication/q42-receipt.json"
   },
   "entities": [
     {
       "id": "river",
       "uri": "https://webizen.au/world/river",
-      "title": "The living river",
+      "title": "The river study",
       "description": "A river connects geology, soil, plants and human life. Information becomes useful when it remains connected to a place, a question and the conditions under which it was gathered. Change the bounded terrain brush below to run a real production operation and inspect its output.",
       "reading_route": "/publication/reading.html#river",
       "source_links": [
@@ -37,7 +37,7 @@
       "id": "canopy",
       "uri": "https://webizen.au/world/canopy",
       "title": "The forest canopy",
-      "description": "A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The world is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope.",
+      "description": "A tree is part of biological, ecological, cultural and informational relationships. Switch the relationship lens to see how these connections cross the landscape. The scene is an authored model; the linked biology, geometry and knowledge demonstrations expose their own inputs and scope.",
       "reading_route": "/publication/reading.html#canopy",
       "source_links": [
         "/source/playground/living-world-showcase.html",
@@ -144,7 +144,7 @@
     {
       "id": "biology",
       "uri": "https://webizen.au/world/biology",
-      "title": "The living body",
+      "title": "Biological systems",
       "description": "Understanding a living body requires relationships across scale, purpose, evidence and uncertainty. The garden helix is a spatial invitation into the existing anatomy and biological demonstrations, not a biological dataset in itself.",
       "reading_route": "/publication/reading.html#biology",
       "source_links": [
@@ -172,7 +172,7 @@
       "id": "field-studio",
       "uri": "https://webizen.au/world/field-studio",
       "title": "The field studio",
-      "description": "A gold 2012–13 Volkswagen Passat wagon with a streamlined charcoal roof box, a 1980 Jayco wind-up camper, two three-panel solar arrays and one two-panel array on the ground, and a Starlink Mini on the camper roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models.",
+      "description": "A gold 2013 Volkswagen Passat wagon, a 1980 Jayco wind-up camper, solar panels on the ground and a Starlink Mini on the roof. This campsite reflects the circumstances in which this ecosystem has been developed: living, working, making and staying connected. The vehicle and camper are authored interpretations of the described models.",
       "reading_route": "/publication/reading.html#field-studio",
       "source_links": [
         "/source/hypermedia-studio.html"
@@ -183,9 +183,9 @@
         28.0
       ],
       "camera": [
-        -32.0,
-        8.900000000254924,
-        44.0
+        -11.0,
+        8.790921689254922,
+        43.0
       ],
       "module_ids": [
         "webizen",
@@ -282,8 +282,8 @@
     },
     {
       "id": "ecopunk",
-      "name": "Ecopunk and living-world work",
-      "purpose": "Environmental systems and living-world experiences",
+      "name": "Ecopunk and ecological modelling",
+      "purpose": "Environmental systems and ecological field studies",
       "publication_status": "not-yet-qualified"
     },
     {

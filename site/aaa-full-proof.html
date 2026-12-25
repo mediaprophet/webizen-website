@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A living world of human centric computing, authored in VibeScript and Q42 and rendered by QualiaPortal.">
+<meta name="description" content="Human-centric computing, interactive spatial field models, and historical &amp; civics studies authored in VibeScript and Q42 and rendered by QualiaPortal.">
 <title>Webizen — Native world proof</title>
 <link rel="stylesheet" href="/world/native.css">
 </head>
 <body>
-<a class="skip" href="#native-world-ui">Skip to world controls</a>
-<canvas id="native-world" data-boot-vibe="/realms/public-construct.vibe" data-boot-q42="/data/ewm/realms/public-construct.q42" data-scene="/data/ewm/realms/public-construct.q42" data-construct="qualia://construct/webizen" data-construct-graph="/data/ewm/construct-graph.q42" data-construct-dir="/data/ewm/construct-directory.q42" data-hmc-zone="/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://construct/webizen/field-studio/riparian-creek" aria-label="The living world, rendered by QualiaPortal" tabindex="0"></canvas>
-<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Reading routes"><a href="/publication/reading.html">Read the world</a><a href="/atlas/">The ecosystem</a><a href="#native-proof-lab">The proof laboratory</a><a href="/journey/">The journey</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
+<a class="skip" href="#native-world-ui">Skip to spatial view controls</a>
+<canvas id="native-world" data-boot-vibe="/realms/public-field-atlas.vibe" data-boot-q42="/data/ewm/realms/public-field-atlas.q42" data-scene="/data/ewm/realms/public-field-atlas.q42" data-spatial-root="qualia://spatial/webizen" data-spatial-graph="/data/ewm/spatial-graph.q42" data-spatial-dir="/data/ewm/spatial-directory.q42" data-hmc-zone="/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" data-default-spawn="field-studio" data-default-epoch="present" data-place-uri="qualia://spatial/webizen/field-studio/riparian-creek" aria-label="Interactive 3D spatial field model rendered by QualiaPortal" tabindex="0"></canvas>
+<header><a class="brand" href="/"><b>W.</b><span>webizen<small>HUMAN CENTRIC COMPUTING</small></span></a><nav aria-label="Reading routes"><a href="/publication/reading.html">Read the publication</a><a href="/atlas/">The ecosystem</a><a href="#native-proof-lab">The proof laboratory</a><a href="/journey/">The journey</a></nav><span class="locale" lang="en-AU">English · AU</span></header>
 <main id="native-world-ui" hidden></main>
-<div id="native-world-status" role="status" aria-live="polite">Opening the native living world…</div>
-<noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the world without scripts.</a></p></noscript>
+<div id="native-world-status" role="status" aria-live="polite">Loading spatial field model…</div>
+<noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the publication without scripts.</a></p></noscript>
 <!-- Loader only. All application behaviour is compiled in native/world-host. -->
 <script type="module">import init from '/pkg/native-world/webizen_world.js';await init();</script>
 </body>

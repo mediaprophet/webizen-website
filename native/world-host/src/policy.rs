@@ -196,7 +196,8 @@ fn approx_asin_f64(s: f64) -> f64 {
 }
 
 fn is_standard_realm_camera_contract(source: &str) -> bool {
-    source.contains("let agl = clamp(camera.target[1] - terrain_height(camera.target[0], camera.target[2]), 0.45, 40.0);")
+    source.contains("let raw_yaw = camera.yaw - if orbit { event.dx * 0.005 } else { 0.0 };")
+        && source.contains("let agl = clamp(camera.target[1] - terrain_height(camera.target[0], camera.target[2]), 0.45, 40.0);")
         && source.contains("let px = if pan { (-event.dx * cos_y - event.dy * sin_y) * scale } else { 0.0 };")
         && source.contains("let level = natural_height(-22.0, 28.0);")
 }
@@ -255,7 +256,7 @@ fn try_fast_realm_camera_eval(source: &str, name: &str, args: &[Json]) -> Option
         let pan = kind == "pan";
         let zoom_ev = kind == "zoom";
 
-        let raw_yaw = cam_yaw + if orbit { dx * 0.005 } else { 0.0 };
+        let raw_yaw = cam_yaw - if orbit { dx * 0.005 } else { 0.0 };
         let yaw = wrap_angle_pi_f64(raw_yaw);
         let base_pitch = clamp_f64(
             cam_pitch + if orbit { dy * 0.005 } else { 0.0 },
@@ -430,7 +431,7 @@ mod tests {
 
     #[test]
     fn fast_realm_camera_contract_matches_vibe_interpreter_and_caches_custom_programs() {
-        let realm_src = include_str!("../../../site/realms/public-construct.vibe");
+        let realm_src = include_str!("../../../site/realms/public-field-atlas.vibe");
         assert!(is_standard_realm_camera_contract(realm_src));
 
         let mut host = PoetSnapshot::default();

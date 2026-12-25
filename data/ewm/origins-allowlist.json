@@ -1,6 +1,6 @@
 {
   "schema": "webizen.ewm-origins-allowlist/v1",
-  "description": "Trusted multi-source content-addressed resolution chain for Webizen living-world and IntentEco species assets. All admitted payloads require mandatory SHA-256 verification and container binary magic checks.",
+  "description": "Trusted multi-source content-addressed resolution chain for Webizen spatial field studies and IntentEco species assets. All admitted payloads require mandatory SHA-256 verification and container binary magic checks.",
   "tiers": [
     {
       "tier": 1,

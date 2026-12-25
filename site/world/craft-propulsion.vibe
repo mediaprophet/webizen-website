@@ -1,4 +1,4 @@
-// Webizen Living World — Convertible Craft & Multi-Stage Propulsion Specifications
+// Webizen Spatial Field Studies — Convertible Craft & Multi-Stage Propulsion Specifications
 //
 // Authored in VibeScript and evaluated natively inside Rust/WASM via `PoetSnapshot`
 // (`native/world-host/src/propulsion.rs`). Keeps compiled Rust engine modules generic

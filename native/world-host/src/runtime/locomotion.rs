@@ -122,7 +122,7 @@ fn smoothstep(edge0: f64, edge1: f64, x: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// Deterministic river centreline `x(z)` matching `site/world/living-world.vibe` and `terrain.js`.
+/// Deterministic river centreline `x(z)` matching `site/world/field-study.vibe` and `terrain.js`.
 pub fn catchment_river_x(z: f64) -> f64 {
     let oz = smoothstep(65.0, 125.0, z.abs());
     (z * 0.044).sin() * 10.0
@@ -210,7 +210,7 @@ fn natural_height(x: f64, z: f64) -> f64 {
     c + (o - c) * s_outer
 }
 
-/// Deterministic `600 m x 600 m` catchment heightfield matching `site/world/living-world.vibe`.
+/// Deterministic `600 m x 600 m` catchment heightfield matching `site/world/field-study.vibe`.
 pub fn catchment_height_at(x: f64, z: f64) -> f64 {
     let d = ((x + 22.0) * (x + 22.0) + (z - 28.0) * (z - 28.0)).sqrt();
     let level = natural_height(-22.0, 28.0);
@@ -2469,7 +2469,7 @@ mod tests {
 
     #[test]
     fn catchment_height_parity_at_campsite_and_creek_bed() {
-        // Matches site/world/living-world.vibe camp_rig origin Y = 4.4909216892549235
+        // Matches site/world/field-study.vibe camp_rig origin Y = 4.4909216892549235
         let camp_y = catchment_height_at(-22.0, 28.0);
         assert!(
             (camp_y - 4.4909216892549235).abs() < 1e-6,

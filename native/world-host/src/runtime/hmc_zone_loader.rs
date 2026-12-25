@@ -1,5 +1,5 @@
 //! HTTP Byte-Range `.hmc` (`QBDL`) Progressive Streamer (`HmcZoneLoader`),
-//! Selective Entry Extraction (`LoadedHmcPackage`), and Zone / Construct Directory Parsers.
+//! Selective Entry Extraction (`LoadedHmcPackage`), and Zone / Spatial Directory Parsers.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
@@ -212,9 +212,9 @@ impl ZoneManifest {
     }
 }
 
-/// Entry parsed from `data/ewm/construct-directory.q42`.
+/// Entry parsed from `data/ewm/spatial-directory.q42`.
 #[derive(Clone, Debug, PartialEq)]
-pub struct ConstructDirectoryEntry {
+pub struct SpatialDirectoryEntry {
     pub subject_iri: String,
     pub id: String,
     pub slug: String,
@@ -233,16 +233,16 @@ pub struct ConstructDirectoryEntry {
     pub epochs: Vec<String>,
 }
 
-/// Decoded directory of construct zones and kits from `data/ewm/construct-directory.q42`.
+/// Decoded directory of spatial zones and kits from `data/ewm/spatial-directory.q42`.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct ConstructDirectory {
+pub struct SpatialDirectory {
     pub directory_uri: String,
-    pub entries: Vec<ConstructDirectoryEntry>,
+    pub entries: Vec<SpatialDirectoryEntry>,
 }
 
-impl ConstructDirectory {
-    /// Resolve a Construct zone by `qualia://...` URI, `/p/<manifold>/<zone>/` route, `zoneSlug`, or `id`.
-    pub fn resolve_zone(&self, query: &str) -> Option<&ConstructDirectoryEntry> {
+impl SpatialDirectory {
+    /// Resolve a spatial zone by `qualia://...` URI, `/p/<region>/<zone>/` route, `zoneSlug`, or `id`.
+    pub fn resolve_zone(&self, query: &str) -> Option<&SpatialDirectoryEntry> {
         let q = query.trim().trim_end_matches('/');
         if q.is_empty() {
             return None;
@@ -1692,6 +1692,7 @@ pub fn parse_zone_placements_from_quin_index(idx: &QuinIndex) -> ZoneManifest {
                 let ot = strip_angle_brackets(o);
                 if ot.ends_with("PublicPlace")
                     || ot.ends_with("ZoneManifest")
+                    || ot.ends_with("SpatialZone")
                     || ot.ends_with("ConstructZone")
                     || ot.ends_with("#Zone")
                     || ot.ends_with("/Zone")
@@ -1700,6 +1701,7 @@ pub fn parse_zone_placements_from_quin_index(idx: &QuinIndex) -> ZoneManifest {
                 }
                 if ot.ends_with("ZonePlacement")
                     || ot.ends_with("HmcPlacement")
+                    || ot.ends_with("SpatialPlacement")
                     || ot.ends_with("ConstructPlacement")
                     || ot.ends_with("LeafPlacement")
                 {
@@ -1825,8 +1827,8 @@ pub fn parse_zone_placements_from_quin_index(idx: &QuinIndex) -> ZoneManifest {
     }
 }
 
-/// Parse `data/ewm/construct-directory.q42` into a [`ConstructDirectory`].
-pub fn parse_construct_directory(idx: &QuinIndex) -> ConstructDirectory {
+/// Parse `data/ewm/spatial-directory.q42` into a [`SpatialDirectory`].
+pub fn parse_spatial_directory(idx: &QuinIndex) -> SpatialDirectory {
     let mut directory_uri = String::new();
     let mut entry_subjects = Vec::new();
 
@@ -1839,9 +1841,11 @@ pub fn parse_construct_directory(idx: &QuinIndex) -> ConstructDirectory {
         if bare_p == RDF_TYPE_IRI || bare_p == format!("{REL_NS}kind") || bare_p == format!("{OCS_NS}kind") {
             for o in objs {
                 let ot = strip_angle_brackets(o);
-                if ot.ends_with("ConstructDirectory") {
+                if ot.ends_with("SpatialDirectory") || ot.ends_with("ConstructDirectory") {
                     directory_uri = bare_s.to_string();
-                } else if ot.ends_with("ConstructEntry")
+                } else if ot.ends_with("SpatialEntry")
+                    || ot.ends_with("SpatialZone")
+                    || ot.ends_with("ConstructEntry")
                     || ot.ends_with("ConstructZone")
                     || ot.ends_with("CivicsKitItem")
                     || ot.ends_with("PublicPlace")
@@ -1879,7 +1883,7 @@ pub fn parse_construct_directory(idx: &QuinIndex) -> ConstructDirectory {
             .unwrap_or_else(|| id.clone());
         let kind = prop_text(idx, &subj, "kind")
             .or_else(|| quin_text(idx, &subj, RDF_TYPE_IRI))
-            .unwrap_or_else(|| "ConstructEntry".to_string());
+            .unwrap_or_else(|| "SpatialEntry".to_string());
         let zone_uri = prop_text(idx, &subj, "zoneUri");
         let https_route = prop_text(idx, &subj, "httpsRoute");
         let manifold_id = prop_text(idx, &subj, "manifoldId");
@@ -1909,7 +1913,7 @@ pub fn parse_construct_directory(idx: &QuinIndex) -> ConstructDirectory {
                 }
             }
         }
-        entries.push(ConstructDirectoryEntry {
+        entries.push(SpatialDirectoryEntry {
             subject_iri: subj,
             id,
             slug,
@@ -1930,7 +1934,7 @@ pub fn parse_construct_directory(idx: &QuinIndex) -> ConstructDirectory {
     }
     entries.sort_by(|a, b| a.id.cmp(&b.id).then_with(|| a.subject_iri.cmp(&b.subject_iri)));
 
-    ConstructDirectory {
+    SpatialDirectory {
         directory_uri,
         entries,
     }
@@ -2791,18 +2795,18 @@ mod tests {
     }
 
     #[test]
-    fn construct_directory_parses_zones_and_kits() {
+    fn spatial_directory_parses_zones_and_kits() {
         let mut idx: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
-        let dir = "<https://webizen.au/construct/directory>";
+        let dir = "<https://webizen.au/spatial/directory>";
         idx.insert(
             (dir.into(), format!("<{RDF_TYPE_IRI}>")),
-            vec![format!("<{OCS_NS}ConstructDirectory>")],
+            vec![format!("<{OCS_NS}SpatialDirectory>")],
         );
 
-        let item = "<https://webizen.au/construct/zone/community-grounds>";
+        let item = "<https://webizen.au/spatial/zone/community-grounds>";
         idx.insert(
             (item.into(), format!("<{RDF_TYPE_IRI}>")),
-            vec![format!("<{OCS_NS}ConstructZone>")],
+            vec![format!("<{OCS_NS}SpatialZone>")],
         );
         idx.insert(
             (item.into(), format!("<{OCS_NS}id>")),
@@ -2825,8 +2829,8 @@ mod tests {
             index: idx,
             rows: 6,
         };
-        let parsed = parse_construct_directory(&qi);
-        assert_eq!(parsed.directory_uri, "https://webizen.au/construct/directory");
+        let parsed = parse_spatial_directory(&qi);
+        assert_eq!(parsed.directory_uri, "https://webizen.au/spatial/directory");
         assert_eq!(parsed.entries.len(), 1);
         assert_eq!(parsed.entries[0].id, "community-grounds");
         assert_eq!(

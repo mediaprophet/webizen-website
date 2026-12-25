@@ -9,8 +9,8 @@
 @prefix rel:    <https://webizen.au/relation/> .
 @prefix zone:   <https://webizen.au/zones/community-grounds#> .
 
-<qualia://construct/webizen/cotter-corridor/community-grounds>
-    a ocs:ConstructZone, made:CivicsFacility ;
+<qualia://spatial/webizen/cotter-corridor/community-grounds>
+    a ocs:SpatialZone, made:CivicsFacility ;
     rdfs:label "Community Grounds & Cotter River Reach" ;
     dct:title "Cotter Corridor — Community Grounds Compositional Zone" ;
     ocs:httpsRoute "/p/cotter-corridor/community-grounds/" ;

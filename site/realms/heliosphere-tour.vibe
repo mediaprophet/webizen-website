@@ -112,12 +112,12 @@ pure fn scene_positions() -> List {
 
 pure fn realm_boot() -> Record {
     return {
-        construct_iri: "qualia://construct/webizen",
+        spatial_iri: "qualia://spatial/webizen",
         chora_compatible_iri: "qualia://chora/universe",
-        construct_graph_q42: "/data/ewm/construct-graph.q42",
+        spatial_graph_q42: "/data/ewm/spatial-graph.q42",
         realm_id: "heliosphere-tour",
         realm_q42: "/data/ewm/realms/heliosphere-tour.q42",
-        manifold_iri: "qualia://construct/webizen/manifold/M0-heliosphere",
+        region_iri: "qualia://spatial/webizen/region/M0-heliosphere",
         place_uri: "urn:omni:v1:physical:observable:standard:earth:wgs84",
         scale_regime: "HeliocentricIcrf",
         epistemic_layer: "EMPIRICAL",

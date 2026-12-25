@@ -113,13 +113,13 @@ pure fn scene_positions() -> List {
 
 pure fn realm_boot() -> Record {
     return {
-        construct_iri: "qualia://construct/webizen",
+        spatial_iri: "qualia://spatial/webizen",
         chora_compatible_iri: "qualia://chora/universe",
-        construct_graph_q42: "/data/ewm/construct-graph.q42",
+        spatial_graph_q42: "/data/ewm/spatial-graph.q42",
         realm_id: "cotter-community-grounds",
         realm_q42: "/data/ewm/realms/cotter-community-grounds.q42",
-        manifold_iri: "qualia://construct/webizen/manifold/M1-cotter-corridor",
-        place_uri: "qualia://construct/webizen/cotter-corridor/community-grounds",
+        region_iri: "qualia://spatial/webizen/region/M1-cotter-corridor",
+        place_uri: "qualia://spatial/webizen/cotter-corridor/community-grounds",
         scale_regime: "LocalEnu",
         epistemic_layer: "HYPOTHESIS",
         epoch: "nearFuture",

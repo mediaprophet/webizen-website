@@ -814,11 +814,11 @@ pub fn parse_query_param(search: &str, key: &str) -> Option<String> {
     None
 }
 
-/// Canonical `qualia://construct/webizen/...` Place URI for sharing and `dev.civics.au` binding.
+/// Canonical `qualia://spatial/webizen/...` Place URI for sharing and `dev.civics.au` binding.
 pub fn build_place_uri(manifold: &str, zone: &str, epoch: TimeViewport) -> String {
     let m = sanitize_path_segment(manifold, "m1");
     let z = sanitize_path_segment(zone, "community-grounds");
-    format!("qualia://construct/webizen/{m}/{z}?epoch={}", epoch.as_slug())
+    format!("qualia://spatial/webizen/{m}/{z}?epoch={}", epoch.as_slug())
 }
 
 /// Standard `dev.civics.au` credentialless iframe embed snippet.
@@ -1582,7 +1582,7 @@ mod tests {
         let uri = build_place_uri("M1", "community-grounds", TimeViewport::NearFuture);
         assert_eq!(
             uri,
-            "qualia://construct/webizen/m1/community-grounds?epoch=nearFuture"
+            "qualia://spatial/webizen/m1/community-grounds?epoch=nearFuture"
         );
         let iframe = build_embed_iframe_html(
             "https://webizen.au/",

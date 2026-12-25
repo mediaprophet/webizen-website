@@ -28,7 +28,7 @@ pub const DYNAMIC_WORLD_RECEIPT_SCHEMA: &str = "webizen.dynamic-world-runtime/v1
 pub const WORLD_CONTRIBUTION_SCHEMA: &str = "webizen.world-contribution/v1";
 
 /// Post-quantum selective-disclosure and SHACL credential gate mechanisms supported by the
-/// Construct Graph (`M3` social/credential-gated manifolds & paraconsistent overlays).
+/// Spatial Graph (`M3` social/credential-gated manifolds & paraconsistent overlays).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ManifoldCredentialProofKind {
@@ -91,7 +91,7 @@ pub enum CommonsUsageContext {
     QualifyingCommercialObligationPaydown,
 }
 
-/// Permissive Commons & Moral-Rights Provenance Descriptor surfaced by the Construct runtime
+/// Permissive Commons & Moral-Rights Provenance Descriptor surfaced by the spatial field runtime
 /// and HUD (`UDHR Article 27(2)` / `ICESCR Article 15(1)(c)`, `REQ-CIVICS-001`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PermissiveCommonsContractSummary {

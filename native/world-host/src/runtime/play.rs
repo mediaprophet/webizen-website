@@ -6206,8 +6206,8 @@ pub(super) fn tick_ewm_and_vehicles(
 
 const PLAY_ZOOM: f32 = 16.0;
 const PLAY_PITCH_FLOOR: f32 = 0.35;
-const PLAY_STATUS: &str = "You are in the world. WASD moves you with the travelling party. Click something to see what you can do with it. Escape returns you to observing.";
-const OBSERVE_STATUS: &str = "Explore the world. Your chosen path changes the presentation, never your rights.";
+const PLAY_STATUS: &str = "Interactive field mode active. WASD moves the explorer; click an item to inspect authored actions, or press Escape to return to overview.";
+const OBSERVE_STATUS: &str = "Explore the spatial model. Your chosen path changes the presentation, never your rights.";
 const EMPTY_COPY: &str = "Nothing to do with this yet.";
 const PICK_SLOP_FRAC: f32 = 0.12;
 const PICK_SLOP_MIN: f32 = 48.0;
@@ -9554,7 +9554,7 @@ fn install_toggle(state: &Shared) -> Result<(), JsValue> {
     let button = element("native-play-toggle", "button")?;
     button.set_attribute("type", "button")?;
     button.set_attribute("aria-pressed", "false")?;
-    button.set_attribute("aria-label", "Enter play mode and act in the world")?;
+    button.set_attribute("aria-label", "Enter interactive field mode")?;
     button.set_text_content(Some("Play"));
     let s = state.clone();
     event(button.unchecked_ref(), "click", move |_| {
@@ -9833,7 +9833,7 @@ fn leave_play(state: &Shared) -> Result<(), JsValue> {
     if let Some(button) = doc().get_element_by_id("native-play-toggle") {
         button.set_text_content(Some("Play"));
         button.set_attribute("aria-pressed", "false")?;
-        button.set_attribute("aria-label", "Enter play mode and act in the world")?;
+        button.set_attribute("aria-label", "Enter interactive field mode")?;
     }
     let restore = if purpose.is_empty() {
         "learn".to_string()

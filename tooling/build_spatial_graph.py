@@ -12,6 +12,7 @@ License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import re
 import shutil
@@ -26,8 +27,8 @@ DATA_EWM = ROOT / "data" / "ewm"
 PROD_DIR = ROOT / "production"
 ECO_ROOT = ROOT.parent / "eco-intent"
 POI_ROOT = ROOT.parent / "poiesis"
-SYNTH_EXE = ROOT.parent / "synth" / "target-prod" / "debug" / "synth.exe"
-Q42_HELPER = ROOT / "adapters" / "qualiadb" / "q42_web.exe"
+SYNTH_EXE = Path(os.environ.get("SYNTH_EXE") or (ROOT.parent / "synth" / "target-prod" / "debug" / "synth.exe"))
+Q42_HELPER = Path(os.environ.get("Q42_WEB_HELPER") or (ROOT / "adapters" / "qualiadb" / "q42_web.exe"))
 MIGRATION_OUT = Path(r"C:\synth-output\projects\webizen-world-migration")
 RETIRED_JSON_DIR = MIGRATION_OUT / "retired-ewm-json"
 
@@ -718,7 +719,7 @@ def author_and_compile_realms(url_map: dict[str, dict[str, Any]]) -> dict[str, A
     realms_dir.mkdir(parents=True, exist_ok=True)
     results: dict[str, Any] = {}
 
-    # 1. field-studio-camp.n3 & public-construct.n3 from upgraded woodland scene graph (zero /production/ paths)
+    # 1. field-studio-camp.n3 & public-field-atlas.n3 from upgraded woodland scene graph (zero /production/ paths)
     src_scene_ttl = PROD_DIR / "lush-woodland/scene.ttl"
     existing_realm_n3 = realms_dir / "field-studio-camp.n3"
     raw_scene = (src_scene_ttl if src_scene_ttl.is_file() else existing_realm_n3).read_text(encoding="utf-8")
@@ -736,21 +737,21 @@ def author_and_compile_realms(url_map: dict[str, dict[str, Any]]) -> dict[str, A
     field_n3.write_text(header + upgraded_scene.lstrip("#"), encoding="utf-8", newline="\n")
     results["field-studio-camp"] = compile_facts_via_q42_web(field_n3, field_q42)
 
-    # 2. public-construct.n3 -> public-construct.q42 (default anonymous website entry realm)
-    pub_n3 = realms_dir / "public-construct.n3"
-    pub_q42 = realms_dir / "public-construct.q42"
+    # 2. public-field-atlas.n3 -> public-field-atlas.q42 (default anonymous website entry realm)
+    pub_n3 = realms_dir / "public-field-atlas.n3"
+    pub_q42 = realms_dir / "public-field-atlas.q42"
     pub_meta = (
-        "# Zero-JSON Public Construct Entry Realm — qualia://construct/webizen\n"
+        "# Zero-JSON Public Spatial Field Atlas Realm — qualia://spatial/webizen\n"
         "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-        "<qualia://construct/webizen/realm/public-construct> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
-        '<qualia://construct/webizen/realm/public-construct> <http://www.w3.org/2000/01/rdf-schema#label> "The Construct — Public Entry Realm" .\n'
-        '<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#constructGraphVolume> "/data/ewm/construct-graph.q42" .\n'
-        '<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#defaultZone> <qualia://construct/webizen/field-studio/riparian-creek> .\n'
-        '<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
-        '<qualia://construct/webizen/realm/public-construct> <https://webizen.au/ontology/ocs#sanctuaryStagingMount> <sanctuary://qap/staging/collected> .\n'
+        "<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
+        '<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/2000/01/rdf-schema#label> "Webizen Public Spatial Field Atlas" .\n'
+        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
+        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/field-studio/riparian-creek> .\n'
+        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
+        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#sanctuaryStagingMount> <sanctuary://qap/staging/collected> .\n'
     )
     pub_n3.write_text(pub_meta + upgraded_scene, encoding="utf-8", newline="\n")
-    results["public-construct"] = compile_facts_via_q42_web(pub_n3, pub_q42)
+    results["public-field-atlas"] = compile_facts_via_q42_web(pub_n3, pub_q42)
 
     # 3. cotter-community-grounds.n3 -> cotter-community-grounds.q42
     cg_n3 = realms_dir / "cotter-community-grounds.n3"
@@ -758,12 +759,12 @@ def author_and_compile_realms(url_map: dict[str, dict[str, Any]]) -> dict[str, A
     cg_meta = (
         "# Zero-JSON Public Realm — Cotter Corridor & Community Grounds (5-Epoch REQ-CIVICS-001)\n"
         "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-        "<qualia://construct/webizen/realm/cotter-community-grounds> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
-        '<qualia://construct/webizen/realm/cotter-community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Corridor & Community Grounds Realm" .\n'
-        '<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#constructGraphVolume> "/data/ewm/construct-graph.q42" .\n'
-        '<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#defaultZone> <qualia://construct/webizen/cotter-corridor/community-grounds> .\n'
-        '<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#zoneBundleUrl> "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .\n'
-        '<qualia://construct/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
+        "<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
+        '<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Corridor & Community Grounds Realm" .\n'
+        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
+        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/cotter-corridor/community-grounds> .\n'
+        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#zoneBundleUrl> "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .\n'
+        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
     )
     cg_n3.write_text(cg_meta + upgraded_scene, encoding="utf-8", newline="\n")
     results["cotter-community-grounds"] = compile_facts_via_q42_web(cg_n3, cg_q42)
@@ -774,13 +775,13 @@ def author_and_compile_realms(url_map: dict[str, dict[str, Any]]) -> dict[str, A
     helio_meta = (
         "# Zero-JSON Public Realm — Heliosphere & Planetary ICRF Tour\n"
         "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-        "<qualia://construct/webizen/realm/heliosphere-tour> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
-        '<qualia://construct/webizen/realm/heliosphere-tour> <http://www.w3.org/2000/01/rdf-schema#label> "Heliosphere & Planetary ICRF Tour Realm" .\n'
-        '<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#constructGraphVolume> "/data/ewm/construct-graph.q42" .\n'
-        '<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#defaultZone> <qualia://construct/webizen/heliosphere/earth-orbit> .\n'
-        '<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#orbitalCatalogVolume> "/data/ewm/space-camp/orbital-catalog.q42" .\n'
-        '<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spaceWeatherVolume> "/data/ewm/space-camp/space-weather-coupling.q42" .\n'
-        '<qualia://construct/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
+        "<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
+        '<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/2000/01/rdf-schema#label> "Heliosphere & Planetary ICRF Tour Realm" .\n'
+        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
+        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/heliosphere/earth-orbit> .\n'
+        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#orbitalCatalogVolume> "/data/ewm/space-camp/orbital-catalog.q42" .\n'
+        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spaceWeatherVolume> "/data/ewm/space-camp/space-weather-coupling.q42" .\n'
+        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
     )
     helio_n3.write_text(helio_meta + upgraded_scene, encoding="utf-8", newline="\n")
     results["heliosphere-tour"] = compile_facts_via_q42_web(helio_n3, helio_q42)
@@ -789,7 +790,7 @@ def author_and_compile_realms(url_map: dict[str, dict[str, Any]]) -> dict[str, A
 
 
 def author_and_compile_construct_graph() -> dict[str, Any]:
-    """Author `data/ewm/construct-graph.n3` + `data/ewm/construct-directory.n3` and compile `.q42` volumes."""
+    """Author `data/ewm/spatial-graph.n3` + `data/ewm/spatial-directory.n3` and compile `.q42` volumes."""
     zone_bundle = "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc"
     zones = [
         # (slug, manifold, hmc_url, realm_vibe, realm_q42, spawn, yaw, regime, epoch, epistemic, trigger_r, label)
@@ -802,7 +803,7 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
         ("field-studio/star-taxi-pad", "M2", "/poiesis/ocs-star-taxi/dist/ocs-star-taxi.hmc", "/realms/field-studio-camp.vibe", "/data/ewm/realms/field-studio-camp.q42", [-18.0, 4.49, 31.0], 0.0, "LocalEnu", "present", "Fictional", 350.0, "OCS Star Taxi Pad"),
         ("field-studio/canopy-pavilion", "M2", "/poiesis/canopy-timber-pavilion/dist/canopy-timber-pavilion.hmc", "/realms/field-studio-camp.vibe", "/data/ewm/realms/field-studio-camp.q42", [-20.0, 6.0, -16.0], 0.0, "LocalEnu", "present", "ModelEstimate", 350.0, "Woodland Canopy Timber Pavilion"),
         ("field-studio/commons-crossing", "M2", "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge.hmc", "/realms/field-studio-camp.vibe", "/data/ewm/realms/field-studio-camp.q42", [-17.0, 5.0, 6.0], 0.0, "LocalEnu", "present", "ModelEstimate", 350.0, "Commons Creek Footbridge Crossing"),
-        ("plenum/canberra-parliamentary-triangle", "M3", "/poiesis/canberra-parliament-house/dist/canberra-parliament-house.hmc", "/realms/public-construct.vibe", "/data/ewm/realms/public-construct.q42", [16120.0, 575.0, -2100.0], 0.0, "LocalEnu", "present", "Empirical", 1200.0, "Canberra Parliamentary Triangle & Civics Spine"),
+        ("plenum/canberra-parliamentary-triangle", "M3", "/poiesis/canberra-parliament-house/dist/canberra-parliament-house.hmc", "/realms/public-field-atlas.vibe", "/data/ewm/realms/public-field-atlas.q42", [16120.0, 575.0, -2100.0], 0.0, "LocalEnu", "present", "Empirical", 1200.0, "Canberra Parliamentary Triangle & Civics Spine"),
         ("heliosphere/earth-orbit", "M0", "/intenteco/celestial-earth/dist/celestial-earth.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [0.0, 12500000.0, 0.0], 0.0, "PlanetaryWgs84", "present", "Empirical", 50000000.0, "Earth Orbit (12,500 km)"),
         ("heliosphere/moon", "M0", "/intenteco/celestial-moon/dist/celestial-moon.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [241295645.76, -291327786.48, -138211424.17], 0.0, "HeliocentricIcrf", "present", "Empirical", 500000000.0, "Moon (Luna / JPL 301)"),
         ("heliosphere/venus", "M0", "/intenteco/celestial-venus/dist/celestial-venus.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [-65421000000.0, 84215000000.0, 38120000000.0], 0.0, "HeliocentricIcrf", "present", "Empirical", 5000000000.0, "Venus (JPL 299)"),
@@ -812,9 +813,9 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
         ("heliosphere/starman", "M0", "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [198522702615.15, 58694433521.34, 29199239553.39], 0.0, "HeliocentricIcrf", "present", "Fictional", 1000000000.0, "Starman Roadster Exhibit (JPL -143205)"),
     ]
 
-    # Update construct-directory.n3 -> construct-directory.q42 (zero /production/ paths)
+    # Update spatial-directory.n3 -> spatial-directory.q42 (zero /production/ paths)
     dir_lines = [
-        "# Canonical Webizen Construct Directory (Zero-JSON / Standalone HMC v2 Mounts)",
+        "# Canonical Webizen Spatial Field Directory (Zero-JSON / Standalone HMC v2 Mounts)",
         "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0",
         "@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .",
         "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .",
@@ -824,30 +825,30 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
         "@prefix ocs:  <https://webizen.au/ontology/ocs#> .",
         "@prefix rel:  <https://webizen.au/relation/> .",
         "",
-        "<qualia://construct/webizen>",
-        "    a ocs:ConstructDirectory, ocs:ConstructGraph ;",
+        "<qualia://spatial/webizen>",
+        "    a ocs:SpatialDirectory, ocs:SpatialGraph ;",
         "    skos:exactMatch <qualia://chora/universe> ;",
-        '    rdfs:label "The Construct · Webizen Unified Spatial-Epistemic Graph" ;',
-        '    dct:title "Canonical qualia://construct/webizen Construct & Manifold Graph" ;',
+        '    rdfs:label "Webizen Spatial Field Directory & Epistemic Graph" ;',
+        '    dct:title "Canonical qualia://spatial/webizen Spatial Field Directory & Region Graph" ;',
         f'    ocs:zoneCount "{len(zones)}"^^xsd:integer ;',
     ]
     for slug, *_ in zones:
-        dir_lines.append(f"    ocs:hasZone <qualia://construct/webizen/{slug}> ;")
+        dir_lines.append(f"    ocs:hasZone <qualia://spatial/webizen/{slug}> ;")
     dir_lines[-1] = dir_lines[-1].rstrip(" ;") + " ."
     dir_lines.append("")
 
     for slug, manifold, hmc_url, realm_vibe, realm_q42, spawn, yaw, regime, epoch, epistemic, trig_r, label in zones:
-        uri = f"qualia://construct/webizen/{slug}"
+        uri = f"qualia://spatial/webizen/{slug}"
         route = f"/p/{slug}/"
         dir_lines.extend(
             [
                 f"<{uri}>",
-                "    a ocs:ConstructZone ;",
+                "    a ocs:SpatialZone ;",
                 f'    rdfs:label "{label}" ;',
                 f'    ocs:zoneSlug "{slug}" ;',
                 f'    ocs:httpsRoute "{route}" ;',
                 f'    ocs:manifoldId "{manifold}" ;',
-                f'    ocs:hasManifold <qualia://construct/webizen/manifold/{manifold}> ;',
+                f'    ocs:hasRegion <qualia://spatial/webizen/region/{manifold}> ;',
                 f'    ocs:spawnX "{spawn[0]:.2f}"^^xsd:double ;',
                 f'    ocs:spawnY "{spawn[1]:.2f}"^^xsd:double ;',
                 f'    ocs:spawnZ "{spawn[2]:.2f}"^^xsd:double ;',
@@ -866,8 +867,8 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
             ]
         )
 
-    cd_n3 = DATA_EWM / "construct-directory.n3"
-    cd_q42 = DATA_EWM / "construct-directory.q42"
+    cd_n3 = DATA_EWM / "spatial-directory.n3"
+    cd_q42 = DATA_EWM / "spatial-directory.q42"
     cd_n3.write_text("\n".join(dir_lines), encoding="utf-8", newline="\n")
     cd_info = compile_facts_via_q42_web(cd_n3, cd_q42)
 
@@ -882,13 +883,13 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
             "@prefix dcat:   <http://www.w3.org/ns/dcat#> .",
             "@prefix stat:   <https://ns.webcivics.net/statistics/> .",
             "",
-            "<qualia://construct/webizen>",
-            "    ocs:hasManifold <qualia://construct/webizen/manifold/M0>,",
-            "                    <qualia://construct/webizen/manifold/M1>,",
-            "                    <qualia://construct/webizen/manifold/M2>,",
-            "                    <qualia://construct/webizen/manifold/M3> ;",
-            '    ocs:defaultPublicRealmVibe "/realms/public-construct.vibe" ;',
-            '    ocs:defaultPublicRealmQ42 "/data/ewm/realms/public-construct.q42" ;',
+            "<qualia://spatial/webizen>",
+            "    ocs:hasRegion <qualia://spatial/webizen/region/M0>,",
+            "                    <qualia://spatial/webizen/region/M1>,",
+            "                    <qualia://spatial/webizen/region/M2>,",
+            "                    <qualia://spatial/webizen/region/M3> ;",
+            '    ocs:defaultPublicRealmVibe "/realms/public-field-atlas.vibe" ;',
+            '    ocs:defaultPublicRealmQ42 "/data/ewm/realms/public-field-atlas.q42" ;',
             '    ocs:worldTilesVolume "/data/ewm/world-tiles.q42" ;',
             '    ocs:worldGridOntologyVolume "/data/ewm/ontologies/world-grid-suite.q42" ;',
             '    ocs:plenumWorldIndexVolume "/data/ewm/plenum-world-index.q42" ;',
@@ -903,32 +904,32 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
             '    ocs:permissiveCommonsCharter "REQ-CIVICS-001" ;',
             '    ocs:humanRightsBasis "UDHR-Art-27-2_ICESCR-Art-15-1-c" .',
             "",
-            "<qualia://construct/webizen/manifold/M0>",
-            "    a ocs:ConstructManifold ;",
+            "<qualia://spatial/webizen/region/M0>",
+            "    a ocs:SpatialRegion ;",
             '    ocs:manifoldId "M0" ;',
             '    rdfs:label "M0 · Heliosphere, Magnetosphere & Planetary ICRF" ;',
             '    ocs:ocsRegime "HeliocentricIcrf" ;',
             '    ocs:coldBootSynthesis "ProceduralWgs84AndIcrfSpheres" ;',
             '    ocs:accessPolicy "public_anonymous" .',
             "",
-            "<qualia://construct/webizen/manifold/M1>",
-            "    a ocs:ConstructManifold ;",
+            "<qualia://spatial/webizen/region/M1>",
+            "    a ocs:SpatialRegion ;",
             '    ocs:manifoldId "M1" ;',
             '    rdfs:label "M1 · Cotter Corridor, Community Grounds & 8-Tile Regional Catchment" ;',
             '    ocs:ocsRegime "LocalEnu" ;',
             '    ocs:coldBootSynthesis "Procedural30cmLatticeAndHeightfieldClipmap" ;',
             '    ocs:accessPolicy "public_anonymous_with_optional_credential_overlays" .',
             "",
-            "<qualia://construct/webizen/manifold/M2>",
-            "    a ocs:ConstructManifold ;",
+            "<qualia://spatial/webizen/region/M2>",
+            "    a ocs:SpatialRegion ;",
             '    ocs:manifoldId "M2" ;',
             '    rdfs:label "M2 · Woodland Field Studio, Creek Sculptures & Star Taxi Pad" ;',
             '    ocs:ocsRegime "LocalEnu" ;',
             '    ocs:coldBootSynthesis "Procedural30cmLatticeAndWaterPlane" ;',
             '    ocs:accessPolicy "public_anonymous" .',
             "",
-            "<qualia://construct/webizen/manifold/M3>",
-            "    a ocs:ConstructManifold ;",
+            "<qualia://spatial/webizen/region/M3>",
+            "    a ocs:SpatialRegion ;",
             '    ocs:manifoldId "M3" ;',
             '    rdfs:label "M3 · Australian Timeline Plenum Biomes, Canberra Spine & Civics Counterfactuals" ;',
             '    ocs:ocsRegime "PlanetaryWgs84" ;',
@@ -938,8 +939,8 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
             '    ocs:accessPolicy "public_anonymous_with_shacl_credential_gate_for_staged_packs" .',
             "",
             "# --- Navigation, Scale, Stillness & Credential Hydration Rules (N3Logic) ---",
-            "{ ?z a ocs:ConstructZone . ?z ocs:streamTriggerRadiusM ?r . ?obs ocs:distanceToZoneM ?d . ?d math:notGreaterThan ?r . } => { ?z ocs:hydrationState ocs:LoadedHmcPayload . } .",
-            "{ ?z a ocs:ConstructZone . ?z ocs:evictRadiusM ?er . ?obs ocs:distanceToZoneM ?d . ?d math:greaterThan ?er . } => { ?z ocs:hydrationState ocs:WireframeStub . } .",
+            "{ ?z a ocs:SpatialZone . ?z ocs:streamTriggerRadiusM ?r . ?obs ocs:distanceToZoneM ?d . ?d math:notGreaterThan ?r . } => { ?z ocs:hydrationState ocs:LoadedHmcPayload . } .",
+            "{ ?z a ocs:SpatialZone . ?z ocs:evictRadiusM ?er . ?obs ocs:distanceToZoneM ?d . ?d math:greaterThan ?er . } => { ?z ocs:hydrationState ocs:WireframeStub . } .",
             '{ ?obs ocs:ambientMotionState "Moving" . } => { ?obs ocs:activeStreamTier "TierTerrainAndLod2" . } .',
             '{ ?obs ocs:ambientMotionState "Calm" . } => { ?obs ocs:activeStreamTier "TierNearField30cmAndFlora" . } .',
             '{ ?obs ocs:ambientMotionState "Idle" . } => { ?obs ocs:activeStreamTier "TierAmbientFaunaAndActuation" . } .',
@@ -948,14 +949,14 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
         ]
     )
 
-    # Embed statistical-sphere catalog & plenum epoch clock/biomes directly into construct-graph.n3
+    # Embed statistical-sphere catalog & plenum epoch clock/biomes directly into spatial-graph.n3
     stats_n3 = (DATA_EWM / "statistics-catalog.n3").read_text(encoding="utf-8")
     stats_body = "\n".join(line for line in stats_n3.splitlines() if not line.strip().startswith("@prefix"))
     cg_lines.append("# --- Embedded Statistical Sphere Datasets ---")
     cg_lines.append(stats_body)
 
-    cg_n3 = DATA_EWM / "construct-graph.n3"
-    cg_q42 = DATA_EWM / "construct-graph.q42"
+    cg_n3 = DATA_EWM / "spatial-graph.n3"
+    cg_q42 = DATA_EWM / "spatial-graph.q42"
     cg_n3.write_text("\n".join(cg_lines) + "\n", encoding="utf-8", newline="\n")
     cg_info = compile_n3logic_via_synth(cg_n3, cg_q42)
     return {"construct_directory": cd_info, "construct_graph": cg_info}
@@ -1198,7 +1199,7 @@ def main() -> int:
         "gates": gate_summary,
         "add_world_content_check_all": "PASS",
     }
-    (MIGRATION_OUT / "construct-graph-migration-receipt.json").write_text(
+    (MIGRATION_OUT / "spatial-graph-migration-receipt.json").write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )

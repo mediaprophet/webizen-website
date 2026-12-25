@@ -185,7 +185,7 @@ fn loopback_client_falls_back_when_port_is_unreachable() {
 #[test]
 fn sanctuary_quarantine_enforces_collect_not_equal_activate_and_qar_archival() {
     let mut ledger = SanctuaryQuarantineLedger::new();
-    let iri = "qualia://construct/manifold/peer-proposal-01";
+    let iri = "qualia://spatial/region/peer-proposal-01";
     ledger.collect_into_quarantine(
         iri,
         "/manifolds/peer-proposal-01.q42",

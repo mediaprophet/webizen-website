@@ -2308,7 +2308,7 @@ pub fn render_field_guide_drawer_html(
                <dt>Custodial Country</dt><dd>{country}</dd>\
              </dl>\
              <div class=\"fg-actions\">\
-               <button type=\"button\" class=\"native-pill fg-btn\" data-focus-species=\"{slug_esc}\" aria-label=\"Visit {common} in the world\">Visit</button>"
+               <button type=\"button\" class=\"native-pill fg-btn\" data-focus-species=\"{slug_esc}\" aria-label=\"Focus {common} in the spatial model\">Visit</button>"
         );
 
         if let Some(ref qac_url) = entry.call_qac_url {

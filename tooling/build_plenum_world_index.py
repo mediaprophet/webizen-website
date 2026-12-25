@@ -793,7 +793,7 @@ def write_world_zones_html(unified: dict[str, Any]) -> None:
 <header class="site-header wrap">
   <a class="brand" href="/">webizen<span>Human centric computing · v0.0.3.1</span></a>
   <nav aria-label="Main navigation">
-    <a href="/">Living world</a>
+    <a href="/">Spatial Field Study</a>
     <a href="/atlas/">Ecosystem guide</a>
     <a href="/atlas/world-expansion.html">Neural 3D gallery</a>
     <a href="/data/ewm/plenum-world-index.json">plenum-world-index.json</a>
@@ -830,7 +830,7 @@ def write_world_zones_html(unified: dict[str, Any]) -> None:
       <div class="epoch-pills">
         <span class="epoch-pill">Pre-2013 &middot; Foundational Country &amp; Civic Heritage</span>
         <span class="epoch-pill current">2013&ndash;2026 &middot; 13-Year Webizen &amp; Australian Civics Timeline</span>
-        <span class="epoch-pill">2027+ &middot; Permissive Commons Living World</span>
+        <span class="epoch-pill">2027+ &middot; Permissive Commons Scenarios</span>
       </div>
     </div>
     <div>

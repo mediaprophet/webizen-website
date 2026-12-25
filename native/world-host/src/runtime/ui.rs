@@ -202,11 +202,11 @@ pub(super) fn install_controls(state: &Shared) -> Result<(), JsValue> {
         return reference::install(state);
     }
     let ui = element("native-world-ui", "aside")?;
-    ui.set_attribute("aria-label", "Explore the spatiotemporal synthesis manifold")?;
+    ui.set_attribute("aria-label", "Explore the spatial field study")?;
     ui.set_class_name("native-panel");
     ui.set_attribute("hidden", "")?;
     let h = doc().create_element("h1")?;
-    h.set_text_content(Some("A world we share"));
+    h.set_text_content(Some("Field studies & shared inquiry"));
     ui.append_child(&h)?;
     if super::instances::historical_epoch_year().is_some() {
         install_historical_epoch_bar(state)?;

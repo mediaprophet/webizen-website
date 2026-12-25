@@ -5,7 +5,7 @@ orbital-catalog.q42 (Q42VOL v4). Hash-compare copy into
 production/space-camp/. HTTP Range whole-entry static .10d/.emf.
 
 Does not write first-paint.json, catalog.rs, celestial_bodies.rs,
-living-world.vibe, packages/current.json, destinations.n3,
+field-study.vibe, packages/current.json, destinations.n3,
 charted-path.n3, or space-paths.q42. Does not overwrite locked
 celestial-sun.10d, heliosphere-coupling.emf, taxi, globes, or starman.
 Four-tuple stays 24. streaming.default stays false. inner_ranges stays false.

@@ -1,7 +1,7 @@
 {
   "schema": "webizen.vibe-world-layout/v1",
-  "source_uri": "/world/living-world.vibe",
-  "source_sha256": "af3a76743edbb63c721c70e6b5bdc1590e8d75b8b00d9c028c25649af5914c74",
+  "source_uri": "/world/field-study.vibe",
+  "source_sha256": "e61a0c881fcea73bcd55a99f93a46369d50a0c340b3e43e8d1da22e79a6eb0b7",
   "runtime": "current native Synth Vibe host",
   "places": [
     {

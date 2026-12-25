@@ -13,7 +13,7 @@ pub(super) fn install(state: &Shared) -> Result<(), JsValue> {
     ));
     ui.append_child(&h)?;
     let p = doc().create_element("p")?;
-    p.set_text_content(Some(settings["scene_description"].as_str().unwrap_or("This model is separate from the authored living-world landscape. Inspect its source in the proof laboratory.")));
+    p.set_text_content(Some(settings["scene_description"].as_str().unwrap_or("This model is separate from the main catchment field study. Inspect its source in the proof laboratory.")));
     ui.append_child(&p)?;
     let controls = doc().create_element("nav")?;
     controls.set_id("native-camera-controls");

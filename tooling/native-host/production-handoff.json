@@ -62,13 +62,13 @@
   "build": {
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 15028897,
-      "sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41"
+      "bytes": 15855297,
+      "sha256": "d53c94e2aa42444dbe4e93313e4c645a797fdac539cf001367adaa7abeda7904"
     },
     "qualified_bundle": {
       "path": "site/pkg/native-world",
-      "identity_sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41",
-      "publication": "universal zero-asset Construct WASM runtime verified with standalone intenteco/* and qualia-poiesis/* mounts"
+      "identity_sha256": "d53c94e2aa42444dbe4e93313e4c645a797fdac539cf001367adaa7abeda7904",
+      "publication": "universal zero-asset spatial field WASM runtime verified with standalone intenteco/* and qualia-poiesis/* mounts"
     }
   },
   "browser": {

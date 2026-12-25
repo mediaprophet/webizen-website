@@ -20,7 +20,7 @@ def local(value):
  return value
 edges=[dict(zip(['subject','predicate','object'],map(local,row))) for row in decoded['rows']]
 places=json.loads((ROOT/'publication/generated/entities.json').read_text(encoding='utf-8'))['entities']
-source=(ROOT/'site/world/living-world.vibe').read_text(encoding='utf-8')
+source=(ROOT/'site/world/field-study.vibe').read_text(encoding='utf-8')
 out=ROOT/'evidence/native-world';out.mkdir(exist_ok=True,parents=True)
 bridge=SynthBridge(out)
 try:
@@ -40,7 +40,7 @@ try:
   route=bindings[purpose];assert len(route)==len(ids) and set(route)==ids and route[0]==start,(purpose,route)
  assert bindings['changed'][0]=='canopy' and bindings['changed']!=bindings['research']
  assert bindings['zoomed']['zoom']==150.0
- receipt={'passed':True,'q42_sha256':hashlib.sha256(volume.read_bytes()).hexdigest(),'vibe_sha256':hashlib.sha256((ROOT/'site/world/living-world.vibe').read_bytes()).hexdigest(),'reader':decoded['reader'],'verified_blocks':decoded['verified_blocks'],'evaluator':'actual Synth vibe_eval','routes':{p:bindings[p] for p in ['learn','research','create','participate']},'changed_policy_route':bindings['changed'],'camera_upper_bound':bindings['zoomed']['zoom']}
+ receipt={'passed':True,'q42_sha256':hashlib.sha256(volume.read_bytes()).hexdigest(),'vibe_sha256':hashlib.sha256((ROOT/'site/world/field-study.vibe').read_bytes()).hexdigest(),'reader':decoded['reader'],'verified_blocks':decoded['verified_blocks'],'evaluator':'actual Synth vibe_eval','routes':{p:bindings[p] for p in ['learn','research','create','participate']},'changed_policy_route':bindings['changed'],'camera_upper_bound':bindings['zoomed']['zoom']}
  (out/'native-policy.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
  print(json.dumps(receipt))
 finally:bridge.close()

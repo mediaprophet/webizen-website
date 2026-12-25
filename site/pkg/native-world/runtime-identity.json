@@ -3,17 +3,17 @@
   "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
   "wasm": {
     "url": "/pkg/native-world/webizen_world_bg.wasm",
-    "bytes": 15028897,
-    "sha256": "04918eabfc33d8edd71c903013a129a01d8bdaeba654abd4182e5ad9296ecf41"
+    "bytes": 15855297,
+    "sha256": "d53c94e2aa42444dbe4e93313e4c645a797fdac539cf001367adaa7abeda7904"
   },
-  "generated_loader_sha256": "d3692f049310a30df8261982665f3ed7187a8c3c2d44fc688a00093a8fddb5d1",
-  "host_source_fingerprint": "f821e88985613f37de797ec8e07024b38ab33eb5ef954c719e5e83df1598ca29",
+  "generated_loader_sha256": "0e8340d75cc59e7ea3e94873a96da2d5ebe7ab4f6d04b45bf4c55493f30a5796",
+  "host_source_fingerprint": "424dd5238bef1cafb134c026f2a04cd87af567f96b6f609f63c23976f1c8c691",
   "cargo_lock_sha256": "81f37818b9454d64a4a10edc6ddeb9718d8bcd3dc8a8f178ebb438b9a4e2700f",
   "render_provider": {
     "repository": "https://github.com/mediaprophet/etalon.git",
     "revision": "0660aca026f64c08efc847c2274e6038309fb7ad",
     "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 0660aca026f64c08efc847c2274e6038309fb7ad",
-    "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
+    "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
     "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
     "resolved_crates": [
       {
@@ -166,11 +166,11 @@
   },
   "native_core": {
     "repository": "qualiaDB",
-    "revision": "5538db1287dc3d7478ee1ae3841fb53ba8bc2598",
+    "revision": "a6653443cf2c9b393fdaacf8599452743f7cb432",
     "tracked_dirty": [],
     "untracked_source_files": [],
-    "source_fingerprint": "9108fe1c226884411100666ba1ddd997ca7d57c0c3e494d162b79121272fe6e6",
+    "source_fingerprint": "e3cf8d6bb4b09ea9a7dfd54f3277485fd42faae553158c3a1a3ae542a7ea43f0",
     "source_file_count": 4110
   },
-  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
 }

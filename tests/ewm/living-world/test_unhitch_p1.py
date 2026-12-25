@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 N3 = ROOT / "data/ewm/camp-sequence.n3"
 TTL = ROOT / "data/ewm/camp-sequence.ttl"
-VIBE = ROOT / "site/world/living-world.vibe"
+VIBE = ROOT / "site/world/field-study.vibe"
 MACROS = ROOT / "native/world-host/src/runtime/macros.rs"
 RUNTIME = ROOT / "native/world-host/src/runtime.rs"
 LOCO = ROOT / "native/world-host/src/runtime/locomotion.rs"

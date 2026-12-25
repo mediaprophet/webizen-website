@@ -1,38 +1,38 @@
-# Webizen Construct Embed SDK (`dev.civics.au` Integration Guide)
+# Webizen Spatial Field Embed SDK (`dev.civics.au` Integration Guide)
 
 **Copyright (c) 2026 Timothy Charles Holborn**  
 **License:** Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
 
 ---
 
-## 1. Root Construct & Canonical Place URIs
+## 1. Root Spatial Atlas & Canonical Place URIs
 
-Every streaming world entry shell on `webizen.au` resolves into the shared Construct directory (`/data/ewm/construct-directory.q42`) under:
+Every streaming spatial study shell on `webizen.au` resolves into the shared spatial directory (`/data/ewm/spatial-directory.q42`) under:
 
-- **Root Construct:** `qualia://construct/webizen`
+- **Root Spatial Atlas:** `qualia://spatial/webizen`
 
-### Addressable Place Routes (`/p/<manifold>/<zone>/`)
+### Addressable Place Routes (`/p/<region>/<zone>/`)
 
-| Manifold | Zone / Route | Canonical Place URI | Default Focus / Target |
+| Region | Zone / Route | Canonical Place URI | Default Focus / Target |
 | --- | --- | --- | --- |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/community-grounds/` | `qualia://construct/webizen/cotter-corridor/community-grounds` | Community Grounds precinct (`nearFuture` epoch, `community-grounds.hmc`) |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/skid-plant/` | `qualia://construct/webizen/cotter-corridor/skid-plant` | `skid-iso-20-plant` (ISO 20-ft containerized plant) |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/living-water/` | `qualia://construct/webizen/cotter-corridor/living-water` | `reed-bed-wetland` (Living Water wetland) |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/river-pontoon/` | `qualia://construct/webizen/cotter-corridor/river-pontoon` | `river-pontoon` (Cotter river landing) |
-| **M2 · Field Studio** | `/p/field-studio/riparian-creek/` | `qualia://construct/webizen/field-studio/riparian-creek` | Riparian Creek & Platypus habitat (`platypus-creek`) |
-| **M2 · Field Studio** | `/p/field-studio/star-taxi-pad/` | `qualia://construct/webizen/field-studio/star-taxi-pad` | `ocs-star-taxi` launch pad |
+| **M1 · Cotter Corridor** | `/p/cotter-corridor/community-grounds/` | `qualia://spatial/webizen/cotter-corridor/community-grounds` | Community Grounds precinct (`nearFuture` epoch, `community-grounds.hmc`) |
+| **M1 · Cotter Corridor** | `/p/cotter-corridor/skid-plant/` | `qualia://spatial/webizen/cotter-corridor/skid-plant` | `skid-iso-20-plant` (ISO 20-ft containerized plant) |
+| **M1 · Cotter Corridor** | `/p/cotter-corridor/living-water/` | `qualia://spatial/webizen/cotter-corridor/living-water` | `reed-bed-wetland` (Reed-bed wetland loop) |
+| **M1 · Cotter Corridor** | `/p/cotter-corridor/river-pontoon/` | `qualia://spatial/webizen/cotter-corridor/river-pontoon` | `river-pontoon` (Cotter river landing) |
+| **M2 · Field Studio** | `/p/field-studio/riparian-creek/` | `qualia://spatial/webizen/field-studio/riparian-creek` | Riparian Creek & Platypus habitat (`platypus-creek`) |
+| **M2 · Field Studio** | `/p/field-studio/star-taxi-pad/` | `qualia://spatial/webizen/field-studio/star-taxi-pad` | `ocs-star-taxi` launch pad |
 | **M0 · Heliosphere** | `/p/heliosphere/earth-orbit/` | `urn:omni:v1:physical:observable:standard:earth:wgs84` | Earth WGS84 & orbital telemetry (`earth-solar-orbit`) |
 | **M0 · Heliosphere** | `/p/heliosphere/saturn/` | `urn:omni:v1:physical:observable:standard:saturn:icrf` | Saturn ICRF (`camp-to-saturn` charted trajectory) |
 
 Root entry points:
-- `/` — M1 Cotter Valley & Stromlo Corridor (`qualia://construct/webizen/cotter-corridor/community-grounds`, regional drive + streamed `.hmc` zones).
+- `/` — M2 Field Studio & Cotter Catchment (`qualia://spatial/webizen/field-studio/riparian-creek`, regional catchment + streamed `.hmc` zones).
 - `/native.html` — Unified EWM + Space Camp streaming runtime (`data-ewm-streaming="1"`, supports `#field-studio` and `#earth-solar-orbit`).
 
 ---
 
 ## 2. Query Parameters
 
-Append any combination of these query parameters to `/`, `/native.html`, or any `/p/<manifold>/<zone>/` route:
+Append any combination of these query parameters to `/`, `/native.html`, or any `/p/<region>/<zone>/` route:
 
 | Parameter | Values | Effect |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Example URL for `dev.civics.au` embedding:
 https://webizen.au/p/cotter-corridor/community-grounds/?epoch=nearFuture&embed=1
 ```
 
-Both `tooling/world_server.py` (`:8800`) and Cloudflare Assets (`wrangler.jsonc` `"html_handling": "auto-trailing-slash"`) serve `/p/<manifold>/<zone>/index.html` cleanly with or without a trailing slash.
+Both `tooling/world_server.py` (`:8800`) and Cloudflare Assets (`wrangler.jsonc` `"html_handling": "auto-trailing-slash"`) serve `/p/<region>/<zone>/index.html` cleanly with or without a trailing slash.
 
 ---
 
@@ -57,8 +57,8 @@ Because `webizen.au` serves `Cross-Origin-Opener-Policy: same-origin` and `Cross
 
 ```html
 <iframe
-  id="webizen-construct-frame"
-  title="Webizen Construct — Community Grounds"
+  id="webizen-spatial-frame"
+  title="Webizen Spatial Study — Community Grounds"
   src="https://webizen.au/p/cotter-corridor/community-grounds/?epoch=nearFuture&embed=1"
   credentialless
   loading="lazy"
@@ -72,10 +72,10 @@ Because `webizen.au` serves `Cross-Origin-Opener-Policy: same-origin` and `Cross
 Each entry shell declares its Place and Realm context directly on `<canvas id="native-world">` using QualiaDB VibeScript (`.vibe`) and Q42 (`.q42`) volumes — zero JSON scene files and no user login required:
 - `data-boot-vibe="/realms/cotter-community-grounds.vibe"` *(or `data-boot-vibe="inline"` with `<script id="webizen-realm-vibe" type="application/vnd.qualia.vibescript">`)*
 - `data-boot-q42="/data/ewm/realms/cotter-community-grounds.q42"`
-- `data-construct="qualia://construct/webizen"`
+- `data-spatial-root="qualia://spatial/webizen"`
 - `data-place-uri="..."` — Canonical `qualia://` or `urn:omni:v1:` Place URI
-- `data-construct-graph="/data/ewm/construct-graph.q42"`
-- `data-construct-dir="/data/ewm/construct-directory.q42"`
+- `data-spatial-graph="/data/ewm/spatial-graph.q42"`
+- `data-spatial-dir="/data/ewm/spatial-directory.q42"`
 - `data-hmc-zone="/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc"` *(Cotter Community Grounds compositional `.hmc` zone)*
 - `data-default-epoch="nearFuture"` *(optional initial epoch)*
 - `data-focus-slug="..."` *(optional initial object/zone focus)*
@@ -90,7 +90,7 @@ Parent pages on `dev.civics.au` and embedded Webizen frames communicate using st
 ### Host (`dev.civics.au`) → Iframe (`webizen.au`)
 
 ```js
-const frame = document.getElementById("webizen-construct-frame");
+const frame = document.getElementById("webizen-spatial-frame");
 const TARGET_ORIGIN = "https://webizen.au";
 
 // 1. Focus a zone or asset by Place URI or slug
@@ -98,7 +98,7 @@ frame.contentWindow.postMessage(
   {
     type: "webizen:place-intent",
     action: "focus-zone",
-    placeUri: "qualia://construct/webizen/cotter-corridor/skid-plant",
+    placeUri: "qualia://spatial/webizen/cotter-corridor/skid-plant",
     focusSlug: "skid-iso-20-plant"
   },
   TARGET_ORIGIN
@@ -145,7 +145,7 @@ window.addEventListener("message", (event) => {
 
   switch (msg.event) {
     case "ready":
-      // msg.constructUri, msg.placeUri, msg.epoch, msg.embedMode
+      // msg.spatialUri, msg.placeUri, msg.epoch, msg.embedMode
       break;
     case "place-selected":
       // msg.placeUri, msg.focusSlug, msg.label
@@ -165,7 +165,7 @@ window.addEventListener("message", (event) => {
 ## 5. Embedded UI Elements & CSS Hooks
 
 When `?embed=1` is active, `html.webizen-embed-mode` guarantees:
-- `#webizen-explorer-bar` remains pinned at `top: 12px; left: 12px; right: 12px;` for Focus Switch (`Character` / `Car`), Character, Community Grounds, World, and Manifolds.
+- `#webizen-explorer-bar` remains pinned at `top: 12px; left: 12px; right: 12px;` for Focus Switch (`Character` / `Car`), Character, Community Grounds, Lighting, and Regions.
 - `#webizen-civics-inspector` renders the active Place URI, `.wex-epoch-bar` / `.wex-epoch-pill`, `.civics-stem-ok` / `.civics-stem-warn` STEM readiness indicators, and the `.civics-uri-row` (`Copy Place URI`) control.
 - `#native-mode-bar` (`Observe` / `Walk` / `Drive` / `Fly` / X-Ray lenses) remains accessible along `bottom: 12px`.
-- `#star-taxi-hud` stays bounded inside `calc(100dvh - 124px)` for Orbital / Heliosphere embeds down to `560px` height.
+- `#star-taxi-hud` auto-surfaces only when `M0` Heliosphere or an orbital trajectory is active.

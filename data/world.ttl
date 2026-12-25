@@ -6,6 +6,7 @@ w:commons r:kind w:rights .
 w:atelier r:kind w:sound .
 w:observatory r:kind w:light .
 w:biology r:kind w:biology .
+w:field-studio r:kind w:campsite .
 w:river r:knowledge w:canopy .
 w:canopy r:knowledge w:biology .
 w:river r:information w:observatory .
@@ -14,3 +15,6 @@ w:commons r:socioeconomic w:river .
 w:commons r:socioeconomic w:atelier .
 w:atelier r:knowledge w:canopy .
 w:commons r:information w:observatory .
+w:field-studio r:knowledge w:atelier .
+w:field-studio r:socioeconomic w:commons .
+w:river r:information w:field-studio .

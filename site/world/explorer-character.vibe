@@ -1,6 +1,6 @@
-// Webizen Living World — Playable Explorer Character (Male/Female SKL1),
+// Webizen Spatial Field Studies — Playable Explorer Character (Male/Female SKL1),
 // Active Focus Switch (Character <-> Car), Community Grounds Establishment,
-// Unified World Regions, and Bush Time-of-Day Ecology Rules.
+// Spatial Study Regions, and Bush Time-of-Day Ecology Rules.
 //
 // Evaluated natively inside Rust/WASM via `PoetSnapshot` (`native/world-host`).
 // Copyright (c) 2026 Timothy Charles Holborn
@@ -180,12 +180,12 @@ pure fn explorer_postures() -> List {
     ];
 }
 
-pure fn construct_manifolds() -> Record {
+pure fn spatial_regions() -> Record {
     return {
-        construct_uri: "qualia://construct/webizen",
-        title: "Webizen Living World",
-        shared_rules: "Seamless multi-scale world · Streamed Q42, VibeScript & HMC",
-        manifolds: [
+        spatial_uri: "qualia://spatial/webizen",
+        title: "Webizen Spatial Field Studies",
+        shared_rules: "Multi-scale spatial field models · Streamed Q42, VibeScript & HMC",
+        regions: [
             {
                 id: "M2",
                 label: "Field Studio & Space Camp",
@@ -198,7 +198,7 @@ pure fn construct_manifolds() -> Record {
                 label: "Cotter & Community Grounds",
                 short_label: "Community Grounds",
                 href: "#community-grounds",
-                desc: "Downstream river terrace, cooperative camp bays, solar microgrid, living water, and 5-epoch history"
+                desc: "Downstream river terrace, cooperative camp bays, solar microgrid, reed-bed water loop, and 5-epoch history"
             },
             {
                 id: "M0",
@@ -221,7 +221,7 @@ pure fn construct_manifolds() -> Record {
 
 pure fn site_nav_routes() -> List {
     return [
-        { href: "/publication/reading.html", label: "Read the world", desc: "Accessible text, provenance & diagrams" },
+        { href: "/publication/reading.html", label: "Read the publication", desc: "Accessible text, provenance & diagrams" },
         { href: "#community-grounds",        label: "Community Grounds", desc: "Visit & establish the cooperative river precinct" },
         { href: "/atlas/",                   label: "Ecosystem guide", desc: "Sixteen platform parts, explained" },
         { href: "/journey/",                 label: "The journey", desc: "Overland stages & story" },

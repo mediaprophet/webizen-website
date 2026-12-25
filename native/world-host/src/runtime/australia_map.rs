@@ -358,7 +358,7 @@ fn seed_core_features() -> Vec<MapFeature> {
             osm_elements: None,
             repo_url: Some("https://github.com/WebCivics/australian-history".into()),
             epochs: vec!["1834-1866".into(), "Pre-2013".into()],
-            note: "history.civics.au Exhibit 01 — Beyond the Limits (1834–1866) spatiotemporal 3D manifold & 11 archival GIS plates".into(),
+            note: "history.civics.au Exhibit 01 — Beyond the Limits (1834–1866) historical 3D spatial study & 11 archival GIS plates".into(),
             action: MarkerAction::HistoryAlps1834,
             priority: 97,
         },
