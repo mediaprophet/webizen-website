@@ -96,8 +96,14 @@ pub(in super::super) async fn fetch_and_mount_pack(
 ) -> Result<Value, wasm_bindgen::JsValue> {
     use qualia_core_db::q42::q42_volume::WasmSliceQ42Reader;
 
-    let raw_pack_val = super::super::json_file(pack_url, 512 * 1024).await?;
-    let pack = WorldPack::from_json(&raw_pack_val.to_string()).map_err(super::super::err)?;
+    if pack_url.to_ascii_lowercase().ends_with(".json") {
+        return Err(super::super::err(
+            "Plain JSON world packs are retired; use namespaced pack.q42.yaml",
+        ));
+    }
+    let raw_pack_bytes = super::super::bytes(pack_url, 512 * 1024).await?;
+    let raw_pack_text = core::str::from_utf8(&raw_pack_bytes).map_err(super::super::err)?;
+    let pack = WorldPack::from_yaml_ld(raw_pack_text).map_err(super::super::err)?;
 
     let q42_ref = &pack.artifacts.ontology_q42;
     let q42_bytes = fetch_dynamic_bytes_with_cdn(&q42_ref.url, 8 * 1024 * 1024).await?;

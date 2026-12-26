@@ -44,7 +44,7 @@ pub(crate) struct DriveRegion {
 impl DriveRegion {
     pub(super) async fn load(url: &str) -> Result<Self, JsValue> {
         let descriptor: RegionDescriptor =
-            serde_json::from_value(json_file(url, 4 * 1024 * 1024).await?).map_err(err)?;
+            serde_json::from_value(yaml_ld_file(url, 4 * 1024 * 1024).await?).map_err(err)?;
         let grid = &descriptor.terrain;
         let point_ok = |p: &[f64; 2]| p.iter().all(|v| v.is_finite() && v.abs() < 30_000.);
         if descriptor.schema != "webizen.drive-region/v1"

@@ -286,16 +286,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
         }
     } else if clear_seated_ik {
         let ident = qualia_core_db::render::skeletal::Motor::identity();
-        for joint_name in [
-            "shoulder_l",
-            "elbow_l",
-            "shoulder_r",
-            "elbow_r",
-            "hip_l",
-            "knee_l",
-            "hip_r",
-            "knee_r",
-        ] {
+        for joint_name in ["shoulder_l", "elbow_l", "shoulder_r", "elbow_r"] {
             let _ = w
                 .portal
                 .set_scene_joint_delta(root_hash, q_hash(joint_name), ident);

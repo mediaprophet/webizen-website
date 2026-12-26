@@ -97,6 +97,12 @@ pub struct ContributionProvenance {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct WorldContribution {
+    #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<serde_json::Value>,
+    #[serde(rename = "@id", default, skip_serializing_if = "Option::is_none")]
+    pub iri: Option<String>,
+    #[serde(rename = "@type", default, skip_serializing_if = "Option::is_none")]
+    pub rdf_type: Option<serde_json::Value>,
     pub schema: String,
     pub id: String,
     pub version: String,
@@ -124,6 +130,16 @@ fn default_footprint_radius() -> f64 {
 }
 
 impl WorldContribution {
+    pub fn from_yaml_ld(raw: &str) -> Result<Self, String> {
+        let env: serde_json::Value = webizen_cartridge::parse_yaml_value(raw.as_bytes())
+            .map_err(|e| format!("Invalid world-contribution yaml-ld-q42: {e}"))?;
+        webizen_cartridge::validate_yaml_ld_q42_envelope(&env)?;
+        let parsed: Self = serde_json::from_value(env)
+            .map_err(|e| format!("Invalid world-contribution yaml-ld-q42 schema: {e}"))?;
+        parsed.validate()?;
+        Ok(parsed)
+    }
+
     pub fn from_json(raw: &str) -> Result<Self, String> {
         let parsed: Self = serde_json::from_str(raw)
             .map_err(|e| format!("Invalid world-contribution JSON: {e}"))?;
@@ -186,6 +202,9 @@ impl WorldContribution {
     /// `stewardship`, `budget_claim`, `artifacts`, and `provenance`).
     pub fn canonical_signing_bytes(&self) -> Result<Vec<u8>, String> {
         let mut unsigned = self.clone();
+        unsigned.context = None;
+        unsigned.iri = None;
+        unsigned.rdf_type = None;
         unsigned.contributor.signature_hex = None;
         let val = serde_json::to_value(&unsigned)
             .map_err(|e| format!("Failed serializing WorldContribution for QECP signing: {e}"))?;

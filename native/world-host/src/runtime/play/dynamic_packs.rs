@@ -15,7 +15,7 @@ pub(super) fn install_dynamic_pack_listeners(state: &Shared, win: &web_sys::Wind
         let s_boot = state.clone();
         let dw_init = dw_boot.clone();
         spawn_local(async move {
-            match fetch_and_mount_pack("/data/ewm/packs/civics-welfare/pack.json", &s_boot, &dw_init).await {
+            match fetch_and_mount_pack("/data/ewm/packs/civics-welfare/pack.q42.yaml", &s_boot, &dw_init).await {
                 Ok(receipt) => publish_dynamic_world_receipt(&receipt),
                 Err(e) => web_sys::console::warn_2(&"dynamic_world boot pack load failed:".into(), &e),
             }
@@ -43,7 +43,7 @@ pub(super) fn install_dynamic_pack_listeners(state: &Shared, win: &web_sys::Wind
         let s_inner = s_pack.clone();
         let dw_inner = dw_pack.clone();
         spawn_local(async move {
-            let url = format!("/data/ewm/packs/{safe_id}/pack.json");
+            let url = format!("/data/ewm/packs/{safe_id}/pack.q42.yaml");
             if let Ok(receipt) = fetch_and_mount_pack(&url, &s_inner, &dw_inner).await {
                 publish_dynamic_world_receipt(&receipt);
             }
@@ -133,14 +133,16 @@ pub(super) fn install_dynamic_pack_listeners(state: &Shared, win: &web_sys::Wind
             return;
         };
         let consented = detail_bool(&detail, "consented").unwrap_or(false);
-        let raw_json = js_sys::Reflect::get(&detail, &"contribution".into())
+        let raw_opt = js_sys::Reflect::get(&detail, &"contribution".into())
             .ok()
-            .and_then(|v| js_sys::JSON::stringify(&v).ok())
-            .and_then(|s| s.as_string());
-        let Some(raw) = raw_json else {
+            .and_then(|v| {
+                v.as_string()
+                    .or_else(|| js_sys::JSON::stringify(&v).ok().and_then(|s| s.as_string()))
+            });
+        let Some(raw) = raw_opt else {
             return;
         };
-        if let Ok(contrib) = WorldContribution::from_json(&raw) {
+        if let Ok(contrib) = WorldContribution::from_yaml_ld(&raw) {
             let mut dw = dw_social.borrow_mut();
             if consented {
                 dw.social.grant_consent(&contrib.contributor.identifier);

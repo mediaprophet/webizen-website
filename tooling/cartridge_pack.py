@@ -30,10 +30,13 @@ CANONICAL_LAYERS = [
     "L6QuantumPhysics",
 ]
 CANONICAL_CONTEXT = {
-    "q42": "https://qualia.io/ontology/q42#",
-    "cartridge": "https://qualia.io/ontology/cartridge#",
-    "values": "https://ns.webcivics.net/values/",
-    "spc": "https://ns.webcivics.net/social-permissive-commons/",
+    "@vocab": "https://ns.civics.au/qualiadb/core#",
+    "qdb": "https://ns.civics.au/qualiadb/core#",
+    "qfmt": "https://ns.civics.au/qualiadb/formats#",
+    "qprod": "https://ns.civics.au/qualiadb/production#",
+    "webizen": "https://ns.civics.au/webizen/fiduciary#",
+    "hro": "https://ns.civics.au/human-rights-odrl#",
+    "dcat": "http://www.w3.org/ns/dcat#",
 }
 VALID_KINDS = {
     "realm-world",

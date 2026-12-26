@@ -266,7 +266,7 @@ pub async fn boot() -> Result<(), JsValue> {
             &upload_receipt,
             macros_live.as_ref(),
             admitted_graph.camera.target,
-            graphics_init.tier_budget.max_resident_triangles,
+            super::stream::instanced_draw_budget_for_tier(graphics_init.device_tier.as_str()),
         )?
     } else {
         super::instances::bind(&mut portal_setup.portal, &bundle.scene, &upload_receipt, None)?

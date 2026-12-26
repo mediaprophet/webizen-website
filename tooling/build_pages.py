@@ -61,11 +61,8 @@ HEADERS = """\
   Cross-Origin-Resource-Policy: cross-origin
   Cache-Control: public, max-age=0, must-revalidate
 
-/pkg/native-world/runtime-identity.json
-  Cache-Control: public, max-age=0, must-revalidate
-
 /pkg/native-world/runtime-identity.q42.yaml
-  Content-Type: application/yaml; charset=utf-8
+  Content-Type: application/yaml-ld-q42; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
 /pkg/native-world/*.js
@@ -115,7 +112,7 @@ HEADERS = """\
   Cache-Control: public, max-age=0, must-revalidate
 
 /*.q42.yaml
-  Content-Type: application/yaml; charset=utf-8
+  Content-Type: application/yaml-ld-q42; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
 /*.cborld
@@ -201,13 +198,15 @@ def rel_url(from_dir_posix: str, target_root_path: str) -> str:
 def rewrite_html(html_path: Path) -> None:
     rel_dir = html_path.parent.relative_to(OUT).as_posix()
     text = html_path.read_text(encoding="utf-8")
-    identity_path = ROOT / "site" / "pkg" / "native-world" / "runtime-identity.json"
+    identity_path = ROOT / "site" / "pkg" / "native-world" / "runtime-identity.q42.yaml"
     wasm_short = ""
     if identity_path.is_file():
-        try:
-            wasm_short = json.loads(identity_path.read_text(encoding="utf-8"))["wasm"]["sha256"][:12]
-        except Exception:
-            wasm_short = ""
+        m_sha = re.search(
+            r'(?m)^wasm:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+sha256:\s*["\']?([0-9a-fA-F]{12,64})["\']?',
+            identity_path.read_text(encoding="utf-8"),
+        )
+        if m_sha:
+            wasm_short = m_sha.group(1)[:12]
 
     def replace_attr(m: re.Match) -> str:
         attr, quote, val = m.group(1), m.group(2), m.group(3)

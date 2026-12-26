@@ -81,9 +81,10 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         }
     }
     let tick_res = w.portal.tick(canvas, dt);
-    w.timings.record(now() - submission_start, interval);
-    if interval.is_finite() && (1.0..=2500.0).contains(&interval) && !doc().hidden() {
-        play::step_frame_quality_governor(&mut w, interval);
+    let cpu_elapsed_ms = now() - submission_start;
+    w.timings.record(cpu_elapsed_ms, interval);
+    if cpu_elapsed_ms.is_finite() && (0.1..=2500.0).contains(&cpu_elapsed_ms) && !doc().hidden() {
+        play::step_frame_quality_governor(&mut w, cpu_elapsed_ms);
     }
 
     if w.portal.graphics_recovery_requested() {
@@ -261,52 +262,15 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
 pub(super) fn start_frames(state: Shared) -> Result<(), JsValue> {
     let closure = Rc::new(RefCell::new(None::<Closure<dyn FnMut(f64)>>));
     let keep = closure.clone();
-    let prev_stamp = Rc::new(std::cell::Cell::new(0.0_f64));
     *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
-        let last = prev_stamp.replace(stamp);
-        let raf_gap_ms = if last > 0.0 && stamp > last {
-            stamp - last
-        } else {
-            16.7
-        };
-        let frame_t0 = now();
         if let Err(e) = frame(&state, stamp) {
             fail(&e);
             return;
         }
-        let cpu_ms = now() - frame_t0;
-        let tab_hidden = doc().hidden();
-        let gpu_paced_ms = if !tab_hidden {
-            raf_gap_ms.min(600.0)
-        } else {
-            cpu_ms
-        };
-        let effective_ms = cpu_ms.max(gpu_paced_ms);
-        if cpu_ms > 12.0 || effective_ms > 28.0 {
-            let yield_ms = if effective_ms > 55.0 {
-                (cpu_ms * 0.90).max(effective_ms * 0.72).clamp(32.0, 320.0) as i32
-            } else {
-                (cpu_ms * 0.65).max(effective_ms * 0.45).clamp(20.0, 260.0) as i32
-            };
-            let keep_delayed = keep.clone();
-            let cb = Closure::once(move || {
-                if let Some(raf_cb) = keep_delayed.borrow().as_ref() {
-                    if let Some(win) = web_sys::window() {
-                        let _ = win.request_animation_frame(raf_cb.as_ref().unchecked_ref());
-                    }
-                }
-            });
+        if let Some(cb) = keep.borrow().as_ref() {
             if let Some(win) = web_sys::window() {
-                let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
-                    cb.as_ref().unchecked_ref(),
-                    yield_ms,
-                );
+                let _ = win.request_animation_frame(cb.as_ref().unchecked_ref());
             }
-            cb.forget();
-        } else if let Some(cb) = keep.borrow().as_ref() {
-            let _ = web_sys::window()
-                .unwrap()
-                .request_animation_frame(cb.as_ref().unchecked_ref());
         }
     }));
     web_sys::window()

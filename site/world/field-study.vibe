@@ -96,7 +96,8 @@ pure fn terrain_height(x: f64, z: f64) -> f64 {
     let d = math.sqrt((x + 22.0) * (x + 22.0) + (z - 28.0) * (z - 28.0));
     let level = natural_height(-22.0, 28.0);
     let t = clamp((d - 8.0) / 5.0, 0.0, 1.0);
-    return level + (natural_height(x, z) - level) * t * t * (3.0 - 2.0 * t);
+    let fallback = level + (natural_height(x, z) - level) * t * t * (3.0 - 2.0 * t);
+    return scene3d.terrain_height(x, z, fallback);
 }
 
 pure fn view(id: String, x: f64, z: f64, dx: f64, dy: f64, dz: f64) -> Record {

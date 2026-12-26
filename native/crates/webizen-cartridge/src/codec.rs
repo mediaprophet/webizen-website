@@ -111,3 +111,17 @@ pub fn parse_yaml_value<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<
     serde_yaml::from_str(text)
         .map_err(|e| format!("Failed to parse yaml-ld-q42 payload: {e}"))
 }
+
+/// Serialize a typed value as canonical `%YAML 1.2` `yaml-ld-q42` text.
+pub fn encode_yaml_value<T: serde::Serialize>(value: &T) -> Result<String, String> {
+    let body = serde_yaml::to_string(value)
+        .map_err(|e| format!("Failed to encode yaml-ld-q42 payload: {e}"))?;
+    let trimmed = body.trim_start();
+    if trimmed.starts_with("%YAML") {
+        Ok(body)
+    } else if trimmed.starts_with("---") {
+        Ok(format!("%YAML 1.2\n{body}"))
+    } else {
+        Ok(format!("%YAML 1.2\n---\n{body}"))
+    }
+}

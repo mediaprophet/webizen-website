@@ -4,7 +4,7 @@ This is local packaging, not deployment. It retains the homepage HTML but update
 the shared native runtime, styles and publication used by that page.
 """
 from pathlib import Path
-import hashlib, json, shutil, sys, os
+import hashlib, json, re, shutil, sys, os
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,9 +128,14 @@ add('evidence/AAA-IMPLEMENTATION-REVIEW.md')
 def pin(relative,digest):
     if hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()!=digest:
         raise ValueError(f'Publication pin changed: {relative}')
-identity=json.loads((ROOT/'site/pkg/native-world/runtime-identity.json').read_text(encoding="utf-8"))
-pin('site'+identity['wasm']['url'],identity['wasm']['sha256'])
-pin('site/pkg/native-world/webizen_world.js',identity['generated_loader_sha256'])
+identity_text = (ROOT/'site/pkg/native-world/runtime-identity.q42.yaml').read_text(encoding="utf-8")
+m_url = re.search(r'(?m)^wasm:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+url:\s*["\']?([^"\'\s#]+)["\']?', identity_text)
+m_sha = re.search(r'(?m)^wasm:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+sha256:\s*["\']?([0-9a-fA-F]{64})["\']?', identity_text)
+m_loader = re.search(r'(?m)^generated_loader_sha256:\s*["\']?([0-9a-fA-F]{64})["\']?', identity_text)
+if not (m_url and m_sha and m_loader):
+    raise ValueError('Failed to parse site/pkg/native-world/runtime-identity.q42.yaml')
+pin('site'+m_url.group(1), m_sha.group(1))
+pin('site/pkg/native-world/webizen_world.js', m_loader.group(1))
 current=json.loads((ROOT/'publication/generated/current.json').read_text(encoding="utf-8"))
 pin('publication/generated/'+current['q42'],current['sha256'])
 if '--check' in sys.argv:

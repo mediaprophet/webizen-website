@@ -157,3 +157,59 @@ fn shortest_arc_slerp_and_avatar_proximity_fade_continuity() {
     assert!((avatar_proximity_fade_alpha(0.60) - 0.5).abs() < 1e-5);
     assert_eq!(avatar_proximity_fade_alpha(0.85), 1.0);
 }
+
+#[test]
+fn ten_thousand_step_terrain_clearance_fuzz_never_clips_underground() {
+    let terrain = |x: f64, z: f64| {
+        let ridge = 14.0 * (-(((x - 18.0).powi(2) + (z + 12.0).powi(2)) / 240.0)).exp();
+        let valley = 4.0 * (x * 0.065).sin() * (z * 0.055).cos();
+        let cliff = 0.72 * (x - 45.0).max(0.0);
+        2.0 + ridge + valley + cliff
+    };
+    let obstacles = [
+        CameraObstacle3d::obb(-19.5, terrain(-19.5, 27.0), 27.0, 1.2, 2.5, 2.2, 0.3),
+        CameraObstacle3d::cylinder(6.0, terrain(6.0, 4.0), 4.0, 0.9, 14.0),
+    ];
+    let mut seed: u64 = 0x5EED_CAFE_1234_5678;
+    let mut next_u = || {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((seed >> 33) as f64) / ((1u64 << 31) as f64)
+    };
+    let (mut tx, mut tz) = (-22.0_f64, 28.0_f64);
+    let (mut yaw, mut pitch, mut dist) = (0.5_f64, 0.15_f64, 16.0_f64);
+    for step in 0..10_000 {
+        tx = (tx + (next_u() - 0.5) * 9.0).clamp(-80.0, 80.0);
+        tz = (tz + (next_u() - 0.5) * 9.0).clamp(-80.0, 80.0);
+        let ty = terrain(tx, tz) + (next_u() * 14.0 - 5.0);
+        yaw = (yaw + (next_u() - 0.5) * 1.4).rem_euclid(std::f64::consts::TAU);
+        pitch = (pitch + (next_u() - 0.5) * 0.9).clamp(-1.35, 1.42);
+        dist = if step % 11 == 0 {
+            0.06
+        } else {
+            (dist * (0.65 + next_u() * 0.85)).clamp(0.4, 48.0)
+        };
+        let margin = if dist <= MIN_SPRING_ARM_DISTANCE_M {
+            FIRST_PERSON_SAFETY_CLEARANCE_M
+        } else {
+            DEFAULT_CAMERA_GROUND_CLEARANCE_M
+        };
+        let res = resolve_spring_arm_occlusion(
+            [tx, ty, tz],
+            yaw,
+            pitch,
+            dist,
+            margin,
+            &obstacles,
+            terrain,
+        );
+        let g_eye = terrain(res.eye[0], res.eye[2]);
+        assert!(
+            res.eye[1] >= g_eye + margin - 1e-3,
+            "step {step}: eye.y ({:.4}) dipped below terrain ({:.4}) + margin ({:.4})",
+            res.eye[1],
+            g_eye,
+            margin
+        );
+    }
+}
+

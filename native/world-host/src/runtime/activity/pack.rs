@@ -15,6 +15,12 @@ use serde_json::{json, Value};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct WorldPack {
+    #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<Value>,
+    #[serde(rename = "@id", default, skip_serializing_if = "Option::is_none")]
+    pub iri: Option<String>,
+    #[serde(rename = "@type", default, skip_serializing_if = "Option::is_none")]
+    pub rdf_type: Option<Value>,
     pub schema: String,
     pub id: String,
     pub version: String,
@@ -38,6 +44,17 @@ pub struct WorldPack {
 }
 
 impl WorldPack {
+    /// Parse a namespaced `yaml-ld-q42` `pack.q42.yaml` document and validate WCTS-0013 invariants.
+    pub fn from_yaml_ld(raw: &str) -> Result<Self, String> {
+        let env: Value = webizen_cartridge::parse_yaml_value(raw.as_bytes())
+            .map_err(|e| format!("Invalid world-pack yaml-ld-q42: {e}"))?;
+        webizen_cartridge::validate_yaml_ld_q42_envelope(&env)?;
+        let pack: Self = serde_json::from_value(env)
+            .map_err(|e| format!("Invalid world-pack yaml-ld-q42 schema: {e}"))?;
+        pack.validate()?;
+        Ok(pack)
+    }
+
     /// Parse a `webizen.world-pack/v1` JSON document and validate its structural and QECP invariants.
     pub fn from_json(raw: &str) -> Result<Self, String> {
         let pack: Self =
@@ -46,9 +63,12 @@ impl WorldPack {
         Ok(pack)
     }
 
-    /// Canonical UTF-8 JSON preimage for QECP hybrid signing (`signature` field stripped).
+    /// Canonical UTF-8 JSON preimage for QECP hybrid signing (semantic envelope & `signature` stripped).
     pub fn canonical_signing_bytes(&self) -> Result<Vec<u8>, String> {
         let mut unsigned = self.clone();
+        unsigned.context = None;
+        unsigned.iri = None;
+        unsigned.rdf_type = None;
         unsigned.signature = None;
         let val = serde_json::to_value(&unsigned)
             .map_err(|e| format!("Failed serializing WorldPack for QECP signing: {e}"))?;

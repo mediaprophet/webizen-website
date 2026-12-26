@@ -7,6 +7,7 @@
 
 pub mod camera_boundary;
 pub mod character;
+pub mod collision_slide;
 pub mod propulsion;
 pub mod vehicle;
 pub mod vehicle_camera;

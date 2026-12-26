@@ -297,11 +297,15 @@ fn yaml_ld_q42_cborld_and_n3_round_trip_and_detection() {
     let yaml_doc = r#"%YAML 1.2
 ---
 "@context":
-  q42: "https://qualia.io/ontology/q42#"
-  cartridge: "https://qualia.io/ontology/cartridge#"
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  qfmt: "https://ns.civics.au/qualiadb/formats#"
+  dcat: "http://www.w3.org/ns/dcat#"
 "@id": "urn:qualia:cartridge:yaml-test:1.0.0"
-"@type": "cartridge:WorldCartridge"
-schema: "yaml-ld-q42/v2"
+"@type":
+  - "HypermediaAssetManifest"
+  - "dcat:Dataset"
+schema: "yaml-ld-q42/v2.1"
 id: "yaml-test"
 title: "YAML-LD Q42 Cartridge"
 version: "1.0.0"
@@ -324,7 +328,7 @@ assets:
         ContainerKind::YamlLdQ42
     );
     let parsed = parse_manifest_yaml_ld(yaml_doc).expect("parse yaml-ld-q42");
-    assert_eq!(parsed.schema, YAML_LD_Q42_SCHEMA);
+    assert_eq!(parsed.schema, crate::YAML_LD_Q42_V21_SCHEMA);
     assert_eq!(parsed.multi_scale_layers.last().map(String::as_str), Some("L6QuantumPhysics"));
 
     let reencoded_yaml = encode_manifest_yaml_ld(&parsed).expect("encode yaml-ld-q42");

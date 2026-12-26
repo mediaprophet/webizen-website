@@ -12,6 +12,14 @@ pub(crate) fn wrap_angle_pi_f32(a: f32) -> f32 {
     (a + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
 }
 
+fn slope_padded_clearance(base_clearance: f64, x: f64, z: f64) -> f64 {
+    let ny = terrain_grid::live_terrain_normal_at(x, z)
+        .map(|n| (n[1] as f64).clamp(0.25, 1.0))
+        .unwrap_or(1.0);
+    // Account for camera near-plane footprint intersecting steep slopes.
+    base_clearance + (1.0 - ny) * 0.45
+}
+
 pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
         return;
@@ -25,7 +33,7 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
         || c.zoom <= 0.35;
 
     if is_first_person_or_cockpit {
-        let min_floor = if locomotion::rhizosphere_xray_active() {
+        let base_floor = if locomotion::rhizosphere_xray_active() {
             0.05
         } else {
             (crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M).max(0.55)
@@ -36,6 +44,7 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
             c.pitch as f64,
             c.zoom as f64,
         );
+        let min_floor = slope_padded_clearance(base_floor, eye[0], eye[2]);
         let g_eye = terrain_grid::live_terrain_or_catchment_ground_at(eye[0], eye[2]);
         if g_eye.is_finite() && eye[1] < g_eye + min_floor {
             c.target[1] += ((g_eye + min_floor) - eye[1]) as f32;
@@ -46,7 +55,7 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     let min_pivot_margin = if locomotion::rhizosphere_xray_active() {
         -4.0
     } else {
-        0.35
+        slope_padded_clearance(0.45, c.target[0] as f64, c.target[2] as f64)
     };
     let g_target =
         terrain_grid::live_terrain_or_catchment_ground_at(c.target[0] as f64, c.target[2] as f64);
@@ -69,43 +78,10 @@ fn resolve_submitted_camera_pose(c: &Camera) -> (f32, f32, f32, [f32; 3]) {
         return (c.yaw, c.pitch, c.zoom, c.target);
     }
 
-    if mode == locomotion::MovementMode::ObserveOrbit && !play::is_vehicle_active() {
-        let clearance = if locomotion::rhizosphere_xray_active() {
-            -4.0
-        } else {
-            0.65
-        };
-        let dist = (c.zoom as f64).max(0.4);
-        let mut pitch = c.pitch as f64;
-        let mut target = c.target;
-        let eye = crate::camera_boundary::orbit_eye_xyz(
-            [target[0] as f64, target[1] as f64, target[2] as f64],
-            c.yaw as f64,
-            pitch,
-            dist,
-        );
-        let g_eye = terrain_grid::live_terrain_or_catchment_ground_at(eye[0], eye[2]);
-        if g_eye.is_finite() && eye[1] < g_eye + clearance {
-            let req_sin = (((g_eye + clearance) - target[1] as f64) / dist).clamp(-0.45, 0.96);
-            pitch = pitch.max(req_sin.asin()).clamp(-0.45, 1.45);
-            let eye2 = crate::camera_boundary::orbit_eye_xyz(
-                [target[0] as f64, target[1] as f64, target[2] as f64],
-                c.yaw as f64,
-                pitch,
-                dist,
-            );
-            let g_eye2 = terrain_grid::live_terrain_or_catchment_ground_at(eye2[0], eye2[2]);
-            if g_eye2.is_finite() && eye2[1] < g_eye2 + clearance {
-                target[1] += ((g_eye2 + clearance) - eye2[1]) as f32;
-            }
-        }
-        return (c.yaw, pitch as f32, c.zoom, target);
-    }
-
-    let clearance = if locomotion::rhizosphere_xray_active() {
+    let base_clearance = if locomotion::rhizosphere_xray_active() {
         crate::camera_boundary::RHIZOSPHERE_CAMERA_CLEARANCE_M
     } else {
-        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M
+        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M.max(0.65)
     };
     let obstacles = play::active_camera_obstacles_3d();
     let clamped = crate::camera_boundary::resolve_spring_arm_occlusion(
@@ -113,14 +89,34 @@ fn resolve_submitted_camera_pose(c: &Camera) -> (f32, f32, f32, [f32; 3]) {
         c.yaw as f64,
         c.pitch as f64,
         c.zoom as f64,
-        clearance,
+        base_clearance,
         &obstacles,
-        terrain_grid::live_terrain_or_catchment_ground_at,
+        |x, z| {
+            let g = terrain_grid::live_terrain_or_catchment_ground_at(x, z);
+            if locomotion::rhizosphere_xray_active() {
+                g
+            } else {
+                g + (slope_padded_clearance(0.0, x, z))
+            }
+        },
     );
+    let mut final_dist = clamped.distance;
+    if !locomotion::rhizosphere_xray_active() && final_dist > 1.0 {
+        let eye = crate::camera_boundary::orbit_eye_xyz(
+            clamped.target,
+            c.yaw as f64,
+            clamped.pitch,
+            final_dist,
+        );
+        if let Some((t_hit, _)) = terrain_grid::raycast_live_terrain(clamped.target, eye) {
+            // Pull camera forward in front of intervening terrain ridges with near-plane buffer.
+            final_dist = (final_dist * (t_hit - 0.04).max(0.0)).max(0.95);
+        }
+    }
     (
         c.yaw,
         clamped.pitch as f32,
-        clamped.distance as f32,
+        final_dist as f32,
         [
             clamped.target[0] as f32,
             clamped.target[1] as f32,
@@ -293,11 +289,13 @@ pub(super) fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
         set_space_water_hidden(w, false)?;
         play::on_terrestrial_place_selected();
         stream::request_coalesced_force_tick();
-        if let Some(pos) = chosen["position"].as_array() {
-            if pos.len() >= 3 {
-                let x = pos[0].as_f64().unwrap_or(0.) as f32;
-                let z = pos[2].as_f64().unwrap_or(0.) as f32;
-                macros::travel_with_place(w, x, z)?;
+        if !play::is_vehicle_active() {
+            if let Some(pos) = chosen["position"].as_array() {
+                if pos.len() >= 3 {
+                    let x = pos[0].as_f64().unwrap_or(0.) as f32;
+                    let z = pos[2].as_f64().unwrap_or(0.) as f32;
+                    macros::travel_with_place(w, x, z)?;
+                }
             }
         }
         clamp_camera_to_ground_in_local_enu(&mut w.goal);

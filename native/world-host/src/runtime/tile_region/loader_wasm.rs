@@ -12,9 +12,9 @@ use super::validation::{
 };
 use wasm_bindgen::JsValue;
 
-/// Fetch and validate a `WorldTileIndex` JSON manifest from a same-origin URL.
+/// Fetch and validate a semantic `WorldTileIndex` `yaml-ld-q42` manifest from a same-origin URL.
 pub async fn load_world_tile_index(url: &str) -> Result<WorldTileIndex, JsValue> {
-    let val = super::super::json_file(url, 2 * 1024 * 1024).await?;
+    let val = super::super::yaml_ld_file(url, 2 * 1024 * 1024).await?;
     let index: WorldTileIndex = serde_json::from_value(val).map_err(super::super::err)?;
     validate_world_tile_index(&index).map_err(super::super::err)?;
     Ok(index)

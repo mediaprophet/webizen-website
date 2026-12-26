@@ -240,12 +240,31 @@ fn download_diagnostics_json() -> Result<(), JsValue> {
     let json_text = stringify_snapshot_pretty();
     let raw_ts = String::from(js_sys::Date::new_0().to_iso_string());
     let safe_ts = raw_ts.replace(':', "-").replace('.', "-");
-    let filename = format!("webizen-diagnostics-{safe_ts}.json");
+    let filename = format!("webizen-diagnostics-{safe_ts}.q42.yaml");
+    let snapshot_val = serde_json::from_str::<serde_json::Value>(&json_text).ok();
+    let yaml_text = snapshot_val
+        .map(|snap| {
+            serde_json::json!({
+                "@context": {
+                    "@vocab": "https://ns.civics.au/qualiadb/core#",
+                    "qdb": "https://ns.civics.au/qualiadb/core#",
+                    "webizen": "https://ns.civics.au/webizen/fiduciary#",
+                    "xsd": "http://www.w3.org/2001/XMLSchema#"
+                },
+                "@id": format!("urn:qualia:diagnostics:{safe_ts}"),
+                "@type": ["HypermediaDocument", "webizen:DiagnosticsSnapshot"],
+                "captured_at": raw_ts,
+                "snapshot": snap,
+            })
+        })
+        .and_then(|v| webizen_cartridge::encode_yaml_value(&v).ok())
+        .unwrap_or_else(|| json_text.clone());
 
-    let array = js_sys::Uint8Array::from(json_text.as_bytes());
+    let yaml_len = yaml_text.len();
+    let array = js_sys::Uint8Array::from(yaml_text.as_bytes());
     let parts = js_sys::Array::of1(&array);
     let options = web_sys::BlobPropertyBag::new();
-    options.set_type("application/json");
+    options.set_type(webizen_cartridge::YAML_LD_Q42_MEDIA_TYPE);
     let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &options)?;
     let href = web_sys::Url::create_object_url_with_blob(&blob)?;
     let a = doc()
@@ -257,7 +276,7 @@ fn download_diagnostics_json() -> Result<(), JsValue> {
     let _ = web_sys::Url::revoke_object_url(&href);
     text(
         "native-debug-output",
-        &format!("Downloaded {filename} ({} bytes).", json_text.len()),
+        &format!("Downloaded {filename} ({yaml_len} bytes)."),
     );
     Ok(())
 }

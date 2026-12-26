@@ -32,12 +32,7 @@ pub(super) fn apply_scene_water(
             hyd.weather[2],
             hyd.weather[3],
         )?;
-        let calm_cascade = if hyd.regime == "river" && hyd.cascade[0] <= 1.25 {
-            0.0_f32
-        } else {
-            hyd.cascade[0]
-        };
-        portal.set_water_cascade(calm_cascade, hyd.cascade[1], hyd.cascade[2])?;
+        portal.set_water_cascade(hyd.cascade[0], hyd.cascade[1], hyd.cascade[2])?;
         if !hyd.optics_emf_raw.is_empty() {
             portal.set_water_emf_envelope(&hyd.optics_emf_raw)?;
         }
@@ -45,58 +40,7 @@ pub(super) fn apply_scene_water(
             portal.set_water_obstacles_packed(&hyd.obstacles_packed)?;
         }
     }
-    let (mut min_z, mut max_z) = (f32::INFINITY, f32::NEG_INFINITY);
-    for v in water.positions.chunks_exact(3) {
-        if v[2].is_finite() {
-            min_z = min_z.min(v[2]);
-            max_z = max_z.max(v[2]);
-        }
-    }
-    let z_span = if max_z >= min_z { max_z - min_z } else { 0.0 };
-    let admitted = if z_span >= 500.0 {
-        portal.set_water_geometry(&water.positions, &water.indices)?
-    } else {
-        let mut summer_positions = water.positions.clone();
-        for v in summer_positions.chunks_exact_mut(3) {
-            v[1] -= 0.34_f32;
-        }
-        let mut summer_indices = Vec::with_capacity(water.indices.len());
-        for tri in water.indices.chunks_exact(3) {
-            let mut inside_campsite_or_bank = false;
-            let mut cx = 0.0_f64;
-            let mut cz = 0.0_f64;
-            let mut count = 0.0_f64;
-            for &idx in tri {
-                let base = (idx as usize) * 3;
-                if base + 2 < summer_positions.len() {
-                    let x = summer_positions[base] as f64;
-                    let z = summer_positions[base + 2] as f64;
-                    cx += x;
-                    cz += z;
-                    count += 1.0;
-                    let d_camp = (x + 20.5).hypot(z - 28.5);
-                    let river_dist = (x - locomotion::catchment_river_x(z)).abs();
-                    if d_camp < 22.0 || river_dist > 8.5 {
-                        inside_campsite_or_bank = true;
-                        break;
-                    }
-                }
-            }
-            if !inside_campsite_or_bank && count > 0.5 {
-                cx /= count;
-                cz /= count;
-                if (cx + 20.5).hypot(cz - 28.5) < 22.0
-                    || (cx - locomotion::catchment_river_x(cz)).abs() > 8.5
-                {
-                    inside_campsite_or_bank = true;
-                }
-            }
-            if !inside_campsite_or_bank {
-                summer_indices.extend_from_slice(tri);
-            }
-        }
-        portal.set_water_geometry(&summer_positions, &summer_indices)?
-    };
+    let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
     if admitted && water.hydrology.is_none() {
         let cfg = &settings["water"];
         let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;

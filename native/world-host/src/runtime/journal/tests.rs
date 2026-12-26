@@ -11,10 +11,10 @@ use serde_json::json;
 
 fn load_civics_pack() -> WorldPack {
     let pack_file = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../data/ewm/packs/civics-welfare/pack.json");
+        .join("../../data/ewm/packs/civics-welfare/pack.q42.yaml");
     let raw = std::fs::read_to_string(&pack_file)
-        .expect("failed reading real civics-welfare/pack.json");
-    WorldPack::from_json(&raw).expect("failed parsing real civics-welfare/pack.json")
+        .expect("failed reading real civics-welfare/pack.q42.yaml");
+    WorldPack::from_yaml_ld(&raw).expect("failed parsing real civics-welfare/pack.q42.yaml")
 }
 
 #[test]
@@ -121,8 +121,10 @@ fn json_pretty_round_trip_preserves_full_journal_and_role_ledgers() {
         .upsert_role_state("civics-welfare:community-steward", role_state)
         .unwrap();
 
-    let serialized = journal.to_json_pretty().unwrap();
-    let restored = LocalFieldJournal::from_json(&serialized).unwrap();
+    let serialized = journal.to_yaml_ld_pretty().unwrap();
+    assert!(serialized.starts_with("%YAML 1.2"));
+    assert!(serialized.contains("'@context'") || serialized.contains("@context"));
+    let restored = LocalFieldJournal::from_yaml_ld(&serialized).unwrap();
     assert_eq!(restored, journal);
 }
 
@@ -130,11 +132,17 @@ fn json_pretty_round_trip_preserves_full_journal_and_role_ledgers() {
 fn enforces_local_private_opfs_storage_scope_and_rejects_cloud_scope() {
     let mut journal = LocalFieldJournal::new();
     journal.storage_scope = "cloud-sync".to_string();
-    assert!(journal.to_json_pretty().is_err());
+    assert!(journal.to_yaml_ld_pretty().is_err());
 
-    let cloud_json = serde_json::to_string(&journal).unwrap();
-    let err = LocalFieldJournal::from_json(&cloud_json).unwrap_err();
+    let cloud_yaml = webizen_cartridge::encode_yaml_value(&journal).unwrap();
+    let err = LocalFieldJournal::from_yaml_ld(&cloud_yaml).unwrap_err();
     assert!(err.contains(LOCAL_PRIVATE_OPFS_SCOPE));
+
+    let mut no_ctx = LocalFieldJournal::new();
+    no_ctx.context = None;
+    assert!(no_ctx.to_yaml_ld_pretty().is_err());
+    let no_ctx_yaml = webizen_cartridge::encode_yaml_value(&no_ctx).unwrap();
+    assert!(LocalFieldJournal::from_yaml_ld(&no_ctx_yaml).is_err());
 
     let pack = load_civics_pack();
     let mut bad_role = LifeChapterRoleState::from_pack_role(

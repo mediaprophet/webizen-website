@@ -12,7 +12,7 @@ pub(super) fn install_corner_minimap() -> Result<(), JsValue> {
     card.set_attribute("data-minimap-mode", "walk")?;
     card.set_attribute(
         "style",
-        "position:fixed;right:16px;bottom:122px;z-index:42;width:152px;padding:8px;\
+        "position:fixed;right:16px;top:102px;z-index:30;width:152px;padding:8px;\
          border-radius:14px;background:rgba(12,18,22,0.82);backdrop-filter:blur(12px);\
          -webkit-backdrop-filter:blur(12px);border:1px solid rgba(180,220,210,0.22);\
          box-shadow:0 8px 24px rgba(0,0,0,0.42);color:#e8f1ee;\

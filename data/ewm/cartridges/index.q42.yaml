@@ -1,10 +1,13 @@
 %YAML 1.2
 ---
 "@context":
-  q42: "https://qualia.io/ontology/q42#"
-  cartridge: "https://qualia.io/ontology/cartridge#"
-  values: "https://ns.webcivics.net/values/"
-  spc: "https://ns.webcivics.net/social-permissive-commons/"
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  qfmt: "https://ns.civics.au/qualiadb/formats#"
+  qprod: "https://ns.civics.au/qualiadb/production#"
+  webizen: "https://ns.civics.au/webizen/fiduciary#"
+  hro: "https://ns.civics.au/human-rights-odrl#"
+  dcat: "http://www.w3.org/ns/dcat#"
 "@id": "urn:qualia:cartridge-index:webizen-world:v2"
 "@type": "cartridge:CartridgeIndex"
 schema: "yaml-ld-q42/v2"
@@ -20,23 +23,23 @@ available_cartridges:
     title: "Australian History 1834 — Beyond the Limits"
     kind: "history-exhibit"
     url: "/data/ewm/cartridges/australian-history-1834.cartridge.q42.yaml"
-    sha256: "e27e55c2ca24cd9b2967789fd5115c164f24310895f6e299560c5bd7ce16a325"
+    sha256: "5ed026f20ee666cbc391c48bef5d060347c0f7181c4437a0fd822a979079886c"
     default_boot: true
   - id: "clinical-anatomy"
     title: "Human-Centric Clinical Anatomy Atlas"
     kind: "clinical-anatomy"
     url: "/data/ewm/cartridges/clinical-anatomy.cartridge.q42.yaml"
-    sha256: "a728b2f8e54e1015b066ce1f7f313318ba23b4d5c421c71a58d208a2c550a869"
+    sha256: "42f44c3a90681e919fcf1459954eaafed577d0b2360f189fc099a626c06f9869"
     default_boot: true
   - id: "cotter-field-study"
     title: "Cotter Catchment Field Study"
     kind: "realm-world"
     url: "/data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml"
-    sha256: "0e3458ff1529c45ced45bb19dc3c05ab531685772025b6626613e5f4defe941a"
+    sha256: "c7416945dc2738e8b13838fa54f59155b1fa92332cc232f2c80494ca2bacd299"
     default_boot: true
   - id: "space-camp-celestial"
     title: "Space Camp Celestial Bodies Pack"
     kind: "celestial-pack"
     url: "/data/ewm/cartridges/space-camp-celestial.cartridge.q42.yaml"
-    sha256: "d7510611c9725dea38b31b4c176fdbe9ad0b26f92ba87be67c2e827cbb94ebe1"
+    sha256: "d72bd11be956dbd16c09e593bc0c4616db10869ccec8d24f03fa8e26d7a587b3"
     default_boot: true

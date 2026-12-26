@@ -335,6 +335,12 @@ impl TileDescriptor {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WorldTileIndex {
+    #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<serde_json::Value>,
+    #[serde(rename = "@id", default, skip_serializing_if = "Option::is_none")]
+    pub iri: Option<String>,
+    #[serde(rename = "@type", default, skip_serializing_if = "Option::is_none")]
+    pub rdf_type: Option<serde_json::Value>,
     pub schema: String,
     pub version: String,
     #[serde(default)]

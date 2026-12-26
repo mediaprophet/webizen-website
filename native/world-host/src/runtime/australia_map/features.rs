@@ -24,8 +24,8 @@ pub(super) fn ensure_plenum_index_loaded() {
     }
 
     spawn_local(async move {
-        let url = super::super::resolve_fetch_url("/data/ewm/plenum-world-index.json");
-        let fetched = super::super::json_file(&url, 8 * 1024 * 1024).await;
+        let url = super::super::resolve_fetch_url("/data/ewm/plenum-world-index.q42.yaml");
+        let fetched = super::super::yaml_ld_file(&url, 16 * 1024 * 1024).await;
         if let Ok(val) = fetched {
             if let Ok(parsed) = serde_json::from_value::<RawPlenumIndex>(val) {
                 AUS_MAP.with(|m| {

@@ -35,6 +35,14 @@ impl WorldPackRegistry {
         Ok(alg)
     }
 
+    /// Parse, validate, and register a `WorldPack` from `yaml-ld-q42` text, returning its `id`.
+    pub fn register_pack_yaml_ld(&mut self, raw: &str) -> Result<String, String> {
+        let pack = WorldPack::from_yaml_ld(raw)?;
+        let id = pack.id.clone();
+        self.packs.insert(id.clone(), pack);
+        Ok(id)
+    }
+
     /// Parse, validate, and register a `WorldPack` from raw JSON, returning its `id`.
     pub fn register_pack_json(&mut self, raw: &str) -> Result<String, String> {
         let pack = WorldPack::from_json(raw)?;

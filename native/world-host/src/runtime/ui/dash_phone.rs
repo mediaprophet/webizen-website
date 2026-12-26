@@ -149,7 +149,7 @@ pub(super) fn install_dash_phone() -> Result<(), JsValue> {
          background:rgba(46,118,98,0.22);border:1px solid rgba(118,214,186,0.24);\
          overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:212px;",
     )?;
-    veh_status.set_text_content(Some("Active: Red Peugeot 306 Cabriolet"));
+    veh_status.set_text_content(Some("Active: 2011 VW Passat B7 Wagon"));
     veh_head_row.append_child(&veh_status)?;
     veh_sec.append_child(&veh_head_row)?;
 

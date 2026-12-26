@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 pub const CARTRIDGE_SCHEMA: &str = "webizen.cartridge/v1";
 pub const CARTRIDGE_INDEX_SCHEMA: &str = "webizen.cartridge-index/v1";
 pub const YAML_LD_Q42_SCHEMA: &str = "yaml-ld-q42/v2";
+pub const YAML_LD_Q42_V21_SCHEMA: &str = "yaml-ld-q42/v2.1";
+pub const YAML_LD_Q42_MEDIA_TYPE: &str = "application/yaml-ld-q42";
+pub const CANONICAL_CIVICS_NS_PREFIX: &str = "https://ns.civics.au/";
 pub const CANONICAL_MULTI_SCALE_LAYERS: [&str; 7] = [
     "L0Continuum",
     "L1RigidArticulatedPgaXpbd",
@@ -175,7 +178,7 @@ pub struct CartridgeManifest {
     #[serde(default, rename = "@id", skip_serializing_if = "Option::is_none")]
     pub ld_id: Option<String>,
     #[serde(default, rename = "@type", skip_serializing_if = "Option::is_none")]
-    pub ld_type: Option<String>,
+    pub ld_type: Option<serde_json::Value>,
     pub schema: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub license_policy: Option<String>,
@@ -230,7 +233,7 @@ pub struct CartridgeIndex {
     #[serde(default, rename = "@id", skip_serializing_if = "Option::is_none")]
     pub ld_id: Option<String>,
     #[serde(default, rename = "@type", skip_serializing_if = "Option::is_none")]
-    pub ld_type: Option<String>,
+    pub ld_type: Option<serde_json::Value>,
     pub schema: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub license_policy: Option<String>,

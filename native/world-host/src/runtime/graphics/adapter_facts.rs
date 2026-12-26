@@ -164,8 +164,26 @@ impl AdapterProbeFacts {
             "m3 ultra", "m4 pro", "m4 max", "m4 ultra",
         ]
         .iter()
-        .any(|needle| text.contains(needle));
-        is_apple_workstation
+        .any(|needle| text.contains(needle))
+            || ((vendor.contains("apple") || arch.contains("metal-3") || arch.contains("common-3"))
+                && self.max_texture_dimension_2d >= 16384
+                && self.max_buffer_size >= 1_073_741_824);
+        if is_apple_workstation {
+            return true;
+        }
+
+        // Privacy-masked Chrome/Firefox WebGPU adapters leave vendor/device/description blank.
+        // Classify strictly on verified hardware limits + modern shader feature support.
+        let masked_identity = self.device.trim().is_empty() && self.description.trim().is_empty();
+        let high_hw_limits = self.max_buffer_size >= 1_073_741_824
+            && self.max_storage_buffer_binding_size >= 134_217_728
+            && self.max_compute_workgroup_size_x >= 256
+            && (self.supports_f16
+                || self.supports_subgroups
+                || self.supports_timestamp_query
+                || self.supports_bc
+                || self.supports_astc);
+        masked_identity && high_hw_limits
     }
 
     /// Detect integrated, shared-memory, mobile-SoC, software-fallback, or privacy-masked

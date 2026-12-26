@@ -69,6 +69,8 @@ pub(super) fn apply_explorer_ik_joint_deltas(
         joint::TOE_R,
     ];
     let candidate_groups = [
+        qualia_core_db::q_hash("explorer_male_root"),
+        qualia_core_db::q_hash("explorer_female_root"),
         qualia_core_db::q_hash("explorer-character"),
         qualia_core_db::q_hash("tim-homo-sapiens"),
         qualia_core_db::q_hash("homo-sapiens"),

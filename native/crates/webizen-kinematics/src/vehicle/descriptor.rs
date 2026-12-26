@@ -210,6 +210,12 @@ pub struct EconomicsAudSpec {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VehicleDescriptor {
+    #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<serde_json::Value>,
+    #[serde(rename = "@id", default, skip_serializing_if = "Option::is_none")]
+    pub iri: Option<String>,
+    #[serde(rename = "@type", default, skip_serializing_if = "Option::is_none")]
+    pub rdf_type: Option<serde_json::Value>,
     pub schema: String,
     pub id: String,
     pub title: String,
@@ -226,6 +232,37 @@ pub struct VehicleDescriptor {
 }
 
 impl VehicleDescriptor {
+    /// Parse and validate a semantic `yaml-ld-q42` vehicle descriptor value per `WCTS-0013`.
+    pub fn from_semantic_value(val: serde_json::Value) -> Result<Self, String> {
+        let desc: Self = serde_json::from_value(val)
+            .map_err(|e| format!("Invalid semantic vehicle descriptor: {e}"))?;
+        let ctx_text = desc
+            .context
+            .as_ref()
+            .and_then(|c| serde_json::to_string(c).ok())
+            .unwrap_or_default();
+        if ctx_text.is_empty()
+            || (!ctx_text.contains("https://ns.civics.au/")
+                && !ctx_text.contains("https://ns.webcivics.net/")
+                && !ctx_text.contains("https://qualiadb.org/"))
+        {
+            return Err("Vehicle descriptor missing canonical @context namespace (https://ns.civics.au/*)".into());
+        }
+        if desc.iri.as_deref().is_none_or(|s| s.trim().is_empty()) {
+            return Err("Vehicle descriptor missing required non-empty @id".into());
+        }
+        let type_ok = match &desc.rdf_type {
+            Some(serde_json::Value::String(s)) => !s.trim().is_empty(),
+            Some(serde_json::Value::Array(a)) => !a.is_empty() && a.iter().all(|v| v.as_str().is_some_and(|s| !s.trim().is_empty())),
+            _ => false,
+        };
+        if !type_ok {
+            return Err("Vehicle descriptor missing required non-empty @type".into());
+        }
+        desc.validate()?;
+        Ok(desc)
+    }
+
     /// Parse and validate a `webizen.vehicle-descriptor/v1` JSON document.
     pub fn parse_json(raw: &str) -> Result<Self, String> {
         let desc: Self =
@@ -290,6 +327,24 @@ impl VehicleDescriptor {
     /// Built-in default descriptor for the gold VW Passat B7 + 1980s Jayco Swan camper-trailer.
     pub fn default_passat_b7_jayco() -> Self {
         Self {
+            context: Some(serde_json::json!({
+                "@vocab": "https://ns.civics.au/qualiadb/core#",
+                "qdb": "https://ns.civics.au/qualiadb/core#",
+                "qfmt": "https://ns.civics.au/qualiadb/formats#",
+                "poiesis": "https://ns.civics.au/qualia-poiesis/biosphere-techne#",
+                "webizen": "https://ns.civics.au/webizen/fiduciary#",
+                "hro": "https://ns.civics.au/human-rights-odrl#",
+                "dcat": "http://www.w3.org/ns/dcat#",
+                "qudt": "http://qudt.org/schema/qudt/",
+                "xsd": "http://www.w3.org/2001/XMLSchema#"
+            })),
+            iri: Some("urn:qualia:vehicle:passat-b7-jayco".into()),
+            rdf_type: Some(serde_json::json!([
+                "HypermediaAssetManifest",
+                "EngineeredTwin",
+                "dcat:Dataset",
+                "poiesis:RigDescriptor"
+            ])),
             schema: VEHICLE_DESCRIPTOR_SCHEMA.to_string(),
             id: "passat-b7-jayco".to_string(),
             title: "VW Passat B7 + 1980s Jayco Swan Camper-Trailer".to_string(),

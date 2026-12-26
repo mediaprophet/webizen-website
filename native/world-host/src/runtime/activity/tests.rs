@@ -10,14 +10,14 @@ fn pack_path(slug: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../data/ewm/packs")
         .join(slug)
-        .join("pack.json")
+        .join("pack.q42.yaml")
 }
 
 fn load_real_pack(slug: &str) -> WorldPack {
     let raw = std::fs::read_to_string(pack_path(slug))
-        .unwrap_or_else(|e| panic!("failed reading {slug}/pack.json: {e}"));
-    WorldPack::from_json(&raw)
-        .unwrap_or_else(|e| panic!("failed deserializing/validating {slug}/pack.json: {e}"))
+        .unwrap_or_else(|e| panic!("failed reading {slug}/pack.q42.yaml: {e}"));
+    WorldPack::from_yaml_ld(&raw)
+        .unwrap_or_else(|e| panic!("failed deserializing/validating {slug}/pack.q42.yaml: {e}"))
 }
 
 #[test]
@@ -201,6 +201,10 @@ fn world_pack_qecp_hybrid_signing_and_verification_enforces_both_suites() {
         pack.sign_qecp("did:webizen:steward:pack-authority", &kp)
             .unwrap();
 
+        let yaml_serialized = webizen_cartridge::encode_yaml_value(&pack).unwrap();
+        let yaml_reparsed = WorldPack::from_yaml_ld(&yaml_serialized).unwrap();
+        assert_eq!(yaml_reparsed.validate_signed().unwrap(), alg);
+
         let serialized = serde_json::to_string(&pack).unwrap();
         let reparsed = WorldPack::from_json(&serialized).unwrap();
         assert_eq!(reparsed.validate_signed().unwrap(), alg);
@@ -217,5 +221,33 @@ fn world_pack_qecp_hybrid_signing_and_verification_enforces_both_suites() {
         let mut classical = reparsed;
         classical.signature.as_mut().unwrap().signature_alg = "ed25519".to_string();
         assert!(classical.validate().is_err());
+    }
+}
+
+#[test]
+fn all_migrated_q42_yaml_manifests_compile_via_qualiadb_yaml_ld_q42_auto() {
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let samples = [
+        "data/ewm/packs/civics-welfare/pack.q42.yaml",
+        "data/ewm/vehicles/passat-b7-jayco.q42.yaml",
+        "data/ewm/plenum-world-index.q42.yaml",
+        "data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml",
+        "data/publications/aaa-production/validation.q42.yaml",
+    ];
+    for rel in samples {
+        let bytes = std::fs::read(repo_root.join(rel))
+            .unwrap_or_else(|e| panic!("failed reading {rel}: {e}"));
+        let val: serde_json::Value = webizen_cartridge::parse_yaml_value(&bytes)
+            .unwrap_or_else(|e| panic!("failed parsing {rel}: {e}"));
+        webizen_cartridge::validate_yaml_ld_q42_envelope(&val)
+            .unwrap_or_else(|e| panic!("WCTS-0013 envelope invalid for {rel}: {e}"));
+        let (quins, _lex, _shape) =
+            qualia_core_db::q42::yaml_ld_q42::compile_yaml_ld_q42_auto(&bytes, 42, 1)
+                .unwrap_or_else(|e| panic!("compile_yaml_ld_q42_auto failed for {rel}: {e}"));
+        assert!(!quins.is_empty(), "{rel} emitted zero NQuins");
+        assert!(
+            quins.iter().all(|q| q.verify_ecc_parity()),
+            "{rel} emitted NQuin failing 5-field ECC parity"
+        );
     }
 }

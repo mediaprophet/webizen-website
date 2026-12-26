@@ -50,7 +50,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         .map(|id| w.scene.assets.iter().any(|a| a.id == id))
         .unwrap_or(false);
     let car_fallback_y = rig.wheels.contact_y.iter().sum::<f64>() * 0.25;
-    let (car_plane_y, car_pitch, car_roll) = sample_footprint_plane(
+    let (car_plane_y, plane_pitch, plane_roll) = sample_footprint_plane(
         rig.x,
         rig.z,
         rig.yaw,
@@ -59,7 +59,22 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         car_fallback_y,
         region.as_deref(),
     );
-    let car_ground_y = car_plane_y + 0.06;
+    let rig_heave = if rig.y.is_finite() {
+        (rig.y - (car_plane_y + rig.suspension.rest_length)).clamp(-0.18, 0.22)
+    } else {
+        0.0
+    };
+    let car_ground_y = car_plane_y + 0.06 + rig_heave;
+    let car_pitch = if rig.pitch_rad.is_finite() {
+        rig.pitch_rad.clamp(-0.48, 0.48)
+    } else {
+        plane_pitch
+    };
+    let car_roll = if rig.roll_rad.is_finite() {
+        rig.roll_rad.clamp(-0.38, 0.38)
+    } else {
+        plane_roll
+    };
 
     // Clean park offset for 1980s Vintage Jayco on dry campsite terrace (never pushed west into Cotter River).
     let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);

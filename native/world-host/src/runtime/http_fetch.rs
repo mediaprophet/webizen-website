@@ -144,13 +144,19 @@ pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsVal
                 || fetch_url.ends_with(".q42.yaml")
                 || fetch_url.ends_with(".vibe")
                 || fetch_url.ends_with(".cborld"));
-        let fetch_promise = if revalidate_same_origin {
+        let needs_cors = fetch_url.starts_with("https://");
+        let fetch_promise = if revalidate_same_origin || needs_cors {
             let init = web_sys::RequestInit::new();
-            let _ = js_sys::Reflect::set(
-                &init,
-                &JsValue::from_str("cache"),
-                &JsValue::from_str("no-cache"),
-            );
+            if revalidate_same_origin {
+                let _ = js_sys::Reflect::set(
+                    &init,
+                    &JsValue::from_str("cache"),
+                    &JsValue::from_str("no-cache"),
+                );
+            }
+            if needs_cors {
+                init.set_mode(web_sys::RequestMode::Cors);
+            }
             win.fetch_with_str_and_init(fetch_url, &init)
         } else {
             win.fetch_with_str(fetch_url)
@@ -163,9 +169,6 @@ pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsVal
         };
         if !response.ok() {
             last_status = response.status();
-            if last_status == 404 && is_local_dev_host() && fetch_url.starts_with('/') {
-                break;
-            }
             continue;
         }
         let ab = JsFuture::from(response.array_buffer()?).await?;
@@ -178,8 +181,17 @@ pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsVal
     Err(err(format!("Could not load {path}: {last_status}")))
 }
 
-pub(super) async fn json_file(path: &str, limit: usize) -> Result<Value, JsValue> {
-    serde_json::from_slice(&bytes(path, limit).await?).map_err(err)
+pub(super) async fn yaml_ld_file(path: &str, limit: usize) -> Result<Value, JsValue> {
+    if path.to_ascii_lowercase().ends_with(".json") {
+        return Err(err(
+            "Plain JSON runtime documents lack semantic @context namespaces; use .q42, .q42.yaml, .cborld, or .vibe",
+        ));
+    }
+    let raw = bytes(path, limit).await?;
+    let val: Value = webizen_cartridge::parse_yaml_value(&raw).map_err(err)?;
+    webizen_cartridge::validate_yaml_ld_q42_envelope(&val)
+        .map_err(|e| err(format!("Semantic yaml-ld-q42 document {path} invalid: {e}")))?;
+    Ok(val)
 }
 
 pub(super) fn hash(bytes: &[u8]) -> String {

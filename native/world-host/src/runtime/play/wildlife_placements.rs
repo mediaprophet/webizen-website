@@ -314,8 +314,29 @@ pub(super) fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, a
             };
 
             p.translation = [x, world_y, z];
+            let (slope_pitch, slope_roll) = if matches!(habitat, FaunaHabitatKind::TerrestrialDry) {
+                let n = super::super::locomotion::catchment_normal_at(x, z);
+                let hdg = heading_override.unwrap_or_else(|| {
+                    let theta = step_count * 0.28 + off;
+                    (-theta.sin()).atan2(0.78 * theta.cos())
+                });
+                let fx = -hdg.sin();
+                let fz = -hdg.cos();
+                let rx = hdg.cos();
+                let rz = -hdg.sin();
+                let ny = (n[1] as f64).max(0.25);
+                let p_rad = (-(n[0] as f64 * fx + n[2] as f64 * fz) / ny)
+                    .atan()
+                    .clamp(-0.42, 0.42);
+                let r_rad = ((n[0] as f64 * rx + n[2] as f64 * rz) / ny)
+                    .atan()
+                    .clamp(-0.35, 0.35);
+                (p_rad, r_rad)
+            } else {
+                (0.0, 0.0)
+            };
             p.rotation = if let Some(hdg) = heading_override {
-                quat_yaw_pitch_roll(hdg, 0.0, 0.0)
+                quat_yaw_pitch_roll(hdg, slope_pitch, slope_roll)
             } else if moved {
                 let theta = step_count * 0.28 + off;
                 let dx = -theta.sin();
@@ -325,7 +346,7 @@ pub(super) fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, a
                 } else {
                     0.0
                 };
-                quat_yaw_pitch_roll(dx.atan2(dz), 0.0, bank)
+                quat_yaw_pitch_roll(dx.atan2(dz), slope_pitch, slope_roll + bank)
             } else {
                 rest_q
             };

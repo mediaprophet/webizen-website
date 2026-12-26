@@ -111,7 +111,25 @@ fn publish(state: &Lab, value: Value, summary: &str) -> Result<(), JsValue> {
         .ok_or(err("Missing lab results"))?;
     result.set_text_content(None);
     add(&result, "h3", "", summary)?;
-    let encoded = js_sys::encode_uri_component(&value.to_string());
+    let mut export_obj = serde_json::Map::new();
+    export_obj.insert(
+        "@context".into(),
+        json!({
+            "@vocab": "https://ns.civics.au/qualiadb/core#",
+            "qdb": "https://ns.civics.au/qualiadb/core#",
+            "qinst": "https://ns.civics.au/qualiadb/semantic-instruments#",
+            "webizen": "https://ns.civics.au/webizen/fiduciary#"
+        }),
+    );
+    export_obj.insert("@id".into(), json!("urn:qualia:instrument-result:webizen:v1"));
+    export_obj.insert(
+        "@type".into(),
+        json!(["HypermediaDocument", "qinst:InstrumentExecutionReceipt"]),
+    );
+    export_obj.insert("result".into(), value.clone());
+    let yaml_export = webizen_cartridge::encode_yaml_value(&Value::Object(export_obj))
+        .unwrap_or_else(|_| value.to_string());
+    let encoded = js_sys::encode_uri_component(&yaml_export);
     let a = add(
         &result,
         "a",
@@ -120,9 +138,12 @@ fn publish(state: &Lab, value: Value, summary: &str) -> Result<(), JsValue> {
     )?;
     a.set_attribute(
         "href",
-        &format!("data:application/json;charset=utf-8,{encoded}"),
+        &format!(
+            "data:{};charset=utf-8,{encoded}",
+            webizen_cartridge::YAML_LD_Q42_MEDIA_TYPE
+        ),
     )?;
-    a.set_attribute("download", "webizen-native-result.json")?;
+    a.set_attribute("download", "webizen-native-result.q42.yaml")?;
     state.borrow_mut().result = value.clone();
     js_sys::Reflect::set(
         &web_sys::window().unwrap(),
@@ -292,7 +313,7 @@ pub(super) async fn install(world: Shared) -> Result<(), JsValue> {
 
     async fn hydrate_heavy_lab_datasets(state: Lab) -> Result<(), JsValue> {
         statistics_hud::controls(&state)?;
-        let catalogue = json_file("/data/publications/aaa/catalogue.json", 1024 * 1024).await?;
+        let catalogue = yaml_ld_file("/data/publications/aaa/catalogue.q42.yaml", 1024 * 1024).await?;
         if catalogue["schema"] != "webizen.proof-data/v1" {
             return Err(err("Unsupported proof dataset catalogue"));
         }

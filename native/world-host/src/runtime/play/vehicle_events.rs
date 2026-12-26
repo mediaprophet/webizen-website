@@ -322,9 +322,9 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
             return;
         }
         spawn_local(async move {
-            let url = format!("/data/ewm/vehicles/{safe_id}.json");
-            if let Ok(raw_val) = json_file(&url, 128 * 1024).await {
-                if let Ok(desc) = VehicleDescriptor::parse_json(&raw_val.to_string()) {
+            let url = format!("/data/ewm/vehicles/{safe_id}.q42.yaml");
+            if let Ok(raw_val) = yaml_ld_file(&url, 128 * 1024).await {
+                if let Ok(desc) = VehicleDescriptor::from_semantic_value(raw_val) {
                     let rig = PLAY_BRIDGE.with(|b| {
                         let mut br = b.borrow_mut();
                         br.vehicle.apply_descriptor(&desc);

@@ -130,26 +130,21 @@ impl DeviceTier {
             }
             (Some("webgpu"), false) => {
                 let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
-                let low_mem_or_sw = is_software
-                    || facts
-                        .and_then(|f| f.device_memory_gib)
-                        .is_some_and(|m| m.is_finite() && m <= 8.0);
                 let mut b = t.budget();
-                b.max_dpr = if low_mem_or_sw { 1.0 } else { 1.25 };
-                b.max_render_dim = if is_software {
-                    512
-                } else if low_mem_or_sw {
-                    1600
-                } else {
-                    1920
-                };
-                b.max_texture_dim = if is_software { 512 } else { 1024 };
+                b.max_dpr = if is_software { 1.0 } else { 1.5 };
+                b.max_render_dim = if is_software { 512 } else { 2560 };
+                b.max_texture_dim = if is_software { 512 } else { 2048 };
                 if is_software {
                     b.max_resident_triangles = 165_000;
                     b.max_gpu_memory_bytes = 96 * 1024 * 1024;
+                    b.enable_ssao = false;
+                    b.water_quality = 0;
+                } else {
+                    b.max_resident_triangles = 480_000;
+                    b.max_gpu_memory_bytes = 256 * 1024 * 1024;
+                    b.enable_ssao = true;
+                    b.water_quality = 1;
                 }
-                b.enable_ssao = false;
-                b.water_quality = if is_software { 0 } else { 1 };
                 b.is_integrated_gpu = true;
                 (t, b, true)
             }
@@ -169,18 +164,19 @@ impl DeviceTier {
             (Some("webgl2"), false) => {
                 let t = Self::TierB_DesktopWebGL2_MobileWebGPU;
                 let mut b = t.budget();
-                b.max_dpr = 1.0;
-                b.max_render_dim = if is_software { 512 } else { 1280 };
+                b.max_dpr = if is_software { 1.0 } else { 1.25 };
+                b.max_render_dim = if is_software { 512 } else { 1920 };
                 b.max_texture_dim = if is_software { 512 } else { 1024 };
                 if is_software {
                     b.max_resident_triangles = 165_000;
                     b.max_gpu_memory_bytes = 96 * 1024 * 1024;
+                    b.water_quality = 0;
                 } else {
-                    b.max_resident_triangles = 320_000;
-                    b.max_gpu_memory_bytes = 160 * 1024 * 1024;
+                    b.max_resident_triangles = 360_000;
+                    b.max_gpu_memory_bytes = 192 * 1024 * 1024;
+                    b.water_quality = 1;
                 }
                 b.enable_ssao = false;
-                b.water_quality = 0;
                 b.is_integrated_gpu = true;
                 (t, b, is_integrated_hw)
             }

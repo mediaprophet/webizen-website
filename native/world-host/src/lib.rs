@@ -19,6 +19,8 @@ pub mod port_4242_bridge;
 #[cfg(feature = "qualia-runtime")]
 pub mod proof;
 pub mod qecp_signatures;
+#[cfg(feature = "qualia-runtime")]
+pub(crate) mod terrain_grid;
 
 /// Install `aws-lc-rs` (with hybrid post-quantum `X25519MLKEM768` TLS 1.3 key exchange)
 /// as the process-wide `rustls` crypto provider on native targets.

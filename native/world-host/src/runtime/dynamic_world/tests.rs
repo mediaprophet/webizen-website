@@ -37,6 +37,15 @@ fn sample_contribution_with_alg(
     alg: QecpSignatureAlg,
 ) -> WorldContribution {
     let mut c = WorldContribution {
+        context: Some(serde_json::json!({
+            "@vocab": "https://ns.civics.au/qualiadb/core#",
+            "qdb": "https://ns.civics.au/qualiadb/core#",
+            "webizen": "https://ns.civics.au/webizen/fiduciary#",
+            "hro": "https://ns.civics.au/human-rights-odrl#",
+            "dcat": "http://www.w3.org/ns/dcat#"
+        })),
+        iri: Some(format!("urn:qualia:contribution:{id}")),
+        rdf_type: Some(serde_json::json!(["HypermediaAssetManifest", "dcat:Dataset", "webizen:WorldContribution"])),
         schema: WORLD_CONTRIBUTION_SCHEMA.into(),
         id: id.into(),
         version: "1.0.0".into(),

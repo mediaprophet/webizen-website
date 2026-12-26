@@ -103,6 +103,11 @@ pub fn catchment_height_at(x: f64, z: f64) -> f64 {
 
 /// Ground datum under `(x, z)` — live Plenum `.m64` ground when mounted, catchment heightfield inside the valley, outer relief beyond.
 pub fn terrain_datum_at(x: f64, z: f64) -> f64 {
+    if let Some(h) = crate::runtime::sample_active_terrain_height(x, z) {
+        if h.is_finite() {
+            return h;
+        }
+    }
     #[cfg(all(target_arch = "wasm32", not(test)))]
     if let Some(sample) = super::super::plenum_world::sample_live_plenum_ground(x, z) {
         let h = sample.effective_elevation_m;
@@ -235,6 +240,9 @@ pub fn safe_walk_ground_height(x: f64, z: f64, raw_h: f64) -> f64 {
 
 /// Upward unit normal of the catchment soil at `(x, z)` from a 0.45 m finite difference.
 pub fn catchment_normal_at(x: f64, z: f64) -> [f32; 3] {
+    if let Some(n) = crate::runtime::live_terrain_normal_at(x, z) {
+        return n;
+    }
     const EPS: f64 = 0.45;
     let h_l = catchment_height_at(x - EPS, z);
     let h_r = catchment_height_at(x + EPS, z);
@@ -320,6 +328,11 @@ pub fn creek_wade_factor(ground_y: f64) -> f64 {
 #[cfg(target_arch = "wasm32")]
 pub(super) fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
     let span = OPEN_CORRIDOR_HALF_SPAN_M;
+    if let Some(live_h) = crate::runtime::sample_active_terrain_height(x, z) {
+        if live_h.is_finite() {
+            return (live_h, -span, span, -span, span);
+        }
+    }
     if let Some((h, min_x, max_x, min_z, max_z)) =
         super::super::play::drive_region_terrain_at(x, z)
     {
@@ -360,6 +373,11 @@ pub(super) fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn active_walk_bounds_and_height(x: f64, z: f64) -> (f64, f64, f64, f64, f64) {
     let span = OPEN_CORRIDOR_HALF_SPAN_M;
+    if let Some(live_h) = crate::runtime::sample_active_terrain_height(x, z) {
+        if live_h.is_finite() {
+            return (live_h, -span, span, -span, span);
+        }
+    }
     let fallback_raw = catchment_height_at(x, z);
     let ground = if x.abs() <= 305.0 && z.abs() <= 305.0 {
         safe_walk_ground_height(x, z, fallback_raw)

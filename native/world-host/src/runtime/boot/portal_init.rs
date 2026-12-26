@@ -112,6 +112,13 @@ pub(super) fn init_portal_for_settings(
         == super::super::graphics::DeviceTier::TierA_DesktopWebGPU
         && !graphics_init.is_integrated_laptop
         && backend == "webgpu";
+    let is_tier_b_webgpu = graphics_init.device_tier
+        == super::super::graphics::DeviceTier::TierB_DesktopWebGL2_MobileWebGPU
+        && !graphics_init.is_mobile
+        && backend == "webgpu";
+    let rig_shadows = realism_rig
+        .and_then(|r| r["soft_directional_shadows"].as_bool())
+        .unwrap_or(true);
     let tier_water_quality: u32 = if is_discrete_tier_a {
         2
     } else if backend == "webgpu" && !graphics_init.is_mobile {
@@ -127,8 +134,12 @@ pub(super) fn init_portal_for_settings(
             "shadows=0" | "shadows=false" => Some(false),
             _ => None,
         });
-    portal.set_shadows_enabled(shadows_override.unwrap_or(is_discrete_tier_a));
-    portal.set_screen_space_ao_enabled(is_discrete_tier_a);
+    portal.set_shadows_enabled(
+        shadows_override.unwrap_or((is_discrete_tier_a || is_tier_b_webgpu) && rig_shadows),
+    );
+    portal.set_screen_space_ao_enabled(
+        is_discrete_tier_a || (is_tier_b_webgpu && graphics_init.tier_budget.enable_ssao),
+    );
     let temporal_override = query
         .trim_start_matches('?')
         .split('&')
@@ -142,7 +153,7 @@ pub(super) fn init_portal_for_settings(
         .map(|m| m.matches())
         .unwrap_or(false);
     let enable_temporal_cie_xyz =
-        temporal_override.unwrap_or(is_discrete_tier_a && !reduced_motion_pre);
+        temporal_override.unwrap_or((is_discrete_tier_a || is_tier_b_webgpu) && !reduced_motion_pre);
     portal.set_auto_temporal_enabled(enable_temporal_cie_xyz);
     Ok(PortalBootSetup {
         portal,

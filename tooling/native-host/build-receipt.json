@@ -1,8 +1,8 @@
 {
   "schema": "webizen.native-world-build/v1",
-  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
   "binding_generator": "wasm-bindgen 0.2.129",
-  "binding_generator_sha256": "7923ed91d8ece7a2986dc5de9395bff2a8e5cae483330b13d0ec97a955b0e351",
+  "binding_generator_sha256": "b7cc5e9282c004b725a38748586449f961137ab733f4fa8e1b6e4ee864d8a771",
   "source_files": [
     {
       "path": "native/crates/webizen-cartridge/src/asset_table.rs",
@@ -10,7 +10,7 @@
     },
     {
       "path": "native/crates/webizen-cartridge/src/codec.rs",
-      "sha256": "11a8f64b4980fe4748f26b28c926c1ff12732798a34d281783a58e5c1a26581b"
+      "sha256": "71b5e6d7bf73288ff627f3d9b961d87ed5752c9524f6bd3138c1a4dbd4691a60"
     },
     {
       "path": "native/crates/webizen-cartridge/src/deck.rs",
@@ -18,11 +18,11 @@
     },
     {
       "path": "native/crates/webizen-cartridge/src/lib.rs",
-      "sha256": "57a21c8b32ae6ce25405bb05d0e7196b672aefa0f391c503cf5b2af0f6518c4c"
+      "sha256": "1dee963bd37c747f6d2b923dad91916d79f23dfec2ecb52338c6e88c8df46646"
     },
     {
       "path": "native/crates/webizen-cartridge/src/manifest.rs",
-      "sha256": "12f68fb8b2ac7fe2780011cd4dd70d768de8a28320c69fc4358b6745f71220ab"
+      "sha256": "dec831eca5b5d79caf819f88b02ab66854268916a97c60b973a1c7a2dcbbc7f2"
     },
     {
       "path": "native/crates/webizen-cartridge/src/realism_rig.rs",
@@ -30,11 +30,11 @@
     },
     {
       "path": "native/crates/webizen-cartridge/src/tests.rs",
-      "sha256": "fc9a9f6373247b19247dec2feed3f7b8855da698b0c5e4cf15546dec13e5dece"
+      "sha256": "de51cf8621fe4d7c0390ebe8b9c5f39b18313d3194466734bb23f810ef53b031"
     },
     {
       "path": "native/crates/webizen-cartridge/src/verify.rs",
-      "sha256": "e1902138d696362375c57e11e01fd09919cdfe7b3c65f814ebc462ef49c452ce"
+      "sha256": "db648895dd4a8309c6ffcc6c2c724970746799db3f8c682c7b0634ce4c46d589"
     },
     {
       "path": "native/crates/webizen-cartridge/tests/live_cartridges.rs",
@@ -50,7 +50,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/camera_boundary/tests.rs",
-      "sha256": "2cc36f442e593a21af7d024e04382de5d05467029fc73f16b58554454eed6871"
+      "sha256": "4e4f1dde5044b122e33d03786a2f59d5d56030f6e40c0b86455a64311f1c7920"
     },
     {
       "path": "native/crates/webizen-kinematics/src/character/asset_selector.rs",
@@ -81,8 +81,12 @@
       "sha256": "e8bb66aaec1662e07bb322d9fa00fb45c0343cfdf3fd2b62646db39624066a9e"
     },
     {
+      "path": "native/crates/webizen-kinematics/src/collision_slide.rs",
+      "sha256": "4f1afe30e0a8c863f3bcd1978f94c4668faadc1954f7f495c570f69ae6abe428"
+    },
+    {
       "path": "native/crates/webizen-kinematics/src/lib.rs",
-      "sha256": "43838521ff313f633d208f871913f4fa61951c2cba9720fd9a68a13c538b1179"
+      "sha256": "42f1c21a1093bf860434f9d0c8c109a1205abe4a619d225b4b7e380268e66730"
     },
     {
       "path": "native/crates/webizen-kinematics/src/propulsion.rs",
@@ -98,7 +102,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/descriptor.rs",
-      "sha256": "0e8400f74f4251b5ad0b3bb983bc2334380ee2c1a9155625e9df3ac14f59fd3a"
+      "sha256": "57b17d550941122e95c2b05a3c4c646e1bea9868ac9fb605a1df4eff97a1d865"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/drivetrain.rs",
@@ -110,7 +114,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/rig_step.rs",
-      "sha256": "56956a05a1492e7421b74752b0ddb3e139ecbef9fcb89f5189b65d1e98352a1a"
+      "sha256": "08970c4806510fa4bcb81183e5a9e14116d0d1e05bf2dc7c4a597d01b24f959c"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/spawn.rs",
@@ -138,7 +142,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/tests_multi_rig.rs",
-      "sha256": "19ec3068bd3546fcdf5ba2caf3c0f4b8038bf5b044137574778630016d8edb90"
+      "sha256": "884d089303e94008e2088022465c2a0f84e7b3e285f381174d0488ff56c8589d"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/trailer_hitch.rs",
@@ -290,7 +294,7 @@
     },
     {
       "path": "native/world-host/src/lib.rs",
-      "sha256": "a96237d9f272d733e3a111a15273b3c1f83fe512791f3b3564602f8605734266"
+      "sha256": "c3201b6616b42cb1d169a111097d598af359eb02771ff6b62038a1a18312ac94"
     },
     {
       "path": "native/world-host/src/native_accelerator.rs",
@@ -306,11 +310,11 @@
     },
     {
       "path": "native/world-host/src/policy.rs",
-      "sha256": "693271fe15bca41babd17840549437be38e740123b581842a0331d1f9342878e"
+      "sha256": "e1782e58f91ae7ab570953b534137b1e15c89f9b39daceea9367d03120460846"
     },
     {
       "path": "native/world-host/src/policy_tests.rs",
-      "sha256": "c116aa99bcedc62ec8a011585ea523795122e523721c65d9fe2e33dadd978813"
+      "sha256": "6589df4ed9871af62362fe8b6efa4ef093f93191fb4dfbaf23ccc0791f420c11"
     },
     {
       "path": "native/world-host/src/port_4242_bridge.rs",
@@ -358,15 +362,15 @@
     },
     {
       "path": "native/world-host/src/runtime/activity/pack.rs",
-      "sha256": "bfacefc87cdb2badbd443caaca16412e370183e136ede3c6a552246a83185414"
+      "sha256": "2a81a7dd57a62a6bdee19609dc8e2c28c81baced54b3c74a14d81a6c43327a9a"
     },
     {
       "path": "native/world-host/src/runtime/activity/registry.rs",
-      "sha256": "644df57320282c94442749a7e22d300caad23fd38cb59bc60f1338fcdda3c6e6"
+      "sha256": "ca7c6bc28a680753e9fa2ccccccdc3226ace8024159d9b7198e9a41e95716494"
     },
     {
       "path": "native/world-host/src/runtime/activity/tests.rs",
-      "sha256": "96d5d6e219b88c04f0e1fe159d07b070c53d738970564c6f897da8408ada9a2d"
+      "sha256": "fd44705cc9fff39cbff5e670f5c413aa5b6e85ee3545eadc54fbb7e8c240a639"
     },
     {
       "path": "native/world-host/src/runtime/activity/types.rs",
@@ -442,7 +446,7 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/wasm_portal_bridge.rs",
-      "sha256": "3b1531c26e1646643f12d9bbc0d3a891688bf784d34082c9764068cb61853e44"
+      "sha256": "9a0aa53f8b4a843d6a7bc3c2cb5665902aed6192a3e971d6f256de9cefa15223"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/canvas_painter.rs",
@@ -454,7 +458,7 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map/features.rs",
-      "sha256": "9d9152377def1317f10ccd953d3cee9ac6f611c928c62a5513788fa516f39ee3"
+      "sha256": "8414a634354284707adf442ad6f55cf8da35133bb10b7062210c49df042b3131"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/features_data.rs",
@@ -494,19 +498,19 @@
     },
     {
       "path": "native/world-host/src/runtime/boot/cartridge_boot.rs",
-      "sha256": "d9dd9fb15eac963255a8cb60b334637e66406ede29e40a55fa1f81c1cd397140"
+      "sha256": "e9cdae877f861ff7a074c86b8e9de3bd33959a728c58353564e778b3303b3488"
     },
     {
       "path": "native/world-host/src/runtime/boot/mod.rs",
-      "sha256": "eb175d17b3df035f058f699d492fbbb845fa1516d7ca915865960df9c529ac0a"
+      "sha256": "f138a4113b138f75c11408faf2949fa54ed4fd4b7b0da058c57efe423b7b5f77"
     },
     {
       "path": "native/world-host/src/runtime/boot/portal_init.rs",
-      "sha256": "a44a1a2f3a6d3bbf7a470499e8a7ed2ab0eaf475cf6a492817366b307e48d579"
+      "sha256": "08096556a1bb209e14bce53c5832fe696e2c5d769c90917c85095945af51bbaa"
     },
     {
       "path": "native/world-host/src/runtime/boot/q42_admit.rs",
-      "sha256": "18d702bbccc5396f1a66d3300959f807c9c58f536e7290035722f73adb63447f"
+      "sha256": "4941596b977ede7194fff0a943daab70b8bf808b1c34d0abcb5bf7c2b19d964d"
     },
     {
       "path": "native/world-host/src/runtime/boot/static_scene_load.rs",
@@ -518,7 +522,7 @@
     },
     {
       "path": "native/world-host/src/runtime/camera_ctrl.rs",
-      "sha256": "6bf7d4fce2d638aeb51a509647632af68e9e13193ccb7b30d0cb2042ca8d0fbe"
+      "sha256": "32b5537d91401889a24176898d0ff4bf08b6fe722abfeef2bab71884531c42f2"
     },
     {
       "path": "native/world-host/src/runtime/camera_director/director.rs",
@@ -630,7 +634,7 @@
     },
     {
       "path": "native/world-host/src/runtime/civics_sim/tests.rs",
-      "sha256": "85af31766a4f3491a31717237b585fa9642c25c2e8d2acf90a2bdebe1fcabf34"
+      "sha256": "45037823048f9f0a24159cf718164664bb457b5239c7437da6a49ee462721833"
     },
     {
       "path": "native/world-host/src/runtime/consent.rs",
@@ -654,7 +658,7 @@
     },
     {
       "path": "native/world-host/src/runtime/drive_region.rs",
-      "sha256": "0aa51b4b2ce3744aa8f9766a01949b7074465b6421b30fc965ef3fcb6e357d32"
+      "sha256": "fbb2c79dcb6eaba39669774f906061f4e1ed023957758f9abbdd0092323220d9"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/cdn.rs",
@@ -662,7 +666,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/contribution.rs",
-      "sha256": "00e82bd2f828628ab2ad59adf20fa7fce8d7a897fce4eda9d5c0af25c2b04db9"
+      "sha256": "93f3c2030c1674f25ccceb24d77c6c6ef53386ce5b00cdb70c6d20a9d00f49c0"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/host.rs",
@@ -674,7 +678,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/loader_pack.rs",
-      "sha256": "37a2a72c2d5006be3f925517c73ba6bc572819d3d1a10624f6c9978ba5e113cc"
+      "sha256": "bf284c61425fa493a53d97d38fb6d54bbee1e48f4c027b4fd277c45bd205c0a7"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/mod.rs",
@@ -686,7 +690,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/tests.rs",
-      "sha256": "8b9e480678064cfe1a8cf390c3d954e4a66b80cb2f4cd43bf6831821515ddc09"
+      "sha256": "fd51ad5650b42e6d2c754acc92c05dcd5c033c43f8612cfb9b825a491ac092e7"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/types.rs",
@@ -746,7 +750,7 @@
     },
     {
       "path": "native/world-host/src/runtime/frame_loop.rs",
-      "sha256": "839a6af3fa0efcebed8cd077e128ea21c9c535970cf2a59d137a19d55bca9401"
+      "sha256": "90c3e453bedec170cf64cf50f387f576fb2ca44c9ab9f1c1bff9bc515a807f98"
     },
     {
       "path": "native/world-host/src/runtime/frame_telemetry.rs",
@@ -778,7 +782,7 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/adapter_facts.rs",
-      "sha256": "c173fb37b8b35b26b5ea3248a52c734e31abc345e5bf99f73e56b3031d7cc4d2"
+      "sha256": "db5df5c00085d7ea992068df8be469b8c02b8cd584a625695c64f5efb03a9936"
     },
     {
       "path": "native/world-host/src/runtime/graphics/adapter_probe_wasm.rs",
@@ -786,7 +790,7 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/device_tier.rs",
-      "sha256": "249b8112a0b36b4dc39b10b362ec7f2a0f1fb5907c6bbeccdf0a7b35a4f29faa"
+      "sha256": "d7ec29e83799712ecca95b8be52d44f10e756e9e6e89b76caf9996f0b6686375"
     },
     {
       "path": "native/world-host/src/runtime/graphics/dpr_viewport.rs",
@@ -962,7 +966,7 @@
     },
     {
       "path": "native/world-host/src/runtime/http_fetch.rs",
-      "sha256": "256f3aa84e6dc3930fb26f121847646d6913632615b4c6ecbcd9ef0bff3fe043"
+      "sha256": "1218d80625b95ac8871ee0aad0c239afd4b09798e66574f6c0443ccc474b4d9a"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome/catalog.rs",
@@ -1062,7 +1066,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/fields.rs",
-      "sha256": "14ac0480d454f3b0550f4366bb9f410033a69268b239a48b06a9ea7581df9497"
+      "sha256": "4f360860c6555af2f3cf0777df60f6408da8e8a62a7365e120716350e861b828"
     },
     {
       "path": "native/world-host/src/runtime/instruments/measures.rs",
@@ -1070,7 +1074,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/mod.rs",
-      "sha256": "7d76f5423b97fa5daa8ea3ab3a341c8ae260f5884ae7dbc1edc6841af4906f20"
+      "sha256": "1f5c6c651125bd56e6232e9fc4a462806c318ff0766021023c6a1e03f3e947f4"
     },
     {
       "path": "native/world-host/src/runtime/instruments/output_guard_hud/harding_sim.rs",
@@ -1090,11 +1094,11 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/production.rs",
-      "sha256": "b97c741896673082dec81c3e08b9426736f45b4865c244ca9dbfd8055d4af738"
+      "sha256": "e9be3fe599af6c8a2be0fc74fd756dfedbf74c91fd131ecd6db0d0549e163efe"
     },
     {
       "path": "native/world-host/src/runtime/instruments/references.rs",
-      "sha256": "97a22a9ba7364c989959b820081a4f42b34da0a24630b3d8e9315c67858fb673"
+      "sha256": "b01ba642fc76c88ff8c09c5d00f34ac07ccf0c1ca0f853ee62fe53b82076d52b"
     },
     {
       "path": "native/world-host/src/runtime/instruments/science.rs",
@@ -1226,15 +1230,15 @@
     },
     {
       "path": "native/world-host/src/runtime/journal/model.rs",
-      "sha256": "88de60668f47a02593be4325c238a58f0ea90e2bcb0ff2c1d356dc47bf6fafd5"
+      "sha256": "0fc1ba94c2bb4411275b871e3572f023c4229855955cb986648a23a955c306b0"
     },
     {
       "path": "native/world-host/src/runtime/journal/tests.rs",
-      "sha256": "72e064c87306fe522dcb8180165de502f5d01b7cd5d0d63b8e1986ddbe104863"
+      "sha256": "8d3a04814f9cb6a6b29b5a5f159cf6e0fe9565b4930b210c4131ef9d7b3df675"
     },
     {
       "path": "native/world-host/src/runtime/journal/wasm_storage.rs",
-      "sha256": "0247b403557f79e3f28f134bcd88a9941658bb576c53a0e47d142403418ddd63"
+      "sha256": "c256993b6f82054266391c8c7ba1a576cab41c14e72b98e741743f766ca805c3"
     },
     {
       "path": "native/world-host/src/runtime/knowledge.rs",
@@ -1250,7 +1254,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/effects.rs",
-      "sha256": "a059133f21e6c5e338ec9e96dd08fef3d3bcc9f91b97a0347e6a071a1de4244c"
+      "sha256": "08945530fe79fd133a2097b4a407c34e44fc14243768fb0435d59e45f29d5318"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/input.rs",
@@ -1270,7 +1274,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/terrain.rs",
-      "sha256": "659e45b1351da9d408d4c3c2239b98d5f4b9ddc50e35078b619c5733bc5f8de6"
+      "sha256": "c94296afd8ab00325670adbbe14f9f10019fe071d9a711b306d7c315253d4561"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_core.rs",
@@ -1282,7 +1286,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tick.rs",
-      "sha256": "70cf3300385460bee04eadf46972cc2b28068e0c58c53aea621f5e0e8ac4fbac"
+      "sha256": "482666ce4755d853f507b28b840981339ac8a6dd06e3b59417ce99d8b248c0b7"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/types.rs",
@@ -1326,7 +1330,7 @@
     },
     {
       "path": "native/world-host/src/runtime/mod.rs",
-      "sha256": "e6239c83acba163f0eead082b75f415d9bb2ee74be72bb9e0d6207d3375485d6"
+      "sha256": "709f7a2d3bb68ea12aa5504e40453f831857dd77593ec193228db7f6ab3e48ec"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/colocated.rs",
@@ -1378,7 +1382,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/bridge.rs",
-      "sha256": "bb6922e108dad82d17d3b8d96b03fbbe4651800d70eca8c65559c044911e9a04"
+      "sha256": "fb4382384dcf488eb6f4a95e7c8fcafd184acfe281bdbc1f83c3f5432170c448"
     },
     {
       "path": "native/world-host/src/runtime/play/cabin_hud.rs",
@@ -1398,7 +1402,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/character_placement.rs",
-      "sha256": "12f84fbcbf24bc257cb51a541adf234824335f863c2daded12565657c48cacb7"
+      "sha256": "0f1f5962937a508f72db9bea40396865aba5cc74c7cf187e90eb0142dd76b549"
     },
     {
       "path": "native/world-host/src/runtime/play/convertible_craft_placements.rs",
@@ -1410,7 +1414,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/dynamic_packs.rs",
-      "sha256": "62d4bebdce8efd7a272515a0be6f5bd5d29df1433171622b26bf744236037a92"
+      "sha256": "44a65113337eae70e0a0352e74046bfd81f5dcaa3f398b2f226c01f6f7279595"
     },
     {
       "path": "native/world-host/src/runtime/play/era_vehicles.rs",
@@ -1418,7 +1422,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/ewm_tick.rs",
-      "sha256": "5e3f1539d208eb2cdd426d0af4026bea6a0ef0508d0d55ebf7a5e1c8b7e9adb4"
+      "sha256": "3ee453394786586278ca6cfd78f09c270178ee238b938fec4b09fb3f187f2327"
     },
     {
       "path": "native/world-host/src/runtime/play/ewm_tick_publish.rs",
@@ -1426,7 +1430,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/geometry_obstacles.rs",
-      "sha256": "ea2cd7e5ce810d7cf3aa2fecfafc84dac0c80247f6ade106f27c5a215e2fd337"
+      "sha256": "6b98b037dc4ef6c49d7d142e58d2372dff4b97b531bd4694317d67295914d1c0"
     },
     {
       "path": "native/world-host/src/runtime/play/interaction_camera.rs",
@@ -1446,7 +1450,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/mod.rs",
-      "sha256": "8febbb758d1f650194e4c4fc85c5e74197488b02e9d6dd57bb99f9ab1b04620e"
+      "sha256": "59b5cae065849d002da30b811d9d71d0197de4c94d8c9fdd29bdb92d3eda28f8"
     },
     {
       "path": "native/world-host/src/runtime/play/orb_and_visit_events.rs",
@@ -1506,11 +1510,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicle_events.rs",
-      "sha256": "ff387d691e2283ea4c109b3be43eabb79660ad00cb2be572f483b51e2b1430d7"
+      "sha256": "843d149173a20d8041bc4ad05e0d25cae7e24f92d982f40c9dada41c8731015e"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicle_placements.rs",
-      "sha256": "7567577d9fc465704996054a9ce1822b74ad28767f353117fd7bfc4c96ec1814"
+      "sha256": "e58f562210622ad4ab059760968a88bc5ddf8fb2c6ad3ae3a2f990b1953ebc34"
     },
     {
       "path": "native/world-host/src/runtime/play/wildlife_habitat.rs",
@@ -1518,7 +1522,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/wildlife_placements.rs",
-      "sha256": "bf889d98ed454a60c35408b8911595cabe51db2ff7e3402881bffcfaa0530859"
+      "sha256": "618e83eca46944569d67861a989a679977ea403117e29c034cbb4c0ba8f7a893"
     },
     {
       "path": "native/world-host/src/runtime/play/world_events.rs",
@@ -1698,7 +1702,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_plan.rs",
-      "sha256": "ad4b8526894e46cff6d70421b462f6f8603fdd74ce7326c8907b3a445751aa5c"
+      "sha256": "f4b8537ab3571f2850f825e0f895d5de7cbf9ca9d7755a09255190e08c333818"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_rhizo.rs",
@@ -1758,7 +1762,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/species_lod.rs",
-      "sha256": "f66662a159d351a2ef684e6e26cc51a938df73342dcc07014c7c861e08c53dd5"
+      "sha256": "3b571e69d556d8862253e0eb2cc62bc11417f13647af3121cc0381bf3477a832"
     },
     {
       "path": "native/world-host/src/runtime/stream/tests.rs",
@@ -1789,8 +1793,12 @@
       "sha256": "6d4a97d6d70e2b3253bbe0f8be1aa1331e2dc9f4e1dd0585db6b454fba0d6b4f"
     },
     {
+      "path": "native/world-host/src/runtime/terrain_bvh.rs",
+      "sha256": "ae02476d5a48de0ea15fd9769d0aee00cd3e84f001afebf36f4b120384bf2aa3"
+    },
+    {
       "path": "native/world-host/src/runtime/terrain_grid.rs",
-      "sha256": "d3d8776408dafb4efbaf2a1cdedd0a6ef494702ce3850ab2ef8a1b82b7cd640d"
+      "sha256": "d4660497f6fd007944671f575db4caa005efca1d838307525ebad10c96b137fb"
     },
     {
       "path": "native/world-host/src/runtime/textures/fetch.rs",
@@ -1814,7 +1822,7 @@
     },
     {
       "path": "native/world-host/src/runtime/tile_region/loader_wasm.rs",
-      "sha256": "a9a15d87646c673f9117ba9d373d6eec0e1f29bce51dd852e7c6864252211366"
+      "sha256": "779fb2f4d07199d659b3a357cb4495b4e83221a609807a02dd1d771b05664d2b"
     },
     {
       "path": "native/world-host/src/runtime/tile_region/mod.rs",
@@ -1834,7 +1842,7 @@
     },
     {
       "path": "native/world-host/src/runtime/tile_region/types.rs",
-      "sha256": "d0e2a787a4d5c3e5e747f0531e0211f1825cf586005c260b7c1fbcff135909fe"
+      "sha256": "8d7b1435d2687a6c17601133724c5ca40cbe8eceba76027f5b7d8d8a4c1e1ce1"
     },
     {
       "path": "native/world-host/src/runtime/tile_region/validation.rs",
@@ -1858,11 +1866,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/dash_phone.rs",
-      "sha256": "e94f3cdbc88dcc6c789f5319a2cbfae64a552f61ed6fce8aa77d912a367045a3"
+      "sha256": "89ee7ef9f030399028ac8be9af7cd3bb6889b15b2b61f0d1589ec65580b6fe7a"
     },
     {
       "path": "native/world-host/src/runtime/ui/diagnostics_drawer.rs",
-      "sha256": "59b6a7058a3f1b167e32029c3f7adb66fa487ed95362698335143e2a8884517c"
+      "sha256": "60444567906c9fadb1b45f76ac2cab58a08bf82dd8ffc2043918886551e9c0f7"
     },
     {
       "path": "native/world-host/src/runtime/ui/download.rs",
@@ -1902,7 +1910,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/minimap.rs",
-      "sha256": "e60dd543f4acbcf054aa28f616ee90150d5837272ad4739f884d79831897575e"
+      "sha256": "f152f1f7dfcbe648dc932ce844194fc9fbb992e5193e4f9e1a2b05f9f3036e19"
     },
     {
       "path": "native/world-host/src/runtime/ui/mod.rs",
@@ -1958,7 +1966,7 @@
     },
     {
       "path": "native/world-host/src/runtime/water_apply.rs",
-      "sha256": "7e89bd99a30d811a3ba797b336d99c0cf4ba0ffc9fbb6780b14e5c9a1d3dbd80"
+      "sha256": "65c2fa3453f54929c7b7e536bf43994f084554a93316c5cdfd2d0eb025d57d69"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/clipmap.rs",
@@ -1979,6 +1987,10 @@
     {
       "path": "native/world-host/src/runtime/world_grid/wasm_stream.rs",
       "sha256": "3268b178a6bc11fe3bd25ded954b1592cddedda9adf286ddb5f894c1f63bc28d"
+    },
+    {
+      "path": "native/world-host/src/terrain_grid.rs",
+      "sha256": "08e79e3bfc0dd03f72116083c70db504629daf88312e967e603826aa0c62f6dc"
     }
   ],
   "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
@@ -1991,41 +2003,55 @@
     {
       "path": "site/pkg/native-world/webizen_world.js",
       "bytes": 435257,
-      "sha256": "c02ef08611f4ce24253acd4a9dbf858c48b2c0eadfb4133129d81ad76cacd42d"
+      "sha256": "5de5ca5a33d3cc7e2adc4b01f2014e3b454e9dfe0f0db589de851c510a9e3423"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16191833,
-      "sha256": "7cbf86f0ef2ab718a994f41061f07152291074397b7a679d0d0a3f1152b6b4a4"
+      "bytes": 16397411,
+      "sha256": "c34e515606f6e51f7f6e5341be34025d2db0d2bdfed98a02e9772196d3b83d1d"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
       "bytes": 153988,
-      "sha256": "569f015fce8f1fbbb643f0d9017421fed5e74bbc7ad3115074392a6e46fa3564"
+      "sha256": "314dfcbfbd721be3aa9e8ea0f8aef52417a4477f1a87c9981144ddffc0698f2b"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
       "bytes": 47453,
-      "sha256": "c98187536afb5fc28a000c36fa782d3edaa9028efa4b3d44f81397f67cbb7577"
+      "sha256": "a3846756db39713177570829d3d9a188bc1eb02eefd04901c23fef585891593e"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
   "runtime_identity": {
+    "@context": {
+      "@vocab": "https://ns.civics.au/qualiadb/core#",
+      "qdb": "https://ns.civics.au/qualiadb/core#",
+      "qfmt": "https://ns.civics.au/qualiadb/formats#",
+      "webizen": "https://ns.civics.au/webizen/fiduciary#",
+      "etalon": "https://ns.civics.au/etalon/compute#",
+      "hro": "https://ns.civics.au/human-rights-odrl#",
+      "xsd": "http://www.w3.org/2001/XMLSchema#"
+    },
+    "@id": "urn:qualia:runtime-identity:webizen-world:v1",
+    "@type": [
+      "HypermediaDocument",
+      "webizen:NativeRuntimeIdentity"
+    ],
     "schema": "webizen.native-runtime-identity/v1",
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16191833,
-      "sha256": "7cbf86f0ef2ab718a994f41061f07152291074397b7a679d0d0a3f1152b6b4a4"
+      "bytes": 16397411,
+      "sha256": "c34e515606f6e51f7f6e5341be34025d2db0d2bdfed98a02e9772196d3b83d1d"
     },
-    "generated_loader_sha256": "c02ef08611f4ce24253acd4a9dbf858c48b2c0eadfb4133129d81ad76cacd42d",
-    "host_source_fingerprint": "79e33fda3bb3aeec452ff1bf1650f19a658cc9c684bd5328a61bfbe5acfb9f14",
+    "generated_loader_sha256": "5de5ca5a33d3cc7e2adc4b01f2014e3b454e9dfe0f0db589de851c510a9e3423",
+    "host_source_fingerprint": "1c84e2a8dc562041bd22726e7c896acddc397cde341cea071a70bae0c33f9134",
     "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
-      "revision": "cc2d626d5bd3f35b5a5cf0d4f39a35e7ca8ed380",
-      "source_kind": "local sibling path patches of mediaprophet/etalon at git revision cc2d626d5bd3f35b5a5cf0d4f39a35e7ca8ed380",
-      "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
+      "revision": "4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c",
+      "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c",
+      "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
       "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
       "resolved_crates": [
         {
@@ -2178,17 +2204,17 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "1dd03b6da006685549c5ecacde18808d9910ed07",
+      "revision": "4255c52dcf93dc5664c524b4d7783b5cd8791109",
       "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "84300ebac95b6a99b4ad3d7d8426050319fc58c82dfd92fdb363e3711b9840c9",
-      "source_file_count": 4110
+      "source_fingerprint": "5a46970fbebce49cd16ef23ab750cf382e56e0d4cfb3324ddad161a601236f39",
+      "source_file_count": 4122
     },
-    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
   },
   "qualified_bundle": {
-    "path": "site/pkg/native-world/qualified/7d36b312e2fc132ad08c4aeaa371b5c32c8ff916e47f87f3fd8075f9886e7c72",
-    "identity_sha256": "7d36b312e2fc132ad08c4aeaa371b5c32c8ff916e47f87f3fd8075f9886e7c72",
+    "path": "site/pkg/native-world/qualified/0173ffc5fe28d1ac67f710da5a306ddf14039abfe8d79da38e9ab4061ad059e8",
+    "identity_sha256": "0173ffc5fe28d1ac67f710da5a306ddf14039abfe8d79da38e9ab4061ad059e8",
     "publication": "complete directory renamed into place after checksum verification"
   }
 }

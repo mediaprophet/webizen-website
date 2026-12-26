@@ -14,7 +14,7 @@ pub const LOCAL_FIELD_JOURNAL_SCHEMA: &str = "webizen.local-field-journal/v1";
 pub const JOURNAL_LOCAL_STORAGE_KEY: &str = "webizen.open-world.local-field-journal.v1";
 
 /// Origin Private File System (OPFS) filename for local-only persistence.
-pub const JOURNAL_OPFS_FILENAME: &str = "webizen-local-field-journal.v1.json";
+pub const JOURNAL_OPFS_FILENAME: &str = "webizen-local-field-journal.v1.q42.yaml";
 
 /// Summary payload matching `webizen:journal-update` in `schemas/open-world/bridge-events.md`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,6 +42,12 @@ impl JournalUpdatePayload {
 /// or localStorage (never uploaded to any cloud server).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LocalFieldJournal {
+    #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<Value>,
+    #[serde(rename = "@id", default, skip_serializing_if = "Option::is_none")]
+    pub iri: Option<String>,
+    #[serde(rename = "@type", default, skip_serializing_if = "Option::is_none")]
+    pub rdf_type: Option<Value>,
     pub schema: String,
     pub storage_scope: String,
     #[serde(default)]
@@ -63,6 +69,15 @@ impl Default for LocalFieldJournal {
 impl LocalFieldJournal {
     pub fn new() -> Self {
         Self {
+            context: Some(json!({
+                "@vocab": "https://ns.civics.au/qualiadb/core#",
+                "qdb": "https://ns.civics.au/qualiadb/core#",
+                "webizen": "https://ns.civics.au/webizen/fiduciary#",
+                "hro": "https://ns.civics.au/human-rights-odrl#",
+                "xsd": "http://www.w3.org/2001/XMLSchema#"
+            })),
+            iri: Some("urn:qualia:local-field-journal:v1".into()),
+            rdf_type: Some(json!(["HypermediaDocument", "webizen:LocalFieldJournal"])),
             schema: LOCAL_FIELD_JOURNAL_SCHEMA.to_string(),
             storage_scope: LOCAL_PRIVATE_OPFS_SCOPE.to_string(),
             discovered_places: BTreeSet::new(),
@@ -153,7 +168,29 @@ impl LocalFieldJournal {
         Ok(())
     }
 
-    /// Serialize the journal to deterministic, human-inspectable pretty JSON for local OPFS export.
+    /// Serialize the journal to canonical `%YAML 1.2` `yaml-ld-q42` text for local OPFS export.
+    pub fn to_yaml_ld_pretty(&self) -> Result<String, String> {
+        self.validate()?;
+        let env = serde_json::to_value(self)
+            .map_err(|e| format!("Failed converting LocalFieldJournal to Value: {e}"))?;
+        webizen_cartridge::validate_yaml_ld_q42_envelope(&env)?;
+        webizen_cartridge::encode_yaml_value(self)
+            .map_err(|e| format!("Failed to encode LocalFieldJournal YAML-LD: {e}"))
+    }
+
+    /// Deserialize a journal from `yaml-ld-q42` while enforcing WCTS-0013 envelope and `storage_scope == "local-private-opfs"`.
+    pub fn from_yaml_ld(raw: &str) -> Result<Self, String> {
+        let env: Value = webizen_cartridge::parse_yaml_value(raw.as_bytes())
+            .map_err(|e| format!("Failed to parse LocalFieldJournal YAML-LD: {e}"))?;
+        webizen_cartridge::validate_yaml_ld_q42_envelope(&env)?;
+        let journal: Self = serde_json::from_value(env)
+            .map_err(|e| format!("Failed to decode LocalFieldJournal YAML-LD schema: {e}"))?;
+        journal.validate()?;
+        Ok(journal)
+    }
+
+    /// Serialize the journal to deterministic, human-inspectable pretty JSON for local compatibility tests.
+    #[cfg(test)]
     pub fn to_json_pretty(&self) -> Result<String, String> {
         self.validate()?;
         serde_json::to_string_pretty(self)
@@ -161,6 +198,7 @@ impl LocalFieldJournal {
     }
 
     /// Deserialize a journal from JSON while enforcing `storage_scope == "local-private-opfs"`.
+    #[cfg(test)]
     pub fn from_json(raw: &str) -> Result<Self, String> {
         let journal: Self = serde_json::from_str(raw)
             .map_err(|e| format!("Failed to parse LocalFieldJournal JSON: {e}"))?;

@@ -1,19 +1,31 @@
 %YAML 1.2
 ---
+"@context":
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  qfmt: "https://ns.civics.au/qualiadb/formats#"
+  webizen: "https://ns.civics.au/webizen/fiduciary#"
+  etalon: "https://ns.civics.au/etalon/compute#"
+  hro: "https://ns.civics.au/human-rights-odrl#"
+  xsd: "http://www.w3.org/2001/XMLSchema#"
+"@id": "urn:qualia:runtime-identity:webizen-world:v1"
+"@type":
+  - "HypermediaDocument"
+  - "webizen:NativeRuntimeIdentity"
 schema: "webizen.native-runtime-identity/v1"
 identity_kind: "served build identity; browser QA must compare served WASM bytes with this digest"
 wasm:
   url: "/pkg/native-world/webizen_world_bg.wasm"
-  bytes: 16191833
-  sha256: "7cbf86f0ef2ab718a994f41061f07152291074397b7a679d0d0a3f1152b6b4a4"
-generated_loader_sha256: "c02ef08611f4ce24253acd4a9dbf858c48b2c0eadfb4133129d81ad76cacd42d"
-host_source_fingerprint: "79e33fda3bb3aeec452ff1bf1650f19a658cc9c684bd5328a61bfbe5acfb9f14"
+  bytes: 16397411
+  sha256: "c34e515606f6e51f7f6e5341be34025d2db0d2bdfed98a02e9772196d3b83d1d"
+generated_loader_sha256: "5de5ca5a33d3cc7e2adc4b01f2014e3b454e9dfe0f0db589de851c510a9e3423"
+host_source_fingerprint: "1c84e2a8dc562041bd22726e7c896acddc397cde341cea071a70bae0c33f9134"
 cargo_lock_sha256: "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a"
 render_provider:
   repository: "https://github.com/mediaprophet/etalon.git"
-  revision: "cc2d626d5bd3f35b5a5cf0d4f39a35e7ca8ed380"
-  source_kind: "local sibling path patches of mediaprophet/etalon at git revision cc2d626d5bd3f35b5a5cf0d4f39a35e7ca8ed380"
-  emf_shader_sha256: "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48"
+  revision: "4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c"
+  source_kind: "local sibling path patches of mediaprophet/etalon at git revision 4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c"
+  emf_shader_sha256: "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a"
   emf_cpu_reference_sha256: "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b"
   resolved_crates:
     - name: "etalon"
@@ -116,9 +128,9 @@ render_provider:
   locked_all_platform_provider_crates: 0
 native_core:
   repository: "qualiaDB"
-  revision: "1dd03b6da006685549c5ecacde18808d9910ed07"
+  revision: "4255c52dcf93dc5664c524b4d7783b5cd8791109"
   tracked_dirty: []
   untracked_source_files: []
-  source_fingerprint: "84300ebac95b6a99b4ad3d7d8426050319fc58c82dfd92fdb363e3711b9840c9"
-  source_file_count: 4110
-compiler: "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  source_fingerprint: "5a46970fbebce49cd16ef23ab750cf382e56e0d4cfb3324ddad161a601236f39"
+  source_file_count: 4122
+compiler: "rustc 1.100.0 (0ef1bc386 2026-11-09)"

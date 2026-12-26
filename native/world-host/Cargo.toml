@@ -24,7 +24,7 @@ vibe = { path = "../../../qualiaDB/crates/vibe", optional = true }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
 fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]

@@ -5,39 +5,45 @@
 use super::*;
 use std::f64::consts::FRAC_PI_2;
 
+fn parse_yaml_ld(raw: &str) -> Result<VehicleDescriptor, String> {
+    let val: serde_json::Value = serde_yaml::from_str(raw)
+        .map_err(|e| format!("Invalid vehicle descriptor YAML-LD: {e}"))?;
+    VehicleDescriptor::from_semantic_value(val)
+}
+
 #[test]
 fn parse_all_five_declarative_vehicle_descriptors_and_apply() {
     let fixtures: [(&str, &str, RigClass, bool, bool); 5] = [
         (
-            include_str!("../../../../../data/ewm/vehicles/passat-b7-solo.json"),
+            include_str!("../../../../../data/ewm/vehicles/passat-b7-solo.q42.yaml"),
             "passat-b7-solo",
             RigClass::SoloCar,
             false,
             false,
         ),
         (
-            include_str!("../../../../../data/ewm/vehicles/passat-b7-jayco.json"),
+            include_str!("../../../../../data/ewm/vehicles/passat-b7-jayco.q42.yaml"),
             "passat-b7-jayco",
             RigClass::CarCamperTrailer,
             true,
             false,
         ),
         (
-            include_str!("../../../../../data/ewm/vehicles/campervan-hiace.json"),
+            include_str!("../../../../../data/ewm/vehicles/campervan-hiace.q42.yaml"),
             "campervan-hiace",
             RigClass::Campervan,
             false,
             false,
         ),
         (
-            include_str!("../../../../../data/ewm/vehicles/4wd-caravan.json"),
+            include_str!("../../../../../data/ewm/vehicles/4wd-caravan.q42.yaml"),
             "4wd-caravan",
             RigClass::FourWdCaravan,
             true,
             true,
         ),
         (
-            include_str!("../../../../../data/ewm/vehicles/4wd-rooftop-tent.json"),
+            include_str!("../../../../../data/ewm/vehicles/4wd-rooftop-tent.q42.yaml"),
             "4wd-rooftop-tent",
             RigClass::FourWdRooftopTent,
             false,
@@ -46,11 +52,12 @@ fn parse_all_five_declarative_vehicle_descriptors_and_apply() {
     ];
 
     for (raw, expected_id, expected_class, expect_trailer, expect_occluded) in fixtures {
-        let desc = VehicleDescriptor::parse_json(raw)
+        let desc = parse_yaml_ld(raw)
             .unwrap_or_else(|e| panic!("failed to parse {expected_id}: {e}"));
         assert_eq!(desc.id, expected_id);
         assert_eq!(desc.rig_class, expected_class);
         assert_eq!(desc.trailer.is_some(), expect_trailer);
+        assert!(desc.context.is_some());
 
         let mut rig = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 2.0);
         rig.apply_descriptor(&desc);
@@ -66,19 +73,19 @@ fn parse_all_five_declarative_vehicle_descriptors_and_apply() {
         }
     }
 
-    // Reject mismatched schema version
-    let bad = r#"{"schema":"wrong/v0","id":"bad"}"#;
-    assert!(VehicleDescriptor::parse_json(bad).is_err());
+    // Reject mismatched schema version and missing @context
+    let bad = "schema: wrong/v0\nid: bad\n";
+    assert!(parse_yaml_ld(bad).is_err());
 }
 
 #[test]
 fn solo_vs_towed_braking_distance_and_climb_thermal_scaling() {
-    let solo_desc = VehicleDescriptor::parse_json(include_str!(
-        "../../../../../data/ewm/vehicles/passat-b7-solo.json"
+    let solo_desc = parse_yaml_ld(include_str!(
+        "../../../../../data/ewm/vehicles/passat-b7-solo.q42.yaml"
     ))
     .unwrap();
-    let caravan_desc = VehicleDescriptor::parse_json(include_str!(
-        "../../../../../data/ewm/vehicles/4wd-caravan.json"
+    let caravan_desc = parse_yaml_ld(include_str!(
+        "../../../../../data/ewm/vehicles/4wd-caravan.q42.yaml"
     ))
     .unwrap();
 
@@ -169,8 +176,8 @@ fn jackknife_warning_threshold_at_55_degrees() {
 #[test]
 fn camp_deploy_speed_guard_and_drive_throttle_lock() {
     // Solo car without camp fit-out refuses deploy politely
-    let solo_desc = VehicleDescriptor::parse_json(include_str!(
-        "../../../../../data/ewm/vehicles/passat-b7-solo.json"
+    let solo_desc = parse_yaml_ld(include_str!(
+        "../../../../../data/ewm/vehicles/passat-b7-solo.q42.yaml"
     ))
     .unwrap();
     let mut solo = VehicleRig::spawn_at(0.0, 0.0, -FRAC_PI_2, |_, _| 0.0);

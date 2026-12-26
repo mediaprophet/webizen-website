@@ -5,8 +5,8 @@
 use sha2::{Digest, Sha256};
 
 use crate::manifest::{
-    CartridgeIndex, CartridgeManifest, CANONICAL_MULTI_SCALE_LAYERS, CARTRIDGE_INDEX_SCHEMA,
-    CARTRIDGE_SCHEMA, YAML_LD_Q42_SCHEMA,
+    CartridgeIndex, CartridgeManifest, CANONICAL_CIVICS_NS_PREFIX, CANONICAL_MULTI_SCALE_LAYERS,
+    CARTRIDGE_INDEX_SCHEMA, CARTRIDGE_SCHEMA, YAML_LD_Q42_SCHEMA, YAML_LD_Q42_V21_SCHEMA,
 };
 
 pub const MAGIC_10D: &[u8; 4] = b"10d\0";
@@ -107,16 +107,19 @@ pub fn detect_container_kind(bytes: &[u8]) -> Result<ContainerKind, String> {
         let value: serde_json::Value = serde_json::from_str(trimmed)
             .map_err(|e| format!("Invalid JSON cartridge manifest: {e}"))?;
         let schema = value.get("schema").and_then(|v| v.as_str()).unwrap_or("");
-        if schema == CARTRIDGE_SCHEMA || schema == YAML_LD_Q42_SCHEMA {
+        if schema == CARTRIDGE_SCHEMA
+            || schema == YAML_LD_Q42_SCHEMA
+            || schema == YAML_LD_Q42_V21_SCHEMA
+        {
             return Ok(ContainerKind::CartridgeManifestJson);
         }
         return Err(format!(
-            "JSON payload missing expected schema '{YAML_LD_Q42_SCHEMA}' or '{CARTRIDGE_SCHEMA}' (found '{schema}')"
+            "JSON payload missing expected schema '{YAML_LD_Q42_V21_SCHEMA}', '{YAML_LD_Q42_SCHEMA}', or '{CARTRIDGE_SCHEMA}' (found '{schema}')"
         ));
     }
     if trimmed.starts_with("%YAML")
         || trimmed.starts_with("---")
-        || trimmed.contains("schema: \"yaml-ld-q42/v2\"")
+        || trimmed.contains("schema: \"yaml-ld-q42/v2")
         || trimmed.contains("schema: yaml-ld-q42/v2")
         || trimmed.starts_with("\"@context\":")
     {
@@ -205,14 +208,84 @@ fn check_url(label: &str, url: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn contains_disallowed_ld_assertion(serialized: &str) -> bool {
+    serialized.contains("owl:sameAs") || serialized.contains("owl:Thing")
+}
+
+/// Validate a parsed `yaml-ld-q42` v2/v2.1 JSON-LD / YAML-LD envelope per `WCTS-0013` & `WCTS-0002`.
+pub fn validate_yaml_ld_q42_envelope(val: &serde_json::Value) -> Result<(), String> {
+    let obj = val
+        .as_object()
+        .ok_or_else(|| "yaml-ld-q42 document must be a mapping/object".to_string())?;
+    let ctx = obj
+        .get("@context")
+        .ok_or_else(|| "yaml-ld-q42 document missing required @context".to_string())?;
+    let ctx_ok = match ctx {
+        serde_json::Value::String(s) => !s.trim().is_empty(),
+        serde_json::Value::Object(m) => !m.is_empty(),
+        serde_json::Value::Array(a) => !a.is_empty(),
+        _ => false,
+    };
+    if !ctx_ok {
+        return Err("yaml-ld-q42 @context must be a non-empty IRI string, map, or array".into());
+    }
+    let ctx_text = serde_json::to_string(ctx)
+        .map_err(|e| format!("Failed serializing @context: {e}"))?;
+    let has_ns = ctx_text.contains(CANONICAL_CIVICS_NS_PREFIX)
+        || ctx_text.contains("https://ns.webcivics.net/")
+        || ctx_text.contains("https://qualiadb.org/");
+    if !has_ns {
+        return Err(
+            "yaml-ld-q42 @context must reference canonical https://ns.civics.au/* (or bridged ns.webcivics.net / qualiadb.org)".into(),
+        );
+    }
+    let id_ok = obj
+        .get("@id")
+        .and_then(|v| v.as_str())
+        .is_some_and(|s| !s.trim().is_empty());
+    if !id_ok {
+        return Err("yaml-ld-q42 document missing required non-empty @id".into());
+    }
+    let ty = obj
+        .get("@type")
+        .ok_or_else(|| "yaml-ld-q42 document missing required @type".to_string())?;
+    let ty_ok = match ty {
+        serde_json::Value::String(s) => !s.trim().is_empty(),
+        serde_json::Value::Array(items) => {
+            !items.is_empty()
+                && items
+                    .iter()
+                    .all(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()))
+        }
+        _ => false,
+    };
+    if !ty_ok {
+        return Err("yaml-ld-q42 @type must be a non-empty string or array of strings".into());
+    }
+    let serialized = serde_json::to_string(val)
+        .map_err(|e| format!("Failed serializing yaml-ld-q42 for conformance audit: {e}"))?;
+    if contains_disallowed_ld_assertion(&serialized) {
+        return Err("yaml-ld-q42 document rejected: contains prohibited owl:sameAs or owl:Thing assertion".into());
+    }
+    if contains_forbidden_vocabulary(&serialized) {
+        return Err("yaml-ld-q42 document rejected: contains disallowed vocabulary term".into());
+    }
+    Ok(())
+}
+
 pub fn validate_manifest(manifest: &CartridgeManifest) -> Result<(), String> {
-    if manifest.schema != YAML_LD_Q42_SCHEMA && manifest.schema != CARTRIDGE_SCHEMA {
+    if manifest.schema != YAML_LD_Q42_V21_SCHEMA
+        && manifest.schema != YAML_LD_Q42_SCHEMA
+        && manifest.schema != CARTRIDGE_SCHEMA
+    {
         return Err(format!(
-            "Unsupported cartridge schema '{}' (expected '{YAML_LD_Q42_SCHEMA}' or '{CARTRIDGE_SCHEMA}')",
+            "Unsupported cartridge schema '{}' (expected '{YAML_LD_Q42_V21_SCHEMA}', '{YAML_LD_Q42_SCHEMA}', or '{CARTRIDGE_SCHEMA}')",
             manifest.schema
         ));
     }
-    if manifest.schema == YAML_LD_Q42_SCHEMA && !manifest.multi_scale_layers.is_empty() {
+    if (manifest.schema == YAML_LD_Q42_SCHEMA || manifest.schema == YAML_LD_Q42_V21_SCHEMA)
+        && !manifest.multi_scale_layers.is_empty()
+    {
         for layer in &manifest.multi_scale_layers {
             if !CANONICAL_MULTI_SCALE_LAYERS.contains(&layer.as_str()) {
                 return Err(format!(
@@ -291,9 +364,12 @@ pub fn validate_manifest(manifest: &CartridgeManifest) -> Result<(), String> {
 }
 
 pub fn validate_index(index: &CartridgeIndex) -> Result<(), String> {
-    if index.schema != YAML_LD_Q42_SCHEMA && index.schema != CARTRIDGE_INDEX_SCHEMA {
+    if index.schema != YAML_LD_Q42_V21_SCHEMA
+        && index.schema != YAML_LD_Q42_SCHEMA
+        && index.schema != CARTRIDGE_INDEX_SCHEMA
+    {
         return Err(format!(
-            "Unsupported cartridge index schema '{}' (expected '{YAML_LD_Q42_SCHEMA}' or '{CARTRIDGE_INDEX_SCHEMA}')",
+            "Unsupported cartridge index schema '{}' (expected '{YAML_LD_Q42_V21_SCHEMA}', '{YAML_LD_Q42_SCHEMA}', or '{CARTRIDGE_INDEX_SCHEMA}')",
             index.schema
         ));
     }

@@ -1,9 +1,18 @@
 %YAML 1.2
 ---
 "@context":
-  q42: "https://qualia.io/ontology/q42#"
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  qfmt: "https://ns.civics.au/qualiadb/formats#"
+  qprod: "https://ns.civics.au/qualiadb/production#"
+  webizen: "https://ns.civics.au/webizen/fiduciary#"
+  hro: "https://ns.civics.au/human-rights-odrl#"
+  dcat: "http://www.w3.org/ns/dcat#"
 "@id": "urn:qualia:loader-art:webizen:v2"
-"@type": "q42:LoaderArtBundle"
+"@type":
+  - "HypermediaAssetManifest"
+  - "dcat:Dataset"
+  - "qfmt:LoaderArtBundle"
 schema: "yaml-ld-q42/v2"
 producer: "Synth native locus/glyph morphisms via MCP produce"
 strict_replay_verified: true

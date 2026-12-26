@@ -7,10 +7,10 @@ use super::*;
 
 fn load_civics_pack() -> WorldPack {
     let pack_file = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../data/ewm/packs/civics-welfare/pack.json");
+        .join("../../data/ewm/packs/civics-welfare/pack.q42.yaml");
     let raw = std::fs::read_to_string(&pack_file)
-        .expect("failed reading real civics-welfare/pack.json");
-    WorldPack::from_json(&raw).expect("failed parsing real civics-welfare/pack.json")
+        .expect("failed reading real civics-welfare/pack.q42.yaml");
+    WorldPack::from_yaml_ld(&raw).expect("failed parsing real civics-welfare/pack.q42.yaml")
 }
 
 fn init_role(pack: &WorldPack, role_id: &str) -> LifeChapterRoleState {

@@ -31,3 +31,6 @@ __pycache__/
 /production/cotter-drive/skl1-rigged/
 /production/cotter-drive/gis-build/
 /publication/generated/world.q42
+/native/crates/*/target/
+/site/pkg/native-world/qualified/
+

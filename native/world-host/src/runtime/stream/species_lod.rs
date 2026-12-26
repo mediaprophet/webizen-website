@@ -303,41 +303,29 @@ pub fn select_species_lod_asset_excluding(
     excluded_shas: &BTreeSet<String>,
 ) -> Option<SpeciesLodAsset> {
     let canonical = canonical_species_lod_asset(species);
-    let tall_canopy = is_tall_canopy_tree(species);
-    let candidates: [Option<SpeciesLodAsset>; 5] =
-        if tall_canopy && species.aboveground_lod1.is_some() {
-            [
-                species.aboveground_lod1.clone(),
-                species.lod1.clone(),
-                species.lod0.clone(),
-                canonical,
-                species.lod2.clone(),
-            ]
-        } else {
-            match target_lod {
-                selection::LodLevel::Lod0 => [
-                    canonical,
-                    species.lod0.clone(),
-                    species.aboveground_lod1.clone(),
-                    species.lod1.clone(),
-                    species.lod2.clone(),
-                ],
-                selection::LodLevel::Lod1 => [
-                    species.aboveground_lod1.clone(),
-                    species.lod1.clone(),
-                    canonical,
-                    species.lod0.clone(),
-                    species.lod2.clone(),
-                ],
-                selection::LodLevel::Lod2 => [
-                    species.lod2.clone(),
-                    species.lod1.clone(),
-                    species.aboveground_lod1.clone(),
-                    canonical,
-                    species.lod0.clone(),
-                ],
-            }
-        };
+    let candidates: [Option<SpeciesLodAsset>; 5] = match target_lod {
+        selection::LodLevel::Lod0 => [
+            canonical,
+            species.lod0.clone(),
+            species.aboveground_lod1.clone(),
+            species.lod1.clone(),
+            species.lod2.clone(),
+        ],
+        selection::LodLevel::Lod1 => [
+            species.aboveground_lod1.clone(),
+            species.lod1.clone(),
+            canonical,
+            species.lod0.clone(),
+            species.lod2.clone(),
+        ],
+        selection::LodLevel::Lod2 => [
+            species.lod2.clone(),
+            species.lod1.clone(),
+            species.aboveground_lod1.clone(),
+            canonical,
+            species.lod0.clone(),
+        ],
+    };
     candidates
         .into_iter()
         .flatten()

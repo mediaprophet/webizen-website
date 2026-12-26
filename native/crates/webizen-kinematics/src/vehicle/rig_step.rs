@@ -365,23 +365,61 @@ impl VehicleRig {
         self.z += self.vz * dt;
         self.wheels.wheel_spin_rad += (v_long * dt) / wheel_radius;
 
-        // 8. Gentle non-violent circular obstacle deflection (trees, campsite dome, perimeter)
-        let collision_radius = (self.descriptor.tow_vehicle.width_m * 0.632).max(PASSAT_COLLISION_RADIUS_M);
-        for obs in obstacles {
-            let dx = self.x - obs.x;
-            let dz = self.z - obs.z;
-            let min_dist = collision_radius + obs.radius;
-            let dist_sq = dx * dx + dz * dz;
-            if dist_sq < min_dist * min_dist {
-                let dist = dist_sq.sqrt();
-                let (nx, nz) = if dist > 1e-6 {
-                    (dx / dist, dz / dist)
-                } else {
-                    (1.0, 0.0)
-                };
-                let penetration = (min_dist - dist).max(0.0);
-                self.soft_deflect([nx, nz], penetration);
-                self.last_collision = Some(obs.label);
+        // 8. Iterative 4-pass collide-and-slide deflection (trees, structures, acute corners)
+        if !obstacles.is_empty() {
+            let collision_radius =
+                (self.descriptor.tow_vehicle.width_m * 0.632).max(PASSAT_COLLISION_RADIUS_M);
+            let mut near_cols: Vec<crate::collision_slide::SlideCollider> = Vec::new();
+            let mut nearest_label: Option<&'static str> = None;
+            let mut nearest_pen = 0.0_f64;
+            for obs in obstacles {
+                let dx = self.x - obs.x;
+                let dz = self.z - obs.z;
+                let min_dist = collision_radius + obs.radius;
+                let cull_d = min_dist + 1.0;
+                let dist_sq = dx * dx + dz * dz;
+                if dist_sq < cull_d * cull_d {
+                    near_cols.push(crate::collision_slide::SlideCollider::cylinder(
+                        obs.x,
+                        self.y - 2.0,
+                        obs.z,
+                        obs.radius,
+                        8.0,
+                    ));
+                    if dist_sq < min_dist * min_dist {
+                        let pen = min_dist - dist_sq.sqrt();
+                        if pen > nearest_pen {
+                            nearest_pen = pen;
+                            nearest_label = Some(obs.label);
+                        }
+                    }
+                }
+            }
+            if !near_cols.is_empty() {
+                let res = crate::collision_slide::resolve_collide_and_slide(
+                    self.x,
+                    self.y,
+                    self.z,
+                    self.vx,
+                    self.vz,
+                    collision_radius,
+                    self.descriptor.tow_vehicle.height_m.max(1.2),
+                    0.0,
+                    crate::collision_slide::DEFAULT_SLIDE_FRICTION,
+                    &near_cols,
+                );
+                if res.hit_count > 0 {
+                    self.x = res.x;
+                    self.z = res.z;
+                    self.vx = res.vx;
+                    self.vz = res.vz;
+                    let (fx, fz) = forward_xz(self.yaw);
+                    self.speed_mps = self.vx * fx + self.vz * fz;
+                    self.yaw_rate *= 0.85;
+                    if let Some(lbl) = nearest_label {
+                        self.last_collision = Some(lbl);
+                    }
+                }
             }
         }
 

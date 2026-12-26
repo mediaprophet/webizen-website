@@ -13,7 +13,7 @@ use super::catchment_snapshot::{
 };
 use super::selection;
 use super::species_lod::{
-    is_tall_canopy_tree, min_distance_to_placements, partition_species_distance_rings,
+    min_distance_to_placements, partition_species_distance_rings,
     select_catchment_terrain_for_tier, select_species_effective_lod, select_species_lod_asset,
     select_species_lod_asset_excluding, species_tint, species_visual_rank_bonus_m,
 };
@@ -106,9 +106,9 @@ pub(super) async fn build_tick_plan(
         if rt.is_software_fallback {
             (78.0, 7, 4)
         } else if rt.is_webgl2_or_mobile {
-            (105.0, 11, 8)
+            (180.0, 22, 16)
         } else if is_low_tier {
-            (145.0, 16, 16)
+            (260.0, 32, 24)
         } else {
             (340.0, usize::MAX, usize::MAX)
         };
@@ -244,7 +244,6 @@ pub(super) async fn build_tick_plan(
 
         if target_lod != selection::LodLevel::Lod2
             && sp.kingdom.eq_ignore_ascii_case("flora")
-            && !is_tall_canopy_tree(sp)
             && primary_sha_opt.is_some()
         {
             if let Some(all_ps) = rt.species_placements.get(&sp.slug) {

@@ -13,52 +13,7 @@ pub(crate) fn install_drive_region(state: &Shared, region: Rc<super::super::driv
     // GIS `DriveRegion` places collide realistically instead of ghosting through props (`ANIM-07`).
     let scene_obstacles: Vec<CircleObstacle> = state
         .try_borrow()
-        .map(|w| {
-            let mut extra = Vec::new();
-            for asset in &w.scene.assets {
-                let id_l = asset.id.to_ascii_lowercase();
-                if id_l.contains("terrain")
-                    || id_l.contains("road")
-                    || id_l.contains("grass")
-                    || id_l.contains("herb")
-                    || id_l.contains("fern")
-                    || id_l.contains("explorer")
-                    || id_l.contains("passat")
-                    || id_l.contains("jayco")
-                    || id_l.contains("wheel")
-                {
-                    continue;
-                }
-                let radius = if id_l.contains("building")
-                    || id_l.contains("shed")
-                    || id_l.contains("shelter")
-                    || id_l.contains("cabin")
-                    || id_l.contains("pavilion")
-                {
-                    2.4
-                } else if id_l.contains("tent")
-                    || id_l.contains("table")
-                    || id_l.contains("boulder")
-                    || id_l.contains("eucalyptus")
-                    || id_l.contains("casuarina")
-                {
-                    0.85
-                } else {
-                    continue;
-                };
-                for p in asset.placements.iter().take(64) {
-                    if !super::super::instances::is_stowed_scale(p.scale) {
-                        extra.push(CircleObstacle {
-                            x: p.translation[0],
-                            z: p.translation[2],
-                            radius,
-                            label: "drive-region-prop",
-                        });
-                    }
-                }
-            }
-            extra
-        })
+        .map(|w| harvest_scene_obstacles(&w.scene.assets))
         .unwrap_or_default();
 
     let rig = PLAY_BRIDGE.with(|bridge| {
@@ -248,106 +203,158 @@ pub(super) fn avoid_vehicle_xz(x: f64, z: f64, rig: &VehicleRig, min_clear_m: f6
     (ox, oz)
 }
 
-pub(super) fn push_outside_circle(ox: &mut f64, oz: &mut f64, cx: f64, cz: f64, min_dist: f64) {
-    let dx = *ox - cx;
-    let dz = *oz - cz;
-    let dist_sq = dx * dx + dz * dz;
-    if dist_sq < min_dist * min_dist {
-        let (nx, nz, dist) = if dist_sq > 1e-8 {
-            let d = dist_sq.sqrt();
-            (dx / d, dz / d, d)
-        } else {
-            (1.0, 0.0, 0.0)
-        };
-        let push = min_dist - dist;
-        *ox += nx * push;
-        *oz += nz * push;
-    }
-}
-
-pub(super) fn push_outside_obb(
-    ox: &mut f64,
-    oz: &mut f64,
-    cx: f64,
-    cz: f64,
-    yaw: f64,
-    half_w: f64,
-    half_l: f64,
-    radius: f64,
-) {
-    let fwd_x = -yaw.sin();
-    let fwd_z = -yaw.cos();
-    let right_x = yaw.cos();
-    let right_z = -yaw.sin();
-    let dx = *ox - cx;
-    let dz = *oz - cz;
-    let local_r = dx * right_x + dz * right_z;
-    let local_f = dx * fwd_x + dz * fwd_z;
-    let ex = half_w + radius;
-    let ez = half_l + radius;
-    if local_r.abs() < ex && local_f.abs() < ez {
-        let pen_r = ex - local_r.abs();
-        let pen_f = ez - local_f.abs();
-        if pen_r <= pen_f {
-            let nr = if local_r >= 0.0 { ex } else { -ex };
-            *ox = cx + right_x * nr + fwd_x * local_f;
-            *oz = cz + right_z * nr + fwd_z * local_f;
-        } else {
-            let nf = if local_f >= 0.0 { ez } else { -ez };
-            *ox = cx + right_x * local_r + fwd_x * nf;
-            *oz = cz + right_z * local_r + fwd_z * nf;
-        }
-    }
-}
-
-pub(super) fn clamp_outside_camp_obstacles_with_rig(
+pub(super) fn slide_outside_dynamic_obstacles(
     x: f64,
+    y: f64,
     z: f64,
+    vx: f64,
+    vz: f64,
     radius: f64,
+    body_height: f64,
     rig: &VehicleRig,
+    obstacles: &[CircleObstacle],
     include_car: bool,
     include_trailer: bool,
-    is_field_studio: bool,
-) -> (f64, f64) {
-    let mut ox = x;
-    let mut oz = z;
-    if is_field_studio {
-        // Field Studio camp desk/chair and deployed solar arrays (2D solid footprints).
-        const CAMP_PROPS: [(f64, f64, f64); 4] = [
-            (-19.35, 27.12, 1.15), // Field Studio camp desk & chair
-            (-17.40, 32.70, 1.45), // Solar array two
-            (-22.50, 33.10, 1.55), // Solar array three A
-            (-19.80, 33.10, 1.55), // Solar array three B
-        ];
-        for &(cx, cz, cr) in &CAMP_PROPS {
-            push_outside_circle(&mut ox, &mut oz, cx, cz, cr + radius);
-        }
-    }
+    max_step_up_m: f64,
+) -> webizen_kinematics::collision_slide::SlideResult {
+    use webizen_kinematics::collision_slide::{
+        resolve_collide_and_slide, SlideCollider, DEFAULT_SLIDE_FRICTION,
+    };
+    let mut cols: Vec<SlideCollider> = Vec::with_capacity(obstacles.len() + 2);
     if include_trailer && rig.trailer_present {
-        push_outside_obb(
-            &mut ox,
-            &mut oz,
+        cols.push(SlideCollider::obb(
             rig.trailer.x,
+            rig.trailer.y - 0.5,
             rig.trailer.z,
-            rig.trailer.yaw,
             1.15,
             2.15,
-            radius,
-        );
+            3.2,
+            rig.trailer.yaw,
+        ));
     }
     if include_car {
-        push_outside_obb(
-            &mut ox,
-            &mut oz,
+        cols.push(SlideCollider::obb(
             rig.x,
+            rig.y - 0.5,
             rig.z,
-            rig.yaw,
             0.96,
             2.40,
-            radius,
-        );
+            2.4,
+            rig.yaw,
+        ));
     }
-    (ox, oz)
+    let cull_r = 12.0 + radius;
+    let cull_sq = cull_r * cull_r;
+    for obs in obstacles {
+        let dx = x - obs.x;
+        let dz = z - obs.z;
+        if dx * dx + dz * dz <= cull_sq {
+            cols.push(SlideCollider::cylinder(
+                obs.x,
+                y - 2.0,
+                obs.z,
+                obs.radius,
+                8.0,
+            ));
+        }
+    }
+    resolve_collide_and_slide(
+        x,
+        y,
+        z,
+        vx,
+        vz,
+        radius,
+        body_height,
+        max_step_up_m,
+        DEFAULT_SLIDE_FRICTION,
+        &cols,
+    )
+}
+
+thread_local! {
+    static LAST_OBSTACLE_SYNC_SIG: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+fn harvest_scene_obstacles(assets: &[Asset]) -> Vec<CircleObstacle> {
+    const SKIP: &[&str] = &[
+        "terrain", "water", "river", "road", "grass", "herb", "fern", "moss",
+        "lichen", "fungi", "explorer", "passat", "jayco", "wheel", "celestial",
+    ];
+    let mut obs = Vec::new();
+    for asset in assets {
+        let id_l = asset.id.to_ascii_lowercase();
+        if id_l.starts_with("ambient-") || SKIP.iter().any(|k| id_l.contains(k)) {
+            continue;
+        }
+        let is_tree = ["eucalyptus", "casuarina", "acacia", "banksia", "dicksonia"]
+            .iter()
+            .any(|k| id_l.contains(k));
+        let radius = if is_tree {
+            0.48
+        } else if ["building", "shed", "shelter", "cabin", "pavilion", "tent"]
+            .iter()
+            .any(|k| id_l.contains(k))
+        {
+            2.2
+        } else if id_l.contains("solar-array") {
+            1.45
+        } else if ["desk", "table", "boulder", "bench"]
+            .iter()
+            .any(|k| id_l.contains(k))
+        {
+            1.05
+        } else {
+            continue;
+        };
+        for p in asset.placements.iter().take(96) {
+            if super::super::instances::is_stowed_scale(p.scale) {
+                continue;
+            }
+            let px = p.translation[0];
+            let pz = p.translation[2];
+            let sc = p.scale[0].abs().max(p.scale[2].abs()).clamp(0.4, 3.0);
+            let eff_r = (radius * if is_tree { 1.0 } else { sc }).clamp(0.28, 2.8);
+            if !obs.iter().any(|o: &CircleObstacle| (o.x - px).hypot(o.z - pz) < 0.5) {
+                obs.push(CircleObstacle {
+                    x: px,
+                    z: pz,
+                    radius: eff_r,
+                    label: if is_tree {
+                        "scene-tree-trunk"
+                    } else {
+                        "scene-prop"
+                    },
+                });
+            }
+        }
+    }
+    obs
+}
+
+pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
+    let mut sig: u64 = (assets.len() as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    for a in assets {
+        sig ^= (a.placements.len() as u64).rotate_left(7);
+        sig = sig.wrapping_mul(0x0100_0000_01b3);
+    }
+    let unchanged = LAST_OBSTACLE_SYNC_SIG.with(|c| c.get() == sig);
+    PLAY_BRIDGE.with(|b| {
+        let Ok(mut br) = b.try_borrow_mut() else {
+            return;
+        };
+        if unchanged && !br.vehicle_obstacles.is_empty() {
+            return;
+        }
+        let mut obs = default_corridor_obstacles();
+        for o in harvest_scene_obstacles(assets) {
+            if !obs.iter().any(|e| (e.x - o.x).hypot(e.z - o.z) < 0.5) {
+                obs.push(o);
+            }
+        }
+        br.vehicle_obstacles = obs;
+        LAST_OBSTACLE_SYNC_SIG.with(|c| c.set(sig));
+    });
 }
 
 #[allow(dead_code)]
@@ -356,15 +363,21 @@ pub(super) fn clamp_outside_camp_obstacles(x: f64, z: f64, radius: f64) -> (f64,
         let Ok(br) = b.try_borrow() else {
             return (x, z);
         };
-        clamp_outside_camp_obstacles_with_rig(
+        let res = slide_outside_dynamic_obstacles(
             x,
+            br.vehicle.y,
             z,
+            0.0,
+            0.0,
             radius,
+            1.75,
             &br.vehicle,
+            &br.vehicle_obstacles,
             !br.vehicle.active,
             !br.vehicle.active || !br.vehicle.trailer.hitch_attached,
-            br.drive_region.is_none(),
-        )
+            0.0,
+        );
+        (res.x, res.z)
     })
 }
 

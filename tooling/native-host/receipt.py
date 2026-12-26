@@ -132,7 +132,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "cc2d626d5bd3f35b5a5cf0d4f39a35e7ca8ed380"
+    "WEBIZEN_ETALON_REV", "4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(
@@ -222,6 +222,17 @@ render_provider = {
 }
 
 identity = {
+    "@context": {
+        "@vocab": "https://ns.civics.au/qualiadb/core#",
+        "qdb": "https://ns.civics.au/qualiadb/core#",
+        "qfmt": "https://ns.civics.au/qualiadb/formats#",
+        "webizen": "https://ns.civics.au/webizen/fiduciary#",
+        "etalon": "https://ns.civics.au/etalon/compute#",
+        "hro": "https://ns.civics.au/human-rights-odrl#",
+        "xsd": "http://www.w3.org/2001/XMLSchema#",
+    },
+    "@id": "urn:qualia:runtime-identity:webizen-world:v1",
+    "@type": ["HypermediaDocument", "webizen:NativeRuntimeIdentity"],
     "schema": "webizen.native-runtime-identity/v1",
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
@@ -284,9 +295,9 @@ def _to_yaml(v, indent=0) -> str:
     return json.dumps(str(v), ensure_ascii=False)
 
 
-(a.output / "runtime-identity.json").write_text(
-    json.dumps(identity, indent=2), encoding="utf-8"
-)
+stale_json = a.output / "runtime-identity.json"
+if stale_json.exists():
+    stale_json.unlink()
 (a.output / "runtime-identity.q42.yaml").write_text(
     "%YAML 1.2\n---\n" + _to_yaml(identity) + "\n", encoding="utf-8"
 )
@@ -335,7 +346,7 @@ if not bundle.exists():
             "webizen_world_bg.wasm",
             "webizen_world.d.ts",
             "webizen_world_bg.wasm.d.ts",
-            "runtime-identity.json",
+            "runtime-identity.q42.yaml",
         ]:
             shutil.copy2(a.output / name, prepared / name)
         assert sha(prepared / "webizen_world_bg.wasm") == files[1]["sha256"]

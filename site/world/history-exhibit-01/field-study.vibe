@@ -10,7 +10,8 @@ pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
 
 pure fn terrain_height(x: f64, z: f64) -> f64 {
     let alpine_d = math.sqrt((x + 95.0) * (x + 95.0) + (z + 85.0) * (z + 85.0));
-    return 3.4 + 28.0 * math.exp(-alpine_d * alpine_d / 11000.0);
+    let fallback = 3.4 + 28.0 * math.exp(-alpine_d * alpine_d / 11000.0);
+    return scene3d.terrain_height(x, z, fallback);
 }
 
 pure fn view(id: String, x: f64, z: f64, dx: f64, dy: f64, dz: f64) -> Record {

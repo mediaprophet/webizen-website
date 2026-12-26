@@ -49,34 +49,7 @@ impl LivePlayBridge {
             drive_region: None,
             vehicle_keys: VehicleKeyState::default(),
             vehicle_pedal: VehicleInput::default(),
-            vehicle_obstacles: {
-                let mut obs = default_corridor_obstacles();
-                obs.push(CircleObstacle {
-                    x: -19.35,
-                    z: 27.12,
-                    radius: 1.15,
-                    label: "field-studio-desk",
-                });
-                obs.push(CircleObstacle {
-                    x: -17.4,
-                    z: 32.7,
-                    radius: 1.45,
-                    label: "solar-array-two",
-                });
-                obs.push(CircleObstacle {
-                    x: -22.5,
-                    z: 33.1,
-                    radius: 1.55,
-                    label: "solar-array-three-a",
-                });
-                obs.push(CircleObstacle {
-                    x: -19.8,
-                    z: 33.1,
-                    radius: 1.55,
-                    label: "solar-array-three-b",
-                });
-                obs
-            },
+            vehicle_obstacles: default_corridor_obstacles(),
             last_vehicle_stamp_ms: 0.0,
             last_vehicle_active: false,
             wildlife_homes: BTreeMap::new(),

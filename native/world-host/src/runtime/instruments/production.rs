@@ -17,8 +17,8 @@ pub(super) async fn install(lab: &Lab) -> Result<(), JsValue> {
         "Make something, then inspect how it was made",
     )?;
     add(&root,"p","","These examples run Synth on this site's production service. Your source is sent to that service when you choose Make. Every returned file is checked against its digest before it is shown. Sound plays only when you choose Play.")?;
-    let catalogue = json_file(
-        "/data/publications/aaa-production/catalogue.json",
+    let catalogue = yaml_ld_file(
+        "/data/publications/aaa-production/catalogue.q42.yaml",
         256 * 1024,
     )
     .await?;
@@ -253,7 +253,7 @@ async fn render_static_manifest_fallback(
 ) -> Result<(), JsValue> {
     const STATIC_STATUS: &str = "Static Construct deployment: displaying sealed production manifest receipt; connect local Synth :4242 to run live re-synthesis";
     let recipe_id = recipe["id"].as_str().unwrap_or("");
-    let validation = json_file("/data/publications/aaa-production/validation.json", 256 * 1024)
+    let validation = yaml_ld_file("/data/publications/aaa-production/validation.q42.yaml", 256 * 1024)
         .await
         .unwrap_or(Value::Null);
     let matched_entry = validation["recipes"]

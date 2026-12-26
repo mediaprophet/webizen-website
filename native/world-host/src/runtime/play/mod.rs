@@ -142,8 +142,8 @@ use era_vehicles::{
 use ewm_tick_publish::ewm_tick_sync_and_publish;
 use geometry_obstacles::{
     avoid_vehicle_xz, baked_mesh_placement_3d, clamp_outside_camp_obstacles,
-    clamp_outside_camp_obstacles_with_rig, parse_weather_regime, push_outside_circle,
-    push_outside_obb, quat_mul, quat_rotate, quat_yaw_pitch_roll, sample_footprint_plane,
+    parse_weather_regime, slide_outside_dynamic_obstacles, sync_dynamic_obstacles_from_scene,
+    quat_mul, quat_rotate, quat_yaw_pitch_roll, sample_footprint_plane,
     weather_regime_sky_params,
 };
 use keyboard_dispatch::install_keyboard_listeners;

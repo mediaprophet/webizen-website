@@ -7,7 +7,10 @@ async fn record(descriptor: &Value) -> Result<Value, JsValue> {
     if hash(&raw) != descriptor["sha256"].as_str().unwrap_or("") {
         return Err(err("Reference artifact digest mismatch"));
     }
-    serde_json::from_slice(&raw).map_err(err)
+    let val: Value = webizen_cartridge::parse_yaml_value(&raw).map_err(err)?;
+    webizen_cartridge::validate_yaml_ld_q42_envelope(&val)
+        .map_err(|e| err(format!("Semantic reference artifact {url} invalid: {e}")))?;
+    Ok(val)
 }
 pub(super) async fn install(s: &Lab) -> Result<(), JsValue> {
     let catalogue = s.borrow().catalogue.clone();

@@ -73,14 +73,16 @@ pub(crate) use crate::cartridge_bridge::*;
 pub(crate) use camera_ctrl::wrap_angle_pi_f32;
 pub(crate) use cartridge_mount::mount_cartridge_bytes_into_world;
 pub(crate) use http_fetch::{is_local_dev_host, resolve_fetch_url};
-pub(crate) use terrain_grid::{register_terrain_height_grid_from_10d, sample_active_terrain_height};
+pub(crate) use terrain_grid::{
+    live_terrain_normal_at, register_terrain_height_grid_from_10d, sample_active_terrain_height,
+};
 
 pub use boot::boot;
 pub use frame_loop::fail;
 
 use camera_ctrl::{camera_input, clamp_camera_to_ground_in_local_enu, eval, place, set_camera};
 use frame_loop::start_frames;
-use http_fetch::{bytes, hash, json_file, same_origin};
+use http_fetch::{bytes, hash, same_origin, yaml_ld_file};
 use water_apply::{apply_scene_water, set_space_water_hidden};
 
 use crate::{

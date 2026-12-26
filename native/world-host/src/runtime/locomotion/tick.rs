@@ -274,7 +274,7 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
     let play = w.play_mode;
     let n = match w.macros.as_mut() {
         Some(live) => {
-            if mode == MovementMode::ObserveOrbit {
+            if mode == MovementMode::ObserveOrbit && !super::super::play::is_vehicle_active() {
                 let _ = live.tick_steer_mode(dt_ms, reduced, play);
             }
             live.take_pending_clips(&mut clips)

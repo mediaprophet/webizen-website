@@ -80,7 +80,6 @@ pub(super) async fn load_boot_cartridges(
                 || url.ends_with(".yaml")
                 || url.ends_with(".yml")
                 || url.ends_with(".cborld")
-                || url.ends_with(".json")
             {
                 if let Ok(receipt) =
                     crate::cartridge_bridge::mount_cartridge_manifest_bytes(&raw, &origin, true)

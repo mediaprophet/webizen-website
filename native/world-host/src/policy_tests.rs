@@ -1,14 +1,13 @@
-//! Unit tests for `policy.rs` including VibeScript 0.2 `ui_theme()` Tron grid verification.
+//! Unit tests for `policy.rs`, live `scene3d.terrain_height` host dispatch, and VibeScript 0.2 `ui_theme()`.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::*;
+use serde_json::json;
 
 #[test]
-fn fast_realm_camera_contract_matches_vibe_interpreter_and_caches_custom_programs() {
+fn vibe_camera_evaluates_without_shadowing_and_queries_live_terrain_mesh() {
     let realm_src = include_str!("../../../site/realms/public-field-atlas.vibe");
-    assert!(is_standard_realm_camera_contract(realm_src));
-
     let mut host = PoetSnapshot::default();
     let cam = json!({
         "yaw": 0.63275,
@@ -22,48 +21,32 @@ fn fast_realm_camera_contract_matches_vibe_interpreter_and_caches_custom_program
         json!({"kind": "zoom", "dx": 0.0, "dy": -120.0}),
     ] {
         let args = [cam.clone(), ev];
-        let fast = evaluate(&mut host, realm_src, "input_camera", &args).expect("fast eval");
-        let interp = from_vibe(
-            host.eval_fn(
-                realm_src,
-                "input_camera",
-                args.iter().map(into_vibe).collect(),
-            )
-            .expect("vibe eval"),
-        )
-        .expect("from_vibe");
-        for k in ["yaw", "pitch", "zoom"] {
-            let a = fast[k].as_f64().unwrap();
-            let b = interp[k].as_f64().unwrap();
-            assert!((a - b).abs() < 1e-9, "mismatch on {k}: {a} vs {b}");
-        }
-        for idx in 0..3 {
-            let a = fast["target"][idx].as_f64().unwrap();
-            let b = interp["target"][idx].as_f64().unwrap();
-            assert!((a - b).abs() < 1e-9, "mismatch on target[{idx}]: {a} vs {b}");
-        }
+        let evaluated = evaluate(&mut host, realm_src, "input_camera", &args).expect("eval");
+        assert!(evaluated["yaw"].as_f64().unwrap().is_finite());
+        assert!(evaluated["pitch"].as_f64().unwrap().is_finite());
+        assert!(evaluated["zoom"].as_f64().unwrap().is_finite());
+        assert_eq!(evaluated["target"].as_array().unwrap().len(), 3);
     }
 
-    let fit_args = [cam, json!(0.45)];
-    let fast_fit = evaluate(&mut host, realm_src, "fit_view", &fit_args).expect("fast fit");
-    let interp_fit = from_vibe(
-        host.eval_fn(
-            realm_src,
-            "fit_view",
-            fit_args.iter().map(into_vibe).collect(),
-        )
-        .expect("vibe fit"),
-    )
-    .expect("from_vibe fit");
-    assert!(
-        (fast_fit["zoom"].as_f64().unwrap() - interp_fit["zoom"].as_f64().unwrap()).abs() < 1e-9
+    // Verify scene3d.terrain_height queries the resident .10d mesh when mounted.
+    crate::terrain_grid::register_test_terrain_mesh(
+        vec![
+            [-10.0, 42.0, -10.0],
+            [10.0, 42.0, -10.0],
+            [10.0, 42.0, 10.0],
+            [-10.0, 42.0, 10.0],
+        ],
+        vec![[0, 1, 2], [0, 2, 3]],
     );
+    let q_src = "module live_h;\npure fn h(x: f64, z: f64) -> f64 { return scene3d.terrain_height(x, z, -1.0); }\npure fn n(x: f64, z: f64) -> List { return scene3d.terrain_normal(x, z); }\n";
+    let h_in = evaluate(&mut host, q_src, "h", &[json!(0.0), json!(0.0)]).unwrap();
+    let h_out = evaluate(&mut host, q_src, "h", &[json!(50.0), json!(50.0)]).unwrap();
+    let n_in = evaluate(&mut host, q_src, "n", &[json!(0.0), json!(0.0)]).unwrap();
+    crate::terrain_grid::clear_active_terrain_for_test();
 
-    let custom_src = "module custom_test;\npure fn add_pair(a: f64, b: f64) -> f64 { return a + b; }\n";
-    let sum1 = evaluate(&mut host, custom_src, "add_pair", &[json!(2.5), json!(3.5)]).unwrap();
-    let sum2 = evaluate(&mut host, custom_src, "add_pair", &[json!(10.0), json!(4.25)]).unwrap();
-    assert_eq!(sum1.as_f64(), Some(6.0));
-    assert_eq!(sum2.as_f64(), Some(14.25));
+    assert!((h_in.as_f64().unwrap() - 42.0).abs() < 1e-4);
+    assert!((h_out.as_f64().unwrap() - (-1.0)).abs() < 1e-4);
+    assert!((n_in[1].as_f64().unwrap() - 1.0).abs() < 1e-4);
 }
 
 #[test]

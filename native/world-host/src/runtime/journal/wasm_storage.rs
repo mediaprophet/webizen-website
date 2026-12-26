@@ -23,7 +23,7 @@ fn browser_local_storage() -> Result<JsValue, String> {
 
 /// Persist `LocalFieldJournal` strictly into browser `window.localStorage` (local-only).
 pub fn save_to_local_storage(journal: &LocalFieldJournal) -> Result<(), String> {
-    let payload = journal.to_json_pretty()?;
+    let payload = journal.to_yaml_ld_pretty()?;
     let storage = browser_local_storage()?;
     let set_item = Reflect::get(&storage, &JsValue::from_str("setItem"))
         .map_err(|e| js_err("localStorage.setItem lookup failed", e))?
@@ -50,7 +50,7 @@ pub fn load_from_local_storage() -> Result<Option<LocalFieldJournal>, String> {
         .call1(&storage, &JsValue::from_str(JOURNAL_LOCAL_STORAGE_KEY))
         .map_err(|e| js_err("localStorage.getItem failed", e))?;
     match value.as_string() {
-        Some(raw) if !raw.trim().is_empty() => LocalFieldJournal::from_json(&raw).map(Some),
+        Some(raw) if !raw.trim().is_empty() => LocalFieldJournal::from_yaml_ld(&raw).map(Some),
         _ => Ok(None),
     }
 }
@@ -77,7 +77,7 @@ async fn opfs_root_directory() -> Result<JsValue, String> {
 
 /// Persist `LocalFieldJournal` strictly into the browser Origin Private File System (OPFS).
 pub async fn save_to_opfs(journal: &LocalFieldJournal) -> Result<(), String> {
-    let payload = journal.to_json_pretty()?;
+    let payload = journal.to_yaml_ld_pretty()?;
     let root = opfs_root_directory().await?;
 
     let opts = Object::new();
@@ -185,7 +185,7 @@ pub async fn load_from_opfs() -> Result<Option<LocalFieldJournal>, String> {
         .map_err(|e| js_err("OPFS file.text rejected", e))?;
 
     match text_js.as_string() {
-        Some(raw) if !raw.trim().is_empty() => LocalFieldJournal::from_json(&raw).map(Some),
+        Some(raw) if !raw.trim().is_empty() => LocalFieldJournal::from_yaml_ld(&raw).map(Some),
         _ => Ok(None),
     }
 }

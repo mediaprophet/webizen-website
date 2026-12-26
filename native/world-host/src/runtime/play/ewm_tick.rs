@@ -15,6 +15,9 @@ pub(crate) fn tick_ewm_and_vehicles(
     dt_ms: f32,
 ) -> Result<(), JsValue> {
     let in_local_enu = super::super::locomotion::current_regime() == ScaleRegime::LocalEnu;
+    if in_local_enu {
+        sync_dynamic_obstacles_from_scene(&w.scene.assets);
+    }
     let mode = current_mode();
     let rhizo = rhizosphere_xray_active();
     let (w_pos_pre, _w_yaw_pre, w_spd_pre, _w_spr_pre, _w_gnd_pre, _w_post_pre, w_dir_pre) =
@@ -67,23 +70,27 @@ pub(crate) fn tick_ewm_and_vehicles(
                         &obstacles,
                     );
                     let rig_for_clamp = br.vehicle.clone();
-                    let in_camp_zone = (-45.0..=15.0).contains(&br.vehicle.x)
-                        && (5.0..=55.0).contains(&br.vehicle.z);
-                    let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                    let slide = slide_outside_dynamic_obstacles(
                         br.vehicle.x,
+                        br.vehicle.y,
                         br.vehicle.z,
-                        1.35,
+                        br.vehicle.vx,
+                        br.vehicle.vz,
+                        1.25,
+                        1.6,
                         &rig_for_clamp,
+                        &[],
                         false,
                         !br.vehicle.trailer.hitch_attached,
-                        in_camp_zone,
+                        0.0,
                     );
-                    if (cx - br.vehicle.x).hypot(cz - br.vehicle.z) > 1e-4 {
-                        br.vehicle.x = cx;
-                        br.vehicle.z = cz;
-                        br.vehicle.speed_mps *= 0.25;
-                        br.vehicle.vx *= 0.25;
-                        br.vehicle.vz *= 0.25;
+                    if slide.hit_count > 0 {
+                        br.vehicle.x = slide.x;
+                        br.vehicle.z = slide.z;
+                        br.vehicle.vx = slide.vx;
+                        br.vehicle.vz = slide.vz;
+                        let (fx, fz) = (-br.vehicle.yaw.sin(), -br.vehicle.yaw.cos());
+                        br.vehicle.speed_mps = slide.vx * fx + slide.vz * fz;
                     }
                     if !region.contains(br.vehicle.x, br.vehicle.z) {
                         let yaw = br.vehicle.yaw;
@@ -105,21 +112,27 @@ pub(crate) fn tick_ewm_and_vehicles(
                         &obstacles,
                     );
                     let rig_for_clamp = br.vehicle.clone();
-                    let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                    let slide = slide_outside_dynamic_obstacles(
                         br.vehicle.x,
+                        br.vehicle.y,
                         br.vehicle.z,
-                        1.35,
+                        br.vehicle.vx,
+                        br.vehicle.vz,
+                        1.25,
+                        1.6,
                         &rig_for_clamp,
+                        &[],
                         false,
                         !br.vehicle.trailer.hitch_attached,
-                        true,
+                        0.0,
                     );
-                    if (cx - br.vehicle.x).hypot(cz - br.vehicle.z) > 1e-4 {
-                        br.vehicle.x = cx;
-                        br.vehicle.z = cz;
-                        br.vehicle.speed_mps *= 0.25;
-                        br.vehicle.vx *= 0.25;
-                        br.vehicle.vz *= 0.25;
+                    if slide.hit_count > 0 {
+                        br.vehicle.x = slide.x;
+                        br.vehicle.z = slide.z;
+                        br.vehicle.vx = slide.vx;
+                        br.vehicle.vz = slide.vz;
+                        let (fx, fz) = (-br.vehicle.yaw.sin(), -br.vehicle.yaw.cos());
+                        br.vehicle.speed_mps = slide.vx * fx + slide.vz * fz;
                     }
                 }
                 let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
@@ -170,20 +183,26 @@ pub(crate) fn tick_ewm_and_vehicles(
         );
         sync_dynamic_scene_lights(w, &vehicle_snapshot, vehicle_active);
         if mode == MovementMode::WalkExplore && !vehicle_active {
-            let is_field_studio = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_none());
+            let dyn_obstacles = PLAY_BRIDGE.with(|b| b.borrow().vehicle_obstacles.clone());
             super::super::locomotion::with_core_mut(|core| {
-                let (cx, cz) = clamp_outside_camp_obstacles_with_rig(
+                let slide = slide_outside_dynamic_obstacles(
                     core.pos[0],
+                    core.pos[1],
                     core.pos[2],
+                    0.0,
+                    0.0,
                     0.42,
+                    1.75,
                     &vehicle_snapshot,
+                    &dyn_obstacles,
                     true,
                     true,
-                    is_field_studio,
+                    webizen_kinematics::collision_slide::DEFAULT_MAX_STEP_UP_M,
                 );
-                if (cx - core.pos[0]).hypot(cz - core.pos[2]) > 1e-4 {
-                    core.pos[0] = cx;
-                    core.pos[2] = cz;
+                if slide.hit_count > 0 || slide.stepped_up {
+                    core.pos[0] = slide.x;
+                    core.pos[1] = slide.y;
+                    core.pos[2] = slide.z;
                 }
             });
         }
