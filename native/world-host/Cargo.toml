@@ -29,8 +29,8 @@ sha2 = "0.10"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal", "sanctuary-crypto"], optional = true }
-anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "4f41c2907a5ef433ab8c28d8d160a275f82c632f", default-features = false, features = ["vault-security"] }
-anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "4f41c2907a5ef433ab8c28d8d160a275f82c632f" }
+anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["vault-security"] }
+anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c" }
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
