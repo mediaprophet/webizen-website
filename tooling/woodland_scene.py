@@ -13,7 +13,7 @@ if "badge.id='journeyRegion'" not in s:
  s=s.replace("$('location').hidden=false;","let badge=$('journeyRegion');if(!badge){badge=node('p','journey-region');badge.id='journeyRegion';badge.lang='en-AU';$('locationTitle').after(badge);}badge.hidden=current!=='field-studio'||!activeChapter;badge.textContent=activeChapter?.title||'';$('location').hidden=false;",1)
 p.write_text(s,encoding='utf-8')
 p=root/'site/world/style.css'
-if not p.exists():shutil.copy2(Path('C:/github/webizen-website/site/world/style.css'),p)
+if not p.exists():shutil.copy2((Path(__file__).resolve().parents[0] / 'site/world/style.css'),p)
 s=p.read_text(encoding='utf-8')
 if '.journey-region' not in s:s+='\n.journey-region{display:none}@media(max-width:650px){#location .journey-region:not([hidden]){display:block;font-size:11px;line-height:1.5;margin:8px 0 14px;max-width:210px;color:#d7dfc2}}\n'
 p.write_text(s,encoding='utf-8')

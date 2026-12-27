@@ -1,8 +1,8 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Deontic permission checks, predicate trigger evaluation, and channel interpolation.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::super::err;
 use super::live::Live;
 use super::types::{macro_terrain_height_at, MAX_GROUPS, MAX_NORMS, MAX_STAGES};
 use qualia_core_db::modalities::holographic_scene::{
@@ -17,29 +17,44 @@ use qualia_core_db::modalities::manifold::ManifoldCoordinate10D;
 use qualia_core_db::modalities::spatio_temporal::TemporalOp;
 use qualia_core_db::q_hash;
 use vibe::animation::{evaluate_preset, AnimationFamily};
-use wasm_bindgen::JsValue;
+#[cfg(target_arch = "wasm32")]
+type TriggerErr = wasm_bindgen::JsValue;
+#[cfg(not(target_arch = "wasm32"))]
+type TriggerErr = String;
+
+#[inline]
+fn trigger_err(v: impl ToString) -> TriggerErr {
+    #[cfg(target_arch = "wasm32")]
+    {
+        super::super::err(v)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        v.to_string()
+    }
+}
 
 impl Live {
-    pub fn fire(&mut self, action_id: &str, reduced: bool) -> Result<String, JsValue> {
+    pub fn fire(&mut self, action_id: &str, reduced: bool) -> Result<String, TriggerErr> {
         let found = self
             .actions
             .iter()
             .find(|a| a.id == action_id)
             .cloned()
-            .ok_or_else(|| err("Unknown sequence action"))?;
+            .ok_or_else(|| trigger_err("Unknown sequence action"))?;
         if !self.permitted(q_hash(&found.uri)) {
-            return Err(err(&self.forbid_message));
+            return Err(trigger_err(&self.forbid_message));
         }
         let trigger = q_hash(&found.trigger);
         if self.trigger_hitch_pose(trigger) && !self.hitch_near() {
-            return Err(err(&self.forbid_message));
+            return Err(trigger_err(&self.forbid_message));
         }
         self.sync_parked();
         self.play_trigger(trigger, reduced)?;
         Ok(found.message)
     }
 
-    pub fn travel_to(&mut self, x: f32, z: f32, reduced: bool) -> Result<bool, JsValue> {
+    pub fn travel_to(&mut self, x: f32, z: f32, reduced: bool) -> Result<bool, TriggerErr> {
         if !self.permitted(self.travel_action) {
             return Ok(false);
         }
@@ -203,7 +218,7 @@ impl Live {
         }
     }
 
-    pub(super) fn play_trigger(&mut self, trigger: u64, reduced: bool) -> Result<(), JsValue> {
+    pub(super) fn play_trigger(&mut self, trigger: u64, reduced: bool) -> Result<(), TriggerErr> {
         let mut assets = [AssetStateNode {
             entity_did: 0,
             class_hash: 0,
@@ -286,7 +301,7 @@ impl Live {
             1,
             &mut commands,
         )
-        .map_err(|_| err("Logic sequence trigger buffer is full"))?;
+        .map_err(|_| trigger_err("Logic sequence trigger buffer is full"))?;
         self.follow_event = 0;
         for cmd in commands[..fired].iter() {
             if let Some(g) = (0..self.group_n).find(|&i| self.groups[i].id_hash == cmd.entity_did) {

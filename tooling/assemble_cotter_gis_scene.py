@@ -15,10 +15,10 @@ import pathlib
 import shutil
 from typing import Any
 
-ROOT = pathlib.Path(r"C:\github\webizen-website")
+ROOT = pathlib.Path(__file__).resolve().parents[0]
 COTTER_DIR = ROOT / "production" / "cotter-drive"
 GIS_BUILD = COTTER_DIR / "gis-build"
-SYNTH_OUT = pathlib.Path(r"C:\github\synth\production\cotter-gis-v2")
+SYNTH_OUT = (pathlib.Path(__file__).resolve().parents[1] / 'synth/production/cotter-gis-v2')
 
 
 def sha256_bytes(b: bytes) -> str:

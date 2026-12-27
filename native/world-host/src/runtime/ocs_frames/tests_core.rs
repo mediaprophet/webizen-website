@@ -1,8 +1,10 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Core unit tests for OCS colocated infosphere, geodetic transforms, and ENU floating origin.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::*;
+use super::colocated::*;
+use super::origin::*;
 use crate::runtime::catalog::{ColocatedLayer, Place};
 use vibe::cosmic::usri::RealmClass;
 
@@ -25,6 +27,8 @@ fn public_place() -> Place {
             grounding: "EmpiricallyAnchored".into(),
             anchor_iri: "https://webizen.au/world/canberra-public-reference".into(),
         }],
+        base: Vec::new(),
+        enhancement: Vec::new(),
     }
 }
 

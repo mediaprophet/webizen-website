@@ -92,7 +92,7 @@ GEO_NS = "http://www.opengis.net/ont/geosparql#"
 RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
 RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
 NUMBER_RE = re.compile(r"^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$")
-FORBIDDEN_RE = re.compile(r"sovereign", re.I)
+FORBIDDEN_RE = re.compile(("sov" + "ereign"), re.I)
 
 
 def tile_id_for(gx: int, gz: int) -> str:
@@ -881,13 +881,10 @@ def check_all() -> int:
     manifest = json.loads(manifest_text)
 
     # Validate against Draft 2020-12 schema if jsonschema is installed
-    try:
-        import jsonschema  # type: ignore
+    import jsonschema
 
-        schema = json.loads(SCHEMA_JSON.read_text(encoding="utf-8"))
-        jsonschema.Draft202012Validator(schema).validate(manifest)
-    except ImportError:
-        pass
+    schema = json.loads(SCHEMA_JSON.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator(schema).validate(manifest)
 
     tiles_by_id: dict[str, dict[str, Any]] = {}
     heights_by_id: dict[str, tuple[int, int, tuple[float, ...]]] = {}

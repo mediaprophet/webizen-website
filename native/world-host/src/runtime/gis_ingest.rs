@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Consent-gated GIS ingest. v1 refuses live adapters without opt-in.
 //! Create-only: new members schedule through the existing windowed Schedule.
 //! Public boot does not call live adapters. Timeline.json is never stored.
@@ -7,6 +8,7 @@
 
 use super::consent;
 use serde_json::Value;
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;
 
 pub fn public_boot_calls_live_adapters() -> bool {
@@ -40,6 +42,7 @@ pub fn consent_fixture_required_without_live_hosts() -> bool {
     true
 }
 
+#[cfg(target_arch = "wasm32")]
 pub fn refuse_live_without_consent(url: &str) -> Result<(), JsValue> {
     if consent::live_gis_denied(url) {
         Err(JsValue::from_str(
@@ -83,7 +86,7 @@ fn member_url_ok(url: &str) -> bool {
         || url.starts_with("/realms/")
 }
 
-fn validate_measured_member(catalog_row_json: &str) -> Result<Value, String> {
+pub fn validate_measured_member(catalog_row_json: &str) -> Result<Value, String> {
     let lowered = catalog_row_json.to_ascii_lowercase();
     if lowered.contains("timeline.json")
         || lowered.contains("inferred_work")
@@ -128,6 +131,7 @@ fn validate_measured_member(catalog_row_json: &str) -> Result<Value, String> {
 
 /// Validate a measured-gis catalog row. New members enter the existing
 /// windowed Schedule as catalog rows, not a camera-tick scrape. No HTTP.
+#[cfg(target_arch = "wasm32")]
 pub fn append_measured_member(catalog_row_json: &str) -> Result<Value, JsValue> {
     validate_measured_member(catalog_row_json).map_err(|e| JsValue::from_str(&e))
 }
@@ -220,10 +224,6 @@ mod tests {
                 validate_measured_member(&row).is_err(),
                 "validate should refuse {token}"
             );
-            assert!(
-                append_measured_member(&row).is_err(),
-                "append should refuse {token}"
-            );
         }
     }
 
@@ -231,6 +231,11 @@ mod tests {
     fn measured_member_rejects_all_zero_sha256() {
         let row = r#"{"scene_id":"canberra-reference-terrain","epistemic_class":"measured-gis","url":"/packages/by-sha256/0000000000000000000000000000000000000000000000000000000000000000","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}"#;
         assert!(validate_measured_member(row).is_err());
-        assert!(append_measured_member(row).is_err());
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    #[test]
+    fn wasm_append_measured_member_delegates_fail_closed() {
+        assert!(append_measured_member("{}").is_err());
     }
 }

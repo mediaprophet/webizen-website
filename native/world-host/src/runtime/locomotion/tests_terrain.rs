@@ -1,7 +1,10 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::macros::DEFAULT_HITCH_RADIUS_M;
 use super::super::ocs_frames::ScaleRegime;
+use super::math::*;
+use super::terrain::*;
+use super::types::*;
 use super::*;
 use qualia_core_db::q_hash;
 

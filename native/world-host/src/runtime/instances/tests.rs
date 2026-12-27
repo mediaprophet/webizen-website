@@ -1,8 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for InstanceState64 phenotype derivation, slope-conforming root burial, and culling.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::*;
+use super::slope_root::*;
+use super::state64::*;
+use super::types::*;
 
 #[test]
 fn instance_state64_is_exact_64_bytes_repr_c() {

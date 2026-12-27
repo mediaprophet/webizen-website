@@ -1,14 +1,14 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for GIS tile coordinates, 3x3 active ring LRU, and corridor placements.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-#[cfg(target_arch = "wasm32")]
 use super::super::catalog::{Aabb, CatalogEntry};
-#[cfg(target_arch = "wasm32")]
 use super::super::ocs_frames::ScaleRegime;
-use super::*;
+use super::corridor::*;
+use super::query::*;
+use super::tile_ring::*;
 
-#[cfg(target_arch = "wasm32")]
 fn unit_entry() -> CatalogEntry {
     CatalogEntry {
         entry_id: 1,
@@ -66,7 +66,6 @@ fn aabb_overlaps_unit_at_origin_within_80m() {
     ));
 }
 
-#[cfg(target_arch = "wasm32")]
 #[test]
 fn overlapping_entries_windows_to_max_window() {
     let pose = camera_pose([0.0, 0.0, 0.0], 0.0, 0.0);
@@ -76,7 +75,6 @@ fn overlapping_entries_windows_to_max_window() {
     assert_eq!(window.len(), MAX_WINDOW);
 }
 
-#[cfg(target_arch = "wasm32")]
 #[test]
 fn scale_regime_tile_and_radius_are_monotonic() {
     assert_eq!(tile_size_for_regime(ScaleRegime::LocalEnu), 100.0);

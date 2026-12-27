@@ -38,9 +38,9 @@ import subprocess
 import sys
 
 
-SYNTH_EXE = pathlib.Path(r"C:\github\synth\target-prod\debug\synth-mcp.exe")
-SYNTH_PROD_ROOT = pathlib.Path(r"C:\github\synth\production")
-COTTER_ASSETS_DIR = pathlib.Path(r"C:\github\webizen-website\production\cotter-drive\assets")
+SYNTH_EXE = (pathlib.Path(__file__).resolve().parents[1] / 'synth/target-prod/debug/synth-mcp.exe')
+SYNTH_PROD_ROOT = (pathlib.Path(__file__).resolve().parents[1] / 'synth/production')
+COTTER_ASSETS_DIR = (pathlib.Path(__file__).resolve().parents[0] / 'production/cotter-drive/assets')
 
 
 def hex_to_rgba(h: str, a: float = 1.0) -> list[float]:
@@ -744,7 +744,7 @@ def main() -> int:
     print(f"Wrote recipe: {vibe_path} ({len(vibe_src):,} chars)")
 
     env = os.environ.copy()
-    env["SYNTH_INPUT_ROOT"] = r"C:\github"
+    env["SYNTH_INPUT_ROOT"] = '..'
     env["SYNTH_OUTPUT_ROOT"] = str(SYNTH_PROD_ROOT)
 
     cmd = [

@@ -15,7 +15,7 @@ the real 2011 VW Passat B7 Variant reference photographs:
   - B/C-pillar trim, tyres, brakes, plates, sleek dark gloss charcoal roofbox
 
 Outputs upgraded .10d files under:
-  C:\\github\\webizen-website\\production\\cotter-drive\\assets\\passat-b7-upgraded-<part>-<sha12>.10d
+  production\\cotter-drive\\assets\\passat-b7-upgraded-<part>-<sha12>.10d
 
 Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 """
@@ -27,7 +27,7 @@ import os
 import struct
 from pathlib import Path
 
-ROOT = Path(r"C:\github\webizen-website")
+ROOT = Path(__file__).resolve().parents[0]
 SCENE_JSON = ROOT / "production" / "cotter-drive" / "scene.json"
 OUT_DIR = ROOT / "production" / "cotter-drive" / "assets"
 

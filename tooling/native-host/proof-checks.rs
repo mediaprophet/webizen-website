@@ -1,9 +1,10 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 #[path="../../native/world-host/src/proof.rs"] mod proof;
 use serde_json::json;
 fn main(){
  let checks=proof::checks();assert_eq!(checks["failed"],0,"{checks}");
  let mut datasets=Vec::new();let mut rights=Vec::new();
- let stage=std::path::Path::new("C:/github/synth/production/webizen-swarm");
+ let stage=std::path::Path::new("../../synth/production/webizen-swarm");
  let catalogue=stage.join("data/publications/aaa/catalogue.json");
  if catalogue.exists(){
   let c:serde_json::Value=serde_json::from_slice(&std::fs::read(catalogue).unwrap()).unwrap();

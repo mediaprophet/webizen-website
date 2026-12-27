@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Generic player for QualiaDB logic-engine macros stored in Q42 volumes.
 //!
 //! Apps, scenes, environments, and animations are authored in HMC containers,
@@ -9,7 +10,9 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
+#[cfg(target_arch = "wasm32")]
 mod biosphere;
+#[cfg(target_arch = "wasm32")]
 mod host_api;
 mod live;
 mod loader;
@@ -19,11 +22,13 @@ mod tests;
 mod triggers;
 mod types;
 
+#[cfg(target_arch = "wasm32")]
 #[allow(unused_imports)]
 pub use biosphere::{
     flora_wind_sway_offset, step_fauna_behavioral_loop, FaunaLoopActor, FaunaLoopStep,
     FloraWindConfig,
 };
+#[cfg(target_arch = "wasm32")]
 pub use host_api::{fire, tick, travel_with_place};
 pub use live::Live;
 pub use types::{DEFAULT_HITCH_RADIUS_M, DEFAULT_STEER_MPS};

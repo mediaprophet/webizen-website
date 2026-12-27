@@ -1,8 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Container format magic checks, SHA-256 verification, QECP admission, and `.10d` provenance gate.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-#[cfg(not(test))]
+#[cfg(all(not(test), feature = "qualia-runtime"))]
 use super::super::*;
 #[cfg(any(test, not(target_arch = "wasm32")))]
 use super::url::is_valid_sha256_hex;
@@ -245,7 +244,7 @@ pub fn verify_qecp_asset_admission(
     Ok((format, alg))
 }
 
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(target_arch = "wasm32"), feature = "qualia-runtime"))]
 /// Full admission gate: verifies SHA-256 + binary magic for `.10d`, `.q42`, `.emf`, `.m64`, `.qac`,
 /// and runs the native `.10d` header/CRC32C/provenance gate for `.10d` payloads.
 pub(crate) fn admit_verified_bytes(
@@ -261,7 +260,7 @@ pub(crate) fn admit_verified_bytes(
     Ok(format)
 }
 
-#[cfg(not(test))]
+#[cfg(all(not(test), feature = "qualia-runtime"))]
 /// Diagnose the existing native admission gate; never alter its flags or payload.
 pub(crate) fn check(id: &str, bytes: &[u8]) -> Result<(), JsValue> {
     use qualia_core_db::container_10d as codec;

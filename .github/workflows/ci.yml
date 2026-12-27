@@ -1,0 +1,197 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+# Unified CI Gate for Webizen Website & Native World Host (GATE-01..09, ENF-01..12).
+name: Webizen CI
+
+on:
+  push:
+    branches:
+      - main
+      - "0.0.41.7"
+      - "codex/**"
+      - "sota/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  CARGO_TERM_COLOR: always
+
+jobs:
+  anti-mock-and-schemas:
+    name: Anti-Mock, Schema & Budget Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install mandatory Python QA dependencies
+        run: python3 -m pip install --upgrade pip pytest jsonschema pyyaml
+
+      - name: Run Anti-Mock & Evidence-Integrity Gate (ENF-01..ENF-11)
+        run: python3 tooling/ci/anti_mock_gate.py --strict-wave0
+
+      - name: Run Draft 2020-12 Open-World Schema Gate (GATE-07)
+        run: python3 tooling/validate_open_world_schemas.py
+
+      - name: Enforce Cloudflare Pages < 25 MiB WASM Budget (GATE-08)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          cap = 25 * 1024 * 1024
+          for rel in ("site/pkg/native-world/webizen_world_bg.wasm", "evidence/space-camp/wasm/webizen_world_bg.wasm"):
+              p = Path(rel)
+              assert p.is_file(), f"Missing WASM artifact: {p}"
+              sz = p.stat().st_size
+              assert 0 < sz < cap, f"{p} ({sz} B) reaches/exceeds 25 MiB Cloudflare Pages limit ({cap} B)"
+              print(f"OK {rel}: {sz} bytes (< {cap})")
+          PY
+
+  rust-host-and-pytest:
+    name: Rust Host, WASM Check & Executable Pytest
+    needs: anti-mock-and-schemas
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout webizen-website
+        uses: actions/checkout@v5
+        with:
+          path: mediaprophet/webizen-website
+
+      - name: Checkout sibling intenteco/cotter-bend-river fixture
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          repository: intenteco/cotter-bend-river
+          token: ${{ secrets.QUALIA_GIT_TOKEN || github.token }}
+          path: intenteco/cotter-bend-river
+
+      - name: Configure Git credentials for sibling Qualia repositories
+        env:
+          GIT_PAT: ${{ secrets.QUALIA_GIT_TOKEN || github.token }}
+        run: |
+          if [[ -n "${GIT_PAT}" ]]; then
+            git config --global url."https://x-access-token:${GIT_PAT}@github.com/".insteadOf "https://github.com/"
+          fi
+
+      - name: Install Linux system libraries for Etalon & QualiaDB
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libssl-dev libdbus-1-dev cmake clang
+
+      - name: Install Rust toolchain & wasm32 target
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown --component clippy
+          rustup default stable
+
+      - name: Cache Cargo registry and target directories
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            mediaprophet/webizen-website/native/world-host/target
+            mediaprophet/webizen-website/target-production-core-wasm
+          key: ${{ runner.os }}-cargo-world-host-${{ hashFiles('mediaprophet/webizen-website/native/world-host/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-world-host-
+
+      - name: Set up Python 3.12 & pytest/jsonschema
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest, jsonschema, and pyyaml
+        run: python3 -m pip install pytest jsonschema pyyaml
+
+      - name: Run native subcrate & world-host Rust unit tests with 0-test guard (GATE-03, ENF-02)
+        working-directory: mediaprophet/webizen-website
+        run: |
+          set -o pipefail
+          : > /tmp/cargo-test.log
+          cargo test --manifest-path native/crates/webizen-cartridge/Cargo.toml --lib 2>&1 | tee -a /tmp/cargo-test.log
+          cargo test --manifest-path native/crates/webizen-kinematics/Cargo.toml --lib 2>&1 | tee -a /tmp/cargo-test.log
+          cargo test --manifest-path native/crates/webizen-plenum/Cargo.toml --lib 2>&1 | tee -a /tmp/cargo-test.log
+          cargo test --manifest-path native/world-host/Cargo.toml --lib --locked 2>&1 | tee -a /tmp/cargo-test.log
+          python3 tooling/ci/anti_mock_gate.py --check-cargo-log /tmp/cargo-test.log
+
+      - name: Check wasm32-unknown-unknown --no-default-features & full target compilation
+        working-directory: mediaprophet/webizen-website
+        run: |
+          CARGO_TARGET_DIR="${{ github.workspace }}/mediaprophet/webizen-website/target-wasm-ndf" \
+            cargo check --frozen --manifest-path native/world-host/Cargo.toml --target wasm32-unknown-unknown --no-default-features
+          CARGO_TARGET_DIR="${{ github.workspace }}/mediaprophet/webizen-website/target-production-core-wasm" \
+            RUSTFLAGS='--cfg getrandom_backend="wasm_js"' \
+            cargo check --locked --manifest-path native/world-host/Cargo.toml --target wasm32-unknown-unknown
+
+      - name: Run executable EWM, Contracts & Journey pytest suite (SKIRT-01..11, MOCK-01..03)
+        working-directory: mediaprophet/webizen-website
+        env:
+          INTENTECO_ROOT: ${{ github.workspace }}/intenteco
+        run: python3 -m pytest tests/ewm tests/contracts tests/journey -v
+
+  browser-e2e:
+    name: Portable Headless Browser E2E Gate
+    needs: rust-host-and-pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout webizen-website
+        uses: actions/checkout@v5
+        with:
+          path: mediaprophet/webizen-website
+
+      - name: Checkout sibling intenteco/cotter-bend-river fixture
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          repository: intenteco/cotter-bend-river
+          token: ${{ secrets.QUALIA_GIT_TOKEN || github.token }}
+          path: intenteco/cotter-bend-river
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Set up Chrome & Vulkan Lavapipe drivers
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: stable
+
+      - name: Install Playwright-Core, PNGJS & Mesa Vulkan Lavapipe ICD
+        working-directory: mediaprophet/webizen-website
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
+          mkdir -p "$HOME/.cache/webizen-tools"
+          npm --prefix "$HOME/.cache/webizen-tools" install --no-save playwright-core pngjs
+
+      - name: Run Journey, Fallbacks, Proof-Lab, Dual-Backend & Open-World E2E Gates (GATE-01..06)
+        working-directory: mediaprophet/webizen-website
+        env:
+          INTENTECO_ROOT: ${{ github.workspace }}/intenteco
+          VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+        run: |
+          node tests/journey/ui.cjs
+          node tests/integration/fallbacks.cjs
+          node tests/lab/verify-runners.cjs
+          node tests/ewm-v2/verify_dual_backend.mjs
+          node tests/open-world/verify_open_world.mjs

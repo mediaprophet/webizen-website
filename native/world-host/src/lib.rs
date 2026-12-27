@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen world-host: platform-neutral QualiaDB/Vibe core + Anvil/Etalon/:4242 bridge
 //! with thin `wasm32` browser DOM/WebGPU fallback entrypoint.
 //!
@@ -41,13 +42,36 @@ pub(crate) use pack_host as runtime;
 pub mod pack_host {
     #[allow(unused_imports)]
     pub(crate) use crate::cartridge_bridge::*;
+    #[cfg(feature = "qualia-runtime")]
+    #[allow(unused_imports)]
+    pub(crate) use crate::terrain_grid::{
+        live_terrain_normal_at, register_terrain_height_grid_from_10d, sample_active_terrain_height,
+    };
     pub mod activity;
-    #[cfg(test)]
     pub mod admission;
     pub mod anvil_output_guard;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod catalog;
+    pub use webizen_kinematics::character;
     pub mod civics_sim;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod consent;
     pub mod dynamic_world;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod epistemic_grid;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod gis_ingest;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod gis_join;
     pub mod journal;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod knowledge;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod locomotion;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod macros;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod ocs_frames;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_actor;
     pub use webizen_plenum::plenum_render_governor;
@@ -60,7 +84,12 @@ pub mod pack_host {
     pub use webizen_plenum::plenum_safety;
     pub use webizen_plenum::plenum_world_expansion;
     pub mod rdf_diagnostics;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod space_taxi;
     pub use webizen_kinematics::vehicle;
+    pub mod verified_digest;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod world_grid;
 
     #[cfg(all(test, not(target_arch = "wasm32")))]
     #[test]

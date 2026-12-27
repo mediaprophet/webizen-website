@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Named public places from the EWM catalog Q42, continuous 3x3 multi-tile
 //! geospatial grid, and NSW/EcoPunk corridor dataset-driven placement generator.
 //! Display frame is Y-up; tiles are (floor(x/100), floor(z/100)). Not XOR tile ids.
@@ -20,10 +21,6 @@ mod tile_ring;
 mod tests;
 
 pub use query::{
-    camera_pose, tile_xz, DEFAULT_RADIUS_M, MAX_WINDOW,
-};
-#[cfg(target_arch = "wasm32")]
-pub use query::{
-    entry_overlaps, overlapping_entries,
+    camera_pose, entry_overlaps, overlapping_entries, tile_xz, DEFAULT_RADIUS_M, MAX_WINDOW,
 };
 pub use tile_ring::{ActiveTileRing, TileCoord, TileRingDelta};

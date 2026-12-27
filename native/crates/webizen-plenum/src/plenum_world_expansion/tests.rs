@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //!
 //! Unit tests against the live Wave 1 published JSON manifests.
 
@@ -21,8 +21,10 @@ fn read_manifest(relative_path: &str) -> String {
 
 #[test]
 fn loads_unified_world_index_150_zones_and_queries() {
-    let raw = read_manifest("data/ewm/plenum-world-index.json");
-    let index = UnifiedWorldIndex::from_json_str(&raw).expect("parse plenum-world-index.json");
+    let raw = read_manifest("data/ewm/plenum-world-index.q42.yaml");
+    let yaml_body = raw.split_once("\n---\n").map(|(_, b)| b).unwrap_or(&raw);
+    let index: UnifiedWorldIndex =
+        serde_yaml::from_str(yaml_body).expect("parse plenum-world-index.q42.yaml");
 
     assert_eq!(index.zones.len(), 150, "expected 150 spatial zones");
     assert_eq!(index.summary.total_zones, 150);

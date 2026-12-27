@@ -1,6 +1,6 @@
-const {chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
-const fs=require('node:fs');const out='C:/github/synth/production/webizen-swarm/evidence/campsite';fs.mkdirSync(out,{recursive:true});
-(async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-swiftshader','--disable-gpu-sandbox']});try{
+const {chromium}=require('./_portable_playwright.cjs').resolvePlaywright();
+const fs=require('node:fs');const out=require('node:path').join(require('./_portable_playwright.cjs').REPO_ROOT, 'evidence/campsite');fs.mkdirSync(out,{recursive:true});
+(async()=>{const browser=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-swiftshader','--disable-gpu-sandbox']});try{
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8800/?chapter=southern-tablelands#field-studio');await page.waitForFunction(()=>window.WEBIZEN_REVIEW?.state().scene.nativeAssets.length===10,null,{timeout:90000});await page.waitForTimeout(700);
  const state=await page.evaluate(()=>WEBIZEN_REVIEW.state());await page.screenshot({path:out+'/desktop.png'});

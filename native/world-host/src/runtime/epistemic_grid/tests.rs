@@ -1,9 +1,12 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for OCS epistemic grid, socket mounts, exclusion masks, and proximity halos.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::plenum_world::{BitemporalEarthClock, ScenarioBranch};
-use super::*;
+use super::classification::*;
+use super::proximity::*;
+use super::spatial::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 #[test]

@@ -28,7 +28,7 @@ for m in baseline:
  c=copy.get(m['id'])
  if not c:raise ValueError('Editorial profile required: '+m['id'])
  title,what,difference,why,source,related=c
- if not (Path('C:/github/qualiaDB/docs')/source).exists():source='index.html'
+ if not ((Path(__file__).resolve().parents[1] / 'qualiaDB/docs')/source).exists():source='index.html'
  profiles.append({**m,'headline':title,'what':what,'difference':difference,'why':why,'source_route':source,'related_modules':related,'locale':'en-AU','claim_state':'editorial explanation; availability must be checked against linked runtime evidence'})
 content=root/'content/modules';content.mkdir(parents=True,exist_ok=True);(content/'profiles.en-AU.json').write_text(json.dumps({'schema':'webizen.editorial-profiles/v1','modules':profiles},ensure_ascii=False,indent=2),encoding='utf-8')
 esc=html.escape

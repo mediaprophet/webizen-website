@@ -53,7 +53,7 @@
       "mobile": false,
       "hasTouch": false,
       "elapsedMs": 79466,
-      "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile1-desktop-webgpu.png",
+      "screenshot": "evidence\\ewm-v2\\profile1-desktop-webgpu.png",
       "state": {
         "readyState": "complete",
         "title": "Webizen — The living world",
@@ -1410,145 +1410,145 @@
                 "repository": "https://github.com/mediaprophet/etalon.git",
                 "resolved_crates": [
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon\\Cargo.toml",
                     "name": "etalon",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-agent\\Cargo.toml",
                     "name": "etalon-agent",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-core\\Cargo.toml",
                     "name": "etalon-core",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml",
                     "name": "etalon-core-deps-wasm",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-hal\\Cargo.toml",
                     "name": "etalon-hal",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference\\Cargo.toml",
                     "name": "etalon-inference",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference-contract\\Cargo.toml",
                     "name": "etalon-inference-contract",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference-kernel\\Cargo.toml",
                     "name": "etalon-inference-kernel",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-model\\Cargo.toml",
                     "name": "etalon-model",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-prism-bridge\\Cargo.toml",
                     "name": "etalon-prism-bridge",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-nquin\\Cargo.toml",
                     "name": "etalon-nquin",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-render\\Cargo.toml",
                     "name": "etalon-render",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-resources\\Cargo.toml",
                     "name": "etalon-resources",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-sense-core\\Cargo.toml",
                     "name": "etalon-sense-core",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-signal\\Cargo.toml",
                     "name": "etalon-signal",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-sim\\Cargo.toml",
                     "name": "etalon-sim",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-sync\\Cargo.toml",
                     "name": "etalon-sync",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-tensor\\Cargo.toml",
                     "name": "etalon-tensor",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-types\\Cargo.toml",
                     "name": "etalon-types",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-vibe\\Cargo.toml",
                     "name": "etalon-vibe",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-wasm\\Cargo.toml",
                     "name": "etalon-wasm",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-wgsl-forge\\Cargo.toml",
                     "name": "etalon-wgsl-forge",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml",
+                    "manifest_path": "../etalon\\prism\\Cargo.toml",
                     "name": "prism",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml",
+                    "manifest_path": "../etalon\\prism-types\\Cargo.toml",
                     "name": "prism-types",
                     "source": null,
                     "version": "0.0.2"
@@ -1556,7 +1556,7 @@
                 ],
                 "resolved_wasm_provider_crates": 24,
                 "revision": "c0bddc9650b9265d1a5578c251af1ab12896601a",
-                "source_kind": "local path patches of C:/github/etalon at git revision c0bddc9650b9265d1a5578c251af1ab12896601a"
+                "source_kind": "local path patches of ../etalon at git revision c0bddc9650b9265d1a5578c251af1ab12896601a"
               },
               "schema": "webizen.native-runtime-identity/v1",
               "wasm": {
@@ -2425,7 +2425,7 @@
             "clicked": true,
             "label": "Rhizosphere"
           },
-          "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile5-rhizosphere-xray.png",
+          "screenshot": "evidence\\ewm-v2\\profile5-rhizosphere-xray.png",
           "statusText": "Rhizosphere X-Ray Lens active: subterranean root systems & bio-electric fields revealed.",
           "ewmState": {
             "active_ocs_frame": "canberra-public-reference",
@@ -2473,7 +2473,7 @@
             "clicked": true,
             "label": "Discovered 0 / 17 species"
           },
-          "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile6-field-guide.png",
+          "screenshot": "evidence\\ewm-v2\\profile6-field-guide.png",
           "explorePlacesExpanded": "false",
           "statusText": "Observe mode: orbit, chapters, and waypoints."
         },
@@ -2484,7 +2484,7 @@
             "id": "native-mode-drive",
             "label": "Drive"
           },
-          "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile7-drive-passat-hud.png",
+          "screenshot": "evidence\\ewm-v2\\profile7-drive-passat-hud.png",
           "clusterPresent": true,
           "clusterHidden": false,
           "clusterText": "11\nkm/h\nGEAR\nD1\nPITCH / ROLL\n+1.3° / -0.6°\nSURFACE\nGrass\nHitch Camper\nLights (L)\nCam: Chase\nExit Car (F)",
@@ -2556,7 +2556,7 @@
             "id": "native-stats-toggle",
             "label": "Stats"
           },
-          "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile8-stats-panel.png",
+          "screenshot": "evidence\\ewm-v2\\profile8-stats-panel.png",
           "drawerPresent": true,
           "drawerHidden": false,
           "drawerText": "Technical Statistics\n5 FPS\nClose\n1. GRAPHICS & TIMING\nBackend\nWebGPU\nDevice Tier\nTierA\nLive FPS\n4.7 fps (228 f)\nFrame avg / p95\n214.9 / 287.5 ms\nDropped (>33.3ms)\n213\nDPR / Canvas\n1.00× · 1280×720\n2. STREAMING & RESIDENCY\nPhase\nfetching\nResident Assets\n81\nStreamed In / Evicted\n+81 / -0\nTriangles\n509k / 650k\nGPU Memory\n36.7 / 384 MiB\nWeb Worker\nactive · 0 in / 62 done\n3×3 Tile / Zone\n(0, 0) · Forest Campsite\n3. BIOSPHERE & SIMULATION\nStreamed Species\n17 / 17\nPlacements\n317\nRhizosphere X-Ray\nActive\nAnatomy X-Ray\nOff\nMovement Mode\nObserve\nVehicle\nParked (press F)\nOCS Frame / Origin Err\nLocal ENU ",
@@ -2596,7 +2596,7 @@
             "id": "native-debug-toggle",
             "label": "Debug"
           },
-          "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile9-debug-drawer.png",
+          "screenshot": "evidence\\ewm-v2\\profile9-debug-drawer.png",
           "statsAutoCollapsed": true,
           "debugDrawerPresent": true,
           "debugDrawerHidden": false,
@@ -3294,7 +3294,7 @@
       "mobile": false,
       "hasTouch": false,
       "elapsedMs": 48746,
-      "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile2-desktop-webgl2.png",
+      "screenshot": "evidence\\ewm-v2\\profile2-desktop-webgl2.png",
       "state": {
         "readyState": "complete",
         "title": "Webizen — The living world",
@@ -4637,145 +4637,145 @@
                 "repository": "https://github.com/mediaprophet/etalon.git",
                 "resolved_crates": [
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon\\Cargo.toml",
                     "name": "etalon",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-agent\\Cargo.toml",
                     "name": "etalon-agent",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-core\\Cargo.toml",
                     "name": "etalon-core",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml",
                     "name": "etalon-core-deps-wasm",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-hal\\Cargo.toml",
                     "name": "etalon-hal",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference\\Cargo.toml",
                     "name": "etalon-inference",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference-contract\\Cargo.toml",
                     "name": "etalon-inference-contract",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference-kernel\\Cargo.toml",
                     "name": "etalon-inference-kernel",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-model\\Cargo.toml",
                     "name": "etalon-model",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-prism-bridge\\Cargo.toml",
                     "name": "etalon-prism-bridge",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-nquin\\Cargo.toml",
                     "name": "etalon-nquin",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-render\\Cargo.toml",
                     "name": "etalon-render",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-resources\\Cargo.toml",
                     "name": "etalon-resources",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-sense-core\\Cargo.toml",
                     "name": "etalon-sense-core",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-signal\\Cargo.toml",
                     "name": "etalon-signal",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-sim\\Cargo.toml",
                     "name": "etalon-sim",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-sync\\Cargo.toml",
                     "name": "etalon-sync",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-tensor\\Cargo.toml",
                     "name": "etalon-tensor",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-types\\Cargo.toml",
                     "name": "etalon-types",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-vibe\\Cargo.toml",
                     "name": "etalon-vibe",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-wasm\\Cargo.toml",
                     "name": "etalon-wasm",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-wgsl-forge\\Cargo.toml",
                     "name": "etalon-wgsl-forge",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml",
+                    "manifest_path": "../etalon\\prism\\Cargo.toml",
                     "name": "prism",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml",
+                    "manifest_path": "../etalon\\prism-types\\Cargo.toml",
                     "name": "prism-types",
                     "source": null,
                     "version": "0.0.2"
@@ -4783,7 +4783,7 @@
                 ],
                 "resolved_wasm_provider_crates": 24,
                 "revision": "c0bddc9650b9265d1a5578c251af1ab12896601a",
-                "source_kind": "local path patches of C:/github/etalon at git revision c0bddc9650b9265d1a5578c251af1ab12896601a"
+                "source_kind": "local path patches of ../etalon at git revision c0bddc9650b9265d1a5578c251af1ab12896601a"
               },
               "schema": "webizen.native-runtime-identity/v1",
               "wasm": {
@@ -5568,7 +5568,7 @@
       "mobile": true,
       "hasTouch": true,
       "elapsedMs": 47222,
-      "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile3-mobile-webgl2-touch.png",
+      "screenshot": "evidence\\ewm-v2\\profile3-mobile-webgl2-touch.png",
       "state": {
         "readyState": "complete",
         "title": "Webizen — The living world",
@@ -6911,145 +6911,145 @@
                 "repository": "https://github.com/mediaprophet/etalon.git",
                 "resolved_crates": [
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon\\Cargo.toml",
                     "name": "etalon",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-agent\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-agent\\Cargo.toml",
                     "name": "etalon-agent",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-core\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-core\\Cargo.toml",
                     "name": "etalon-core",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-core\\platform-deps\\wasm\\Cargo.toml",
                     "name": "etalon-core-deps-wasm",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-hal\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-hal\\Cargo.toml",
                     "name": "etalon-hal",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference\\Cargo.toml",
                     "name": "etalon-inference",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-contract\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference-contract\\Cargo.toml",
                     "name": "etalon-inference-contract",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-inference-kernel\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-inference-kernel\\Cargo.toml",
                     "name": "etalon-inference-kernel",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-model\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-model\\Cargo.toml",
                     "name": "etalon-model",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-prism-bridge\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-prism-bridge\\Cargo.toml",
                     "name": "etalon-prism-bridge",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-nquin\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-nquin\\Cargo.toml",
                     "name": "etalon-nquin",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-render\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-render\\Cargo.toml",
                     "name": "etalon-render",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-resources\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-resources\\Cargo.toml",
                     "name": "etalon-resources",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-sense-core\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-sense-core\\Cargo.toml",
                     "name": "etalon-sense-core",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-signal\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-signal\\Cargo.toml",
                     "name": "etalon-signal",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-sim\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-sim\\Cargo.toml",
                     "name": "etalon-sim",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-sync\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-sync\\Cargo.toml",
                     "name": "etalon-sync",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-tensor\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-tensor\\Cargo.toml",
                     "name": "etalon-tensor",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\etalon-types\\Cargo.toml",
+                    "manifest_path": "../etalon\\etalon-types\\Cargo.toml",
                     "name": "etalon-types",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-vibe\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-vibe\\Cargo.toml",
                     "name": "etalon-vibe",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-wasm\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-wasm\\Cargo.toml",
                     "name": "etalon-wasm",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\crates\\etalon-wgsl-forge\\Cargo.toml",
+                    "manifest_path": "../etalon\\crates\\etalon-wgsl-forge\\Cargo.toml",
                     "name": "etalon-wgsl-forge",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\prism\\Cargo.toml",
+                    "manifest_path": "../etalon\\prism\\Cargo.toml",
                     "name": "prism",
                     "source": null,
                     "version": "0.0.2"
                   },
                   {
-                    "manifest_path": "C:\\github\\etalon\\prism-types\\Cargo.toml",
+                    "manifest_path": "../etalon\\prism-types\\Cargo.toml",
                     "name": "prism-types",
                     "source": null,
                     "version": "0.0.2"
@@ -7057,7 +7057,7 @@
                 ],
                 "resolved_wasm_provider_crates": 24,
                 "revision": "c0bddc9650b9265d1a5578c251af1ab12896601a",
-                "source_kind": "local path patches of C:/github/etalon at git revision c0bddc9650b9265d1a5578c251af1ab12896601a"
+                "source_kind": "local path patches of ../etalon at git revision c0bddc9650b9265d1a5578c251af1ab12896601a"
               },
               "schema": "webizen.native-runtime-identity/v1",
               "wasm": {
@@ -7842,7 +7842,7 @@
       "mobile": false,
       "hasTouch": false,
       "elapsedMs": 1105,
-      "screenshot": "C:\\github\\webizen-website\\evidence\\ewm-v2\\profile4-html-reading-fallback.png",
+      "screenshot": "evidence\\ewm-v2\\profile4-html-reading-fallback.png",
       "state": {
         "readyState": "complete",
         "title": "Living-world publication",

@@ -1,5 +1,5 @@
 // Test-only Playwright instrumentation; never shipped as website logic.
-const {chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
+const {chromium}=require('./_portable_playwright.cjs').resolvePlaywright();
 const fs=require('node:fs');
 const path=require('node:path');
 const label=process.argv[2]||'instanced-gpu-pass';
@@ -13,7 +13,7 @@ const summary=values=>{const v=[...values].sort((a,b)=>a-b);return {samples:v.le
 const save=()=>fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(result,null,2));
 const log=(stage,extra={})=>console.log(JSON.stringify({stage,label,...extra}));
 (async()=>{
- const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});
+ const browser=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});
  result.browser_version=await browser.version();
  let page;
  try {

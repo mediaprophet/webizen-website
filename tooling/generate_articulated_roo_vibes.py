@@ -1,7 +1,7 @@
 import os, re
 
-SRC = r"C:\github\webizen-website\production\cotter-drive\synth-v2-vibes\macropus-giganteus-v2.vibe"
-OUT_DIR = r"C:\github\webizen-website\production\cotter-drive\synth-v2-vibes"
+SRC = 'production/cotter-drive/synth-v2-vibes/macropus-giganteus-v2.vibe'
+OUT_DIR = 'production/cotter-drive/synth-v2-vibes'
 
 GROUPS = {
     "torso": lambda k: k in ("axial_dorsal_silver_grey", "flank_pale_silver_buff", "ventral_cream_white_bib", "marsupium_pouch"),

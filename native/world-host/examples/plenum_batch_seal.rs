@@ -1,5 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum (`webizen-plenum`) — Headless Batch `"VBC1"` Compiler, `HOLO 0x0306` Upgrader
-//! & `.hmc` (`QBDL`) Re-Sealer across `C:\github\eco-intent` and `C:\github\poiesis`.
+//! & `.hmc` (`QBDL`) Re-Sealer across `../eco-intent` and `../poiesis`.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
@@ -108,8 +109,8 @@ fn find_hmcs(dir: &Path, out: &mut Vec<PathBuf>) {
 
 fn main() {
     let roots = [
-        ("eco-intent", Path::new("C:/github/eco-intent"), 1u64),
-        ("poiesis", Path::new("C:/github/poiesis"), 2u64),
+        ("eco-intent", Path::new("../../../eco-intent"), 1u64),
+        ("poiesis", Path::new("../../../poiesis"), 2u64),
     ];
 
     let mut total_manifests = 0usize;
@@ -302,7 +303,7 @@ fn main() {
         "assets": details,
     });
 
-    let out_path = Path::new("C:/github/webizen-website/data/ewm/plenum-batch-seal-report.json");
+    let out_path = Path::new("../../data/ewm/plenum-batch-seal-report.json");
     fs::write(out_path, serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     println!("{}", serde_json::to_string_pretty(&report["summary"]).unwrap());
 }

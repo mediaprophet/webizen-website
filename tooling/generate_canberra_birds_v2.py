@@ -1,7 +1,7 @@
 import math, os, re
 
-OUT_DIR = r"C:\github\webizen-website\production\cotter-drive\synth-v2-vibes"
-RAVEN_SRC = r"C:\github\eco-intent\corvus-coronoides\source\corvus-coronoides.vibe"
+OUT_DIR = 'production/cotter-drive/synth-v2-vibes'
+RAVEN_SRC = '../eco-intent/corvus-coronoides/source/corvus-coronoides.vibe'
 
 def ring_oval(cx, cy, cz, rx, ry, segs=14, pitch=0.0):
     pts = []

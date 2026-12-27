@@ -1,9 +1,9 @@
 // Read-only browser performance sampling; never shipped as website code.
-const {chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
+const {chromium}=require('./_portable_playwright.cjs').resolvePlaywright();
 const fs=require('node:fs');
 const label=process.argv[2]||'baked-pinned';const base=process.argv[3]||'http://127.0.0.1:8801';const route=process.argv[4]||'aaa-proof.html';
 const out='evidence/aaa-performance';fs.mkdirSync(out,{recursive:true});
-(async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
+(async()=>{const browser=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
  const page=await browser.newPage({viewport:{width:1600,height:1000},reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const start=Date.now();await page.goto(base+'/'+route);

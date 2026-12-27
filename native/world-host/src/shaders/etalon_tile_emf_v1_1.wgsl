@@ -174,7 +174,7 @@ fn seam_blend_weight(edge_dist_uv: f32, self_id: u32, nb_id: u32, contract_code:
     let sign_dir = select(-1.0, 1.0, self_id < nb_id);
     let grain_jitter = (grain - 0.5) * (1.0 - sharp) * 0.24 * sign_dir;
     let shifted = edge_dist_uv + grain_jitter;
-    return 0.5 * (1.0 - smoothstep(-half_width, half_width, shifted));
+    return 1.0 - smoothstep(-half_width, half_width, shifted);
 }
 
 fn evaluate_profile_rgb(prof: SoilSpectralProfileGpu, moisture_01: f32, fire_char_01: f32, water_depth_m: f32, grain: f32) -> vec3<f32> {

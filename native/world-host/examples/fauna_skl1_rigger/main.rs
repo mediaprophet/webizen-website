@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Native QualiaDB SKL1 Fauna Skeletal Rigger for Cotter Drive wildlife `.10d` assets.
 //!
 //! Uses `qualia_core_db::container_10d::skeletal_section::encode_skeletal_section_into`,
@@ -21,8 +22,8 @@ use fauna_small::{rig_platypus, rig_wombat};
 use macropod::rig_macropod;
 
 fn main() {
-    let synth = Path::new(r"C:\github\synth\production");
-    let out = Path::new(r"C:\github\webizen-website\production\cotter-drive\skl1-rigged");
+    let synth = Path::new("../../../synth/production");
+    let out = Path::new("../../artifacts/skl1-rigged");
     fs::create_dir_all(out).expect("mkdir skl1-rigged");
 
     let roo_src = synth.join(r"cotter-v2-lod1-macropus\macropus-giganteus-v2-lod1.10d");

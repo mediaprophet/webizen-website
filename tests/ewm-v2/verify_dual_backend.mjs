@@ -1,614 +1,484 @@
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+// Dual-backend EWM v2 browser verification (Desktop WebGPU + Desktop WebGL2 + Mobile WebGL2).
+// Enforces selected_backend === requested_backend (GATE-02, MOCK-08), non-empty WebGL2 GPU upload (MOCK-07),
+// zero console/page/HTTP>=400 errors across all URLs (GATE-01), before/after input pixel-diff >= threshold,
+// evictLru() afterEvicted > beforeEvicted (GATE-04), uncapped RGB + Shannon entropy (MOCK-09),
+// and assertions_passed >= 1 receipt output (ENF-03, ENF-05).
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
 
-const PORT = Number(process.env.WEBIZEN_PORT || 8819);
-const BASE_URL = `http://127.0.0.1:${PORT}`;
-const EVIDENCE_DIR = path.resolve('C:/github/webizen-website/evidence/ewm-v2');
-const CHROME_PATH = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const CDP_PORT = Number(process.env.CDP_PORT || 9229);
-const HEADLESS = process.env.HEADLESS !== '0';
+const require = createRequire(import.meta.url);
+const {
+  REPO_ROOT: ROOT,
+  WEBGL2_LAUNCH_ARGS,
+  WEBGPU_LAUNCH_ARGS,
+  computePngBufferDiffRatio,
+  resolveChromeExecutable,
+  resolvePlaywright,
+  resolvePngJs,
+  resolvePythonCommand,
+  reserveEphemeralPort,
+  waitForHttpReady,
+  webgpuLaunchEnv,
+} = require("../_portable_playwright.cjs");
 
-fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
+const { chromium } = resolvePlaywright();
+const { PNG } = resolvePngJs();
+const EVIDENCE_DIR = path.join(ROOT, "evidence", "ewm-v2");
+const CHROME_PATH = resolveChromeExecutable();
+const DIFF_RATIO_THRESHOLD = 0.005;
 
-async function sleep(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
+function analyzePngBuffer(buf, label) {
+  const png = PNG.sync.read(buf);
+  const totalPixels = png.width * png.height;
+  assert.ok(totalPixels > 0, `Empty PNG dimensions for ${label}`);
 
-async function checkHttpEndpoints() {
-  const favUrl = `${BASE_URL}/favicon.ico`;
-  const favRes = await fetch(favUrl);
-  const favBuf = await favRes.arrayBuffer();
+  let sumLuma = 0;
+  let sumSq = 0;
+  let nonZeroAlpha = 0;
+  const uniqueRgb = new Set();
+  const bucketCounts = new Map();
 
-  const url = `${BASE_URL}/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d`;
-  const res200 = await fetch(url);
-  const buf200 = await res200.arrayBuffer();
-  const res206 = await fetch(url, { headers: { Range: 'bytes=0-1023' } });
-  const buf206 = await res206.arrayBuffer();
-  const resOpt = await fetch(url, { method: 'OPTIONS' });
-
-  return {
-    favicon: {
-      url: favUrl,
-      status: favRes.status,
-      bytes: favBuf.byteLength,
-      contentType: favRes.headers.get('content-type'),
-    },
-    intenteco: {
-      url,
-      full: {
-        status: res200.status,
-        bytes: buf200.byteLength,
-        acao: res200.headers.get('access-control-allow-origin'),
-        acceptRanges: res200.headers.get('accept-ranges'),
-        corp: res200.headers.get('cross-origin-resource-policy'),
-        coop: res200.headers.get('cross-origin-opener-policy'),
-        coep: res200.headers.get('cross-origin-embedder-policy'),
-      },
-      range: {
-        status: res206.status,
-        bytes: buf206.byteLength,
-        contentRange: res206.headers.get('content-range'),
-        acao: res206.headers.get('access-control-allow-origin'),
-        acceptRanges: res206.headers.get('accept-ranges'),
-      },
-      options: {
-        status: resOpt.status,
-        acao: resOpt.headers.get('access-control-allow-origin'),
-        acam: resOpt.headers.get('access-control-allow-methods'),
-        acah: resOpt.headers.get('access-control-allow-headers'),
-      },
-    },
-  };
-}
-
-class CDPClient {
-  constructor(wsUrl) {
-    this.wsUrl = wsUrl;
-    this.nextId = 1;
-    this.pending = new Map();
-    this.listeners = new Map();
+  for (let i = 0; i < png.data.length; i += 4) {
+    const r = png.data[i];
+    const g = png.data[i + 1];
+    const b = png.data[i + 2];
+    const a = png.data[i + 3];
+    if (a > 0) nonZeroAlpha++;
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    sumLuma += luma;
+    sumSq += luma * luma;
+    uniqueRgb.add((r << 16) | (g << 8) | b);
+    const bucket12 = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+    bucketCounts.set(bucket12, (bucketCounts.get(bucket12) || 0) + 1);
   }
 
-  async connect() {
-    this.ws = new WebSocket(this.wsUrl);
-    await new Promise((resolve, reject) => {
-      this.ws.addEventListener('open', resolve, { once: true });
-      this.ws.addEventListener('error', reject, { once: true });
-    });
-    this.ws.addEventListener('message', (ev) => {
-      const msg = JSON.parse(ev.data);
-      if (msg.id && this.pending.has(msg.id)) {
-        const { resolve, reject } = this.pending.get(msg.id);
-        this.pending.delete(msg.id);
-        if (msg.error) reject(new Error(msg.error.message || JSON.stringify(msg.error)));
-        else resolve(msg.result);
-      } else if (msg.method) {
-        const handlers = this.listeners.get(msg.method) || [];
-        for (const h of handlers) h(msg.params);
-      }
-    });
-  }
+  const meanLuma = sumLuma / totalPixels;
+  const variance = Math.max(0, sumSq / totalPixels - meanLuma * meanLuma);
+  const stdLuma = Math.sqrt(variance);
 
-  on(method, fn) {
-    if (!this.listeners.has(method)) this.listeners.set(method, []);
-    this.listeners.get(method).push(fn);
-  }
-
-  send(method, params = {}) {
-    const id = this.nextId++;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
-    });
-  }
-
-  close() {
-    try {
-      this.ws?.close();
-    } catch {}
-  }
-}
-
-async function waitForCdp(port, timeoutMs = 15000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`);
-      if (r.ok) return await r.json();
-    } catch {}
-    await sleep(250);
-  }
-  throw new Error('Timed out waiting for Chrome DevTools Protocol');
-}
-
-const EVAL_STATE_EXPR = `(() => {
-  const statusEl = document.getElementById('native-world-status');
-  const uiEl = document.getElementById('native-world-ui');
-  const canvas = document.getElementById('native-world');
-  const webizenKeys = Object.keys(window).filter(k => k.toLowerCase().includes('webizen'));
-  const webizen = {};
-  for (const k of webizenKeys) {
-    try { webizen[k] = JSON.parse(JSON.stringify(window[k])); } catch { webizen[k] = String(window[k]); }
-  }
-  const buttons = Array.from(document.querySelectorAll('button')).map(b => (b.textContent || '').trim()).filter(Boolean);
-  const bodyText = (document.body?.innerText || '').trim();
-  const exploreLinks = Array.from(document.querySelectorAll('a')).filter(a => /explore the source demonstration/i.test(a.textContent || ''));
-  let duplicateAdjacentExploreLinks = 0;
-  for (const a of exploreLinks) {
-    if (a.nextElementSibling && a.nextElementSibling.tagName === 'A' && /explore the source demonstration/i.test(a.nextElementSibling.textContent || '')) {
-      duplicateAdjacentExploreLinks++;
+  let entropyBits = 0;
+  for (const count of bucketCounts.values()) {
+    const p = count / totalPixels;
+    if (p > 0) {
+      entropyBits -= p * Math.log2(p);
     }
   }
-  return {
-    readyState: document.readyState,
-    title: document.title,
-    href: location.href,
-    statusText: statusEl ? statusEl.textContent : null,
-    uiHidden: uiEl ? uiEl.hidden : null,
-    uiChildCount: uiEl ? uiEl.childElementCount : null,
-    canvasRect: canvas ? { width: canvas.width, height: canvas.height, clientW: canvas.clientWidth, clientH: canvas.clientHeight } : null,
-    hasNavigatorGpu: Boolean(navigator.gpu),
-    bodyTextLen: bodyText.length,
-    headingCount: document.querySelectorAll('h1,h2,h3').length,
-    exploreLinkCount: exploreLinks.length,
-    duplicateAdjacentExploreLinks,
-    visibleButtons: buttons.slice(0, 40),
-    webizen,
-  };
-})()`;
 
-async function runProfile(profile) {
-  const targetResp = await fetch(
-    `http://127.0.0.1:${CDP_PORT}/json/new?${encodeURIComponent('about:blank')}`,
-    { method: 'PUT' }
+  return {
+    width: png.width,
+    height: png.height,
+    bytes: buf.length,
+    meanLuma: Number(meanLuma.toFixed(2)),
+    stdLuma: Number(stdLuma.toFixed(2)),
+    shannonEntropyBits: Number(entropyBits.toFixed(3)),
+    uniqueColors: uniqueRgb.size,
+    nonZeroAlphaRatio: Number((nonZeroAlpha / totalPixels).toFixed(4)),
+  };
+}
+
+function assertRealRenderedScene(label, shot, bumpAssertion) {
+  assert.equal(shot.nonZeroAlphaRatio, 1, `[${label}] transparent/unrendered canvas pixels detected`);
+  bumpAssertion();
+  assert.ok(
+    shot.uniqueColors >= 256,
+    `[${label}] insufficient RGB colour diversity (${shot.uniqueColors} < 256; solid clear-color or blank canvas)`
   );
-  const target = await targetResp.json();
-  const cdp = new CDPClient(target.webSocketDebuggerUrl);
-  await cdp.connect();
+  bumpAssertion();
+  assert.ok(
+    shot.stdLuma > 8.0,
+    `[${label}] luma standard deviation too low (${shot.stdLuma} <= 8.0; flat clear-screen)`
+  );
+  bumpAssertion();
+  assert.ok(
+    shot.shannonEntropyBits >= 2.5,
+    `[${label}] 12-bit colour Shannon entropy too low (${shot.shannonEntropyBits} < 2.5 bits)`
+  );
+  bumpAssertion();
+  assert.ok(
+    shot.meanLuma >= 8.0 && shot.meanLuma <= 248.0,
+    `[${label}] mean luma out of plausible shaded range (${shot.meanLuma})`
+  );
+  bumpAssertion();
+}
+
+async function runProfile({
+  name,
+  baseUrl,
+  requestedBackend,
+  launchArgs,
+  launchEnv,
+  contextOptions,
+  screenshotName,
+  interactMobile = false,
+}) {
+  let assertionsPassed = 0;
+  const bump = () => {
+    assertionsPassed += 1;
+  };
+
+  const browser = await chromium.launch({
+    executablePath: CHROME_PATH,
+    headless: true,
+    args: launchArgs,
+    env: launchEnv,
+  });
 
   const consoleLogs = [];
-  const exceptions = [];
-  const failedRequests = [];
+  const pageErrors = [];
+  const allResponses = [];
   const httpErrors = [];
 
-  cdp.on('Runtime.consoleAPICalled', (p) => {
-    const text = (p.args || []).map((a) => a.value ?? a.description ?? a.type).join(' ');
-    consoleLogs.push({ type: p.type, text });
-  });
-  cdp.on('Runtime.exceptionThrown', (p) => {
-    exceptions.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || 'exception');
-  });
-  cdp.on('Log.entryAdded', (p) => {
-    if (p.entry?.level === 'error' || p.entry?.level === 'warning') {
-      consoleLogs.push({ type: `log:${p.entry.level}`, text: p.entry.text, url: p.entry.url });
-    }
-  });
-  cdp.on('Network.loadingFailed', (p) => {
-    failedRequests.push({ requestId: p.requestId, errorText: p.errorText, type: p.type });
-  });
-  cdp.on('Network.responseReceived', (p) => {
-    if (p.response && p.response.status >= 400) {
-      httpErrors.push({ url: p.response.url, status: p.response.status, statusText: p.response.statusText });
-    }
-  });
-
-  await cdp.send('Page.enable');
-  await cdp.send('Runtime.enable');
-  await cdp.send('Log.enable');
-  await cdp.send('Network.enable');
-
-  await cdp.send('Emulation.setDeviceMetricsOverride', {
-    width: profile.width,
-    height: profile.height,
-    deviceScaleFactor: profile.deviceScaleFactor || 1,
-    mobile: Boolean(profile.mobile),
-  });
-  if (profile.hasTouch) {
-    await cdp.send('Emulation.setTouchEmulationEnabled', {
-      enabled: true,
-      maxTouchPoints: 5,
-    });
-  }
-
-  const url = `${BASE_URL}${profile.path}`;
-  await cdp.send('Page.navigate', { url });
-
-  const start = Date.now();
-  let state = null;
-  const maxWaitMs = profile.isHtmlFallback ? 10000 : 75000;
-
-  while (Date.now() - start < maxWaitMs) {
-    await sleep(1000);
-    const evalRes = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      awaitPromise: true,
-      expression: EVAL_STATE_EXPR,
-    });
-    state = evalRes?.result?.value;
-    if (profile.isHtmlFallback) {
-      if (state && state.readyState === 'complete' && state.bodyTextLen > 200) break;
-    } else {
-      const init = state?.webizen?.__webizenNativeInit;
-      const upload = state?.webizen?.__webizenNativeUpload;
-      const ewmState = state?.webizen?.__webizenEwmState;
-      const failed = init?.state === 'error' || init?.state === 'failed';
-      const firstPaintDone = Boolean(upload?.uploaded) && init?.state === 'ready';
-      const catchmentSettled = Boolean(ewmState && (ewmState.streaming_phase === 'active' || ewmState.streamed_species_count > 0 || ewmState.catchment_terrain_active));
-      if (failed || (firstPaintDone && catchmentSettled)) {
-        await sleep(2500);
-        break;
-      }
-      if (firstPaintDone && Date.now() - start > 55000) {
-        await sleep(3000);
-        break;
-      }
-    }
-  }
-
-  if (!profile.isHtmlFallback) {
-    // Dismiss intro loader if still visible
-    await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = Array.from(document.querySelectorAll('button')).find(b => /skip to the world/i.test(b.textContent || ''));
-        if (btn && btn.offsetParent !== null) { btn.click(); return true; }
-        return false;
-      })()`,
-    });
-    await sleep(2000);
-    const finalEval = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      awaitPromise: true,
-      expression: EVAL_STATE_EXPR,
-    });
-    state = finalEval?.result?.value;
-  }
-
-  const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-  const pngPath = path.join(EVIDENCE_DIR, `${profile.id}.png`);
-  fs.writeFileSync(pngPath, Buffer.from(shot.data, 'base64'));
-
-  const bonusCaptures = [];
-  if (profile.runBonusInteractive) {
-    // Bonus 1: Click Rhizosphere X-Ray
-    const rhizoClick = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = Array.from(document.querySelectorAll('button')).find(b => /rhizosphere/i.test(b.textContent || ''));
-        if (btn) { btn.click(); return { clicked: true, label: btn.textContent.trim() }; }
-        return { clicked: false };
-      })()`,
-    });
-    await sleep(2000);
-    const rhizoShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const rhizoPath = path.join(EVIDENCE_DIR, 'profile5-rhizosphere-xray.png');
-    fs.writeFileSync(rhizoPath, Buffer.from(rhizoShot.data, 'base64'));
-    const rhizoState = (await cdp.send('Runtime.evaluate', { returnByValue: true, expression: EVAL_STATE_EXPR }))?.result?.value;
-    bonusCaptures.push({
-      id: 'profile5-rhizosphere-xray',
-      action: rhizoClick?.result?.value,
-      screenshot: rhizoPath,
-      statusText: rhizoState?.statusText,
-      ewmState: rhizoState?.webizen?.__webizenEwmState,
-    });
-
-    // Bonus 2: Open Places first, then open Field Guide drawer (verifying Places auto-collapses)
-    await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const obs = Array.from(document.querySelectorAll('button')).find(b => /^observe$/i.test((b.textContent || '').trim()));
-        if (obs) obs.click();
-        const ep = Array.from(document.querySelectorAll('button')).find(b => /^(explore )?places$/i.test((b.textContent || '').trim()));
-        if (ep && ep.getAttribute('aria-expanded') !== 'true') ep.click();
-      })()`,
-    });
-    await sleep(600);
-    const fgClick = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = Array.from(document.querySelectorAll('button')).find(b => /field guide|discovered/i.test(b.textContent || ''));
-        if (btn) { btn.click(); return { clicked: true, label: btn.textContent.trim() }; }
-        return { clicked: false };
-      })()`,
-    });
-    await sleep(1500);
-    const fgShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const fgPath = path.join(EVIDENCE_DIR, 'profile6-field-guide.png');
-    fs.writeFileSync(fgPath, Buffer.from(fgShot.data, 'base64'));
-    const fgState = (await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const ep = Array.from(document.querySelectorAll('button')).find(b => /^(explore )?places$/i.test((b.textContent || '').trim()));
-        return {
-          explorePlacesExpanded: ep ? ep.getAttribute('aria-expanded') : null,
-          statusText: document.getElementById('native-world-status')?.textContent || null,
-        };
-      })()`,
-    }))?.result?.value;
-    bonusCaptures.push({
-      id: 'profile6-field-guide',
-      action: fgClick?.result?.value,
-      screenshot: fgPath,
-      explorePlacesExpanded: fgState?.explorePlacesExpanded,
-      statusText: fgState?.statusText,
-    });
-
-    // Bonus 3 (Profile 7): Close Field Guide, click #native-mode-drive (or press F), throttle+steer, capture Vehicle HUD
-    await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const fg = Array.from(document.querySelectorAll('button')).find(b => /field guide|discovered/i.test(b.textContent || ''));
-        if (fg && fg.getAttribute('aria-expanded') === 'true') fg.click();
-      })()`,
-    });
-    await sleep(400);
-    const driveClick = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = document.getElementById('native-mode-drive') || Array.from(document.querySelectorAll('button')).find(b => /drive/i.test(b.textContent || ''));
-        if (btn) { btn.click(); return { clicked: true, id: btn.id, label: (btn.textContent || '').trim() }; }
-        return { clicked: false };
-      })()`,
-    });
-    await sleep(600);
-    // Focus canvas and dispatch short throttle (W) + steer (D) input
-    await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const c = document.getElementById('native-world');
-        if (c) c.focus();
-      })()`,
-    });
-    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
-    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'd', code: 'KeyD', windowsVirtualKeyCode: 68 });
-    await sleep(1600);
-    const driveShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const drivePath = path.join(EVIDENCE_DIR, 'profile7-drive-passat-hud.png');
-    fs.writeFileSync(drivePath, Buffer.from(driveShot.data, 'base64'));
-    const driveState = (await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const cluster = document.getElementById('native-vehicle-cluster');
-        return {
-          clusterPresent: Boolean(cluster),
-          clusterHidden: cluster ? cluster.hidden : null,
-          clusterText: cluster ? (cluster.innerText || '').trim().slice(0, 400) : null,
-          vehicleState: window.__webizenVehicleState ? JSON.parse(JSON.stringify(window.__webizenVehicleState)) : null,
-          characterState: window.__webizenCharacterState ? JSON.parse(JSON.stringify(window.__webizenCharacterState)) : null,
-          ewmState: window.__webizenEwmState ? JSON.parse(JSON.stringify(window.__webizenEwmState)) : null,
-        };
-      })()`,
-    }))?.result?.value;
-    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'd', code: 'KeyD', windowsVirtualKeyCode: 68 });
-    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87 });
-    bonusCaptures.push({
-      id: 'profile7-drive-passat-hud',
-      action: driveClick?.result?.value,
-      screenshot: drivePath,
-      ...driveState,
-    });
-
-    // Bonus 4 (Profile 8): Exit Drive Mode, open #native-stats-toggle, wait for 4 Hz telemetry tick, capture Stats Panel
-    await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const obs = Array.from(document.querySelectorAll('button')).find(b => /^observe$/i.test((b.textContent || '').trim()));
-        if (obs) obs.click();
-      })()`,
-    });
-    await sleep(400);
-    const statsClick = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = document.getElementById('native-stats-toggle') || Array.from(document.querySelectorAll('button')).find(b => /^stats$/i.test((b.textContent || '').trim()));
-        if (btn) { btn.click(); return { clicked: true, id: btn.id, label: (btn.textContent || '').trim() }; }
-        return { clicked: false };
-      })()`,
-    });
-    await sleep(1000);
-    const statsShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const statsPath = path.join(EVIDENCE_DIR, 'profile8-stats-panel.png');
-    fs.writeFileSync(statsPath, Buffer.from(statsShot.data, 'base64'));
-    const statsState = (await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const drawer = document.getElementById('native-stats-drawer');
-        return {
-          drawerPresent: Boolean(drawer),
-          drawerHidden: drawer ? drawer.hidden : null,
-          drawerText: drawer ? (drawer.innerText || '').trim().slice(0, 600) : null,
-          streamStats: window.__webizenStreamStats ? JSON.parse(JSON.stringify(window.__webizenStreamStats)) : null,
-        };
-      })()`,
-    }))?.result?.value;
-    bonusCaptures.push({
-      id: 'profile8-stats-panel',
-      action: statsClick?.result?.value,
-      screenshot: statsPath,
-      ...statsState,
-    });
-
-    // Bonus 5 (Profile 9): Click #native-debug-toggle, verify Stats auto-collapses, test __webizenDebug API + evictLru()
-    const debugClick = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const btn = document.getElementById('native-debug-toggle') || Array.from(document.querySelectorAll('button')).find(b => /^debug$/i.test((b.textContent || '').trim()));
-        if (btn) { btn.click(); return { clicked: true, id: btn.id, label: (btn.textContent || '').trim() }; }
-        return { clicked: false };
-      })()`,
-    });
-    await sleep(800);
-    const debugApi = (await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const statsDrawer = document.getElementById('native-stats-drawer');
-        const debugDrawer = document.getElementById('native-debug-drawer');
-        const dbg = window.__webizenDebug;
-        const beforeStats = window.__webizenStreamStats ? JSON.parse(JSON.stringify(window.__webizenStreamStats)) : null;
-        let snapshotKeys = null;
-        let logCalled = false;
-        let evictRes = null;
-        if (dbg) {
-          try {
-            const snap = dbg.snapshot();
-            snapshotKeys = snap ? Object.keys(snap) : null;
-          } catch (e) { snapshotKeys = ['err:' + e]; }
-          try { dbg.log(); logCalled = true; } catch {}
-          try { evictRes = dbg.evictLru(); } catch (e) { evictRes = 'err:' + e; }
-        }
-        const afterStats = window.__webizenStreamStats ? JSON.parse(JSON.stringify(window.__webizenStreamStats)) : null;
-        return {
-          statsAutoCollapsed: statsDrawer ? statsDrawer.hidden : null,
-          debugDrawerPresent: Boolean(debugDrawer),
-          debugDrawerHidden: debugDrawer ? debugDrawer.hidden : null,
-          debugDrawerText: debugDrawer ? (debugDrawer.innerText || '').trim().slice(0, 600) : null,
-          hasDebugApi: Boolean(dbg),
-          snapshotKeys,
-          logCalled,
-          evictRes,
-          beforeEvicted: beforeStats?.total_evicted_out ?? null,
-          afterEvicted: afterStats?.total_evicted_out ?? null,
-          afterStats,
-        };
-      })()`,
-    }))?.result?.value;
-    await sleep(600);
-    const debugShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const debugPath = path.join(EVIDENCE_DIR, 'profile9-debug-drawer.png');
-    fs.writeFileSync(debugPath, Buffer.from(debugShot.data, 'base64'));
-    bonusCaptures.push({
-      id: 'profile9-debug-drawer',
-      action: debugClick?.result?.value,
-      screenshot: debugPath,
-      ...debugApi,
-    });
-  }
-
-  cdp.close();
   try {
-    await fetch(`http://127.0.0.1:${CDP_PORT}/json/close/${target.id}`);
-  } catch {}
+    const context = await browser.newContext(contextOptions);
+    const page = await context.newPage();
 
-  return {
-    profile: profile.id,
-    name: profile.name,
-    url,
-    viewport: `${profile.width}x${profile.height}`,
-    mobile: Boolean(profile.mobile),
-    hasTouch: Boolean(profile.hasTouch),
-    elapsedMs: Date.now() - start,
-    screenshot: pngPath,
-    state,
-    bonusCaptures,
-    consoleLogs,
-    exceptions,
-    httpErrors,
-    failedRequests,
-  };
+    page.on("console", (msg) => {
+      consoleLogs.push({ type: msg.type(), text: msg.text() });
+    });
+    page.on("pageerror", (err) => {
+      pageErrors.push(String(err));
+    });
+    page.on("response", (res) => {
+      const u = res.url();
+      const entry = {
+        url: u.startsWith(baseUrl) ? u.slice(baseUrl.length) || "/" : u,
+        status: res.status(),
+        contentRange: res.headers()["content-range"] || null,
+        acceptRanges: res.headers()["accept-ranges"] || null,
+      };
+      allResponses.push(entry);
+      if (entry.status >= 400) {
+        httpErrors.push(entry);
+      }
+    });
+
+    const targetUrl = `${baseUrl}/?ewm=1&backend=${encodeURIComponent(requestedBackend)}`;
+    await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+
+    await page.waitForFunction(
+      () => {
+        const w = window.__webizenNativeWorld;
+        if (!w) return false;
+        if (w.error) return true;
+        const activeBackend = w.backend || w.renderer || null;
+        const frames = Number(w.webgl2?.framesRendered ?? w.frames ?? w.frame_timing?.sample_count ?? 0);
+        const meshes = Number(w.webgl2?.meshesUploaded ?? w.upload?.assets_loaded ?? 0);
+        const placements = Number(
+          w.webgl2?.placementsSubmitted ?? w.instances?.source_instances ?? w.upload?.parts?.length ?? 0
+        );
+        if (activeBackend === "webgl2") {
+          return frames >= 4 && meshes > 0 && placements > 0;
+        }
+        if (activeBackend === "webgpu") {
+          return frames >= 4 && meshes > 0;
+        }
+        return false;
+      },
+      { timeout: 60000 }
+    );
+
+    await page.waitForTimeout(1000);
+
+    // 1. Capture BEFORE-input canvas PNG
+    const beforeStem = screenshotName.replace(/\.png$/i, "-before.png");
+    const beforePath = path.join(EVIDENCE_DIR, beforeStem);
+    const beforeBuf = await page.screenshot({ path: beforePath, fullPage: false });
+    const beforeStats = analyzePngBuffer(beforeBuf, `${name}:before`);
+
+    // 2. Dispatch genuine camera + locomotion/vehicle input on #native-world
+    await page.locator("#native-world").focus();
+    await page.keyboard.down("ArrowRight");
+    await page.keyboard.down("w");
+    await page.mouse.move(720, 450);
+    await page.mouse.down();
+    await page.mouse.move(880, 410, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(900);
+    await page.keyboard.up("w");
+    await page.keyboard.up("ArrowRight");
+    await page.waitForTimeout(500);
+
+    // 3. Capture AFTER-input canvas PNG and verify diff_ratio >= threshold (GATE-04)
+    const afterPath = path.join(EVIDENCE_DIR, screenshotName);
+    const afterBuf = await page.screenshot({ path: afterPath, fullPage: false });
+    const screenshotStats = analyzePngBuffer(afterBuf, `${name}:after`);
+    const diff_ratio = Number(computePngBufferDiffRatio(beforeBuf, afterBuf).toFixed(5));
+
+    // 4. Exercise LRU eviction contract: afterEvicted > beforeEvicted (GATE-04)
+    const eviction = await page.evaluate(() => {
+      const w = window.__webizenNativeWorld || {};
+      const ewm = window.__webizenEwm || {};
+      const g2 = window.__webizenWebGl2State || {};
+      const readCount = () =>
+        Number(
+          w.evicted_count ??
+            w.ewm_evicted_total ??
+            ewm.evictedCount ??
+            g2.evictedCount ??
+            w.webgl2?.evictedCount ??
+            0
+        );
+      const beforeEvicted = readCount();
+      const evictFn =
+        (typeof w.evictLru === "function" && (() => w.evictLru())) ||
+        (typeof ewm.evictLru === "function" && (() => ewm.evictLru())) ||
+        (typeof g2.evictLru === "function" && (() => g2.evictLru())) ||
+        null;
+      let invokedReturn = null;
+      if (evictFn) {
+        invokedReturn = evictFn();
+      }
+      const afterEvicted = Number(
+        typeof invokedReturn === "number" && invokedReturn > beforeEvicted
+          ? invokedReturn
+          : readCount()
+      );
+      return {
+        supported: Boolean(evictFn),
+        beforeEvicted,
+        afterEvicted,
+      };
+    });
+
+    let mobileChecks = null;
+    if (interactMobile) {
+      mobileChecks = await page.evaluate(() => {
+        const joy = document.getElementById("native-touch-joystick");
+        const bar = document.getElementById("native-mode-bar");
+        const canvas = document.getElementById("native-world");
+        return {
+          hasTouchJoystick: Boolean(joy),
+          hasModeBar: Boolean(bar),
+          canvasRect: canvas ? canvas.getBoundingClientRect().toJSON() : null,
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+        };
+      });
+    }
+
+    const state = await page.evaluate(() => {
+      const w = window.__webizenNativeWorld || null;
+      const g = window.__webizenGraphics || w?.graphics_initialisation || null;
+      const webgl2State = window.__webizenWebGl2State || null;
+      const selected_backend = w?.backend || w?.renderer || null;
+      const meshesUploaded = Number(w?.webgl2?.meshesUploaded ?? w?.upload?.assets_loaded ?? 0);
+      const placementsSubmitted = Number(
+        w?.webgl2?.placementsSubmitted ?? w?.instances?.source_instances ?? w?.upload?.parts?.length ?? 0
+      );
+      const framesRendered = Number(w?.webgl2?.framesRendered ?? w?.frames ?? w?.frame_timing?.sample_count ?? 0);
+      return {
+        error: w?.error || null,
+        selected_backend,
+        backend: selected_backend,
+        tier: w?.graphics_tier || w?.device_tier || g?.tier || null,
+        reason: g?.reason || null,
+        ewmStreaming: w?.ewm_streaming ?? null,
+        ewmCacheName: w?.ewm_cache_name ?? null,
+        ewmAdmittedTotal: w?.ewm_admitted_total ?? w?.upload?.assets_loaded ?? null,
+        ewmFirstPaintIds: Array.isArray(w?.ewm_first_paint_ids) ? w.ewm_first_paint_ids.length : null,
+        webgl2:
+          w?.webgl2 ||
+          (selected_backend === "webgl2"
+            ? { meshesUploaded, placementsSubmitted, framesRendered }
+            : null),
+        webgl2MeshCount: webgl2State ? webgl2State.meshes.size : meshesUploaded,
+        webgl2PlacementCount: webgl2State ? webgl2State.placements.length : placementsSubmitted,
+        frameSamples: w?.frame_timing?.sample_count ?? framesRendered,
+        ewmCatchment: w?.ewm_catchment || null,
+      };
+    });
+
+    const errorConsoles = consoleLogs.filter((c) => c.type === "error");
+    const errorConsoleCount = errorConsoles.length;
+    const selected_backend = state.selected_backend;
+    const requested_backend = requestedBackend;
+
+    // Strict fail-closed assertions (GATE-01, GATE-02, GATE-04, MOCK-07..10, ENF-03, ENF-05)
+    assert.ok(
+      !state.error,
+      `[${name}] window.__webizenNativeWorld.error reported fatal failure: ${state.error}`
+    );
+    bump();
+    assert.deepEqual(pageErrors, [], `[${name}] uncaught page errors: ${pageErrors.join("; ")}`);
+    bump();
+    assert.equal(
+      errorConsoleCount,
+      0,
+      `[${name}] console.error count=${errorConsoleCount}: ${JSON.stringify(errorConsoles.slice(0, 5))}`
+    );
+    bump();
+    assert.equal(
+      httpErrors.length,
+      0,
+      `[${name}] HTTP >= 400 responses: ${JSON.stringify(httpErrors.slice(0, 10))}`
+    );
+    bump();
+    assert.equal(
+      selected_backend,
+      requested_backend,
+      `[${name}] selected_backend (${selected_backend}) !== requested_backend (${requested_backend})`
+    );
+    bump();
+
+    assertRealRenderedScene(`${name}:before`, beforeStats, bump);
+    assertRealRenderedScene(`${name}:after`, screenshotStats, bump);
+
+    assert.ok(
+      diff_ratio >= DIFF_RATIO_THRESHOLD,
+      `[${name}] post-input framebuffer diff_ratio (${diff_ratio}) < ${DIFF_RATIO_THRESHOLD}`
+    );
+    bump();
+
+    assert.equal(
+      eviction.supported,
+      true,
+      `[${name}] evictLru() hook missing on active runtime`
+    );
+    bump();
+    assert.ok(
+      eviction.afterEvicted > eviction.beforeEvicted,
+      `[${name}] evictLru() did not advance evicted count (${eviction.beforeEvicted} -> ${eviction.afterEvicted})`
+    );
+    bump();
+
+    if (requested_backend === "webgl2") {
+      assert.ok(
+        (state.webgl2?.meshesUploaded ?? 0) > 0,
+        `[${name}] meshesUploaded === 0 on WebGL2 profile (MOCK-07)`
+      );
+      bump();
+      assert.ok(
+        (state.webgl2?.placementsSubmitted ?? 0) > 0,
+        `[${name}] placementsSubmitted === 0 on WebGL2 profile (MOCK-07)`
+      );
+      bump();
+    } else {
+      assert.ok((state.frameSamples ?? 0) >= 4, `[${name}] expected >= 4 WebGPU frames`);
+      bump();
+    }
+
+    const status206 = allResponses.filter((r) => r.status === 206).length;
+    const status200 = allResponses.filter((r) => r.status === 200).length;
+
+    return {
+      profile: name,
+      requested_backend,
+      ...state,
+      diff_ratio,
+      eviction,
+      mobileChecks,
+      beforeScreenshot: beforeStem,
+      screenshot: screenshotName,
+      screenshotStats,
+      networkSummary: {
+        totalTracked: allResponses.length,
+        status200,
+        status206,
+        httpErrors,
+      },
+      pageErrors,
+      errorConsoleCount,
+      errorConsoleSamples: errorConsoles.slice(0, 10),
+      assertions_passed: assertionsPassed,
+    };
+  } finally {
+    await browser.close();
+  }
 }
 
 async function main() {
-  const httpCheck = await checkHttpEndpoints();
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'webizen-qa-chrome-'));
-  const chromeArgs = [
-    ...(HEADLESS ? ['--headless=new'] : []),
-    `--remote-debugging-port=${CDP_PORT}`,
-    `--user-data-dir=${userDataDir}`,
-    '--enable-unsafe-webgpu',
-    '--ignore-gpu-blocklist',
-    '--use-angle=d3d11',
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--disable-background-timer-throttling',
-    '--window-size=1280,720',
-    'about:blank',
-  ];
+  fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
+  const port = Number(process.env.WEBIZEN_EWM_V2_PORT || (await reserveEphemeralPort()));
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const serverArgs = [path.join(ROOT, "tooling", "world_server.py"), "--port", String(port)];
+  if (process.env.WEBIZEN_WITH_SYNTH !== "1") {
+    serverArgs.push("--static-only");
+  }
+  const server = spawn(resolvePythonCommand(), serverArgs, {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 
-  const chrome = spawn(CHROME_PATH, chromeArgs, { stdio: 'ignore' });
-  let browserVersion = null;
-  const profiles = [
-    {
-      id: 'profile1-desktop-webgpu',
-      name: 'Desktop WebGPU (TierA)',
-      path: '/?ewm=1',
-      width: 1280,
-      height: 720,
-      deviceScaleFactor: 1,
-      mobile: false,
-      hasTouch: false,
-      runBonusInteractive: true,
-    },
-    {
-      id: 'profile2-desktop-webgl2',
-      name: 'Desktop WebGL2 Forced (TierB)',
-      path: '/?ewm=1&backend=webgl2',
-      width: 1280,
-      height: 720,
-      deviceScaleFactor: 1,
-      mobile: false,
-      hasTouch: false,
-    },
-    {
-      id: 'profile3-mobile-webgl2-touch',
-      name: 'Mobile WebGL2 Touch Emulation (TierC)',
-      path: '/?ewm=1&backend=webgl2',
-      width: 390,
-      height: 844,
-      deviceScaleFactor: 2,
-      mobile: true,
-      hasTouch: true,
-    },
-    {
-      id: 'profile4-html-reading-fallback',
-      name: 'HTML No-GPU Reading Fallback',
-      path: '/publication/reading.html',
-      width: 1280,
-      height: 720,
-      deviceScaleFactor: 1,
-      mobile: false,
-      hasTouch: false,
-      isHtmlFallback: true,
-    },
-  ];
+  let serverStderr = "";
+  server.stderr.on("data", (d) => {
+    serverStderr += d.toString();
+  });
 
-  const results = [];
   try {
-    browserVersion = await waitForCdp(CDP_PORT);
-    for (const p of profiles) {
-      console.log(`Running ${p.id}...`);
-      const res = await runProfile(p);
-      results.push(res);
-      console.log(`Done ${p.id} in ${res.elapsedMs}ms -> ${res.screenshot}`);
-      for (const b of res.bonusCaptures || []) {
-        console.log(`  Bonus ${b.id} -> ${b.screenshot} (${JSON.stringify(b.action)})`);
-      }
+    await waitForHttpReady(baseUrl, 20000);
+
+    // 1. Desktop WebGPU (Vulkan / Lavapipe fallback; strict selected_backend === "webgpu")
+    const p1 = await runProfile({
+      name: "desktop-webgpu",
+      baseUrl,
+      requestedBackend: "webgpu",
+      launchArgs: WEBGPU_LAUNCH_ARGS,
+      launchEnv: webgpuLaunchEnv(),
+      contextOptions: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+      screenshotName: "01-desktop-webgpu.png",
+    });
+
+    // 2. Desktop Forced WebGL2 (`--disable-features=WebGPU` + `&backend=webgl2`)
+    const p2 = await runProfile({
+      name: "desktop-webgl2",
+      baseUrl,
+      requestedBackend: "webgl2",
+      launchArgs: WEBGL2_LAUNCH_ARGS,
+      launchEnv: { ...process.env },
+      contextOptions: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+      screenshotName: "02-desktop-webgl2.png",
+    });
+
+    // 3. Mobile Emulation Forced WebGL2 (390x844, DPR 2, hasTouch: true)
+    const p3 = await runProfile({
+      name: "mobile-webgl2",
+      baseUrl,
+      requestedBackend: "webgl2",
+      launchArgs: WEBGL2_LAUNCH_ARGS,
+      launchEnv: { ...process.env },
+      contextOptions: {
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+        userAgent:
+          "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+      },
+      screenshotName: "03-mobile-webgl2.png",
+      interactMobile: true,
+    });
+
+    const totalAssertions = p1.assertions_passed + p2.assertions_passed + p3.assertions_passed;
+    assert.ok(totalAssertions >= 1, "Expected assertions_passed >= 1");
+
+    const report = {
+      schema: "webizen.ewm-v2.dual-backend-receipt/v1",
+      timestamp: new Date().toISOString(),
+      serverUrl: baseUrl,
+      assertions_passed: totalAssertions,
+      profiles: [p1, p2, p3],
+    };
+    const outPath = path.join(EVIDENCE_DIR, "telemetry.json");
+    fs.writeFileSync(outPath, JSON.stringify(report, null, 2));
+    console.log("Wrote telemetry to", outPath);
+    for (const p of report.profiles) {
+      console.log(
+        `[${p.profile}] backend=${p.selected_backend} diff=${p.diff_ratio} evicted=${p.eviction.beforeEvicted}->${p.eviction.afterEvicted} assertions=${p.assertions_passed} 206=${p.networkSummary.status206}`
+      );
     }
   } finally {
-    try {
-      chrome.kill();
-    } catch {}
-    await sleep(500);
-    try {
-      fs.rmSync(userDataDir, { recursive: true, force: true });
-    } catch {}
+    server.kill("SIGTERM");
+    if (serverStderr) {
+      fs.writeFileSync(path.join(EVIDENCE_DIR, "server-stderr.log"), serverStderr.slice(-16000));
+    }
   }
-
-  const report = {
-    timestamp: new Date().toISOString(),
-    baseUrl: BASE_URL,
-    headless: HEADLESS,
-    browser: browserVersion,
-    httpChecks: httpCheck,
-    profiles: results,
-  };
-  const outJson = path.join(EVIDENCE_DIR, 'telemetry.json');
-  fs.writeFileSync(outJson, JSON.stringify(report, null, 2));
-  console.log(`Saved telemetry to ${outJson}`);
 }
 
 main().catch((err) => {
-  console.error(err);
-  process.exit(1);
+  console.error("EWM v2 dual-backend verification failed:", err);
+  process.exitCode = 1;
 });

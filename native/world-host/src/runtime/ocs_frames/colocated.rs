@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! OCS co-located Physical Earth + Noosphere infosphere stack and hierarchy mapping.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
@@ -9,7 +10,25 @@ use vibe::cosmic::colocated::{CoLocatedLayer, CoLocatedStack};
 use vibe::cosmic::grounding::GroundingStatus;
 use vibe::cosmic::transforms::Geodetic;
 use vibe::cosmic::usri::RealmClass;
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;
+
+#[cfg(target_arch = "wasm32")]
+type ColocatedError = JsValue;
+#[cfg(not(target_arch = "wasm32"))]
+type ColocatedError = &'static str;
+
+#[inline]
+fn colocated_err(msg: &'static str) -> ColocatedError {
+    #[cfg(target_arch = "wasm32")]
+    {
+        JsValue::from_str(msg)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        msg
+    }
+}
 
 pub fn physical_usri(place: &Place) -> Option<&str> {
     Some(place.usri.as_str())
@@ -47,30 +66,30 @@ fn geodetic_from_place(place: &Place) -> Option<Geodetic> {
 }
 
 /// Catalog-backed stack: Physical Earth base plus a Noosphere infosphere layer.
-pub fn colocated_stack(place: &Place) -> Result<CoLocatedStack, JsValue> {
+pub fn colocated_stack(place: &Place) -> Result<CoLocatedStack, ColocatedError> {
     if realm_class(&place.realm_class) != Some(RealmClass::Physical) {
-        return Err(JsValue::from_str("EWM place realm_class must be physical"));
+        return Err(colocated_err("EWM place realm_class must be physical"));
     }
-    let usri = physical_usri(place).ok_or_else(|| JsValue::from_str("EWM place missing usri"))?;
+    let usri = physical_usri(place).ok_or_else(|| colocated_err("EWM place missing usri"))?;
     if usri != "urn:omni:v1:physical:observable:standard:earth:wgs84" {
-        return Err(JsValue::from_str("EWM physical USRI must be WGS84 Earth"));
+        return Err(colocated_err("EWM physical USRI must be WGS84 Earth"));
     }
     let geo = geodetic_from_place(place)
-        .ok_or_else(|| JsValue::from_str("EWM place bbox_wsen is required for OCS frames"))?;
+        .ok_or_else(|| colocated_err("EWM place bbox_wsen is required for OCS frames"))?;
     let mut base = CoLocatedLayer::physical_base(geo);
     base.usri = usri.into();
     let mut stack = CoLocatedStack::new(base);
     let layer = infosphere_layer(place)
-        .ok_or_else(|| JsValue::from_str("EWM place needs a Noosphere infosphere layer"))?;
+        .ok_or_else(|| colocated_err("EWM place needs a Noosphere infosphere layer"))?;
     if realm_class(&layer.realm_class) != Some(RealmClass::Noosphere) {
-        return Err(JsValue::from_str("Infosphere realm_class must be noosphere"));
+        return Err(colocated_err("Infosphere realm_class must be noosphere"));
     }
     let _grounding = infosphere_grounding(layer)
-        .ok_or_else(|| JsValue::from_str("Infosphere grounding must be EmpiricallyAnchored"))?;
+        .ok_or_else(|| colocated_err("Infosphere grounding must be EmpiricallyAnchored"))?;
     if layer.realm_class.eq_ignore_ascii_case("cyber")
         || layer.usri.split(':').any(|part| part.eq_ignore_ascii_case("cyber"))
     {
-        return Err(JsValue::from_str(
+        return Err(colocated_err(
             "Infosphere layer uses RealmClass::Noosphere on a public place IRI",
         ));
     }
@@ -86,7 +105,7 @@ pub fn colocated_stack(place: &Place) -> Result<CoLocatedStack, JsValue> {
         is_physical_base: false,
     });
     if stack.layers.len() < 2 {
-        return Err(JsValue::from_str(
+        return Err(colocated_err(
             "Infosphere layer was not co-located on the physical base",
         ));
     }

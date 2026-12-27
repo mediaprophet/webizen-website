@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! 64-byte GPU uniform/instance layouts, cold-boot 30 cm grid synthesis, and `M64StrataCell` helpers.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
@@ -197,7 +198,7 @@ pub fn seam_blend_weight_cpu(
     let x = ((edge_dist_uv + jitter) + half_width) / (2.0 * half_width);
     let t = x.clamp(0.0, 1.0);
     let smooth = t * t * (3.0 - 2.0 * t);
-    0.5 * (1.0 - smooth)
+    1.0 - smooth
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

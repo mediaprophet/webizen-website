@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 from pathlib import Path
 import argparse
 import hashlib
@@ -6,12 +6,14 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WORKSPACE_ROOT = ROOT.parent
+MAX_STATIC_BYTES = 25 * 1024 * 1024
 
 
 def sha(p: Path) -> str:
@@ -43,7 +45,18 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--output", type=Path, default=ROOT / "site/pkg/native-world")
 parser.add_argument("--bindgen", type=Path, required=True)
 parser.add_argument("--local-preview", action="store_true")
+parser.add_argument("--gate", action="store_true", help="Enforce strict release/CI gate invariants")
 a = parser.parse_args()
+
+is_ci_or_gate = (
+    a.gate
+    or os.environ.get("CI", "").lower() in ("1", "true")
+    or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+    or os.environ.get("WEBIZEN_RELEASE_GATE", "") == "1"
+)
+if a.local_preview and is_ci_or_gate:
+    print("ERROR: --local-preview is forbidden for CI, gate, and release receipts (GATE-08).", file=sys.stderr)
+    raise SystemExit(2)
 
 files = []
 for name in [
@@ -53,8 +66,26 @@ for name in [
     "webizen_world_bg.wasm.d.ts",
 ]:
     f = a.output / name
-    files.append({"path": rel_posix(f), "bytes": f.stat().st_size, "sha256": sha(f)})
-assert files[1]["bytes"] < 32 * 1024 * 1024
+    if not f.is_file():
+        print(f"ERROR: missing served output artifact {f}", file=sys.stderr)
+        raise SystemExit(1)
+    raw_bytes = f.read_bytes()
+    size = len(raw_bytes)
+    if size >= MAX_STATIC_BYTES:
+        print(
+            f"ERROR: static artifact {rel_posix(f)} ({size} B) exceeds < 25 MiB Cloudflare limit ({MAX_STATIC_BYTES} B)",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    files.append({"path": rel_posix(f), "bytes": size, "sha256": hashlib.sha256(raw_bytes).hexdigest()})
+
+for static_path in sorted((ROOT / "site").rglob("*")):
+    if static_path.is_file() and static_path.stat().st_size >= MAX_STATIC_BYTES:
+        print(
+            f"ERROR: static site file {rel_posix(static_path)} ({static_path.stat().st_size} B) is >= 25 MiB ({MAX_STATIC_BYTES} B)",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
 
 native_root = ROOT / "native"
 native_rs = sorted(
@@ -132,24 +163,16 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c"
+    "WEBIZEN_ETALON_REV", "e0f119916f502fce00786ebaa9516d675bf77478"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(
     ["git", "-C", str(etalon_root), "rev-parse", "HEAD"], text=True
 ).strip()
-if not a.local_preview:
-    assert etalon_head == expected, f"Local etalon HEAD {etalon_head} must be {expected}"
-
-# cargo metadata --offline --filter-platform wasm32-unknown-unknown: 24 etalon/prism
-# provider crates. Git pin: source ends in #expected. Path patches: source is
-# null and manifest_path is under sibling etalon at that HEAD. Cargo.lock
-# git providers are 31 when unpatched; 0 when every etalon/prism package is a
-# path patch (source line dropped).
-if not a.local_preview:
-    assert len(raw_resolved) == 24, (
-        f"expected 24 wasm etalon/prism providers, got {len(raw_resolved)}"
-    )
+assert etalon_head == expected, f"Local etalon HEAD {etalon_head} must match pinned {expected}"
+assert len(raw_resolved) == 24, (
+    f"expected 24 wasm etalon/prism providers, got {len(raw_resolved)}"
+)
 
 
 def is_local_etalon(pkg) -> bool:
@@ -163,14 +186,9 @@ git_pinned = all(
 path_patched = all(
     (not p.get("source")) and is_local_etalon(p) for p in raw_resolved
 )
-if a.local_preview:
-    assert path_patched and any(
-        p["name"] == "etalon-render" for p in raw_resolved
-    ), "Local preview needs the checked-out Etalon providers"
-else:
-    assert git_pinned or path_patched, (
-        "Renderer family must resolve to git pin or local sibling mediaprophet/etalon path patches at that pin"
-    )
+assert git_pinned or path_patched, (
+    "Renderer family must resolve to git pin or local sibling mediaprophet/etalon path patches at that pin"
+)
 
 render_crate = Path(
     next(p["manifest_path"] for p in raw_resolved if p["name"] == "etalon-render")
@@ -298,10 +316,10 @@ def _to_yaml(v, indent=0) -> str:
 stale_json = a.output / "runtime-identity.json"
 if stale_json.exists():
     stale_json.unlink()
-(a.output / "runtime-identity.q42.yaml").write_text(
-    "%YAML 1.2\n---\n" + _to_yaml(identity) + "\n", encoding="utf-8"
-)
 if a.local_preview:
+    (a.output / "runtime-identity.local-preview.yaml").write_text(
+        "%YAML 1.2\n---\n" + _to_yaml(identity) + "\n", encoding="utf-8"
+    )
     print(
         json.dumps(
             {
@@ -309,10 +327,15 @@ if a.local_preview:
                 "wasm_sha256": files[1]["sha256"],
                 "etalon_revision": revision,
                 "qualification": "local-preview",
+                "preview_receipt": rel_posix(a.output / "runtime-identity.local-preview.yaml"),
             }
         )
     )
     raise SystemExit(0)
+
+(a.output / "runtime-identity.q42.yaml").write_text(
+    "%YAML 1.2\n---\n" + _to_yaml(identity) + "\n", encoding="utf-8"
+)
 
 result = {
     "schema": "webizen.native-world-build/v1",

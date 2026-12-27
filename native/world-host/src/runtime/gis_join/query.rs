@@ -1,10 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Scale-regime tile sizes, camera pose helpers, and catalog AABB overlap queries.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
+use super::super::catalog::{CatalogEntry, Place};
 #[cfg(target_arch = "wasm32")]
-use super::super::catalog::{Catalog, CatalogEntry, Place};
-#[cfg(target_arch = "wasm32")]
+use super::super::catalog::Catalog;
 use super::super::ocs_frames::ScaleRegime;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;
@@ -14,7 +15,6 @@ pub const TILE_METRES: f32 = 100.0;
 pub const MAX_WINDOW: usize = 64;
 
 /// Scale-aware tile edge length in metres for each OCS `ScaleRegime`.
-#[cfg(target_arch = "wasm32")]
 pub fn tile_size_for_regime(regime: ScaleRegime) -> f64 {
     match regime {
         ScaleRegime::LocalEnu => TILE_METRES as f64,
@@ -25,7 +25,6 @@ pub fn tile_size_for_regime(regime: ScaleRegime) -> f64 {
 }
 
 /// Scale-aware streaming/query radius in metres for each OCS `ScaleRegime`.
-#[cfg(target_arch = "wasm32")]
 pub fn radius_for_regime(regime: ScaleRegime) -> f64 {
     match regime {
         ScaleRegime::LocalEnu => DEFAULT_RADIUS_M as f64,
@@ -36,7 +35,6 @@ pub fn radius_for_regime(regime: ScaleRegime) -> f64 {
 }
 
 /// 64-bit floor-division tile index `(ix, iz)` for any OCS `ScaleRegime`.
-#[cfg(target_arch = "wasm32")]
 pub fn tile_xz_for_regime(x_m: f64, z_m: f64, regime: ScaleRegime) -> (i64, i64) {
     let tile = tile_size_for_regime(regime);
     ((x_m / tile).floor() as i64, (z_m / tile).floor() as i64)
@@ -70,7 +68,6 @@ pub fn place_from_catalog(catalog: &Catalog) -> Result<&Place, JsValue> {
     catalog.place()
 }
 
-#[cfg(target_arch = "wasm32")]
 pub fn bbox_wsen(place: &Place) -> [f64; 4] {
     place.bbox_wsen
 }
@@ -84,14 +81,12 @@ pub fn aabb_overlaps(min: [f32; 3], max: [f32; 3], pose: &CameraPose, radius: f3
     dx * dx + dz * dz <= radius * radius
 }
 
-#[cfg(target_arch = "wasm32")]
 pub fn tile_membership(entry: &CatalogEntry, pose: &CameraPose) -> bool {
     let (ix, iy) = tile_xz(pose.x, pose.z);
     entry.tiles.iter().any(|t| *t == (ix, iy))
 }
 
 /// Circle-vs-AABB (plus radius) or catalog tile membership of the camera target.
-#[cfg(target_arch = "wasm32")]
 pub fn entry_overlaps(entry: &CatalogEntry, pose: &CameraPose, radius: f32) -> bool {
     entry
         .aabb
@@ -102,7 +97,6 @@ pub fn entry_overlaps(entry: &CatalogEntry, pose: &CameraPose, radius: f32) -> b
 }
 
 /// Entries whose AABB (plus radius) or tile contains the camera target. Windowed to 64.
-#[cfg(target_arch = "wasm32")]
 pub fn overlapping_entries<'a>(
     entries: &'a [CatalogEntry],
     pose: &CameraPose,

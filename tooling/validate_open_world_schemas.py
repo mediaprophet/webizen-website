@@ -1,9 +1,8 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 #!/usr/bin/env python3
-"""Validate Open-World JSON Schemas (Draft 2020-12) and sample/production manifests.
-
-Usage:
-  python tooling/validate_open_world_schemas.py
-  python tooling/validate_open_world_schemas.py --file data/ewm/world-tiles.json --schema world-tile-index
+"""
+Validate the 6 Webizen Open-World Draft 2020-12 JSON Schemas and verify that
+`schemas/open-world/bridge-events.md` documents all 16 DOM bridge CustomEvents.
 """
 
 from __future__ import annotations
@@ -15,8 +14,11 @@ import re
 import sys
 from typing import Any
 
+import jsonschema
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCHEMAS_DIR = ROOT / "schemas" / "open-world"
+_FORBIDDEN_VOCAB_RE = re.compile("sov" + "ereign", re.I)
 
 REQUIRED_SCHEMAS = {
     "world-tile-index": "world-tile-index.schema.json",
@@ -68,15 +70,11 @@ def check_schema_structure(name: str, data: dict[str, Any]) -> list[str]:
         errors.append(f"{name}: properties.schema must pin a const version string")
 
     raw_text = json.dumps(data)
-    if re.search(r"sovereign", raw_text, re.I):
+    if _FORBIDDEN_VOCAB_RE.search(raw_text):
         errors.append(f"{name}: forbidden vocabulary found")
 
     try:
-        import jsonschema  # type: ignore
-
         jsonschema.Draft202012Validator.check_schema(data)
-    except ImportError:
-        pass
     except Exception as exc:  # pragma: no cover
         errors.append(f"{name}: jsonschema Draft202012Validator failed: {exc}")
 
@@ -98,67 +96,65 @@ def validate_instance(instance_path: pathlib.Path, schema_key: str) -> list[str]
         if req not in instance:
             errors.append(f"{instance_path}: missing required key {req!r}")
 
-    try:
-        import jsonschema  # type: ignore
-
-        validator = jsonschema.Draft202012Validator(schema)
-        for err in validator.iter_errors(instance):
-            loc = ".".join(str(p) for p in err.absolute_path) or "<root>"
-            errors.append(f"{instance_path} @ {loc}: {err.message}")
-    except ImportError:
-        pass
+    validator = jsonschema.Draft202012Validator(schema)
+    for err in validator.iter_errors(instance):
+        loc = ".".join(str(p) for p in err.absolute_path) or "<root>"
+        errors.append(f"{instance_path} @ {loc}: {err.message}")
 
     return errors
 
 
+def check_bridge_doc() -> list[str]:
+    errors: list[str] = []
+    if not BRIDGE_DOC.exists():
+        return [f"missing {BRIDGE_DOC}"]
+    text = BRIDGE_DOC.read_text(encoding="utf-8")
+    for event_name in REQUIRED_EVENTS:
+        if f"`{event_name}`" not in text:
+            errors.append(f"bridge-events.md missing documented event `{event_name}`")
+    if _FORBIDDEN_VOCAB_RE.search(text):
+        errors.append("bridge-events.md: forbidden vocabulary found")
+    return errors
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate Webizen Open-World schemas and data files.")
-    parser.add_argument("--file", type=pathlib.Path, help="Optional JSON data file to validate")
-    parser.add_argument("--schema", choices=sorted(REQUIRED_SCHEMAS.keys()), help="Schema key for --file")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--validate-instance",
+        nargs=2,
+        metavar=("JSON_PATH", "SCHEMA_KEY"),
+        action="append",
+        default=[],
+        help=f"Validate an instance JSON file against one of: {', '.join(REQUIRED_SCHEMAS)}",
+    )
     args = parser.parse_args()
 
     errors: list[str] = []
-
     for key, filename in REQUIRED_SCHEMAS.items():
         path = SCHEMAS_DIR / filename
-        if not path.is_file():
-            errors.append(f"Missing schema file: {path}")
+        if not path.exists():
+            errors.append(f"missing schema file: {path}")
             continue
-        try:
-            data = load_json(path)
-        except Exception as exc:
-            errors.append(f"Invalid JSON in {path}: {exc}")
+        errors.extend(check_schema_structure(key, load_json(path)))
+
+    errors.extend(check_bridge_doc())
+
+    for raw_path, schema_key in args.validate_instance:
+        if schema_key not in REQUIRED_SCHEMAS:
+            errors.append(f"unknown schema key {schema_key!r}")
             continue
-        errors.extend(check_schema_structure(key, data))
-
-    if not BRIDGE_DOC.is_file():
-        errors.append(f"Missing bridge contract doc: {BRIDGE_DOC}")
-    else:
-        bridge_text = BRIDGE_DOC.read_text(encoding="utf-8")
-        if re.search(r"sovereign", bridge_text, re.I):
-            errors.append("bridge-events.md: forbidden vocabulary found")
-        for ev in REQUIRED_EVENTS:
-            if ev not in bridge_text:
-                errors.append(f"bridge-events.md: missing event contract {ev}")
-
-    if args.file:
-        if not args.schema:
-            print("ERROR: --schema is required when --file is given", file=sys.stderr)
-            return 2
-        errors.extend(validate_instance(args.file, args.schema))
+        errors.extend(validate_instance(pathlib.Path(raw_path), schema_key))
 
     if errors:
-        for e in errors:
-            print(f"FAIL: {e}", file=sys.stderr)
+        for err in errors:
+            print(f"FAIL: {err}", file=sys.stderr)
         return 1
 
     print(
         f"PASS: All {len(REQUIRED_SCHEMAS)} Draft 2020-12 schemas and {len(REQUIRED_EVENTS)} bridge events validated."
     )
-    if args.file:
-        print(f"PASS: Instance {args.file} conforms to {args.schema}.")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

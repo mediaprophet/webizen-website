@@ -1,8 +1,12 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for OCS frame tree, Q42 merge, cosmic compass, and HEALPix/atmospheric layers.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::*;
+use super::colocated::*;
+use super::compass::*;
+use super::origin::*;
+use super::tree::*;
 use std::collections::BTreeMap;
 use vibe::cosmic::cb_usri::HierarchyLevel;
 
@@ -171,4 +175,95 @@ fn healpix_and_planetary_atmospheric_layers_match_ocs_v220() {
     assert!(h_g.starts_with("Gal l "));
     assert!(z_g.starts_with("OCS L9 · HPX #"));
     assert!(z_g.ends_with(" · Galactic"));
+}
+
+#[test]
+fn cosmos_taxi_and_orbital_q42_volumes_admit_into_poet_snapshot_and_merge_tree() {
+    use crate::runtime::knowledge::{self, QuinIndex, REL};
+    use qualia_core_db::vibe_host::PoetSnapshot;
+    use std::path::PathBuf;
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+    // 1. cosmos-catalog.q42 -> PoetSnapshot + OcsFrameTree merge
+    let cosmos_raw = std::fs::read(root.join("data/ewm/cosmos-catalog.q42")).expect("cosmos-catalog.q42");
+    let mut cosmos_host = PoetSnapshot::live();
+    let cosmos_quins = knowledge::admit(&mut cosmos_host, &cosmos_raw, "/data/ewm/cosmos-catalog.q42", "cosmos")
+        .expect("admit cosmos-catalog.q42");
+    assert!(cosmos_quins > 20);
+    let cosmos_idx = QuinIndex::from_host(&cosmos_host).expect("cosmos QuinIndex");
+    let mut tree = OcsFrameTree::default_webizen_cosmos();
+    tree.merge_from_quin_index(&cosmos_idx);
+    for (did, expected_usri) in [
+        ("did:q42:cosmos:sun", "urn:omni:v1:physical:observable:standard:sun:icrf"),
+        ("did:q42:cosmos:earth", "urn:omni:v1:physical:observable:standard:earth:wgs84"),
+        ("did:q42:cosmos:moon", "urn:omni:v1:physical:observable:standard:moon:icrf"),
+        ("did:q42:cosmos:mars", "urn:omni:v1:physical:observable:standard:mars:icrf"),
+        ("did:q42:cosmos:starman-roadster", "urn:omni:v1:physical:observable:standard:sol:starman-roadster"),
+    ] {
+        let node = tree.get(did).unwrap_or_else(|| panic!("missing {did} in merged OcsFrameTree"));
+        assert_eq!(node.usri, expected_usri);
+    }
+
+    // 2. taxi-park.q42 -> EnhancementFragment sidecar without firstPaint mutation
+    let taxi_raw = std::fs::read(root.join("data/ewm/space-camp/taxi-park.q42")).expect("taxi-park.q42");
+    let mut taxi_host = PoetSnapshot::live();
+    let taxi_quins = knowledge::admit(&mut taxi_host, &taxi_raw, "/data/ewm/space-camp/taxi-park.q42", "taxi-park")
+        .expect("admit taxi-park.q42");
+    assert!(taxi_quins > 20);
+    let taxi_idx = QuinIndex::from_host(&taxi_host).expect("taxi QuinIndex");
+    assert!(
+        taxi_idx.index.iter().any(|((_, p), vals)| p == &format!("{REL}kind") && vals.iter().any(|v| v == "https://webizen.au/catalog/EnhancementFragment")),
+        "taxi-park.q42 must declare EnhancementFragment"
+    );
+    assert!(
+        !taxi_idx.index.iter().any(|((_, p), _)| p.ends_with("/firstPaint")),
+        "taxi-park.q42 must never mutate firstPaint"
+    );
+
+    // 3. orbital-catalog.q42 -> EnhancementFragment + InspectionLens
+    let orb_raw = std::fs::read(root.join("data/ewm/space-camp/orbital-catalog.q42")).expect("orbital-catalog.q42");
+    let mut orb_host = PoetSnapshot::live();
+    let orb_quins = knowledge::admit(&mut orb_host, &orb_raw, "/data/ewm/space-camp/orbital-catalog.q42", "orbital")
+        .expect("admit orbital-catalog.q42");
+    assert!(orb_quins > 200);
+    let orb_idx = QuinIndex::from_host(&orb_host).expect("orbital QuinIndex");
+    assert!(
+        orb_idx.index.iter().any(|((_, p), vals)| p == &format!("{REL}kind") && vals.iter().any(|v| v == "https://webizen.au/catalog/InspectionLens")),
+        "orbital-catalog.q42 must declare InspectionLens"
+    );
+}
+
+#[test]
+fn ewm_catalog_q42_admits_into_poet_snapshot_and_composes_per_place_windows() {
+    use crate::runtime::catalog::Catalog;
+    use crate::runtime::knowledge;
+    use qualia_core_db::vibe_host::PoetSnapshot;
+    use std::collections::BTreeSet;
+    use std::path::PathBuf;
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let cat_raw = std::fs::read(root.join("data/ewm/catalog.q42")).expect("data/ewm/catalog.q42");
+    let mut host = PoetSnapshot::live();
+    let quins = knowledge::admit(&mut host, &cat_raw, "/data/ewm/catalog.q42", "catalog")
+        .expect("admit catalog.q42");
+    assert!(quins > 2000);
+
+    let catalog = Catalog::from_host(&mut host).expect("Catalog::from_host");
+    assert_eq!(catalog.first_paint.len(), 24);
+    assert!(!catalog.streaming_default);
+    assert!(!catalog.inner_ranges);
+
+    let studio_base = catalog.live_place_base("field-studio");
+    assert_eq!(studio_base.len(), 24);
+    assert_eq!(studio_base, catalog.first_paint);
+
+    let river_base = catalog.live_place_base("river");
+    assert!(!river_base.is_empty());
+    assert!(river_base.len() <= 64);
+    let river_set: BTreeSet<&str> = river_base.iter().map(String::as_str).collect();
+    assert!(
+        !river_set.contains("vintage-windup-camper--chassis"),
+        "river place Base must omit field-studio camper organs on place switch"
+    );
 }

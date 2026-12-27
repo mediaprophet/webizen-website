@@ -1,7 +1,7 @@
 """Record evidence without treating partial packages as accepted."""
 from pathlib import Path
 import json
-root=Path(__file__).resolve().parents[1];repo=Path('C:/github/webizen-website')
+root=Path(__file__).resolve().parents[1];repo=Path(__file__).resolve().parents[0]
 out=root/'plans/swarm';out.mkdir(parents=True,exist_ok=True)
 p=json.loads((repo/'plans/swarm/work-packages.json').read_text(encoding='utf-8'))
 notes={

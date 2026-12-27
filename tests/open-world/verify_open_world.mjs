@@ -1,107 +1,35 @@
-#!/usr/bin/env node
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 /*
- * Webizen Open-World — Independent 4-Profile End-to-End QA Gate (OW-14)
- * Copyright (c) 2026 Timothy Charles Holborn
- * License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
+ * Webizen Open-World — Independent Dual-Backend (WebGPU + WebGL2) End-to-End QA Gate (OW-14 / GATE-05)
  */
 
-import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const playwright = require(
-  "C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core"
-);
+const {
+  REPO_ROOT,
+  WEBGL2_LAUNCH_ARGS,
+  WEBGPU_LAUNCH_ARGS,
+  computePngBufferDiffRatio,
+  resolveChromeExecutable,
+  resolvePlaywright,
+  resolvePythonCommand,
+  webgpuLaunchEnv,
+  withOptionalWorldServer,
+} = require("../_portable_playwright.cjs");
+const playwright = resolvePlaywright();
 
-const REPO_ROOT = "C:/github/webizen-website";
-const SITE_DIR = path.join(REPO_ROOT, "_site");
+const SITE_DIR = fs.existsSync(path.join(REPO_ROOT, "_site", "index.html"))
+  ? path.join(REPO_ROOT, "_site")
+  : path.join(REPO_ROOT, "site");
 const EVIDENCE_DIR = path.join(REPO_ROOT, "evidence", "open-world");
-const CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const CHROME_PATH = resolveChromeExecutable();
+const DRIVE_DIFF_RATIO_THRESHOLD = 0.005;
 
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
-
-const MIME_TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".mjs": "application/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".wasm": "application/wasm",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
-  ".ico": "image/x-icon",
-  ".ttl": "text/plain; charset=utf-8",
-  ".n3": "text/plain; charset=utf-8",
-  ".vibe": "text/plain; charset=utf-8",
-  ".txt": "text/plain; charset=utf-8",
-  ".md": "text/markdown; charset=utf-8",
-  ".q42": "application/octet-stream",
-  ".10d": "application/octet-stream",
-  ".hmc": "application/octet-stream",
-  ".f32": "application/octet-stream",
-  ".bin": "application/octet-stream",
-  ".glb": "model/gltf-binary",
-};
-
-function startStaticServer(rootDir) {
-  return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
-      try {
-        const parsed = new URL(req.url || "/", "http://127.0.0.1");
-        let pathname = decodeURIComponent(parsed.pathname);
-        if (pathname.endsWith("/")) pathname += "index.html";
-        let fullPath = path.normalize(path.join(rootDir, pathname));
-        if (!fullPath.startsWith(path.normalize(rootDir))) {
-          res.writeHead(403, { "Content-Type": "text/plain" });
-          res.end("Forbidden");
-          return;
-        }
-        if (fs.existsSync(fullPath) && fs.statSync(fullPath).isDirectory()) {
-          fullPath = path.join(fullPath, "index.html");
-        }
-        if (!fs.existsSync(fullPath)) {
-          res.writeHead(404, {
-            "Content-Type": "text/plain",
-            "Cross-Origin-Opener-Policy": "same-origin",
-            "Cross-Origin-Embedder-Policy": "require-corp",
-          });
-          res.end(`Not Found: ${pathname}`);
-          return;
-        }
-        const ext = path.extname(fullPath).toLowerCase();
-        const mime = MIME_TYPES[ext] || "application/octet-stream";
-        const stat = fs.statSync(fullPath);
-        res.writeHead(200, {
-          "Content-Type": mime,
-          "Content-Length": stat.size,
-          "Cross-Origin-Opener-Policy": "same-origin",
-          "Cross-Origin-Embedder-Policy": "require-corp",
-          "Cross-Origin-Resource-Policy": "same-origin",
-          "Cache-Control": "no-cache",
-        });
-        if (req.method === "HEAD") {
-          res.end();
-          return;
-        }
-        fs.createReadStream(fullPath).pipe(res);
-      } catch (err) {
-        res.writeHead(500, { "Content-Type": "text/plain" });
-        res.end(String(err));
-      }
-    });
-    server.on("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const addr = server.address();
-      resolve({ server, port: addr.port, origin: `http://127.0.0.1:${addr.port}` });
-    });
-  });
-}
 
 function attachMonitors(page, origin) {
   const telemetry = {
@@ -158,33 +86,6 @@ function attachMonitors(page, origin) {
   return telemetry;
 }
 
-/**
- * Fault-isolation route used ONLY if unmodified boot fails due to the known P0
- * `MutationObserver` self-mutation infinite microtask loop in `touch-controls.js`.
- * Keeps 100% of `touch-controls.js` active while ignoring self-mutations inside `root`/`optInBtn`.
- */
-async function installTouchControlsLoopIsolation(page) {
-  const touchPath = path.join(SITE_DIR, "world", "touch-controls.js");
-  const raw = fs.readFileSync(touchPath, "utf8");
-  const target = "new window.MutationObserver(() => syncLayoutClearance())";
-  const replacement =
-    "new window.MutationObserver((records) => { if (records.every((r) => root.contains(r.target) || (optInBtn && optInBtn.contains(r.target)))) return; syncLayoutClearance(); })";
-  if (!raw.includes(target)) {
-    throw new Error("Expected MutationObserver line not found in touch-controls.js");
-  }
-  const patched = raw.replace(target, replacement);
-  await page.route("**/world/touch-controls.js", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/javascript; charset=utf-8",
-      headers: {
-        "Cross-Origin-Resource-Policy": "same-origin",
-      },
-      body: patched,
-    })
-  );
-}
-
 function rectsOverlap(a, b, tolerance = 2) {
   if (!a || !b) return false;
   return !(
@@ -195,15 +96,15 @@ function rectsOverlap(a, b, tolerance = 2) {
   );
 }
 
-async function runUnmodifiedBootGate(browser, origin) {
+async function runUnmodifiedBootGate(browser, origin, requestedBackend = "webgl2") {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   const mon = attachMonitors(page, origin);
   const t0 = Date.now();
   try {
-    await page.goto(`${origin}/?backend=webgl2`, {
+    await page.goto(`${origin}/?backend=${encodeURIComponent(requestedBackend)}`, {
       waitUntil: "domcontentloaded",
-      timeout: 10000,
+      timeout: 15000,
     });
     const dclMs = Date.now() - t0;
     const alive = await page.evaluate(() => ({
@@ -213,6 +114,7 @@ async function runUnmodifiedBootGate(browser, origin) {
     }));
     return {
       passed: true,
+      requested_backend: requestedBackend,
       dclMs,
       alive,
       telemetry: mon,
@@ -220,10 +122,9 @@ async function runUnmodifiedBootGate(browser, origin) {
   } catch (err) {
     return {
       passed: false,
+      requested_backend: requestedBackend,
       elapsedMs: Date.now() - t0,
       error: String(err?.message || err),
-      diagnosis:
-        "P0 main-thread infinite microtask loop in site/world/touch-controls.js (lines 739-753 & 984-999): MutationObserver observes document.body subtree style/class/hidden attributes and synchronously calls syncLayoutClearance(), which mutates root.style.setProperty(...) and optInBtn.style.setProperty(...) on every delivery, freezing the renderer thread before DOMContentLoaded or WASM boot.",
       telemetry: mon,
     };
   } finally {
@@ -263,6 +164,8 @@ async function waitForWorldBoot(page, timeoutMs = 75000) {
           frames: window.__webizenNativeWorld.frames,
           backend: window.__webizenNativeWorld.backend || null,
           renderer: window.__webizenNativeWorld.renderer || null,
+          selected_backend:
+            window.__webizenNativeWorld.backend || window.__webizenNativeWorld.renderer || null,
           upload: window.__webizenNativeWorld.upload || null,
         }
       : null,
@@ -277,17 +180,17 @@ async function waitForWorldBoot(page, timeoutMs = 75000) {
   return { firstFrameWallMs, bootSnapshot };
 }
 
-async function runProfile1Desktop(browser, origin, isolateTouchLoop) {
+async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
   });
   const page = await context.newPage();
-  if (isolateTouchLoop) await installTouchControlsLoopIsolation(page);
   const mon = attachMonitors(page, origin);
   const result = {
-    name: "Profile 1 — Desktop WebGL2 Open World (1440x900)",
-    url: `${origin}/?backend=webgl2`,
+    name: `Profile 1 — Desktop ${requestedBackend.toUpperCase()} Open World (1440x900)`,
+    requested_backend: requestedBackend,
+    url: `${origin}/?backend=${encodeURIComponent(requestedBackend)}`,
     checks: {},
     screenshots: [],
   };
@@ -304,6 +207,9 @@ async function runProfile1Desktop(browser, origin, isolateTouchLoop) {
       bootPhasesFirstFrameMs: bootSnapshot.bootPhases?.firstFrameMs ?? null,
     };
     result.bootSnapshot = bootSnapshot;
+    const selectedBackend = bootSnapshot.nativeWorld?.selected_backend || null;
+    result.selected_backend = selectedBackend;
+    result.checks.selectedBackendMatchesRequested = selectedBackend === requestedBackend;
 
     result.checks.bootZeroExternalRequests = mon.externalRequests.length === 0;
     result.checks.bootPhasesInitialized = Boolean(
@@ -345,8 +251,9 @@ async function runProfile1Desktop(browser, origin, isolateTouchLoop) {
     );
     result.radarDetails = radarCheck;
 
-    // Press F to enter drive mode and hold W to drive
+    // Press F to enter drive mode, capture before-drive PNG, hold W to drive, and verify pixel displacement
     await page.locator("#native-world").click({ position: { x: 720, y: 450 } });
+    const beforeDriveBuf = await page.screenshot({ fullPage: false });
     const vehBefore = await page.evaluate(() =>
       window.__webizenVehicleState ? structuredClone(window.__webizenVehicleState) : null
     );
@@ -375,6 +282,11 @@ async function runProfile1Desktop(browser, origin, isolateTouchLoop) {
       Math.abs(Number(vehAfter?.speed_kmh || 0))
     );
 
+    const shotName = `01-desktop-${requestedBackend}-woodland-driving.png`;
+    const ss01 = path.join(EVIDENCE_DIR, shotName);
+    const afterDriveBuf = await page.screenshot({ path: ss01, fullPage: false });
+    const driveDiffRatio = Number(computePngBufferDiffRatio(beforeDriveBuf, afterDriveBuf).toFixed(5));
+
     result.vehicleDriveCheck = {
       vehBefore,
       vehWhileDriving,
@@ -382,12 +294,11 @@ async function runProfile1Desktop(browser, origin, isolateTouchLoop) {
       isDrivingNow,
       peakSpeedKmh: Math.round(peakSpeed * 100) / 100,
       distMovedM: Math.round(distMoved * 100) / 100,
+      diff_ratio: driveDiffRatio,
     };
     result.checks.driveModeAndMotion = Boolean(isDrivingNow && (peakSpeed > 0.1 || distMoved > 0.1));
-
-    const ss01 = path.join(EVIDENCE_DIR, "01-desktop-woodland-driving.png");
-    await page.screenshot({ path: ss01 });
-    result.screenshots.push("01-desktop-woodland-driving.png");
+    result.checks.drivePixelDisplacement = driveDiffRatio >= DRIVE_DIFF_RATIO_THRESHOLD;
+    result.screenshots.push(shotName);
 
     // Press M to open Fullscreen Interactive Map
     await page.keyboard.press("m");
@@ -781,17 +692,17 @@ async function runProfile1Desktop(browser, origin, isolateTouchLoop) {
   return result;
 }
 
-async function runProfile2Cotter(browser, origin, isolateTouchLoop) {
+async function runProfile2Cotter(browser, origin, requestedBackend = "webgl2") {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
   });
   const page = await context.newPage();
-  if (isolateTouchLoop) await installTouchControlsLoopIsolation(page);
   const mon = attachMonitors(page, origin);
   const result = {
-    name: "Profile 2 — Desktop Cotter Drive Entry (1440x900)",
-    url: `${origin}/cotter/?backend=webgl2`,
+    name: `Profile 2 — Desktop ${requestedBackend.toUpperCase()} Cotter Drive Entry (1440x900)`,
+    requested_backend: requestedBackend,
+    url: `${origin}/cotter/?backend=${encodeURIComponent(requestedBackend)}`,
     checks: {},
     screenshots: [],
   };
@@ -808,6 +719,8 @@ async function runProfile2Cotter(browser, origin, isolateTouchLoop) {
       bootPhasesFirstFrameMs: bootSnapshot.bootPhases?.firstFrameMs ?? null,
     };
     result.bootSnapshot = bootSnapshot;
+    const selectedBackend = bootSnapshot.nativeWorld?.selected_backend || null;
+    result.selected_backend = selectedBackend;
 
     const radarVisible = await page.evaluate(() => {
       const r = document.getElementById("webizen-hud-radar-root");
@@ -817,6 +730,7 @@ async function runProfile2Cotter(browser, origin, isolateTouchLoop) {
     });
 
     await page.locator("#native-world").click({ position: { x: 640, y: 450 } });
+    const beforeDriveBuf = await page.screenshot({ fullPage: false });
     const vehBefore = await page.evaluate(() =>
       window.__webizenVehicleState ? structuredClone(window.__webizenVehicleState) : null
     );
@@ -845,6 +759,11 @@ async function runProfile2Cotter(browser, origin, isolateTouchLoop) {
       Math.abs(Number(vehAfter?.speed_kmh || 0))
     );
 
+    const shotName = `06-cotter-${requestedBackend}-drive-entry.png`;
+    const ss06 = path.join(EVIDENCE_DIR, shotName);
+    const afterDriveBuf = await page.screenshot({ path: ss06, fullPage: false });
+    const driveDiffRatio = Number(computePngBufferDiffRatio(beforeDriveBuf, afterDriveBuf).toFixed(5));
+
     result.vehicleDriveCheck = {
       vehBefore,
       vehWhileDriving,
@@ -852,17 +771,17 @@ async function runProfile2Cotter(browser, origin, isolateTouchLoop) {
       isDrivingNow,
       peakSpeedKmh: Math.round(peakSpeed * 100) / 100,
       distMovedM: Math.round(distMoved * 100) / 100,
+      diff_ratio: driveDiffRatio,
     };
+    result.screenshots.push(shotName);
 
-    const ss06 = path.join(EVIDENCE_DIR, "06-cotter-drive-entry.png");
-    await page.screenshot({ path: ss06 });
-    result.screenshots.push("06-cotter-drive-entry.png");
-
+    result.checks.selectedBackendMatchesRequested = selectedBackend === requestedBackend;
     result.checks.firstFrameRendered = Boolean(
       bootSnapshot.nativeWorld && Number(bootSnapshot.nativeWorld.frames) >= 1
     );
     result.checks.radarVisible = radarVisible;
     result.checks.driveModeAndMotion = Boolean(isDrivingNow && (peakSpeed > 0.1 || distMoved > 0.1));
+    result.checks.drivePixelDisplacement = driveDiffRatio >= DRIVE_DIFF_RATIO_THRESHOLD;
     result.checks.zeroHttpErrors = mon.httpErrors.length === 0;
     result.checks.zeroConsoleErrors = mon.consoleErrors.length === 0;
     result.checks.zeroPageErrors = mon.pageErrors.length === 0;
@@ -879,7 +798,7 @@ async function runProfile2Cotter(browser, origin, isolateTouchLoop) {
   return result;
 }
 
-async function runProfile3Mobile(browser, origin, isolateTouchLoop) {
+async function runProfile3Mobile(browser, origin, requestedBackend = "webgl2") {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -887,11 +806,11 @@ async function runProfile3Mobile(browser, origin, isolateTouchLoop) {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  if (isolateTouchLoop) await installTouchControlsLoopIsolation(page);
   const mon = attachMonitors(page, origin);
   const result = {
-    name: "Profile 3 — Mobile Touch Viewport (390x844, hasTouch)",
-    url: `${origin}/?backend=webgl2`,
+    name: `Profile 3 — Mobile Touch Viewport (390x844, ${requestedBackend.toUpperCase()})`,
+    requested_backend: requestedBackend,
+    url: `${origin}/?backend=${encodeURIComponent(requestedBackend)}`,
     checks: {},
     screenshots: [],
   };
@@ -908,6 +827,9 @@ async function runProfile3Mobile(browser, origin, isolateTouchLoop) {
       bootPhasesFirstFrameMs: bootSnapshot.bootPhases?.firstFrameMs ?? null,
     };
     result.bootSnapshot = bootSnapshot;
+    const selectedBackend = bootSnapshot.nativeWorld?.selected_backend || null;
+    result.selected_backend = selectedBackend;
+    result.checks.selectedBackendMatchesRequested = selectedBackend === requestedBackend;
 
     const layoutMetrics = await page.evaluate(() => {
       const touchRoot = document.getElementById("webizen-touch-controls-root");
@@ -1046,7 +968,7 @@ async function main() {
   let contentCheck = null;
   try {
     const out = execFileSync(
-      "python",
+      resolvePythonCommand(),
       [path.join(REPO_ROOT, "tooling", "add_world_content.py"), "check-all"],
       { encoding: "utf8", timeout: 30000 }
     );
@@ -1058,73 +980,90 @@ async function main() {
   const wasmPath = path.join(SITE_DIR, "pkg", "native-world", "webizen_world_bg.wasm");
   const wasmStat = fs.existsSync(wasmPath) ? fs.statSync(wasmPath) : null;
 
-  const { server, port, origin } = await startStaticServer(SITE_DIR);
-  let browser = null;
   let unmodifiedBootGate = null;
-  let isolateTouchLoop = false;
+  let serverPort = 0;
   const profiles = {};
 
-  try {
-    browser = await playwright.chromium.launch({
-      executablePath: CHROME_PATH,
-      headless: true,
-      args: [
-        "--enable-unsafe-webgpu",
-        "--ignore-gpu-blocklist",
-        "--enable-webgl",
-        "--enable-webgl2",
-      ],
-    });
+  await withOptionalWorldServer(process.env.WEBIZEN_URL || null, async (origin, port) => {
+    serverPort = port;
+    let webgpuBrowser = null;
+    let webgl2Browser = null;
+    try {
+      webgpuBrowser = await playwright.chromium.launch({
+        executablePath: CHROME_PATH,
+        headless: true,
+        args: WEBGPU_LAUNCH_ARGS,
+        env: webgpuLaunchEnv(),
+      });
+      webgl2Browser = await playwright.chromium.launch({
+        executablePath: CHROME_PATH,
+        headless: true,
+        args: WEBGL2_LAUNCH_ARGS,
+      });
 
-    console.log("Step 0: Testing unmodified _site boot...");
-    unmodifiedBootGate = await runUnmodifiedBootGate(browser, origin);
-    console.log(`  unmodified_boot_gate: ${unmodifiedBootGate.passed ? "PASS" : "FAIL"}`);
-    if (!unmodifiedBootGate.passed) {
-      isolateTouchLoop = true;
-      console.log(
-        "  Isolating touch-controls.js MutationObserver self-mutation loop in-memory for 4-profile deep QA..."
-      );
+      console.log("Step 0: Testing unmodified site boot (WebGPU + WebGL2)...");
+      const bootWebgpu = await runUnmodifiedBootGate(webgpuBrowser, origin, "webgpu");
+      const bootWebgl2 = await runUnmodifiedBootGate(webgl2Browser, origin, "webgl2");
+      unmodifiedBootGate = {
+        passed: Boolean(bootWebgpu.passed && bootWebgl2.passed),
+        webgpu: bootWebgpu,
+        webgl2: bootWebgl2,
+      };
+      console.log(`  unmodified_boot_gate: ${unmodifiedBootGate.passed ? "PASS" : "FAIL"}`);
+
+      console.log("Step 1a: Running Desktop WebGPU Open World...");
+      profiles.profile0_webgpu_desktop = await runProfile1Desktop(webgpuBrowser, origin, "webgpu");
+      console.log(`  profile0_webgpu_desktop: ${profiles.profile0_webgpu_desktop.passed ? "PASS" : "FAIL"}`);
+
+      console.log("Step 1b: Running Desktop WebGPU Cotter Drive...");
+      profiles.profile0_webgpu_cotter = await runProfile2Cotter(webgpuBrowser, origin, "webgpu");
+      console.log(`  profile0_webgpu_cotter: ${profiles.profile0_webgpu_cotter.passed ? "PASS" : "FAIL"}`);
+
+      console.log("Step 2: Running Profile 1 (Desktop WebGL2)...");
+      profiles.profile1_desktop = await runProfile1Desktop(webgl2Browser, origin, "webgl2");
+      console.log(`  profile1_desktop: ${profiles.profile1_desktop.passed ? "PASS" : "FAIL"}`);
+
+      console.log("Step 3: Running Profile 2 (Cotter Drive WebGL2)...");
+      profiles.profile2_cotter = await runProfile2Cotter(webgl2Browser, origin, "webgl2");
+      console.log(`  profile2_cotter: ${profiles.profile2_cotter.passed ? "PASS" : "FAIL"}`);
+
+      console.log("Step 4: Running Profile 3 (Mobile Touch WebGL2)...");
+      profiles.profile3_mobile = await runProfile3Mobile(webgl2Browser, origin, "webgl2");
+      console.log(`  profile3_mobile: ${profiles.profile3_mobile.passed ? "PASS" : "FAIL"}`);
+
+      console.log("Step 5: Running Profile 4 (No-JS Reading Fallback)...");
+      profiles.profile4_reading = await runProfile4ReadingFallback(webgl2Browser, origin);
+      console.log(`  profile4_reading: ${profiles.profile4_reading.passed ? "PASS" : "FAIL"}`);
+    } finally {
+      if (webgpuBrowser) await webgpuBrowser.close();
+      if (webgl2Browser) await webgl2Browser.close();
     }
-
-    console.log("Step 1: Running Profile 1 (Desktop WebGL2)...");
-    profiles.profile1_desktop = await runProfile1Desktop(browser, origin, isolateTouchLoop);
-    console.log(`  profile1_desktop: ${profiles.profile1_desktop.passed ? "PASS" : "FAIL"}`);
-
-    console.log("Step 2: Running Profile 2 (Cotter Drive)...");
-    profiles.profile2_cotter = await runProfile2Cotter(browser, origin, isolateTouchLoop);
-    console.log(`  profile2_cotter: ${profiles.profile2_cotter.passed ? "PASS" : "FAIL"}`);
-
-    console.log("Step 3: Running Profile 3 (Mobile Touch)...");
-    profiles.profile3_mobile = await runProfile3Mobile(browser, origin, isolateTouchLoop);
-    console.log(`  profile3_mobile: ${profiles.profile3_mobile.passed ? "PASS" : "FAIL"}`);
-
-    console.log("Step 4: Running Profile 4 (No-JS Reading Fallback)...");
-    profiles.profile4_reading = await runProfile4ReadingFallback(browser, origin);
-    console.log(`  profile4_reading: ${profiles.profile4_reading.passed ? "PASS" : "FAIL"}`);
-  } finally {
-    if (browser) await browser.close();
-    await new Promise((res) => server.close(res));
-  }
+  });
 
   const allProfilesPassed = Object.values(profiles).every((p) => p.passed);
   const overallUnmodifiedGatePassed = Boolean(unmodifiedBootGate?.passed && allProfilesPassed);
+  const assertionsPassed = Object.values(profiles).reduce(
+    (acc, p) => acc + Object.values(p.checks || {}).filter(Boolean).length,
+    0
+  );
 
   const summary = {
     schema: "webizen.open-world.qa-gate/v1",
     started_at: startedAt,
     completed_at: new Date().toISOString(),
-    server_port: port,
+    server_port: serverPort,
+    assertions_passed: assertionsPassed,
     wasm_artifact: wasmStat
       ? {
-          path: "_site/pkg/native-world/webizen_world_bg.wasm",
+          path: "site/pkg/native-world/webizen_world_bg.wasm",
           bytes: wasmStat.size,
           mtime_iso: wasmStat.mtime.toISOString(),
         }
       : null,
     content_validator: contentCheck,
     unmodified_boot_gate: unmodifiedBootGate,
-    touch_controls_isolation_applied: isolateTouchLoop,
-    all_profiles_passed_after_isolation: allProfilesPassed,
+    touch_controls_isolation_applied: false,
+    all_profiles_passed: allProfilesPassed,
     overall_unmodified_gate_passed: overallUnmodifiedGatePassed,
     profiles,
   };
@@ -1135,8 +1074,7 @@ async function main() {
     JSON.stringify(
       {
         overall_unmodified_gate_passed: overallUnmodifiedGatePassed,
-        touch_controls_isolation_applied: isolateTouchLoop,
-        all_profiles_passed_after_isolation: allProfilesPassed,
+        all_profiles_passed: allProfilesPassed,
         outJsonPath,
         content_validator: contentCheck,
       },
@@ -1153,6 +1091,9 @@ async function main() {
     if (p.telemetry?.pageErrors?.length) console.log("  pageErrors:", p.telemetry.pageErrors);
     if (p.telemetry?.httpErrors?.length) console.log("  httpErrors:", p.telemetry.httpErrors);
     if (p.telemetry?.externalRequests?.length) console.log("  externalRequests:", p.telemetry.externalRequests);
+  }
+  if (!overallUnmodifiedGatePassed) {
+    throw new Error("Open-world QA gate failed (see evidence/open-world/qa-results.json)");
   }
 }
 

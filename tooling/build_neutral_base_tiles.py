@@ -21,7 +21,7 @@ import math
 import pathlib
 from typing import Callable
 
-ROOT = pathlib.Path(r"C:\github\webizen-website")
+ROOT = pathlib.Path(__file__).resolve().parents[0]
 OUT_SRC = ROOT / "production" / "base-tiles" / "neutral" / "src"
 HALF = 0.15  # 0.30 m atomic tile
 

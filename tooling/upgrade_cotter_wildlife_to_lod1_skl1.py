@@ -1,6 +1,6 @@
 import json, os, shutil, hashlib
 
-COTTER_DIR = r"C:\github\webizen-website\production\cotter-drive"
+COTTER_DIR = 'production/cotter-drive'
 ASSETS_DIR = os.path.join(COTTER_DIR, "assets")
 SKL_DIR = os.path.join(COTTER_DIR, "skl1-rigged")
 

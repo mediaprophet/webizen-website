@@ -1,7 +1,7 @@
 import os, re
 
-SRC_DIR = r"C:\github\webizen-website\production\cotter-drive\synth-v2-vibes"
-OUT_DIR = r"C:\github\webizen-website\production\cotter-drive\synth-v2-lod1-vibes"
+SRC_DIR = 'production/cotter-drive/synth-v2-vibes'
+OUT_DIR = 'production/cotter-drive/synth-v2-lod1-vibes'
 os.makedirs(OUT_DIR, exist_ok=True)
 
 TARGETS = [

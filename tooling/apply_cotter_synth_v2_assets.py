@@ -1,7 +1,7 @@
 import json, os, shutil, hashlib, struct, math
 
-SYNTH_PROD = r"C:\github\synth\production"
-COTTER_DIR = r"C:\github\webizen-website\production\cotter-drive"
+SYNTH_PROD = '../synth/production'
+COTTER_DIR = 'production/cotter-drive'
 ASSETS_DIR = os.path.join(COTTER_DIR, "assets")
 
 # All 8 verified Synth v2 .10d assets (production16, visually reviewed PNGs)

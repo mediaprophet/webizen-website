@@ -8,7 +8,7 @@ import hashlib, json, re, shutil, sys, os
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = Path('C:/github/webizen-website').resolve()
+DEST = Path(__file__).resolve().parents[0].resolve()
 files = set()
 
 def add(relative):

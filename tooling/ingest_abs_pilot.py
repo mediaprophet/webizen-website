@@ -1,6 +1,6 @@
 """Fetch and normalize live ABS SDMX 2.1 CSV slices into N3 (qb: + obs: + sense: + prov:).
 
-Writes edition-scoped N3 datasets under C:/github/webizen-website/data/ewm/abs/
+Writes edition-scoped N3 datasets under data/ewm/abs/
 and a starter statistics catalog manifest under data/ewm/statistics-catalog.n3.
 
 Copyright (c) 2026 Timothy Charles Holborn.

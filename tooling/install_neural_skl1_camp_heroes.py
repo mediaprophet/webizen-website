@@ -11,11 +11,11 @@ import pathlib
 import shutil
 import struct
 
-COTTER_DIR = pathlib.Path(r"C:\github\webizen-website\production\cotter-drive")
+COTTER_DIR = (pathlib.Path(__file__).resolve().parents[0] / 'production/cotter-drive')
 ASSETS_DIR = COTTER_DIR / "assets"
-SRC_NEURAL = pathlib.Path(r"C:\github\synth\production\colab-neural")
-DEST_NEURAL = pathlib.Path(r"C:\github\webizen-website\production\world-expansion-neural")
-SCRIPTS_DIR = pathlib.Path(r"C:\github\synth\scripts\world-expansion")
+SRC_NEURAL = (pathlib.Path(__file__).resolve().parents[1] / 'synth/production/colab-neural')
+DEST_NEURAL = (pathlib.Path(__file__).resolve().parents[0] / 'production/world-expansion-neural')
+SCRIPTS_DIR = (pathlib.Path(__file__).resolve().parents[1] / 'synth/scripts/world-expansion')
 
 
 def load_heightfield(region: dict):
@@ -417,7 +417,7 @@ def main():
     for src_f, dst_name in [
         (SCRIPTS_DIR / "world-expansion-behaviours.n3", "behaviours.n3"),
         (SCRIPTS_DIR / "world-expansion-behaviours.vibe", "behaviours.vibe"),
-        (pathlib.Path(r"C:\github\synth\production\world-expansion-behaviours.q42"), "behaviours.q42"),
+        ((pathlib.Path(__file__).resolve().parents[1] / 'synth/production/world-expansion-behaviours.q42'), "behaviours.q42"),
         (SRC_NEURAL / "skl1-rig-manifest.json", "skl1-rig-manifest.json"),
     ]:
         if src_f.exists():

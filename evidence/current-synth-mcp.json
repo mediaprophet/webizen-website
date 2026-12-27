@@ -15,7 +15,7 @@
         "binary_drift_detected": false,
         "cargo_pkg_version": "0.1.0",
         "copyright": "Copyright (c) 2026 Timothy Charles Holborn",
-        "current_exe": "C:\\Users\\Hp\\AppData\\Local\\Programs\\Webizen AI Synth\\synth-mcp.exe",
+        "current_exe": "<portable-tool-path> AI Synth\\synth-mcp.exe",
         "current_exe_sha256": "f17c1618ed85f69f542d5416394b910caa477952940548d98810cb0405716dbe",
         "drift_advice": null,
         "enabled_features": [
@@ -42,7 +42,7 @@
           "active_inference_mode": "portable",
           "compiled_with_cuda": true,
           "coopmat_available": true,
-          "cuda_path": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v13.5",
+          "cuda_path": "<portable-browser-path> GPU Computing Toolkit\\CUDA\\v13.5",
           "driver_available": true,
           "forge_cuda_ready": true,
           "rt_cores_available": true

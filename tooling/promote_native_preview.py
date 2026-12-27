@@ -2,7 +2,7 @@
 from pathlib import Path
 import shutil,json,hashlib
 ROOT=Path(__file__).resolve().parents[1]
-REPO=Path('C:/github/webizen-website')
+REPO=Path(__file__).resolve().parents[0]
 result=json.loads((ROOT/'evidence/native-world/interaction/result.json').read_text())
 assert result['passed'] and result['full_scene_triangles']==597854
 entry=(ROOT/'site/native.html').read_text(encoding='utf-8')

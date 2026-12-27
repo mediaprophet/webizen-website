@@ -22,11 +22,11 @@ import xml.etree.ElementTree as ET
 import zlib
 from typing import Any
 
-ROOT = pathlib.Path(r"C:\github\webizen-website")
+ROOT = pathlib.Path(__file__).resolve().parents[0]
 GIS_DIR = ROOT / "data" / "ewm" / "datasets" / "cotter-gis"
-COTTER_REPO = pathlib.Path(r"C:\github\eco-intent\cotter-bend-terrain\source\inputs")
-ECO_INTENT = pathlib.Path(r"C:\github\eco-intent")
-POIESIS = pathlib.Path(r"C:\github\poiesis")
+COTTER_REPO = (pathlib.Path(__file__).resolve().parents[1] / 'eco-intent/cotter-bend-terrain/source/inputs')
+ECO_INTENT = (pathlib.Path(__file__).resolve().parents[1] / 'eco-intent')
+POIESIS = (pathlib.Path(__file__).resolve().parents[1] / 'poiesis')
 OUT_BUILD = ROOT / "production" / "cotter-drive" / "gis-build"
 OUT_ASSETS = ROOT / "production" / "cotter-drive" / "assets"
 

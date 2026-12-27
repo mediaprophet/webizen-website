@@ -2,7 +2,7 @@
 import argparse,hashlib,json,subprocess
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-DEFAULT=Path('C:/github/synth/target-prod/debug/deps')
+DEFAULT=(Path(__file__).resolve().parents[2] / 'synth/target-prod/debug/deps')
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--dependency-dir',type=Path,default=DEFAULT);p.add_argument('--qualia-library',type=Path);p.add_argument('--serde-json-library',type=Path);a=p.parse_args();core=a.qualia_library or a.dependency_dir/'libqualia_core_db.rlib';serde=a.serde_json_library or next(a.dependency_dir.glob('libserde_json-*.rlib'));out=HERE/'q42_web.exe';src=HERE/'q42_web.rs'

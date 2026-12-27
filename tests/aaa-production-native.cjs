@@ -1,5 +1,5 @@
 // Test-only browser automation; no part of this file is shipped as application code.
-const {chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
+const {chromium}=require('./_portable_playwright.cjs').resolvePlaywright();
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
@@ -47,7 +47,7 @@ async function verifyResponse(page,response,id){
   return result;
 }
 (async()=>{
-  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});
+  const browser=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});
   let page;
   try{
     page=await browser.newPage({viewport:{width:1600,height:1000},locale:'en-AU',reducedMotion:'reduce'});page.setDefaultTimeout(120000);

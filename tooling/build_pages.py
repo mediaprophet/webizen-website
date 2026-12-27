@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 """Assemble the static GitHub Pages bundle (_site) from checked-in website roots.
 
 Matches the path routing of tooling/world_server.py and tooling/aaa_review_server.py:
@@ -324,13 +325,17 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    skipped = []
+    oversized = []
     for path in OUT.rglob("*"):
-        if path.is_file() and path.stat().st_size > MAX_ASSET_BYTES:
-            skipped.append((path.stat().st_size, path.relative_to(OUT).as_posix()))
-            path.unlink()
-    for size, rel in sorted(skipped, reverse=True):
-        print(f"Skipped {size / (1024 * 1024):.2f} MiB over Cloudflare 25 MiB limit: {rel}")
+        if path.is_file() and path.stat().st_size >= MAX_ASSET_BYTES:
+            oversized.append((path.stat().st_size, path.relative_to(OUT).as_posix()))
+    if oversized:
+        for size, rel in sorted(oversized, reverse=True):
+            print(
+                f"ERROR: static asset reaches/exceeds Cloudflare 25 MiB limit ({size / (1024 * 1024):.2f} MiB): {rel}",
+                file=sys.stderr,
+            )
+        return 1
 
     for html_file in OUT.rglob("*.html"):
         rewrite_html(html_file)

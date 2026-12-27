@@ -1,19 +1,28 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Thread-local session store, booster plume kinematics, and `World` keyboard/camera bridge.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::session::{
-    cabin_camera, cabin_eye, AlightReceipt, BoardReceipt, CabinCamera, SpaceTaxiSession,
-    TaxiAction, TaxiKey, CABIN_YAW, CHASE_PITCH, CHASE_ZOOM, COCKPIT_FIRST_PERSON_ZOOM,
+    AlightReceipt, BoardReceipt, SpaceTaxiSession, TaxiAction, CHASE_ZOOM,
+    COCKPIT_FIRST_PERSON_ZOOM,
 };
+#[cfg(target_arch = "wasm32")]
+use super::session::{cabin_camera, cabin_eye, CabinCamera, TaxiKey, CABIN_YAW, CHASE_PITCH};
+use crate::runtime::locomotion::{ExplorerPosture, LocomotionCore, MovementMode};
+#[cfg(target_arch = "wasm32")]
 use crate::runtime::locomotion::{
     catchment_height_at, current_mode, place_walker_at, set_mode, set_perspective, walker_pose,
-    with_core_mut, ExplorerPosture, LocomotionCore, MovementMode,
+    with_core_mut,
 };
-use crate::runtime::ocs_frames::{select_regime_for_altitude_m, ScaleRegime};
+use crate::runtime::ocs_frames::ScaleRegime;
+#[cfg(target_arch = "wasm32")]
+use crate::runtime::ocs_frames::select_regime_for_altitude_m;
+#[cfg(target_arch = "wasm32")]
 use crate::runtime::{set_camera, text, World};
 use serde_json::{json, Value};
 use std::cell::RefCell;
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;
 
 thread_local! {
@@ -137,6 +146,7 @@ pub fn apply_receipt_value(receipt: &mut Value, session: &SpaceTaxiSession, core
     receipt["ocs_regime"] = json!(core.regime.as_str());
 }
 
+#[cfg(target_arch = "wasm32")]
 fn sync_session_receipt(w: &mut World) {
     SESSION.with(|s| {
         let session = s.borrow();
@@ -148,6 +158,7 @@ fn sync_session_receipt(w: &mut World) {
     });
 }
 
+#[cfg(target_arch = "wasm32")]
 fn apply_cabin_camera(w: &mut World, cam: CabinCamera, snap: bool) {
     w.goal.yaw = cam.yaw;
     w.goal.pitch = cam.pitch;
@@ -159,6 +170,7 @@ fn apply_cabin_camera(w: &mut World, cam: CabinCamera, snap: bool) {
 }
 
 /// Keyboard board / alight for the integrator. Returns true when the key was consumed.
+#[cfg(target_arch = "wasm32")]
 pub fn handle_world_key(w: &mut World, key: &str, code: &str) -> Result<bool, JsValue> {
     let Some(intent) = SpaceTaxiSession::interpret_key(key, code) else {
         return Ok(false);
@@ -172,6 +184,7 @@ pub fn handle_world_key(w: &mut World, key: &str, code: &str) -> Result<bool, Js
     }
 }
 
+#[cfg(target_arch = "wasm32")]
 pub fn try_board_world(w: &mut World) -> Result<bool, JsValue> {
     if is_boarded() {
         return Ok(false);
@@ -219,6 +232,7 @@ pub fn try_board_world(w: &mut World) -> Result<bool, JsValue> {
     Ok(true)
 }
 
+#[cfg(target_arch = "wasm32")]
 pub fn try_alight_world(w: &mut World) -> Result<bool, JsValue> {
     if !is_boarded() {
         return Ok(false);
@@ -243,6 +257,7 @@ pub fn try_alight_world(w: &mut World) -> Result<bool, JsValue> {
 }
 
 /// Call once per FlyGlide tick while boarded so alight keeps the last LocalEnu pad.
+#[cfg(target_arch = "wasm32")]
 pub fn note_world_pose() {
     if !is_boarded() {
         return;

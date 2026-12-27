@@ -1,7 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for logic-sequence macros, hitch proximity, steering, and biosphere helpers.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
+#[cfg(target_arch = "wasm32")]
 use super::super::instruments::species::LocomotionClass;
 use super::steer::parked_within_radius;
 use super::types::{Action, Group, Norm, Stage, MAX_GROUPS, MAX_NORMS, MAX_STAGES};
@@ -312,7 +314,7 @@ fn hitched_play_steer_moves_travelling_groups() {
     assert!((standing_after[0] - standing_before[0]).abs() > 1.0);
     assert!((gate_after[0] - gate_before[0]).abs() > 1.0);
     let focus = live.focus_world();
-    assert!((focus[0] - standing_after[0]).abs() < 0.01);
+    assert!((focus[0] as f64 - standing_after[0]).abs() < 0.01);
 }
 
 #[test]
@@ -366,6 +368,7 @@ fn fold_channel_scales_before_stow_translation() {
     assert!((live.overlay_scale("solar-array-three--panel")[0] - 0.4).abs() < 0.01);
 }
 
+#[cfg(target_arch = "wasm32")]
 #[test]
 fn generic_fauna_loop_and_flora_wind_sway_advance_deterministically() {
     let mut live = test_live();
@@ -411,4 +414,47 @@ fn generic_fauna_loop_and_flora_wind_sway_advance_deterministically() {
         true,
     );
     assert_eq!(reduced_wind, [0.0, 0.0, 0.0]);
+}
+
+#[test]
+fn camp_q42_and_field_study_vibe_execute_hitch_unhitch_and_about_group_sparql() {
+    use super::super::knowledge;
+    use qualia_core_db::vibe_host::PoetSnapshot;
+    use std::path::PathBuf;
+
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let camp_bytes = std::fs::read(root.join("data/ewm/camp.q42")).expect("data/ewm/camp.q42");
+    let vibe_src =
+        std::fs::read_to_string(root.join("site/world/field-study.vibe")).expect("field-study.vibe");
+
+    let mut host = PoetSnapshot::live();
+    let quins = knowledge::admit(&mut host, &camp_bytes, "/data/ewm/camp.q42", "camp")
+        .expect("admit camp.q42");
+    assert!(quins > 40);
+
+    let sparql_q = knowledge::actions_about_group_query("car").expect("valid group query");
+    let sparql_res = knowledge::sparql(&mut host, &sparql_q).expect("sparql executes");
+    let action_iris = knowledge::sparql_iris(&host, &sparql_res, 0);
+    assert!(
+        !action_iris.is_empty(),
+        "SPARQL actions_about_group_query('car') must return real admitted camp actions"
+    );
+
+    let mut live = Live::from_world(&mut host, &vibe_src).expect("Live::from_world executes camp_rig");
+    assert!((live.hitch_radius_m() - 4.0).abs() < 1e-5);
+    assert!(!live.actions().is_empty());
+
+    // Execute pack_up -> unhitch -> steer far (> 4.0 m) -> hitch refused when far!
+    let _ = live.fire("pack_up", true);
+    for _ in 0..8 {
+        live.tick(50.0, true);
+    }
+    live.fire("unhitch", true).expect("unhitch permitted after pack_up");
+    assert!(live.steer_keydown("w"));
+    assert!(live.tick_steer(1500.0, true));
+    assert!(!live.hitch_near(), "car steered > 4 m away must not be hitch_near");
+    assert!(
+        live.fire("hitch", true).is_err(),
+        "hitch must fail closed via deontic/proximity check when parked far"
+    );
 }

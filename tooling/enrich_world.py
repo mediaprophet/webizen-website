@@ -1,6 +1,6 @@
 from pathlib import Path
 import shutil,json
-root=Path(__file__).resolve().parents[1];repo=Path('C:/github/webizen-website');world=root/'site/world';world.mkdir(parents=True,exist_ok=True)
+root=Path(__file__).resolve().parents[1];repo=Path(__file__).resolve().parents[0];world=root/'site/world';world.mkdir(parents=True,exist_ok=True)
 p=world/'scene.js'
 if not p.exists():shutil.copy2(repo/'site/world/scene.js',p)
 s=p.read_text(encoding='utf-8')

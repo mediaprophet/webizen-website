@@ -1,6 +1,8 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
-use super::types::PITCH_LIMIT_FIRST_PERSON;
+use super::math::*;
+use super::terrain::*;
+use super::types::*;
 use super::*;
 
 #[test]
@@ -49,13 +51,14 @@ fn fly_descend_keys_and_arrow_camera_look_work_reliably() {
         let yaw0 = cam.yaw;
         assert!(cam.keydown("ArrowRight", false, false));
         cam.step(0.05, false);
-        assert!(cam.yaw > yaw0);
+        assert!(cam.yaw < yaw0, "right-handed Y-up yaw decreases so forward [-sin(yaw), -cos(yaw)] turns +X right");
+        assert!(-cam.yaw.sin() > 0.0, "ArrowRight from yaw=0 must point forward +X East");
         cam.keyup("ArrowRight");
 
         let yaw1 = cam.yaw;
         assert!(cam.keydown("ArrowLeft", false, false));
         cam.step(0.05, false);
-        assert!(cam.yaw < yaw1);
+        assert!(cam.yaw > yaw1);
         cam.keyup("ArrowLeft");
 
         let pitch0 = cam.pitch;

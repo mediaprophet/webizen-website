@@ -1,20 +1,20 @@
 param([ValidateSet('gl','vulkan')][string]$Case)
 $ErrorActionPreference = 'Continue'
-Set-Location C:/github/etalon
-$env:ETALON_DX12_AGILITY_SDK_PATH = 'C:/github/etalon/target/agility-sdk/build/native/bin/x64'
+Set-Location ../../etalon
+$env:ETALON_DX12_AGILITY_SDK_PATH = '../../etalon/target/agility-sdk/build/native/bin/x64'
 $env:ETALON_DX12_AGILITY_SDK_VERSION = '619'
 $env:ETALON_DX12_AGILITY_SDK_REQUIRE = '1'
-$env:PATH = 'C:/VulkanSDK/1.4.363.0/Bin;' + $env:PATH
+$env:PATH = '$env:VULKAN_SDK/Bin;' + $env:PATH
 $env:RUST_BACKTRACE = '1'
-$evidenceRoot = 'C:/github/synth/production/webizen-swarm/tooling/native-host'
+$evidenceRoot = '../../synth/production/webizen-swarm/tooling/native-host'
 if ($Case -eq 'gl') {
-    $exe = 'C:/github/etalon/target-webizen-tests/debug/deps/etalon_gpu-4405d1164bc21cd6.exe'
+    $exe = '../../etalon/target-webizen-tests/debug/deps/etalon_gpu-4405d1164bc21cd6.exe'
     $testName = '[Executed] [Gl/Intel(R) RaptorLake-S Mobile Graphics Controller/5] etalon_gpu::regression::issue_4122::clear_buffer_range_respected'
     $arguments = @('--exact', $testName, '--nocapture')
 } else {
     $env:ETALON_BACKEND = 'vulkan'
     $env:ETALON_ADAPTER_NAME = 'Intel(R) RaptorLake-S Mobile Graphics Controller'
-    $exe = 'C:/github/etalon/target-webizen-tests/debug/deps/etalon_benchmark-7dadce70023a7b1c.exe'
+    $exe = '../../etalon/target-webizen-tests/debug/deps/etalon_benchmark-7dadce70023a7b1c.exe'
     $testName = 'Computepass Encoding'
     $arguments = @('--exact', $testName)
 }

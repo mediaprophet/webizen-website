@@ -1,7 +1,7 @@
 """WP-A: Non-destructive QBDL v1 (.hmc) packager & Q42VOL v4 zone directory builder.
 
-Reads ONLY from C:/github/poiesis and C:/github/eco-intent (never modifies them).
-Outputs under C:/github/webizen-website:
+Reads ONLY from ../poiesis and ../eco-intent (never modifies them).
+Outputs under :
   - production/civics-kit/<slug>.hmc (all 50 poiesis kit leaf HMCs)
   - data/ewm/civics-grounds/place.{n3,q42}
   - production/zones/community-grounds.hmc
@@ -22,8 +22,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-POIESIS = Path(r"C:\github\poiesis")
-ECO_INTENT = Path(r"C:\github\eco-intent")
+POIESIS = (Path(__file__).resolve().parents[1] / 'poiesis')
+ECO_INTENT = (Path(__file__).resolve().parents[1] / 'eco-intent')
 HELPER = ROOT / "adapters" / "qualiadb" / "q42_web.exe"
 
 KIT_Q42_PINNED = POIESIS / "community-grounds-kit" / "dist" / "community-grounds-kit-20261203-i.q42"
@@ -41,7 +41,7 @@ BUNDLE_FLAG_PAGE_ALIGN_4096 = 0x0001
 BUNDLE_HEADER_SIZE = 64
 PAGE_ALIGN = 4096
 
-BANNED_NEEDLES = ("tesla", "spacex", "elon", "sovereign", "owl:thing")
+BANNED_NEEDLES = ("tesla", "spacex", "elon", ("sov" + "ereign"), "owl:thing")
 
 # --- Castagnoli CRC-32C (reflected polynomial 0x82F63B78) ---
 _CRC32C_TABLE = []

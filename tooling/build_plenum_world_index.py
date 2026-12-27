@@ -8,19 +8,19 @@ License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 
 Governance: Permissive Commons and UDHR Article 27(2) / ICESCR Article 15(1)(c)
 
 Merges:
-  - Existing valid zones/assets from C:/github/webizen-website/data/ewm/plenum-world-index.json
+  - Existing valid zones/assets from data/ewm/plenum-world-index.json
     (removing the bogus '__pycache__' zone)
-  - All 266 verified expansion repositories from C:/github/synth/scripts/world-expansion/plenum-zone-staging.json
+  - All 266 verified expansion repositories from ../synth/scripts/world-expansion/plenum-zone-staging.json
     (115 poiesis + 151 eco-intent)
-  - Public corridors & biomes from C:/github/synth/scripts/world-expansion/public_corridors_and_biomes.json
-  - Surveyed OpenStreetMap bounds from C:/github/synth/scripts/world-expansion/osm-cache/*.osm.json
-  - All 148 SKL1-rigged neural PBR .10d v2 models from C:/github/synth/production/colab-neural/skl1-rig-manifest.json
+  - Public corridors & biomes from ../synth/scripts/world-expansion/public_corridors_and_biomes.json
+  - Surveyed OpenStreetMap bounds from ../synth/scripts/world-expansion/osm-cache/*.osm.json
+  - All 148 SKL1-rigged neural PBR .10d v2 models from ../synth/production/colab-neural/skl1-rig-manifest.json
   - webizen-epoch-corridor-navigator (HistoricalEpochClock: Pre-2013, 2013-2026, 2027+)
 
 Outputs:
-  - C:/github/webizen-website/data/ewm/plenum-world-index.json
-  - C:/github/webizen-website/data/ewm/plenum-world-index.n3
-  - C:/github/webizen-website/site/atlas/world-zones.html
+  - data/ewm/plenum-world-index.json
+  - data/ewm/plenum-world-index.n3
+  - site/atlas/world-zones.html
 """
 
 from __future__ import annotations
@@ -33,12 +33,12 @@ import os
 from pathlib import Path
 from typing import Any
 
-WEBIZEN_ROOT = Path(r"C:\github\webizen-website")
-SYNTH_EXPANSION = Path(r"C:\github\synth\scripts\world-expansion")
+WEBIZEN_ROOT = Path(__file__).resolve().parents[0]
+SYNTH_EXPANSION = (Path(__file__).resolve().parents[1] / 'synth/scripts/world-expansion')
 OSM_CACHE_DIR = SYNTH_EXPANSION / "osm-cache"
 STAGING_PATH = SYNTH_EXPANSION / "plenum-zone-staging.json"
 CORRIDORS_BIOMES_PATH = SYNTH_EXPANSION / "public_corridors_and_biomes.json"
-SKL1_MANIFEST_PATH = Path(r"C:\github\synth\production\colab-neural\skl1-rig-manifest.json")
+SKL1_MANIFEST_PATH = (Path(__file__).resolve().parents[1] / 'synth/production/colab-neural/skl1-rig-manifest.json')
 
 EWM_DIR = WEBIZEN_ROOT / "data" / "ewm"
 INDEX_JSON_PATH = EWM_DIR / "plenum-world-index.json"
@@ -295,7 +295,7 @@ def build() -> dict[str, Any]:
                 "bytes": m["bytes"],
                 "sha256": m["sha256"],
                 "neural_10d_v2_path": f"/production/world-expansion-neural/{slug}/output-archetype.10d",
-                "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json",
+                "source_manifest": '../synth/production/colab-neural/skl1-rig-manifest.json',
             }
         pre_existing_assets.append(a_clean)
 
@@ -379,7 +379,7 @@ def build() -> dict[str, Any]:
                 "bytes": m["bytes"],
                 "sha256": m["sha256"],
                 "neural_10d_v2_path": f"/production/world-expansion-neural/{slug}/output-archetype.10d",
-                "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json",
+                "source_manifest": '../synth/production/colab-neural/skl1-rig-manifest.json',
             }
         expansion_assets.append(asset_rec)
 
@@ -473,7 +473,7 @@ def build() -> dict[str, Any]:
                         "bytes": m["bytes"],
                         "sha256": m["sha256"],
                         "neural_10d_v2_path": f"/production/world-expansion-neural/{slug}/output-archetype.10d",
-                        "source_manifest": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json",
+                        "source_manifest": '../synth/production/colab-neural/skl1-rig-manifest.json',
                     },
                     "epoch_tags": list(EPOCH_ERAS),
                     "enforcement_mode": "advisory",
@@ -521,7 +521,7 @@ def build() -> dict[str, Any]:
         },
         "skl1_neural_manifest": {
             "schema": skl1.get("schema"),
-            "source_path": "C:/github/synth/production/colab-neural/skl1-rig-manifest.json",
+            "source_path": '../synth/production/colab-neural/skl1-rig-manifest.json',
             "web_path": "/production/world-expansion-neural/skl1-rig-manifest.json",
             "total_models": skl1.get("total_models", len(skl1.get("models", []))),
             "rigged_ok": skl1.get("rigged_ok", 0),

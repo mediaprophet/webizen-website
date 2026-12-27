@@ -1,14 +1,14 @@
 $ErrorActionPreference = 'Continue'
-Set-Location C:/github/etalon
+Set-Location ../../etalon
 $env:RUSTUP_TOOLCHAIN = '1.96.1'
-$env:CARGO_TARGET_DIR = 'C:/github/etalon/target-webizen-tests'
+$env:CARGO_TARGET_DIR = '../../etalon/target-webizen-tests'
 $env:CARGO_BUILD_JOBS = '2'
 $env:NEXTEST_TEST_THREADS = '1'
 $env:ETALON_ADAPTER_NAME = 'Intel(R) RaptorLake-S Mobile Graphics Controller'
 Remove-Item Env:ETALON_BACKEND -ErrorAction SilentlyContinue
-$env:PATH = 'C:/github/etalon/target-webizen-tests/tools/nextest;C:/VulkanSDK/1.4.363.0/Bin;' + $env:PATH
+$env:PATH = '../../etalon/target-webizen-tests/tools/nextest;$env:VULKAN_SDK/Bin;' + $env:PATH
 $filter = '(binary(etalon-gpu) & test(clear_buffer_range_respected) & test([Gl/)) | (binary(etalon-benchmark) & test(=Computepass Encoding)) | test(gles::fence::fence_wait::tests::) | binary(compute_shader_contract)'
-$root = 'C:/github/synth/production/webizen-swarm/tooling/native-host'
+$root = '../../synth/production/webizen-swarm/tooling/native-host'
 $started = [DateTime]::UtcNow.ToString('o')
 & cargo xtask test -E $filter 2>&1 | Tee-Object -FilePath (Join-Path $root 'etalon-combined-focused.log')
 $result = $LASTEXITCODE

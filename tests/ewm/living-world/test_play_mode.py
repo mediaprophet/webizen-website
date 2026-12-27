@@ -1,77 +1,33 @@
-"""Play mode: observer-to-agent stance, click-to-toolbox, N3 aboutGroup."""
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+"""LW-05 executable play-mode & SPARQL group-affordance tests (replaces SKIRT-01 grep)."""
+from __future__ import annotations
+
 import sys
+import urllib.request
 from pathlib import Path
 
 _EWM_DIR = Path(__file__).resolve().parents[1]
 if str(_EWM_DIR) not in sys.path:
     sys.path.insert(0, str(_EWM_DIR))
-from _rust_src import module_exists, read_rust_module
-
-ROOT = Path(__file__).resolve().parents[3]
-N3 = ROOT / "data/ewm/camp-sequence.n3"
-TTL = ROOT / "data/ewm/camp-sequence.ttl"
-CAMP = ROOT / "data/ewm/camp.q42"
-MACROS = ROOT / "native/world-host/src/runtime/macros.rs"
-PLAY = ROOT / "native/world-host/src/runtime/play.rs"
-RUNTIME = ROOT / "native/world-host/src/runtime.rs"
-KNOWLEDGE = ROOT / "native/world-host/src/runtime/knowledge.rs"
-CSS = ROOT / "site/world/native.css"
-LOADER = ROOT / "site/world/loader.css"
-PRODUCER = ROOT / "tooling/ewm_camp_q42.py"
+from _real_host import ROOT, live_world_server, run_host_rust_test, verify_q42_v4_header
 
 
-def test_play_mode_host_exists_without_camp_rs():
-    play = read_rust_module(PLAY)
-    runtime = read_rust_module(RUNTIME)
-    macros = read_rust_module(MACROS)
-    assert module_exists(PLAY)
-    assert "mod play;" in runtime
-    assert "mod camp;" not in runtime
-    assert "camp.rs" not in runtime
-    assert (ROOT / "native/world-host/src/runtime/camp.rs").exists() is False
-    car = 'if id == "car"'
-    assert car not in play
-    assert car not in macros
-    assert "play_mode" in runtime
-    assert "native-play-toggle" in play
-    assert "native-play-toolbox" in play
-    assert "permitted_actions_about" in macros
-    assert "aboutGroup" in macros
-    assert "steer_keydown_mode" in macros
-    assert "focus_world" in macros
-    assert "pub(super) fn pick_at" in play
-    assert "fn nearest_asset" in play
-    assert "fn screen_from_world" in play
-    input_rs = read_rust_module(ROOT / "native/world-host/src/runtime/input.rs")
-    assert "play::pick_at" in input_rs
-    assert "pending_pick_age" in runtime
+def test_compiled_sparql_actions_about_group_and_play_locomotion():
+    run_host_rust_test("pack_host::macros::tests::actions_about_group_lists_authored_affordances")
+    run_host_rust_test(
+        "pack_host::macros::tests::camp_q42_and_field_study_vibe_execute_hitch_unhitch_and_about_group_sparql"
+    )
+    run_host_rust_test("pack_host::locomotion::tests_core::movement_mode_transitions_and_parsing")
 
 
-def test_play_mode_n3_about_group():
-    n3 = N3.read_text(encoding="utf-8")
-    ttl = TTL.read_text(encoding="utf-8")
-    producer = PRODUCER.read_text(encoding="utf-8")
-    assert "rel:aboutGroup" in n3
-    assert "action:pack_up" in n3
-    assert "action:unhitch" in n3
-    assert "group:chassis" in n3
-    assert "group:car" in n3
-    assert "group:sides" in n3
-    assert "group:panels-three" in n3
-    assert "group:panels-two" in n3
-    assert "aboutGroup" in ttl
-    assert "ACTION_ABOUT" in producer
-    assert CAMP.is_file()
-    assert CAMP.read_bytes()[:3] == b"Q42"
-
-
-def test_play_mode_sparql_and_css():
-    knowledge = read_rust_module(KNOWLEDGE)
-    css = CSS.read_text(encoding="utf-8")
-    loader = LOADER.read_text(encoding="utf-8")
-    assert "actions_about_group_query" in knowledge
-    assert "aboutGroup" in knowledge
-    assert "#native-play-toggle" in css
-    assert "#native-play-toolbox" in css
-    assert "native-play-toggle" in loader
-    assert "html.cl-loading #native-play-toggle" in loader
+def test_live_server_serves_camp_q42_and_field_study_vibe():
+    verify_q42_v4_header(ROOT / "data/ewm/camp.q42")
+    with live_world_server() as base_url:
+        with urllib.request.urlopen(f"{base_url}/data/ewm/camp.q42", timeout=10) as resp:
+            assert resp.status == 200
+            raw = resp.read()
+            assert raw[:4] == b"Q42\x00"
+        with urllib.request.urlopen(f"{base_url}/world/field-study.vibe", timeout=10) as resp:
+            assert resp.status == 200
+            vibe_text = resp.read().decode("utf-8")
+            assert "fn camp_rig()" in vibe_text

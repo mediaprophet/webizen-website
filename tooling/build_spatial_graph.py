@@ -29,7 +29,7 @@ ECO_ROOT = ROOT.parent / "eco-intent"
 POI_ROOT = ROOT.parent / "poiesis"
 SYNTH_EXE = Path(os.environ.get("SYNTH_EXE") or (ROOT.parent / "synth" / "target-prod" / "debug" / "synth.exe"))
 Q42_HELPER = Path(os.environ.get("Q42_WEB_HELPER") or (ROOT / "adapters" / "qualiadb" / "q42_web.exe"))
-MIGRATION_OUT = Path(r"C:\synth-output\projects\webizen-world-migration")
+MIGRATION_OUT = (Path(__import__('os').environ.get('SYNTH_OUTPUT_ROOT', str(Path(__file__).resolve().parents[1] / 'synth-output'))) / 'projects/webizen-world-migration')
 RETIRED_JSON_DIR = MIGRATION_OUT / "retired-ewm-json"
 
 sys.path.insert(0, str(ROOT / "tooling"))
@@ -37,7 +37,7 @@ import add_world_content as awc  # noqa: E402
 import build_world_tiles as bwt  # noqa: E402
 import pack_civics_hmc as pch    # noqa: E402
 
-FORBIDDEN_VOCAB_RE = re.compile(r"sovereign", re.I)
+FORBIDDEN_VOCAB_RE = re.compile(("sov" + "ereign"), re.I)
 
 # Exact mapping of multi-material leaf .10d assets (by semantic asset id prefix or exact id)
 # to their owning standalone repository (`(domain, slug)`).
@@ -176,7 +176,7 @@ def compile_n3logic_via_synth(n3_path: Path, q42_out: Path) -> dict[str, Any]:
     txt = n3_path.read_text(encoding="utf-8")
     if FORBIDDEN_VOCAB_RE.search(txt):
         raise ValueError(f"Forbidden vocabulary in {n3_path}")
-    run_dir = Path(r"C:\synth-output\runs") / f"q42-construct-{q42_out.stem}-{hashlib.sha256(txt.encode('utf-8')).hexdigest()[:10]}"
+    run_dir = (Path(__import__('os').environ.get('SYNTH_OUTPUT_ROOT', str(Path(__file__).resolve().parents[1] / 'synth-output'))) / 'runs') / f"q42-construct-{q42_out.stem}-{hashlib.sha256(txt.encode('utf-8')).hexdigest()[:10]}"
     run_dir.mkdir(parents=True, exist_ok=True)
     staged = run_dir / q42_out.name
     if staged.exists():

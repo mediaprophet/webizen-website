@@ -11,3 +11,6 @@ description = "Pure-Rust Webizen Plenum render governor, fiduciary safety superv
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[dev-dependencies]
+serde_yaml = "0.9"

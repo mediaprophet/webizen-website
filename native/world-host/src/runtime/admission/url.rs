@@ -1,9 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Allowlist validation, URI normalization (`qualia://` -> `/...`), and candidate URL resolution.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-
-#[cfg(not(test))]
-use super::super::*;
 
 /// Trusted multi-source resolution prefixes mirroring `data/ewm/origins-allowlist.json`.
 /// Tier 1 (zero-CORS same-origin) precedes Tier 2 (CORS-enabled HTTPS mirrors).
@@ -336,7 +332,7 @@ pub fn resolve_asset_candidates(
 #[cfg(not(test))]
 #[allow(dead_code)]
 pub fn parse_allowlist_json(raw: &str) -> Result<Vec<String>, String> {
-    let val: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
+    let val: serde_json::Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
     let mut out = Vec::new();
     if let Some(arr) = val.get("allowed_prefixes").and_then(|v| v.as_array()) {
         for item in arr {

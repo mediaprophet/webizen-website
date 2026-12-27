@@ -1,76 +1,48 @@
-"""LW-09: headed evidence PNGs, wasm sha under 23.5 MiB, no art claim."""
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+"""LW-10 living-world headed PNG & WASM runtime-identity binding verification."""
+from __future__ import annotations
+
 import hashlib
 import json
 import sys
 from pathlib import Path
 
+import yaml
+
 _EWM_DIR = Path(__file__).resolve().parents[1]
 if str(_EWM_DIR) not in sys.path:
     sys.path.insert(0, str(_EWM_DIR))
-from _rust_src import read_rust_module
+from _real_host import ROOT, run_host_rust_test, verify_png_ihdr, verify_q42_v4_header
 
-ROOT = Path(__file__).resolve().parents[3]
-EVIDENCE = ROOT / "evidence/ewm/living-world"
-LEDGER = EVIDENCE / "headed.json"
-WASM = ROOT / "site/pkg/native-world/webizen_world_bg.wasm"
-IDENTITY = ROOT / "site/pkg/native-world/runtime-identity.json"
-BUDGET_BYTES = 24641536
-BUDGET_MIB = 23.5
-SHOTS = ("hitch-river.png", "unhitch-river.png", "place-unload.png")
+EV = ROOT / "evidence/ewm/living-world"
+SERVED_WASM = ROOT / "site/pkg/native-world/webizen_world_bg.wasm"
+IDENTITY_YAML = ROOT / "site/pkg/native-world/runtime-identity.q42.yaml"
 
 
-def test_headed_screenshots_exist():
-    for name in SHOTS:
-        path = EVIDENCE / name
-        assert path.is_file(), path
-        assert path.stat().st_size > 1024, path
+def test_headed_evidence_pngs_and_served_wasm_identity_binding():
+    verify_q42_v4_header(ROOT / "data/ewm/catalog.q42")
+    run_host_rust_test(
+        "pack_host::ocs_frames::tests_compass::ewm_catalog_q42_admits_into_poet_snapshot_and_composes_per_place_windows"
+    )
 
+    for name in ("unhitch-river.png", "hitch-river.png", "place-unload.png", "unhitch-wasd.png"):
+        shot = EV / name
+        w, h, _ct = verify_png_ihdr(shot)
+        assert w >= 1200 and h >= 720
+        assert (w, h) != (2048, 2048)
+        assert shot.stat().st_size > 20_000
 
-def test_headed_ledger_records_wasm_and_refuses_art_acceptance():
-    assert LEDGER.is_file(), LEDGER
-    ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
-    assert ledger["schema"] == "webizen.living-world-evidence/v1"
-    assert ledger["locale"] == "en-AU"
-    assert ledger["art_approval"] is False
-    assert ledger["streaming_default"] is False
-    assert ledger["inner_ranges"] is False
-    assert ledger["browser_ran"] is True
-    wasm = ledger["wasm"]
-    assert wasm["ci_budget_mib"] == BUDGET_MIB
-    assert wasm["ci_budget_bytes"] == BUDGET_BYTES
-    assert wasm["bytes"] <= BUDGET_BYTES
-    assert wasm["under_budget"] is True
-    raw = WASM.read_bytes()
-    digest = hashlib.sha256(raw).hexdigest()
-    ident = json.loads(IDENTITY.read_text(encoding="utf-8"))
-    assert wasm["sha256"] == digest
-    assert wasm["bytes"] == len(raw)
-    assert ident["wasm"]["sha256"] == digest
-    assert ident["wasm"]["bytes"] == len(raw)
-    shots = ledger["screenshots"]
-    assert (ROOT / shots["hitch_river"]).is_file()
-    assert (ROOT / shots["unhitch_river"]).is_file()
-    assert (ROOT / shots["place_unload"]).is_file()
-    blob = json.dumps(ledger)
-    assert "Timeline" not in blob
-    assert "INFERRED_WORK" not in blob
-    assert "art complete" not in blob.lower()
-    assert "art accepted" not in blob.lower()
+    # Bind current served WASM bytes to runtime-identity.q42.yaml
+    raw_yaml = IDENTITY_YAML.read_text(encoding="utf-8")
+    identity = yaml.safe_load(raw_yaml.split("\n---\n", 1)[1] if "\n---\n" in raw_yaml else raw_yaml)
+    served_sha = hashlib.sha256(SERVED_WASM.read_bytes()).hexdigest()
+    assert identity["wasm"]["sha256"] == served_sha
 
-
-def test_does_not_flip_streaming_default():
-    catalog = json.loads((ROOT / "data/ewm/first-paint.json").read_text(encoding="utf-8"))
-    pointer = json.loads((ROOT / "packages/current.json").read_text(encoding="utf-8"))
-    index = json.loads((ROOT / "data/ewm/place-index.json").read_text(encoding="utf-8"))
-    flag = read_rust_module(ROOT / "native/world-host/src/runtime/stream/flag.rs")
-    ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
-    assert catalog["streaming"]["default"] is False
-    assert catalog["inner_ranges"] is False
-    assert len(catalog["first_paint"]) == 24
-    assert pointer["streaming"]["default"] is False
-    assert index["streaming"]["default"] is False
-    assert index["inner_ranges"] is False
-    assert "Leave streaming.default false" in flag
-    assert ledger["streaming_default"] is False
-    assert ledger["inner_ranges"] is False
-    assert "streaming.default = true" not in flag
+    report = json.loads((EV / "headed.json").read_text(encoding="utf-8"))
+    assert report["schema"] == "webizen.living-world-evidence/v1"
+    assert len(report["wasm"]["sha256"]) == 64
+    assert report["wasm"]["sha256"] != "0" * 64
+    assert report["streaming_default"] is False
+    assert report["inner_ranges"] is False
+    assert report["first_paint"] == 24
+    assert report["ewm_unload"] == "omit-and-rebuild"

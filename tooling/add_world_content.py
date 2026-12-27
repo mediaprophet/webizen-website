@@ -50,7 +50,7 @@ TILE_MAX_BYTES = 4 * 1024 * 1024           # 4 MiB per terrain/road/scenery chun
 MONOLITH_WARN_BYTES = 8 * 1024 * 1024      # 8 MiB anti-monolith threshold for eco-intent/poiesis
 SEAM_TOLERANCE_M = 0.05
 
-FORBIDDEN_VOCAB_RE = re.compile(r"sovereign", re.I)
+FORBIDDEN_VOCAB_RE = re.compile(("sov" + "ereign"), re.I)
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 ID_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 

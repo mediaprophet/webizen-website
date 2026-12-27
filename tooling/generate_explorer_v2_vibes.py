@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-OUT = Path(r"C:\github\webizen-website\production\cotter-drive\synth-v2-vibes")
+OUT = (Path(__file__).resolve().parents[0] / 'production/cotter-drive/synth-v2-vibes')
 OUT.mkdir(parents=True, exist_ok=True)
 
 

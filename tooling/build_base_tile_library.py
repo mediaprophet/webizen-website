@@ -18,7 +18,7 @@ import random
 import struct
 from typing import Any, Callable
 
-ROOT = pathlib.Path(r"C:\github\webizen-website")
+ROOT = pathlib.Path(__file__).resolve().parents[0]
 OUT_GLB = ROOT / "production" / "base-tiles" / "src-glb"
 CELL_M = 24.0
 

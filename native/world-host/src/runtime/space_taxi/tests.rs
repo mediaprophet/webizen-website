@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for OCS Star Taxi boarding, alighting, dual-asset lock, and plume kinematics.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
@@ -280,4 +281,69 @@ fn booster_plume_scale_tracks_boarded_perspective_and_throttle() {
     assert!((cruise[0] - 0.96).abs() < 1e-9 && (cruise[2] - 1.15).abs() < 1e-9);
     assert!((boost[0] - 1.12).abs() < 1e-9 && (boost[2] - 1.75).abs() < 1e-9);
     assert!((retro[0] - 0.84).abs() < 1e-9 && (retro[2] - 0.60).abs() < 1e-9);
+}
+
+#[test]
+fn camp_to_heliocentric_walkthrough_and_alight_executes_real_session() {
+    use crate::runtime::ocs_frames::{
+        rebase_to_camera_f32, select_regime_for_altitude_m, FloatingOrigin, OcsFrameTree,
+        WorldPos64,
+    };
+
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_at_spawn();
+    assert_eq!(
+        session.handle_key(&mut core, "e", "KeyE", false),
+        TaxiAction::Ignored,
+        "spawn outside BOARD_RADIUS_M must refuse boarding"
+    );
+
+    let mut core = walk_near_taxi();
+    let camp_pad = core.pos;
+    assert_eq!(
+        session.handle_key(&mut core, "e", "KeyE", false),
+        TaxiAction::Boarded
+    );
+    assert_eq!(core.mode, MovementMode::FlyGlide);
+    assert_eq!(session.boarded_craft(), Some(PLAYABLE_SLUG));
+
+    // Climb to 50 km -> PlanetaryWgs84 (10 km .. 1.0e8 m; Earth WGS84 globe regime)
+    core.pos = [TAXI_PARK_X, 50_000.0, TAXI_PARK_Z];
+    core.eye_y = 50_000.0;
+    core.regime = select_regime_for_altitude_m(core.pos[1]);
+    assert_eq!(core.regime, ScaleRegime::PlanetaryWgs84);
+    session.note_pose(&core);
+
+    // Climb to 1 AU (1.496e11 m) -> HeliocentricIcrf and rebase Sun, Earth, Moon, Starman via OcsFrameTree
+    core.pos = [TAXI_PARK_X, 1.496e11, TAXI_PARK_Z];
+    core.eye_y = 1.496e11;
+    core.regime = select_regime_for_altitude_m(core.pos[1]);
+    assert_eq!(core.regime, ScaleRegime::HeliocentricIcrf);
+    session.note_pose(&core);
+
+    let tree = OcsFrameTree::default_webizen_cosmos();
+    let origin = FloatingOrigin::new(
+        WorldPos64::new(core.pos[0], core.pos[1], core.pos[2]),
+        core.regime,
+    );
+    for did in [
+        "did:q42:cosmos:sun",
+        "did:q42:cosmos:earth",
+        "did:q42:cosmos:moon",
+        "did:q42:cosmos:starman-roadster",
+    ] {
+        let node = tree.get(did).unwrap_or_else(|| panic!("missing {did}"));
+        let rel = rebase_to_camera_f32(node.origin_world, &origin);
+        assert!(rel.iter().all(|c| c.is_finite()), "{did} rebased NaN/Inf");
+    }
+
+    // Alight via KeyF restores WalkExplore in LocalEnu at camp pad
+    assert_eq!(
+        session.handle_key(&mut core, "f", "KeyF", false),
+        TaxiAction::Alighted
+    );
+    assert_eq!(core.mode, MovementMode::WalkExplore);
+    assert_eq!(core.regime, ScaleRegime::LocalEnu);
+    assert_eq!(session.boarded_craft(), None);
+    assert!(planar_distance(core.pos[0], core.pos[2], camp_pad[0], camp_pad[2]) < 0.05);
 }

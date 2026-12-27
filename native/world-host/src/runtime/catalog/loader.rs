@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Catalog construction from Q42 `QuinIndex` and SPARQL joins.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
@@ -13,6 +14,7 @@ use super::types::{
 };
 use qualia_core_db::vibe_host::PoetSnapshot;
 use std::collections::BTreeSet;
+#[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;
 
 impl Catalog {
@@ -175,12 +177,17 @@ impl Catalog {
         self.species.iter().find(|s| s.slug == slug)
     }
 
-    pub fn place(&self) -> Result<&Place, JsValue> {
+    pub fn place_core(&self) -> Result<&Place, &'static str> {
         self.places
             .iter()
             .find(|p| p.id == GIS_PLACE_ID)
             .or_else(|| self.places.first())
-            .ok_or_else(|| JsValue::from_str("EWM catalog has no public place"))
+            .ok_or("EWM catalog has no public place")
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    pub fn place(&self) -> Result<&Place, JsValue> {
+        self.place_core().map_err(JsValue::from_str)
     }
 
     pub fn place_named(&self, id: &str) -> Option<&Place> {

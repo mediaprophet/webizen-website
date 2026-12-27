@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,shutil
-root=Path(__file__).resolve().parents[1];repo=Path('C:/github/webizen-website');data=root/'data';data.mkdir(exist_ok=True)
+root=Path(__file__).resolve().parents[1];repo=Path(__file__).resolve().parents[0];data=root/'data';data.mkdir(exist_ok=True)
 world=json.loads((repo/'data/world.json').read_text(encoding='utf-8'))
 if not any(x['id']=='field-studio' for x in world['exhibits']):
  world['exhibits'].append({'id':'field-studio','position':[-22,2,28],'camera':[11,5.5,13],'kind':'campsite','modules':['Webizen','Synth','Hypermedia','VibeScript'],'links':['hypermedia-studio.html']})

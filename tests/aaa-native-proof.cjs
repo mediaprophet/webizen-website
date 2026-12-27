@@ -1,9 +1,9 @@
 // Browser verification only; this file is not shipped as application code.
-const {chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
+const {chromium}=require('./_portable_playwright.cjs').resolvePlaywright();
 const fs=require('node:fs');
 const base='http://127.0.0.1:'+(process.argv.includes('--repository')?'8802':'8801');
 const out='evidence/'+(process.argv.includes('--repository')?'aaa-repository-browser':process.argv.includes('--instanced')?'aaa-instanced-browser':process.argv.includes('--full')?'aaa-full-browser':process.argv.includes('--terrain')?'aaa-terrain-browser':process.argv.includes('--lab')?'aaa-lab-browser':'aaa-browser');fs.mkdirSync(out,{recursive:true});
-(async()=>{const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
+(async()=>{const b=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
  const p=await b.newPage({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce'});const errors=[],scripts=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.resourceType()==='script')scripts.push(r.url());});
  await p.goto(base+'/'+(process.argv.includes('--instanced')?'aaa-instanced-proof.html':process.argv.includes('--full')?'aaa-full-proof.html':process.argv.includes('--terrain')?'terrain-proof.html':process.argv.includes('--lab')?'lab-proof.html#observatory':'aaa-proof.html'));

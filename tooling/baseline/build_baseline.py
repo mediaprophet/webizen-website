@@ -10,8 +10,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-DOCS = Path('C:/github/qualiaDB/docs')
-REPOS = Path('C:/github')
+DOCS = (Path(__file__).resolve().parents[2] / 'qualiaDB/docs')
+REPOS = Path(__file__).resolve().parents[2]
 WEBSITE = REPOS / 'webizen-website'
 OUT = ROOT / 'migration/baseline'
 EVIDENCE = ROOT / 'evidence/baseline'

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 use qualia_core_db::{NQuin,QUINS_PER_BLOCK};
 use qualia_core_db::q42_volume::{Q42Volume,UnifiedVolumeBuilder};
 use qualia_core_db::mini_parser::{hash_token,compile_ntriples_to_bytecode};
@@ -5,13 +6,13 @@ use qualia_core_db::webizen_bytecode::execute_program_with_stats;
 pub use qualia_core_db::{net,lexicon,container_10d,render};
 mod domains { pub mod geospatial {
  pub use qualia_core_db::domains::geospatial::{adapters,geodetic};
- #[path="C:/github/qualiaDB/crates/qualia-core-db/src/domains/geospatial/dem.rs"] pub mod dem;
- #[path="C:/github/qualiaDB/crates/qualia-core-db/src/domains/geospatial/terrain_pipeline.rs"] pub mod terrain_pipeline;
+ #[path="../../../qualiaDB/crates/qualia-core-db/src/domains/geospatial/dem.rs"] pub mod dem;
+ #[path="../../../qualiaDB/crates/qualia-core-db/src/domains/geospatial/terrain_pipeline.rs"] pub mod terrain_pipeline;
 }}
 
 use qualia_core_db::domains::geospatial::adapters::{DataAdapter,AdapterHttpRequest,AdapterHttpMethod};
 include!("native_adapter_support.rs");
-#[path="C:/github/qualiaDB/crates/qualia-core-db/src/domains/geospatial/adapters/dem_adapter.rs"]
+#[path="../../../qualiaDB/crates/qualia-core-db/src/domains/geospatial/adapters/dem_adapter.rs"]
 mod live_dem_adapter;
 use domains::geospatial::dem as live_dem_mesh;
 use live_dem_adapter::{DemAdapter,TERRAIN_ATTRIBUTION,TERRAIN_ATTRIBUTION_URL};

@@ -1,7 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! `Live` macro runtime struct and group/pose/query accessors.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
+#[cfg(target_arch = "wasm32")]
 use super::biosphere::{
     flora_wind_sway_offset, step_fauna_behavioral_loop, FaunaLoopActor, FaunaLoopStep,
     FloraWindConfig,
@@ -163,6 +165,7 @@ impl Live {
     }
 
     /// Evaluate the generic fauna behavioral loop at `self.biosphere_clock_s`.
+    #[cfg(target_arch = "wasm32")]
     #[allow(dead_code)]
     pub fn step_biosphere_fauna(
         &self,
@@ -173,6 +176,7 @@ impl Live {
     }
 
     /// Sample deterministic flora wind sway at `self.biosphere_clock_s`.
+    #[cfg(target_arch = "wasm32")]
     #[allow(dead_code)]
     pub fn sample_flora_wind(
         &self,

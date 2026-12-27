@@ -1,13 +1,13 @@
 $ErrorActionPreference = 'Continue'
 $env:RUSTUP_TOOLCHAIN = '1.96.1'
-$env:CARGO_TARGET_DIR = 'C:/github/etalon/target-webizen-tests'
+$env:CARGO_TARGET_DIR = '../../etalon/target-webizen-tests'
 $env:CARGO_BUILD_JOBS = '2'
 $env:NEXTEST_TEST_THREADS = '2'
 $env:GIT_OPTIONAL_LOCKS = '0'
-$env:PATH = 'C:/github/etalon/target-webizen-tests/tools/nextest;C:/VulkanSDK/1.4.363.0/Bin;' + $env:PATH
-Set-Location C:/github/etalon
+$env:PATH = '../../etalon/target-webizen-tests/tools/nextest;$env:VULKAN_SDK/Bin;' + $env:PATH
+Set-Location ../../etalon
 $runStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$evidenceRoot = 'C:/github/synth/production/webizen-swarm/tooling/native-host'
+$evidenceRoot = '../../synth/production/webizen-swarm/tooling/native-host'
 $runLog = Join-Path $evidenceRoot "etalon-full-resume-$runStamp.log"
 $revision = (& git rev-parse HEAD).Trim()
 $started = [DateTime]::UtcNow.ToString('o')

@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,shutil,sys
-root=Path(__file__).resolve().parents[1];repo=Path('C:/github/webizen-website')
+root=Path(__file__).resolve().parents[1];repo=Path(__file__).resolve().parents[0]
 def copy(relative):
  src=root/relative;dst=repo/relative;dst.parent.mkdir(parents=True,exist_ok=True)
  if src.is_dir():shutil.copytree(src,dst,dirs_exist_ok=True)

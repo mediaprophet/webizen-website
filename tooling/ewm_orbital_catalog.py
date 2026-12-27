@@ -33,8 +33,8 @@ FIRST_PAINT = ROOT / "data/ewm/first-paint.json"
 N3_PATH = ROOT / "data/ewm/space-camp/orbital-catalog.n3"
 Q42_PATH = ROOT / "data/ewm/space-camp/orbital-catalog.q42"
 OUT_DIR = ROOT / "production/space-camp"
-POIESIS = Path("C:/github/poiesis")
-SYNTH = Path("C:/github/synth/production")
+POIESIS = (Path(__file__).resolve().parents[1] / 'poiesis')
+SYNTH = (Path(__file__).resolve().parents[1] / 'synth/production')
 EXPORT_TAG = "20261203-a"
 
 BASE = "https://webizen.au/"

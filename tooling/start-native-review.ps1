@@ -1,6 +1,6 @@
 param(
     [ValidateRange(1024,65535)][int]$Port = 8802,
-    [string]$SynthServer = 'C:\github\synth\target-prod\debug\webizen-studio.exe'
+    [string]$SynthServer = '../../synth\target-prod\debug\webizen-studio.exe'
 )
 $ErrorActionPreference = 'Stop'
 $reviewRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))

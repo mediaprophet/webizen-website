@@ -13,7 +13,7 @@ import shutil
 import struct
 from pathlib import Path
 
-ROOT = Path(r"C:\github\webizen-website")
+ROOT = Path(__file__).resolve().parents[0]
 ASSETS_DIR = ROOT / "production" / "cotter-drive" / "assets"
 SKL1_DIR = ROOT / "production" / "cotter-drive" / "skl1-rigged"
 SCENE_PATH = ROOT / "production" / "cotter-drive" / "scene.json"

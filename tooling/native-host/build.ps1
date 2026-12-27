@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 param(
   [string]$OutputDir = "$PSScriptRoot/../../site/pkg/native-world",
-  [string]$Bindgen = 'C:/Users/Hp/AppData/Local/.wasm-pack/wasm-bindgen-06a9b89f25ab66ba/wasm-bindgen.exe',
+  [string]$Bindgen = $(if ($env:WASM_BINDGEN_BIN) { $env:WASM_BINDGEN_BIN } else { 'wasm-bindgen' }),
   [switch]$LocalPreview,
   [switch]$FastDev,
   [switch]$SkipIfUnchanged
@@ -46,42 +47,50 @@ function Get-NativeSourceFingerprint {
 
 try {
   if ($SkipIfUnchanged) {
-    $identityPath = Join-Path $out 'runtime-identity.json'
+    $identityYaml = Join-Path $out 'runtime-identity.q42.yaml'
     $wasmPath = Join-Path $out 'webizen_world_bg.wasm'
     $loaderPath = Join-Path $out 'webizen_world.js'
     $lockPath = Join-Path $crate 'Cargo.lock'
-    if ((Test-Path -LiteralPath $identityPath) -and (Test-Path -LiteralPath $wasmPath) -and (Test-Path -LiteralPath $loaderPath) -and (Test-Path -LiteralPath $lockPath)) {
-      $identity = Get-Content -LiteralPath $identityPath -Raw | ConvertFrom-Json
+    if ((Test-Path -LiteralPath $identityYaml) -and (Test-Path -LiteralPath $wasmPath) -and (Test-Path -LiteralPath $loaderPath) -and (Test-Path -LiteralPath $lockPath)) {
+      $rawYaml = Get-Content -LiteralPath $identityYaml -Raw
       $curFp = Get-NativeSourceFingerprint -RootDir $repoRoot -NativeDir $nativeRoot
       $curLock = (Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant()
-      if (($identity.host_source_fingerprint -eq $curFp) -and ($identity.cargo_lock_sha256 -eq $curLock)) {
+      if ($rawYaml.Contains($curFp) -and $rawYaml.Contains($curLock)) {
         Write-Output "Skipping native-world WASM build: host_source_fingerprint and Cargo.lock unchanged ($($curFp.Substring(0, 12)))."
         return
       }
     }
   }
-  $env:CARGO_TARGET_DIR = 'C:/github/webizen-website/target-production-core-wasm'
-  $env:RUSTUP_TOOLCHAIN = '1.99.1'
-  $env:RUSTFLAGS = '-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend="wasm_js"'
-  if (-not (Test-Path -LiteralPath $Bindgen)) { throw 'Matching wasm-bindgen CLI required; pass its path using -Bindgen' }
-  $version = & $Bindgen --version
-  if ($version -ne 'wasm-bindgen 0.2.129') { throw "Expected wasm-bindgen 0.2.129, found $version" }
-  [string[]]$cargoProfileArgs = if ($FastDev) { '--profile', 'wasm-dev' } else { @('--release') }
-  $wasmArtifact = if ($FastDev) {
-    'C:/github/webizen-website/target-production-core-wasm/wasm32-unknown-unknown/wasm-dev/webizen_world_host.wasm'
-  } else {
-    'C:/github/webizen-website/target-production-core-wasm/wasm32-unknown-unknown/release/webizen_world_host.wasm'
+  $targetDir = if ($env:WEBIZEN_WASM_TARGET_DIR) { $env:WEBIZEN_WASM_TARGET_DIR } else { Join-Path $repoRoot 'target-production-core-wasm' }
+  $env:CARGO_TARGET_DIR = $targetDir
+  if ($env:WEBIZEN_RUST_TOOLCHAIN) {
+    $env:RUSTUP_TOOLCHAIN = $env:WEBIZEN_RUST_TOOLCHAIN
   }
+  $env:RUSTFLAGS = '-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend="wasm_js"'
+  $bindgenCmd = Get-Command $Bindgen -ErrorAction SilentlyContinue
+  if (-not $bindgenCmd -and -not (Test-Path -LiteralPath $Bindgen)) {
+    throw "wasm-bindgen CLI required; set WASM_BINDGEN_BIN or pass -Bindgen (checked: $Bindgen)"
+  }
+  $resolvedBindgen = if ($bindgenCmd) { $bindgenCmd.Source } else { [IO.Path]::GetFullPath($Bindgen) }
+  $expectedBindgenVer = if ($env:WEBIZEN_WASM_BINDGEN_VERSION) { $env:WEBIZEN_WASM_BINDGEN_VERSION } else { 'wasm-bindgen 0.2.129' }
+  $version = (& $resolvedBindgen --version).Trim()
+  if (($env:WEBIZEN_ALLOW_ANY_BINDGEN -ne '1') -and ($version -ne $expectedBindgenVer)) {
+    throw "Expected $expectedBindgenVer, found $version (set WEBIZEN_WASM_BINDGEN_VERSION or WEBIZEN_ALLOW_ANY_BINDGEN=1 to override)"
+  }
+  [string[]]$cargoProfileArgs = if ($FastDev) { '--profile', 'wasm-dev' } else { @('--release') }
+  $profileFolder = if ($FastDev) { 'wasm-dev' } else { 'release' }
+  $wasmArtifact = Join-Path $targetDir "wasm32-unknown-unknown/$profileFolder/webizen_world_host.wasm"
   Push-Location $crate
   try {
-    & cargo build --target wasm32-unknown-unknown @cargoProfileArgs --offline --locked
+    & cargo build --target wasm32-unknown-unknown @cargoProfileArgs --locked
     if ($LASTEXITCODE -ne 0) { throw 'Native world WASM compilation failed' }
-    & $Bindgen $wasmArtifact --target web --out-dir $out --out-name webizen_world --remove-name-section --remove-producers-section
+    & $resolvedBindgen $wasmArtifact --target web --out-dir $out --out-name webizen_world --remove-name-section --remove-producers-section
     if ($LASTEXITCODE -ne 0) { throw 'Native world binding generation failed' }
   } finally { Pop-Location }
-  $receiptArgs = @("--output", $out, "--bindgen", $Bindgen)
+  $receiptArgs = @("--output", $out, "--bindgen", $resolvedBindgen)
   if ($LocalPreview) { $receiptArgs += "--local-preview" }
-  & python "$PSScriptRoot/receipt.py" @receiptArgs
+  $pythonCmd = if (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { 'python' }
+  & $pythonCmd "$PSScriptRoot/receipt.py" @receiptArgs
   if ($LASTEXITCODE -ne 0) { throw 'Build receipt generation failed' }
 } finally {
   $env:CARGO_TARGET_DIR = $oldTarget

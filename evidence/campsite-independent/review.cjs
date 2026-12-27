@@ -1,7 +1,7 @@
-const {chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');
-const fs=require('node:fs');const root='C:/github/synth/production/webizen-swarm/evidence/campsite-independent';
+const {chromium}=require('<portable-tool-path>');
+const fs=require('node:fs');const root='../synth/production/webizen-swarm/evidence/campsite-independent';
 (async()=>{
- const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-swiftshader']});
+ const browser=await chromium.launch({executablePath:'<portable-browser-path>',headless:true,args:['--enable-unsafe-swiftshader']});
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});const page=await context.newPage();const report={errors:[],responses:[],links:[],chapterControls:[]};
  page.on('pageerror',e=>report.errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon'))report.responses.push({status:r.status(),url:r.url()})});
  await page.goto('http://127.0.0.1:8800/journey/');report.journey={status:(await page.request.get(page.url())).status(),language:await page.locator('html').getAttribute('lang'),chapters:await page.locator('article.chapter').count()};

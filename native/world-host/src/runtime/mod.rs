@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen native spatial world runtime facade (`wasm32`), re-exporting pure domain crates
 //! (`webizen-cartridge`, `webizen-kinematics`, `webizen-plenum`) and decomposed runtime modules.
 //!
@@ -65,6 +66,7 @@ pub mod tile_region;
 mod ui;
 pub use webizen_kinematics::vehicle;
 pub use webizen_kinematics::vehicle_camera;
+pub mod verified_digest;
 mod water_apply;
 pub use webizen_kinematics::wildlife_yield;
 pub mod world_grid;

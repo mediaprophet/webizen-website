@@ -1,7 +1,7 @@
 """Copy accepted owned outputs into the dedicated website without deleting existing work."""
 from pathlib import Path
 import shutil,json,hashlib
-stage=Path(__file__).resolve().parents[1];repo=Path('C:/github/webizen-website')
+stage=Path(__file__).resolve().parents[1];repo=Path(__file__).resolve().parents[0]
 def copy_changed(src,dst):
  src,dst=Path(src),Path(dst)
  if dst.exists() and src.stat().st_size==dst.stat().st_size:

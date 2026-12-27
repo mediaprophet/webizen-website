@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Asset URL allowlist resolution, SHA-256 verification, container magic checks, and QECP admission.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 mod url;
 mod verify;
@@ -16,9 +15,9 @@ pub use url::{
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use url::DEFAULT_ALLOWED_ORIGINS;
-#[cfg(not(test))]
+#[cfg(all(not(test), target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(crate) use verify::check;
-#[cfg(all(not(test), not(target_arch = "wasm32")))]
+#[cfg(all(not(test), not(target_arch = "wasm32"), feature = "qualia-runtime"))]
 pub(crate) use verify::admit_verified_bytes;
 pub use verify::{
     check_magic, format_from_path, AssetFormat, MAGIC_10D_BYTES, MAGIC_E64_BYTES, MAGIC_EMF_BYTES,

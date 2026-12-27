@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for computational world-grid GPU structs, seam math, and 5-ring toroidal clipmap.
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
@@ -6,7 +7,8 @@ use super::super::epistemic_grid::EpistemicConfidence;
 use super::super::plenum_world::{
     m64_crc32c, PlenumWorld, WorldPos64, M64_CONTAINER_MAGIC, M64_MODE_STRATA_COLUMN,
 };
-use super::*;
+use super::clipmap::*;
+use super::gpu_types::*;
 use qualia_core_db::domains::geospatial::terrain::M64StrataCell;
 
 #[test]
@@ -27,10 +29,10 @@ fn gpu_structs_and_m64_reserved_roundtrip() {
 fn antisymmetric_seam_conservation_exact() {
     for grain in [0.05_f32, 0.25, 0.5, 0.78, 0.95] {
         for sharp in [0.15_f32, 0.22, 0.35, 0.65, 0.90] {
-            let w_ab = seam_blend_weight_cpu(0.0, 1, 4, sharp, grain);
-            let w_ba = seam_blend_weight_cpu(0.0, 4, 1, sharp, grain);
+            let w_ab: f32 = seam_blend_weight_cpu(0.0, 1, 4, sharp, grain);
+            let w_ba: f32 = seam_blend_weight_cpu(0.0, 4, 1, sharp, grain);
             assert!(
-                ((1.0 - w_ab) - w_ba).abs() < 1e-5,
+                ((1.0_f32 - w_ab) - w_ba).abs() < 1e-5,
                 "seam conservation mismatch: w_ab={w_ab}, w_ba={w_ba}"
             );
         }
@@ -38,10 +40,59 @@ fn antisymmetric_seam_conservation_exact() {
 }
 
 #[test]
-fn wgsl_has_no_fragment_storage_buffers_for_webgl2() {
-    assert!(WORLD_GRID_WGSL_SOURCE.contains("var<uniform> spectral_table"));
-    assert!(!WORLD_GRID_WGSL_SOURCE.contains("var<storage"));
-    assert!(WORLD_GRID_WGSL_SOURCE.contains("+Z = South"));
+fn wgsl_passes_real_prism_parse_and_ir_validation() {
+    use qualia_core_db::render::contract::parse_wgsl_bindings;
+    use qualia_core_db::semantic_instruments::wgsl_bridge::{
+        reference_qinst_capsules, validate_qinst_capsule_wgsl, WgslValidationSummary,
+    };
+
+    let validate_with_prism = |wgsl_src: &str, entry_point: &str| -> Result<WgslValidationSummary, String> {
+        let mut spec = reference_qinst_capsules()
+            .into_iter()
+            .next()
+            .expect("reference qinst capsule template");
+        spec.wesl_source = wgsl_src.to_string();
+        spec.entrypoint.wesl_module_path = "package::world_host_shader_audit".into();
+        spec.entrypoint.wgsl_entry_point = entry_point.to_string();
+        validate_qinst_capsule_wgsl(&spec).map_err(|e| e.to_string())
+    };
+
+    let report = validate_with_prism(WORLD_GRID_WGSL_SOURCE, "vs_main")
+        .expect("WORLD_GRID_WGSL_SOURCE must parse and pass full prism IR validation");
+    assert!(report.prism_validated);
+    assert_eq!(report.prism_status, "prism-validated");
+    assert_eq!(report.entry_points, vec!["fs_main", "vs_main"]);
+    assert_eq!(
+        parse_wgsl_bindings(WORLD_GRID_WGSL_SOURCE),
+        vec![(0, 0), (0, 1)],
+        "expected uniform bindings (0,0) camera and (0,1) spectral_table"
+    );
+
+    for (label, shader_src, entry) in [
+        ("MESH_WGSL", qualia_core_db::shaders::viewport::MESH_WGSL, "vertex_main"),
+        ("MESH_WEBGL2_FAST_WGSL", qualia_core_db::shaders::viewport::MESH_WEBGL2_FAST_WGSL, "vertex_main"),
+        ("HOLOGRAPHIC_WGSL", qualia_core_db::shaders::HOLOGRAPHIC_WGSL, "vertex_main"),
+        ("WATER_SURFACE_WGSL", qualia_core_db::shaders::viewport::WATER_SURFACE_WGSL, "vertex_main"),
+        ("SKY_WGSL", qualia_core_db::shaders::viewport::SKY_WGSL, "vertex_main"),
+        ("INDIRECT_CULL_WGSL", qualia_core_db::shaders::viewport::INDIRECT_CULL_WGSL, "main"),
+    ] {
+        let rep = validate_with_prism(shader_src, entry)
+            .unwrap_or_else(|e| panic!("{label} failed prism WGSL validation: {e}"));
+        assert!(rep.prism_validated, "{label} must be prism_validated");
+    }
+
+    assert!(
+        validate_with_prism("@vertex fn broken( -> vec4<f32> {}", "broken").is_err(),
+        "prism parser must reject syntax-invalid WGSL"
+    );
+    assert!(
+        validate_with_prism(
+            "@vertex fn bad_types() -> @builtin(position) vec4<f32> { let x: f32 = vec2<f32>(1.0, 2.0); return vec4<f32>(x); }",
+            "bad_types",
+        )
+        .is_err(),
+        "prism IR validator must reject type-invalid WGSL"
+    );
 }
 
 #[test]

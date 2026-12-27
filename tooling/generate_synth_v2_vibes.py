@@ -21,8 +21,8 @@ import math
 import pathlib
 import re
 
-ECO = pathlib.Path(r"C:\github\eco-intent")
-OUT = pathlib.Path(r"C:\github\webizen-website\production\cotter-drive\synth-v2-vibes")
+ECO = (pathlib.Path(__file__).resolve().parents[1] / 'eco-intent')
+OUT = (pathlib.Path(__file__).resolve().parents[0] / 'production/cotter-drive/synth-v2-vibes')
 
 
 def strip_parts_from_vibe(

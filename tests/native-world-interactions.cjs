@@ -1,7 +1,7 @@
 // Native runtime interaction QA. This file is not part of the shipped website.
-const{chromium}=require('C:/Users/Hp/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright-core');const fs=require('node:fs'),assert=require('node:assert/strict');
+const{chromium}=require('./_portable_playwright.cjs').resolvePlaywright();const fs=require('node:fs'),assert=require('node:assert/strict');
 const out='evidence/native-world/interaction';fs.mkdirSync(out,{recursive:true});
-(async()=>{const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
+(async()=>{const b=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
 const p=await b.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce',locale:'en-US'}),errors=[],scripts=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.resourceType()==='script')scripts.push(r.url());});
 await p.goto('http://127.0.0.1:8800/?chapter=southern-tablelands#field-studio');await p.waitForFunction(()=>window.__webizenNativeWorld||document.getElementById('native-fallback'),null,{timeout:90000});
 let r=await p.evaluate(()=>window.__webizenNativeWorld);assert(r,'Native boot failed');assert.equal(r.renderer,'webgpu');assert.equal(r.upload.assets_loaded,85);assert.equal(r.upload.assets_refused,0);assert.equal(r.upload.total_triangles,597854);assert.equal(r.upload.material_pipeline,true);assert.equal(r.chapter.id,'southern-tablelands');assert.equal(r.selected_place,'field-studio');assert.equal(await p.locator('html').getAttribute('lang'),'en-AU');

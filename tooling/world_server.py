@@ -1,17 +1,22 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 """Local review host: fixed bounded demos only, no arbitrary source or file API."""
-import argparse,json,hashlib,time,threading,sys
+import argparse,json,hashlib,os,time,threading,sys
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from urllib.parse import urlsplit,unquote
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from http_range import satisfiable_range
 from synth_bridge import SynthBridge
-ROOT=Path(__file__).resolve().parents[1];DOCS=ROOT.parent/'qualiaDB'/'docs'
-if not DOCS.exists():DOCS=Path('C:/github/qualiaDB/docs')
-INTENTECO_ROOT=ROOT.parent/'eco-intent'
-if not INTENTECO_ROOT.exists():INTENTECO_ROOT=Path('C:/github/eco-intent')
-POIESIS_ROOT=ROOT.parent/'poiesis'
-if not POIESIS_ROOT.exists():POIESIS_ROOT=Path('C:/github/poiesis')
+ROOT=Path(__file__).resolve().parents[1]
+def _first_existing(env_name,candidates):
+ val=os.environ.get(env_name,'').strip()
+ if val:return Path(val).resolve()
+ for cand in candidates:
+  if cand.exists():return cand.resolve()
+ return candidates[0].resolve()
+DOCS=_first_existing('QUALIADB_DOCS_ROOT',[ROOT.parent/'qualiaDB'/'docs',ROOT.parent.parent/'mediaprophet'/'qualiaDB'/'docs'])
+INTENTECO_ROOT=_first_existing('INTENTECO_ROOT',[ROOT.parent/'eco-intent',ROOT.parent/'intenteco',ROOT.parent.parent/'intenteco',ROOT.parent.parent/'eco-intent'])
+POIESIS_ROOT=_first_existing('POIESIS_ROOT',[ROOT.parent/'poiesis',ROOT.parent/'qualia-poiesis',ROOT.parent.parent/'qualia-poiesis',ROOT.parent.parent/'poiesis'])
 EXCLUDED_POIESIS_SLUGS=frozenset({'website'})
 def _resolve_sibling_repo(raw_path):
  """Resolve a read-only /intenteco/<slug>/<subpath> or /poiesis/<slug>/<subpath> URL to its standalone repo file."""
@@ -69,7 +74,10 @@ class Handler(SimpleHTTPRequestHandler):
    return str(dest) if dest is not None else str(ROOT/'__refused__')
   rel=unq
   if rel.startswith('/source/'):base=DOCS;rel=rel[8:]
-  elif rel.startswith('/publication/'):base=ROOT/'publication/generated';rel=rel[13:]
+  elif rel.startswith('/publication/'):
+   base=ROOT/'publication/generated';rel=rel[13:]
+   if rel=='world.q42' and not (base/rel).is_file() and (base/'current.json').is_file():
+    rel=json.loads((base/'current.json').read_text(encoding='utf-8')).get('q42','world.q42')
   elif rel.startswith(('/data/','/plans/','/evidence/','/artifacts/','/recipes/','/publication/','/migration/','/schemas/','/packages/')):base=ROOT;rel=rel.lstrip('/')
   else:base=ROOT/'site';rel=rel.lstrip('/') or 'index.html'
   dest=(base/rel).resolve()
@@ -94,7 +102,7 @@ class Handler(SimpleHTTPRequestHandler):
   if urlsplit(self.path).path=='/api/status':
    try:
     b=_get_bridge()
-    return self.json_response({'catalog_count':b.catalog.get('count'),'binary':'synth/target-prod/debug/synth.exe','execution':'local native MCP','arbitrary_source_api':False})
+    return self.json_response({'catalog_count':b.catalog.get('count'),'binary':b.binary.name,'execution':'local native MCP','arbitrary_source_api':False})
    except Exception as e:
     return self.json_response({'error':str(e)},503)
   rng=self.headers.get('Range')
@@ -149,13 +157,19 @@ class Handler(SimpleHTTPRequestHandler):
   except Exception as e:self.json_response({'error':str(e)},503)
   finally:busy.release()
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8800);args=parser.parse_args()
- b=_get_bridge()
- print('Synth operations:',b.catalog.get('count'),flush=True)
- pointer=json.loads((ROOT/'publication/generated/current.json').read_text(encoding='utf-8'))
- graph=ROOT/'publication/generated'/pointer['q42']
- if graph.exists():print('Graph:',b.call('ingest_ontology',{'path':str(graph),'context_hash':75001}),flush=True)
+ parser=argparse.ArgumentParser()
+ parser.add_argument('--port',type=int,default=8800)
+ parser.add_argument('--static-only',action='store_true',help='Serve static files and RFC 7233 HTTP 206 Range windows without booting Synth MCP eagerly')
+ args=parser.parse_args()
+ b=None
+ if not args.static_only:
+  b=_get_bridge()
+  print('Synth operations:',b.catalog.get('count'),flush=True)
+  pointer=json.loads((ROOT/'publication/generated/current.json').read_text(encoding='utf-8'))
+  graph=ROOT/'publication/generated'/pointer['q42']
+  if graph.exists():print('Graph:',b.call('ingest_ontology',{'path':str(graph),'context_hash':75001}),flush=True)
  server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
  print(f'World preview http://127.0.0.1:{args.port}/',flush=True)
  try:server.serve_forever()
- finally:b.close()
+ finally:
+  if b is not None:b.close()
