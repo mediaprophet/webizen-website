@@ -22,7 +22,18 @@ webizen-plenum = { path = "../crates/webizen-plenum" }
 qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal"], optional = true }
 vibe = { path = "../../../qualiaDB/crates/vibe", optional = true }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
-fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+ml-dsa = { version = "0.1.3", default-features = false, features = ["zeroize"] }
+anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["alloc"] }
+anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["std"] }
+anvil-wasm = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c" }
+etalon-sim = { git = "https://github.com/mediaprophet/etalon.git", rev = "f1bd650281f86d197d2c97a191fd4569256742e0", default-features = false, features = ["std"] }
+etalon-wasm = { git = "https://github.com/mediaprophet/etalon.git", rev = "f1bd650281f86d197d2c97a191fd4569256742e0" }
+webizen-render = { path = "../../../qualiaDB/crates/webizen-render", default-features = false, features = ["qualia"] }
+hmc-kit = { path = "../../../qualiaDB/crates/hmc-kit", features = ["std"] }
+qualia-p64-runtime = { path = "../../../qualiaDB/crates/qualia-p64-runtime", features = ["std"] }
+qualia-audio = { path = "../../../qualiaDB/crates/qualia-audio", default-features = false, features = ["cpu-reference"] }
+qualia-qdnf = { path = "../../../qualiaDB/crates/qualia-qdnf", default-features = false, features = ["std"] }
+qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
@@ -30,14 +41,13 @@ sha2 = "0.10"
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db", default-features = false, features = ["portal", "sanctuary-crypto"], optional = true }
 anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["vault-security"] }
-anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c" }
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "=0.2.129"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3.106"
-web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "HtmlImageElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DragEvent", "DataTransfer", "File", "FileList", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url"] }
+web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "HtmlImageElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DragEvent", "DataTransfer", "File", "FileList", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url", "Worker", "WorkerOptions", "WorkerType", "MessageEvent", "DedicatedWorkerGlobalScope"] }
 
 [patch.crates-io]
 imap-proto = { path = "../../../qualiaDB/vendor/imap-proto" }
@@ -87,7 +97,7 @@ lto = true
 codegen-units = 1
 strip = "symbols"
 
-[profile.release.package.fips204]
+[profile.release.package.ml-dsa]
 opt-level = "z"
 
 [profile.release.package.png]

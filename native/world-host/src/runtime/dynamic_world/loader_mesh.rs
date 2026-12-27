@@ -71,7 +71,6 @@ pub(in super::super) fn mount_10d_into_world_batched(
     }
 
     let packed = super::super::boot::scene_asset_object(&scene_asset, &attested_bytes)?;
-    drop(attested_bytes);
 
     let mut uploaded_to_portal = false;
     let mut world = state.borrow_mut();
@@ -116,31 +115,43 @@ pub(in super::super) fn mount_10d_into_world_batched(
                 }
             }
         }
-        let uploaded = match world.portal.load_scene_assets(&assets) {
-            Ok(uploaded) => uploaded,
-            Err(error) => {
-                assets.set_length(old_js_len);
-                if pushed_scene_asset {
-                    world.scene.assets.truncate(old_len);
-                }
-                return Err(error);
+        let placements = world
+            .scene
+            .assets
+            .iter()
+            .find(|a| a.id == asset.id)
+            .map(|a| a.placements.clone())
+            .unwrap_or_default();
+        let slot_res = super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+            tracker.upsert_slot(
+                &mut world.portal,
+                &asset.id,
+                &attested_bytes,
+                &asset.sha256,
+                asset.colour,
+                0,
+                &placements,
+            )
+        });
+        drop(attested_bytes);
+        if let Err(reason) = slot_res {
+            assets.set_length(old_js_len);
+            if pushed_scene_asset {
+                world.scene.assets.truncate(old_len);
             }
-        };
-        let receipt: Value = serde_json::from_str(
-            &js_sys::JSON::stringify(&uploaded)?
-                .as_string()
-                .ok_or_else(|| super::super::err("Could not read dynamic upload receipt"))?,
-        )
-        .map_err(super::super::err)?;
-        let organs_loaded = receipt["organs_loaded"]
-            .as_u64()
-            .or_else(|| receipt["organs_loaded"].as_f64().map(|n| n as u64));
-        let organs_refused = receipt["organs_refused"]
-            .as_u64()
-            .or_else(|| receipt["organs_refused"].as_f64().map(|n| n as u64))
-            .unwrap_or(0);
-        let loaded_ok = organs_loaded == Some(u64::from(assets.length())) && organs_refused == 0;
-        if loaded_ok {
+            return Err(super::super::err(reason));
+        }
+        let pipe_js = world.portal.shader_pipeline_receipt();
+        let material_pipeline = js_sys::JSON::stringify(&pipe_js)
+            .ok()
+            .and_then(|s| s.as_string())
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .is_some_and(|v| matches!(v["backend"].as_str(), Some("webgpu" | "webgl2")));
+        let receipt = super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+            tracker.build_receipt_value(&world.portal, 0, material_pipeline)
+        });
+        let organs_refused = receipt["organs_refused"].as_u64().unwrap_or(0);
+        if organs_refused == 0 {
             let scene = world.scene.clone();
             match super::super::instances::bind_resident(&mut world.portal, &scene, &receipt, None) {
                 Ok(instances) => {
@@ -156,67 +167,26 @@ pub(in super::super) fn mount_10d_into_world_batched(
                 }
                 Err(error) => {
                     web_sys::console::warn_1(&error);
+                    super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                        tracker.remove_slot(&mut world.portal, &asset.id);
+                    });
                     assets.set_length(old_js_len);
                     if pushed_scene_asset {
                         world.scene.assets.truncate(old_len);
-                    }
-                    if old_js_len > 0 {
-                        if let Ok(restored) = world.portal.load_scene_assets(&assets) {
-                            if let Ok(Some(restored_str)) =
-                                js_sys::JSON::stringify(&restored).map(|s| s.as_string())
-                            {
-                                if let Ok(restored_receipt) =
-                                    serde_json::from_str::<Value>(&restored_str)
-                                {
-                                    let restored_scene = world.scene.clone();
-                                    if let Ok(instances) = super::super::instances::bind_resident(
-                                        &mut world.portal,
-                                        &restored_scene,
-                                        &restored_receipt,
-                                        None,
-                                    ) {
-                                        world.receipt["instances"] = instances;
-                                    }
-                                    world.receipt["upload"] = restored_receipt.clone();
-                                    world.upload = restored_receipt;
-                                }
-                            }
-                        }
                     }
                 }
             }
         } else {
             web_sys::console::warn_1(&super::super::err(format!(
-                "Dynamic asset {} GPU admit refused organs_loaded={} organs_refused={} js_len={}",
-                asset.id,
-                receipt["organs_loaded"],
-                receipt["organs_refused"],
-                assets.length()
+                "Dynamic asset {} GPU admit refused organs_refused={}",
+                asset.id, organs_refused
             )));
+            super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                tracker.remove_slot(&mut world.portal, &asset.id);
+            });
             assets.set_length(old_js_len);
             if pushed_scene_asset {
                 world.scene.assets.truncate(old_len);
-            }
-            if old_js_len > 0 {
-                if let Ok(restored) = world.portal.load_scene_assets(&assets) {
-                    if let Ok(Some(restored_str)) =
-                        js_sys::JSON::stringify(&restored).map(|s| s.as_string())
-                    {
-                        if let Ok(restored_receipt) = serde_json::from_str::<Value>(&restored_str) {
-                            let restored_scene = world.scene.clone();
-                            if let Ok(instances) = super::super::instances::bind_resident(
-                                &mut world.portal,
-                                &restored_scene,
-                                &restored_receipt,
-                                None,
-                            ) {
-                                world.receipt["instances"] = instances;
-                            }
-                            world.receipt["upload"] = restored_receipt.clone();
-                            world.upload = restored_receipt;
-                        }
-                    }
-                }
             }
         }
     } else {
@@ -233,6 +203,12 @@ pub(in super::super) fn mount_10d_into_world_batched(
                         existing.placements.push(p.clone());
                         placements_updated = true;
                     }
+                }
+                if placements_updated {
+                    let next_ps = existing.placements.clone();
+                    let _ = super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                        tracker.set_instances(&mut world.portal, &scene_asset.id, &next_ps)
+                    });
                 }
             }
             if placements_updated && !world.upload.is_null() {
@@ -260,12 +236,17 @@ pub(in super::super) async fn hydrate_encoded_textures_time_sliced(
 ) -> usize {
     let mut count = 0usize;
     for (digest, mime, role, cutoff, encoded) in textures {
+        let tex_hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
         if let Ok(mut w) = state.try_borrow_mut() {
-            if let Ok(true) =
-                w.portal
-                    .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
-            {
-                count += 1;
+            let upload_res = w
+                .portal
+                .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
+                .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
+            match crate::boot_policy::check_fail_closed_texture_admission(&tex_hex, upload_res) {
+                Ok(()) => count += 1,
+                Err(reason) => {
+                    web_sys::console::error_1(&super::super::err(reason));
+                }
             }
         }
         drop(encoded);

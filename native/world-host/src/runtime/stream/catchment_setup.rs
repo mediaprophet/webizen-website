@@ -15,7 +15,8 @@ use super::cache::{
 use super::catchment_catalog::{
     build_instrument_entries, extract_catchment_placements, populate_scene_assets,
 };
-use super::hooks::{publish_stream_note, publish_stream_stats, StreamStatsSnapshot, WorkerAssetPool};
+use super::hooks::{publish_stream_note, publish_stream_stats, StreamStatsSnapshot};
+use super::worker_bridge::WorkerAssetBridge;
 use super::rdf::{parse_catchment_terrain_spec, parse_species_catalog_from_index};
 use super::species_lod::CatchmentTerrainSpec;
 use super::{
@@ -25,7 +26,7 @@ use super::{
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub(super) struct CatchmentRuntimeState {
-    pub worker_pool: Rc<WorkerAssetPool>,
+    pub worker_pool: Rc<WorkerAssetBridge>,
     pub tile_ring: super::super::gis_join::ActiveTileRing,
     pub stats: StreamStatsSnapshot,
     pub terrain_spec: CatchmentTerrainSpec,
@@ -54,7 +55,7 @@ pub(super) struct CatchmentRuntimeState {
     pub tier_id: String,
 }
 
-pub(super) fn prefetch_stage0_terrain(worker_pool: &Rc<WorkerAssetPool>, tier_id: &str) {
+pub(super) fn prefetch_stage0_terrain(worker_pool: &Rc<WorkerAssetBridge>, tier_id: &str) {
     let default_spec = CatchmentTerrainSpec::default();
     let (pre_id, pre_url, pre_sha) = if tier_id.eq_ignore_ascii_case("tier-a") {
         (
@@ -114,7 +115,7 @@ pub(super) async fn initialize_catchment_state(
     state: &Shared,
     tier_id: String,
     tier_budget: super::super::graphics::TierBudget,
-    worker_pool: Rc<WorkerAssetPool>,
+    worker_pool: Rc<WorkerAssetBridge>,
     tile_ring: super::super::gis_join::ActiveTileRing,
     mut stats: StreamStatsSnapshot,
 ) -> Option<CatchmentRuntimeState> {

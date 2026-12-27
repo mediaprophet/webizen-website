@@ -116,6 +116,12 @@ WASM_ARTIFACT="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/webizen_world_hos
   --remove-name-section \
   --remove-producers-section
 
+if [[ "$FAST_DEV" -eq 0 ]] && command -v wasm-opt >/dev/null 2>&1; then
+  WASM_OUT="$OUTPUT_DIR/webizen_world_bg.wasm"
+  wasm-opt -Oz --enable-simd --enable-bulk-memory "$WASM_OUT" -o "$WASM_OUT.opt"
+  mv "$WASM_OUT.opt" "$WASM_OUT"
+fi
+
 RECEIPT_ARGS=(--output "$OUTPUT_DIR" --bindgen "$BINDGEN_BIN")
 if [[ "$LOCAL_PREVIEW" -eq 1 ]]; then
   RECEIPT_ARGS+=(--local-preview)

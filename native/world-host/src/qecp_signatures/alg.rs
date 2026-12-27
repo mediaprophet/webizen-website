@@ -2,7 +2,6 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use fips204::{ml_dsa_65, ml_dsa_87};
 use serde::{Deserialize, Serialize};
 
 /// FIPS 204 domain separation context for `webizen.world-pack/v1` manifests.
@@ -19,6 +18,10 @@ pub const QECP_CTX_RUNTIME_IDENTITY: &[u8] = b"webizen-qecp-v1:runtime-identity"
 
 pub const ED25519_PK_LEN: usize = 32;
 pub const ED25519_SIG_LEN: usize = 64;
+pub const ML_DSA_65_PK_LEN: usize = 1952;
+pub const ML_DSA_65_SIG_LEN: usize = 3309;
+pub const ML_DSA_87_PK_LEN: usize = 2592;
+pub const ML_DSA_87_SIG_LEN: usize = 4627;
 
 /// Supported QECP hybrid post-quantum signature suites.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -54,15 +57,15 @@ impl QecpSignatureAlg {
 
     pub const fn ml_dsa_pk_len(&self) -> usize {
         match self {
-            Self::Ed25519MlDsa87 => ml_dsa_87::PK_LEN,
-            Self::Ed25519MlDsa65 => ml_dsa_65::PK_LEN,
+            Self::Ed25519MlDsa87 => ML_DSA_87_PK_LEN,
+            Self::Ed25519MlDsa65 => ML_DSA_65_PK_LEN,
         }
     }
 
     pub const fn ml_dsa_sig_len(&self) -> usize {
         match self {
-            Self::Ed25519MlDsa87 => ml_dsa_87::SIG_LEN,
-            Self::Ed25519MlDsa65 => ml_dsa_65::SIG_LEN,
+            Self::Ed25519MlDsa87 => ML_DSA_87_SIG_LEN,
+            Self::Ed25519MlDsa65 => ML_DSA_65_SIG_LEN,
         }
     }
 

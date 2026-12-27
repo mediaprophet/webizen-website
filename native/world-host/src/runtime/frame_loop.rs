@@ -16,7 +16,8 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         return Ok(());
     };
     let interval = stamp - w.last_frame;
-    let dt = interval.clamp(0., 50.) as f32;
+    let dt_s = crate::boot_policy::clamp_frame_dt_seconds(interval);
+    let dt = crate::boot_policy::frame_dt_s_to_portal_ms(dt_s);
     w.last_frame = stamp;
     if w.benchmarking {
         return Ok(());
@@ -141,10 +142,35 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
         rdf_diagnostics::publish_dom_n3(stamp);
     }
     if w.frames == 1 {
-        let backend = w.receipt["graphics_backend"].as_str();
+        let backend = crate::boot_policy::resolve_live_backend(
+            w.receipt["graphics_backend"].as_str(),
+            w.receipt["renderer"].as_str(),
+        );
         graphics::mark_first_frame(backend);
     }
-    if w.frames == 2 {
+    let terrain_ring0_ready = w.upload["parts"]
+        .as_array()
+        .map(|parts| {
+            parts.iter().any(|p| {
+                p["id"]
+                    .as_str()
+                    .is_some_and(|id| id.contains("terrain") || id.contains("catchment-600m"))
+            })
+        })
+        .unwrap_or(false)
+        || stream::upload_has_catchment_terrain(&w.upload);
+    let core_hero_ready = w.upload["organs_loaded"]
+        .as_u64()
+        .or_else(|| w.upload["assets_loaded"].as_u64())
+        .is_some_and(|n| n > 0)
+        && w.upload["organs_refused"].as_u64().unwrap_or(0) == 0;
+    let sky_lighting_ready = w.receipt["sky_lighting_ready"].as_bool().unwrap_or(false);
+    if crate::boot_policy::should_dismiss_loading_curtain(
+        terrain_ring0_ready,
+        core_hero_ready,
+        sky_lighting_ready,
+        w.frames,
+    ) {
         creation_loader::finish(false);
     }
     if w.pending_pick {

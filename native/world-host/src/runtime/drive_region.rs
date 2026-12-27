@@ -249,18 +249,64 @@ impl DriveRegion {
                     if world.scene.assets.len() == old_len {
                         return Ok(());
                     }
-                    let uploaded = world.portal.load_scene_assets(&assets)?;
-                    let receipt: Value = serde_json::from_str(
-                        &js_sys::JSON::stringify(&uploaded)?.as_string()
-                            .ok_or(err("Could not read regional upload receipt"))?,
-                    ).map_err(err)?;
-                    if receipt["organs_loaded"].as_u64() != Some(u64::from(assets.length()))
-                        || receipt["organs_refused"].as_u64().unwrap_or(0) != 0
-                    {
+                    let mut refused = 0u64;
+                    let mut added_ids: Vec<String> = Vec::new();
+                    super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                        for idx in old_js_len..assets.length() {
+                            let obj = assets.get(idx);
+                            let id = js_sys::Reflect::get(&obj, &"id".into())
+                                .ok()
+                                .and_then(|v| v.as_string())
+                                .unwrap_or_default();
+                            if id.is_empty() {
+                                continue;
+                            }
+                            let Ok(bytes_val) = js_sys::Reflect::get(&obj, &"bytes".into()) else {
+                                continue;
+                            };
+                            let bytes = js_sys::Uint8Array::new(&bytes_val).to_vec();
+                            let Some((sha256, colour, placements)) = world
+                                .scene
+                                .assets
+                                .iter()
+                                .find(|a| a.id == id)
+                                .map(|a| (a.sha256.clone(), a.colour, a.placements.clone()))
+                            else {
+                                continue;
+                            };
+                            match tracker.upsert_slot(
+                                &mut world.portal,
+                                &id,
+                                &bytes,
+                                &sha256,
+                                colour,
+                                0,
+                                &placements,
+                            ) {
+                                Ok(_) => added_ids.push(id),
+                                Err(_) => refused = refused.saturating_add(1),
+                            }
+                        }
+                    });
+                    if refused != 0 {
+                        super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                            for id in &added_ids {
+                                tracker.remove_slot(&mut world.portal, id);
+                            }
+                        });
                         assets.set_length(old_js_len);
                         world.scene.assets.truncate(old_len);
                         return Err(err("Native renderer refused a regional scenery asset"));
                     }
+                    let pipe_js = world.portal.shader_pipeline_receipt();
+                    let material_pipeline = js_sys::JSON::stringify(&pipe_js)
+                        .ok()
+                        .and_then(|s| s.as_string())
+                        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+                        .is_some_and(|v| matches!(v["backend"].as_str(), Some("webgpu" | "webgl2")));
+                    let receipt = super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                        tracker.build_receipt_value(&world.portal, 0, material_pipeline)
+                    });
                     let scene = world.scene.clone();
                     match super::instances::bind_resident(&mut world.portal, &scene, &receipt, None) {
                         Ok(instances) => {
@@ -272,6 +318,11 @@ impl DriveRegion {
                             Ok(())
                         }
                         Err(error) => {
+                            super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                                for id in &added_ids {
+                                    tracker.remove_slot(&mut world.portal, id);
+                                }
+                            });
                             assets.set_length(old_js_len);
                             world.scene.assets.truncate(old_len);
                             Err(error)

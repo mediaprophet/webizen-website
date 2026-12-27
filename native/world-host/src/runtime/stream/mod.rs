@@ -22,6 +22,7 @@ mod hooks;
 mod rdf;
 #[allow(dead_code)]
 pub mod selection;
+pub(in crate::runtime) mod slot_sync;
 mod species_lod;
 #[cfg(test)]
 mod tests;
@@ -29,6 +30,7 @@ mod tests;
 pub(super) mod tiles;
 #[allow(dead_code)]
 pub mod unload;
+mod worker_bridge;
 
 use super::*;
 use qualia_core_db::bundle::stream::plan::EntryFamily;

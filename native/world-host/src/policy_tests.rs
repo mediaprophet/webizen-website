@@ -50,7 +50,7 @@ fn vibe_camera_evaluates_without_shadowing_and_queries_live_terrain_mesh() {
 }
 
 #[test]
-fn vibescript_ui_theme_evaluates_tron_grid_svg_across_realm_modules() {
+fn vibescript_ui_theme_evaluates_daylight_sky_svg_across_realm_modules() {
     let mut host = PoetSnapshot::default();
     for (name, src) in [
         (
@@ -69,10 +69,10 @@ fn vibescript_ui_theme_evaluates_tron_grid_svg_across_realm_modules() {
         let theme = evaluate(&mut host, src, "ui_theme", &[])
             .unwrap_or_else(|e| panic!("{name} ui_theme failed: {e}"));
         assert_eq!(theme["kind"], "ui.theme", "{name}");
-        assert_eq!(theme["blank_surface"], "tron-grid", "{name}");
+        assert_eq!(theme["blank_surface"], "daylight-sky", "{name}");
         let svg = theme["tile_svg"].as_str().expect("tile_svg string");
         assert!(svg.starts_with("<svg"), "{name}");
-        assert!(svg.contains("#02060d"), "{name}");
-        assert!(svg.contains("rgba(0,229,255,0.24)"), "{name}");
+        assert!(svg.contains("#5c94dc"), "{name}");
+        assert!(svg.contains("rgba(255,255,255,0.16)"), "{name}");
     }
 }

@@ -6,6 +6,7 @@
 
 #[cfg(feature = "qualia-runtime")]
 pub mod graph;
+pub mod boot_policy;
 pub mod camera_boundary {
     pub use webizen_kinematics::camera_boundary::*;
 }

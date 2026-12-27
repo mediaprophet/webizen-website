@@ -13,8 +13,17 @@ use super::hooks::publish_stream_stats;
 use super::{sleep_ms, CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID, CATCHMENT_WATER_ID};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+pub(super) struct SlotBatchItem {
+    pub id: String,
+    pub sha256: String,
+    pub bytes: Vec<u8>,
+    pub colour: [f32; 4],
+    pub lod_level: u8,
+}
+
 pub(super) struct PreparedCatchmentBatch {
     pub assets_js: js_sys::Array,
+    pub slot_payloads: Vec<SlotBatchItem>,
     pub uploaded_species_slugs: Vec<String>,
     pub rhizo_mounted: usize,
     pub actual_bytes: u64,
@@ -120,6 +129,9 @@ pub(super) async fn fetch_and_prepare_batch(
             rt.stats.last_error = Some(first_err.clone());
         }
         rt.stats.worker_active = rt.worker_pool.is_active();
+        rt.stats.worker_scope = rt.worker_pool.scope_label();
+        rt.stats.worker_status = rt.worker_pool.status_label().into();
+        rt.stats.worker_transport = rt.worker_pool.transport_label();
         rt.stats.worker_inflight = rt.worker_pool.inflight();
         rt.stats.worker_completed = rt.worker_pool.completed();
         rt.stats.cache_entries = rt.admitted_receipts.len();
@@ -128,6 +140,7 @@ pub(super) async fn fetch_and_prepare_batch(
     }
 
     let assets_js = js_sys::Array::new();
+    let mut slot_payloads: Vec<SlotBatchItem> = Vec::with_capacity(plan.ordered_ids.len());
     let mut uploaded_species_slugs: Vec<String> = Vec::new();
     let mut rhizo_mounted: usize = 0;
     let mut actual_bytes: u64 = 0;
@@ -192,7 +205,20 @@ pub(super) async fn fetch_and_prepare_batch(
         {
             continue;
         }
-        drop(normalized);
+        let lod_level = match plan.next_ledger.get(id).map(|e| e.lod_level) {
+            Some(super::selection::LodLevel::Lod0) => 0u8,
+            Some(super::selection::LodLevel::Lod1) => 1u8,
+            Some(super::selection::LodLevel::Lod2) => 2u8,
+            None if id.ends_with("#lod2") => 2u8,
+            None => 0u8,
+        };
+        slot_payloads.push(SlotBatchItem {
+            id: id.clone(),
+            sha256: sha_norm.clone(),
+            bytes: normalized,
+            colour: meta.colour,
+            lod_level,
+        });
         let _ = js_sys::Reflect::set(&obj, &"id".into(), &id.clone().into());
         for (name, value) in ["r", "g", "b", "a"].iter().zip(meta.colour) {
             let _ = js_sys::Reflect::set(&obj, &(*name).into(), &JsValue::from_f64(value as f64));
@@ -218,7 +244,7 @@ pub(super) async fn fetch_and_prepare_batch(
     drop(tick_staging);
     clear_staged_10d();
 
-    if assets_js.length() == 0 {
+    if slot_payloads.is_empty() {
         rt.stats.last_stream_note = "upload-skipped:zero-assets".into();
         publish_stream_stats(&rt.stats);
         return None;
@@ -242,9 +268,11 @@ pub(super) async fn fetch_and_prepare_batch(
     };
 
     let mut aborted_for_space = false;
+    let mut tex_admission_error: Option<String> = None;
     last_yield_ms = super::super::now();
     for (digest, mime, role, cutoff, encoded) in fetched_textures {
         let mut uploaded_tex = false;
+        let tex_hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
         for _ in 0..8 {
             if let Ok(mut w) = state.try_borrow_mut() {
                 if super::super::locomotion::current_regime()
@@ -254,25 +282,38 @@ pub(super) async fn fetch_and_prepare_batch(
                     aborted_for_space = true;
                     break;
                 }
-                if let Ok(true) = w
+                let upload_res = w
                     .portal
                     .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
-                {
-                    rt.hydrated_textures.insert((digest, role));
+                    .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
+                if let Err(reason) = crate::boot_policy::check_fail_closed_texture_admission(
+                    &tex_hex,
+                    upload_res,
+                ) {
+                    web_sys::console::error_1(&err(&reason));
+                    tex_admission_error = Some(reason);
+                    break;
                 }
+                rt.hydrated_textures.insert((digest, role));
                 uploaded_tex = true;
                 break;
             }
             sleep_ms(8).await;
         }
         drop(encoded);
-        if aborted_for_space {
+        if aborted_for_space || tex_admission_error.is_some() {
             break;
         }
         if uploaded_tex && super::super::now() - last_yield_ms >= 6.0 {
             sleep_ms(4).await;
             last_yield_ms = super::super::now();
         }
+    }
+    if let Some(reason) = tex_admission_error {
+        rt.stats.last_error = Some(reason.clone());
+        rt.stats.last_stream_note = format!("texture-admission-failed:{reason}");
+        publish_stream_stats(&rt.stats);
+        return None;
     }
     if aborted_for_space {
         rt.paused_for_space = true;
@@ -283,6 +324,7 @@ pub(super) async fn fetch_and_prepare_batch(
 
     Some(PreparedCatchmentBatch {
         assets_js,
+        slot_payloads,
         uploaded_species_slugs,
         rhizo_mounted,
         actual_bytes,

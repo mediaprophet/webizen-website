@@ -151,12 +151,18 @@ pub(super) fn sync_idle_ring_partitions(
                     if let Some(near_a) = w.scene.assets.iter_mut().find(|a| &a.id == slug) {
                         if near_a.placements != *near_ps {
                             near_a.placements = near_ps.clone();
+                            let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                                tracker.set_instances(&mut w.portal, slug, near_ps)
+                            });
                             ring_mutated = true;
                         }
                     }
                     if let Some(far_a) = w.scene.assets.iter_mut().find(|a| a.id == far_id) {
                         if far_a.placements != *far_ps {
                             far_a.placements = far_ps.clone();
+                            let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                                tracker.set_instances(&mut w.portal, &far_id, far_ps)
+                            });
                             ring_mutated = true;
                         }
                     }

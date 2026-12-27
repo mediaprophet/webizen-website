@@ -3,7 +3,6 @@
 //! Streaming telemetry publication, coalesced tick hooks, and async asset worker pool.
 
 use super::super::*;
-use super::admit_fetch::fetch_verified_asset;
 use super::FORCE_TICK_COALESCE_MS;
 
 /// Live streaming & eviction telemetry snapshot published on `window.__webizenStreamStats`.
@@ -13,6 +12,9 @@ pub struct StreamStatsSnapshot {
     pub total_evicted_out: u64,
     pub resident_assets: usize,
     pub worker_active: bool,
+    pub worker_scope: String,
+    pub worker_status: String,
+    pub worker_transport: String,
     pub worker_inflight: u64,
     pub worker_completed: u64,
     pub active_tile_tx: i32,
@@ -89,6 +91,9 @@ pub(super) fn publish_stream_stats(stats: &StreamStatsSnapshot) {
         "total_evicted_out": stats.total_evicted_out,
         "resident_assets": stats.resident_assets,
         "worker_active": stats.worker_active,
+        "worker_scope": stats.worker_scope,
+        "worker_status": stats.worker_status,
+        "worker_transport": stats.worker_transport,
         "worker_inflight": stats.worker_inflight,
         "worker_completed": stats.worker_completed,
         "active_tile_tx": stats.active_tile_tx,
@@ -225,52 +230,4 @@ pub(super) fn take_pending_stream_commands() -> (bool, usize) {
         q.evict_lru_pending = 0;
         (force, evict)
     })
-}
-
-/// Pure-Rust async asset verifier & Cache Storage fetcher (zero authored JavaScript or JS Worker).
-pub(super) struct WorkerAssetPool {
-    inflight: Rc<RefCell<u64>>,
-    completed: Rc<RefCell<u64>>,
-}
-
-impl WorkerAssetPool {
-    pub(super) fn new() -> Self {
-        Self {
-            inflight: Rc::new(RefCell::new(0)),
-            completed: Rc::new(RefCell::new(0)),
-        }
-    }
-
-    pub(super) fn is_active(&self) -> bool {
-        *self.inflight.borrow() > 0
-    }
-
-    pub(super) fn inflight(&self) -> u64 {
-        *self.inflight.borrow()
-    }
-
-    pub(super) fn completed(&self) -> u64 {
-        *self.completed.borrow()
-    }
-
-    pub(super) async fn fetch_verified(
-        &self,
-        id: &str,
-        logical_url: &str,
-        expected_sha256: &str,
-        allowlist: &[String],
-        max_bytes: usize,
-    ) -> Result<(Vec<u8>, String, bool), JsValue> {
-        *self.inflight.borrow_mut() += 1;
-        let outcome =
-            fetch_verified_asset(id, logical_url, expected_sha256, allowlist, max_bytes, None)
-                .await;
-        {
-            let mut inf = self.inflight.borrow_mut();
-            *inf = inf.saturating_sub(1);
-        }
-        let (bytes, source) = outcome?;
-        *self.completed.borrow_mut() += 1;
-        Ok((bytes, source, false))
-    }
 }

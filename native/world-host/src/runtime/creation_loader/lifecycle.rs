@@ -116,22 +116,20 @@ fn estimate_progress(message: &str, wait_for_ewm_species: bool) -> (Option<f64>,
 }
 
 pub fn on_status_update(message: &str) {
-    let (ready_now, trigger_ewm_fallback_timer) = LOADER.with(|s| {
+    LOADER.with(|s| {
         let mut st = s.borrow_mut();
         if st.done || !st.installed {
-            return (false, false);
+            return;
         }
-        let (next_p, is_ready, saw_explore) = estimate_progress(message, st.wait_for_ewm_species);
+        let (next_p, _is_ready, saw_explore) = estimate_progress(message, st.wait_for_ewm_species);
         if let Some(p) = next_p {
             if p > st.progress {
-                st.progress = p.min(1.0);
+                st.progress = p.min(0.96);
             }
         }
-        let arm_timer = saw_explore && !st.boot_explore_seen && st.wait_for_ewm_species && !is_ready;
         if saw_explore {
             st.boot_explore_seen = true;
         }
-        (is_ready, arm_timer)
     });
 
     if let Some(doc) = web_sys::window().and_then(|w| w.document()) {
@@ -150,21 +148,6 @@ pub fn on_status_update(message: &str) {
     }
 
     sync_visuals();
-
-    if ready_now {
-        finish(false);
-    } else if trigger_ewm_fallback_timer {
-        // Safety cap: if remote species take > 1.5 s after boot, unveil cleanly anyway
-        if let Some(win) = web_sys::window() {
-            let cb = Closure::once_into_js(move || {
-                finish(false);
-            });
-            let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(
-                cb.unchecked_ref(),
-                1500,
-            );
-        }
-    }
 }
 
 pub fn on_failed(message: &str) {

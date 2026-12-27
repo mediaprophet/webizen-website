@@ -6,7 +6,7 @@
 //! Enforces strict post-quantum hybrid verification across Webizen World Packs,
 //! Social-Graph World Contributions, and dynamic container admission:
 //! - **Classical branch**: `Ed25519` (`ed25519-dalek` strict non-malleable `verify_strict`).
-//! - **Lattice branch**: FIPS 204 `ML-DSA-87` or `ML-DSA-65` (`fips204` with domain context).
+//! - **Lattice branch**: FIPS 204 `ML-DSA-87` or `ML-DSA-65` (`ml-dsa` with domain context).
 //! - **Fail-closed AND gate**: Both signatures must verify independently over the canonical
 //!   domain-separated SHA-256 preimage; classical-only `"ed25519"` is rejected.
 

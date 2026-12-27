@@ -26,7 +26,7 @@ pub(super) async fn upload_catchment_batch(
     rt.stats.streaming_phase = "uploading".into();
     rt.stats.last_stream_note = format!(
         "uploading:{}:species={}",
-        batch.assets_js.length(),
+        batch.slot_payloads.len(),
         batch.uploaded_species_slugs.len()
     );
     publish_stream_stats(&rt.stats);
@@ -51,12 +51,21 @@ pub(super) async fn upload_catchment_batch(
                     break;
                 }
             }
-            match w.portal.load_scene_assets(&batch.assets_js) {
-                Ok(uploaded) => {
-                    if let Ok(Some(json_str)) =
-                        js_sys::JSON::stringify(&uploaded).map(|s| s.as_string())
+            let slot_upload_result = {
+                let w_ref = &mut *w;
+                super::slot_sync::sync_batch_slots(
+                    &mut w_ref.portal,
+                    &w_ref.scene.assets,
+                    &plan.evicted_ids,
+                    &batch.slot_payloads,
+                    rt.ledger.budget.max_bytes,
+                )
+            }
+            .map_err(err);
+            match slot_upload_result {
+                Ok(upload_receipt) => {
                     {
-                        if let Ok(upload_receipt) = serde_json::from_str::<Value>(&json_str) {
+                        {
                             w.upload = upload_receipt.clone();
                             w.receipt["upload"] = upload_receipt.clone();
                             let mounted_part_ids: BTreeSet<String> = upload_receipt
@@ -108,33 +117,43 @@ pub(super) async fn upload_catchment_batch(
                                     both_mounted,
                                     plan.tick_ring_partitions.get(&sp.slug),
                                 ) {
-                                    if let Some(near_a) =
-                                        w.scene.assets.iter_mut().find(|a| a.id == sp.slug)
-                                    {
+                                    if let Some(near_a) = w.scene.assets.iter_mut().find(|a| a.id == sp.slug) {
                                         near_a.placements = near_ps.clone();
                                     }
-                                    if let Some(far_a) =
-                                        w.scene.assets.iter_mut().find(|a| a.id == far_id)
-                                    {
+                                    if let Some(far_a) = w.scene.assets.iter_mut().find(|a| a.id == far_id) {
                                         far_a.placements = far_ps.clone();
                                     }
+                                    let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                                        let _ = tracker.set_instances(&mut w.portal, &sp.slug, near_ps);
+                                        tracker.set_instances(&mut w.portal, &far_id, far_ps)
+                                    });
                                 } else {
-                                    if let Some(near_a) =
-                                        w.scene.assets.iter_mut().find(|a| a.id == sp.slug)
-                                    {
+                                    let mut near_changed = false;
+                                    if let Some(near_a) = w.scene.assets.iter_mut().find(|a| a.id == sp.slug) {
                                         if near_a.placements.len() != all_ps.len() {
                                             near_a.placements = all_ps.clone();
+                                            near_changed = true;
                                         }
                                     }
-                                    if let Some(far_a) =
-                                        w.scene.assets.iter_mut().find(|a| a.id == far_id)
-                                    {
-                                        far_a.placements = vec![Placement {
+                                    if near_changed {
+                                        let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                                            tracker.set_instances(&mut w.portal, &sp.slug, all_ps)
+                                        });
+                                    }
+                                    if let Some(far_a) = w.scene.assets.iter_mut().find(|a| a.id == far_id) {
+                                        let stowed = vec![Placement {
                                             id: format!("stowed-far-{}", sp.slug),
                                             translation: [0.0, -500.0, 0.0],
                                             rotation: [0.0, 0.0, 0.0, 1.0],
                                             scale: [0.001, 0.001, 0.001],
                                         }];
+                                        far_a.placements = stowed.clone();
+                                        let _ = stowed;
+                                    }
+                                    if let Some(stowed) = w.scene.assets.iter().find(|a| a.id == far_id).map(|a| a.placements.clone()) {
+                                        let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                                            tracker.set_instances(&mut w.portal, &far_id, &stowed)
+                                        });
                                     }
                                 }
                             }
@@ -375,6 +394,9 @@ pub(super) async fn upload_catchment_batch(
                                     rt.stats.budget_max_bytes = rt.ledger.budget.max_bytes;
                                     rt.stats.budget_max_triangles = rt.ledger.budget.max_triangles;
                                     rt.stats.worker_active = rt.worker_pool.is_active();
+                                    rt.stats.worker_scope = rt.worker_pool.scope_label();
+                                    rt.stats.worker_status = rt.worker_pool.status_label().into();
+                                    rt.stats.worker_transport = rt.worker_pool.transport_label();
                                     rt.stats.worker_inflight = rt.worker_pool.inflight();
                                     rt.stats.worker_completed = rt.worker_pool.completed();
                                     rt.stats.cache_entries = rt.admitted_receipts.len();

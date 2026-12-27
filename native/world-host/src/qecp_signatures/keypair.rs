@@ -5,15 +5,12 @@
 use super::alg::{QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN};
 use super::helpers::{build_domain_digest, build_ed25519_preimage, encode_hex, validate_context};
 use ed25519_dalek::{Signer as _, SigningKey};
-use fips204::{
-    ml_dsa_65, ml_dsa_87,
-    traits::{KeyGen, SerDes, Signer as _},
-};
+use ml_dsa::{ExpandedSigningKey, MlDsa65, MlDsa87, B32, Seed};
 use sha2::{Digest, Sha256};
 
 enum MlDsaPrivateKey {
-    Dsa87(Box<ml_dsa_87::PrivateKey>),
-    Dsa65(Box<ml_dsa_65::PrivateKey>),
+    Dsa87(Box<ExpandedSigningKey<MlDsa87>>),
+    Dsa65(Box<ExpandedSigningKey<MlDsa65>>),
 }
 
 /// Real QECP hybrid (`Ed25519 + ML-DSA-87` or `Ed25519 + ML-DSA-65`) signing keypair.
@@ -38,21 +35,18 @@ impl QecpSigningKeypair {
         }
         let ed25519_sk = SigningKey::from_bytes(ed25519_seed);
         let ed_pk = ed25519_sk.verifying_key().to_bytes();
+        let seed: Seed = (*ml_dsa_seed).into();
 
         let (ml_dsa_sk, ml_pk_bytes) = match alg {
             QecpSignatureAlg::Ed25519MlDsa87 => {
-                let (pk, sk) = ml_dsa_87::KG::keygen_from_seed(ml_dsa_seed);
-                (
-                    MlDsaPrivateKey::Dsa87(Box::new(sk)),
-                    pk.into_bytes().to_vec(),
-                )
+                let sk = ExpandedSigningKey::<MlDsa87>::from_seed(&seed);
+                let pk_bytes = sk.verifying_key().encode().to_vec();
+                (MlDsaPrivateKey::Dsa87(Box::new(sk)), pk_bytes)
             }
             QecpSignatureAlg::Ed25519MlDsa65 => {
-                let (pk, sk) = ml_dsa_65::KG::keygen_from_seed(ml_dsa_seed);
-                (
-                    MlDsaPrivateKey::Dsa65(Box::new(sk)),
-                    pk.into_bytes().to_vec(),
-                )
+                let sk = ExpandedSigningKey::<MlDsa65>::from_seed(&seed);
+                let pk_bytes = sk.verifying_key().encode().to_vec();
+                (MlDsaPrivateKey::Dsa65(Box::new(sk)), pk_bytes)
             }
         };
 
@@ -119,16 +113,13 @@ impl QecpSigningKeypair {
         let digest_message = build_domain_digest(ctx, payload);
         let ed_preimage = build_ed25519_preimage(ctx, &digest_message);
         let ed_sig = self.ed25519_sk.sign(&ed_preimage).to_bytes();
+        let ctx_len = [ctx.len() as u8];
+        let mp: [&[u8]; 4] = [&[0x00], &ctx_len, ctx, &digest_message];
+        let rnd_arr: B32 = (*rnd).into();
 
         let ml_sig_bytes = match &self.ml_dsa_sk {
-            MlDsaPrivateKey::Dsa87(sk) => sk
-                .try_sign_with_seed(rnd, &digest_message, ctx)
-                .map_err(|e| format!("ML-DSA-87 signing failed: {e}"))?
-                .to_vec(),
-            MlDsaPrivateKey::Dsa65(sk) => sk
-                .try_sign_with_seed(rnd, &digest_message, ctx)
-                .map_err(|e| format!("ML-DSA-65 signing failed: {e}"))?
-                .to_vec(),
+            MlDsaPrivateKey::Dsa87(sk) => sk.sign_internal(&mp, &rnd_arr).encode().to_vec(),
+            MlDsaPrivateKey::Dsa65(sk) => sk.sign_internal(&mp, &rnd_arr).encode().to_vec(),
         };
 
         let mut combined = Vec::with_capacity(ED25519_SIG_LEN + ml_sig_bytes.len());

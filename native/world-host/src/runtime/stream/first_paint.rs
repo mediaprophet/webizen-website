@@ -107,6 +107,7 @@ pub async fn load_first_paint(
 
     let controller = web_sys::AbortController::new()?;
     let assets = js_sys::Array::new();
+    let mut fp_slots: Vec<(String, String, Vec<u8>, [f32; 4])> = Vec::with_capacity(selected.len());
     let mut total_bytes = 0usize;
     let mut texture_bindings = 0usize;
     let mut material_registry = Vec::new();
@@ -313,38 +314,49 @@ pub async fn load_first_paint(
         for (name, value) in ["r", "g", "b", "a"].iter().zip(colour) {
             js_sys::Reflect::set(&obj, &(*name).into(), &JsValue::from_f64(value as f64))?;
         }
+            fp_slots.push((id.to_string(), want.to_string(), raw, colour));
             assets.push(&obj);
             asset_receipts.push(json!({"id":id,"sha256":want,"streamed":true}));
             super::sleep_ms(2).await;
         }
     }
-    let mut uploaded = portal.load_scene_assets(&assets)?;
-    let mut upload_receipt: Value = serde_json::from_str(
-        &js_sys::JSON::stringify(&uploaded)?
-            .as_string()
-            .ok_or(err("Invalid native upload receipt"))?,
-    )
-    .map_err(err)?;
-    let authored_triangles = js_sys::Reflect::get(&uploaded, &"total_triangles".into())?
-        .as_f64()
-        .unwrap_or(0.) as u64;
-    let organs_loaded = js_sys::Reflect::get(&uploaded, &"organs_loaded".into())
+    let mut refused_count = 0u64;
+    super::slot_sync::with_slot_tracker_mut(|tracker| {
+        for (id, sha, raw, colour) in &fp_slots {
+            let placements = scene
+                .assets
+                .iter()
+                .find(|a| a.id == *id)
+                .map(|a| a.placements.as_slice())
+                .unwrap_or(&[]);
+            if let Err(reason) = tracker.upsert_slot(portal, id, raw, sha, *colour, 0, placements) {
+                refused_count = refused_count.saturating_add(1);
+                web_sys::console::warn_1(
+                    &format!("[webizen::first-paint] slot upload refused for {id}: {reason}").into(),
+                );
+            }
+        }
+    });
+    let pipe_js = portal.shader_pipeline_receipt();
+    let material_pipeline = js_sys::JSON::stringify(&pipe_js)
         .ok()
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.) as u64;
-    let organs_refused = js_sys::Reflect::get(&uploaded, &"organs_refused".into())
-        .ok()
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.) as u64;
+        .and_then(|s| s.as_string())
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .map(|v| v["backend"].as_str() == Some("webgpu") || refused_count == 0)
+        .unwrap_or(refused_count == 0);
+    let mut upload_receipt = super::slot_sync::with_slot_tracker_mut(|tracker| {
+        tracker.build_receipt_value(portal, refused_count, material_pipeline)
+    });
+    let mut uploaded = js_sys::JSON::parse(&upload_receipt.to_string())?;
+    let authored_triangles = upload_receipt["total_triangles"].as_u64().unwrap_or(0);
+    let organs_loaded = upload_receipt["organs_loaded"].as_u64().unwrap_or(0);
+    let organs_refused = upload_receipt["organs_refused"].as_u64().unwrap_or(0);
     if authored_triangles != declared_tri {
         return Err(err(format!(
             "Native GPU subset triangle total differs from declared first-paint ({authored_triangles} vs {declared_tri}; organs_loaded={organs_loaded} organs_refused={organs_refused})"
         )));
     }
-    let got_vtx = js_sys::Reflect::get(&uploaded, &"total_vertices".into())
-        .ok()
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.) as u64;
+    let got_vtx = upload_receipt["total_vertices"].as_u64().unwrap_or(0);
     if got_vtx != 0 && declared_vtx != 0 && got_vtx != declared_vtx {
         return Err(err(format!(
             "Native GPU subset vertex total differs from declared first-paint ({got_vtx} vs {declared_vtx})"

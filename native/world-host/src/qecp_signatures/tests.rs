@@ -2,8 +2,8 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
+use super::alg::{ML_DSA_65_PK_LEN, ML_DSA_87_PK_LEN, ML_DSA_87_SIG_LEN};
 use super::*;
-use fips204::{ml_dsa_65, ml_dsa_87};
 use serde_json::json;
 
 #[test]
@@ -13,7 +13,7 @@ fn qecp_ed25519_ml_dsa_87_roundtrip_and_tamper_rejection() {
         "did:webizen:steward:cotter-pack-signer",
     )
     .expect("keygen must succeed");
-    assert_eq!(kp.public_key_bytes().len(), 32 + ml_dsa_87::PK_LEN);
+    assert_eq!(kp.public_key_bytes().len(), 32 + ML_DSA_87_PK_LEN);
 
     let payload = canonical_json_bytes(&json!({
         "schema": "webizen.world-pack/v1",
@@ -25,7 +25,7 @@ fn qecp_ed25519_ml_dsa_87_roundtrip_and_tamper_rejection() {
     let sig = kp
         .sign_detached(QECP_CTX_WORLD_PACK, &payload)
         .expect("signing must succeed");
-    assert_eq!(sig.len(), 64 + ml_dsa_87::SIG_LEN);
+    assert_eq!(sig.len(), 64 + ML_DSA_87_SIG_LEN);
 
     verify_qecp_detached(
         QecpSignatureAlg::Ed25519MlDsa87,
@@ -78,7 +78,7 @@ fn qecp_ed25519_ml_dsa_65_roundtrip_and_tamper_rejection() {
         "did:webizen:participant:ada",
     )
     .expect("keygen must succeed");
-    assert_eq!(kp.public_key_bytes().len(), 32 + ml_dsa_65::PK_LEN);
+    assert_eq!(kp.public_key_bytes().len(), 32 + ML_DSA_65_PK_LEN);
 
     let payload = b"world-contribution-canonical-bytes";
     let envelope = kp

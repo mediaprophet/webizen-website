@@ -56,6 +56,7 @@ pub(super) async fn load_static_scene_assets(
     let mut material_registry = Vec::new();
     let mut asset_receipts = Vec::new();
     let mut total_bytes = 0usize;
+    let mut refused_count = 0u64;
     let total_count = scene.assets.len();
 
     for (chunk_idx, chunk) in scene.assets.chunks(STATIC_FETCH_BATCH_SIZE).enumerate() {
@@ -96,19 +97,40 @@ pub(super) async fn load_static_scene_assets(
                 &scene.textures,
                 &mut material_registry,
             )?;
+            let upsert_res = super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                tracker.upsert_slot(
+                    portal,
+                    &a.id,
+                    &raw,
+                    &a.sha256,
+                    a.colour,
+                    0,
+                    &a.placements,
+                )
+            });
+            if let Err(reason) = upsert_res {
+                refused_count = refused_count.saturating_add(1);
+                web_sys::console::warn_1(
+                    &format!("[webizen::static] slot upload refused for {}: {reason}", a.id).into(),
+                );
+            }
             assets.push(&scene_asset_object(a, &raw)?);
             asset_receipts.push(json!({"id": a.id, "sha256": a.sha256}));
             super::super::stream::sleep_ms(2).await;
         }
     }
 
-    let uploaded = portal.load_scene_assets(&assets)?;
-    let upload_receipt: Value = serde_json::from_str(
-        &js_sys::JSON::stringify(&uploaded)?
-            .as_string()
-            .ok_or(err("Invalid native upload receipt"))?,
-    )
-    .map_err(err)?;
+    let pipe_js = portal.shader_pipeline_receipt();
+    let material_pipeline = js_sys::JSON::stringify(&pipe_js)
+        .ok()
+        .and_then(|s| s.as_string())
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+        .map(|v| v["backend"].as_str() == Some("webgpu") || refused_count == 0)
+        .unwrap_or(refused_count == 0);
+    let upload_receipt = super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+        tracker.build_receipt_value(portal, refused_count, material_pipeline)
+    });
+    let uploaded = js_sys::JSON::parse(&upload_receipt.to_string())?;
 
     Ok(StaticSceneLoadResult {
         uploaded,

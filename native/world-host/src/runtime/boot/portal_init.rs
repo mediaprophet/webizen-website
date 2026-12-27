@@ -59,10 +59,32 @@ pub(super) fn init_portal_for_settings(
     portal.set_tensor_projection_enabled(false);
     portal.set_ambient_enabled(false);
     portal.set_camera_near_plane(0.05);
-    // Start in Tron Holodeck mode while assets & textures stream so no blank sky-blue clear flashes.
-    let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone()).map_err(err)?;
-    portal.set_sky_preset(0);
-    portal.set_lighting(sun[0], sun[1], sun[2], 0.0, 0.02);
+    // Boot directly into calm sunlit daylight matching `AtmospherePreset::from_id(1)` and `time-of-day.vibe`.
+    let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone())
+        .unwrap_or(crate::boot_policy::DAYLIGHT_SUN_DEFAULT);
+    let boot_preset = settings["sky_preset"]
+        .as_u64()
+        .map(|v| v as u32)
+        .filter(|&p| p != 0)
+        .unwrap_or(crate::boot_policy::DAYLIGHT_SKY_PRESET_ID);
+    portal.set_sky_preset(boot_preset);
+    let sun_intensity = if sun[3] > 0.05 {
+        sun[3]
+    } else {
+        crate::boot_policy::DAYLIGHT_SUN_DEFAULT[3]
+    };
+    let ambient_intensity = if sun[4] > 0.05 {
+        sun[4]
+    } else {
+        crate::boot_policy::DAYLIGHT_SUN_DEFAULT[4]
+    };
+    portal.set_lighting(sun[0], sun[1], sun[2], sun_intensity, ambient_intensity);
+    portal.set_clear_color(
+        crate::boot_policy::DAYLIGHT_CLEAR_RGB[0],
+        crate::boot_policy::DAYLIGHT_CLEAR_RGB[1],
+        crate::boot_policy::DAYLIGHT_CLEAR_RGB[2],
+        1.0,
+    );
     let effective_ev = settings["exposure_ev"]
         .as_f64()
         .or_else(|| realism_rig.and_then(|r| r["exposure_ev"].as_f64()));
@@ -80,7 +102,10 @@ pub(super) fn init_portal_for_settings(
         initial_camera.target[1],
         initial_camera.target[2],
     );
-    let _ = portal.tick(canvas.clone(), 0.016);
+    let _ = portal.tick(
+        canvas.clone(),
+        crate::boot_policy::frame_dt_s_to_portal_ms(0.016),
+    );
     if !settings["environment_fallback"].is_null() || !settings["environment_probes"].is_null() {
         let rgb: [f32; 3] = if settings["environment_fallback"].is_null() {
             [0.; 3]

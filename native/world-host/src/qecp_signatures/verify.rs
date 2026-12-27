@@ -5,9 +5,9 @@
 use super::alg::{QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN};
 use super::helpers::{build_domain_digest, build_ed25519_preimage, decode_hex, validate_context};
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey};
-use fips204::{
-    ml_dsa_65, ml_dsa_87,
-    traits::{SerDes, Verifier as _},
+use ml_dsa::{
+    EncodedSignature, EncodedVerifyingKey, MlDsa65, MlDsa87, Signature as MlDsaSignature,
+    VerifyingKey as MlDsaVerifyingKey,
 };
 
 /// Strictly verify BOTH the Ed25519 signature AND the ML-DSA-87 / ML-DSA-65 signature
@@ -70,28 +70,26 @@ pub fn verify_qecp_detached(
     // 2. Strict FIPS 204 ML-DSA-87 / ML-DSA-65 lattice verification with domain context `ctx`.
     match alg {
         QecpSignatureAlg::Ed25519MlDsa87 => {
-            let ml_pk_arr: [u8; ml_dsa_87::PK_LEN] = ml_pk_slice
-                .try_into()
+            let pk_enc = EncodedVerifyingKey::<MlDsa87>::try_from(ml_pk_slice)
                 .map_err(|_| "Invalid ML-DSA-87 public key slice".to_string())?;
-            let ml_sig_arr: [u8; ml_dsa_87::SIG_LEN] = ml_sig_slice
-                .try_into()
+            let sig_enc = EncodedSignature::<MlDsa87>::try_from(ml_sig_slice)
                 .map_err(|_| "Invalid ML-DSA-87 signature slice".to_string())?;
-            let ml_pk = ml_dsa_87::PublicKey::try_from_bytes(ml_pk_arr)
-                .map_err(|e| format!("Invalid ML-DSA-87 public key encoding: {e}"))?;
-            if !ml_pk.verify(&digest_message, &ml_sig_arr, ctx) {
+            let ml_pk = MlDsaVerifyingKey::<MlDsa87>::decode(&pk_enc);
+            let ml_sig = MlDsaSignature::<MlDsa87>::decode(&sig_enc)
+                .ok_or_else(|| "Invalid ML-DSA-87 signature encoding".to_string())?;
+            if !ml_pk.verify_with_context(&digest_message, ctx, &ml_sig) {
                 return Err("QECP ML-DSA-87 component verification failed".to_string());
             }
         }
         QecpSignatureAlg::Ed25519MlDsa65 => {
-            let ml_pk_arr: [u8; ml_dsa_65::PK_LEN] = ml_pk_slice
-                .try_into()
+            let pk_enc = EncodedVerifyingKey::<MlDsa65>::try_from(ml_pk_slice)
                 .map_err(|_| "Invalid ML-DSA-65 public key slice".to_string())?;
-            let ml_sig_arr: [u8; ml_dsa_65::SIG_LEN] = ml_sig_slice
-                .try_into()
+            let sig_enc = EncodedSignature::<MlDsa65>::try_from(ml_sig_slice)
                 .map_err(|_| "Invalid ML-DSA-65 signature slice".to_string())?;
-            let ml_pk = ml_dsa_65::PublicKey::try_from_bytes(ml_pk_arr)
-                .map_err(|e| format!("Invalid ML-DSA-65 public key encoding: {e}"))?;
-            if !ml_pk.verify(&digest_message, &ml_sig_arr, ctx) {
+            let ml_pk = MlDsaVerifyingKey::<MlDsa65>::decode(&pk_enc);
+            let ml_sig = MlDsaSignature::<MlDsa65>::decode(&sig_enc)
+                .ok_or_else(|| "Invalid ML-DSA-65 signature encoding".to_string())?;
+            if !ml_pk.verify_with_context(&digest_message, ctx, &ml_sig) {
                 return Err("QECP ML-DSA-65 component verification failed".to_string());
             }
         }

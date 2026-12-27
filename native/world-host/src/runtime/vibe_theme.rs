@@ -123,7 +123,7 @@ mod tests {
     use qualia_core_db::vibe_host::PoetSnapshot;
 
     #[test]
-    fn vibescript_ui_theme_evaluates_tron_grid_svg_and_rejects_unsafe_svg() {
+    fn vibescript_ui_theme_evaluates_daylight_sky_svg_and_rejects_unsafe_svg() {
         assert!(svg_to_percent_data_uri("<svg><script>alert(1)</script></svg>").is_none());
         assert!(svg_to_percent_data_uri("not svg").is_none());
         for rel in [
@@ -136,12 +136,12 @@ mod tests {
             let theme = crate::policy::evaluate(&mut host, &src, "ui_theme", &[])
                 .unwrap_or_else(|e| panic!("{rel} ui_theme failed: {e}"));
             assert_eq!(theme["kind"], "ui.theme", "{rel}");
-            assert_eq!(theme["blank_surface"], "tron-grid", "{rel}");
+            assert_eq!(theme["blank_surface"], "daylight-sky", "{rel}");
             assert!(is_safe_css_token(theme["bg"].as_str().unwrap()));
             let svg = theme["tile_svg"].as_str().expect("tile_svg string");
             assert!(svg.starts_with("<svg"), "{rel}");
-            assert!(svg.contains("#02060d"), "{rel}");
-            assert!(svg.contains("rgba(0,229,255,0.24)"), "{rel}");
+            assert!(svg.contains("#5c94dc"), "{rel}");
+            assert!(svg.contains("rgba(255,255,255,0.16)"), "{rel}");
             let uri = svg_to_percent_data_uri(svg).expect("safe svg data uri");
             assert!(uri.starts_with("data:image/svg+xml;utf8,%3Csvg"));
         }

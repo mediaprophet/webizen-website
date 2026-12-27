@@ -166,6 +166,23 @@ pub(super) async fn hydrate_camp_vehicle_extras(
                         &JsValue::from_f64(value as f64),
                     );
                 }
+                let placements = scene
+                    .assets
+                    .iter()
+                    .find(|a| a.id == extra.scene_id)
+                    .map(|a| a.placements.as_slice())
+                    .unwrap_or(&[]);
+                let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                    tracker.upsert_slot(
+                        portal,
+                        &extra.scene_id,
+                        &raw,
+                        want,
+                        colour,
+                        0,
+                        placements,
+                    )
+                });
                 assets.push(&obj);
                 *total_bytes += raw.len();
                 asset_receipts.push(json!({"id":extra.scene_id,"sha256":want,"streamed":true}));
@@ -175,27 +192,24 @@ pub(super) async fn hydrate_camp_vehicle_extras(
         }
     }
     if appended_any {
-        let clean_assets = js_sys::Array::new();
-        for idx in 0..assets.length() {
-            let item = assets.get(idx);
-            let item_id = js_sys::Reflect::get(&item, &"id".into())
-                .ok()
-                .and_then(|v| v.as_string())
-                .unwrap_or_default();
-            if item_id != "prototype-eucalyptus-lush-mid" {
-                clean_assets.push(&item);
-            }
-        }
-        if let Ok(re_up) = portal.load_scene_assets(&clean_assets) {
-            if let Ok(Some(s)) = js_sys::JSON::stringify(&re_up).map(|j| j.as_string()) {
-                if let Ok(val) = serde_json::from_str::<Value>(&s) {
-                    *uploaded = re_up;
-                    *upload_receipt = val;
-                    selection
-                        .ids
-                        .retain(|id| id != "prototype-eucalyptus-lush-mid");
-                }
-            }
+        super::slot_sync::with_slot_tracker_mut(|tracker| {
+            tracker.remove_slot(portal, "prototype-eucalyptus-lush-mid");
+        });
+        let pipe_js = portal.shader_pipeline_receipt();
+        let material_pipeline = js_sys::JSON::stringify(&pipe_js)
+            .ok()
+            .and_then(|s| s.as_string())
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .is_some_and(|v| matches!(v["backend"].as_str(), Some("webgpu" | "webgl2")));
+        let next_receipt = super::slot_sync::with_slot_tracker_mut(|tracker| {
+            tracker.build_receipt_value(portal, 0, material_pipeline)
+        });
+        if let Ok(re_up) = js_sys::JSON::parse(&next_receipt.to_string()) {
+            *uploaded = re_up;
+            *upload_receipt = next_receipt;
+            selection
+                .ids
+                .retain(|id| id != "prototype-eucalyptus-lush-mid");
         }
     }
 }

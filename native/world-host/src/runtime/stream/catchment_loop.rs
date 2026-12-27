@@ -14,9 +14,9 @@ use super::catchment_snapshot::take_tick_snapshot;
 use super::catchment_upload::upload_catchment_batch;
 use super::hooks::{
     install_stream_hooks, publish_stream_stats, take_pending_stream_commands, StreamStatsSnapshot,
-    WorkerAssetPool,
 };
 use super::sleep_ms;
+use super::worker_bridge::WorkerAssetBridge;
 
 /// Spawn the post-first-paint live GPU streaming loop for the 600 m catchment terrain
 /// (`terrain-v2`) and all `intenteco` species (`se-australia-catchment.q42` +
@@ -30,10 +30,13 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
 ) {
     wasm_bindgen_futures::spawn_local(async move {
         install_stream_hooks();
-        let worker_pool = Rc::new(WorkerAssetPool::new());
+        let worker_pool = Rc::new(WorkerAssetBridge::new());
         let tile_ring = super::super::gis_join::ActiveTileRing::new(9);
         let stats = StreamStatsSnapshot {
             worker_active: worker_pool.is_active(),
+            worker_scope: worker_pool.scope_label(),
+            worker_status: worker_pool.status_label().into(),
+            worker_transport: worker_pool.transport_label(),
             budget_max_bytes: tier_budget.max_gpu_memory_bytes as u64,
             budget_max_triangles: tier_budget.max_resident_triangles,
             active_tier: tier_id.clone(),

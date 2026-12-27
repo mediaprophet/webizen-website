@@ -165,35 +165,72 @@ pub async fn stream_lazy_requested_morphology_tiles(
         }
 
         if world.scene.assets.len() > old_len || placements_refreshed {
-            match world.portal.load_scene_assets(&assets_js) {
-                Ok(uploaded_js) => {
-                    if let Ok(s) = js_sys::JSON::stringify(&uploaded_js) {
-                        if let Some(txt) = s.as_string() {
-                            if let Ok(receipt) = serde_json::from_str::<Value>(&txt) {
-                                let scene = world.scene.clone();
-                                let _ = super::super::instances::bind_resident(
-                                    &mut world.portal,
-                                    &scene,
-                                    &receipt,
-                                    None,
-                                );
-                            }
-                        }
+            let mut slot_err: Option<String> = None;
+            super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                for idx in 0..assets_js.length() {
+                    let obj = assets_js.get(idx);
+                    let id = js_sys::Reflect::get(&obj, &"id".into())
+                        .ok()
+                        .and_then(|v| v.as_string())
+                        .unwrap_or_default();
+                    if id.is_empty() {
+                        continue;
                     }
-                    uploaded_count = newly_added_slugs.len();
-                    ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
-                        let mut st = cell.borrow_mut();
-                        for slug in &newly_added_slugs {
-                            st.mark_archetype_uploaded(slug);
-                        }
-                    });
+                    let Ok(bytes_val) = js_sys::Reflect::get(&obj, &"bytes".into()) else {
+                        continue;
+                    };
+                    let bytes = js_sys::Uint8Array::new(&bytes_val).to_vec();
+                    let Some((sha256, colour, placements)) = world
+                        .scene
+                        .assets
+                        .iter()
+                        .find(|a| a.id == id)
+                        .map(|a| (a.sha256.clone(), a.colour, a.placements.clone()))
+                    else {
+                        continue;
+                    };
+                    if let Err(reason) = tracker.upsert_slot(
+                        &mut world.portal,
+                        &id,
+                        &bytes,
+                        &sha256,
+                        colour,
+                        0,
+                        &placements,
+                    ) {
+                        slot_err = Some(reason);
+                        break;
+                    }
                 }
-                Err(e) => {
-                    assets_js.set_length(old_js_len);
-                    world.scene.assets.truncate(old_len);
-                    return Err(e);
-                }
+            });
+            if let Some(reason) = slot_err {
+                assets_js.set_length(old_js_len);
+                world.scene.assets.truncate(old_len);
+                return Err(super::super::err(reason));
             }
+            let pipe_js = world.portal.shader_pipeline_receipt();
+            let material_pipeline = js_sys::JSON::stringify(&pipe_js)
+                .ok()
+                .and_then(|s| s.as_string())
+                .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+                .is_some_and(|v| matches!(v["backend"].as_str(), Some("webgpu" | "webgl2")));
+            let receipt = super::super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+                tracker.build_receipt_value(&world.portal, 0, material_pipeline)
+            });
+            let scene = world.scene.clone();
+            let _ = super::super::instances::bind_resident(
+                &mut world.portal,
+                &scene,
+                &receipt,
+                None,
+            );
+            uploaded_count = newly_added_slugs.len();
+            ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
+                let mut st = cell.borrow_mut();
+                for slug in &newly_added_slugs {
+                    st.mark_archetype_uploaded(slug);
+                }
+            });
         }
     }
 
