@@ -62,52 +62,16 @@ fn escape_html(raw: &str) -> String {
 pub fn install_download_indicator_hud() {
     use wasm_bindgen::closure::Closure;
     use wasm_bindgen::JsCast;
+    if !super::super::recovery::diagnostics_requested() {
+        return;
+    }
     let Some(win) = web_sys::window() else { return };
     let Some(doc) = win.document() else { return };
     if doc.get_element_by_id("native-asset-pill").is_some() {
         update_download_indicator_dom();
         return;
     }
-    if doc.get_element_by_id("native-asset-hud-style").is_none() {
-        if let Ok(style) = doc.create_element("style") {
-            style.set_id("native-asset-hud-style");
-            style.set_text_content(Some(concat!(
-                "#native-asset-pill { position: fixed; left: 16px; bottom: 64px; z-index: 28; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.34); background: rgba(10, 26, 21, 0.88); color: #f4f1e6; font: 600 11.5px/1.1 system-ui, sans-serif; cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(2, 10, 8, 0.55); transition: border-color 140ms ease, background-color 140ms ease; }",
-                "#native-asset-pill:hover { border-color: #dfc077; background: rgba(16, 42, 34, 0.94); }",
-                "#native-asset-pill .asset-dot { width: 8px; height: 8px; border-radius: 50%; background: #f2cf66; flex-shrink: 0; }",
-                "#native-asset-pill[data-state=\"ready\"] .asset-dot { background: #6ee7b7; }",
-                "#native-asset-pill[data-state=\"error\"] { border-color: rgba(248, 113, 113, 0.72); }",
-                "#native-asset-pill[data-state=\"error\"] .asset-dot { background: #f87171; }",
-                "html.clean-view #native-asset-pill, html.clean-view #native-asset-drawer { display: none !important; }",
-                "#native-asset-drawer { position: fixed; left: 16px; bottom: 104px; z-index: 29; width: min(440px, calc(100vw - 32px)); max-height: min(62vh, 520px); overflow-y: auto; padding: 13px 15px; border-radius: 14px; border: 1px solid rgba(182, 222, 196, 0.28); background: rgba(8, 22, 18, 0.94); color: #eef5f0; font: 500 11.5px/1.4 system-ui, sans-serif; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 52px rgba(2, 10, 8, 0.78); }",
-                "#native-asset-drawer[hidden] { display: none !important; }",
-                "#native-asset-drawer .ad-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(182, 222, 196, 0.18); }",
-                "#native-asset-drawer .ad-head strong { font-size: 13px; color: #fff6dc; }",
-                "#native-asset-drawer .ad-actions { display: flex; gap: 6px; }",
-                "#native-asset-drawer .ad-btn { padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(182, 222, 196, 0.30); background: rgba(18, 52, 42, 0.86); color: #eef5f0; font-size: 10.5px; font-weight: 600; cursor: pointer; }",
-                "#native-asset-drawer .ad-btn:hover { border-color: #dfc077; color: #fff6dc; }",
-                "#native-asset-drawer .ad-bar-wrap { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.10); overflow: hidden; margin: 6px 0 8px; }",
-                "#native-asset-drawer .ad-bar { height: 100%; background: linear-gradient(90deg, #6ee7b7, #dfc077); transition: width 180ms ease; }",
-                "#native-asset-drawer .ad-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }",
-                "#native-asset-drawer .ad-stat { padding: 5px 6px; border-radius: 8px; background: rgba(16, 44, 36, 0.78); border: 1px solid rgba(182, 222, 196, 0.16); text-align: center; }",
-                "#native-asset-drawer .ad-stat b { display: block; font-size: 13px; color: #fff6dc; }",
-                "#native-asset-drawer .ad-stat span { font-size: 9.5px; color: #b7d7c8; text-transform: uppercase; letter-spacing: 0.05em; }",
-                "#native-asset-drawer .ad-shaders { margin-bottom: 8px; padding: 6px 8px; border-radius: 8px; background: rgba(12, 34, 28, 0.82); border: 1px solid rgba(182, 222, 196, 0.18); font: 500 10.5px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; color: #bfe3d3; word-break: break-word; }",
-                "#native-asset-drawer .ad-err { margin-bottom: 8px; padding: 7px 9px; border-radius: 8px; background: rgba(127, 29, 29, 0.45); border: 1px solid rgba(248, 113, 113, 0.55); color: #fecaca; font: 500 10.5px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; }",
-                "#native-asset-drawer .ad-list { display: flex; flex-direction: column; gap: 4px; }",
-                "#native-asset-drawer .ad-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; padding: 4px 7px; border-radius: 7px; background: rgba(14, 38, 31, 0.65); font-size: 10.5px; }",
-                "#native-asset-drawer .ad-row .ad-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f4f1e6; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }",
-                "#native-asset-drawer .ad-badge { padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; }",
-                "#native-asset-drawer .ad-badge.rendered { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }",
-                "#native-asset-drawer .ad-badge.verified { background: rgba(242, 207, 102, 0.22); color: #f6d97e; }",
-                "#native-asset-drawer .ad-badge.downloading { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }",
-                "#native-asset-drawer .ad-badge.error { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }",
-            )));
-            if let Some(body) = doc.body() {
-                let _ = body.append_child(&style);
-            }
-        }
-    }
+    super::super::ui::request_vibe_hud_refresh();
     if let Ok(pill) = doc.create_element("button") {
         pill.set_id("native-asset-pill");
         let _ = pill.set_attribute("type", "button");
@@ -151,6 +115,9 @@ pub fn install_download_indicator_hud() {
 }
 
 pub fn update_download_indicator_dom() {
+    if !super::super::recovery::diagnostics_requested() {
+        return;
+    }
     let Some(win) = web_sys::window() else { return };
     let Some(doc) = win.document() else { return };
     let (total, downloaded, rendered, pending, errors, shader_summary, records) = TIMELINE.with(|t| {

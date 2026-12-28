@@ -148,9 +148,12 @@ pub(super) fn install_vehicle_cluster(state: &Shared) -> Result<(), JsValue> {
     let hitch_btn = button(&actions, "Hitch")?;
     hitch_btn.set_id("native-veh-hitch");
     hitch_btn.set_class_name("native-pill veh-action-pill");
-    hitch_btn.set_attribute("data-key", "H")?;
+    hitch_btn.set_attribute("data-key", "G")?;
     hitch_btn.set_attribute("aria-pressed", "false")?;
-    hitch_btn.set_attribute("aria-label", "Hitch or unhitch camper trailer (key H)")?;
+    hitch_btn.set_attribute(
+        "aria-label",
+        "Hitch or unhitch camper trailer (key G, or H while driving)",
+    )?;
     let s = state.clone();
     event(hitch_btn.unchecked_ref(), "click", move |_| {
         emit_custom_event("webizen:hitch-toggle", &json!({ "source": "vehicle-cluster" }));

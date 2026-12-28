@@ -6,7 +6,7 @@ use super::super::locomotion::MovementMode;
 use super::super::*;
 use super::modality::{
     is_editable_target, is_interactive_control_target, is_pointer_locked,
-    modality_for_pointer_type, set_active_input_modality, toggle_pointer_lock,
+    modality_for_pointer_type, set_active_input_modality,
     ACTIVE_TOUCH_POINTERS, PINCH_GESTURE_ACTIVE,
 };
 
@@ -121,24 +121,6 @@ pub(super) fn install_keyboard_handlers(
                         );
                         true
                     }
-                    "m" | "M" => {
-                        k.prevent_default();
-                        let was_locked = is_pointer_locked();
-                        {
-                            let w = s.borrow();
-                            let _ = toggle_pointer_lock(w.canvas.unchecked_ref());
-                        }
-                        let now_locked = is_pointer_locked();
-                        if was_locked && !now_locked {
-                            text("native-world-status", "Mouse cursor released.");
-                        } else if now_locked {
-                            text(
-                                "native-world-status",
-                                "Mouse Free-Look locked — move mouse to look smoothly; press M or Esc to release cursor.",
-                            );
-                        }
-                        true
-                    }
                     "r" | "R" => {
                         if !super::super::play::is_vehicle_active() {
                             k.prevent_default();
@@ -148,38 +130,8 @@ pub(super) fn install_keyboard_handlers(
                             false
                         }
                     }
-                    "e" | "E" => {
-                        k.prevent_default();
-                        let mut w = s.borrow_mut();
-                        match super::super::space_taxi::handle_world_key(&mut w, &key, "KeyE") {
-                            Ok(true) => true,
-                            Ok(false) => {
-                                if let Err(err) = super::super::play::interact_nearest(&mut w) {
-                                    show_error(err);
-                                }
-                                true
-                            }
-                            Err(err) => {
-                                show_error(err);
-                                true
-                            }
-                        }
-                    }
-                    "f" | "F" => {
-                        if super::super::space_taxi::is_boarded() {
-                            k.prevent_default();
-                            if let Err(err) = super::super::space_taxi::handle_world_key(
-                                &mut s.borrow_mut(),
-                                &key,
-                                "KeyF",
-                            ) {
-                                show_error(err);
-                            }
-                            true
-                        } else {
-                            false
-                        }
-                    }
+                    // M (Free-Look), E (Inspect), and F (Drive/Alight) are handled exclusively
+                    // in capture-phase `play/keyboard_dispatch.rs` so each fires exactly once.
                     _ => false,
                 };
                 if handled {

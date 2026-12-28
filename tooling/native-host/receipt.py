@@ -163,7 +163,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "f1bd650281f86d197d2c97a191fd4569256742e0"
+    "WEBIZEN_ETALON_REV", "9bd1fecc0d46fa023429d821d757bc33cedde693"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(
@@ -313,6 +313,51 @@ def _to_yaml(v, indent=0) -> str:
     return json.dumps(str(v), ensure_ascii=False)
 
 
+def _sign_identity_with_qecp(doc: dict) -> dict:
+    payload = json.dumps(doc, ensure_ascii=False)
+    host_env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_TARGET_DIR")
+    }
+    proc = subprocess.run(
+        [
+            "cargo",
+            "run",
+            "--quiet",
+            "--manifest-path",
+            str(ROOT / "native/world-host/Cargo.toml"),
+            "--bin",
+            "sign_runtime_identity",
+        ],
+        input=payload,
+        text=True,
+        capture_output=True,
+        check=False,
+        env=host_env,
+    )
+    if proc.returncode != 0:
+        print(
+            f"ERROR: sign_runtime_identity failed (rc={proc.returncode}): {proc.stderr.strip()}",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+    envelope = json.loads(proc.stdout.strip())
+    if (
+        not isinstance(envelope, dict)
+        or not envelope.get("signature_hex")
+        or not envelope.get("public_key_hex")
+        or not envelope.get("signature_alg")
+    ):
+        print("ERROR: sign_runtime_identity returned invalid QECP envelope", file=sys.stderr)
+        raise SystemExit(1)
+    signed = dict(doc)
+    signed["qecp_signature"] = envelope
+    return signed
+
+
+identity = _sign_identity_with_qecp(identity)
+
 stale_json = a.output / "runtime-identity.json"
 if stale_json.exists():
     stale_json.unlink()
@@ -328,6 +373,7 @@ if a.local_preview:
                 "etalon_revision": revision,
                 "qualification": "local-preview",
                 "preview_receipt": rel_posix(a.output / "runtime-identity.local-preview.yaml"),
+                "qecp_signed": True,
             }
         )
     )
@@ -358,30 +404,34 @@ result = {
 bundle_key = hashlib.sha256(
     json.dumps(identity, sort_keys=True).encode()
 ).hexdigest()
-qualified = a.output / "qualified"
-qualified.mkdir(parents=True, exist_ok=True)
-bundle = qualified / bundle_key
-if not bundle.exists():
-    with tempfile.TemporaryDirectory(prefix=".preparing-", dir=qualified) as scratch:
-        prepared = Path(scratch)
-        for name in [
-            "webizen_world.js",
-            "webizen_world_bg.wasm",
-            "webizen_world.d.ts",
-            "webizen_world_bg.wasm.d.ts",
-            "runtime-identity.q42.yaml",
-        ]:
-            shutil.copy2(a.output / name, prepared / name)
-        assert sha(prepared / "webizen_world_bg.wasm") == files[1]["sha256"]
-        assert sha(prepared / "webizen_world.js") == files[0]["sha256"]
-        os.rename(prepared, bundle)
+bundle_rel = None
+if os.environ.get("WEBIZEN_ARCHIVE_QUALIFIED") == "1":
+    qualified = a.output / "qualified"
+    qualified.mkdir(parents=True, exist_ok=True)
+    bundle = qualified / bundle_key
+    if not bundle.exists():
+        with tempfile.TemporaryDirectory(prefix=".preparing-", dir=qualified) as scratch:
+            prepared = Path(scratch)
+            for name in [
+                "webizen_world.js",
+                "webizen_world_bg.wasm",
+                "webizen_world.d.ts",
+                "webizen_world_bg.wasm.d.ts",
+                "runtime-identity.q42.yaml",
+            ]:
+                shutil.copy2(a.output / name, prepared / name)
+            assert sha(prepared / "webizen_world_bg.wasm") == files[1]["sha256"]
+            assert sha(prepared / "webizen_world.js") == files[0]["sha256"]
+            os.rename(prepared, bundle)
 
-bundle_rel = rel_posix(bundle)
-result["qualified_bundle"] = {
-    "path": bundle_rel,
-    "identity_sha256": bundle_key,
-    "publication": "complete directory renamed into place after checksum verification",
-}
+    bundle_rel = rel_posix(bundle)
+    result["qualified_bundle"] = {
+        "path": bundle_rel,
+        "identity_sha256": bundle_key,
+        "publication": "complete directory renamed into place after checksum verification",
+    }
+else:
+    result["qualified_bundle"] = None
 (HERE / "build-receipt.json").write_text(
     json.dumps(result, indent=2), encoding="utf-8"
 )
@@ -392,6 +442,7 @@ print(
             "wasm_sha256": files[1]["sha256"],
             "generated_loader": files[0]["path"],
             "qualified_bundle": bundle_rel,
+            "qecp_signed": True,
         }
     )
 )

@@ -226,6 +226,55 @@ pub(super) fn current_altitude_m(w: &World) -> f64 {
         .unwrap_or_else(|| (w.camera.target[1] as f64).max(0.0))
 }
 
+const TIME_OF_DAY_VIBE_URL: &str = "/world/time-of-day.vibe";
+
+#[cfg(feature = "qualia-runtime")]
+thread_local! {
+    static TOD_VIBE_SRC: RefCell<Option<String>> = const { RefCell::new(None) };
+    static TOD_VIBE_LOADING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static TOD_VIBE_HOST: RefCell<PoetSnapshot> = RefCell::new(PoetSnapshot::default());
+}
+
+fn ensure_time_of_day_vibe_loaded() {
+    #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+    {
+        let already = TOD_VIBE_SRC.with(|c| c.borrow().is_some())
+            || TOD_VIBE_LOADING.with(|c| c.replace(true));
+        if already {
+            return;
+        }
+        spawn_local(async move {
+            if let Ok(raw) = bytes(TIME_OF_DAY_VIBE_URL, 256 * 1024).await {
+                if let Ok(src) = String::from_utf8(raw) {
+                    TOD_VIBE_SRC.with(|c| *c.borrow_mut() = Some(src));
+                }
+            }
+            TOD_VIBE_LOADING.with(|c| c.set(false));
+        });
+    }
+}
+
+fn eval_time_of_day_vibe(preset_id: &str) -> Option<Value> {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        let src = TOD_VIBE_SRC.with(|c| c.borrow().clone())?;
+        return TOD_VIBE_HOST.with(|h| {
+            crate::policy::evaluate(
+                &mut h.borrow_mut(),
+                &src,
+                "atmosphere_preset",
+                &[json!(preset_id)],
+            )
+            .ok()
+        });
+    }
+    #[cfg(not(feature = "qualia-runtime"))]
+    {
+        let _ = preset_id;
+        None
+    }
+}
+
 pub(in super::super) fn apply_time_of_day(
     w: &mut World,
     preset: super::super::instruments::species::TimeOfDayPreset,
@@ -234,9 +283,37 @@ pub(in super::super) fn apply_time_of_day(
         resolve_atmosphere_for_altitude, set_current_time_of_day, TimeOfDayPreset,
     };
 
+    ensure_time_of_day_vibe_loaded();
     set_current_time_of_day(preset);
     let alt_m = current_altitude_m(w);
-    let spec = resolve_atmosphere_for_altitude(preset, alt_m);
+    let mut spec = resolve_atmosphere_for_altitude(preset, alt_m);
+    let mut vibe_evaluated = false;
+    let mut desc = spec.description_en_au.to_string();
+    if alt_m < 10_000.0 {
+        if let Some(rec) = eval_time_of_day_vibe(preset.as_str()) {
+            vibe_evaluated = true;
+            if let Some(p) = rec["sky_preset"].as_u64() {
+                spec.sky_preset = p as u32;
+            }
+            if let Some(sun) = rec["sun"].as_array().filter(|a| a.len() >= 5) {
+                for i in 0..5 {
+                    if let Some(v) = sun[i].as_f64().filter(|v| v.is_finite()) {
+                        spec.sun[i] = v as f32;
+                    }
+                }
+            }
+            if let Some(ev) = rec["exposure_ev"].as_f64().filter(|v| v.is_finite()) {
+                spec.exposure_ev = (ev as f32).clamp(-8.0, 8.0);
+            }
+            if let Some(sf) = rec["starfield_active"].as_bool() {
+                spec.starfield_active = sf;
+            }
+            if let Some(d) = rec["description_en_au"].as_str().filter(|s| !s.is_empty()) {
+                desc = d.to_string();
+            }
+            w.receipt["atmosphere_vibe"] = rec;
+        }
+    }
     apply_atmosphere_spec(w, spec);
 
     for p in TimeOfDayPreset::all() {
@@ -246,7 +323,7 @@ pub(in super::super) fn apply_time_of_day(
         }
     }
 
-    text("native-world-status", spec.description_en_au);
+    text("native-world-status", &desc);
     #[cfg(target_arch = "wasm32")]
     super::super::explorer_ui::sync_time_preset(preset.as_str());
     emit_custom_event(
@@ -258,6 +335,7 @@ pub(in super::super) fn apply_time_of_day(
             "sun": spec.sun,
             "clear_color": spec.clear_color,
             "starfield": spec.starfield_active,
+            "vibe_evaluated": vibe_evaluated,
         }),
     );
 }

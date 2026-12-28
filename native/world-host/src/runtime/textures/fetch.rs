@@ -136,7 +136,7 @@ pub(in crate::runtime) async fn fetch_catchment_textures_with_kingdoms(
     already_loaded: &BTreeSet<([u8; 32], u8)>,
     species_kingdoms: &BTreeMap<String, String>,
 ) -> Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)> {
-    let mut out = Vec::new();
+    let mut pending: Vec<([u8; 32], u8, f32, Vec<String>)> = Vec::new();
     let mut seen_this_batch: BTreeSet<([u8; 32], u8)> = BTreeSet::new();
     for (asset_url, digest, role, cutoff) in refs {
         let digest = *digest;
@@ -152,18 +152,42 @@ pub(in crate::runtime) async fn fetch_catchment_textures_with_kingdoms(
         let exact_urls = crate::boot_policy::select_exact_texture_urls(
             crate::runtime::cartridge_texture_candidates(&digest),
         );
-        for url in exact_urls {
-            if let Ok(encoded) = bytes(&url, 8 * 1024 * 1024).await {
+        if !exact_urls.is_empty() {
+            pending.push((digest, role, cutoff, exact_urls));
+        }
+    }
+    let mut out = Vec::new();
+    for chunk in pending.chunks(TEXTURE_FETCH_BATCH_SIZE) {
+        let primary_urls: Vec<String> = chunk.iter().map(|(_, _, _, u)| u[0].clone()).collect();
+        let results = fetch_texture_batch(&primary_urls).await;
+        for ((digest, role, cutoff, exact_urls), first_res) in chunk.iter().zip(results) {
+            let mut matched = None;
+            if let Ok(encoded) = first_res {
                 let actual: [u8; 32] = Sha256::digest(&encoded).into();
-                if actual == digest {
+                if actual == *digest {
                     if let Some(mime) = detect_texture_mime(&encoded) {
-                        out.push((digest, mime, role, cutoff, encoded));
-                        super::super::stream::sleep_ms(2).await;
-                        break;
+                        matched = Some((mime, encoded));
                     }
                 }
             }
+            if matched.is_none() {
+                for url in exact_urls.iter().skip(1) {
+                    if let Ok(encoded) = bytes(url, 8 * 1024 * 1024).await {
+                        let actual: [u8; 32] = Sha256::digest(&encoded).into();
+                        if actual == *digest {
+                            if let Some(mime) = detect_texture_mime(&encoded) {
+                                matched = Some((mime, encoded));
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some((mime, encoded)) = matched {
+                out.push((*digest, mime, *role, *cutoff, encoded));
+            }
         }
+        super::super::stream::sleep_ms(2).await;
     }
     out
 }

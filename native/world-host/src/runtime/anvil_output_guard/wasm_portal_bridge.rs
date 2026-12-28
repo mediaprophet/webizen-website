@@ -2,19 +2,22 @@
 
 use std::cell::RefCell;
 
-use serde_json::Value;
 use wasm_bindgen::JsCast;
 
 use super::super::plenum_render_governor::{
     QualityGovernorCeiling, QualityStepAction, GOVERNOR_REDUCED_DPR_SCALE,
 };
-use super::{
-    AnvilAdapterLimits, AnvilFrameLuminanceInput, AnvilHostProfile, AnvilOutputRuntime,
+use super::audio_worklet::step_world_audio_worklet;
+use super::harding_readback::{
+    HardingReadbackSource, WasmHardingCanvasBlitter, HARDING_STAGING_BYTES,
 };
+use super::{AnvilAdapterLimits, AnvilHostProfile, AnvilOutputRuntime, ColorPrimaries};
 
 thread_local! {
     static SHARED_ANVIL_RUNTIME: RefCell<AnvilOutputRuntime> =
         RefCell::new(AnvilOutputRuntime::new());
+    static SHARED_HARDING_BLITTER: RefCell<WasmHardingCanvasBlitter> =
+        RefCell::new(WasmHardingCanvasBlitter::new());
 }
 
 #[allow(dead_code)]
@@ -44,6 +47,28 @@ fn read_hud_forced_profile() -> Option<AnvilHostProfile> {
         }
     }
     None
+}
+
+fn read_query_shadows_override() -> Option<bool> {
+    let search = web_sys::window()?.location().search().ok()?;
+    search
+        .trim_start_matches('?')
+        .split('&')
+        .find_map(|part| match part {
+            "shadows=1" | "shadows=true" => Some(true),
+            "shadows=0" | "shadows=false" => Some(false),
+            _ => None,
+        })
+}
+
+fn build_wasm_probe(is_webgl2: bool, hdr_rgba16f: bool, limits: &AnvilAdapterLimits) -> anvil_wasm::WasmProbe {
+    let mut probe = anvil_wasm::WasmProbe::empty();
+    probe.simd128 = cfg!(target_feature = "simd128");
+    probe.relaxed_simd = cfg!(target_feature = "relaxed-simd");
+    probe.webgpu = !is_webgl2 && !limits.is_webgl2;
+    probe.webgl2 = is_webgl2 || limits.is_webgl2;
+    probe.ext_color_buffer_half_float = hdr_rgba16f;
+    probe
 }
 
 impl AnvilOutputRuntime {
@@ -106,14 +131,13 @@ impl AnvilOutputRuntime {
         reduced_motion: bool,
         water_hidden: bool,
     ) {
-        let runtime_tier_u8 = match self.overrides.profile {
-            AnvilHostProfile::H0WebGl2Safe => 0,
-            AnvilHostProfile::H1WebGpuCompat => 1,
-            AnvilHostProfile::H2MobileTile | AnvilHostProfile::H3DesktopIntegrated => 2,
-            AnvilHostProfile::H4DesktopDiscrete => 3,
-            AnvilHostProfile::H5WorkstationUltra => 4,
-        };
-        let _ = read_hud_forced_profile();
+        // Feed canonical `anvil_core::AnvilHwProfile` (`H0`..=`H5` / `H6MultiDisplay`)
+        // directly into `QualiaPortal::apply_anvil_runtime_tier` -> `PortalGpu::apply_anvil_profile`
+        // with zero artificial tier clamp (H4 discrete & H5 workstation auto-select Tier A).
+        let runtime_tier_u8 = self
+            .overrides
+            .profile
+            .to_portal_runtime_tier_u8(self.multi_display_rig);
         let _ = portal.apply_anvil_runtime_tier(runtime_tier_u8);
         portal.set_screen_space_ao_enabled(self.quality_governor.live_ssao_enabled);
         if self.portal_policy.ssao_sample_count > 0 {
@@ -122,21 +146,27 @@ impl AnvilOutputRuntime {
         portal.set_auto_temporal_enabled(
             self.quality_governor.live_temporal_enabled && !reduced_motion,
         );
-        portal.set_shadows_enabled(self.portal_policy.enable_shadows);
+        let shadows_enabled = read_query_shadows_override().unwrap_or(self.portal_policy.enable_shadows);
+        portal.set_shadows_enabled(shadows_enabled);
         portal.set_max_texture_dimension(self.portal_policy.max_texture_dim);
         if !water_hidden {
             self.apply_live_water_quality(portal, self.quality_governor.live_water_quality);
         }
         self.apply_live_dpr_resize(portal, canvas);
         let _ = canvas.set_attribute("data-anvil-profile", self.overrides.profile.as_str());
+        let _ = canvas.set_attribute("data-anvil-tier", &runtime_tier_u8.to_string());
     }
 
-    /// Synchronize `AnvilOutputRuntime` with `graphics.rs`'s probed hardware adapter tier
-    /// (plus any manual `#native-wesl-profile` override) and apply real `QualiaPortal`
-    /// pass/DPR/water/texture-dimension settings whenever the profile changes.
+    /// Synchronize `AnvilOutputRuntime` with `graphics`'s probed hardware adapter tier,
+    /// `anvil_wasm::WasmProbe`, and `anvil_core::AnvilHwProfile` (plus any manual
+    /// `#native-wesl-profile` override), then apply live `QualiaPortal` policies.
     #[allow(dead_code)]
     pub(crate) fn sync_world(&mut self, w: &mut super::super::World) -> bool {
         self.settings_max_dpr = w.receipt["presentation_settings"]["max_dpr"].as_f64();
+        self.multi_display_rig = w
+            .canvas
+            .get_attribute("data-anvil-multidisplay")
+            .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
         if let Some(ref water) = w.scene.water {
             if let Some(ref hyd) = water.hydrology {
                 self.water_surface_base =
@@ -178,6 +208,12 @@ impl AnvilOutputRuntime {
             AnvilAdapterLimits::desktop_integrated()
         };
 
+        let hdr_rgba16f = w.receipt["shader_pipeline"]["hdr_scene_rgba16f"]
+            .as_bool()
+            .unwrap_or(false);
+        let probe = build_wasm_probe(is_webgl2, hdr_rgba16f, &limits);
+        let (hw_profile, _) = AnvilHostProfile::resolve_with_wasm_probe(probe, &limits);
+
         let tex_refs: Vec<(&str, u8)> = w
             .scene
             .textures
@@ -193,27 +229,35 @@ impl AnvilOutputRuntime {
             .collect();
 
         let changed = self.sync_from_limits(&limits, &tex_refs);
+        self.anvil_core_profile = hw_profile;
 
         // In hardware-detected mode, align DPR, render-target ceiling, water tier, and SSAO
-        // strictly with `graphics.rs`'s probed `TierBudget` ceiling.
+        // with `graphics`'s probed `TierBudget` while keeping directional shadows enabled
+        // across `H0` (WebGL2), `H1WebGpuCompat`, `H2MobileTile`, `H3DesktopIntegrated`, `H4`, and `H5`.
         if forced_hud.is_none() {
             if let Some(ref session) = probed {
                 let b = &session.tier_budget;
-                let is_discrete_tier_a =
-                    !is_webgl2 && !session.is_mobile && !b.is_integrated_gpu;
+                let allow_temporal = !is_webgl2
+                    && !session.is_mobile
+                    && matches!(
+                        self.overrides.profile,
+                        AnvilHostProfile::H3DesktopIntegrated
+                            | AnvilHostProfile::H4DesktopDiscrete
+                            | AnvilHostProfile::H5WorkstationUltra
+                    );
                 self.active_max_dpr = b.max_dpr;
                 self.active_max_render_dim = b.max_render_dim;
                 self.portal_policy.max_dpr = b.max_dpr;
                 self.portal_policy.max_render_dim = b.max_render_dim;
                 self.portal_policy.max_texture_dim = b.max_texture_dim;
-                self.portal_policy.enable_shadows = is_discrete_tier_a;
+                self.portal_policy.enable_shadows = true;
                 self.portal_policy.enable_ssao = b.enable_ssao;
-                self.portal_policy.enable_temporal_cie_xyz = is_discrete_tier_a;
+                self.portal_policy.enable_temporal_cie_xyz = allow_temporal;
                 self.portal_policy.water_quality = b.water_quality;
                 let refined_ceiling = QualityGovernorCeiling {
                     allow_ssao: b.enable_ssao,
                     max_water_quality: b.water_quality,
-                    allow_temporal: is_discrete_tier_a,
+                    allow_temporal,
                     max_dpr_scale: 1.0,
                     min_dpr_scale: GOVERNOR_REDUCED_DPR_SCALE,
                 };
@@ -238,10 +282,12 @@ impl AnvilOutputRuntime {
     }
 
     /// Per-frame live execution hook (`runtime::frame` & `boot`):
-    /// 1. Synchronizes `AnvilHostProfile` with hardware probe / HUD selector;
+    /// 1. Synchronizes `AnvilHwProfile`/`AnvilHostProfile` with hardware probe / HUD selector;
     /// 2. Steps `PlenumQualityGovernor::step_frame_budget(frame_ms)` and applies any pass/DPR step to `w.portal`;
-    /// 3. Evaluates dynamic `2x2`-quadrant luminance/camera-motion/transient flashes in `HardingFlashGuard`
-    ///    and regulates `w.portal.set_exposure_compensation`.
+    /// 3. Downsamples the actual rendered GPU framebuffer `<canvas>` into the `16x16` (`1024 B`)
+    ///    non-blocking staging ring and enforces ITU-R BT.1702 (`<= 2.95 Hz`) on luminance and
+    ///    saturated-red transitions (zero analytical sky-color constant fake);
+    /// 4. Steps the muted-by-default `qualia-audio` `AudioWorklet` bridge (no-op while muted).
     #[allow(dead_code)]
     pub(crate) fn evaluate_world_frame(
         &mut self,
@@ -280,86 +326,72 @@ impl AnvilOutputRuntime {
                 .unwrap_or(0.0)
                 .clamp(-8.0, 8.0) as f32
         };
-        let sky = &w.receipt["presentation_settings"]["sky_colour"];
-        let sky_rgb = [
-            sky.get(0).and_then(Value::as_f64).unwrap_or(0.36) as f32,
-            sky.get(1).and_then(Value::as_f64).unwrap_or(0.58) as f32,
-            sky.get(2).and_then(Value::as_f64).unwrap_or(0.86) as f32,
-        ];
-        let sun = &w.receipt["presentation_settings"]["sun"];
-        let sun_dir_xyz = [
-            sun.get(0).and_then(Value::as_f64).unwrap_or(0.35) as f32,
-            sun.get(1).and_then(Value::as_f64).unwrap_or(0.72) as f32,
-            sun.get(2).and_then(Value::as_f64).unwrap_or(0.59) as f32,
-        ];
-        let sun_intensity = sun
-            .get(3)
-            .and_then(Value::as_f64)
-            .unwrap_or(1.0)
-            .clamp(0.0, 6.0) as f32;
-        let ambient_intensity = sun
-            .get(4)
-            .and_then(Value::as_f64)
-            .unwrap_or(0.35)
-            .clamp(0.0, 2.0) as f32;
-        let regime = super::super::locomotion::current_regime();
-        let regime_luminance_scale = match regime {
-            super::super::ocs_frames::ScaleRegime::LocalEnu => 1.0_f32,
-            super::super::ocs_frames::ScaleRegime::PlanetaryWgs84 => 0.28_f32,
-            super::super::ocs_frames::ScaleRegime::HeliocentricIcrf
-            | super::super::ocs_frames::ScaleRegime::GalacticCosmos => 0.08_f32,
-        };
-        let lightning_intensity = w
-            .scene
-            .water
-            .as_ref()
-            .and_then(|wt| wt.hydrology.as_ref())
-            .map(|hyd| {
-                let rain = hyd.weather[0];
-                let gust = hyd.weather[2];
-                if rain > 0.75 && gust > 0.65 {
-                    (((stamp_ms * 0.017).sin() as f32).max(0.0).powi(12)) * rain * 1.4
-                } else {
-                    0.0
-                }
-            })
-            .unwrap_or(0.0);
-        let thruster_transient = if regime != super::super::ocs_frames::ScaleRegime::LocalEnu
-            && w.play_mode
-        {
-            let pulse = (((stamp_ms * 0.012).sin() as f32) * 0.5 + 0.5) * 0.18;
-            [pulse * 0.85, pulse * 0.42, pulse * 0.15]
-        } else {
-            [0.0_f32, 0.0_f32, 0.0_f32]
-        };
         let hdr_rgba16f = w.receipt["shader_pipeline"]["hdr_scene_rgba16f"]
             .as_bool()
             .unwrap_or(false);
 
-        let input = AnvilFrameLuminanceInput {
-            timestamp_ms: stamp_ms,
-            base_exposure_ev: base_ev,
-            sky_rgb,
-            sun_dir_xyz,
-            sun_intensity,
-            ambient_intensity,
-            camera_yaw_rad: w.camera.yaw,
-            camera_pitch_rad: w.camera.pitch,
-            camera_zoom_m: w.camera.zoom,
-            camera_target_xyz: w.camera.target,
-            regime_luminance_scale,
-            lightning_intensity,
-            transient_rgb: thruster_transient,
-            hdr_rgba16f,
+        // Optional automated verification test strobe hook (`window.__webizenHardingStrobeHz`)
+        // otherwise sample real rendered framebuffer pixels via 16x16 hardware blit.
+        let injected_strobe_hz = web_sys::window()
+            .and_then(|win| js_sys::Reflect::get(&win, &"__webizenHardingStrobeHz".into()).ok())
+            .and_then(|v| v.as_f64())
+            .filter(|&hz| hz.is_finite() && hz > 0.0);
+
+        let sampled = if let Some(hz) = injected_strobe_hz {
+            let phase_on = ((stamp_ms * 0.001 * hz * 2.0).floor() as i64) & 1 != 0;
+            let mut rgba8 = [0u8; HARDING_STAGING_BYTES];
+            let px_val = if phase_on { [248u8, 248, 248, 255] } else { [20u8, 20, 20, 255] };
+            for px in rgba8.chunks_exact_mut(4) {
+                px.copy_from_slice(&px_val);
+            }
+            self.harding_ring.submit_rgba8_16x16(
+                stamp_ms,
+                &rgba8,
+                if hdr_rgba16f { ColorPrimaries::Bt2020 } else { ColorPrimaries::Bt709 },
+                HardingReadbackSource::SyntheticTestStrobe,
+            )
+        } else {
+            SHARED_HARDING_BLITTER.with(|blitter| {
+                blitter.borrow_mut().capture_canvas_into_ring(
+                    &w.canvas,
+                    stamp_ms,
+                    hdr_rgba16f,
+                    &mut self.harding_ring,
+                )
+            })
         };
-        let decision = self.evaluate_frame(&input);
-        if decision.clamped {
-            w.portal
-                .set_exposure_compensation(self.recommended_exposure_ev());
-            self.exposure_damped = true;
-        } else if self.exposure_damped {
-            w.portal.set_exposure_compensation(self.base_exposure_ev);
-            self.exposure_damped = false;
+
+        if sampled {
+            if let Some(decision) = self.drain_harding_ring(base_ev) {
+                if decision.clamped {
+                    w.portal
+                        .set_exposure_compensation(self.recommended_exposure_ev());
+                    self.exposure_damped = true;
+                } else if self.exposure_damped {
+                    w.portal.set_exposure_compensation(self.base_exposure_ev);
+                    self.exposure_damped = false;
+                }
+                if w.frames <= 2 || decision.clamped || w.frames % 60 == 0 {
+                    let _ = w.canvas.set_attribute(
+                        "data-harding-source",
+                        self.last_readback_source.as_str(),
+                    );
+                    let _ = w.canvas.set_attribute(
+                        "data-harding-clamped",
+                        if decision.clamped { "1" } else { "0" },
+                    );
+                }
+            }
         }
+
+        // Step opt-in `qualia-audio` worklet bridge (zero-cost no-op while muted by default).
+        let wind_m_s = w
+            .scene
+            .water
+            .as_ref()
+            .and_then(|wt| wt.hydrology.as_ref())
+            .map(|hyd| (hyd.weather[2].max(0.0) * 14.0).max(1.8))
+            .unwrap_or(2.4);
+        let _ = step_world_audio_worklet(w.camera.target, w.camera.yaw, wind_m_s, 0.60);
     }
 }

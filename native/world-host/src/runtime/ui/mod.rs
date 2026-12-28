@@ -30,6 +30,7 @@ mod touch_controls;
 mod tour_controls;
 mod vehicle_hud;
 mod vehicle_hud_sync;
+mod vibe_hud;
 
 use super::*;
 
@@ -43,3 +44,4 @@ pub(super) use mode_bar::sync_mode_ui;
 pub(super) use state::{
     button, is_clean_view, set_text_if_present, toggle_clean_view,
 };
+pub(crate) use vibe_hud::request_vibe_hud_refresh;

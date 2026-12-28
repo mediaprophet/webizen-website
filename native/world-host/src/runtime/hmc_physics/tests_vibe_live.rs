@@ -273,7 +273,7 @@ fn live_tick_entry_points_resolve_walker_obb_step_pontoon_sway_and_raycast_camer
         "expected floating pontoon deck > 0.80 m, got {deck_top}"
     );
 
-    // 5. Placement delta flushing animates real pontoon & riparian flora placements while skipping stowed y = -500 m:
+    // 5. Placement delta flushing animates real pontoon & riparian flora placements while skipping legacy stowed y <= -100 m:
     let mut tree_pls = vec![
         Placement {
             id: "red-gum-streamed-1".into(),
@@ -283,7 +283,7 @@ fn live_tick_entry_points_resolve_walker_obb_step_pontoon_sway_and_raycast_camer
         },
         Placement {
             id: "red-gum-stowed".into(),
-            translation: [15.0, -500.0, 8.0],
+            translation: [15.0, -150.0, 8.0],
             rotation: [0.0, 0.0, 0.0, 1.0],
             scale: [1.0, 1.0, 1.0],
         },

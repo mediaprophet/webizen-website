@@ -104,9 +104,7 @@ pub async fn boot() -> Result<(), JsValue> {
     )
     .budget();
     let pre_dpr = super::graphics::clamp_dpr(raw_dpr, settings_max_dpr, &pre_budget);
-    let rect = canvas.get_bounding_client_rect();
-    let base_w = if rect.width() > 0. { rect.width() } else { 640. };
-    let base_h = if rect.height() > 0. { rect.height() } else { 480. };
+    let (base_w, base_h) = super::graphics::resolve_initial_canvas_css_size(&canvas);
     let (pre_w, pre_h) = super::graphics::clamp_render_dimensions(
         base_w,
         base_h,
@@ -380,7 +378,7 @@ pub async fn boot() -> Result<(), JsValue> {
         }
         let _ = js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &initial_shader_js);
     }
-    let receipt = json!({"schema":"webizen.native-world-receipt/v1","spatial_runtime":spatial_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":bundle.scene_graph_receipt,"served_build_identity":runtime_identity,"graphics_backend":backend,"renderer":backend,"sky_lighting_ready":true,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":admitted_graph.q42_hash,"q42_rows":admitted_graph.graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":admitted_graph.settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
+    let receipt = json!({"schema":"webizen.native-world-receipt/v1","spatial_runtime":spatial_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":bundle.scene_graph_receipt,"served_build_identity":runtime_identity,"backend":backend,"graphics_backend":backend,"renderer":backend,"evicted_count":0,"ewm_evicted_total":0,"sky_lighting_ready":true,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":admitted_graph.q42_hash,"q42_rows":admitted_graph.graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":admitted_graph.settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
     let state = Rc::new(RefCell::new(World {
         portal: portal_setup.portal,
         canvas: canvas.clone(),
@@ -412,6 +410,7 @@ pub async fn boot() -> Result<(), JsValue> {
         celestial_js_assets: None,
         water_hidden_for_space: false,
     }));
+    super::stream::hooks::attach_evict_lru_handles(&state, None, 0);
     set_camera(&mut state.borrow_mut())?;
     ui::install_panel_toggle()?;
     play::install(&state)?;

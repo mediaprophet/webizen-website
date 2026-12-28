@@ -163,6 +163,63 @@ impl AnvilHostProfile {
         }
     }
 
+    /// Map to canonical `anvil_core::AnvilHwProfile` (`H0..=H5`) with zero artificial tier clamp.
+    #[must_use]
+    pub const fn to_anvil_core_hw_profile(self) -> anvil_core::AnvilHwProfile {
+        match self {
+            Self::H0WebGl2Safe => anvil_core::AnvilHwProfile::H0,
+            Self::H1WebGpuCompat => anvil_core::AnvilHwProfile::H1,
+            Self::H2MobileTile => anvil_core::AnvilHwProfile::H2,
+            Self::H3DesktopIntegrated => anvil_core::AnvilHwProfile::H3,
+            Self::H4DesktopDiscrete => anvil_core::AnvilHwProfile::H4,
+            Self::H5WorkstationUltra => anvil_core::AnvilHwProfile::H5,
+        }
+    }
+
+    /// Construct [`AnvilHostProfile`] from canonical `anvil_core::AnvilHwProfile`.
+    #[must_use]
+    pub const fn from_anvil_core_hw_profile(hw: anvil_core::AnvilHwProfile) -> Self {
+        match hw {
+            anvil_core::AnvilHwProfile::H0 => Self::H0WebGl2Safe,
+            anvil_core::AnvilHwProfile::H1 => Self::H1WebGpuCompat,
+            anvil_core::AnvilHwProfile::H2 => Self::H2MobileTile,
+            anvil_core::AnvilHwProfile::H3 => Self::H3DesktopIntegrated,
+            anvil_core::AnvilHwProfile::H4 => Self::H4DesktopDiscrete,
+            anvil_core::AnvilHwProfile::H5 => Self::H5WorkstationUltra,
+        }
+    }
+
+    /// Canonical `etalon_render::AnvilRuntimeProfile` ordinal (`0..=6`) passed directly to
+    /// `QualiaPortal::apply_anvil_runtime_tier` -> `PortalGpu::apply_anvil_profile`.
+    #[must_use]
+    pub const fn to_portal_runtime_tier_u8(self, multi_display_rig: bool) -> u8 {
+        if multi_display_rig {
+            6
+        } else {
+            self.to_anvil_core_hw_profile().as_u8()
+        }
+    }
+
+    /// Resolve `(anvil_core::AnvilHwProfile, AnvilHostProfile)` from live `anvil_wasm::WasmProbe`
+    /// facts applied to `anvil_core::AnvilContext` plus probed [`AnvilAdapterLimits`].
+    #[must_use]
+    pub fn resolve_with_wasm_probe(
+        probe: anvil_wasm::WasmProbe,
+        limits: &AnvilAdapterLimits,
+    ) -> (anvil_core::AnvilHwProfile, Self) {
+        let mut ctx = anvil_core::AnvilContext::empty();
+        probe.apply(&mut ctx);
+        let selected = super::profile_select::select_anvil_host_profile(limits).profile;
+        let resolved = if !probe.webgpu && probe.webgl2 {
+            Self::H0WebGl2Safe
+        } else {
+            selected
+        };
+        let hw = resolved.to_anvil_core_hw_profile();
+        let _ = ctx.capabilities;
+        (hw, resolved)
+    }
+
     /// Map this hardware profile to the corresponding [`RenderBackendKind`] for frame-time governing.
     #[must_use]
     pub const fn render_backend_kind(self) -> RenderBackendKind {
@@ -176,6 +233,8 @@ impl AnvilHostProfile {
     }
 
     /// Concrete `QualiaPortal` render-pass, DPR, texture-dimension, and water-quality policy for this profile.
+    /// Directional shadows (`>= 1024^2 x 2` Vogel PCF) remain enabled across `H0` (WebGL2),
+    /// `H1WebGpuCompat`, `H2MobileTile`, `H3DesktopIntegrated`, `H4DesktopDiscrete`, and `H5WorkstationUltra`.
     #[must_use]
     pub const fn recommended_portal_policy(self) -> AnvilPortalPolicy {
         match self {
@@ -184,7 +243,7 @@ impl AnvilHostProfile {
                 enable_ssao: false,
                 ssao_sample_count: 0,
                 enable_temporal_cie_xyz: false,
-                enable_shadows: false,
+                enable_shadows: true,
                 water_quality: 0,
                 max_dpr: 1.0,
                 max_texture_dim: 1024,
@@ -195,7 +254,7 @@ impl AnvilHostProfile {
                 enable_ssao: false,
                 ssao_sample_count: 0,
                 enable_temporal_cie_xyz: false,
-                enable_shadows: false,
+                enable_shadows: true,
                 water_quality: 0,
                 max_dpr: 1.0,
                 max_texture_dim: 1024,
@@ -206,7 +265,7 @@ impl AnvilHostProfile {
                 enable_ssao: false,
                 ssao_sample_count: 0,
                 enable_temporal_cie_xyz: false,
-                enable_shadows: false,
+                enable_shadows: true,
                 water_quality: 0,
                 max_dpr: 1.25,
                 max_texture_dim: 512,
@@ -216,8 +275,8 @@ impl AnvilHostProfile {
                 profile: self,
                 enable_ssao: false,
                 ssao_sample_count: 0,
-                enable_temporal_cie_xyz: false,
-                enable_shadows: false,
+                enable_temporal_cie_xyz: true,
+                enable_shadows: true,
                 water_quality: 1,
                 max_dpr: 1.0,
                 max_texture_dim: 1024,

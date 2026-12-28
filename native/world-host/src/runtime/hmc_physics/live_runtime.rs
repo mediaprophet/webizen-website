@@ -346,6 +346,12 @@ pub fn register_live_hmc_collider(
     })
 }
 
+/// Remove a streamed `.hmc` / scene collider when its owning kit is unloaded.
+#[allow(dead_code)]
+pub fn remove_live_hmc_collider(instance_id: &str) -> bool {
+    ACTIVE_HMC_PHYSICS_STATE.with(|cell| cell.borrow_mut().world.remove_instance(instance_id))
+}
+
 /// Load a `Q42EMF64` v4 `water-and-grade.emf` payload into the live physics water field.
 #[allow(dead_code)]
 pub fn ingest_live_water_emf(bytes: &[u8]) -> Result<u32, String> {

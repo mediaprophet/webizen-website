@@ -246,14 +246,10 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 | "field-studio-operator-shorts"
                 | "field-studio-operator-hair"
         ) {
-            let aid = format!("stowed-{}", asset.id);
-            changed |= upsert_single_placement(
-                asset,
-                &aid,
-                [0.0, -500.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-                [0.001, 0.001, 0.001],
-            );
+            if !asset.placements.is_empty() {
+                asset.placements.clear();
+                changed = true;
+            }
         }
     }
 

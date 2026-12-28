@@ -10,7 +10,6 @@ use serde_json::Value;
 pub const WORLD_GRID_SCHEMA: &str = "webizen.world-grid-runtime/v1.1";
 pub const WORLD_GRID_Q42_URL: &str = "/data/ewm/ontologies/world-grid-suite.q42";
 pub const WORLD_GRID_VIBE_URL: &str = "/data/ewm/ontologies/environment-resolver.vibe";
-pub const WORLD_GRID_WGSL_SOURCE: &str = include_str!("../../shaders/etalon_tile_emf_v1_1.wgsl");
 
 /// Canonical 30 cm atomic cell edge length in metres.
 pub const ATOMIC_CELL_SIZE_M: f32 = 0.30;
@@ -222,7 +221,6 @@ pub struct WorldGridBootReceipt {
     pub vibe_url: String,
     pub vibe_sha256: String,
     pub vibe_bytes: usize,
-    pub wgsl_bytes: usize,
     pub webgl2_uniform_profiles: usize,
     pub active_clipmap_rings: usize,
     pub cold_boot_10d_fetches: usize,

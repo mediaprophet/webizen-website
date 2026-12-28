@@ -44,6 +44,17 @@ struct StreamCommandQueue {
 thread_local! {
     static STREAM_COMMANDS: RefCell<StreamCommandQueue> = RefCell::new(StreamCommandQueue::default());
     static STREAM_HOOKS_INSTALLED: RefCell<bool> = const { RefCell::new(false) };
+    static GRAPHICS_RECOVERED_REHYDRATE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static EVICT_LRU_CALLBACK: RefCell<Option<wasm_bindgen::closure::Closure<dyn FnMut() -> JsValue>>> =
+        const { RefCell::new(None) };
+}
+
+pub(in crate::runtime) fn mark_graphics_recovered_rehydrate() {
+    GRAPHICS_RECOVERED_REHYDRATE.with(|f| f.set(true));
+}
+
+pub(super) fn take_graphics_recovered_rehydrate() -> bool {
+    GRAPHICS_RECOVERED_REHYDRATE.with(|f| f.replace(false))
 }
 
 /// Request a debounced EWM streaming wave flush (`>= 450 ms` coalescing interval) so multi-kit
@@ -230,4 +241,102 @@ pub(super) fn take_pending_stream_commands() -> (bool, usize) {
         q.evict_lru_pending = 0;
         (force, evict)
     })
+}
+
+/// Attach a synchronous real-slot `evictLru()` handle onto `window.__webizenNativeWorld` and
+/// `window.__webizenEwm` without allocating per-frame closures. Invoking `evictLru()` physically
+/// evicts at least one unpinned LRU GPU slot and returns the updated cumulative evicted count.
+pub(in crate::runtime) fn attach_evict_lru_handles(
+    state: &Shared,
+    world_js: Option<&JsValue>,
+    evicted_count: u64,
+) {
+    let Some(win) = web_sys::window() else {
+        return;
+    };
+    let evict_fn_val: JsValue = EVICT_LRU_CALLBACK.with(|slot| {
+        let mut guard = slot.borrow_mut();
+        if guard.is_none() {
+            let state_cb = state.clone();
+            let cb = wasm_bindgen::closure::Closure::wrap(Box::new(move || -> JsValue {
+                let Ok(mut w) = state_cb.try_borrow_mut() else {
+                    return JsValue::from_f64(0.0);
+                };
+                let (freed, evicted_now) = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                    tracker.evict_lru_sync(&mut w.portal, 1)
+                });
+                let after = w.portal.residency_metrics().slots_evicted;
+                w.receipt["evicted_count"] = json!(after);
+                w.receipt["ewm_evicted_total"] = json!(after);
+                let refused = w.upload["assets_refused"].as_u64().unwrap_or(0);
+                let mat_pipe = w.upload["material_pipeline"].as_bool().unwrap_or(false);
+                let updated_upload = super::slot_sync::with_slot_tracker_mut(|tracker| {
+                    tracker.build_receipt_value(&w.portal, refused, mat_pipe)
+                });
+                w.upload = updated_upload.clone();
+                w.receipt["upload"] = updated_upload;
+                if let Some(win) = web_sys::window() {
+                    if let Ok(nw) = js_sys::Reflect::get(&win, &"__webizenNativeWorld".into()) {
+                        if nw.is_object() {
+                            let _ = js_sys::Reflect::set(
+                                &nw,
+                                &"evicted_count".into(),
+                                &JsValue::from_f64(after as f64),
+                            );
+                            let _ = js_sys::Reflect::set(
+                                &nw,
+                                &"ewm_evicted_total".into(),
+                                &JsValue::from_f64(after as f64),
+                            );
+                        }
+                    }
+                    if let Ok(ewm) = js_sys::Reflect::get(&win, &"__webizenEwm".into()) {
+                        if ewm.is_object() {
+                            let _ = js_sys::Reflect::set(
+                                &ewm,
+                                &"evictedCount".into(),
+                                &JsValue::from_f64(after as f64),
+                            );
+                        }
+                    }
+                    if evicted_now > 0 {
+                        publish_stream_note(&format!(
+                            "evicted {evicted_now} LRU slot(s), freed {freed} B"
+                        ));
+                    }
+                }
+                JsValue::from_f64(after as f64)
+            }) as Box<dyn FnMut() -> JsValue>);
+            *guard = Some(cb);
+        }
+        guard
+            .as_ref()
+            .expect("evictLru callback initialized")
+            .as_ref()
+            .clone()
+    });
+
+    if let Some(nw) = world_js {
+        if nw.is_object() {
+            let _ = js_sys::Reflect::set(nw, &"evictLru".into(), &evict_fn_val);
+            let _ = js_sys::Reflect::set(
+                nw,
+                &"evicted_count".into(),
+                &JsValue::from_f64(evicted_count as f64),
+            );
+            let _ = js_sys::Reflect::set(
+                nw,
+                &"ewm_evicted_total".into(),
+                &JsValue::from_f64(evicted_count as f64),
+            );
+        }
+    }
+    let ewm = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(
+        &ewm,
+        &"evictedCount".into(),
+        &JsValue::from_f64(evicted_count as f64),
+    );
+    let _ = js_sys::Reflect::set(&ewm, &"evictLru".into(), &evict_fn_val);
+    let _ = js_sys::Reflect::set(&win, &"__webizenEwm".into(), &ewm);
 }

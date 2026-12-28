@@ -10,6 +10,10 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[[bin]]
+name = "sign_runtime_identity"
+path = "src/bin/sign_runtime_identity.rs"
+
 [features]
 default = ["qualia-runtime"]
 qualia-runtime = ["dep:qualia-core-db", "dep:vibe"]
@@ -26,8 +30,8 @@ ml-dsa = { version = "0.1.3", default-features = false, features = ["zeroize"] }
 anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["alloc"] }
 anvil-gpu = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["std"] }
 anvil-wasm = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c" }
-etalon-sim = { git = "https://github.com/mediaprophet/etalon.git", rev = "f1bd650281f86d197d2c97a191fd4569256742e0", default-features = false, features = ["std"] }
-etalon-wasm = { git = "https://github.com/mediaprophet/etalon.git", rev = "f1bd650281f86d197d2c97a191fd4569256742e0" }
+etalon-sim = { git = "https://github.com/mediaprophet/etalon.git", rev = "9bd1fecc0d46fa023429d821d757bc33cedde693", default-features = false, features = ["std"] }
+etalon-wasm = { git = "https://github.com/mediaprophet/etalon.git", rev = "9bd1fecc0d46fa023429d821d757bc33cedde693" }
 webizen-render = { path = "../../../qualiaDB/crates/webizen-render", default-features = false, features = ["qualia"] }
 hmc-kit = { path = "../../../qualiaDB/crates/hmc-kit", features = ["std"] }
 qualia-p64-runtime = { path = "../../../qualiaDB/crates/qualia-p64-runtime", features = ["std"] }
@@ -95,6 +99,7 @@ wasm-opt = ["-Oz", "--enable-simd", "--enable-bulk-memory"]
 opt-level = "z"
 lto = true
 codegen-units = 1
+panic = "abort"
 strip = "symbols"
 
 [profile.release.package.ml-dsa]
@@ -116,7 +121,7 @@ opt-level = 3
 opt-level = 3
 
 [profile.release.package.etalon-render]
-opt-level = 2
+opt-level = "s"
 
 [profile.release.package.webizen-world-host]
 opt-level = "z"

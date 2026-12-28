@@ -184,7 +184,7 @@ impl DeviceTier {
                 let t = Self::TierC_MobileWebGL2;
                 let mut b = t.budget();
                 b.max_texture_dim = 512;
-                b.max_render_dim = 1600;
+                b.max_render_dim = if is_software { 512 } else { 1600 };
                 b.max_dpr = 1.0;
                 b.enable_ssao = false;
                 b.water_quality = 0;

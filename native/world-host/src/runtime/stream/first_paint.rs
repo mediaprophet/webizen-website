@@ -321,8 +321,13 @@ pub async fn load_first_paint(
         }
     }
     let mut refused_count = 0u64;
+    let mut fp_terrain_registered = false;
     super::slot_sync::with_slot_tracker_mut(|tracker| {
         for (id, sha, raw, colour) in &fp_slots {
+            if id.contains("terrain") {
+                super::super::register_terrain_height_grid_from_10d(raw);
+                fp_terrain_registered = true;
+            }
             let placements = scene
                 .assets
                 .iter()
@@ -337,6 +342,13 @@ pub async fn load_first_paint(
             }
         }
     });
+    if fp_terrain_registered {
+        super::super::terrain_grid::sync_portal_biome_grass_from_active_terrain(
+            portal,
+            [0.0, 0.0],
+            0.94,
+        );
+    }
     let pipe_js = portal.shader_pipeline_receipt();
     let material_pipeline = js_sys::JSON::stringify(&pipe_js)
         .ok()

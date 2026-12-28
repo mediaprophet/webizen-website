@@ -8,7 +8,7 @@ use super::clipmap::{
 };
 use super::gpu_types::{
     WorldGridBootReceipt, ATOMIC_CELL_SIZE_M, CANONICAL_EMF_PROFILES_16, WORLD_GRID_Q42_URL,
-    WORLD_GRID_SCHEMA, WORLD_GRID_VIBE_URL, WORLD_GRID_WGSL_SOURCE,
+    WORLD_GRID_SCHEMA, WORLD_GRID_VIBE_URL,
 };
 use serde_json::{json, Value};
 
@@ -50,7 +50,30 @@ pub(crate) async fn boot_world_grid_runtime(
         (false, [0.0, 0.0, 1.7])
     };
 
-    // 2. Initialize the real 5-ring toroidal clipmap tracker at the live camera origin.
+    // 2. Fetch, SHA-256 verify, and evaluate environment-resolver.vibe via PoetSnapshot.
+    let vibe_bytes = super::super::bytes(WORLD_GRID_VIBE_URL, 512 * 1024).await?;
+    let vibe_sha256 = super::super::hash(&vibe_bytes);
+    let vibe_src = String::from_utf8(vibe_bytes.clone())
+        .map_err(|_| super::super::err("environment-resolver.vibe is not valid UTF-8"))?;
+    let (probe_scale_near, probe_scale_clipmap) = {
+        #[cfg(feature = "qualia-runtime")]
+        {
+            if let Ok(mut w) = state.try_borrow_mut() {
+                let near = crate::policy::evaluate(&mut w.host, &vibe_src, "resolve_scale_level", &[json!(5.0)]).ok();
+                let far = crate::policy::evaluate(&mut w.host, &vibe_src, "resolve_scale_level", &[json!(120.0)]).ok();
+                (near, far)
+            } else {
+                (None, None)
+            }
+        }
+        #[cfg(not(feature = "qualia-runtime"))]
+        {
+            let _ = vibe_src;
+            (None, None)
+        }
+    };
+
+    // 3. Initialize the real 5-ring toroidal clipmap tracker at the live camera origin.
     // Zero cold-boot `.10d` base-tile HTTP downloads and zero dummy `.vibe` unit-test probes!
     let clip_summary = update_world_grid_camera_origin(init_cam[0], init_cam[1], init_cam[2]);
     let active_rings = clip_summary.active_ring_mask.count_ones() as usize;
@@ -64,15 +87,14 @@ pub(crate) async fn boot_world_grid_runtime(
         q42_quins,
         q42_admitted_to_host,
         vibe_url: WORLD_GRID_VIBE_URL.to_string(),
-        vibe_sha256: String::new(),
-        vibe_bytes: 0,
-        wgsl_bytes: WORLD_GRID_WGSL_SOURCE.len(),
+        vibe_sha256,
+        vibe_bytes: vibe_bytes.len(),
         webgl2_uniform_profiles: CANONICAL_EMF_PROFILES_16.len(),
         active_clipmap_rings: active_rings,
         cold_boot_10d_fetches: 0,
         verified_neutral_tiles: Vec::new(),
-        probe_scale_near: None,
-        probe_scale_clipmap: None,
+        probe_scale_near,
+        probe_scale_clipmap,
         probe_river_tile: None,
         probe_lake_tile: None,
         probe_bay_tile: None,

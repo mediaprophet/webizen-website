@@ -124,10 +124,13 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     let mut changed = false;
     for asset in &mut w.scene.assets {
         if asset.id.starts_with("car-passat-b7--") {
-            let (t, q, sc) = if hide_car_for_cockpit || active_era_ready {
-                ([rig.x, car_ground_y - 500.0, rig.z], [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
+            if hide_car_for_cockpit || active_era_ready {
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    changed = true;
+                }
             } else {
-                baked_mesh_placement_3d(
+                let (t, q, sc) = baked_mesh_placement_3d(
                     CAR_BAKED_ORIGIN,
                     CAR_BAKED_YAW,
                     [rig.x, car_ground_y, rig.z],
@@ -135,58 +138,58 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     car_pitch,
                     car_roll,
                     [1.0, 1.0, 1.0],
-                )
-            };
-            if asset.placements.is_empty() {
-                asset.placements.push(super::super::instances::Placement {
-                    id: format!("live-{}", asset.id),
-                    translation: t,
-                    rotation: q,
-                    scale: sc,
-                });
-            } else {
-                asset.placements[0].translation = t;
-                asset.placements[0].rotation = q;
-                asset.placements[0].scale = sc;
+                );
+                if asset.placements.is_empty() {
+                    asset.placements.push(super::super::instances::Placement {
+                        id: format!("live-{}", asset.id),
+                        translation: t,
+                        rotation: q,
+                        scale: sc,
+                    });
+                } else {
+                    asset.placements[0].translation = t;
+                    asset.placements[0].rotation = q;
+                    asset.placements[0].scale = sc;
+                }
+                changed = true;
             }
-            changed = true;
         } else if asset.id.starts_with("era-vehicle-") {
             let is_selected = active_era_ready
                 && active_era_asset.as_deref() == Some(asset.id.as_str())
                 && !hide_car_for_cockpit;
-            let (t, q, sc) = if is_selected {
-                (
+            if is_selected {
+                let (t, q, sc) = (
                     [rig.x, car_ground_y, rig.z],
                     quat_yaw_pitch_roll(rig.yaw + std::f64::consts::PI, car_pitch, car_roll),
                     [1.0, 1.0, 1.0],
-                )
-            } else {
-                ([rig.x, car_ground_y - 500.0, rig.z], [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
-            };
-            if asset.placements.is_empty() {
-                asset.placements.push(super::super::instances::Placement {
-                    id: format!("live-{}", asset.id),
-                    translation: t,
-                    rotation: q,
-                    scale: sc,
-                });
-            } else {
-                asset.placements[0].translation = t;
-                asset.placements[0].rotation = q;
-                asset.placements[0].scale = sc;
+                );
+                if asset.placements.is_empty() {
+                    asset.placements.push(super::super::instances::Placement {
+                        id: format!("live-{}", asset.id),
+                        translation: t,
+                        rotation: q,
+                        scale: sc,
+                    });
+                } else {
+                    asset.placements[0].translation = t;
+                    asset.placements[0].rotation = q;
+                    asset.placements[0].scale = sc;
+                }
+                changed = true;
+            } else if !asset.placements.is_empty() {
+                asset.placements.clear();
+                changed = true;
             }
-            changed = true;
         } else if asset.id == "jayco-1980s-vintage-camper" {
-            let (t, q, sc) = if hide_trailer {
-                (
-                    [jayco_x, camper_ground_y - 500.0, jayco_z],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [0.001, 0.001, 0.001],
-                )
+            if hide_trailer {
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    changed = true;
+                }
             } else {
                 // Uniform rigid scale [1.0, 1.0, 1.0] (`WP-41`): never non-uniformly squash
                 // chassis/wheel/axle geometry into ovals!
-                (
+                let (t, q, sc) = (
                     [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z],
                     quat_yaw_pitch_roll(
                         rig.trailer.yaw + std::f64::consts::PI,
@@ -194,21 +197,21 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                         camper_roll,
                     ),
                     [1.0, 1.0, 1.0],
-                )
-            };
-            if asset.placements.is_empty() {
-                asset.placements.push(super::super::instances::Placement {
-                    id: format!("live-{}", asset.id),
-                    translation: t,
-                    rotation: q,
-                    scale: sc,
-                });
-            } else {
-                asset.placements[0].translation = t;
-                asset.placements[0].rotation = q;
-                asset.placements[0].scale = sc;
+                );
+                if asset.placements.is_empty() {
+                    asset.placements.push(super::super::instances::Placement {
+                        id: format!("live-{}", asset.id),
+                        translation: t,
+                        rotation: q,
+                        scale: sc,
+                    });
+                } else {
+                    asset.placements[0].translation = t;
+                    asset.placements[0].rotation = q;
+                    asset.placements[0].scale = sc;
+                }
+                changed = true;
             }
-            changed = true;
         } else if asset.id.starts_with("vintage-windup-camper--") {
             let is_camp_deployed_only = matches!(
                 asset.id.as_str(),
@@ -223,25 +226,24 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
             );
             let is_roof = asset.id == "vintage-windup-camper--roof";
             // Deduplicate the redundant 11-part `vintage-windup-camper--*` cleanly (`WP-41`):
-            // stow unconditionally whenever `jayco-1980s-vintage-camper` is in the scene or EWM is active!
-            let (t, q, sc) = if has_jayco_scene
+            // omit draw instances whenever `jayco-1980s-vintage-camper` is in the scene or EWM is active.
+            if has_jayco_scene
                 || has_jayco_1980s
                 || w.ewm.is_some()
                 || hide_trailer
                 || (is_camp_deployed_only && !camp_active)
             {
-                (
-                    [rig.trailer.x, camper_ground_y - 500.0, rig.trailer.z],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [0.001, 0.001, 0.001],
-                )
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    changed = true;
+                }
             } else {
                 let y_offset = if is_roof {
                     -1.24 * (1.0 - deploy_t)
                 } else {
                     0.0
                 };
-                baked_mesh_placement_3d(
+                let (t, q, sc) = baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
                     [
@@ -253,35 +255,34 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     camper_pitch + hitch_drawbar_pitch,
                     camper_roll,
                     [1.0, 1.0, 1.0],
-                )
-            };
-            if asset.placements.is_empty() {
-                asset.placements.push(super::super::instances::Placement {
-                    id: format!("live-{}", asset.id),
-                    translation: t,
-                    rotation: q,
-                    scale: sc,
-                });
-            } else {
-                asset.placements[0].translation = t;
-                asset.placements[0].rotation = q;
-                asset.placements[0].scale = sc;
+                );
+                if asset.placements.is_empty() {
+                    asset.placements.push(super::super::instances::Placement {
+                        id: format!("live-{}", asset.id),
+                        translation: t,
+                        rotation: q,
+                        scale: sc,
+                    });
+                } else {
+                    asset.placements[0].translation = t;
+                    asset.placements[0].rotation = q;
+                    asset.placements[0].scale = sc;
+                }
+                changed = true;
             }
-            changed = true;
         } else if asset.id.starts_with("starlink-mini--") {
             let aid = asset.id.clone();
             // Mount Starlink Mini flush on the unpacked Jayco roof ONLY when camp is set up;
-            // stow completely when packed for towing.
+            // omit draw instances when packed for towing.
             let starlink_deployed = camp_active && deploy_t >= 0.85;
-            let (t, q, sc) = if !starlink_deployed {
-                (
-                    [jayco_x, camper_ground_y - 500.0, jayco_z],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [0.001, 0.001, 0.001],
-                )
+            if !starlink_deployed {
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    changed = true;
+                }
             } else {
                 // Seat flush on the 1980s Vintage Jayco's unpacked 2.66 m fiberglass roof (zero float).
-                baked_mesh_placement_3d(
+                let (t, q, sc) = baked_mesh_placement_3d(
                     CAMPER_BAKED_ORIGIN,
                     CAMPER_BAKED_YAW,
                     [jayco_x, camper_ground_y - 0.48, jayco_z],
@@ -289,9 +290,9 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     camper_pitch,
                     camper_roll,
                     [1.0, 1.0, 1.0],
-                )
-            };
-            changed |= upsert_single_placement(asset, &aid, t, q, sc);
+                );
+                changed |= upsert_single_placement(asset, &aid, t, q, sc);
+            }
         } else if asset.id.starts_with("solar-array-three--")
             || asset.id.starts_with("solar-array-two--")
         {
@@ -303,24 +304,9 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     .clone()
             });
             if !camp_active {
-                if asset.placements.is_empty() {
-                    asset.placements.push(super::super::instances::Placement {
-                        id: format!("stowed-{}", asset.id),
-                        translation: [jayco_x, camper_ground_y - 500.0, jayco_z],
-                        rotation: [0.0, 0.0, 0.0, 1.0],
-                        scale: [0.01, 0.01, 0.01],
-                    });
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
                     changed = true;
-                } else {
-                    for p in &mut asset.placements {
-                        if (p.translation[1] - (camper_ground_y - 500.0)).abs() > 0.1
-                            || p.scale != [0.01, 0.01, 0.01]
-                        {
-                            p.translation[1] = camper_ground_y - 500.0;
-                            p.scale = [0.01, 0.01, 0.01];
-                            changed = true;
-                        }
-                    }
                 }
             } else {
                 let mut target_placements = saved_homes;
@@ -357,14 +343,10 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                 }
             }
         } else if in_ground_non_flight && is_thruster_plume_asset_id(&asset.id) {
-            let aid = asset.id.clone();
-            changed |= upsert_single_placement(
-                asset,
-                &aid,
-                [0.0, -500.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            );
+            if !asset.placements.is_empty() {
+                asset.placements.clear();
+                changed = true;
+            }
         }
     }
     changed

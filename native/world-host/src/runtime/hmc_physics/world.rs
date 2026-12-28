@@ -147,6 +147,13 @@ impl HmcPhysicsWorld {
         stem
     }
 
+    /// Remove a dynamic collider instance when its `.hmc` zone kit is unloaded.
+    pub fn remove_instance(&mut self, instance_id: &str) -> bool {
+        let before = self.bodies.len();
+        self.bodies.retain(|b| b.instance_id != instance_id);
+        self.bodies.len() != before
+    }
+
     /// Resolve actor collisions against all active colliders (`StaticStop`, `RootedSway`,
     /// `YieldThenStop`, `Breakable`) and determine walkable floating deck support.
     pub fn resolve_actor_collisions(

@@ -9,7 +9,7 @@ use qualia_core_db::vibe_host::PoetSnapshot;
 #[cfg(target_arch = "wasm32")]
 use web_sys::HtmlCanvasElement;
 
-fn is_safe_css_token(raw: &str) -> bool {
+pub(crate) fn is_safe_css_token(raw: &str) -> bool {
     let s = raw.trim();
     !s.is_empty()
         && s.len() <= 96

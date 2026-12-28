@@ -9,30 +9,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 pub(super) fn install_history_responsive_styles() {
-    const STYLE_ID: &str = "history-dossier-responsive-style";
-    const CSS: &str = concat!(
-        "#history-epoch-bar { position: fixed; left: 16px; right: 176px; bottom: 122px; z-index: 26; max-height: calc(100dvh - 140px); }",
-        "#history-story-drawer { position: fixed; top: 92px; left: 16px; max-height: calc(100dvh - 304px); width: min(460px, calc(100vw - 32px)); z-index: 30; }",
-        "@media (min-width: 1080px) { body:has(#history-story-drawer:not([hidden])) #history-epoch-bar { left: 492px !important; right: 20px !important; transform: none !important; width: auto !important; max-width: calc(100vw - 512px) !important; } }",
-        "@media (min-width: 821px) and (max-width: 1079px) { #history-story-drawer { max-height: calc(100dvh - 300px) !important; } }",
-        "@media (max-width: 820px) {",
-        "  #history-epoch-bar { left: 12px !important; right: 12px !important; bottom: 68px !important; max-width: calc(100vw - 24px) !important; max-height: min(36dvh, calc(100dvh - 128px)) !important; overflow-y: auto !important; padding: 6px 9px !important; }",
-        "  #history-story-drawer { top: 86px !important; left: 12px !important; right: 12px !important; bottom: auto !important; width: auto !important; max-width: calc(100vw - 24px) !important; max-height: max(220px, min(60dvh, calc(100dvh - 172px))) !important; }",
-        "}",
-    );
-    let d = doc();
-    if d.get_element_by_id(STYLE_ID).is_some() {
-        return;
-    }
-    if let Ok(style) = d.create_element("style") {
-        style.set_id(STYLE_ID);
-        style.set_text_content(Some(CSS));
-        if let Some(head) = d.query_selector("head").ok().flatten() {
-            let _ = head.append_child(&style);
-        } else if let Some(root) = d.document_element() {
-            let _ = root.append_child(&style);
-        }
-    }
+    super::super::ui::request_vibe_hud_refresh();
 }
 
 pub(super) fn fly_camera_to(state: &Shared, target: [f32; 3], yaw: f32, pitch: f32, zoom: f32) {
@@ -383,26 +360,7 @@ pub(in super::super) fn install_spatio_temporal_navigator(state: &Shared) -> Res
     nav.append_child(&row3)?;
     body.append_child(&nav)?;
 
-    // Pure-CSS 3D animated brass chronometer clock icon when minimized (zero JS)
-    let style_el = doc().create_element("style")?;
-    style_el.set_text_content(Some(
-        "@keyframes stClockSpinSec{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}\
-         @keyframes stClockSpinMin{from{transform:rotate(30deg)}to{transform:rotate(390deg)}}\
-         @keyframes stClockSpinHr{from{transform:rotate(210deg)}to{transform:rotate(570deg)}}\
-         @keyframes stClockFloat{0%,100%{transform:perspective(260px) rotateX(10deg) rotateY(-8deg) translateY(0px)}50%{transform:perspective(260px) rotateX(4deg) rotateY(8deg) translateY(-2px)}}\
-         #history-clock-minimized{position:fixed;left:16px;bottom:112px;z-index:28;display:flex;align-items:center;gap:9px;padding:6px 12px 6px 8px;border-radius:999px;background:linear-gradient(145deg,rgba(24,34,38,0.94),rgba(10,16,20,0.96));border:1px solid rgba(243,210,133,0.62);box-shadow:0 10px 28px rgba(0,0,0,0.55),inset 0 1px 1px rgba(255,238,186,0.28);color:#f9e4a8;cursor:pointer;font:700 11.5px/1.15 system-ui,sans-serif;}\
-         #history-clock-minimized[hidden]{display:none !important;}\
-         #history-epoch-bar[hidden]{display:none !important;}\
-         body[data-historical-realm=\"1\"] #webizen-explorer-bar{display:none !important;}\
-         body[data-historical-realm=\"1\"] #native-mode-drive{display:none !important;}\
-         body[data-historical-realm=\"1\"] #native-world-status{bottom:58px !important;max-width:min(740px,88vw) !important;font-size:11px !important;line-height:1.28 !important;padding:6px 14px !important;max-height:56px !important;overflow-y:auto !important;}\
-         #history-clock-minimized .st-clock-3d{width:34px;height:34px;display:block;animation:stClockFloat 5.5s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,0.6));}\
-         #history-clock-minimized .st-hand-sec{transform-origin:24px 24px;animation:stClockSpinSec 12s linear infinite;}\
-         #history-clock-minimized .st-hand-min{transform-origin:24px 24px;animation:stClockSpinMin 60s linear infinite;}\
-         #history-clock-minimized .st-hand-hr{transform-origin:24px 24px;animation:stClockSpinHr 360s linear infinite;}",
-    ));
-    body.append_child(&style_el)?;
-
+    super::super::ui::request_vibe_hud_refresh();
     let clock_btn = doc().create_element("button")?;
     clock_btn.set_id("history-clock-minimized");
     clock_btn.set_attribute("type", "button")?;

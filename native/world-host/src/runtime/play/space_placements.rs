@@ -40,36 +40,24 @@ pub(super) fn apply_space_taxi_placement(
     else {
         return false;
     };
-    let (translation, rotation, scale) = if !in_local_enu {
-        if third_person {
+    let visible = if !in_local_enu {
+        third_person.then(|| {
             (
                 [0.0, -0.50, 0.0],
                 space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
                 [1.0, 1.0, 1.0],
             )
-        } else {
-            (
-                [0.0, -500.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            )
-        }
+        })
     } else if boarded {
-        if third_person {
+        third_person.then(|| {
             (
                 [core_pos[0], core_pos[1] - 0.55, core_pos[2]],
                 space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
                 [1.0, 1.0, 1.0],
             )
-        } else {
-            (
-                [core_pos[0], core_pos[1] - 500.0, core_pos[2]],
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            )
-        }
+        })
     } else {
-        (
+        Some((
             [
                 super::super::space_taxi::TAXI_PARK_X,
                 super::super::space_taxi::taxi_park_y(),
@@ -77,9 +65,25 @@ pub(super) fn apply_space_taxi_placement(
             ],
             [0.0, -0.7071067811865476, 0.0, 0.7071067811865476],
             [1.0, 1.0, 1.0],
-        )
+        ))
     };
-    upsert_single_placement(asset, super::super::space_taxi::PLAYABLE_SLUG, translation, rotation, scale)
+    match visible {
+        Some((translation, rotation, scale)) => upsert_single_placement(
+            asset,
+            super::super::space_taxi::PLAYABLE_SLUG,
+            translation,
+            rotation,
+            scale,
+        ),
+        None => {
+            if asset.placements.is_empty() {
+                false
+            } else {
+                asset.placements.clear();
+                true
+            }
+        }
+    }
 }
 
 pub(super) fn apply_eva_pilot_placement(
@@ -101,34 +105,40 @@ pub(super) fn apply_eva_pilot_placement(
     else {
         return false;
     };
-    let (translation, rotation, scale) = if !in_local_enu {
-        if third_person {
+    let visible = if !in_local_enu {
+        third_person.then(|| {
             (
                 [0.0, -0.50, 0.0],
                 space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
                 [1.0, 1.0, 1.0],
             )
-        } else {
-            (
-                [0.0, -500.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            )
-        }
+        })
     } else if boarded && third_person {
-        (
+        Some((
             [core_pos[0], core_pos[1] - 0.55, core_pos[2]],
             space_taxi_flight_rotation(core_yaw, core_pitch, keys_up, keys_down),
             [1.0, 1.0, 1.0],
-        )
+        ))
     } else {
-        (
-            [core_pos[0], core_pos[1] - 500.0, core_pos[2]],
-            [0.0, 0.0, 0.0, 1.0],
-            [0.01, 0.01, 0.01],
-        )
+        None
     };
-    upsert_single_placement(asset, super::super::space_taxi::EVA_PILOT_SLUG, translation, rotation, scale)
+    match visible {
+        Some((translation, rotation, scale)) => upsert_single_placement(
+            asset,
+            super::super::space_taxi::EVA_PILOT_SLUG,
+            translation,
+            rotation,
+            scale,
+        ),
+        None => {
+            if asset.placements.is_empty() {
+                false
+            } else {
+                asset.placements.clear();
+                true
+            }
+        }
+    }
 }
 
 pub(super) fn apply_booster_plume_placement(
@@ -154,11 +164,6 @@ pub(super) fn apply_booster_plume_placement(
     else {
         return false;
     };
-    let stow_pos = if in_local_enu {
-        [core_pos[0], core_pos[1] - 500.0, core_pos[2]]
-    } else {
-        [0.0, -500.0, 0.0]
-    };
     let Some(scale) = super::super::space_taxi::booster_plume_scale(
         boarded,
         third_person,
@@ -169,13 +174,12 @@ pub(super) fn apply_booster_plume_placement(
         keys_sprint,
         space_clock_s,
     ) else {
-        return upsert_single_placement(
-            asset,
-            super::super::space_taxi::BOOSTER_PLUME_SLUG,
-            stow_pos,
-            [0.0, 0.0, 0.0, 1.0],
-            [0.01, 0.01, 0.01],
-        );
+        return if asset.placements.is_empty() {
+            false
+        } else {
+            asset.placements.clear();
+            true
+        };
     };
     let base = if in_local_enu {
         [core_pos[0], core_pos[1] - 0.55, core_pos[2]]

@@ -36,6 +36,7 @@ pub(in super::super) async fn initialise_with_query(
     query: &str,
 ) -> Result<GraphicsInit, JsValue> {
     let started = now();
+    super::telemetry_wasm::install_webgpu_device_tracker();
     let canvas_backend_attr = canvas.get_attribute("data-backend");
     let policy = BootFallbackPolicy::from_query(query, canvas_backend_attr.as_deref());
     let requested_backend = policy.requested_backend;
@@ -100,6 +101,7 @@ pub(in super::super) async fn initialise_with_query(
         let (probe_outcome, probe_ms, probe_detail, probed_facts) =
             probe_webgpu_adapter_bounded(policy.webgpu_timeout_ms).await;
         adapter_facts = probed_facts;
+        super::telemetry_wasm::set_webgpu_software_adapter(adapter_facts.is_software_or_fallback());
         webgpu_probe_ms = Some(probe_ms);
         match decide_fallback(&policy, probe_outcome) {
             FallbackDecision::AttemptWebGpu
@@ -227,6 +229,7 @@ pub(in super::super) async fn initialise_with_query(
     };
 
     populate_webgl2_renderer_facts_if_missing(&mut adapter_facts);
+    super::telemetry_wasm::set_webgpu_software_adapter(adapter_facts.is_software_or_fallback());
     report["duration_ms"] = json!(round_ms(now() - started));
     report["webgpu_probe_ms"] = match webgpu_probe_ms {
         Some(ms) => json!(ms),

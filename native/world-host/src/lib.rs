@@ -4,6 +4,8 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
 
+#![recursion_limit = "256"]
+
 #[cfg(feature = "qualia-runtime")]
 pub mod graph;
 pub mod boot_policy;
@@ -302,12 +304,10 @@ async fn probe_port_4242_pure_rust() {
         }
     }
     let loc = win.location();
-    let host = loc.hostname().unwrap_or_default();
     let search = loc.search().unwrap_or_default();
-    let is_local_origin = matches!(host.as_str(), "localhost" | "127.0.0.1" | "::1" | "[::1]");
-    let explicit_anvil = search.contains("anvil=1");
+    let explicit_anvil = search.contains("anvil=1") || search.contains("peer4242=1");
     let base = port_4242_bridge::DEFAULT_DAEMON_BASE_URL;
-    let health = if is_local_origin || explicit_anvil {
+    let health = if explicit_anvil {
         fetch_loopback_json_text(&format!("{base}/health"), "GET", None)
             .await
             .and_then(|raw| serde_json::from_str(&raw).ok())

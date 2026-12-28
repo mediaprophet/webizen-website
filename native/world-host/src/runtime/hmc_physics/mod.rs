@@ -38,8 +38,8 @@ mod tests_world;
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(crate) use live_placements::apply_physics_placements_to_assets;
 pub use live_runtime::{
-    raycast_camera_obb_distance,
-    register_live_hmc_collider, reset_live_epoch_fractures, resolve_walker_obb_and_deck, step_pontoon_and_sway,
+    raycast_camera_obb_distance, register_live_hmc_collider, remove_live_hmc_collider,
+    reset_live_epoch_fractures, resolve_walker_obb_and_deck, step_pontoon_and_sway,
 };
 pub use rdf_spec::extract_all_artefact_specs;
 pub use types::{

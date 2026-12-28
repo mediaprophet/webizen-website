@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! External measured heightfield and distance-gated scenery for a driving scene.
 use super::*;
 use super::vehicle::{SurfaceType, VehicleRig};

@@ -234,7 +234,13 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
                 (digest, "image/ktx2", role, 0.45, bytes)
             })
             .collect();
-        let _ = hydrate_encoded_textures_time_sliced(ktx_batch, state).await;
+        if let Err(reason) = hydrate_encoded_textures_time_sliced(ktx_batch, state).await {
+            web_sys::console::error_1(&super::super::err(reason.clone()));
+            if let Ok(mut w) = state.try_borrow_mut() {
+                w.receipt["texture_admission_error"] = serde_json::json!(reason);
+            }
+            return Err(super::super::err(reason));
+        }
     }
 
     let mut did_mount = false;

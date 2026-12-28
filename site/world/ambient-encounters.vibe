@@ -1,51 +1,58 @@
 // Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 // Streamed proximity & stillness lazy-loading policy + emergent idle wildlife choreography.
-// Loaded over HTTP at runtime (/world/ambient-encounters.vibe); never embedded into WASM.
+// Loaded over HTTP at runtime (/world/ambient-encounters.vibe); evaluated via persistent PoetSnapshot.
 
 module ambient_encounters;
 
-// --- 1. Proximity & Stillness Lazy-Loading Tiers ---
-let moving_horizon_m = 135.0;
-let calm_horizon_m = 235.0;
-let idle_horizon_m = 340.0;
+pure fn policy() -> Record {
+    return {
+        // 1. Proximity & Stillness Lazy-Loading Tiers
+        moving_horizon_m: 135.0,
+        calm_horizon_m: 235.0,
+        idle_horizon_m: 340.0,
 
-let moving_hmc_horizon_m = 95.0;
-let calm_hmc_horizon_m = 175.0;
-let idle_hmc_horizon_m = 240.0;
+        moving_hmc_horizon_m: 95.0,
+        calm_hmc_horizon_m: 175.0,
+        idle_hmc_horizon_m: 240.0,
 
-let moving_lod0_radius_m = 0.0;
-let calm_lod0_radius_m = 8.0;
-let idle_lod0_radius_m = 11.5;
+        moving_lod0_radius_m: 0.0,
+        calm_lod0_radius_m: 8.0,
+        idle_lod0_radius_m: 11.5,
 
-let moving_max_fetches_per_tick = 24;
-let calm_max_fetches_per_tick = 32;
-let idle_max_fetches_per_tick = 48;
+        moving_max_fetches_per_tick: 24,
+        calm_max_fetches_per_tick: 32,
+        idle_max_fetches_per_tick: 48,
 
-let moving_optional_exhibit_cap = 24;
-let calm_optional_exhibit_cap = 36;
-let idle_optional_exhibit_cap = 64;
+        moving_optional_exhibit_cap: 24,
+        calm_optional_exhibit_cap: 36,
+        idle_optional_exhibit_cap: 64,
 
-let calm_after_s = 2.0;
-let idle_after_s = 4.2;
-let motion_reset_speed_mps = 0.45;
-let camera_pan_reset_rad_s = 0.65;
+        calm_after_s: 2.0,
+        idle_after_s: 4.2,
+        motion_reset_speed_mps: 0.45,
+        camera_pan_reset_rad_s: 0.65,
 
-// --- 2. Emergent Idle Wildlife Encounters (Kangaroos & Australian Magpie Family) ---
-// Coalesce prefetch at boot (stowed underground at 0.001 scale) so zero mid-play GPU rebuild stalls occur!
-let prefetch_wildlife_after_s = 0.0;
-let emerge_wildlife_after_s = 4.2;
-let emerge_duration_s = 6.2;
-let retreat_duration_s = 3.0;
-let startle_speed_mps = 1.25;
+        // 2. Emergent Idle Wildlife Encounters (Kangaroos & Australian Magpie Family)
+        prefetch_wildlife_after_s: 0.0,
+        emerge_wildlife_after_s: 4.2,
+        emerge_duration_s: 6.2,
+        retreat_duration_s: 3.0,
+        startle_speed_mps: 1.25,
 
-let magpie_slug = "ambient-gymnorhina-family";
-let magpie_url = "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d";
-let magpie_sha256 = "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906";
+        magpie_slug: "ambient-gymnorhina-family",
+        magpie_url: "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
+        magpie_sha256: "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906",
 
-let kangaroo_graze_slug = "ambient-macropus-graze";
-let kangaroo_graze_url = "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d";
-let kangaroo_graze_sha256 = "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc";
+        kangaroo_graze_slug: "ambient-macropus-graze",
+        kangaroo_graze_url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+        kangaroo_graze_sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc",
 
-let kangaroo_play_slug = "ambient-macropus-play";
-let kangaroo_play_url = "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d";
-let kangaroo_play_sha256 = "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc";
+        kangaroo_play_slug: "ambient-macropus-play",
+        kangaroo_play_url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
+        kangaroo_play_sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc"
+    };
+}
+
+pure fn ambient_policy() -> Record {
+    return policy();
+}

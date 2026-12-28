@@ -31,9 +31,35 @@ const _: () = assert!(FLICKS_PER_SECOND % AUDIO_SAMPLE_RATE_HZ == 0);
 const PROJECT_IRI: &str = "urn:qualia:story:project:webizen-story-studio";
 const ACTOR_IRI: &str = "urn:qualia:story:natural-person:steward-narrator";
 const STYLE_IRI: &str = "urn:qualia:story:style:eucalyptus-twilight-emf";
-const SANDBOX_PREVIEW_SEED: [u8; 32] = [0x5A; 32];
-pub const SANDBOX_PREVIEW_SEED_LABEL: &str =
-    "Deterministic Sandbox Preview Seed (never a person's private key)";
+pub const EPHEMERAL_SESSION_KEY_LABEL: &str = "Ephemeral session CSPRNG key (never persisted; not long-term key custody)";
+pub const UNSIGNED_PREVIEW_LABEL: &str = "Unsigned preview (no CSPRNG or personal key custody supplied)";
+
+thread_local! { static EPHEMERAL_SESSION_SEED: std::cell::RefCell<Option<[u8; 32]>> = const { std::cell::RefCell::new(None) }; }
+
+fn acquire_ephemeral_session_seed() -> Option<[u8; 32]> {
+    EPHEMERAL_SESSION_SEED.with(|slot| {
+        if let Some(existing) = *slot.borrow() { return Some(existing); }
+        let sampled = sample_platform_csprng_32();
+        if let Some(seed) = sampled { *slot.borrow_mut() = Some(seed); }
+        sampled
+    })
+}
+
+fn sample_platform_csprng_32() -> Option<[u8; 32]> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let global = js_sys::global();
+        let crypto = js_sys::Reflect::get(&global, &"crypto".into()).ok()?;
+        let get_random = js_sys::Reflect::get(&crypto, &"getRandomValues".into()).ok()?.dyn_into::<js_sys::Function>().ok()?;
+        let arr = js_sys::Uint8Array::new_with_length(32);
+        get_random.call1(&crypto, &arr).ok()?;
+        let mut out = [0u8; 32];
+        arr.copy_to(&mut out);
+        (out != [0u8; 32]).then_some(out)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    { None }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct AudienceEvaluation {
@@ -200,6 +226,12 @@ pub fn evaluate_audience_profile(
 pub fn evaluate_sanctuary_egress(
     tainted_local_only: bool, consent_state: &str, burst_target: &str, budget_aud: f64,
 ) -> Result<SanctuaryEgressDecision, String> {
+    evaluate_sanctuary_egress_with_seed(tainted_local_only, consent_state, burst_target, budget_aud, acquire_ephemeral_session_seed())
+}
+
+pub fn evaluate_sanctuary_egress_with_seed(
+    tainted_local_only: bool, consent_state: &str, burst_target: &str, budget_aud: f64, session_seed: Option<[u8; 32]>,
+) -> Result<SanctuaryEgressDecision, String> {
     if !budget_aud.is_finite() || budget_aud < 0.0 { return Err("Enter a non-negative finite AUD budget ceiling".into()); }
     let (external_egress_requested, estimated_cost_aud) = match burst_target {
         "local_sanctuary_gpu" => (false, 0.00), "colab_wave_v3_profile_a1" => (true, 1.85),
@@ -208,42 +240,56 @@ pub fn evaluate_sanctuary_egress(
     };
     let budget_ok = !external_egress_requested || estimated_cost_aud <= budget_aud + 1e-9;
     let (project_hash, actor_hash) = (q_hash(PROJECT_IRI), q_hash(ACTOR_IRI));
-    let (sk, pk) = QecpSecretKey87::derive_from_master_seed(
-        &SANDBOX_PREVIEW_SEED,
-        b"webizen-story-studio:natural-person-consent:v1",
-    );
-    let pk_fp = pk.fingerprint32();
-    let qecp_pk_fingerprint_hex = encode_hex(&pk_fp);
     let base_scope = CONSENT_SCOPE_VOICE_SYNTHESIS | CONSENT_SCOPE_LIKENESS_RENDER;
     let req_scope = if external_egress_requested { base_scope | CONSENT_SCOPE_EXTERNAL_BURST } else { base_scope };
-    let claim = match consent_state {
-        "absent" => CharacterConsentClaim {
-            character_did_hash: actor_hash, consent_scope_project_did_hash: project_hash, depicts_living_natural_person: true,
-            typed_as_owl_thing_or_artifact: false, qecp_ed25519_verified: false, qecp_ml_dsa_87_verified: false, consent_revoked: false, _pad: [0; 3],
-        },
-        "verified_dual" | "single_algo_ed25519_only" | "revoked" | "owl_thing_typed" => {
-            let grant = VoiceConsentGrant {
-                principal_did_hash: actor_hash, character_did_hash: actor_hash, project_did_hash: project_hash,
-                issued_at_unix: 1_760_000_000, expires_at_unix: 1_900_000_000,
-                scope_flags: base_scope | CONSENT_SCOPE_EXTERNAL_BURST, depicts_living_natural_person: true,
-                typed_as_owl_thing_or_artifact: consent_state == "owl_thing_typed", revoked: consent_state == "revoked", _pad: 0,
+    let (qecp_pk_fingerprint_hex, provenance_label, claim, unsigned_preview) = match session_seed {
+        Some(seed) => {
+            let (sk, pk) = QecpSecretKey87::derive_from_master_seed(&seed, b"webizen-story-studio:natural-person-consent:v1");
+            let pk_fp = pk.fingerprint32();
+            let claim = match consent_state {
+                "absent" => CharacterConsentClaim {
+                    character_did_hash: actor_hash, consent_scope_project_did_hash: project_hash, depicts_living_natural_person: true,
+                    typed_as_owl_thing_or_artifact: false, qecp_ed25519_verified: false, qecp_ml_dsa_87_verified: false, consent_revoked: false, _pad: [0; 3],
+                },
+                "verified_dual" | "single_algo_ed25519_only" | "revoked" | "owl_thing_typed" => {
+                    let grant = VoiceConsentGrant {
+                        principal_did_hash: actor_hash, character_did_hash: actor_hash, project_did_hash: project_hash,
+                        issued_at_unix: 1_760_000_000, expires_at_unix: 1_900_000_000,
+                        scope_flags: base_scope | CONSENT_SCOPE_EXTERNAL_BURST, depicts_living_natural_person: true,
+                        typed_as_owl_thing_or_artifact: consent_state == "owl_thing_typed", revoked: consent_state == "revoked", _pad: 0,
+                    };
+                    let mut signed = SignedVoiceConsentVaultEntry::sign_deterministic(&sk, grant).map_err(|e| format!("QECP-87 error: {e:?}"))?;
+                    if consent_state == "single_algo_ed25519_only" { signed.proof.mldsa87_sig[17] ^= 0xFF; }
+                    signed.verify_to_consent_claim_zero_heap(1_765_000_000, req_scope, Some(&pk_fp))
+                }
+                other => return Err(format!("Unknown consent state: {other}")),
             };
-            let mut signed = SignedVoiceConsentVaultEntry::sign_deterministic(&sk, grant).map_err(|e| format!("QECP-87 error: {e:?}"))?;
-            if consent_state == "single_algo_ed25519_only" { signed.proof.mldsa87_sig[17] ^= 0xFF; }
-            signed.verify_to_consent_claim_zero_heap(1_765_000_000, req_scope, Some(&pk_fp))
+            (encode_hex(&pk_fp), EPHEMERAL_SESSION_KEY_LABEL, claim, false)
         }
-        other => return Err(format!("Unknown consent state: {other}")),
+        None => {
+            if !matches!(consent_state, "absent" | "verified_dual" | "single_algo_ed25519_only" | "revoked" | "owl_thing_typed") {
+                return Err(format!("Unknown consent state: {consent_state}"));
+            }
+            let claim = CharacterConsentClaim {
+                character_did_hash: actor_hash, consent_scope_project_did_hash: project_hash, depicts_living_natural_person: true,
+                typed_as_owl_thing_or_artifact: consent_state == "owl_thing_typed",
+                qecp_ed25519_verified: false, qecp_ml_dsa_87_verified: false, consent_revoked: consent_state == "revoked", _pad: [0; 3],
+            };
+            ("unsigned-preview".to_string(), UNSIGNED_PREVIEW_LABEL, claim, true)
+        }
     };
     let (verdict, mut reasons, _) = run_sentinel_audit(tainted_local_only, &[claim], &[], &[default_shot(FLICKS_PER_SECOND * 2, external_egress_requested, tainted_local_only)]);
+    if unsigned_preview && consent_state == "verified_dual" { reasons.push("UnsignedPreviewNoKeyCustody".into()); }
     if !budget_ok { reasons.push(format!("AudBudgetCeilingExceeded (est ${estimated_cost_aud:.2} AUD > ${budget_aud:.2} AUD)")); }
-    let permitted = verdict.admitted && budget_ok;
+    let permitted = verdict.admitted && budget_ok && !(unsigned_preview && external_egress_requested);
     let (receipt_sha256, receipt) = seal_receipt(json!({
         "schema": "webizen.story-studio.sanctuary-egress-decision/v1", "tainted_local_only": tainted_local_only,
         "consent_state": consent_state, "burst_target": burst_target, "external_egress_requested": external_egress_requested,
         "estimated_cost_aud": estimated_cost_aud, "budget_ceiling_aud": budget_aud, "budget_ok": budget_ok,
+        "unsigned_preview": unsigned_preview,
         "qecp_ed25519_verified": claim.qecp_ed25519_verified, "qecp_ml_dsa_87_verified": claim.qecp_ml_dsa_87_verified,
         "qecp_pk_fingerprint_blake3": qecp_pk_fingerprint_hex,
-        "qecp_key_provenance": SANDBOX_PREVIEW_SEED_LABEL,
+        "qecp_key_provenance": provenance_label,
         "owl_thing_rejected": claim.typed_as_owl_thing_or_artifact,
         "emitted_quin_count": verdict.emitted_quin_count, "permitted": permitted, "reasons": reasons,
     }))?;
@@ -359,8 +405,7 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
     wire_publish(&aud_btn, state, |lab| {
         let ev = refresh_audience()?;
         publish_section(lab, ev.receipt, &format!("Audience dial: {} ({:.2}:1 · {})", ev.preset_id, ev.contrast_ratio, ev.wcag_badge), &["Axis / Gate", "Measured value"], &[
-            vec!["Preset".into(), ev.preset_id.into()],
-            vec!["Pacing".into(), format!("{} WPM (SHACL {}..={})", ev.pacing_wpm, ev.wpm_bounds.0, ev.wpm_bounds.1)],
+            vec!["Preset".into(), ev.preset_id.into()], vec!["Pacing".into(), format!("{} WPM (SHACL {}..={})", ev.pacing_wpm, ev.wpm_bounds.0, ev.wpm_bounds.1)],
             vec!["Quantitative density".into(), format!("{}‰ (SHACL {}..={}‰)", ev.quant_permille, ev.quant_bounds_permille.0, ev.quant_bounds_permille.1)],
             vec!["Harding flash ceiling".into(), format!("{:.2} Hz (preset cap {:.2} Hz, strict < 3.0 Hz)", ev.clamped_flash_hz, ev.preset_flash_cap_hz)],
             vec!["WCAG 2.1 contrast".into(), format!("{:.2}:1 — {}", ev.contrast_ratio, ev.wcag_badge)],
@@ -368,22 +413,17 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
             vec!["Receipt SHA-256".into(), ev.receipt_sha256],
         ], "Story Studio audience dial evaluated.")
     })?;
-
     let egr = add(&root, "section", "native-story-egress", "")?;
     add(&egr, "h4", "", "2. CNSA 2.0 QECP-87 (Ed25519 + ML-DSA-87) & Sanctuary Egress Gate")?;
-    add(&egr, "p", "", &format!("Offline capability preview · Key provenance: {SANDBOX_PREVIEW_SEED_LABEL}."))?;
+    add(&egr, "p", "", &format!("Key provenance: {}.", if acquire_ephemeral_session_seed().is_some() { EPHEMERAL_SESSION_KEY_LABEL } else { UNSIGNED_PREVIEW_LABEL }))?;
     input(&egr, "native-story-tainted", "Shot carries Sphere::Selfhood TaintedLocalOnly flag", "checkbox", "")?;
     select_field(&egr, "native-story-consent", "Living natural-person QECP-87 consent state", &[
-        ("verified_dual", "Verified QECP-87 dual signature (Ed25519 + ML-DSA-87)"),
-        ("single_algo_ed25519_only", "Single-algorithm Ed25519 only (ML-DSA-87 tampered/missing)"),
-        ("absent", "Absent consent grant (no QECP-87 signature)"), ("revoked", "Revoked consent grant (revoked = true)"),
-        ("owl_thing_typed", "Invalid rdf:type owl:Thing on natural person"),
+        ("verified_dual", "Verified QECP-87 dual signature (Ed25519 + ML-DSA-87)"), ("single_algo_ed25519_only", "Single-algorithm Ed25519 only (ML-DSA-87 tampered/missing)"),
+        ("absent", "Absent consent grant (no QECP-87 signature)"), ("revoked", "Revoked consent grant (revoked = true)"), ("owl_thing_typed", "Invalid rdf:type owl:Thing on natural person"),
     ])?;
     select_field(&egr, "native-story-burst", "Compute burst target", &[
-        ("local_sanctuary_gpu", "local_sanctuary_gpu (Local Sanctuary hardware · $0.00 AUD)"),
-        ("colab_wave_v3_profile_a1", "colab_wave_v3_profile_a1 (Colab Wave v3 L4 · $1.85 AUD)"),
-        ("colab_wave_v3_profile_a2", "colab_wave_v3_profile_a2 (Colab Wave v3 A100 · $6.40 AUD)"),
-        ("external_http_api", "external_http_api (External HTTP API · $3.50 AUD)"),
+        ("local_sanctuary_gpu", "local_sanctuary_gpu (Local Sanctuary hardware · $0.00 AUD)"), ("colab_wave_v3_profile_a1", "colab_wave_v3_profile_a1 (Colab Wave v3 L4 · $1.85 AUD)"),
+        ("colab_wave_v3_profile_a2", "colab_wave_v3_profile_a2 (Colab Wave v3 A100 · $6.40 AUD)"), ("external_http_api", "external_http_api (External HTTP API · $3.50 AUD)"),
     ])?;
     num_input(&egr, "native-story-budget", "AUD budget ceiling", "number", "5.00", "0", "500", "0.25")?;
     add(&egr, "p", "native-story-egress-live", "")?.set_attribute("role", "status")?;
@@ -392,18 +432,16 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
     wire_live(&["native-story-budget"], "input", || refresh_egress().map(|_| ()))?;
     wire_publish(&egr_btn, state, |lab| {
         let d = refresh_egress()?;
+        let prov = d.receipt["qecp_key_provenance"].as_str().unwrap_or(UNSIGNED_PREVIEW_LABEL).to_string();
         publish_section(lab, d.receipt, if d.permitted { "Sanctuary egress gate: PERMITTED" } else { "Sanctuary egress gate: REFUSED (fail-closed)" }, &["Security / Policy Check", "Observed result"], &[
-            vec!["Gate outcome".into(), if d.permitted { "PERMITTED".into() } else { "REFUSED (fail-closed)".into() }],
-            vec!["QECP-87 key provenance".into(), SANDBOX_PREVIEW_SEED_LABEL.into()],
+            vec!["Gate outcome".into(), if d.permitted { "PERMITTED".into() } else { "REFUSED (fail-closed)".into() }], vec!["QECP-87 key provenance".into(), prov],
             vec!["Sphere::Selfhood TaintedLocalOnly".into(), d.tainted_local_only.to_string()],
-            vec!["QECP-87 Ed25519 / ML-DSA-87".into(), format!("Ed25519={}, ML-DSA-87={} (fp {}…)", d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.qecp_pk_fingerprint_hex[..16])],
+            vec!["QECP-87 Ed25519 / ML-DSA-87".into(), format!("Ed25519={}, ML-DSA-87={} (fp {}…)", d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.qecp_pk_fingerprint_hex[..16.min(d.qecp_pk_fingerprint_hex.len())])],
             vec!["owl:Thing NaturalPerson guard".into(), if d.owl_thing_rejected { "VIOLATION (owl:Thing rejected)".into() } else { "Clean NaturalPerson".into() }],
             vec!["Burst target & AUD budget".into(), format!("{} (${:.2} / ${:.2} AUD)", d.burst_target, d.estimated_cost_aud, d.budget_ceiling_aud)],
-            vec!["Fail-closed reasons".into(), if d.reasons.is_empty() { "None".into() } else { d.reasons.join("; ") }],
-            vec!["Receipt SHA-256".into(), d.receipt_sha256],
+            vec!["Fail-closed reasons".into(), if d.reasons.is_empty() { "None".into() } else { d.reasons.join("; ") }], vec!["Receipt SHA-256".into(), d.receipt_sha256],
         ], "QECP-87 & Sanctuary egress gate verified.")
     })?;
-
     let del = add(&root, "section", "native-story-delivery", "")?;
     add(&del, "h4", "", "3. Flick-Exact (1/705,600,000 s) OTIO & 6-Embodiment Delivery Inspector (FRS Vol II)")?;
     select_field(&del, "native-story-fps", "Frame rate (fps)", &[("24", "24 fps"), ("25", "25 fps"), ("30", "30 fps"), ("48", "48 fps"), ("60", "60 fps")])?;
@@ -418,7 +456,6 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
         let rows: Vec<Vec<String>> = d.embodiments.iter().map(|e| vec![e.track.into(), e.container.into(), e.specification.clone(), e.integrity_seal.into()]).collect();
         publish_section(lab, d.receipt, &format!("OTIO flick timeline & 6 embodiments verified ({} flicks @ {} fps)", d.total_flicks, d.fps), &["Track", "Embodiment", "Specification", "Integrity Seal"], &rows, "Flick-exact OTIO & 6-embodiment delivery receipt published.")
     })?;
-
     refresh_audience()?; refresh_egress()?; refresh_delivery()?;
     Ok(())
 }
@@ -427,15 +464,9 @@ fn refresh_audience() -> Result<AudienceEvaluation, JsValue> {
     let wpm: u16 = input_value("native-story-wpm").parse().map_err(|_| err("Invalid WPM value"))?;
     let req_flash: f64 = input_value("native-story-flash-hz").parse().map_err(|_| err("Enter a finite flash Hz"))?;
     let ev = evaluate_audience_profile(&select_value("native-story-preset"), wpm, req_flash, &input_value("native-story-fg"), &input_value("native-story-bg")).map_err(err)?;
-    if ev.flash_clamped {
-        if let Some(el) = doc().get_element_by_id("native-story-flash-hz").and_then(|x| x.dyn_into::<HtmlInputElement>().ok()) { el.set_value(&format!("{:.2}", ev.clamped_flash_hz)); }
-    }
+    if ev.flash_clamped { if let Some(el) = doc().get_element_by_id("native-story-flash-hz").and_then(|x| x.dyn_into::<HtmlInputElement>().ok()) { el.set_value(&format!("{:.2}", ev.clamped_flash_hz)); } }
     let clamp_note = if ev.flash_clamped { " (clamped <= 2.95 Hz)" } else { "" };
-    text("native-story-audience-live", &format!(
-        "{}: {} WPM (SHACL {}..={}) | Quant {}‰ ({}..={}) | Flash {:.2} Hz{} (cap {:.2} Hz) | Contrast {:.2}:1 — {} | SHACL: {}",
-        ev.preset_id, ev.pacing_wpm, ev.wpm_bounds.0, ev.wpm_bounds.1, ev.quant_permille, ev.quant_bounds_permille.0, ev.quant_bounds_permille.1,
-        ev.clamped_flash_hz, clamp_note, ev.preset_flash_cap_hz, ev.contrast_ratio, ev.wcag_badge, if ev.shacl_admitted { "ADMITTED" } else { "OUT OF BOUNDS" }
-    ));
+    text("native-story-audience-live", &format!("{}: {} WPM (SHACL {}..={}) | Quant {}‰ ({}..={}) | Flash {:.2} Hz{} (cap {:.2} Hz) | Contrast {:.2}:1 — {} | SHACL: {}", ev.preset_id, ev.pacing_wpm, ev.wpm_bounds.0, ev.wpm_bounds.1, ev.quant_permille, ev.quant_bounds_permille.0, ev.quant_bounds_permille.1, ev.clamped_flash_hz, clamp_note, ev.preset_flash_cap_hz, ev.contrast_ratio, ev.wcag_badge, if ev.shacl_admitted { "ADMITTED" } else { "OUT OF BOUNDS" }));
     Ok(ev)
 }
 
@@ -443,12 +474,9 @@ fn refresh_egress() -> Result<SanctuaryEgressDecision, JsValue> {
     let tainted = doc().get_element_by_id("native-story-tainted").and_then(|e| e.dyn_into::<HtmlInputElement>().ok()).map(|e| e.checked()).unwrap_or(false);
     let budget: f64 = input_value("native-story-budget").parse().map_err(|_| err("Enter a valid AUD budget ceiling"))?;
     let d = evaluate_sanctuary_egress(tainted, &select_value("native-story-consent"), &select_value("native-story-burst"), budget).map_err(err)?;
-    let verdict = if d.permitted { "PERMITTED" } else { "REFUSED (fail-closed)" };
-    let why = if d.reasons.is_empty() { "All invariants satisfied".into() } else { d.reasons.join("; ") };
-    text("native-story-egress-live", &format!(
-        "{verdict} | {SANDBOX_PREVIEW_SEED_LABEL} | Target: {} (${:.2} / ${:.2} AUD) | Ed25519={}, ML-DSA-87={} | {why} | SHA-256: {}…",
-        d.burst_target, d.estimated_cost_aud, d.budget_ceiling_aud, d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.receipt_sha256[..16]
-    ));
+    let (verdict, why) = (if d.permitted { "PERMITTED" } else { "REFUSED (fail-closed)" }, if d.reasons.is_empty() { "All invariants satisfied".into() } else { d.reasons.join("; ") });
+    let prov = d.receipt["qecp_key_provenance"].as_str().unwrap_or(UNSIGNED_PREVIEW_LABEL);
+    text("native-story-egress-live", &format!("{verdict} | {prov} | Target: {} (${:.2} / ${:.2} AUD) | Ed25519={}, ML-DSA-87={} | {why} | SHA-256: {}…", d.burst_target, d.estimated_cost_aud, d.budget_ceiling_aud, d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.receipt_sha256[..16]));
     Ok(d)
 }
 
@@ -456,10 +484,7 @@ fn refresh_delivery() -> Result<FlickDeliverySummary, JsValue> {
     let fps: u64 = select_value("native-story-fps").parse().map_err(|_| err("Invalid frame rate"))?;
     let dur: f64 = input_value("native-story-duration").parse().map_err(|_| err("Enter a valid duration in seconds"))?;
     let d = compute_flick_delivery(fps, dur).map_err(err)?;
-    text("native-story-delivery-live", &format!(
-        "{} fps ({} flicks/frame) · {} frames ({}) · {} total flicks ({} flicks/s) · {} samples @ 48 kHz ({} flicks/sample)",
-        d.fps, d.flicks_per_frame, d.total_frames, d.timecode_smpte, d.total_flicks, FLICKS_PER_SECOND, d.audio_samples_48khz, d.flicks_per_sample_48khz
-    ));
+    text("native-story-delivery-live", &format!("{} fps ({} flicks/frame) · {} frames ({}) · {} total flicks ({} flicks/s) · {} samples @ 48 kHz ({} flicks/sample)", d.fps, d.flicks_per_frame, d.total_frames, d.timecode_smpte, d.total_flicks, FLICKS_PER_SECOND, d.audio_samples_48khz, d.flicks_per_sample_48khz));
     let box_el = doc().get_element_by_id("native-story-embodiments").ok_or(err("Missing embodiments box"))?;
     box_el.set_text_content(None);
     let rows: Vec<Vec<String>> = d.embodiments.iter().map(|e| vec![e.track.into(), e.container.into(), e.specification.clone(), e.integrity_seal.into()]).collect();

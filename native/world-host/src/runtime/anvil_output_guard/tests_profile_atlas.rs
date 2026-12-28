@@ -288,8 +288,73 @@ fn anvil_output_runtime_unifies_portal_policy_governor_and_dynamic_flash_evaluat
         "dynamic 6 Hz camera-glare + lightning strobe must be damped (got {clamped_count})"
     );
 
+    // Real 16x16 HardingFramebufferRing 6 Hz strobe clamping via drain_harding_ring
+    let mut fb_clamped = 0u32;
+    let bright_16x16 = [248u8; HARDING_STAGING_BYTES];
+    let dark_16x16 = [18u8; HARDING_STAGING_BYTES];
+    for step in 0..=24u32 {
+        let t_ms = f64::from(step) * (1000.0 / 12.0);
+        let px = if step % 2 == 1 { &bright_16x16 } else { &dark_16x16 };
+        assert!(rt.harding_ring.submit_rgba8_16x16(
+            t_ms,
+            px,
+            ColorPrimaries::Bt709,
+            HardingReadbackSource::SyntheticTestStrobe,
+        ));
+        let dec = rt.drain_harding_ring(0.22).expect("ready 16x16 strobe slot");
+        assert!(dec.observed_flash_hz < ITU_BT1702_HARDING_CEILING_HZ);
+        if dec.clamped {
+            fb_clamped += 1;
+        }
+    }
+    assert!(
+        fb_clamped >= 6,
+        "16x16 HardingFramebufferRing must clamp 6 Hz strobe (got {fb_clamped})"
+    );
+
     let receipt = rt.to_receipt_json();
     assert_eq!(receipt["hw_profile"], "H3-desktop-integrated");
+    assert_eq!(receipt["anvil_core_hw_profile_u8"], 3);
+    assert_eq!(receipt["portal_runtime_tier_u8"], 3);
+    assert_eq!(receipt["portal_policy"]["enable_shadows"], true);
     assert_eq!(receipt["portal_policy"]["max_texture_dim"], 1024);
     assert_eq!(receipt["morton_atlas"]["allocated_tiles"], 2);
+}
+
+#[test]
+fn anvil_core_hw_profile_mapping_and_shadows_across_h0_to_h6() {
+    let profiles = [
+        (AnvilHostProfile::H0WebGl2Safe, anvil_core::AnvilHwProfile::H0, 0u8),
+        (AnvilHostProfile::H1WebGpuCompat, anvil_core::AnvilHwProfile::H1, 1u8),
+        (AnvilHostProfile::H2MobileTile, anvil_core::AnvilHwProfile::H2, 2u8),
+        (AnvilHostProfile::H3DesktopIntegrated, anvil_core::AnvilHwProfile::H3, 3u8),
+        (AnvilHostProfile::H4DesktopDiscrete, anvil_core::AnvilHwProfile::H4, 4u8),
+        (AnvilHostProfile::H5WorkstationUltra, anvil_core::AnvilHwProfile::H5, 5u8),
+    ];
+    for (host_p, core_p, tier_u8) in profiles {
+        assert_eq!(host_p.to_anvil_core_hw_profile(), core_p);
+        assert_eq!(AnvilHostProfile::from_anvil_core_hw_profile(core_p), host_p);
+        assert_eq!(host_p.to_portal_runtime_tier_u8(false), tier_u8);
+        assert_eq!(host_p.to_portal_runtime_tier_u8(true), 6);
+        assert!(
+            host_p.recommended_portal_policy().enable_shadows,
+            "directional shadows must remain enabled on {host_p:?}"
+        );
+    }
+
+    // Verify WasmProbe + discrete GPU limits auto-select H4 (never clamped to 1).
+    let mut gpu_probe = anvil_wasm::WasmProbe::empty();
+    gpu_probe.webgpu = true;
+    let (hw_dgpu, host_dgpu) =
+        AnvilHostProfile::resolve_with_wasm_probe(gpu_probe, &AnvilAdapterLimits::desktop_discrete());
+    assert_eq!(hw_dgpu, anvil_core::AnvilHwProfile::H4);
+    assert_eq!(host_dgpu.to_portal_runtime_tier_u8(false), 4);
+
+    // Verify WebGL2 WasmProbe resolves to H0 with shadows enabled.
+    let mut gl_probe = anvil_wasm::WasmProbe::empty();
+    gl_probe.webgl2 = true;
+    let (hw_gl, host_gl) =
+        AnvilHostProfile::resolve_with_wasm_probe(gl_probe, &AnvilAdapterLimits::webgl2_safe());
+    assert_eq!(hw_gl, anvil_core::AnvilHwProfile::H0);
+    assert!(host_gl.recommended_portal_policy().enable_shadows);
 }

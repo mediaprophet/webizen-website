@@ -89,6 +89,28 @@ pub(crate) fn should_force_webgl2(requested_backend: &str) -> bool {
     requested_backend.eq_ignore_ascii_case("webgl2")
 }
 
+/// Resolve initial CSS dimensions for `<canvas>` before layout finishes, avoiding the
+/// HTML5 intrinsic `300x150` default stretching across full-viewport displays.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn resolve_initial_canvas_css_size(canvas: &web_sys::HtmlCanvasElement) -> (f64, f64) {
+    let rect = canvas.get_bounding_client_rect();
+    let rw = rect.width();
+    let rh = rect.height();
+    let win_size = web_sys::window().and_then(|w| {
+        let iw = w.inner_width().ok()?.as_f64()?;
+        let ih = w.inner_height().ok()?.as_f64()?;
+        (iw.is_finite() && ih.is_finite() && iw > 0.0 && ih > 0.0).then_some((iw, ih))
+    });
+    if let Some((iw, ih)) = win_size {
+        if rw <= 0.0 || rh <= 0.0 || (rw <= 300.5 && rh <= 150.5 && (iw > 320.0 || ih > 180.0)) {
+            return (iw, ih);
+        }
+    }
+    let base_w = if rw > 0.0 { rw } else { 640.0 };
+    let base_h = if rh > 0.0 { rh } else { 480.0 };
+    (base_w, base_h)
+}
+
 /// Clamp device pixel ratio against Vibe settings and the resolved `TierBudget::max_dpr`.
 pub(crate) fn clamp_dpr(
     device_pixel_ratio: f64,

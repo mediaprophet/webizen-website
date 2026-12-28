@@ -6,8 +6,9 @@ use super::super::*;
 use super::epoch::{
     interned_placement_semantic_id, invalidate_fast_pack_cache, is_placement_visible_in_epoch,
 };
-use super::portal_fast::runtime_cull_radius_m;
+use super::portal_fast::{is_dynamic_hideable_asset_id, runtime_cull_radius_m};
 use super::types::{is_stowed_scale, Placement};
+use qualia_core_db::render::portal::slot_residency::SlotTransform;
 
 pub(in super::super) fn bind(
     portal: &mut QualiaPortal,
@@ -15,7 +16,8 @@ pub(in super::super) fn bind(
     upload: &Value,
     overlay: Option<&super::super::macros::Live>,
 ) -> Result<Value, JsValue> {
-    bind_parts(portal, scene, upload, false, overlay)
+    let empty = BTreeSet::new();
+    bind_parts(portal, scene, upload, false, overlay, &empty)
 }
 
 /// Rebuild instance groups from the resident uploaded set (EWM first-paint).
@@ -25,11 +27,14 @@ pub(in super::super) fn bind_resident(
     upload: &Value,
     overlay: Option<&super::super::macros::Live>,
 ) -> Result<Value, JsValue> {
-    bind_parts(portal, scene, upload, true, overlay)
+    let empty = BTreeSet::new();
+    bind_parts(portal, scene, upload, true, overlay, &empty)
 }
 
-/// Limit submitted instances using the actual uploaded index spans. The GPU
-/// ledger counts prototypes once, while every visible copy still costs triangles.
+/// Limit submitted instances using prototype-scoped budgeting (`SPC-04`): unique prototype mesh
+/// triangles are charged ONCE per prototype (`upload["total_triangles"]`), while additional
+/// hardware copies only consume compact 96-byte instance-record slots (capped at `10_000` max).
+/// Hidden or culled parts are omitted cleanly (empty placement slice, zero `-500 m` sentinels).
 pub(in super::super) fn bind_budgeted_resident(
     portal: &mut QualiaPortal,
     scene: &Scene,
@@ -45,16 +50,22 @@ pub(in super::super) fn bind_budgeted_resident(
         .iter()
         .filter_map(|part| Some((part["id"].as_str()?, part["index_count"].as_u64()? / 3)))
         .collect();
-    let mut remaining = triangle_budget.saturating_sub(
-        upload["total_triangles"]
-            .as_u64()
-            .unwrap_or_else(|| triangles.values().sum()),
-    );
+    let max_instances: usize = if triangle_budget >= 3_000_000 {
+        10_000
+    } else if triangle_budget >= 1_000_000 {
+        6_000
+    } else {
+        3_000
+    };
+    let mut remaining_instances = max_instances;
     let mut view = scene.clone();
     let mut candidates = Vec::new();
+    let mut culled_empty: BTreeSet<&str> = BTreeSet::new();
     let mut omitted = 0usize;
     for (idx, asset) in scene.assets.iter().enumerate() {
-        let Some(&cost) = triangles.get(asset.id.as_str()) else { continue };
+        let Some(&cost) = triangles.get(asset.id.as_str()) else {
+            continue;
+        };
         if asset.placements.is_empty() || cost == 0 {
             continue;
         }
@@ -83,35 +94,30 @@ pub(in super::super) fn bind_budgeted_resident(
             })
             .collect();
         if ordered.is_empty() {
-            // Keep one subterranean stowed sentinel so QualiaPortal's contiguous
-            // [0..indices.len()] partition invariant always holds with zero visual artifact.
-            view.assets[idx].placements = vec![Placement {
-                id: format!("culled-sentinel-{}", asset.id),
-                translation: [0.0, -500.0, 0.0],
-                rotation: [0.0, 0.0, 0.0, 1.0],
-                scale: [0.001, 0.001, 0.001],
-            }];
+            // Omit hidden/culled species cleanly with empty placements (zero subterranean sentinels).
+            view.assets[idx].placements.clear();
+            culled_empty.insert(asset.id.as_str());
             continue;
         }
         ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
-        // Retain one authored transform for each admitted mesh. An empty list
-        // renders an identity instance and can put local prototypes at the origin.
         view.assets[idx].placements = vec![ordered[0].1.clone()];
+        remaining_instances = remaining_instances.saturating_sub(1);
         for (distance, place) in ordered.into_iter().skip(1) {
-            candidates.push((distance, idx, cost, place));
+            candidates.push((distance, idx, place));
         }
     }
     candidates.sort_by(|a, b| a.0.total_cmp(&b.0));
-    for (_, idx, cost, place) in candidates {
-        if let Some(left) = remaining.checked_sub(cost) {
+    for (_, idx, place) in candidates {
+        if remaining_instances > 0 {
             view.assets[idx].placements.push(place.clone());
-            remaining = left;
+            remaining_instances -= 1;
         } else {
             omitted += 1;
         }
     }
-    let mut receipt = bind_resident(portal, &view, upload, overlay)?;
+    let mut receipt = bind_parts(portal, &view, upload, true, overlay, &culled_empty)?;
     receipt["draw_triangle_budget"] = json!(triangle_budget);
+    receipt["instance_slot_budget"] = json!(max_instances);
     receipt["placements_deferred_by_draw_budget"] = json!(omitted);
     Ok(receipt)
 }
@@ -122,6 +128,7 @@ fn bind_parts(
     upload: &Value,
     resident: bool,
     overlay: Option<&super::super::macros::Live>,
+    culled_empty: &BTreeSet<&str>,
 ) -> Result<Value, JsValue> {
     invalidate_fast_pack_cache();
     if !resident && scene.assets.iter().all(|a| a.placements.is_empty()) {
@@ -142,6 +149,93 @@ fn bind_parts(
             }
         }
     }
+
+    if upload["loader"].as_str() == Some("QualiaPortal::incremental_slots") {
+        let mut total_visible = 0usize;
+        let mut unique_proto_tris = 0u64;
+        for part in parts {
+            let part_id = part["id"]
+                .as_str()
+                .ok_or(err("Native prototype part missing id"))?;
+            let index_count = part["index_count"].as_u64().unwrap_or(0);
+            if index_count == 0 {
+                continue;
+            }
+            let asset = scene.assets.iter().find(|a| a.id == part_id);
+            let mut slot_transforms = Vec::new();
+            if !culled_empty.contains(part_id) {
+                if let Some(a) = asset.filter(|a| !a.placements.is_empty()) {
+                    let extra = overlay
+                        .map(|live| live.overlay(part_id, true))
+                        .unwrap_or([0.; 3]);
+                    let extra_scale = overlay
+                        .map(|live| live.overlay_scale(part_id))
+                        .unwrap_or([1.; 3]);
+                    for placement in &a.placements {
+                        if is_stowed_scale(placement.scale)
+                            || !is_placement_visible_in_epoch(&placement.id)
+                        {
+                            continue;
+                        }
+                        slot_transforms.push(SlotTransform {
+                            translation: [
+                                (placement.translation[0] + extra[0]) as f32,
+                                (placement.translation[1] + extra[1]) as f32,
+                                (placement.translation[2] + extra[2]) as f32,
+                            ],
+                            rotation: [
+                                placement.rotation[0] as f32,
+                                placement.rotation[1] as f32,
+                                placement.rotation[2] as f32,
+                                placement.rotation[3] as f32,
+                            ],
+                            scale: [
+                                (placement.scale[0] * extra_scale[0]) as f32,
+                                (placement.scale[1] * extra_scale[1]) as f32,
+                                (placement.scale[2] * extra_scale[2]) as f32,
+                            ],
+                        });
+                    }
+                } else if !is_dynamic_hideable_asset_id(part_id) {
+                    let extra = overlay
+                        .map(|live| live.overlay(part_id, false))
+                        .unwrap_or([0.; 3]);
+                    let extra_scale = overlay
+                        .map(|live| live.overlay_scale(part_id))
+                        .unwrap_or([1.; 3]);
+                    if !is_stowed_scale(extra_scale) {
+                        slot_transforms.push(SlotTransform {
+                            translation: [extra[0] as f32, extra[1] as f32, extra[2] as f32],
+                            rotation: [0.0, 0.0, 0.0, 1.0],
+                            scale: [
+                                extra_scale[0] as f32,
+                                extra_scale[1] as f32,
+                                extra_scale[2] as f32,
+                            ],
+                        });
+                    }
+                }
+            }
+            if !slot_transforms.is_empty() {
+                unique_proto_tris = unique_proto_tris.saturating_add(index_count / 3);
+                total_visible = total_visible.saturating_add(slot_transforms.len());
+            }
+            let _ = portal.set_slot_instances(part_id, slot_transforms);
+        }
+        return Ok(json!({
+            "prototype_groups": parts.len(),
+            "source_instances": total_visible,
+            "visible_instances": total_visible,
+            "ecology_placements": total_visible,
+            "packed_record_bytes": total_visible * 96,
+            "source_geometry_triangles": upload["total_triangles"].clone(),
+            "unique_prototype_triangles": unique_proto_tris,
+            "resident_subset": resident,
+            "frame": "preserved authored coordinates",
+            "transform_provider": "QualiaPortal::set_slot_instances (SPC-04 prototype-scoped, zero sentinels)",
+        }));
+    }
+
     let mut transforms = Vec::new();
     let mut ids = Vec::new();
     let mut groups = Vec::with_capacity(parts.len() * 4 + 4);
@@ -165,51 +259,52 @@ fn bind_parts(
         if index_count == 0 {
             continue;
         }
-        let placement_count = asset.map(|a| a.placements.len().max(1)).unwrap_or(1) as u32;
-        groups.extend([first_index, index_count, first_record, placement_count]);
-        first_record += placement_count;
-        expanded += u64::from(index_count / 3) * u64::from(placement_count);
         covered_indices = covered_indices.max(first_index.saturating_add(index_count));
-        let identity = Placement {
-            id: part_id.to_string(),
-            translation: [0.; 3],
-            rotation: [0., 0., 0., 1.],
-            scale: [1.; 3],
-        };
-        let placements: &[Placement] = match asset {
-            Some(a) if !a.placements.is_empty() => &a.placements,
-            _ => std::slice::from_ref(&identity),
-        };
-        for placement in placements {
-            let visible = is_placement_visible_in_epoch(&placement.id);
-            let offset = if visible {
-                overlay
+        let start_rec = first_record;
+        if !culled_empty.contains(part_id) {
+            let identity = Placement {
+                id: part_id.to_string(),
+                translation: [0.; 3],
+                rotation: [0., 0., 0., 1.],
+                scale: [1.; 3],
+            };
+            let placements: &[Placement] = match asset {
+                Some(a) if !a.placements.is_empty() => &a.placements,
+                _ if is_dynamic_hideable_asset_id(part_id) => &[],
+                _ => std::slice::from_ref(&identity),
+            };
+            for placement in placements {
+                if is_stowed_scale(placement.scale) || !is_placement_visible_in_epoch(&placement.id) {
+                    continue;
+                }
+                let offset = overlay
                     .map(|live| {
                         live.overlay(
                             part_id,
                             !asset.map(|a| a.placements.is_empty()).unwrap_or(true),
                         )
                     })
-                    .unwrap_or([0.; 3])
-            } else {
-                [0., -500., 0.]
-            };
-            let sc_mul = if visible {
-                overlay
+                    .unwrap_or([0.; 3]);
+                let sc_mul = overlay
                     .map(|live| live.overlay_scale(part_id))
-                    .unwrap_or([1.; 3])
-            } else {
-                [0.0001, 0.0001, 0.0001]
-            };
-            push_instance(
-                &mut transforms,
-                &mut ids,
-                &mut semantic_ids,
-                placement,
-                offset,
-                sc_mul,
-            )?;
+                    .unwrap_or([1.; 3]);
+                if is_stowed_scale(sc_mul) {
+                    continue;
+                }
+                push_instance(
+                    &mut transforms,
+                    &mut ids,
+                    &mut semantic_ids,
+                    placement,
+                    offset,
+                    sc_mul,
+                )?;
+                first_record += 1;
+            }
         }
+        let emitted = first_record - start_rec;
+        groups.extend([first_index, index_count, start_rec, emitted]);
+        expanded += u64::from(index_count / 3) * u64::from(emitted);
     }
     if resident {
         if let Some(remainder) = suffix_indices(portal, covered_indices)? {

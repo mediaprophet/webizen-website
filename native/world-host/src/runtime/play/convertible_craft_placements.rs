@@ -32,11 +32,6 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
     space_clock_s: f64,
 ) -> bool {
     let mut dirty = false;
-    let stow_pos = if in_local_enu {
-        [core_pos[0], core_pos[1] - 500.0, core_pos[2]]
-    } else {
-        [0.0, -500.0, 0.0]
-    };
 
     let key_climb = if keys_up { 0.22 } else { 0.0 } - if keys_down { 0.22 } else { 0.0 };
     let look_climb = -(core_pitch as f64 - super::super::space_taxi::CHASE_PITCH as f64);
@@ -60,8 +55,8 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
     // 1. Convertible craft chassis parts
     if craft_flying || conversion_t > 0.005 || !in_local_enu {
         let show_car = (craft_flying || conversion_t > 0.005) && third_person;
-        let (car_t, car_q, car_sc) = if show_car {
-            baked_mesh_placement_3d(
+        if show_car {
+            let (car_t, car_q, car_sc) = baked_mesh_placement_3d(
                 spec.baked_origin,
                 spec.baked_yaw_rad,
                 craft_base,
@@ -69,13 +64,7 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
                 flight_pitch,
                 bank_roll_rad,
                 [1.0, 1.0, 1.0],
-            )
-        } else if !in_local_enu {
-            (stow_pos, [0.0, 0.0, 0.0, 1.0], [0.01, 0.01, 0.01])
-        } else {
-            ([0.0; 3], [0.0, 0.0, 0.0, 1.0], [0.0; 3])
-        };
-        if car_sc[0] > 0.0 {
+            );
             for asset in &mut w.scene.assets {
                 if asset.id.starts_with(&spec.chassis_asset_prefix) {
                     dirty |= upsert_single_placement(
@@ -85,6 +74,13 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
                         car_q,
                         car_sc,
                     );
+                }
+            }
+        } else if !in_local_enu {
+            for asset in &mut w.scene.assets {
+                if asset.id.starts_with(&spec.chassis_asset_prefix) && !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    dirty = true;
                 }
             }
         }
@@ -112,14 +108,9 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
                 craft_rot,
                 pod_sc,
             );
-        } else {
-            dirty |= upsert_single_placement(
-                asset,
-                &spec.pods_slug,
-                stow_pos,
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            );
+        } else if !asset.placements.is_empty() {
+            asset.placements.clear();
+            dirty = true;
         }
     }
 
@@ -167,14 +158,9 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
                 craft_rot,
                 ion_sc,
             );
-        } else {
-            dirty |= upsert_single_placement(
-                asset,
-                &spec.ion_plume_slug,
-                stow_pos,
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            );
+        } else if !asset.placements.is_empty() {
+            asset.placements.clear();
+            dirty = true;
         }
     }
 
@@ -205,14 +191,9 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
                 q_wb,
                 wb_sc,
             );
-        } else {
-            dirty |= upsert_single_placement(
-                asset,
-                &spec.warp_bubble_slug,
-                stow_pos,
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            );
+        } else if !asset.placements.is_empty() {
+            asset.placements.clear();
+            dirty = true;
         }
     }
 
@@ -245,14 +226,9 @@ pub(super) fn apply_convertible_craft_and_propulsion_placements(
                 q_nav,
                 [pulse, pulse, pulse],
             );
-        } else {
-            dirty |= upsert_single_placement(
-                asset,
-                &spec.nav_guide_slug,
-                stow_pos,
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            );
+        } else if !asset.placements.is_empty() {
+            asset.placements.clear();
+            dirty = true;
         }
     }
 

@@ -11,3 +11,54 @@ pub(crate) use crate::terrain_grid::{
 pub(super) fn live_terrain_or_catchment_ground_at(x: f64, z: f64) -> f64 {
     sample_active_terrain_height(x, z).unwrap_or_else(|| play::live_camera_ground_at(x, z))
 }
+
+/// Samples a `64x64` patch from the active `.10d` terrain mesh and configures
+/// GPU-driven Bézier grass scatter (`biome_grass.wgsl`). Skips flat fallback grass
+/// when fewer than 16 samples hit active terrain.
+pub(in crate::runtime) fn sync_portal_biome_grass_from_active_terrain(
+    portal: &mut QualiaPortal,
+    center_xz: [f32; 2],
+    water_level_y: f32,
+) {
+    const DIM: u32 = 64;
+    const HALF_SPAN: f32 = 34.0;
+    let min_xz = [center_xz[0] - HALF_SPAN, center_xz[1] - HALF_SPAN];
+    let max_xz = [center_xz[0] + HALF_SPAN, center_xz[1] + HALF_SPAN];
+    let denom = (DIM - 1) as f32;
+    let mut samples = Vec::with_capacity((DIM * DIM) as usize);
+    let mut hits = 0usize;
+    for iz in 0..DIM {
+        let z = min_xz[1] + (max_xz[1] - min_xz[1]) * (iz as f32 / denom);
+        for ix in 0..DIM {
+            let x = min_xz[0] + (max_xz[0] - min_xz[0]) * (ix as f32 / denom);
+            if let Some((h, norm)) =
+                crate::terrain_grid::sample_active_terrain_surface(x as f64, z as f64)
+            {
+                hits += 1;
+                samples.push([h as f32, norm[0], norm[1], norm[2]]);
+            } else {
+                samples.push([water_level_y - 1.0, 0.0, 1.0, 0.0]);
+            }
+        }
+    }
+    if hits < 16 {
+        return;
+    }
+    let cfg = qualia_core_db::render::gpu::GrassScatterConfig {
+        water_level_y,
+        water_margin_y: 0.18,
+        min_normal_y: 0.78,
+        cell_size_m: 0.72,
+        min_height_m: 0.16,
+        max_height_m: 0.42,
+        density_threshold: 0.28,
+        max_blades_per_cell: 5.0,
+        min_half_width_m: 0.015,
+        max_half_width_m: 0.026,
+        min_lean: 0.24,
+        max_lean: 0.56,
+        root_sink_m: 0.015,
+    };
+    let wind = qualia_core_db::render::gpu::BiomeWindUniformGpu::default();
+    let _ = portal.set_biome_grass_scatter(&samples, (DIM, DIM), min_xz, max_xz, cfg, wind);
+}

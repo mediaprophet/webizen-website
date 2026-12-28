@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 """Local review host: fixed bounded demos only, no arbitrary source or file API."""
-import argparse,json,hashlib,os,time,threading,sys
+import argparse,json,hashlib,os,time,threading,sys,urllib.request,urllib.error
 from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from urllib.parse import urlsplit,unquote
@@ -17,16 +17,46 @@ def _first_existing(env_name,candidates):
 DOCS=_first_existing('QUALIADB_DOCS_ROOT',[ROOT.parent/'qualiaDB'/'docs',ROOT.parent.parent/'mediaprophet'/'qualiaDB'/'docs'])
 INTENTECO_ROOT=_first_existing('INTENTECO_ROOT',[ROOT.parent/'eco-intent',ROOT.parent/'intenteco',ROOT.parent.parent/'intenteco',ROOT.parent.parent/'eco-intent'])
 POIESIS_ROOT=_first_existing('POIESIS_ROOT',[ROOT.parent/'poiesis',ROOT.parent/'qualia-poiesis',ROOT.parent.parent/'qualia-poiesis',ROOT.parent.parent/'poiesis'])
+SIBLING_CACHE_ROOT=Path(os.environ.get('WEBIZEN_SIBLING_CACHE_DIR',str(Path.home()/'.cache'/'webizen-sibling-repos'))).resolve()
+_MISSING_REMOTE_CACHE=set()
+_CACHE_LOCK=threading.Lock()
 EXCLUDED_POIESIS_SLUGS=frozenset({'website'})
+def _fetch_sibling_remote_to_cache(gh_org,slug,sub):
+ if os.environ.get('WEBIZEN_OFFLINE_ONLY')=='1':return None
+ cache_base=(SIBLING_CACHE_ROOT/gh_org/slug).resolve()
+ dest=(cache_base/sub).resolve()
+ if not dest.is_relative_to(cache_base):return None
+ if dest.is_file():return dest
+ key=(gh_org,slug,sub)
+ with _CACHE_LOCK:
+  if key in _MISSING_REMOTE_CACHE:return None
+  if dest.is_file():return dest
+  url=f'https://raw.githubusercontent.com/{gh_org}/{slug}/main/{sub}'
+  try:
+   req=urllib.request.Request(url,headers={'User-Agent':'webizen-world-server/0.0.41.7'})
+   with urllib.request.urlopen(req,timeout=20) as resp:
+    if resp.status!=200:
+     _MISSING_REMOTE_CACHE.add(key);return None
+    data=resp.read(64*1024*1024+1)
+   if len(data)>64*1024*1024:
+    _MISSING_REMOTE_CACHE.add(key);return None
+   dest.parent.mkdir(parents=True,exist_ok=True)
+   tmp=dest.with_name(f'.{dest.name}.{os.getpid()}.{threading.get_ident()}.tmp')
+   tmp.write_bytes(data)
+   os.replace(tmp,dest)
+   return dest
+  except (urllib.error.HTTPError,urllib.error.URLError,OSError,TimeoutError):
+   _MISSING_REMOTE_CACHE.add(key)
+   return None
 def _resolve_sibling_repo(raw_path):
  """Resolve a read-only /intenteco/<slug>/<subpath> or /poiesis/<slug>/<subpath> URL to its standalone repo file."""
  if '\\' in raw_path:return None
  unq=unquote(raw_path)
  if '\\' in unq:return None
  if unq.startswith('/intenteco/'):
-  mount_root=INTENTECO_ROOT;rest=unq[11:];excluded=frozenset()
+  mount_root=INTENTECO_ROOT;rest=unq[11:];excluded=frozenset();gh_org='intenteco'
  elif unq.startswith('/poiesis/'):
-  mount_root=POIESIS_ROOT;rest=unq[9:];excluded=EXCLUDED_POIESIS_SLUGS
+  mount_root=POIESIS_ROOT;rest=unq[9:];excluded=EXCLUDED_POIESIS_SLUGS;gh_org='qualia-poiesis'
  else:
   return None
  slug,sep,sub=rest.partition('/')
@@ -35,10 +65,10 @@ def _resolve_sibling_repo(raw_path):
  parts=sub.split('/')
  if any(p in ('','.','..') or p.startswith('.git') for p in parts):return None
  base=(mount_root/slug).resolve()
- if not base.is_dir():return None
- dest=(base/sub).resolve()
- if not dest.is_relative_to(base) or not dest.is_file():return None
- return dest
+ if base.is_dir():
+  dest=(base/sub).resolve()
+  if dest.is_relative_to(base) and dest.is_file():return dest
+ return _fetch_sibling_remote_to_cache(gh_org,slug,sub)
 sys.path.insert(0,str(ROOT/'adapters/qualiadb'))
 from graph_paths import GraphPaths
 public_graph=GraphPaths(ROOT/'publication/generated')

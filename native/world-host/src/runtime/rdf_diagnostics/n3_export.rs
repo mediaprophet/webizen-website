@@ -3,6 +3,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::timeline::DiagnosticTimeline;
+use super::types::EventKind;
 use std::fmt::Write as _;
 
 impl DiagnosticTimeline {
@@ -59,6 +60,13 @@ impl DiagnosticTimeline {
         if !violations.is_empty() {
             s.push('\n');
         }
+        if !self.gpu_shader_summary.is_empty() {
+            let _ = writeln!(
+                s,
+                "<qualia://diagnostics/session/current> diag:gpuShaderSummary \"{}\" .\n",
+                escape_n3(&self.gpu_shader_summary),
+            );
+        }
         for a in self.assets.values() {
             let _ = writeln!(
                 s,
@@ -72,7 +80,26 @@ impl DiagnosticTimeline {
             );
         }
         s.push('\n');
-        for ev in self.events.iter().rev().take(48).rev() {
+        for ev in self.events.iter().filter(|ev| matches!(ev.kind, EventKind::ShaderBound)) {
+            let _ = writeln!(
+                s,
+                "<qualia://diagnostics/event/{}> a diag:{} ;\n  diag:tMs {:.1} ; diag:phase \"{}\" ; diag:assetId \"{}\" ; diag:detail \"{}\" .",
+                ev.seq,
+                ev.kind.as_iri_local(),
+                ev.t_ms,
+                ev.phase,
+                escape_n3(&ev.asset_id),
+                escape_n3(&ev.detail),
+            );
+        }
+        let recent_events: Vec<_> = self
+            .events
+            .iter()
+            .filter(|ev| !matches!(ev.kind, EventKind::ShaderBound))
+            .rev()
+            .take(48)
+            .collect();
+        for ev in recent_events.into_iter().rev() {
             let _ = writeln!(
                 s,
                 "<qualia://diagnostics/event/{}> a diag:{} ;\n  diag:tMs {:.1} ; diag:phase \"{}\" ; diag:assetId \"{}\" ; diag:detail \"{}\" .",

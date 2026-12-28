@@ -64,6 +64,11 @@ pub(super) fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
             clear_drive_touch_inputs();
         })?;
 
+        let s_resize = state.clone();
+        event(win.unchecked_ref(), "resize", move |_| {
+            super::vibe_hud::sync_vibe_hud_layout(&s_resize, false);
+        })?;
+
         for ev_name in [
             "webizen:vehicle-state",
             "webizen:drive-toggle",

@@ -7,19 +7,22 @@ use super::scheduler::SchedulerState;
 use super::*;
 
 #[test]
-fn parses_streamed_vibe_policy_and_preserves_defaults() {
-    let src = r#"
+fn evaluates_vibe_policy_via_poet_snapshot_without_let_scraping() {
+    let bare_let_src = r#"
         module ambient_encounters;
         let moving_horizon_m = 120.0;
-        let idle_horizon_m = 360.0;
-        let emerge_wildlife_after_s = 3.8;
-        let magpie_slug = "ambient-gymnorhina-family";
+        let magpie_slug = "must-not-be-scraped";
     "#;
-    let p = evaluate_vibe_policy(src);
-    assert_eq!(p.moving_horizon_m, 120.0);
-    assert_eq!(p.idle_horizon_m, 360.0);
-    assert!((p.emerge_wildlife_after_s - 3.8).abs() < 1e-6);
-    assert_eq!(p.magpie_slug, "ambient-gymnorhina-family");
+    let p_bare = evaluate_vibe_policy(bare_let_src);
+    assert_eq!(p_bare.moving_horizon_m, ProximityPolicy::default().moving_horizon_m);
+    assert!(p_bare.magpie_slug.is_empty());
+
+    let real_src = include_str!("../../../../../site/world/ambient-encounters.vibe");
+    let p_real = evaluate_vibe_policy(real_src);
+    assert_eq!(p_real.moving_horizon_m, 135.0);
+    assert_eq!(p_real.idle_horizon_m, 340.0);
+    assert_eq!(p_real.magpie_slug, "ambient-gymnorhina-family");
+    assert_eq!(p_real.kangaroo_graze_slug, "ambient-macropus-graze");
 
     let fn_src = r#"
         module ambient_encounters;

@@ -71,6 +71,10 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
             .await;
             rt.stream_frame = rt.stream_frame.saturating_add(1);
             let (mut force_tick, evict_lru_pending) = take_pending_stream_commands();
+            if super::hooks::take_graphics_recovered_rehydrate() {
+                rt.hydrated_textures.clear();
+                force_tick = true;
+            }
             let activity = super::super::proximity_scheduler::current_activity_snapshot();
             let phase_changed = activity.phase == super::super::proximity_scheduler::ActivityPhase::Idle
                 && rt.last_activity_phase

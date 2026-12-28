@@ -85,7 +85,8 @@ export CARGO_TARGET_DIR="$TARGET_DIR"
 if [[ -n "${WEBIZEN_RUST_TOOLCHAIN:-}" ]]; then
   export RUSTUP_TOOLCHAIN="$WEBIZEN_RUST_TOOLCHAIN"
 fi
-export RUSTFLAGS='-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend="wasm_js"'
+WORKSPACE_ROOT="$(cd "$REPO_ROOT/.." && pwd)"
+export RUSTFLAGS="-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend=\"wasm_js\" --remap-path-prefix=$WORKSPACE_ROOT/=@/"
 
 if [[ "$FAST_DEV" -eq 1 ]]; then
   PROFILE_ARGS=(--profile wasm-dev)
@@ -116,10 +117,25 @@ WASM_ARTIFACT="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/webizen_world_hos
   --remove-name-section \
   --remove-producers-section
 
-if [[ "$FAST_DEV" -eq 0 ]] && command -v wasm-opt >/dev/null 2>&1; then
+WASM_OPT_BIN="${WASM_OPT_BIN:-$(PATH="$HOME/.local/bin:$PATH" command -v wasm-opt || true)}"
+if [[ "$FAST_DEV" -eq 0 && -n "$WASM_OPT_BIN" && -x "$WASM_OPT_BIN" ]]; then
   WASM_OUT="$OUTPUT_DIR/webizen_world_bg.wasm"
-  wasm-opt -Oz --enable-simd --enable-bulk-memory "$WASM_OUT" -o "$WASM_OUT.opt"
-  mv "$WASM_OUT.opt" "$WASM_OUT"
+  "$WASM_OPT_BIN" -Oz \
+    --enable-simd \
+    --enable-bulk-memory \
+    --enable-reference-types \
+    --enable-mutable-globals \
+    --enable-sign-ext \
+    --enable-nontrapping-float-to-int \
+    --enable-multivalue \
+    "$WASM_OUT" -o "$WASM_OUT.opt"
+  PRE_SZ=$(wc -c < "$WASM_OUT")
+  OPT_SZ=$(wc -c < "$WASM_OUT.opt")
+  if [[ "$OPT_SZ" -le "$PRE_SZ" ]]; then
+    mv "$WASM_OUT.opt" "$WASM_OUT"
+  else
+    rm -f "$WASM_OUT.opt"
+  fi
 fi
 
 RECEIPT_ARGS=(--output "$OUTPUT_DIR" --bindgen "$BINDGEN_BIN")

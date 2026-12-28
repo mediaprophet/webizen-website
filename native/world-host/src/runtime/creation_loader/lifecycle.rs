@@ -64,6 +64,10 @@ pub fn install(ewm_streaming: bool) {
         let Ok(bundle) = webizen_cartridge::parse_yaml_value::<LoaderArtBundle>(&raw) else {
             return;
         };
+        if let Err(reason) = super::state::verify_loader_art_digests(&bundle) {
+            web_sys::console::error_1(&format!("[webizen::loader] {reason}").into());
+            return;
+        }
         draw_wordmark(&bundle);
         LOADER.with(|s| {
             s.borrow_mut().bundle = Some(bundle);

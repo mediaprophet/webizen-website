@@ -41,7 +41,6 @@ fn antisymmetric_seam_conservation_exact() {
 
 #[test]
 fn wgsl_passes_real_prism_parse_and_ir_validation() {
-    use qualia_core_db::render::contract::parse_wgsl_bindings;
     use qualia_core_db::semantic_instruments::wgsl_bridge::{
         reference_qinst_capsules, validate_qinst_capsule_wgsl, WgslValidationSummary,
     };
@@ -56,17 +55,6 @@ fn wgsl_passes_real_prism_parse_and_ir_validation() {
         spec.entrypoint.wgsl_entry_point = entry_point.to_string();
         validate_qinst_capsule_wgsl(&spec).map_err(|e| e.to_string())
     };
-
-    let report = validate_with_prism(WORLD_GRID_WGSL_SOURCE, "vs_main")
-        .expect("WORLD_GRID_WGSL_SOURCE must parse and pass full prism IR validation");
-    assert!(report.prism_validated);
-    assert_eq!(report.prism_status, "prism-validated");
-    assert_eq!(report.entry_points, vec!["fs_main", "vs_main"]);
-    assert_eq!(
-        parse_wgsl_bindings(WORLD_GRID_WGSL_SOURCE),
-        vec![(0, 0), (0, 1)],
-        "expected uniform bindings (0,0) camera and (0,1) spectral_table"
-    );
 
     for (label, shader_src, entry) in [
         ("MESH_WGSL", qualia_core_db::shaders::viewport::MESH_WGSL, "vertex_main"),

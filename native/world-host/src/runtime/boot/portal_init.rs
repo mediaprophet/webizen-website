@@ -14,7 +14,12 @@ pub(super) fn activate_authored_sky_and_lighting(
     portal: &mut QualiaPortal,
     settings: &Value,
 ) -> Result<(), JsValue> {
-    portal.set_sky_preset(settings["sky_preset"].as_u64().unwrap_or(1) as u32);
+    let sky_preset = settings["sky_preset"]
+        .as_u64()
+        .map(|v| v as u32)
+        .filter(|&p| p != 0)
+        .unwrap_or(crate::boot_policy::DAYLIGHT_SKY_PRESET_ID);
+    portal.set_sky_preset(sky_preset);
     let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone()).map_err(err)?;
     portal.set_lighting(sun[0], sun[1], sun[2], sun[3], sun[4]);
     if let Some(rgb) = settings["sky_colour"].as_array() {
@@ -59,7 +64,37 @@ pub(super) fn init_portal_for_settings(
     portal.set_tensor_projection_enabled(false);
     portal.set_ambient_enabled(false);
     portal.set_camera_near_plane(0.05);
-    // Boot directly into calm sunlit daylight matching `AtmospherePreset::from_id(1)` and `time-of-day.vibe`.
+
+    // Apply canonical Anvil H0..=H6 hardware profile directly at boot so volumetric_fog (H2..=H6),
+    // CSM shadows (>= 1024^2 x 2 Vogel PCF), AO, GI ladder, and TAA/CAS activate without clamping.
+    let anvil_limits = super::super::graphics::last_probed_graphics_session()
+        .map(|s| s.anvil_limits)
+        .unwrap_or_else(|| {
+            if backend.eq_ignore_ascii_case("webgl2") {
+                super::super::anvil_output_guard::AnvilAdapterLimits::webgl2_safe()
+            } else if graphics_init.is_mobile {
+                super::super::anvil_output_guard::AnvilAdapterLimits::mobile_tile()
+            } else if graphics_init.device_tier
+                == super::super::graphics::DeviceTier::TierA_DesktopWebGPU
+                && !graphics_init.is_integrated_laptop
+            {
+                super::super::anvil_output_guard::AnvilAdapterLimits::desktop_discrete()
+            } else {
+                super::super::anvil_output_guard::AnvilAdapterLimits::desktop_integrated()
+            }
+        });
+    let anvil_resolved =
+        super::super::anvil_output_guard::select_anvil_host_profile(&anvil_limits);
+    let multi_display = canvas
+        .get_attribute("data-anvil-multidisplay")
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+    let anvil_tier_u8 = anvil_resolved.profile.to_portal_runtime_tier_u8(multi_display);
+    let _ = portal.apply_anvil_runtime_tier(anvil_tier_u8);
+    let _ = canvas.set_attribute("data-anvil-profile", anvil_resolved.profile.as_str());
+    let _ = canvas.set_attribute("data-anvil-tier", &anvil_tier_u8.to_string());
+
+    // Boot directly into calm sunlit daylight matching `AtmospherePreset::from_id(1)` (non-zero aerial haze)
+    // and `time-of-day.vibe`.
     let sun: [f32; 5] = serde_json::from_value(settings["sun"].clone())
         .unwrap_or(crate::boot_policy::DAYLIGHT_SUN_DEFAULT);
     let boot_preset = settings["sky_preset"]
@@ -108,7 +143,7 @@ pub(super) fn init_portal_for_settings(
     );
     if !settings["environment_fallback"].is_null() || !settings["environment_probes"].is_null() {
         let rgb: [f32; 3] = if settings["environment_fallback"].is_null() {
-            [0.; 3]
+            [0.24, 0.30, 0.38]
         } else {
             serde_json::from_value(settings["environment_fallback"].clone()).map_err(err)?
         };
@@ -132,6 +167,9 @@ pub(super) fn init_portal_for_settings(
         }
         let packed: Vec<f32> = probes.into_iter().flatten().collect();
         portal.set_environment_probe_data(&packed, &rgb)?;
+    } else {
+        // Seed calibrated daylight IBL radiance so `IblCubemapGenerator` never renders dark/uninitialized.
+        let _ = portal.set_environment_probe_data(&[], &[0.24, 0.30, 0.38]);
     }
     let is_discrete_tier_a = graphics_init.device_tier
         == super::super::graphics::DeviceTier::TierA_DesktopWebGPU
@@ -159,9 +197,9 @@ pub(super) fn init_portal_for_settings(
             "shadows=0" | "shadows=false" => Some(false),
             _ => None,
         });
-    portal.set_shadows_enabled(
-        shadows_override.unwrap_or((is_discrete_tier_a || is_tier_b_webgpu) && rig_shadows),
-    );
+    // Enable directional shadows (>= 1024^2 x 2 Vogel PCF) across H0 (WebGL2), H1WebGpuCompat,
+    // H2MobileTile, H3DesktopIntegrated, H4DesktopDiscrete, and H5WorkstationUltra.
+    portal.set_shadows_enabled(shadows_override.unwrap_or(rig_shadows));
     portal.set_screen_space_ao_enabled(
         is_discrete_tier_a || (is_tier_b_webgpu && graphics_init.tier_budget.enable_ssao),
     );
@@ -187,10 +225,117 @@ pub(super) fn init_portal_for_settings(
     })
 }
 
+/// Pure truthful shader-pass derivation from `QualiaPortal::shader_pipeline_receipt()`.
+/// Never claims WebGPU `.wgsl` passes when running on WebGL2 or Canvas2D fallback (`RUNTIME-02`, `ENF-08`).
+pub(super) fn build_honest_shader_timeline(
+    receipt: &Value,
+    probed_backend: Option<&str>,
+    shadows_requested: bool,
+) -> (String, Vec<(&'static str, &'static str, &'static str)>) {
+    let gpu_active = receipt["gpu_active"].as_bool().unwrap_or(false);
+    let receipt_backend = receipt["backend"].as_str().unwrap_or("uninitialized");
+    let effective_backend = if receipt_backend != "uninitialized" {
+        receipt_backend
+    } else {
+        probed_backend.unwrap_or("uninitialized")
+    };
+    let is_webgl2 = effective_backend.eq_ignore_ascii_case("webgl2")
+        || receipt["webgl2_es300_active"].as_bool().unwrap_or(false);
+
+    if is_webgl2 {
+        let mut passes = vec![
+            ("webgl2-mesh", "qualia://etalon/shaders/webgl2-es300", "glsl_es300_pbr_instanced"),
+            ("webgl2-sky", "qualia://etalon/shaders/webgl2-es300", "glsl_es300_sky_atmosphere"),
+        ];
+        let mut summary_parts = vec!["webgl2", "SDR GLSL ES 3.00", "glsl_es300_pbr_instanced", "glsl_es300_sky_atmosphere"];
+        if receipt["shadows_active"].as_bool().unwrap_or(false)
+            || receipt["sun_shadow_wgsl"].as_bool().unwrap_or(false)
+            || shadows_requested
+        {
+            passes.push(("webgl2-shadow", "qualia://etalon/shaders/webgl2-es300", "glsl_es300_sun_shadow_pcf"));
+            summary_parts.push("glsl_es300_sun_shadow_pcf");
+        }
+        return (summary_parts.join(" · "), passes);
+    }
+
+    if !gpu_active {
+        return (
+            "canvas2d · SDR · software_preview".to_string(),
+            vec![("canvas2d-fallback", "qualia://etalon/shaders/canvas2d", "canvas2d_software_preview")],
+        );
+    }
+
+    let hdr_lbl = if receipt["hdr_scene_rgba16f"].as_bool().unwrap_or(false) {
+        "Rgba16Float CIE-XYZ"
+    } else {
+        "SDR Dithered"
+    };
+    let mut passes: Vec<(&'static str, &'static str, &'static str)> = Vec::new();
+    let mut summary_parts: Vec<&'static str> = Vec::new();
+
+    if receipt["sky_wgsl"].as_bool().unwrap_or(false) {
+        passes.push(("etalon-sky", "qualia://etalon/shaders/wesl-emf-v2", "sky.wgsl+emf_rayleigh_mie_4lane"));
+        summary_parts.push("sky.wgsl");
+    }
+    if receipt["mesh_wgsl"].as_bool().unwrap_or(false) {
+        let detail = if receipt["foliage_wind_sggx"].as_bool().unwrap_or(false)
+            && receipt["prospect_d_foliar_emf"].as_bool().unwrap_or(false)
+        {
+            "mesh.wgsl+prospect_d_foliar_emf_sggx_wind"
+        } else {
+            "mesh.wgsl"
+        };
+        passes.push(("etalon-mesh", "qualia://etalon/shaders/wesl-emf-v2", detail));
+        summary_parts.push(detail);
+    }
+    if receipt["water_wgsl"].as_bool().unwrap_or(false) {
+        let detail = if receipt["water_emf_v4_admitted"].as_bool().unwrap_or(false) {
+            "water.wgsl+quan_fry_brewster_stokes_q42emf64"
+        } else {
+            "water.wgsl"
+        };
+        passes.push(("etalon-water", "qualia://etalon/shaders/wesl-emf-v2", detail));
+        summary_parts.push(detail);
+    }
+    if receipt["sun_shadow_wgsl"].as_bool().unwrap_or(false) {
+        passes.push(("etalon-sun-shadow", "qualia://etalon/shaders/wesl-emf-v2", "sun_shadow.wgsl+csm_vogel_pcf"));
+        summary_parts.push("sun_shadow.wgsl");
+    }
+    if receipt["ao_prepass_wgsl"].as_bool().unwrap_or(false) {
+        passes.push(("etalon-ao-prepass", "qualia://etalon/shaders/wesl-emf-v2", "ao_prepass.wgsl"));
+        summary_parts.push("ao_prepass.wgsl");
+    }
+    if receipt["emf_volumetric_wgsl"].as_bool().unwrap_or(false)
+        && receipt["emf_volumetric_field_mounted"].as_bool().unwrap_or(false)
+    {
+        passes.push(("etalon-emf-volumetric", "qualia://etalon/shaders/wesl-emf-v2", "emf_volumetric.wgsl"));
+        summary_parts.push("emf_volumetric.wgsl");
+    }
+    if receipt["temporal_cie_xyz_resolve"].as_bool().unwrap_or(false) {
+        passes.push((
+            "etalon-temporal-resolve",
+            "qualia://etalon/shaders/wesl-emf-v2",
+            "temporal_resolve.wgsl+cie1931_xyz_rgba16f_r2",
+        ));
+        summary_parts.push("temporal_resolve.wgsl");
+    }
+    if receipt["wide_gamut_rec2020_agx"].as_bool().unwrap_or(false) {
+        passes.push(("etalon-output-transform", "qualia://etalon/shaders/wesl-emf-v2", "output_transform.wgsl+rec2020_agx"));
+        summary_parts.push("output_transform.wgsl");
+    }
+
+    let summary_line = if summary_parts.is_empty() {
+        format!("{effective_backend} · {hdr_lbl}")
+    } else {
+        format!("{effective_backend} · {hdr_lbl} · {}", summary_parts.join(" · "))
+    };
+    (summary_line, passes)
+}
+
 pub(super) fn publish_initial_shader_timeline(
     portal: &QualiaPortal,
     canvas: &HtmlCanvasElement,
-    enable_temporal_cie_xyz: bool,
+    _enable_temporal_cie_xyz: bool,
 ) -> (JsValue, Value) {
     let initial_shader_js = portal.shader_pipeline_receipt();
     let initial_shader_str = js_sys::JSON::stringify(&initial_shader_js)
@@ -202,41 +347,23 @@ pub(super) fn publish_initial_shader_timeline(
     }
     let initial_shader_receipt: Value =
         serde_json::from_str(&initial_shader_str).unwrap_or(Value::Null);
-    let backend_lbl = initial_shader_receipt["backend"].as_str().unwrap_or("gpu");
-    let hdr_lbl = if initial_shader_receipt["hdr_scene_rgba16f"]
-        .as_bool()
-        .unwrap_or(false)
-    {
-        "Rgba16Float CIE-XYZ"
-    } else {
-        "SDR Dithered"
-    };
-    let shader_summary_line = format!(
-        "{backend_lbl} · {hdr_lbl} · mesh.wgsl+foliage_sggx+PROSPECT-D · water.wgsl+Q42EMF64 · sky.wgsl · emf_volumetric"
+    let probed_backend = super::super::graphics::last_probed_graphics_session()
+        .and_then(|s| s.selected_backend);
+    let (shader_summary_line, bound_passes) = build_honest_shader_timeline(
+        &initial_shader_receipt,
+        probed_backend.as_deref(),
+        portal.shadows_available(),
     );
     super::super::rdf_diagnostics::with_timeline_mut(|tl| {
         tl.set_gpu_shader_summary(shader_summary_line);
         let t_now = super::super::now();
-        for (pass_id, detail) in [
-            ("etalon-sky", "sky.wgsl+emf_rayleigh_mie_4lane"),
-            ("etalon-mesh", "mesh.wgsl+prospect_d_foliar_emf_sggx_wind"),
-            ("etalon-water", "water.wgsl+quan_fry_brewster_stokes_q42emf64"),
-            (
-                "etalon-temporal-resolve",
-                if enable_temporal_cie_xyz {
-                    "temporal_resolve.wgsl+cie1931_xyz_rgba16f_r2"
-                } else {
-                    "temporal_resolve.wgsl+bypassed_mobile_or_webgl2"
-                },
-            ),
-            ("etalon-output-transform", "output_transform.wgsl+rec2020_agx"),
-        ] {
+        for (pass_id, iri, detail) in bound_passes {
             tl.push_event(
                 t_now,
                 "shader-bind",
                 super::super::rdf_diagnostics::EventKind::ShaderBound,
                 pass_id,
-                "qualia://etalon/shaders/wesl-emf-v2",
+                iri,
                 detail,
             );
         }
@@ -312,6 +439,13 @@ pub(super) fn upload_graph_markers_and_water(
                 occlusion_samples += 1;
             }
         }
+        let pipe_receipt: Value = js_sys::JSON::stringify(&portal.shader_pipeline_receipt())
+            .ok()
+            .and_then(|s| s.as_string())
+            .and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or(Value::Null);
+        let is_webgpu_mesh = pipe_receipt["mesh_wgsl"].as_bool().unwrap_or(false)
+            && !pipe_receipt["webgl2_es300_active"].as_bool().unwrap_or(false);
         super::super::rdf_diagnostics::with_timeline_mut(|tl| {
             tl.record_water(
                 super::super::now(),
@@ -324,8 +458,9 @@ pub(super) fn upload_graph_markers_and_water(
                 occlusion_samples,
             );
             for a in &scene.assets {
-                let shader_label = if super::super::rdf_diagnostics::is_flora_asset_id(&a.id, &a.url)
-                {
+                let shader_label = if !is_webgpu_mesh {
+                    "glsl_es300_pbr_instanced"
+                } else if super::super::rdf_diagnostics::is_flora_asset_id(&a.id, &a.url) {
                     "mesh.wgsl+prospect_d_emf_sggx"
                 } else {
                     "mesh.wgsl+emf_4lane"

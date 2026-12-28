@@ -431,3 +431,55 @@ pub(super) fn min_distance_to_placements(origin: [f32; 3], placements: &[Placeme
         150.0
     }
 }
+
+/// Compact GPU per-instance transform/semantic record byte size (`GpuInstanceRecord` ABI stride).
+pub const INSTANCE_RECORD_COST_BYTES: u64 = 96;
+
+/// Hardware upper bound on simultaneous instanced placements per scene upload.
+pub const MAX_SCENE_GPU_INSTANCES: usize = 10_000;
+
+/// Prototype-scoped GPU submission cost (`SPC-04`): unique prototype mesh triangles are charged
+/// ONCE per prototype, plus compact per-instance struct overhead — NEVER `proto_tris * instance_count`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct PrototypeBudgetCost {
+    pub unique_prototype_triangles: u64,
+    pub instance_count: usize,
+    pub instance_struct_bytes: u64,
+    pub effective_budget_units: u64,
+}
+
+/// Compute prototype-scoped GPU budget cost (`SPC-04`):
+/// - Unique prototype mesh geometry is charged ONCE when `instance_count > 0`;
+/// - Additional hardware instances add ONLY compact per-instance struct cost (`96 B` / `1` unit each),
+///   preventing high-detail eucalyptus prototypes from collapsing to 3 trees.
+#[must_use]
+pub const fn compute_prototype_scoped_budget(
+    proto_triangles: u64,
+    instance_count: usize,
+) -> PrototypeBudgetCost {
+    if instance_count == 0 {
+        return PrototypeBudgetCost {
+            unique_prototype_triangles: 0,
+            instance_count: 0,
+            instance_struct_bytes: 0,
+            effective_budget_units: 0,
+        };
+    }
+    let inst_u64 = instance_count as u64;
+    PrototypeBudgetCost {
+        unique_prototype_triangles: proto_triangles,
+        instance_count,
+        instance_struct_bytes: inst_u64.saturating_mul(INSTANCE_RECORD_COST_BYTES),
+        effective_budget_units: proto_triangles.saturating_add(inst_u64),
+    }
+}
+
+/// Maximum total instanced placements admitted per frame by hardware tier (`SPC-04`, `REQ-RENDER-03`).
+#[must_use]
+pub fn max_instances_for_tier(tier_id: &str) -> usize {
+    match tier_id.trim().to_ascii_lowercase().as_str() {
+        "tier-a" | "tiera" | "tier_a" | "a" => MAX_SCENE_GPU_INSTANCES,
+        "tier-b" | "tierb" | "tier_b" | "b" => 6_000,
+        _ => 3_000,
+    }
+}

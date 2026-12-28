@@ -1,19 +1,21 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
+#[cfg(test)]
 use serde::{Deserialize, Serialize};
 
 use super::super::plenum_render_governor::{PlenumQualityGovernor, QualityStepAction};
 use super::adapter_limits::AnvilAdapterLimits;
 use super::harding_decision::{ColorPrimaries, HardingFrameDecision, ITU_BT1702_HARDING_CEILING_HZ};
 use super::harding_guard::HardingFlashGuard;
+use super::harding_readback::{HardingFramebufferRing, HardingReadbackSource};
 use super::morton_atlas::{morton_encode_2d, MortonAtlas2D};
 use super::overrides::AnvilShaderOverrides;
 use super::profile::AnvilPortalPolicy;
 use super::profile_select::select_anvil_host_profile;
 
 /// Dynamic per-frame physical luminance & transient stimulus fed into [`AnvilOutputRuntime::evaluate_frame`]
-/// (`INST-05`), replacing static 1-pixel `sky_colour` evaluation with sun-elevation glare,
-/// camera angular-velocity horizon/canopy contrast estimation, and lightning/thruster transients.
+/// (`INST-05`), kept for pure-Rust regression unit tests while live browser frames use [`HardingFramebufferRing`].
+#[cfg(test)]
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AnvilFrameLuminanceInput {
     pub timestamp_ms: f64,
@@ -32,6 +34,7 @@ pub struct AnvilFrameLuminanceInput {
     pub hdr_rgba16f: bool,
 }
 
+#[cfg(test)]
 impl Default for AnvilFrameLuminanceInput {
     fn default() -> Self {
         Self {
@@ -53,14 +56,18 @@ impl Default for AnvilFrameLuminanceInput {
     }
 }
 
-/// Unified runtime coupling `AnvilHostProfile` (`H0..=H5`), [`PlenumQualityGovernor`],
-/// [`MortonAtlas2D`], and dynamic `2x2`-quadrant [`HardingFlashGuard`] directly to live
-/// `QualiaPortal` GPU pipeline controls (`WP-01`, `WP-19`, `INST-05`).
+/// Unified runtime coupling `anvil_core::AnvilHwProfile` (`H0..=H5`) + `AnvilHostProfile`,
+/// [`PlenumQualityGovernor`], [`MortonAtlas2D`], and real `16x16` framebuffer [`HardingFramebufferRing`]
+/// directly to live `QualiaPortal` GPU pipeline controls (`WP-01`, `WP-19`, `SOTA-04`).
 #[derive(Clone, Debug)]
 pub struct AnvilOutputRuntime {
     pub overrides: AnvilShaderOverrides,
+    pub anvil_core_profile: anvil_core::AnvilHwProfile,
+    pub multi_display_rig: bool,
     pub portal_policy: AnvilPortalPolicy,
     pub harding_guard: HardingFlashGuard,
+    pub harding_ring: HardingFramebufferRing,
+    pub last_readback_source: HardingReadbackSource,
     pub morton_atlas: MortonAtlas2D,
     pub quality_governor: PlenumQualityGovernor,
     pub last_decision: HardingFrameDecision,
@@ -68,6 +75,7 @@ pub struct AnvilOutputRuntime {
     pub last_quad_rgba: [[f32; 4]; 4],
     pub last_quality_action: Option<QualityStepAction>,
     pub(super) prev_presentation_rgb: Option<[f32; 3]>,
+    #[cfg(test)]
     pub(super) prev_camera_pose: Option<(f64, f32, f32, f32, [f32; 3])>,
     profile_key: String,
     atlas_keys: Vec<String>,
@@ -93,6 +101,7 @@ impl AnvilOutputRuntime {
     #[must_use]
     pub fn new() -> Self {
         let overrides = select_anvil_host_profile(&AnvilAdapterLimits::default());
+        let anvil_core_profile = overrides.profile.to_anvil_core_hw_profile();
         let portal_policy = overrides.profile.recommended_portal_policy();
         let quality_governor = PlenumQualityGovernor::with_ceiling(
             overrides.profile.render_backend_kind(),
@@ -117,8 +126,12 @@ impl AnvilOutputRuntime {
         };
         Self {
             overrides,
+            anvil_core_profile,
+            multi_display_rig: false,
             portal_policy,
             harding_guard,
+            harding_ring: HardingFramebufferRing::new(),
+            last_readback_source: HardingReadbackSource::Unprimed,
             morton_atlas,
             quality_governor,
             last_decision,
@@ -126,6 +139,7 @@ impl AnvilOutputRuntime {
             last_quad_rgba: [[0.0, 0.0, 0.0, 1.0]; 4],
             last_quality_action: None,
             prev_presentation_rgb: None,
+            #[cfg(test)]
             prev_camera_pose: None,
             profile_key: String::new(),
             atlas_keys: Vec::new(),
@@ -142,8 +156,8 @@ impl AnvilOutputRuntime {
         }
     }
 
-    /// Synchronize [`super::AnvilHostProfile`], [`AnvilPortalPolicy`], [`PlenumQualityGovernor`] ceiling,
-    /// and [`MortonAtlas2D`] tile allocations from resolved [`AnvilAdapterLimits`].
+    /// Synchronize [`super::AnvilHostProfile`], `anvil_core::AnvilHwProfile`, [`AnvilPortalPolicy`],
+    /// [`PlenumQualityGovernor`] ceiling, and [`MortonAtlas2D`] tile allocations from resolved [`AnvilAdapterLimits`].
     /// Returns `true` whenever the profile or texture key signature changed.
     pub fn sync_from_limits(
         &mut self,
@@ -167,6 +181,7 @@ impl AnvilOutputRuntime {
         self.profile_key = key;
 
         self.portal_policy = resolved.profile.recommended_portal_policy();
+        self.anvil_core_profile = resolved.profile.to_anvil_core_hw_profile();
         self.active_max_dpr = self.portal_policy.max_dpr;
         self.active_max_render_dim = self
             .portal_policy

@@ -66,6 +66,7 @@ pub(in crate::runtime) struct TrackedSlot {
     pub lod_level: u8,
     pub handle: AssetSlotHandle,
     pub instance_count: usize,
+    pub placements: Vec<Placement>,
 }
 
 #[derive(Default)]
@@ -81,6 +82,40 @@ thread_local! {
 impl SlotResidencyTracker {
     pub(in crate::runtime) fn get(&self, id: &str) -> Option<&TrackedSlot> {
         self.slots.get(id)
+    }
+
+    pub(in crate::runtime) fn clear_local(&mut self) {
+        self.slots.clear();
+    }
+
+    pub(in crate::runtime) fn placements_for(&self, id: &str) -> Option<&[Placement]> {
+        self.slots.get(id).map(|s| s.placements.as_slice())
+    }
+
+    pub(in crate::runtime) fn unchanged_resident_bytes(
+        &self,
+        slot_id: &str,
+        desired_sha256: &str,
+        desired_lod: u8,
+    ) -> Option<u64> {
+        let tracked = self.slots.get(slot_id)?;
+        if classify_slot_op(
+            Some((tracked.sha256.as_str(), tracked.lod_level)),
+            desired_sha256,
+            desired_lod,
+        ) == SlotDeltaOp::KeepUnchanged
+        {
+            Some(tracked.handle.resident_bytes)
+        } else {
+            None
+        }
+    }
+
+    pub(in crate::runtime) fn slot_ids_and_lods(&self) -> BTreeMap<String, u8> {
+        self.slots
+            .iter()
+            .map(|(id, t)| (id.clone(), t.lod_level))
+            .collect()
     }
 
     pub(in crate::runtime) fn upsert_slot(
@@ -143,6 +178,7 @@ impl SlotResidencyTracker {
                 lod_level,
                 handle: handle.clone(),
                 instance_count: inst_len,
+                placements: placements.to_vec(),
             },
         );
         Ok((op, handle))
@@ -151,6 +187,18 @@ impl SlotResidencyTracker {
     pub(in crate::runtime) fn remove_slot(&mut self, portal: &mut QualiaPortal, slot_id: &str) -> bool {
         self.slots.remove(slot_id);
         portal.remove_asset_slot(slot_id)
+    }
+
+    pub(in crate::runtime) fn evict_lru_sync(
+        &mut self,
+        portal: &mut QualiaPortal,
+        target_bytes: u64,
+    ) -> (u64, usize) {
+        let (freed, evicted_ids) = portal.evict_lru_slots_with_ids(target_bytes);
+        for id in &evicted_ids {
+            self.slots.remove(id);
+        }
+        (freed, evicted_ids.len())
     }
 
     pub(in crate::runtime) fn set_instances(
@@ -166,6 +214,7 @@ impl SlotResidencyTracker {
             .map_err(|e| e.to_string())?;
         if let Some(tracked) = self.slots.get_mut(slot_id) {
             tracked.instance_count = inst_len;
+            tracked.placements = placements.to_vec();
         }
         Ok(())
     }
@@ -196,6 +245,7 @@ impl SlotResidencyTracker {
         let metrics = portal.residency_metrics();
         json!({
             "loader": "QualiaPortal::incremental_slots",
+            "uploaded": !self.slots.is_empty(),
             "organs_loaded": self.slots.len() as u64,
             "assets_loaded": self.slots.len() as u64,
             "organs_refused": refused,
@@ -238,7 +288,7 @@ pub(in crate::runtime) fn enforce_slot_byte_budget(
 
 /// Apply one incremental catchment batch (evictions, adds, LOD swaps, budget enforcement)
 /// without rebuilding unrelated GPU slots or resetting skeletal playback clocks.
-pub(in crate::runtime) fn sync_batch_slots(
+pub(super) fn sync_batch_slots(
     portal: &mut QualiaPortal,
     scene_assets: &[Asset],
     evicted_ids: &[String],

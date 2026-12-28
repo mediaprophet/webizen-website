@@ -5,31 +5,71 @@
 use super::super::*;
 use super::vibe_resolve::{append_space_camp_enhancement_assets, DEFAULT_PUBLIC_REALM_VOLUME, SPATIAL_GRAPH_VOLUME};
 
-pub(super) async fn load_and_verify_runtime_identity() -> Result<Value, JsValue> {
-    let runtime_identity: Value =
-        yaml_ld_file("/pkg/native-world/runtime-identity.q42.yaml", 512 * 1024).await?;
+pub(super) fn verify_runtime_identity_envelope(runtime_identity: &Value) -> Result<(), String> {
     if runtime_identity["schema"] != "webizen.native-runtime-identity/v1" {
-        return Err(err("Unsupported served native build identity"));
+        return Err("Unsupported served native build identity".into());
     }
-    if let Some(sig_val) = runtime_identity.get("qecp_signature").filter(|v| !v.is_null()) {
-        let envelope: crate::qecp_signatures::QecpManifestEnvelope =
-            serde_json::from_value(sig_val.clone()).map_err(err)?;
-        let mut unsigned_identity = runtime_identity.clone();
-        if let Some(obj) = unsigned_identity.as_object_mut() {
-            obj.remove("qecp_signature");
-            obj.remove("@context");
-            obj.remove("@id");
-            obj.remove("@type");
-        }
-        let preimage =
-            crate::qecp_signatures::canonical_json_bytes(&unsigned_identity).map_err(err)?;
-        crate::qecp_signatures::verify_manifest_envelope(
-            &envelope,
-            crate::qecp_signatures::QECP_CTX_RUNTIME_IDENTITY,
-            &preimage,
-        )
-        .map_err(err)?;
+    let sig_val = runtime_identity
+        .get("qecp_signature")
+        .filter(|v| !v.is_null())
+        .ok_or_else(|| {
+            "Runtime identity missing required qecp_signature envelope (fail-closed)".to_string()
+        })?;
+    let envelope: crate::qecp_signatures::QecpManifestEnvelope =
+        serde_json::from_value(sig_val.clone()).map_err(|e| format!("Invalid qecp_signature: {e}"))?;
+    let mut unsigned_identity = runtime_identity.clone();
+    if let Some(obj) = unsigned_identity.as_object_mut() {
+        obj.remove("qecp_signature");
+        obj.remove("@context");
+        obj.remove("@id");
+        obj.remove("@type");
     }
+    let preimage = crate::qecp_signatures::canonical_json_bytes(&unsigned_identity)?;
+    crate::qecp_signatures::verify_manifest_envelope(
+        &envelope,
+        crate::qecp_signatures::QECP_CTX_RUNTIME_IDENTITY,
+        &preimage,
+    )
+    .map(|_| ())
+}
+
+pub(super) fn verify_wasm_digest_match(
+    expected_hex: &str,
+    actual_bytes: &[u8],
+) -> Result<String, String> {
+    let expected = expected_hex.trim().to_ascii_lowercase();
+    if expected.len() != 64 || !expected.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err("Runtime identity missing valid 64-hex wasm.sha256 digest (fail-closed)".into());
+    }
+    if actual_bytes.is_empty() {
+        return Err("Served .wasm binary is empty (fail-closed)".into());
+    }
+    let actual = format!("{:x}", Sha256::digest(actual_bytes));
+    if actual != expected {
+        return Err(format!(
+            "Served .wasm SHA-256 mismatch (expected {expected}, got {actual})"
+        ));
+    }
+    Ok(actual)
+}
+
+pub(super) async fn load_and_verify_runtime_identity() -> Result<Value, JsValue> {
+    let mut runtime_identity: Value =
+        yaml_ld_file("/pkg/native-world/runtime-identity.q42.yaml", 512 * 1024).await?;
+    verify_runtime_identity_envelope(&runtime_identity).map_err(err)?;
+
+    let wasm_url = runtime_identity["wasm"]["url"]
+        .as_str()
+        .filter(|u| u.starts_with("/pkg/") && u.ends_with(".wasm"))
+        .ok_or_else(|| err("Runtime identity missing valid same-origin wasm.url"))?
+        .to_string();
+    let expected_sha = runtime_identity["wasm"]["sha256"]
+        .as_str()
+        .ok_or_else(|| err("Runtime identity missing wasm.sha256"))?
+        .to_string();
+    let wasm_bytes = bytes(&wasm_url, 64 * 1024 * 1024).await?;
+    let verified_sha = verify_wasm_digest_match(&expected_sha, &wasm_bytes).map_err(err)?;
+    runtime_identity["wasm"]["verified_sha256"] = json!(verified_sha);
     Ok(runtime_identity)
 }
 
@@ -265,4 +305,28 @@ pub(super) async fn admit_scene_and_catalog(
         water_profile,
         water_obstacles,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn runtime_identity_fails_closed_when_signature_missing_or_wasm_digest_mismatches() {
+        let missing_sig = json!({ "schema": "webizen.native-runtime-identity/v1" });
+        assert!(verify_runtime_identity_envelope(&missing_sig).is_err());
+
+        let null_sig = json!({
+            "schema": "webizen.native-runtime-identity/v1",
+            "qecp_signature": null
+        });
+        assert!(verify_runtime_identity_envelope(&null_sig).is_err());
+
+        let payload = b"webizen-wasm-bytes";
+        let good_sha = format!("{:x}", Sha256::digest(payload));
+        assert_eq!(verify_wasm_digest_match(&good_sha, payload).unwrap(), good_sha);
+        assert!(verify_wasm_digest_match("0".repeat(64).as_str(), payload).is_err());
+        assert!(verify_wasm_digest_match(&good_sha, b"").is_err());
+        assert!(verify_wasm_digest_match("not-a-hex-digest", payload).is_err());
+    }
 }

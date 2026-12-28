@@ -90,6 +90,11 @@ pub(super) async fn load_static_scene_assets(
             super::super::admission::check(&a.id, &raw)?;
             if a.id.contains("terrain") {
                 super::super::register_terrain_height_grid_from_10d(&raw);
+                super::super::terrain_grid::sync_portal_biome_grass_from_active_terrain(
+                    portal,
+                    [0.0, 0.0],
+                    0.94,
+                );
             }
             texture_bindings += super::super::textures::verify_asset(
                 &a.id,

@@ -11,6 +11,11 @@ use super::modality::{
 };
 use std::cell::Cell;
 
+/// Right-Drag rotates camera (smooth mouse look); Middle-Drag or Shift+Drag pans.
+pub(super) fn is_pan_modifier(buttons: u16, shift_key: bool) -> bool {
+    (buttons & 4) != 0 || (shift_key && ((buttons & 2) != 0 || (buttons & 1) != 0))
+}
+
 pub(super) fn install_pointer_handlers(
     state: &Shared,
     canvas_target: &web_sys::EventTarget,
@@ -136,7 +141,8 @@ pub(super) fn install_pointer_handlers(
                 }
                 w.drag = Some((id, nx, ny, sx, sy));
                 w.last_input = now();
-                let pan_mod = p.shift_key() || (p.buttons() & 4) != 0 || (p.buttons() & 2) != 0;
+                // Right-Drag = Smooth Mouse Look; Middle-Drag or Shift+Right/Left-Drag = Pan.
+                let pan_mod = is_pan_modifier(p.buttons(), p.shift_key());
                 route_look_delta(&mut w, nx - x, ny - y, pan_mod);
             }
         }
@@ -312,4 +318,19 @@ pub(super) fn install_pointer_handlers(
     })?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_pan_modifier;
+
+    #[test]
+    fn right_drag_looks_while_middle_or_shift_drag_pans() {
+        assert!(!is_pan_modifier(1, false)); // Left-drag = orbit/look
+        assert!(!is_pan_modifier(2, false)); // Right-drag = smooth mouse look
+        assert!(is_pan_modifier(4, false));  // Middle-drag = pan
+        assert!(is_pan_modifier(2, true));   // Shift+Right-drag = pan
+        assert!(is_pan_modifier(1, true));   // Shift+Left-drag = pan
+        assert!(!is_pan_modifier(0, true));  // No button pressed
+    }
 }

@@ -35,7 +35,12 @@ impl DiagnosticTimeline {
     ) {
         self.next_seq += 1;
         if self.events.len() >= MAX_TIMELINE_EVENTS {
-            self.events.remove(0);
+            let idx = self
+                .events
+                .iter()
+                .position(|e| !matches!(e.kind, EventKind::ShaderBound))
+                .unwrap_or(0);
+            self.events.remove(idx);
         }
         self.events.push(TimelineEvent {
             seq: self.next_seq,

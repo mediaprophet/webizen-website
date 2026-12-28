@@ -42,7 +42,32 @@ pub(super) async fn fetch_and_prepare_batch(
     let mut missing: Vec<(String, String, String)> = Vec::new();
     let mut seen_shas: BTreeSet<String> = BTreeSet::new();
 
+    let unchanged_slots: HashMap<String, u64> =
+        super::slot_sync::with_slot_tracker_mut(|tracker| {
+            let mut m = HashMap::new();
+            for id in &plan.ordered_ids {
+                if let Some(meta) = plan.meta_map.get(id) {
+                    let sha_norm = meta.sha256.trim().to_ascii_lowercase();
+                    let lod_u8 = match plan.next_ledger.get(id).map(|e| e.lod_level) {
+                        Some(super::selection::LodLevel::Lod0) => 0u8,
+                        Some(super::selection::LodLevel::Lod1) => 1u8,
+                        Some(super::selection::LodLevel::Lod2) => 2u8,
+                        None if id.ends_with("#lod2") => 2u8,
+                        None => 0u8,
+                    };
+                    if let Some(res_bytes) = tracker.unchanged_resident_bytes(id, &sha_norm, lod_u8)
+                    {
+                        m.insert(id.clone(), res_bytes);
+                    }
+                }
+            }
+            m
+        });
+
     for id in &plan.ordered_ids {
+        if unchanged_slots.contains_key(id) {
+            continue;
+        }
         if let Some(meta) = plan.meta_map.get(id) {
             let sha_norm = meta.sha256.trim().to_ascii_lowercase();
             if !tick_staging.contains_key(&sha_norm) {
@@ -145,7 +170,7 @@ pub(super) async fn fetch_and_prepare_batch(
     let mut rhizo_mounted: usize = 0;
     let mut actual_bytes: u64 = 0;
     let mut actual_triangles: u64 = 0;
-    let mut tick_has_terrain = false;
+    let mut tick_has_terrain = snap.has_catchment;
     let species_slug_set: BTreeSet<&str> =
         snap.catalog_species.iter().map(|s| s.slug.as_str()).collect();
     let species_kingdoms: BTreeMap<String, String> = snap
@@ -163,6 +188,25 @@ pub(super) async fn fetch_and_prepare_batch(
         let Some(meta) = plan.meta_map.get(id) else {
             continue;
         };
+        let base_id = id.strip_suffix("#lod2").unwrap_or(id.as_str());
+        if let Some(&res_bytes) = unchanged_slots.get(id) {
+            if id == CATCHMENT_TERRAIN_LOD0_ID || id == CATCHMENT_TERRAIN_LOD1_ID {
+                tick_has_terrain = true;
+            }
+            if let Some(prev_tex) = rt.asset_texture_shas.get(id) {
+                tick_asset_textures.insert(id.clone(), prev_tex.clone());
+            }
+            actual_bytes += res_bytes;
+            actual_triangles += meta.triangles;
+            if species_slug_set.contains(base_id)
+                && !uploaded_species_slugs.iter().any(|s| s == base_id)
+            {
+                uploaded_species_slugs.push(base_id.to_string());
+            } else if id.ends_with("-rhizosphere") {
+                rhizo_mounted += 1;
+            }
+            continue;
+        }
         let sha_norm = meta.sha256.trim().to_ascii_lowercase();
         let normalized = match tick_staging.get(&sha_norm) {
             Some(raw) => ensure_catalog_attested_10d(id, &meta.url, raw, &sha_norm)
@@ -172,7 +216,6 @@ pub(super) async fn fetch_and_prepare_batch(
         let normalized_len = normalized.len();
         let mut asset_tex_hexes = Vec::new();
 
-        let base_id = id.strip_suffix("#lod2").unwrap_or(id.as_str());
         if id == CATCHMENT_TERRAIN_LOD0_ID || id == CATCHMENT_TERRAIN_LOD1_ID {
             super::super::register_terrain_height_grid_from_10d(&normalized);
             tick_has_terrain = true;
@@ -244,7 +287,7 @@ pub(super) async fn fetch_and_prepare_batch(
     drop(tick_staging);
     clear_staged_10d();
 
-    if slot_payloads.is_empty() {
+    if slot_payloads.is_empty() && plan.evicted_ids.is_empty() {
         rt.stats.last_stream_note = "upload-skipped:zero-assets".into();
         publish_stream_stats(&rt.stats);
         return None;

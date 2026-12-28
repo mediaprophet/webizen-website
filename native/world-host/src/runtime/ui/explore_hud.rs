@@ -384,6 +384,11 @@ pub(super) fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         let next = !is_audio_opt_in_granted();
         let reduced = s.borrow().reduced;
         let enabled = set_bush_soundscape(next, reduced);
+        super::super::anvil_output_guard::set_audio_worklet_muted(!enabled);
+        let worklet_receipt = serde_json::to_value(
+            super::super::anvil_output_guard::audio_worklet_receipt(),
+        )
+        .unwrap_or(Value::Null);
         if let Some(btn) = doc().get_element_by_id("native-sound-toggle") {
             btn.set_text_content(Some(if enabled { "Sound: On" } else { "Sound" }));
             let _ = btn.set_attribute("aria-pressed", if enabled { "true" } else { "false" });
@@ -392,6 +397,7 @@ pub(super) fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
             "enabled": enabled,
             "muted": !enabled,
             "reduced_motion": reduced,
+            "audio_worklet": worklet_receipt,
         });
         text(
             "native-world-status",

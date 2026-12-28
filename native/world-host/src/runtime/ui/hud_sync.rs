@@ -268,11 +268,11 @@ pub(super) fn sync_dynamic_hud(state: &Shared) {
             st.last_prompt_sig = prompt_sig;
         }
 
-        if !is_driving && !craft_flying {
-            return;
+        if is_driving || craft_flying {
+            sync_vehicle_cluster_telemetry(&mut st, &veh, craft_flying, pitch_rad);
         }
-        sync_vehicle_cluster_telemetry(&mut st, &veh, craft_flying, pitch_rad);
     });
+    super::vibe_hud::sync_vibe_hud_layout(state, false);
 }
 
 pub(super) fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {

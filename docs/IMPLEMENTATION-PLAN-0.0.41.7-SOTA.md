@@ -485,7 +485,7 @@ flowchart TD
   - `native/world-host/src/runtime/frame_loop.rs`
   - `native/world-host/src/runtime/stream/hooks.rs` and `textures/fetch.rs`
   - `site/world/asset-worker.js` (thin generated/bindgen Web Worker entry hosting WASM worker module)
-  - `site/world/native.css:18` and `vibe_theme.rs:88-96` (replace Tron `#02060d` void with sunlit daylight boot)
+  - `site/world/hud-style.vibe`, `site/world/hud-layout.vibe`, `vibe_theme.rs:88-96`, and `native/world-host/src/runtime/ui/vibe_hud.rs` (replace Tron `#02060d` void with sunlit daylight boot; keep static `.css` strictly for pre-WASM bootstrap)
   - Delete untracked 1.52 GiB `site/pkg/native-world/qualified/` dirs
 - **Exact Engineering Changes:**
   1. **`native/world-host/Cargo.toml` (coordinator):**
@@ -496,7 +496,7 @@ flowchart TD
   3. **Real Web Worker Streaming (`RUNTIME-04`):** Replace main-thread `WorkerAssetPool` (`stream/hooks.rs:228-276`) with `etalon-wasm::WorkerSteward` running inside a real `WorkerGlobalScope` using `SharedArrayBufferRing` (under COOP/COEP) with `Transferable` fallback for Range fetch, SHA-256/Merkle verification, KTX2 transcoding, and `.10d`/`.q42` parsing. Emit `"Web Worker: active"` ONLY when confirmed inside `WorkerGlobalScope`.
   4. **Fix Boot Regressions:**
      - Delete `if w.frames == 2 { creation_loader::finish(false); }` (`frame_loop.rs:148`). Dismiss the loading curtain only after terrain Ring 0, core hero slots, and authored sky/lighting are resident and the first lit frame has painted.
-     - Replace `sky_preset(0)` pitch-black boot (`sun_intensity = 0.0, ambient = 0.02`) and Tron `#02060d` cyan SVG grid (`portal_init.rs:61-65`, `native.css:18`, `vibe_theme.rs:88-96`) with calm sunlit daylight boot (`AtmospherePreset::DaylightClear` + evaluated `time-of-day.vibe`).
+     - Replace `sky_preset(0)` pitch-black boot (`sun_intensity = 0.0, ambient = 0.02`) and Tron `#02060d` cyan SVG grid (`portal_init.rs:61-65`, `vibe_theme.rs:88-96`, pre-WASM base canvas background) with calm sunlit daylight boot (`AtmospherePreset::DaylightClear` + evaluated `time-of-day.vibe` / `ui_theme()`).
      - Fix `portal.tick(canvas, 16.0)` ms-vs-seconds bug to pass real `dt_s` (clamped `<= 0.1 s`).
      - Fix `w.receipt["graphics_backend"]` vs `"renderer"` mismatch (`boot/mod.rs:344`) so `mark_first_frame(Some(actual_backend))` always records the live backend.
      - Parallelize initial boot fetches (`Promise::all`-equivalent futures); replace 14-URL 404 texture probing with exact `qhmc:OntologicalIndex` lookups (`0` expected 404s on boot).
@@ -541,12 +541,13 @@ flowchart TD
 
 ### `SOTA-05` — Recovery, Controls, Visitor Chrome & Live `.vibe`/`.q42.yaml` Execution (Wave 2)
 
-- **Closes IDs:** `REQ-CORE-05`, `REQ-RENDER-04` (`device.lost`), `REQ-UX-02`, `REQ-UX-03`, `REQ-UX-04`, `RUNTIME-06`, `RUNTIME-07`, `RUNTIME-11` (`q42_admit`), regressions `139c091`, `016cfad`.
-- **Owning Repo & Disjoint Files (`webizen-website`):**
+- **Closes IDs:** `REQ-CORE-05`, `REQ-CORE-07`, `REQ-RENDER-04` (`device.lost`), `REQ-UX-02`, `REQ-UX-03`, `REQ-UX-04`, `RUNTIME-06`, `RUNTIME-07`, `RUNTIME-11` (`q42_admit`), `ENF-13`, regressions `139c091`, `016cfad`.
+- **Owning Repo & Disjoint Files (`qualiaDB` + `webizen-website`):**
+  - `qualiaDB/crates/vibescript-abi/src/ui_vec_sdk.rs` & `crates/vibe/src/stdlib_v2/ui_vec_surface/` + `web_runtime/layout_virtual.rs` (`ui.tokens`, `ui.media`, `ui.rule`, `ui.stylesheet`, `ui.avoid_overlap`, upgraded `ui.solve` / `layout.solve_flex`)
   - `native/world-host/src/runtime/recovery.rs`
   - `native/world-host/src/runtime/cartridge_mount.rs`
   - `native/world-host/src/runtime/play/keyboard_dispatch.rs` and `input/{keyboard.rs, pointer.rs}`
-  - `native/world-host/src/runtime/ui/` (`help_hud.rs`, clean-view, `?diag=1` gating, mobile bars) and `site/world/native.css`
+  - `native/world-host/src/runtime/ui/` (`vibe_hud.rs`, `hud_styles.rs`, `help_hud.rs`, clean-view, `?diag=1` gating, mobile bars), `history_dossier/navigator.rs`, `rdf_diagnostics/hud.rs`, `site/world/hud-style.vibe`, `site/world/hud-layout.vibe` (removing Rust `const CSS` blobs and `@media` layout overrides from `site/index.html` and `site/world/native.css`)
   - `native/world-host/src/runtime/australia_map/tile_fetcher.rs` (lines 112–135)
   - `native/world-host/src/runtime/proximity_scheduler/policy.rs` (`line 218`)
   - `native/world-host/src/runtime/instruments/story_studio_hud.rs` (`line 34`)
@@ -559,12 +560,14 @@ flowchart TD
      - Remove `"wave"` hijack of `Q` in `FlyGlide` (`play/keyboard_dispatch.rs:78-87`) so `Q`/`E` descend/ascend cleanly in flight (bind Wave to a non-conflicting emote key or HUD action).
      - Deduplicate `E` (Inspect), `M`, and `F` listeners across `keyboard_dispatch.rs:88-112` and `input/keyboard.rs:146-160`.
      - Align `pointer.rs:132-133` with `help_hud.rs:79`: **Right-Drag = Smooth Mouse Look**; Middle-Drag or Shift+Right-Drag = Pan. Update `U` vs `H` docs/tooltips to match reality.
-  4. **Visitor Chrome & Accessibility (`REQ-UX-02`, `REQ-UX-03`, `REQ-UX-04`):**
-     - Consolidate the 8 floating chrome strips into calm, `en-AU` default UI (`0 px²` HUD overlap verified on desktop `1440×900`, tablet, portrait mobile `390×844`, and landscape mobile `844×390` using `100dvh` and `data-active-input="mouse|touch|keyboard"`).
+  4. **VibeScript-for-CSS Visitor Chrome & Accessibility (`REQ-CORE-07`, `ENF-13`, `REQ-UX-02`, `REQ-UX-03`, `REQ-UX-04`):**
+     - Author `site/world/hud-style.vibe` (`ui.media`, `ui.tokens`, `ui.rule`, `ui.stylesheet`) and `site/world/hud-layout.vibe` (`layout.solve_flex`, `ui.solve`, `ui.anchor_position`, `ui.avoid_overlap`, `ui.patch_batch`), evaluated natively via `PoetSnapshot` in `runtime/ui/vibe_hud.rs`.
+     - Remove hardcoded `const CSS` `<style>` blobs from `hud_styles.rs`, `history_dossier/navigator.rs`, and `rdf_diagnostics/hud.rs`, inline `<style id="webizen-v034r7-responsive">` from `site/index.html`, and `@media` `!important` HUD layout hacks from `site/world/native.css`.
+     - Consolidate the 8 floating chrome strips into calm, `en-AU` default UI (`0 px²` HUD overlap verified on desktop `1440×900`, tablet, portrait mobile `390×844`, and landscape mobile `844×390` using `ui.media` + `100dvh` and `data-active-input="mouse|touch|keyboard"`).
      - Gate `#native-asset-pill` and raw developer telemetry strictly behind `?diag=1`.
-     - Restore **Sound** and **Clean View** buttons on mobile (`native.css:1303`).
+     - Restore **Sound** and **Clean View** buttons on mobile via `hud-layout.vibe` + `hud-style.vibe`.
      - Add `#native-minimap`, `#native-atlas-drawer`, `#native-anatomy-drawer`, and `#native-dash-phone` to `html.clean-view` hide rules; fix `?lab=1` `#native-proof-lab` overlap over `#native-explore-dock`.
-     - Ensure full non-spatial, keyboard-operable, screen-reader-accessible equivalent panels over the exact same `.q42` state, honor `prefers-reduced-motion`, and preserve `authority_from_purpose: false` (`rights_filter.rs`).
+     - Ensure full non-spatial, keyboard-operable, screen-reader-accessible equivalent panels over the exact same `.q42` state, honor `prefers-reduced-motion`, and preserve `authority_from_purpose: false` (`rights_filter.rs`). All new UI added in Waves 3–5A (`SOTA-07..14A`) MUST also be styled and laid out in `.vibe`.
   5. **`australia_map` Offline Fallback & Leak Fix (`tile_fetcher.rs:112-135`):** Store `Closure` handles inside the tile entry struct and drop them cleanly on LRU eviction (eliminating 2 `Closure::forget()` leaks per tile). Provide an embedded low-res offline Australian coastline/graticule vector fallback when `/tiles/{style}/{z}/{tx}/{ty}.png` is unreachable (zero silent 404 console spam).
   6. **Live `.vibe` & `.q42.yaml` Execution (`RUNTIME-06`, `RUNTIME-07`):**
      - Load and evaluate `time-of-day.vibe`, `cotter-realism-rig.vibe`, `environment-resolver.vibe` (with real verified SHA-256, deleting `vibe_sha256: ""`), and `input_camera` via persistent `PoetSnapshot` (zero `strip_prefix("let ")` scraping in `proximity_scheduler/policy.rs:218` — add real `fn policy(...)` to `ambient-encounters.vibe`).
@@ -573,7 +576,7 @@ flowchart TD
      - Enforce fail-closed `qecp_signature` + served `.wasm` SHA-256 verification inside `q42_admit.rs:14`.
 - **Verification (PowerShell 5.1):**
   - Fault-injection Playwright test: trigger `WEBGL_lose_context` / WebGPU `device.destroy()` while firing pointer events -> assert zero `RefCell` panic AND non-empty canvas pixels identical in object count after recovery.
-  - Automated Playwright tests verifying: `0 px²` HUD overlap across 4 viewports, `Q` descends in `FlyGlide`, `E` fires exactly once per keypress, Right-Drag rotates camera yaw/pitch, Sound & Clean View clickable on mobile, `100` map tile fetches + evictions keep JS heap flat, and changing a `.vibe` value updates live scene behavior without recompiling Rust.
+  - Automated Playwright tests verifying: `0 px²` HUD overlap across 4 viewports, `window.__webizenVibeHudLayout.engine === "vibescript-0.2"` + `<style id="webizen-vibe-stylesheet">`, `0` legacy `#native-v034-hud-layout`/`#webizen-v034r7-responsive` tags, `Q` descends in `FlyGlide`, `E` fires exactly once per keypress, Right-Drag rotates camera yaw/pitch, Sound & Clean View clickable on mobile, `100` map tile fetches + evictions keep JS heap flat, and changing a `.vibe` value updates live scene behavior without recompiling Rust.
   - **Gate `HG-1`:** Stop and present live WebGPU + WebGL2 + mobile screenshots for Timothy's review before moving to Wave 3 (or continue Wave 3 if pre-authorized).
 - **Pitfalls & Re-plan Triggers:** Check `ambient-encounters.vibe` and `site/realms/*.vibe` for any `ui_theme` omissions (4 of 7 realms currently lack `ui_theme`) and add explicit defaults rather than silent Rust fallbacks.
 
@@ -619,7 +622,7 @@ flowchart TD
 - **Verification (PowerShell 5.1):**
   - Run `data-pack-builder` for Cotter + 3 distinct Australian regions (Talbingo, Omeo 1834, Sydney, and/or Nullarbor) with zero `C:/github/` path usage.
   - Playwright multi-place test (`ENF-09`): assert clicking 4 distinct WGS84 pins loads 4 distinct DEM elevation profiles and distinct tile SHA-256 hashes, `0` external network requests pre-consent, `< 0.05 m` adjacent tile seam error, and `<= 2 cm` ground placement error.
-- **Track Split Note:** Engine GPU CDLOD wiring, activation of the 8 in-repo Cotter `.f32` tiles + `cotter-bend-roads.10d`, portable `data-pack-builder`, `gis_ingest.rs`, `inspector_dom.rs`/`world_events.rs` routing, and self-contained regional DEM test packs run in **Track A (Overnight Cloud)**. Any large local-only external ELVIS LiDAR/SLGA pack uploads exceeding repo limits finish in **Track B (Morning Local)**.
+- **Track Split Note:** Engine GPU CDLOD wiring, activation of the 8 in-repo Cotter `.f32` tiles + `cotter-bend-roads.10d`, portable `data-pack-builder`, `gis_ingest.rs`, `inspector_dom.rs`/`world_events.rs` routing, and self-contained regional DEM test packs run in **Track A (Overnight Cloud)**. Any large local-only external ELVIS LiDAR/SLGA pack uploads exceeding repo limits finish in **Track B (Morning Local)**. All new consent/inspector/GIS UI added in Waves 3–5A (`SOTA-07`–`SOTA-14A`) MUST be styled and laid out in VibeScript `.vibe` (`REQ-CORE-07`, `ENF-13`), zero Rust `const CSS` blobs or `@media` hacks.
 - **Pitfalls & Re-plan Triggers:** Check external GIS rate limits/CORS before fetching; cache downloaded open-data sources locally with explicit attribution/licence manifests (`source-asset-licensing.n3`) so builds remain reproducible offline.
 
 ---
@@ -800,7 +803,7 @@ flowchart TD
 
 ## 3. Complete Requirement & Defect Traceability Matrix
 
-### 3.1 Master Requirements (`REQ-*`, 37/37 Covered)
+### 3.1 Master Requirements (`REQ-*`, 38/38 Covered)
 
 | Requirement ID | Primary Closing Packet(s) | Acceptance Gate |
 |---|---|---|
@@ -810,6 +813,7 @@ flowchart TD
 | `REQ-CORE-04` | `SOTA-05`, `SOTA-06`, `SOTA-10`, `SOTA-14A` | Gate 4, 5 |
 | `REQ-CORE-05` | `SOTA-05`, `SOTA-07`, `SOTA-14A` | Gate 2, 4 |
 | `REQ-CORE-06` | `SOTA-14A` (isolated Chora boundary enforced throughout) | Gate 6 |
+| `REQ-CORE-07` | `SOTA-05`, `SOTA-07`–`SOTA-14A` (`ENF-13` enforced across all new UI) | Gate 1, 2 |
 | `REQ-EARTH-01` | `SOTA-01D`, `SOTA-06` | Gate 4 |
 | `REQ-EARTH-02` | `SOTA-01C`, `SOTA-01D`, `SOTA-02B`, `SOTA-06`, `SOTA-07` | Gate 4 |
 | `REQ-EARTH-03` | `SOTA-02B`, `SOTA-07` | Gate 4 |

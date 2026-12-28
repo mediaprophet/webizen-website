@@ -131,11 +131,25 @@ pub(super) struct MapFeature {
     pub(super) priority: u8,
 }
 
+use wasm_bindgen::closure::Closure;
+
 pub(super) struct TileEntry {
     pub(super) img: HtmlImageElement,
+    pub(super) onload: Option<Closure<dyn FnMut()>>,
+    pub(super) onerror: Option<Closure<dyn FnMut()>>,
     pub(super) ready: bool,
     pub(super) failed: bool,
     pub(super) last_used: u64,
+}
+
+impl Drop for TileEntry {
+    fn drop(&mut self) {
+        self.img.set_onload(None);
+        self.img.set_onerror(None);
+        // Drop JS closures cleanly after detaching handlers from the element.
+        let _ = self.onload.take();
+        let _ = self.onerror.take();
+    }
 }
 
 pub(super) struct AusMapState {
@@ -165,6 +179,8 @@ pub(super) struct AusMapState {
     pub(super) features: Vec<MapFeature>,
     pub(super) biomes: Vec<RawBiome>,
     pub(super) tiles: BTreeMap<String, TileEntry>,
+    pub(super) tile_failures: u32,
+    pub(super) offline_tiles: bool,
     pub(super) tick: u64,
 }
 
@@ -198,6 +214,8 @@ impl Default for AusMapState {
             features,
             biomes: default_biomes(),
             tiles: BTreeMap::new(),
+            tile_failures: 0,
+            offline_tiles: false,
             tick: 1,
         }
     }

@@ -2,7 +2,7 @@
   "schema": "webizen.native-world-build/v1",
   "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
   "binding_generator": "wasm-bindgen 0.2.129",
-  "binding_generator_sha256": "b7cc5e9282c004b725a38748586449f961137ab733f4fa8e1b6e4ee864d8a771",
+  "binding_generator_sha256": "fb59da714982a04273e9e4b09a85e523e5dd04de35b1a4a8b1641785ee7a71cf",
   "source_files": [
     {
       "path": "native/crates/webizen-cartridge/src/asset_table.rs",
@@ -18,7 +18,7 @@
     },
     {
       "path": "native/crates/webizen-cartridge/src/lib.rs",
-      "sha256": "1dee963bd37c747f6d2b923dad91916d79f23dfec2ecb52338c6e88c8df46646"
+      "sha256": "a3dca21e855a5582d2787ace3b6638aa02ab199d8c8dffe4787770d19f94ee9a"
     },
     {
       "path": "native/crates/webizen-cartridge/src/manifest.rs",
@@ -86,7 +86,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/lib.rs",
-      "sha256": "42f1c21a1093bf860434f9d0c8c109a1205abe4a619d225b4b7e380268e66730"
+      "sha256": "c60607b703f5a9fb1d1239ba8b05a2abbfaf5dce4a3803e3e9e88f5c7ca85b9a"
     },
     {
       "path": "native/crates/webizen-kinematics/src/propulsion.rs",
@@ -182,7 +182,7 @@
     },
     {
       "path": "native/crates/webizen-plenum/src/lib.rs",
-      "sha256": "e4a8c4dc9de4f0e547248545c4ac3a25efb6163ed2cc9bc70fb34cbc7e026aa1"
+      "sha256": "5dadffe7f28043dd666158763191023404727e5c22b798ffd7a34712eae32699"
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_render_governor/governor.rs",
@@ -242,11 +242,11 @@
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_world_expansion/tests.rs",
-      "sha256": "6301b47b2aebb63e86ce0bf14b7c296f5463298d6211ffe3c991e482f6f8e7b9"
+      "sha256": "e7b01db5af6987815eecb4082929929eb63e05cefc548b0d5f7a90fd231f716f"
     },
     {
       "path": "native/data-pack-builder/main.rs",
-      "sha256": "485fbdd8a36fb345cec42d56301b9576a144ef7102d5b175f0550a42170d0d9f"
+      "sha256": "1c500d655be3ad604cb3b8e6b7c621e98dbc6fbe05317b35cff8602e82c1dca1"
     },
     {
       "path": "native/data-pack-builder/native_adapter_support.rs",
@@ -274,7 +274,7 @@
     },
     {
       "path": "native/world-host/examples/fauna_skl1_rigger/main.rs",
-      "sha256": "7908b07b56ba91df49c2831f73ad60734819a73e41a8e7854b88250c53560597"
+      "sha256": "fdf5448c794e56266c1a9a59649b74b719214f4533922409a3b677db0e2e42c2"
     },
     {
       "path": "native/world-host/examples/fauna_skl1_rigger/rig_math.rs",
@@ -282,7 +282,15 @@
     },
     {
       "path": "native/world-host/examples/plenum_batch_seal.rs",
-      "sha256": "2fce51b24b5b3a1c80d5a42f6b243b204f91af9bfd84554a772efa95a05e8af8"
+      "sha256": "f97175f38e451d2d2f6d7b0d01dc051d448564b42769e6a708d71fe6c1becf59"
+    },
+    {
+      "path": "native/world-host/src/bin/sign_runtime_identity.rs",
+      "sha256": "ec62b2fe5c57ba477f69709404d74cfb9ba32cc58ad3e6eb33ce580a5f86eb3e"
+    },
+    {
+      "path": "native/world-host/src/boot_policy.rs",
+      "sha256": "a84cc56281cca100d61addc56e9edd211eff795088e381c47576c94c6424fb00"
     },
     {
       "path": "native/world-host/src/cartridge_bridge.rs",
@@ -294,7 +302,7 @@
     },
     {
       "path": "native/world-host/src/lib.rs",
-      "sha256": "c3201b6616b42cb1d169a111097d598af359eb02771ff6b62038a1a18312ac94"
+      "sha256": "d15c614db77e15cfe0b525c01b074ac7c0802031b806a249e341b610b4fb75b5"
     },
     {
       "path": "native/world-host/src/native_accelerator.rs",
@@ -314,7 +322,7 @@
     },
     {
       "path": "native/world-host/src/policy_tests.rs",
-      "sha256": "6589df4ed9871af62362fe8b6efa4ef093f93191fb4dfbaf23ccc0791f420c11"
+      "sha256": "a301b00190c634f0f33d45d27ad844ae0578dbb668902736b980088414e1805c"
     },
     {
       "path": "native/world-host/src/port_4242_bridge.rs",
@@ -334,7 +342,7 @@
     },
     {
       "path": "native/world-host/src/qecp_signatures/alg.rs",
-      "sha256": "f0e0a01924aa518bbdca332ef9c43fdf12447ad7cef347ed8b05579e56019d25"
+      "sha256": "bc10d9b56014735d735c9059971aa7bbc571119801b5fa53578354d8a408123f"
     },
     {
       "path": "native/world-host/src/qecp_signatures/helpers.rs",
@@ -342,19 +350,19 @@
     },
     {
       "path": "native/world-host/src/qecp_signatures/keypair.rs",
-      "sha256": "b390927bc7c175ba19d2ee3cb762df0dd25fd9dca8f4eb056989389d92d940f9"
+      "sha256": "9c3ea5116e7e0bc111ca08763e9d514cc04ce3b34f90ac57d39cc5297bf05649"
     },
     {
       "path": "native/world-host/src/qecp_signatures/mod.rs",
-      "sha256": "755a943b2b39d22842516c91d9de48901fdb634e64e475dd3c93d8a6170d1117"
+      "sha256": "9f073d852d34a7c285708a83cab21d7ebc15a6772683fd48731dbe7884bd7983"
     },
     {
       "path": "native/world-host/src/qecp_signatures/tests.rs",
-      "sha256": "8d54f30d4e555e4a55c468305019e61440d5b0a90d5e9559c01d25cbe1747e54"
+      "sha256": "5bb5b9f6733ee576e30b27792aab8508bfec52737647d207f2fd3dbad0150147"
     },
     {
       "path": "native/world-host/src/qecp_signatures/verify.rs",
-      "sha256": "a9f7edf91572120569e9a7362a8385c87ec0114e7ef5b96d8b2f3a5533fbe5ca"
+      "sha256": "1dda9b69f6761de72ff8fd83a84bc1b4342b38afddf2e23c0d59c51551f9f610"
     },
     {
       "path": "native/world-host/src/runtime/activity/mod.rs",
@@ -378,7 +386,7 @@
     },
     {
       "path": "native/world-host/src/runtime/admission/mod.rs",
-      "sha256": "fa02c2bd56210b66a564cd27cc7965c919eca2f8ae20812dbacea00e8bc28082"
+      "sha256": "09b43d2bd0ee51bbada994cbacce70adfad603a27dd2994caf4c210a569b772b"
     },
     {
       "path": "native/world-host/src/runtime/admission/tests.rs",
@@ -386,15 +394,19 @@
     },
     {
       "path": "native/world-host/src/runtime/admission/url.rs",
-      "sha256": "30252af3679c78e19b490f08642fd75093573473869b5cd406dd6704080de323"
+      "sha256": "c31e0946f0da622b636112cfd7872bf48765b44046891f57f20a600b3ce8be61"
     },
     {
       "path": "native/world-host/src/runtime/admission/verify.rs",
-      "sha256": "866fb44f898448adf07b9c3fec59a52baaee5c43d7b7032d76eb321dd8262971"
+      "sha256": "c60a9eca1cb1556bf521f83a5e906e4fc1fe4ce45c60e1467be6d65af284a916"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/adapter_limits.rs",
       "sha256": "761026ae9c961fe204d79b6bca4933098fee01628fb10d877013d317d4eb6e45"
+    },
+    {
+      "path": "native/world-host/src/runtime/anvil_output_guard/audio_worklet.rs",
+      "sha256": "77de14f5675031957b3df6ebfda9cb68805042592c24b068d4fdf39a75f12a87"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/harding_channel.rs",
@@ -409,8 +421,12 @@
       "sha256": "122ffa8c18ee6f10be40354248f98378264a50185037bd2a0b389f9750b4bd55"
     },
     {
+      "path": "native/world-host/src/runtime/anvil_output_guard/harding_readback.rs",
+      "sha256": "cb341cc4096fadf3d74bf6dea54518e7403bb0292269dbc073458573b945d49e"
+    },
+    {
       "path": "native/world-host/src/runtime/anvil_output_guard/mod.rs",
-      "sha256": "594a2f202793528a398e28fc914f2933fd531eaa8d95ceac2b33dbe7d9327cb6"
+      "sha256": "e6a59cf95d0c84fd730beeb9cfc75434ae4dc9112bed84dc5987c76700f5304b"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/morton_atlas.rs",
@@ -422,7 +438,7 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/profile.rs",
-      "sha256": "1ecf4d062e14bd743f05b003471e732cb66645a0c81aaed5b2a5fb79f5de8b5d"
+      "sha256": "1e61ad661e4a67e5ac257fe15b6bd9c40f4dedb57473d5cfcb4f4462445c590b"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/profile_select.rs",
@@ -430,11 +446,11 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/runtime_eval.rs",
-      "sha256": "07ea7bfd697f71dc7785c749183998ccfeb5b846069e5a1d1e1de4e7de1a1901"
+      "sha256": "811b840cb53c6345e413181217a9fcd1881981e6c6fb96669a5e5a6fb6db2252"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/runtime_state.rs",
-      "sha256": "cb6d98e06c4e32c2f4865fa380c6cc628d5926c5e62b133ad5ca09e341abf60b"
+      "sha256": "05328c89a62c90f1f322d407f0da3ef67548620d02b6884dee6b1d30083c200f"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/tests_harding.rs",
@@ -442,11 +458,11 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/tests_profile_atlas.rs",
-      "sha256": "882411a042abc7c568df8a908be953ba91120028f693717fbc3c9729d9abb728"
+      "sha256": "81edd1b93aabb9b7a63eaa2ac5beca5567ca2c68d31f76b4b0019b76b4c8ea12"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/wasm_portal_bridge.rs",
-      "sha256": "9a0aa53f8b4a843d6a7bc3c2cb5665902aed6192a3e971d6f256de9cefa15223"
+      "sha256": "356c9fced4a45923408ef23d32887e0db97a156b9c94464b025c488d87ffc07c"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/canvas_painter.rs",
@@ -490,31 +506,31 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map/tile_fetcher.rs",
-      "sha256": "7bc265b4dbb964e648a5e9bc52740ed3092f37416e0319c315d068ce34d201e8"
+      "sha256": "ab06c7547573082e9237dcd4ddedd0bfc9aba6dfa428a570ee75ce7003043c70"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/types.rs",
-      "sha256": "13ed542daf5fecf0dee5cf39c25a5de73f6aa02eb0905d9492f696cf5ca22103"
+      "sha256": "16e7206c27dc2b6f7b9a40ef8f043007d824f76485e85191c5d3d6aff52b95c8"
     },
     {
       "path": "native/world-host/src/runtime/boot/cartridge_boot.rs",
-      "sha256": "e9cdae877f861ff7a074c86b8e9de3bd33959a728c58353564e778b3303b3488"
+      "sha256": "5889823de70c8a41923264e9fd2428972b495419680302e58858599d46f12064"
     },
     {
       "path": "native/world-host/src/runtime/boot/mod.rs",
-      "sha256": "f138a4113b138f75c11408faf2949fa54ed4fd4b7b0da058c57efe423b7b5f77"
+      "sha256": "c819cd056c4ac3f0a4e35a88d4b713fe07361957b93758ee76489789a553bedc"
     },
     {
       "path": "native/world-host/src/runtime/boot/portal_init.rs",
-      "sha256": "08096556a1bb209e14bce53c5832fe696e2c5d769c90917c85095945af51bbaa"
+      "sha256": "59300047690235d9206234fe0581a96f27e717dd6fbe848cbac549332ad120eb"
     },
     {
       "path": "native/world-host/src/runtime/boot/q42_admit.rs",
-      "sha256": "4941596b977ede7194fff0a943daab70b8bf808b1c34d0abcb5bf7c2b19d964d"
+      "sha256": "10a14f98fc384251ac4925765c0c399253ab8e93902c7437eca6a79a3f30b44b"
     },
     {
       "path": "native/world-host/src/runtime/boot/static_scene_load.rs",
-      "sha256": "c6fcd02f98220e7d49577088b1526df00165b44531d08297ffb7abf8ee78c70a"
+      "sha256": "1d73fb75d2e6f574a7866ada6049667e3974e2ea343e3f17d7049032691cdbfb"
     },
     {
       "path": "native/world-host/src/runtime/boot/vibe_resolve.rs",
@@ -542,11 +558,11 @@
     },
     {
       "path": "native/world-host/src/runtime/cartridge_mount.rs",
-      "sha256": "5be4a5829b1d436caff5b472c52a9729ff54ea88d83237f78043fb58e0e91a39"
+      "sha256": "02d41001cc969296c63c42abaf6b554575cf7a27831a4c929fc04e5c1b2aaf3e"
     },
     {
       "path": "native/world-host/src/runtime/catalog/loader.rs",
-      "sha256": "c8ba90d03561e517ad5e8d4c50da9c2aa0c5daa1fdccfda8ce21c2ecb4fdd917"
+      "sha256": "3a322609cf64aeb18de5ac8f31ffb45b7f4fba7cfb63a56e460e80a805d80953"
     },
     {
       "path": "native/world-host/src/runtime/catalog/mod.rs",
@@ -642,7 +658,7 @@
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/lifecycle.rs",
-      "sha256": "768d85cf3a32cc59c522bb6800a3ebcb1aa7e4c04b3170bb3d31a6caa0cb6631"
+      "sha256": "1ab25feafd30b60a358a8b0caa42e4847b1e40089a1ca417b2febf5647d30c21"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/mod.rs",
@@ -650,7 +666,7 @@
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/state.rs",
-      "sha256": "c61170c6cf4f06a9111e4181b3c02c58ba8fa085580d5b6a4ad003ec6e7094db"
+      "sha256": "23e0aa99177c0c103d0756fffcab534ba6f78aba60e38047a5a737e4526538b2"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/svg.rs",
@@ -658,7 +674,7 @@
     },
     {
       "path": "native/world-host/src/runtime/drive_region.rs",
-      "sha256": "fbb2c79dcb6eaba39669774f906061f4e1ed023957758f9abbdd0092323220d9"
+      "sha256": "5bf155e234c2b4656961a3ee2b7c3c15a57ce3a98fcee54d2ccacf9ac0bd82ce"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/cdn.rs",
@@ -674,7 +690,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/loader_mesh.rs",
-      "sha256": "79e59ec219b601d99fa8926880ae1e06375c0b1b46a892bcb532e5f7fc5f3222"
+      "sha256": "a1e984f9a7e0d4db4e5d397c121a7498f568529ee5c4ac676f424962c9efd6d8"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/loader_pack.rs",
@@ -714,7 +730,7 @@
     },
     {
       "path": "native/world-host/src/runtime/epistemic_grid/tests.rs",
-      "sha256": "e5185d44bb583c54cee591b4d198930979704a27d2e493b1a0ec8b80644403f3"
+      "sha256": "9fc76f29ac47afe34fb0ea7e0f777face8686a24e08740b95fca73ffcee9dcc5"
     },
     {
       "path": "native/world-host/src/runtime/ewm_jobs.rs",
@@ -750,7 +766,7 @@
     },
     {
       "path": "native/world-host/src/runtime/frame_loop.rs",
-      "sha256": "90c3e453bedec170cf64cf50f387f576fb2ca44c9ab9f1c1bff9bc515a807f98"
+      "sha256": "d91e1dfa3358fb606ca8449a67e01f317d50166e9d50e5bde5c29240c001237b"
     },
     {
       "path": "native/world-host/src/runtime/frame_telemetry.rs",
@@ -758,7 +774,7 @@
     },
     {
       "path": "native/world-host/src/runtime/gis_ingest.rs",
-      "sha256": "c53f6ee7a3667dd117a6ee4e97573c76ac7a5eab4fda9490c7b8855a896dc239"
+      "sha256": "9ad41826307d19f68e87841a876b48f513a35160cb78faa913b7f51af770b21f"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/corridor.rs",
@@ -766,15 +782,15 @@
     },
     {
       "path": "native/world-host/src/runtime/gis_join/mod.rs",
-      "sha256": "67436bbc91d550d2c2b5bafc0b17fcfe93712b88e77fb49cbcae5e76bccbe009"
+      "sha256": "6e1ec555e682199ae600ebff518482cff9e024c72487c752ab4e989b20005b63"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/query.rs",
-      "sha256": "2287fdc5374c0e6f5d5de6e4940ebb42311ed3b119a01cdd87418d341141751e"
+      "sha256": "bfe2305dc8fb6029ed173b0d4bf9627eb0f3222fe1614ed39d469f8441c514bf"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/tests.rs",
-      "sha256": "b99eb2771687b85c032ef2662fe8f0a394b3ab40c07612050c9251f23d2ba961"
+      "sha256": "eac78113e0451b9d7db461e087aa14c589c00f5e5bc1e4c97f52e41aeb07ce33"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/tile_ring.rs",
@@ -790,19 +806,19 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/device_tier.rs",
-      "sha256": "d7ec29e83799712ecca95b8be52d44f10e756e9e6e89b76caf9996f0b6686375"
+      "sha256": "514f3fe9f75d77475a8aa1775318e24610b8ca49c1c730cb9238a9b8bbd48e96"
     },
     {
       "path": "native/world-host/src/runtime/graphics/dpr_viewport.rs",
-      "sha256": "3bbe209e47216c466b86a6042dfde45a41e9e2a98be33cd66dde6e920acff1ca"
+      "sha256": "037bd9ff04147704808b2e08eecc58573ae2db30aa1c725ddb5b437633c05be0"
     },
     {
       "path": "native/world-host/src/runtime/graphics/init.rs",
-      "sha256": "650a326a915c8768b809d68c02af385c3eca7a5c9f8e325a83a223a024439f83"
+      "sha256": "95187f6ea7ce6c92db08c22cd39928a8d9d50f8d147c23a797f247f85a012ba5"
     },
     {
       "path": "native/world-host/src/runtime/graphics/mod.rs",
-      "sha256": "9cb760caa1f5c1b6e47dce643d5e9b180c3a8cf9d56fc2d4e5569811035289da"
+      "sha256": "8d5c2d39a0487f25da554d3eb09a8d2cda8ad4daf0579f746f6a28ff70c0f605"
     },
     {
       "path": "native/world-host/src/runtime/graphics/probe.rs",
@@ -814,7 +830,7 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/telemetry_wasm.rs",
-      "sha256": "04e5d742623a311f1ba84d36c62d342ae9b76e6c7a096abc289ec01e5c57b913"
+      "sha256": "13e8354790964a1dc8753cdff64b3e89bc2dfe8c5ee453817c8fcb9be915db12"
     },
     {
       "path": "native/world-host/src/runtime/graphics/tests.rs",
@@ -830,7 +846,7 @@
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/drawer.rs",
-      "sha256": "427279c501196d7d40c1a5647f536df74eebb71476a234f3d3aa384d0b10eb12"
+      "sha256": "e8c8c166b3a3e41a324ac0508d5090a0374b36d3cf43c3f9c9cfafbe1219a9c3"
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/fallback_exhibits.rs",
@@ -842,7 +858,7 @@
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/navigator.rs",
-      "sha256": "578213e695ec51f5a6bddffc1c957bdadd9b49781144504a7e3c384dfb90385a"
+      "sha256": "76cd5cfb77bb12815307ae86c22d9e2ebb837f2bc75fb7ca26a58f022d3fa0c9"
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/story_loader.rs",
@@ -866,7 +882,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/live_runtime.rs",
-      "sha256": "e621a1beb8adec8b872404f1a105624d055bbaebc889ef5abd11b98372823c7a"
+      "sha256": "beddd4e0bb402bba374ad4547bd9a5549ba60dd3576495b95a3890a8cdc26f02"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/live_seed.rs",
@@ -874,7 +890,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/mod.rs",
-      "sha256": "3468e2630c799f62678bbd7a9283c60f7305184d7f5219846813d0230b164cf3"
+      "sha256": "4cebaf8f1dd940e1f8cf47888b61848f7b96b6163838a87818048a46dd1db0bd"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/rdf_parse.rs",
@@ -894,7 +910,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/tests_vibe_live.rs",
-      "sha256": "d69eac4b272e2654f84b7f9943cf666a4e5c47e873f56c9a892ef060d505a62a"
+      "sha256": "ed8d3a672ad068992f74b78392334c1c6b3ea4e2d83c5b49b86da2a1c73e43bd"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/tests_world.rs",
@@ -910,7 +926,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/world.rs",
-      "sha256": "242ab208e86d2b841eecaae1d6461cdf50ff780cf6cc8ddefe22686f9641450f"
+      "sha256": "89496efb0cd046e5884d67617d6721f5398e8066083a0c22c197d1292c46c120"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/world_dynamics.rs",
@@ -922,7 +938,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/entity_mount.rs",
-      "sha256": "f44f4d138c16cbd029e708c7ee11e36d5aed1423e754211974fb9ef756cb5dc9"
+      "sha256": "cd4e5319666baca6f31165d76565fe838d429d3b7f750b39039d7bda801059c0"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/http_streamer.rs",
@@ -962,7 +978,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/zone_streamer.rs",
-      "sha256": "029aa600f7fd76ef487b5f85aa3b3cd96e22bbcf10c41ef25ef3974b2e1ce401"
+      "sha256": "e51d196ec52db178b453e9271d714cf0e3142880d2eb04bc448197aad6a001d4"
     },
     {
       "path": "native/world-host/src/runtime/http_fetch.rs",
@@ -986,7 +1002,7 @@
     },
     {
       "path": "native/world-host/src/runtime/input/keyboard.rs",
-      "sha256": "da2d5f567ddc0cd4c73867b7e879551205ce77fc38c3881fd91b5fa240e84303"
+      "sha256": "58fd5473bbb29bf560002ce8a6009c7e1f8d9a6f6d8b34b6ab115d346e306ffb"
     },
     {
       "path": "native/world-host/src/runtime/input/mod.rs",
@@ -998,7 +1014,7 @@
     },
     {
       "path": "native/world-host/src/runtime/input/pointer.rs",
-      "sha256": "1f0701e21735fef461d15d42bea6c3b91e9bd61ff2499ceb70d49e2d51380bef"
+      "sha256": "61a6e8161cd7e719560bcc36533a863fa8063c38c87a989ad35bb0a56cc4563e"
     },
     {
       "path": "native/world-host/src/runtime/instances/epoch.rs",
@@ -1006,15 +1022,15 @@
     },
     {
       "path": "native/world-host/src/runtime/instances/mod.rs",
-      "sha256": "6fcc701a86be81232b73870188960bbbcfdc1681ec593f15d9e2fac6c3496855"
+      "sha256": "b64e9190f097ee4499e096a01b183c97563337cca19d9ac262deb88458d28712"
     },
     {
       "path": "native/world-host/src/runtime/instances/portal_bind.rs",
-      "sha256": "f501ad43d035cce9cf17137012860043fb5d91a1667ff0e986a755e19771ac87"
+      "sha256": "4f5b52c38b816d543cce2cdc4c1faa1ea6551cda76f79e289d069100ec7c9cc5"
     },
     {
       "path": "native/world-host/src/runtime/instances/portal_fast.rs",
-      "sha256": "b4288ec239341bbe4a49baf35b1fb70d4a7b0469235d83a97b1f89a756cb763f"
+      "sha256": "fd78c2efa5861fa105ab15bff685d85faa96e9bd9cc43e2e6f3a696209e4637b"
     },
     {
       "path": "native/world-host/src/runtime/instances/slope_root.rs",
@@ -1026,7 +1042,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instances/tests.rs",
-      "sha256": "e971af306910ddb87f43b6495c4e37e3c5bfd069cd3b5001dd460a9cc092900f"
+      "sha256": "eb4153db0b0079da63cb5c83e1dd9824747677ab98bc6ca8852b9e45c386800a"
     },
     {
       "path": "native/world-host/src/runtime/instances/types.rs",
@@ -1182,7 +1198,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/tour_atmosphere.rs",
-      "sha256": "a2981b4be338e66e178ed047128f52e081189efcab2238ba6af86d0bdbf187f7"
+      "sha256": "86f846f8ac7a0ecef40472a50e58c4472f29a16c2cd3e47c8cfc6e1cd1404631"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/vocalization.rs",
@@ -1218,7 +1234,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/story_studio_hud.rs",
-      "sha256": "e3fff98a68d3ea02a4353c73ed9fa382eb1eeceb38666f3b909be698bbdb82df"
+      "sha256": "40a1aa748337fba5bd443fbddb0247d7d6591ee192768dde4323304664917e51"
     },
     {
       "path": "native/world-host/src/runtime/instruments/wesl_forge_hud.rs",
@@ -1266,7 +1282,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/mod.rs",
-      "sha256": "adfb95952368d3e9371e720b7ac1eab2cde003e88d7c38d13fc47260d9641a30"
+      "sha256": "5de053696a6bcde5833cf264c2feb30f587b5aa041ec6c54888605321693fddc"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/state.rs",
@@ -1278,11 +1294,11 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_core.rs",
-      "sha256": "02e57fa076fc63c880682ecf85cfc99108206527d5fe1024b22044da60b959ac"
+      "sha256": "02cb466fecec8155129d211bf8e8016eb77a32903fa63e22eab65cf1d43096cf"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_terrain.rs",
-      "sha256": "e489d88163d4eaebd3952196994febd5b0775ecb1a7bdf5bcfe4061dbea5bd28"
+      "sha256": "353ff3dc2a8c9b9431db5b932ea1bf6ec9fbce19fb7a46fe402488a651661d57"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tick.rs",
@@ -1302,7 +1318,7 @@
     },
     {
       "path": "native/world-host/src/runtime/macros/live.rs",
-      "sha256": "cf6f8e110737d5516579365cf072cb8f84d9a0b8dc6b940198fab91cbbc9fd51"
+      "sha256": "f88780419fc14de24e9011cc97635df1c51539eb591fe9c5c50d656fa27ac818"
     },
     {
       "path": "native/world-host/src/runtime/macros/loader.rs",
@@ -1310,7 +1326,7 @@
     },
     {
       "path": "native/world-host/src/runtime/macros/mod.rs",
-      "sha256": "e0b10c9c02d0352f88c870fa8e61dd5814c396dfc08b43ed2126b3cbab080ffb"
+      "sha256": "9888b7e084b2dc291f3d1bc2e5ca488041b106c2e091fd852f529520191a01c8"
     },
     {
       "path": "native/world-host/src/runtime/macros/steer.rs",
@@ -1318,11 +1334,11 @@
     },
     {
       "path": "native/world-host/src/runtime/macros/tests.rs",
-      "sha256": "133cdb7f88806463d5e9b069db5f903e07365a2fb28ed7d839015bd999cb091c"
+      "sha256": "c633182323f8fb7d1e06d8261fbaac5155418a053fb0f8dd76291ccb3df27731"
     },
     {
       "path": "native/world-host/src/runtime/macros/triggers.rs",
-      "sha256": "da5b5e0b7834c9d0b337a7c11424095364e59bab03597ee718db8e312a1af07f"
+      "sha256": "ae2e7db4dad01c67bc6734bcd6ce7794a5b114b80b0b6572c7c9f608e62de006"
     },
     {
       "path": "native/world-host/src/runtime/macros/types.rs",
@@ -1330,11 +1346,11 @@
     },
     {
       "path": "native/world-host/src/runtime/mod.rs",
-      "sha256": "709f7a2d3bb68ea12aa5504e40453f831857dd77593ec193228db7f6ab3e48ec"
+      "sha256": "2b6e6f462633d6155df5ac2edeafaa4caf6f1f94ee30a30f01f695540c903d43"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/colocated.rs",
-      "sha256": "5829481a1e4d9c9c741d79df1bbf393ca131a7c4f53a35a30c1f5c9b21f91e9e"
+      "sha256": "a90a5d8a790ec06853be6743c4cc6a769576996b1f6d7396be51806e8707b4cf"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/compass.rs",
@@ -1350,11 +1366,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tests_compass.rs",
-      "sha256": "eada23080f81d71e2115645fc90a5a267ca61a91cc1aac46c96dd6847456f33e"
+      "sha256": "4b13d5e2132581fd9ec941daa14807fb999dc46382347274146e87a4d1e88cfd"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tests_core.rs",
-      "sha256": "43f57b391e979edcc902126e5722315706acf5a8c49654a22efd02c4027da182"
+      "sha256": "755f7ff464fe453693ca86f83ed02f4e6508966ab1a25551c9cd2a4efb4e3ba1"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tree.rs",
@@ -1394,7 +1410,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/celestial_placements.rs",
-      "sha256": "e9cbf308ab7f73036e98e324a6fcb936d7529b29d0e0993ef638d2d894e258cd"
+      "sha256": "f6d43d9d004d7ef246abfd40f6fcfe66fd76dcc9214a86ddd8ccff1316f3263a"
     },
     {
       "path": "native/world-host/src/runtime/play/celestial_stream.rs",
@@ -1402,11 +1418,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/character_placement.rs",
-      "sha256": "0f1f5962937a508f72db9bea40396865aba5cc74c7cf187e90eb0142dd76b549"
+      "sha256": "8938be26df5407583ae6f67b52ebd8d1fc42fe96370431e8350147818bc1faf9"
     },
     {
       "path": "native/world-host/src/runtime/play/convertible_craft_placements.rs",
-      "sha256": "14a989af87c1f864f178c15f8170d913b6f63d5d39b5b3bc237823d6456d4397"
+      "sha256": "4578c6f5b2fa2489693974ae352ffd5f6f59819cf68f1b3dcc75762ec0ba2b14"
     },
     {
       "path": "native/world-host/src/runtime/play/craft_flight.rs",
@@ -1438,7 +1454,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/keyboard_dispatch.rs",
-      "sha256": "a4ad051a22a84680b401228ae4f2526d46f7f20b66cd78ffa562ff453d2ea24b"
+      "sha256": "c122aea7128296b64cd050031b71f4163b9706570ffecad0dbf96d89b9630513"
     },
     {
       "path": "native/world-host/src/runtime/play/lights_sync.rs",
@@ -1466,7 +1482,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/place_relocation.rs",
-      "sha256": "653fd91ab547983e5aa2e6d675523fc97c3006ba32986228f46069501c2fe85d"
+      "sha256": "854b0ed3ac0cfaf86aa9becd5c0495fe6511e0b7db73413598757ef4a8dcb6bc"
     },
     {
       "path": "native/world-host/src/runtime/play/play_mode_ui.rs",
@@ -1482,19 +1498,19 @@
     },
     {
       "path": "native/world-host/src/runtime/play/space_camp_camera.rs",
-      "sha256": "965917be4ae7d27f7a9babb2d600e21721e10d5e8efe07581f5ac9512f24288c"
+      "sha256": "3897e70c859e8d10e8d65b0ce53991167d2ad6700f8dfb4f09b9d598ef65c5db"
     },
     {
       "path": "native/world-host/src/runtime/play/space_camp_terrestrial.rs",
-      "sha256": "209c2a842516992f875fba1df805c08a9f68fef47837446aa66507d91cea651b"
+      "sha256": "7de34f87ba9ff2455650c8746ca3df338210bb21e85092d0fea6b9acce815048"
     },
     {
       "path": "native/world-host/src/runtime/play/space_placements.rs",
-      "sha256": "4b5eafa10d449c800e2f4da464ccbadeff95ba1ddf16b9fd8180eea1e70d46cd"
+      "sha256": "11210136a622cb4b47a8b474c4ae3532b38004e32b7e4dc73a47f9e3d152ab90"
     },
     {
       "path": "native/world-host/src/runtime/play/state.rs",
-      "sha256": "d3133f3993ac48ee368b8fb2757170374c5f6f660f12a5434e65ac6511238acd"
+      "sha256": "e6bf094fbdc174b5ecb69cda1eacfcc1e144684ad2d44b85ee3d506e17a32ba0"
     },
     {
       "path": "native/world-host/src/runtime/play/telemetry_bridge.rs",
@@ -1514,7 +1530,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicle_placements.rs",
-      "sha256": "e58f562210622ad4ab059760968a88bc5ddf8fb2c6ad3ae3a2f990b1953ebc34"
+      "sha256": "9d70fbf9367cf583e6bd876f97e81f014b5eb7749782ca7122ad0bd0fc6fc5e4"
     },
     {
       "path": "native/world-host/src/runtime/play/wildlife_habitat.rs",
@@ -1606,7 +1622,7 @@
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler/policy.rs",
-      "sha256": "60d9db6304006e4d1d99437d8803f525673eb128568b496d95777d18c4b0616a"
+      "sha256": "7a295a1e134daa901e986c32e48c90c416ddfc0ce264ea5b782c8a7598d29ce5"
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler/scheduler.rs",
@@ -1614,11 +1630,11 @@
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler/tests.rs",
-      "sha256": "2ad8b05a3976c042fb82eec3e280fca151c8929e2fc406c2eeac9062829ad55d"
+      "sha256": "e59345f6bb42d9e71279518b32b639ed4079f3005899cdaf8b12c6ddd4c8baae"
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/hud.rs",
-      "sha256": "ca5f1cd362e88a540bd4326a0825a81a04f34b0a560bcf955042e8d2c04ec8c2"
+      "sha256": "036c56bf51e0a782be006a468e7c6c3fd6216fee1d17badcff7dca4c11c0a1cf"
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/mod.rs",
@@ -1626,7 +1642,7 @@
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/n3_export.rs",
-      "sha256": "3eef937786b12d85e5de7d0c97897732bd4249ea3295fa80adda1f1bf4814bee"
+      "sha256": "f8db2dd7323550939272a401b788ed10699a93f68f763bb42d97a4cd84e43c81"
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/tests.rs",
@@ -1634,7 +1650,7 @@
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/timeline.rs",
-      "sha256": "e1769f14d3c25fd0ccc48d12c6cc7656f84a1b545673d738713bd3157f696ccb"
+      "sha256": "cc3928c5c8cd1b1920fb0f0e91f5186ae294788c7622d2e80d70eb4727c919a0"
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/types.rs",
@@ -1642,7 +1658,7 @@
     },
     {
       "path": "native/world-host/src/runtime/recovery.rs",
-      "sha256": "6eb18e40439149925e4b2c2863574f744687ac80dca0bf489363e298ff854999"
+      "sha256": "8d05e9c4873fbb7e256bc7c8d6ba29296d2840f34784b73cf6ed17df1978d3a1"
     },
     {
       "path": "native/world-host/src/runtime/scene_q42.rs",
@@ -1666,7 +1682,7 @@
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/mod.rs",
-      "sha256": "c58ee85cea25a676545a2ebd6d2fd2a22b5720e4b06a548d73d8d04c5a82c713"
+      "sha256": "b73170793369c85594449efebecc8d173a7cbc7a0b3796f0e4aa594972deb9b5"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/session.rs",
@@ -1674,11 +1690,11 @@
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/tests.rs",
-      "sha256": "e65d928a13a12f0c1f812fe05cc20afdaaf301c0ceffca9a93134cb612447cab"
+      "sha256": "3735f576f8e21a47c0be9985ea5dd1c6104ae9ef8a563821332ea7bcbbfbb633"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/world_bridge.rs",
-      "sha256": "a150fad761bbef52d58e2ca22089ed5886a2b72230e69e0b50ea5c98d4dd29ea"
+      "sha256": "f925a90f12b42daca329df2fc41d3a62ec44c2419a2efb69b271dd29ad850e60"
     },
     {
       "path": "native/world-host/src/runtime/stream/admit_fetch.rs",
@@ -1694,11 +1710,11 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_fetch.rs",
-      "sha256": "6737da7e64faaef5ef101670b30a505afe00a6c80a97fe984578096ce363da98"
+      "sha256": "1118b822918b59243b76e8a6f4ee32cb809443e93b9dbc6d844e04774412ff31"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_loop.rs",
-      "sha256": "471012c4379d01a782d9fa9c8a0bd4af39c3db79e417ac83497c54405aafcd27"
+      "sha256": "1bd8b272d6faff92ea3f8008733eab274f9f278d48700edfeb0c48332b6372be"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_plan.rs",
@@ -1706,11 +1722,11 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_rhizo.rs",
-      "sha256": "75866c58b2a4126466126244f8cc4035000f3a51930613e6b63959d426988c27"
+      "sha256": "b745e5979f8563ecedb30ddc44a20a9944c49c989a5309a8d420a75c83fb8fb2"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_setup.rs",
-      "sha256": "2b2e4d41e302145b4040959b2ae713a454f9da4744db42fc086def33a682881e"
+      "sha256": "f228bcec715dd67b61a8466d10919eef2969fab9041d6026c846658b0ec61e69"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_snapshot.rs",
@@ -1718,15 +1734,15 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_upload.rs",
-      "sha256": "7374ba995f066eb6ecf56c4e7fc37176683f5fad82e46a19eddcc76d51632b12"
+      "sha256": "40663f6822ce1f77d9f2a90924ee79083a70dad1cde2ef7c2b4e55f461048695"
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint.rs",
-      "sha256": "6eebe1f55d65b90c2b74093d2f93eb4736b05d17e2b14eb8cda54499d5eb3cfd"
+      "sha256": "515e9818b8f48fef914350dd5e21368cee40ccf49bd70e245398695336677a3d"
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint_extras.rs",
-      "sha256": "a37f265620bd38e5928b465fbec2577b5ef4216828eb7151f7b6df0bd2a820aa"
+      "sha256": "caa40bf04a1de956960d30a1b0280be22164f34abcd27a399551a91a5a5e1a04"
     },
     {
       "path": "native/world-host/src/runtime/stream/flag.rs",
@@ -1734,11 +1750,11 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/hooks.rs",
-      "sha256": "7bb55939f1b3fb564714cfc2eb3fdfb8b91f7906ceec0194db7da51ae2f169f0"
+      "sha256": "9fcd7f8e54420903c607f966f9530d9ff675b60b3a2e37cdd0b56412a057254c"
     },
     {
       "path": "native/world-host/src/runtime/stream/mod.rs",
-      "sha256": "a07ad0b5661280dfd9446612ccb0a177b442d12ad80eaef8e042c320794b031e"
+      "sha256": "d6eeabea0b8add88b4f61fe6cfbf11b0a73d84ec559a49c75c926a0294f71373"
     },
     {
       "path": "native/world-host/src/runtime/stream/rdf.rs",
@@ -1761,8 +1777,12 @@
       "sha256": "270f9126778f7243b59e8b5c70472d8c0a52c65e555306fdee28e5256656c420"
     },
     {
+      "path": "native/world-host/src/runtime/stream/slot_sync.rs",
+      "sha256": "e2f1a14fc2ac119faf47a0b008861ba451885add5aa179bd99662618fdfe2257"
+    },
+    {
       "path": "native/world-host/src/runtime/stream/species_lod.rs",
-      "sha256": "3b571e69d556d8862253e0eb2cc62bc11417f13647af3121cc0381bf3477a832"
+      "sha256": "179b2373c9e4de0c118643e94991d532b2ca16758869720e9c6337ae6c3d9af8"
     },
     {
       "path": "native/world-host/src/runtime/stream/tests.rs",
@@ -1793,16 +1813,20 @@
       "sha256": "6d4a97d6d70e2b3253bbe0f8be1aa1331e2dc9f4e1dd0585db6b454fba0d6b4f"
     },
     {
+      "path": "native/world-host/src/runtime/stream/worker_bridge.rs",
+      "sha256": "b24c7977a07b41feb9f376104a722636477626040e771bd0243b1cfd0b4e7f71"
+    },
+    {
       "path": "native/world-host/src/runtime/terrain_bvh.rs",
       "sha256": "ae02476d5a48de0ea15fd9769d0aee00cd3e84f001afebf36f4b120384bf2aa3"
     },
     {
       "path": "native/world-host/src/runtime/terrain_grid.rs",
-      "sha256": "d4660497f6fd007944671f575db4caa005efca1d838307525ebad10c96b137fb"
+      "sha256": "d6497d9201089c2d98f64ddef03d3ab471c04f48a50766e97b3329e083cdeeec"
     },
     {
       "path": "native/world-host/src/runtime/textures/fetch.rs",
-      "sha256": "462e504ade462cbddae16533d1b68db1bf1e7761074ddc20a18d578078dba5a6"
+      "sha256": "d85c88e82c3bf07fecc67359dd06b019d5b82dac8ce5f449450da9d5e76d6155"
     },
     {
       "path": "native/world-host/src/runtime/textures/mod.rs",
@@ -1862,7 +1886,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/controls.rs",
-      "sha256": "130567f24728d4ae1b252de58c9ef4eb83006ede297305d2a03811cc3872c4a8"
+      "sha256": "fa173bebfa6ffe418e38dc8431bebb1ee3f865d6ef2e7ca5976dbb10cf76a3f7"
     },
     {
       "path": "native/world-host/src/runtime/ui/dash_phone.rs",
@@ -1882,11 +1906,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/events_sky.rs",
-      "sha256": "b0bb0bee0b0e69a80347cda7e2577d9f27979464be0caa7f9af6f7ebe416a090"
+      "sha256": "12cccc08466235661a57cf80750951a8bcfda89c0075282f141e736957a8d6c2"
     },
     {
       "path": "native/world-host/src/runtime/ui/explore_hud.rs",
-      "sha256": "0309768fcacdd5eb4de45861257aa3b0db2df57793ab731e5980e2478d56f019"
+      "sha256": "e92a9cd13d35fdc85bd4439b4dbf88978b256fd1083f250157667399881c3cf9"
     },
     {
       "path": "native/world-host/src/runtime/ui/field_guide_drawer.rs",
@@ -1894,19 +1918,19 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/help_hud.rs",
-      "sha256": "625299777033c1e7555e1a794e928b717a527d93ccd505a78543247ceba20c4c"
+      "sha256": "2a5fe5b3b408cee42fbe0c77eb1f08b053231887468edc1bf26fce49689ab19e"
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_listeners.rs",
-      "sha256": "858088a2f1421fe7ac8d1d9e3ab02c9a1f6e6867328c1773474aabbad7bf1167"
+      "sha256": "f479ef7ee4c9f33d3affe3516eb66baff8dbb40466d7d32108ffd460252f173b"
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_styles.rs",
-      "sha256": "383df780e1742fcb37f7d8bc40411252e875a089dbb06a8ca85553267b34958a"
+      "sha256": "77e625f9ca69af2a3bc03475df3b37814c3cffe23e8db3a9c3e9bf61451e7f93"
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_sync.rs",
-      "sha256": "fdc6cec001042af0c4399e88b0155d9804002c1b20ed6364f05f3e40aaa7f1cd"
+      "sha256": "6868ebd21f54b9e3be6740e69b4f00f09bf15c838c84df84e97dc84fa58ca594"
     },
     {
       "path": "native/world-host/src/runtime/ui/minimap.rs",
@@ -1914,7 +1938,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/mod.rs",
-      "sha256": "95d16dab713f1be7e5b4838dff9510c351124c0b1e73d14e5d882164728601ea"
+      "sha256": "42c00b7fa4a486098d81f28829b1cb32fcbc9d7094d7e9a0beb6148da5b45b1e"
     },
     {
       "path": "native/world-host/src/runtime/ui/mode_bar.rs",
@@ -1954,15 +1978,23 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/vehicle_hud.rs",
-      "sha256": "ccb212e4145ae9ebf56c106bf1b4f5c946439ab09b7e756e0d48b6655c90ab65"
+      "sha256": "212cc10ce3c8cca724e20ac2e84daf49dca3203e0f97e4999009ad8f55181a95"
     },
     {
       "path": "native/world-host/src/runtime/ui/vehicle_hud_sync.rs",
       "sha256": "eb04eb25337916ccaf09b773885a5a0c31ec9d92ec9a9794208f4cb16a3d440d"
     },
     {
+      "path": "native/world-host/src/runtime/ui/vibe_hud.rs",
+      "sha256": "8fc2a703c2d20905875a41c438005278e6eabbdc432d736bebafd2cca5248a8c"
+    },
+    {
+      "path": "native/world-host/src/runtime/verified_digest.rs",
+      "sha256": "6afab5d0435816b95b4830d101085c5e9c2d062715b91afd4f761fa8a497b526"
+    },
+    {
       "path": "native/world-host/src/runtime/vibe_theme.rs",
-      "sha256": "0b925ebf0d1d6a58ecc5c6518c288c5a3a05b1b8bd4591e9b8f5c6c03a8dc2b9"
+      "sha256": "9ac43abb4760271bd6677b61977d469051fe55e7abc1455a1660fca99eaa557a"
     },
     {
       "path": "native/world-host/src/runtime/water_apply.rs",
@@ -1974,7 +2006,7 @@
     },
     {
       "path": "native/world-host/src/runtime/world_grid/gpu_types.rs",
-      "sha256": "7a88f95bfb9fefa0ee5c7c8f625fb9975166602ad6106b1ba585dd171c37a0bd"
+      "sha256": "1d4c2e4e5882009ec7faa1b1cfd54f488849dc7e3cfc89b59c7f0ba80205ce70"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/mod.rs",
@@ -1982,18 +2014,18 @@
     },
     {
       "path": "native/world-host/src/runtime/world_grid/tests.rs",
-      "sha256": "a758a6a4d9f20001ded45d2b700cd234050b87677ec8a0fb72d6f8eba02c9fb1"
+      "sha256": "9b4654695abba3762e96a7f313ce4d2e891d41de5b8cbf2630cebd09fd7216ac"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/wasm_stream.rs",
-      "sha256": "3268b178a6bc11fe3bd25ded954b1592cddedda9adf286ddb5f894c1f63bc28d"
+      "sha256": "a750cdb78532f0c3aea217145d91d95f71f0673c46e87bd10028ef68a566839f"
     },
     {
       "path": "native/world-host/src/terrain_grid.rs",
       "sha256": "08e79e3bfc0dd03f72116083c70db504629daf88312e967e603826aa0c62f6dc"
     }
   ],
-  "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
+  "cargo_lock_sha256": "68d2dfdc9cf6bed19dd97cbb8c1cdf806801a2ff07c2f61312f3d188715a12bc",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
   "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -2002,23 +2034,23 @@
   "outputs": [
     {
       "path": "site/pkg/native-world/webizen_world.js",
-      "bytes": 435257,
-      "sha256": "5de5ca5a33d3cc7e2adc4b01f2014e3b454e9dfe0f0db589de851c510a9e3423"
+      "bytes": 328557,
+      "sha256": "55201a6ff408ffd2190234c0986c0c90e3506cb08f9087facb59b8191f732efa"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16397411,
-      "sha256": "c34e515606f6e51f7f6e5341be34025d2db0d2bdfed98a02e9772196d3b83d1d"
+      "bytes": 16928894,
+      "sha256": "04c251a4887a6fe4075266e1f03ce119aaef1ee004c2b85dca236f5487b52f8f"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
-      "bytes": 153988,
-      "sha256": "314dfcbfbd721be3aa9e8ea0f8aef52417a4477f1a87c9981144ddffc0698f2b"
+      "bytes": 84123,
+      "sha256": "59a1b7d3a4c4430866cff041abdb1630171832af7d0a69a361176f27cdd4ad7c"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
-      "bytes": 47453,
-      "sha256": "a3846756db39713177570829d3d9a188bc1eb02eefd04901c23fef585891593e"
+      "bytes": 29373,
+      "sha256": "e5883526e795c3b1bfb227b686c3c2003a32766bc194bdd7798b3371a73431b3"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -2041,16 +2073,16 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16397411,
-      "sha256": "c34e515606f6e51f7f6e5341be34025d2db0d2bdfed98a02e9772196d3b83d1d"
+      "bytes": 16928894,
+      "sha256": "04c251a4887a6fe4075266e1f03ce119aaef1ee004c2b85dca236f5487b52f8f"
     },
-    "generated_loader_sha256": "5de5ca5a33d3cc7e2adc4b01f2014e3b454e9dfe0f0db589de851c510a9e3423",
-    "host_source_fingerprint": "1c84e2a8dc562041bd22726e7c896acddc397cde341cea071a70bae0c33f9134",
-    "cargo_lock_sha256": "f9c06b2246e466d74a6239934bb16a3103baadd3d5cc62cc53fb97f30620766a",
+    "generated_loader_sha256": "55201a6ff408ffd2190234c0986c0c90e3506cb08f9087facb59b8191f732efa",
+    "host_source_fingerprint": "91421ee9afef494d1e5597c51d00fe22c8ffc043e33a0e0ad626836be5b5912a",
+    "cargo_lock_sha256": "68d2dfdc9cf6bed19dd97cbb8c1cdf806801a2ff07c2f61312f3d188715a12bc",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
-      "revision": "4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c",
-      "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c",
+      "revision": "9bd1fecc0d46fa023429d821d757bc33cedde693",
+      "source_kind": "local sibling path patches of mediaprophet/etalon at git revision 9bd1fecc0d46fa023429d821d757bc33cedde693",
       "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
       "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
       "resolved_crates": [
@@ -2204,17 +2236,19 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "4255c52dcf93dc5664c524b4d7783b5cd8791109",
+      "revision": "3711fad77d7e154bad8740ea433d0d112274bb1e",
       "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "5a46970fbebce49cd16ef23ab750cf382e56e0d4cfb3324ddad161a601236f39",
-      "source_file_count": 4122
+      "source_fingerprint": "ab1718595fcd53b7fca9356cc91f6fbe4ecd840918b1199a09d86484b99dedbd",
+      "source_file_count": 4134
     },
-    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "qecp_signature": {
+      "signer_identifier": "did:webizen:build:runtime-identity-v1",
+      "signature_alg": "ed25519+ml-dsa-87",
+      "public_key_hex": "4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe48308251e1b1c84ff6cf2c39cf592553238b3488cfdca42a536cc4127f2cf7462e004585d45d27120ddc6becd20d29caf0a082e24ef9e7c2dc078da98f92595ef6dc2a5620f6e640badb2af2f5809676702fe5a803c65b0f71df5ed0d1d82222f1b7f81a1320a26082d6009547ef66c22151b6470bbdc555b8ae6f453d976091021d3b5c6ea831297e9c7b92ef9278a5e9cae8fe0db25f0e8ea44362738bcdf893dfdaeda99c12d12b0ef925bc6e1f7dd7e49b75c57ea2d8e6f92ecaf06c456fc5923e36bbaba94ceabfc8de82e0a1c05f80e0218652d524bcc27b7de64138e159ede6ec81e76627717c9b2900eb0cf8590efa2749abb13c003d8ff3fcbede177cf85fc83bdc872ec444ddfe9c7cfa796638981427ba0f439fa63eacdf0c07b35e63b9b2557d3e2c69b8703e0259a7fdea8b8c5daa0c69981ea122b32de812d582c4f75e6ebd32dd7d6e93bf5c0f917c51e7b05e7dfa6a7e01db945f86040723b7edf169ea556c3a05a166f479bb188ada550601ef8584081220ff36d26e56858fa13883b8b72410d53c05d621405b52ed3e7ac2cd8043b7bf4fecb505bb9b95c6d54b7c73192aef5a849f91d80630d8034ca707bc1bfb0bb36ec2c20cadac2767bb06be7365d1fc06972899e6178990fe1f3bf7194c907c876708aebc33a8eefc6218a9e28bc9bea3ee0123c0b655c14ea71b17ca7c7daa96151bffd1793c086bf7ca2265c27b5378aa583699f587d619022fdb0cb595c9b6fe4bc0a37125d016c898cffde2826d4f78ca1fee39921f818ca59f7167f0e1d7c66ddc8261ae51098152d886b63e5020d6b1acf83216dede049cc84c2e150c751636441d386102eba9000eabc3c02a96d765198f3fc1b4486faecc6198da557bb4bd6b7e1adebff60999abf29ae121962bdbe88c4154f96b67f97dbfc29015c6a3d387a24dc67400fcd628121d3e17d2f62d9630c436c5217f69c187b6ad0f66c3552a7cd73c7e50a7318efd1d44721c6acd69bb987d894ba2aa2cf300fa86a46e3c9b64d3aef7342199bf4c00db3d4321b85eeb1c1cb00be10d3cf5c236c101303b45f32ecf8b671547cc6a6a34844fd1e3a859b1459e3eb6d0b220f31fdebefe2331c0d04987a12c42420e2fb7ee144344b8e3bde0ce4cf701b5829029f87443c59d80a84f434613f33cf6c2d0dc82ab9f42948759be15c3d84dd177868e385bf74b8faecdb4e66144b0d585e70056488e11c93a7955b5a81f4275dfed605d0e015e5759add07778f1eaeaa8a5401b1853e6f0811922845ca5906cac6870eb4d78a38ddb9d0bf32c634e56db738e52637cb80a3856aec469240bb83c0e4a03ff6d16725fba5cb41832edd25a2da28c3802643c904cc14a35522b189f8914f98f1123ed8ad81ac8f15e420e0c56a164d976d4d5ce892affccfa9f2022900171e019540ffd0b0f252ae3a95b0e820d1f8ff0bef635f997d572ef966d62d55db97982245fe11e803b8943656aa488de2b692d904e469408c98563280b9493807273f86366618025dcbab1705b1e896e940e93f248962747da173bde5c8a44fed80b57aa5ce2c32dc38bcc8f0ecb60a1eb68b74544dc7b866ffeee47748a3fb26af7f5f4c3a213042e9d26b39af9d8e021c775d0170fdd61d9925af38d2b489ec4baca5dd7aaf78f225f652e2efb30331546ac7b572c26e306d72890103c69ca04771267b82e146910705a927d13af261b7c0a607819b47470d7d7e2059c504eb81d3bb05e9fc548e3d86bd065af0a4a9d49f6fd0ea78bd16827dc93c36899183cb75d53733d2c084b9cfcbdc0d0e2f2552812972f3a1ee82bd70cbe9f2893004f4e68ef7ea751c445f22473db9dceac824093503b86eba280bb798f55f5ff8d77d265dcad028598c226841a5b9165478de6055e578bcd93944b2b8beeb25dba32799315368a9cecc79fe0d755606ed92cd250bc40514709c9d09a78618ab1d203902f706faeb559814b57a28be3242c12a3aa793a20e86461a686f4d205d7442cc8c1ee6a14504e479600b5db86257e9d1afd05de82eb736e88cefec9feda8d2b135658d4b655f1ce15c33d333de2efe94abc79a301790416072dc4ffff491d5e14fe84b1709f62674572898d9534743a331f4ac60ffe62c73cdb195ecaeb050799d63d62d8f93edae77d81bd3baac22f9f0e65fb489697ff7d3e7ab64fc82dffa2e872d9d887bf113a95407f8599f43939aa198b94393a061fbba053d08b1307134faa75d1b820327070e3ab43baaee95577f2292d06e4349bc1ccc1f72b245c2eb2d3b332c987e54bdaa778b800da1e5177b65a8057b6c68cdf07a5babe8b77abc8c0c5aac4b859eac9db28a641f3367f64e5d0858b368726078ee7900935bbffcd0592e1898c709b34af3118cbaf30d9f4984791bcb43216f62a56e4558311135f713638ae8e287d6002b77ac980d52444344de9a7ad3a358aca16c35f679971ed9a6a83e30190bd5d10efd3ccfc2ac48cc0fd0b2449609ea4934ecf750f79100d133bd0c0c67a6de7bebf2734b34285501f37577054484b565bac6d5e19a529f08d21c1f882ed9b4dde54fba12439a2e816b8c1210d53146f977694398bc9f48eb20da17cc544a198e667adcfdaf244f93dae38700da3ef0691a6a5d9d4f6553d6810a6b992dde11789a84ce3479fde1428e6582587cb56ea90b7dac0a8b60181980705f5bd0d927908fc8942985ef57465f4c3c10fee1bc1815fd4bad883a4c2f639bbc13d428115229fa0b7f34010589478a34196c9df8acdb9add204e259a3b9ae6ce5c9147206183324a77725d07e11e567b052a2e39f91f0028c753edc8019c350ed304fef66eb85aea8aa82806f77f1acd7b4a152dd557edf452e7e2ad09cb43ff687ff123e138d475af864782d7e1399d85ed89abd8696522642ffcbd33a58c008a85a4dca6f388d00e0ffdc5e447a4d23eaa76a600ae8e11fa50ab0209abe01a7eddd398e44d6b56e1bf11058d5b747a8ec187908cf807b4d44c858665a3c63bb2192afbde4b1c4a408ce2f96990d6ce126e45a38dd14348d302b5ef38316a5a40e2714e82afc10860fc04fac150f1ca4d1f7e94ed265863684ef6a0f49d1f7fc46dfc5bc65cbbe62228d4dfd546c7d6ad7ac6f741fb40b4a9d583b8ae975b11519bb601f5930967382f254502330d82e5cf67826fe36a0a345db3a01a5819dbb70eb9064a7676924d78c980260e2676f4b694af7b338d2a56d7008c8066245281691e0370ef81e846a90491d2d9c0c137f5f89e2b855b33537357aac5cf8beb903b43b77d81e2125b57a5fbb7b7df588a76b404f78dfbe20caf957ea7ac56064a7e7d4ff065becf32c27d26f10d6721fc060475cb56a752acdf8a76eb55985601b0b14725880f44feaf5ee19fa14d2914e4323bd61d6edca74b5addd3f8d9ddfbf4309652868c9e638ac56b2f83d6bfacbccd2205f4a5433e45fe24212d3ccffb8b7650a40a273ecca77ffa1c9f248b273d9a627aa8e0b368755f1f966808aee2eb52ef2e81a1c24f66aaa6fa44e026ee7f3cbd03f63919fb8b3388d7790a7b7d8468d7de1b5d0d786449031cc99dc59fab58c181002c2d8d3350e60db7069cba57ddc952ea2080459c9832048cc2789a74655760be62086ad074eae4b0863da25fb1",
+      "signature_hex": "fabb4ec869ce15e8cac0bbaa0752cdc8b722f902cf53fa74e8cbb515ac713cdceaa1f85bbd834ccbd9b0d39429d79baba516aa0f6b927dea7d328ac1d7033f058a8a90684ff0205f0482f988e3ae189bd100692d5b3dbfe0b7570ca6129b5c4d3adaa4d2151f6ba176e381605eab348aeedfd5c9e35f22871fda9348dfd12053a993a4f60934120136ad7ece5e39589fdf5ff750e43212de2e61c0e104dd92ef7c20d32ab215a389b149a0ea863791b570b539d4527e787c29feaeb965006930be954d297a8cf31c9f536d5eb9aa37174c8963a195f111f0497d27faa477b084ad132cd940fde6aac12e702379890dd13dd90b7122ef9f4efb6b2ec3ed3302a7d956e3b87a9e1b50a12f342869aa1c9489bdb3046218e0d415239cbf9edcade431fb443d0d2bf77605749bb4e3d5b6d438cf299d25b572ea5cd00fba0ed565601623e1be74e3446fdfa1a28a8c8e703702f604af5ef629f004f892c3bcddc8f1d09be54a47255080f044039ab6ad5db826fea66e1194dee74e2af57718ab4dcee05b51cec83f4b6b73d3c17c7c118551a5b1ef47dfb5a22a158e1971c167fc5eabf4c2ae586f8f284b5dda4e36852734711be1660fa8f7fed8659294493bbcb6fe9054d89a4f519e0c5eb659825a9f3e6a6b642456aedb419ce09f3761e5ee90a09e7a07c393de40afbfad94f2bc7d4b8fd82bf3c214e079c3a3c6b53551e435b9feac595364c3a9f06c05d7ca43f1529492825c9c6c746f629a6d57f9208b412e7e837e682898b66d1f3027ce5a5d76bcdeba61bd9db9527a9007b6da10381442eef85a585d126cc85e47398a196034b9c01f2cb39e2909c00a7b28ee61475298544c26aa13eee52f7948df22bf420dfd5b91469306de98a1ecd400b6a97c63e67b41912052d2620cf148cda35c4d0b6765090d994515feccdd26d63776aa6a0656fea7689fd95c0e4b44978d561112a82bd9a807252d09ef5dd025facccefe2d6899c163f6cca32b7179e57861c304db52f7869b58845d4aa526bfbb839eef0e40948826c0762a61420c26b6b0ea8f42bbfa4859098219e06f360b77e972ce901d431172187a99847bbdbfa6e8927842d322dba975b7349f151df9d9f069b924ca3388c37b70214f8caa941fe892a64bb8509eec94fc5bfe27c3506d7c5f8ed3d1f63b1ee791c893fa7e269bbbe4bececde2e8a4b01854ab0badb109d9b510d5303531f0d4cedc0ea6a4dbbd389a77f5b1347040c09ebdeb317e03eda3ff712672a5010033bd78d76ba35bc719a285803fea7fa7cbef3ee1125621d0b177e96d88c0e4762581ad824d4c1ab367416a0415eb76d0bdd5d1a1402d09ca3341a223a5b6f5acc922ce2bcb07043ee17b933fa2e3430a3fa5ba82eea50eb782babdf4c6108c4baa470ae5b43bc607279935f579e0c9040b9f59f10d38e4ac86dbbd7339ef9e985c44a9a6d10c64a02d635f6f8c3bd08b535b6e3fe856250006ba39c8b3cb5747427eee7870b5ed3e345c3e6d94c32377447e4ff94fda1f9092d8b2a73db248f31d114a13730395eeff7ea041bf2bb9265087928e0cf759977150fe5ae4a4adbaca45ca57c7bcb44915d4cbb675f5f25921c662b4246c78a6c5053559c4f6904eb577ec310456c57bb24dd63e50b725b9a86a82d5e884e304f9c5ab727208db8e28ec758a2207b2d3b7a46b6bd3c236ffd4560deeb8c2306f0d251978211f25a1b4fc9353892ac68c063f8e610e81854d67f738da3181227dc8319a50abe9974a9c965bed4880f08fbe714a067988cc536c299857d398238eafef148898b6cc38eab8571a121971c67e477647a6a0a1bb2ee7a2194f735617108ef5638727d8c491f2212b71bc5a207de284344051e7118c79241918df2e0bbad5f0a0c50a0676594678ef6e7b8c227a6178792294f7af5a7f542c322ffc3c734c28c68d69dca74648405bf70b258c8d64784ba60a09cad8143c3b913cd5f815242ed4961aca36bbd672172af6db91cd86ee23013ef81433186d900d1e8fc5e51b54541ee45ff385e5b7985b3d116bb286ac6cea3b888ec06734813b6121da9d90091129a5354d0cbb97babc9086acfa757f6e134ec8a7c281ea1b944ed6f393ad3f8e1766f51dd5dc815d0b526e1355eb9cf566c8ff1f135c41ca230d3347699b36619145ef515685a0a1d6222372434577fadca75910b89393a01ecfc0eb6878f80f44f335f45936bdca15d592b576b93ade58c79c1d84d40c61fff4763da88f54d19f2a38212c6ec9974a15805adf84c1eab03865367f9a4fb4e193414da645fa1e772823d51cc941a7960f046f266915db827f9bd88a0c66bd85ada70840d3336bc3a5ff3dbd0f29f79f4ce6b9b7d538b342383bfc4727acb3b9ef603681e780ba70f8ddbb53d7bb2d2e6c476ee0c1a1865dc039fb19840137486c1d864c722ac65b94d8349446d864c0f90e025fd505d4284a51e07ba02cb5457abdd556bd59642ff81b5227e6179716bec25e9e3ae11587294673bbccf98930dda74ff5991ce7e54e40b22d90f8b32c8ba1477c9b450afbe323a5fb8adcb2c2af093aea3814a0c37c1de95d6c15482b830e76b72e8c82d521f87a48f733383522fca745ee80eb73f2d53946c4fe43a312e266d4c48b5f99f86d208e059944be2a210f83447edb0dfdba30b25395b517de6c0190caaa3d68f748954cd176ed968d3e531db95b736bf643700067069c231d9deaee5c702aa0cbf79fa0eaf42af00e7fe23cd914888eda100de344eed76c4bcb0632c861e4d156b4793e8a4ec48f088fdd98c845684a80c52e4154820a214f0d24912841e0f81b86cbd5e012431ea2b9e973da459a7c7716d78ebf5bafb8c64bf3c0ec8e8dc156ca2cc30cebbdc52144056680de96d44dd4355e146f3624d7f5b06879e112316a2de1817a9b177b52e1042c5f1df3a2e83bf9cb814b3c0561afab146181a88d4e77ef077f5b9e5587be7a8085e3ac7a12fd23feed4d5efa415e6dd26afd66c6bca8cf560fbf8914096b646766436e3c4d3261655db02d590ddfde1fc519c930868eece1e707da0ce3fe9aa402f5e9d7529e2a9751ab88e86ac68e23cac5086399d4dd9854a93c94ac006ecd4d2814cd3c3f3994e2a367aef6898215c6e74ad5ae5d73da755b23bf2e006957bb7f3029931f6b61938bcebc19c2baaf9fc6aa7ece68329a39faf7eb5cb6177d8284c01897fce8cebbe52db5ebaf541990cbf9d80cf1fdb8f1337452219726057712150366b4f32e202aba2d32e91807664692081316f62051a7726dcc7de6c5898c67e2385d6d7ffde621e360737d87287d24cc5a1ad5f8594d2df58dc8b942a61ca92bdcd8162ebb66c62d56e51fa5440128ba555689893320040e23fb160b79ffdfb52e713087f7150293acc3ce289da21bcac79dc169bab0da22f86311abd344dafd630ba75e5abe96fea129bb74e99da472198f1516932765ee740b6cca25c6bc1a3fd0ebee729bbfb06dcb042a7c8e291c33eb8c5841a56fa4507ed6df3b1f778d8fd7511ce8b31e9df42b003ef148f611c44a5cf189a40c1e16d4852033d413158da2b64ce71cfe9f5a4d7451e8bdf8eddf90bcc85e90633822c85f0ce00e7c5b3308397419eefe5715babacfaa6dbe1b53f65841951b6eb751610ce676f4a9587ddb4de0096f6b1c2e11945acbdcf69a4e19ec97d6e1b695f631fe405e68ae925a90dd542278bfa28a8c30f7205d7cc0ea6f74203a4352bf98f271732e2cf0bb45ef027c42d504ecff6816640111e97cdfb4fc17fad57b9db2d46cd897cbcd6a1107db9d31d4865eba0f86ddadeff921e153d256b2495126e464084511a52372a9ae84ba91a8547f40058fed5a05dd0e226ec2151ffdb055aac9a26de97db91c03960dc439b7dfb1aba78f1484fb1c6bee0af496858e679e27236156682c144fd6337c6f80d62b363126c27ad4a8e5c2177217a5160dc6a3de806b4d81169c2975cbb706134ac5d7135aa875116ece12201df38b3a3f5b6b75e99f03864c06cf681c6e527b5eb0525cca0ccc6b2fa94278e310a2da159e3d3c55eef095e5af38c763439ae978659f452d0cdc68cd61cb2482f86c2ba15900de46bf8938a44c7dc0d081f7d5c0de9d609a46f7cf517661dacde4f80ba4a6b1a7361e32bf91d385349739297755282106ecb6652154277f2cc2b0e71157dbab6ae58f03a8c9c96f8ec80d86bafec1e17907598282494d2ddff8de80ad90ac36d2f9a042a520011eed3737b4e9bf676f35ff093f6adb36415b65ecddf97298b68561ee5ff1085ebd433723822455ada12153e0995ba1262e13bd72bc32254676445736e4bdc7c8466fe389f3b374f0d021e42ee1c790eca7fff4a2f4e0ac6980c97f2d892e394a6529d357faebeb3f6355cefaeae901be66f9e84bcd444c8142b1ff68493205919731497be72cd1feaf571d6c392559d12fdf34b4ec84bdaa49cee50544ce04eade39b77e70e6100b696bc7e3aa80efc5f357086b1f6a89a5210029cdced9ee4903ad90e0966bf16c714c9efaa1b3340314ed3662715537e795ad2c80785d9472890ed93f820b5319ce6f4deeda20cb0b1ab2142d2102c1b060cc4b8acda20f3d1a9eba04ecec37e0b7116a27ff0858bd24d55234e46c9b9edcd41c221512161bf2cc80de098d336ef3981cb8cd0aad3170fa83312333cf8a7d0a0672292d38147ecd2d69811ae31bce9ded7a7c0356158d6d03ffeb657a85a493b7026aff8210e1b1800632369e8551fdbc93e9fd4ded492716887ca0685da3496326d53ee022e6204253fddb6fa68a305ab3f7c8889b019790bcd8e8c66d23cd3b8a5baebf556ada24b532ca3286cad95f4fe49222c8e634c6d63f877947f3081e0a01cde7fcf1497a5ff606c959ed78510b02e4787d842eb85f30b2357cce66a9d93c05b53a9a8d0b43fb4fb8a11b92b643a24a9128d311e55ab38c142f9797c79f1323269239e9f6639371cfb060b5049f1250cbe1809ea4f1b10a8a21bb197211d2235f4ed669fb96f7743dea165be14356d7dd05c60ac78d564347223c974848505b814bde9b3fbf0508baba165e4a3eb7633bbd87d77f068ba769224ffec3743ad0522187d6e2801393c6f1d8b2c4b73a93a49d5be20ca5a69b0a7ef26cc754affb04fcc6a348f6756ee2e6a260d9c02c3ee0c4f51f551e22a218ce54325f27d099c30bcde18f6a8743419b8b64a90c3ce16f2febed806017c682ffb0bceea2c68cf3572f1754a274017993bfb4bb01c69dfe78139dd28a701fa035696a2eaac46cb8eca0617ff4c1d412f1cadf93486fb8a33c0eaaa39c16aee3eaef1fd607864007f0dc153902cdde7f922dbbe43f4265a398580da0c5141cbf59ab34c3e9289beb49d2a53d0068293b4acf0ca6152f58dae369af3f02f6267ad7d59882f868654421efdfdf44e0c6103cf3ea5d9567fdeac5fef9d5f6e1ef0c91e4e1d4a93032fafe4c56c3b1142f7804ca753b8d27fe4f1c96520080225524bc300d0320d2a75548d979cd6d97213d80444683c94978a6420ae736191cfecf78e76e3934bcb8eb9fef6be342a6d531c7f896d90d3e487b2e5710c722c5b8fe97f8daa98d5a198148046bd16a4ba86e92b18ceaaf6021848e5f4df041e8800f66a9915be68cc8081a96c1a7af73cfe30a32f779874c34d63fd84c24a677a67bfdcc2cec86c1c379292a44c5892b1753e63e9bd91038a631fa2b9849f944e7f34fe0984e6e50726392db78c44aff6453c2d2167a53c1b534d26c205182a2469fc9efc1f56351cf831e4341262f0876269708527f23dcbbf9a98d30c3dafee9efa0313361d00c9d8d227cfeb8c14df74ab2de8d122c5eecb8d24a679856ae0a62a4708947517d6d6d5a8d4040d822bcbbaef96c01ef6546574468557d6d6fc73e76df6abefc1ed6c12313b489018dbf294363ef5d3df44db29ae1ec015c0c7cc03da94f1436d7e8895d3e673f4304a49b251c42d35f99429d56737cea4c03b5ccbffa5dd88d66094cd89735b20b0a342149db5fdfb4a77a842db9ccda764b28c6caf3cd7ae276c40cd226a43d8dfeaed2c1a6c4fd55bb974035b6a291ee118c62e345965640d29c728c5ff8ed65778fe7b6e6ac880c852a61d9102cef8c65abba1200344fe1d626d7aa75756014474843f96ed6c964fc6ea61fe164974b06e8968505d6b26917a448cb8cdec32bca185317b257b03cc6c0a962f247f050a3252f459b9ac96ce03164e1195dab40809fd914ab021ddb4c59b102fe1104f0b458eb27fc70091811d708d52411c180431189a4983fe4fe99da8c4bd960260c1c75632e8ef329c40d25a4bd14d0a5d4dd3051fdb958d12b5c686c7a7d227783507c9c84cd5489e35fdeebf219901e2fc6bb57c062fd52b4a1f5a564560fdbc960a9e3484a771dde5b801e655d7c849e8a910a030f761c20d4976d220354d011ce84ec20e3fb909d0d2458d418e3b317b7e8eb7aebb6603dea57e09b06e6d2ed6a52c412449acd25e79d491b1d5d6e92d2dff3293d7d858ea7b8cbcf53639098a1aa111660d2d7dbe507224b5dbde5002b486b7594d9dce22dc0d3fb4166bdd6e60000000000000000000000000000000000000000000811171e242d3136"
+    }
   },
-  "qualified_bundle": {
-    "path": "site/pkg/native-world/qualified/0173ffc5fe28d1ac67f710da5a306ddf14039abfe8d79da38e9ab4061ad059e8",
-    "identity_sha256": "0173ffc5fe28d1ac67f710da5a306ddf14039abfe8d79da38e9ab4061ad059e8",
-    "publication": "complete directory renamed into place after checksum verification"
-  }
+  "qualified_bundle": null
 }

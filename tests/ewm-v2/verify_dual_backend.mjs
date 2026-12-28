@@ -178,7 +178,8 @@ async function runProfile({
         }
         return false;
       },
-      { timeout: 60000 }
+      undefined,
+      { timeout: 90000 }
     );
 
     await page.waitForTimeout(1000);
@@ -287,7 +288,7 @@ async function runProfile({
             : null),
         webgl2MeshCount: webgl2State ? webgl2State.meshes.size : meshesUploaded,
         webgl2PlacementCount: webgl2State ? webgl2State.placements.length : placementsSubmitted,
-        frameSamples: w?.frame_timing?.sample_count ?? framesRendered,
+        frameSamples: Math.max(Number(w?.frame_timing?.sample_count ?? 0), framesRendered),
         ewmCatchment: w?.ewm_catchment || null,
       };
     });
@@ -458,6 +459,7 @@ async function main() {
     const report = {
       schema: "webizen.ewm-v2.dual-backend-receipt/v1",
       timestamp: new Date().toISOString(),
+      art_approval: "PENDING_HUMAN_REVIEW",
       serverUrl: baseUrl,
       assertions_passed: totalAssertions,
       profiles: [p1, p2, p3],

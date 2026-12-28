@@ -1,0 +1,271 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// VibeScript v0.02 responsive HUD layout solver for Webizen spatial field studies.
+// Uses ui.media, layout.solve_flex(..., wrap), ui.solve, ui.anchor_position, and ui.avoid_overlap.
+module <https://webizen.au/world/hud_layout>;
+import "vibe:0.1/math" as math;
+
+pure fn px(v: f64) -> f64 {
+    return math.round(math.max(0.0, v));
+}
+
+pure fn hud_layout(ctx: Record) -> Record {
+    let m = ui.media(ctx);
+    let vw = m.vw;
+    let vh = m.vh;
+    let safe_bottom = m.safe_bottom;
+    let header_h = math.max(36.0, ctx.header_h);
+    let dock_h = math.max(28.0, ctx.dock_h);
+    let explorer_h = math.max(28.0, ctx.explorer_h);
+    let compass_h = math.max(26.0, ctx.compass_h);
+    let mode_bar_h = math.max(32.0, ctx.mode_bar_h);
+    let status_w = math.max(120.0, math.min(vw - 24.0, ctx.status_w));
+    let status_h = math.max(0.0, ctx.status_h);
+    let prompt_w = math.max(120.0, math.min(vw - 24.0, ctx.prompt_w));
+    let prompt_h = math.max(36.0, ctx.prompt_h);
+
+    let is_landscape_phone = m.is_landscape_phone;
+    let is_portrait_mobile = m.is_portrait_mobile;
+    let is_tablet = m.is_tablet;
+    let is_mob = m.is_mobile;
+    let hide_touch_status = m.is_touch && ctx.active_movement;
+
+    let mut patches = [];
+    let mut compass_bottom = header_h + 10.0 + dock_h;
+    let mut minimap_display = if m.clean_view { "none" } else { "block" };
+
+    if is_landscape_phone {
+        minimap_display = "none";
+        let top_gap = 4.0;
+        let row_top = header_h + top_gap;
+        let row = layout.solve_flex([
+            { id: "native-explore-dock", w: math.max(160.0, vw - 128.0), h: dock_h },
+            { id: "webizen-explorer-bar", w: 112.0, h: explorer_h }
+        ], vw - 16.0, math.max(dock_h, explorer_h), "row", 8.0, false);
+        let compass_top = row_top + math.max(dock_h, explorer_h) + top_gap;
+        compass_bottom = compass_top + compass_h;
+        patches = patches.push(ui.patch("native-explore-dock", "top", px(row_top)));
+        patches = patches.push(ui.patch("native-explore-dock", "left", "8px"));
+        patches = patches.push(ui.patch("native-explore-dock", "right", "auto"));
+        patches = patches.push(ui.patch("native-explore-dock", "flex-wrap", "nowrap"));
+        patches = patches.push(ui.patch("native-explore-dock", "overflow-x", "visible"));
+        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(row[0].w)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(row_top)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "auto"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "right", "8px"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "none"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(row[1].w)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "flex-start"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "visible"));
+        patches = patches.push(ui.patch("native-compass-scale", "top", px(compass_top)));
+        patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
+        patches = patches.push(ui.patch("native-compass-scale", "right", "auto"));
+        patches = patches.push(ui.patch("native-compass-scale", "transform", "translateX(-50%)"));
+        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(vw - 20.0)));
+    } else if is_portrait_mobile {
+        minimap_display = "none";
+        let top_gap = 6.0;
+        let col_tree = ui.col({ padding: 0.0, gap: top_gap }, [
+            { id: "native-explore-dock", h: dock_h },
+            { id: "webizen-explorer-bar", h: explorer_h },
+            { id: "native-compass-scale", h: compass_h }
+        ]);
+        let solved = ui.solve(col_tree, vw - 16.0, dock_h + explorer_h + compass_h + top_gap * 2.0);
+        let dock_top = header_h + top_gap + solved.rects[0].y;
+        let exp_top = header_h + top_gap + solved.rects[1].y;
+        let compass_top = header_h + top_gap + solved.rects[2].y;
+        compass_bottom = compass_top + compass_h;
+        patches = patches.push(ui.patch("native-explore-dock", "top", px(dock_top)));
+        patches = patches.push(ui.patch("native-explore-dock", "left", "8px"));
+        patches = patches.push(ui.patch("native-explore-dock", "right", "8px"));
+        patches = patches.push(ui.patch("native-explore-dock", "flex-wrap", "wrap"));
+        patches = patches.push(ui.patch("native-explore-dock", "overflow-x", "visible"));
+        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(vw - 16.0)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(exp_top)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "50%"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "right", "auto"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "translateX(-50%)"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(vw - 16.0)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "center"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "auto"));
+        patches = patches.push(ui.patch("native-compass-scale", "top", px(compass_top)));
+        patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
+        patches = patches.push(ui.patch("native-compass-scale", "right", "auto"));
+        patches = patches.push(ui.patch("native-compass-scale", "transform", "translateX(-50%)"));
+        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(vw - 24.0)));
+    } else if is_tablet || vw <= 1680.0 {
+        let top_gap = 8.0;
+        let row_top = header_h + if is_tablet { top_gap } else { 10.0 };
+        let exp_budget = if is_tablet { math.min(332.0, vw - 20.0) } else { math.min(400.0, vw - 28.0) };
+        let edge_pad = if is_tablet { 10.0 } else { 14.0 };
+        let row = layout.solve_flex([
+            { id: "native-explore-dock", w: math.max(240.0, vw - exp_budget - edge_pad * 2.0 - 12.0), h: dock_h },
+            { id: "webizen-explorer-bar", w: exp_budget, h: explorer_h }
+        ], vw - edge_pad * 2.0, math.max(dock_h, explorer_h), "row", 12.0, false);
+        let compass_top = row_top + math.max(dock_h, explorer_h) + top_gap;
+        compass_bottom = compass_top + compass_h;
+        patches = patches.push(ui.patch("native-explore-dock", "top", px(row_top)));
+        patches = patches.push(ui.patch("native-explore-dock", "left", px(edge_pad)));
+        patches = patches.push(ui.patch("native-explore-dock", "right", "auto"));
+        patches = patches.push(ui.patch("native-explore-dock", "flex-wrap", "nowrap"));
+        patches = patches.push(ui.patch("native-explore-dock", "overflow-x", "auto"));
+        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(row[0].w)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(row_top)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "auto"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "right", px(edge_pad)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "none"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(row[1].w)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "flex-end"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "auto"));
+        patches = patches.push(ui.patch("native-compass-scale", "top", px(compass_top)));
+        patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
+        patches = patches.push(ui.patch("native-compass-scale", "right", "auto"));
+        patches = patches.push(ui.patch("native-compass-scale", "transform", "translateX(-50%)"));
+        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(math.min(360.0, vw - 24.0))));
+        patches = patches.push(ui.patch("native-minimap", "top", px(compass_top)));
+        patches = patches.push(ui.patch("native-minimap", "left", "auto"));
+        patches = patches.push(ui.patch("native-minimap", "right", "14px"));
+        patches = patches.push(ui.patch("native-minimap", "transform", "none"));
+    } else {
+        let row_top = header_h + 10.0;
+        let compass_max = 312.0;
+        let dock_max = math.max(260.0, vw * 0.5 - compass_max * 0.5 - 30.0);
+        let exp_max = math.min(400.0, math.max(220.0, vw * 0.5 - compass_max * 0.5 - 30.0));
+        let row_tree = ui.row({ padding: 0.0, gap: 8.0 }, [
+            { id: "native-explore-dock", w: dock_max, h: dock_h },
+            { id: "native-compass-scale", w: compass_max, h: compass_h },
+            { id: "webizen-explorer-bar", w: exp_max, h: explorer_h }
+        ]);
+        let _solved_row = ui.solve(row_tree, vw - 28.0, math.max(dock_h, math.max(explorer_h, compass_h)));
+        compass_bottom = row_top + math.max(dock_h, math.max(explorer_h, compass_h));
+        patches = patches.push(ui.patch("native-explore-dock", "top", px(row_top)));
+        patches = patches.push(ui.patch("native-explore-dock", "left", "14px"));
+        patches = patches.push(ui.patch("native-explore-dock", "right", "auto"));
+        patches = patches.push(ui.patch("native-explore-dock", "flex-wrap", "nowrap"));
+        patches = patches.push(ui.patch("native-explore-dock", "overflow-x", "auto"));
+        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(dock_max)));
+        patches = patches.push(ui.patch("native-compass-scale", "top", px(row_top)));
+        patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
+        patches = patches.push(ui.patch("native-compass-scale", "right", "auto"));
+        patches = patches.push(ui.patch("native-compass-scale", "transform", "translateX(-50%)"));
+        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(compass_max)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(row_top)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "auto"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "right", "14px"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "none"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(exp_max)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "flex-end"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "auto"));
+        patches = patches.push(ui.patch("native-minimap", "top", px(row_top + explorer_h + 12.0)));
+        patches = patches.push(ui.patch("native-minimap", "left", "auto"));
+        patches = patches.push(ui.patch("native-minimap", "right", "14px"));
+        patches = patches.push(ui.patch("native-minimap", "transform", "none"));
+    }
+
+    if m.embed_mode {
+        patches = patches.push(ui.patch("webizen-explorer-bar", "top", "12px"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "12px"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "right", "12px"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "none"));
+        patches = patches.push(ui.patch("native-compass-scale", "top", "54px"));
+        patches = patches.push(ui.patch("native-compass-scale", "left", "12px"));
+        patches = patches.push(ui.patch("native-compass-scale", "transform", "none"));
+    }
+
+    patches = patches.push(ui.patch("native-minimap", "display", minimap_display));
+    patches = patches.push(ui.patch("native-asset-pill", "display", if m.diag && !m.clean_view { "inline-flex" } else { "none" }));
+
+    let mode_bottom = (if m.embed_mode { 12.0 } else if is_mob { 8.0 } else { 10.0 }) + safe_bottom;
+    patches = patches.push(ui.patch("native-mode-bar", "bottom", px(mode_bottom)));
+    patches = patches.push(ui.patch("native-mode-bar", "left", if is_mob { "8px" } else { "50%" }));
+    patches = patches.push(ui.patch("native-mode-bar", "right", if is_mob { "8px" } else { "auto" }));
+    patches = patches.push(ui.patch("native-mode-bar", "transform", if is_mob { "none" } else { "translateX(-50%)" }));
+    patches = patches.push(ui.patch("native-mode-bar", "max-width", px(vw - (if is_mob { 16.0 } else { 20.0 }))));
+    patches = patches.push(ui.patch("native-mode-bar", "justify-content", if is_mob { "flex-start" } else { "center" }));
+
+    let status_bottom = if m.historical_realm { 58.0 + safe_bottom } else { mode_bottom + mode_bar_h + 8.0 };
+    let status_max_w = if is_mob {
+        vw - 24.0
+    } else if m.historical_realm {
+        math.min(740.0, vw * 0.88)
+    } else {
+        math.min(520.0, math.max(240.0, vw - 440.0))
+    };
+    let status_display = if m.clean_view || m.embed_mode || hide_touch_status { "none" } else { "block" };
+    patches = patches.push(ui.patch("native-world-status", "display", status_display));
+    patches = patches.push(ui.patch("native-world-status", "bottom", px(status_bottom)));
+    patches = patches.push(ui.patch("native-world-status", "left", if is_mob { "12px" } else { "50%" }));
+    patches = patches.push(ui.patch("native-world-status", "right", if is_mob { "12px" } else { "auto" }));
+    patches = patches.push(ui.patch("native-world-status", "transform", if is_mob { "none" } else { "translateX(-50%)" }));
+    patches = patches.push(ui.patch("native-world-status", "max-width", px(status_max_w)));
+    patches = patches.push(ui.patch("native-world-status", "width", if is_mob { px(status_max_w) } else { "auto" }));
+    patches = patches.push(ui.patch("native-world-status", "box-sizing", "border-box"));
+    patches = patches.push(ui.patch("native-world-status", "text-align", "center"));
+    patches = patches.push(ui.patch("native-world-status", "line-height", "1.32"));
+    patches = patches.push(ui.patch("native-world-status", "overflow", "visible"));
+    patches = patches.push(ui.patch("native-world-status", "-webkit-line-clamp", "unset"));
+
+    let anchor_h = if ctx.status_visible && status_h > 1.0 && !hide_touch_status { status_h } else { 0.0 };
+    let anchor_y = if anchor_h > 0.0 { vh - status_bottom - anchor_h } else { vh - mode_bottom - mode_bar_h };
+    let prompt_gap = 8.0;
+    let anchored = ui.anchor_position({ x: (vw - status_w) * 0.5, y: anchor_y, w: status_w, h: math.max(1.0, anchor_h) }, prompt_w, prompt_h + prompt_gap, vw, vh, "top");
+    let solved_rects = ui.avoid_overlap([
+        { id: "status", x: (vw - status_w) * 0.5, y: anchor_y, w: status_w, h: math.max(1.0, anchor_h), anchor: "bottom", locked: true },
+        { id: "prompt", x: (vw - prompt_w) * 0.5, y: anchored.y, w: prompt_w, h: prompt_h, anchor: "bottom", locked: false }
+    ], vw, vh, prompt_gap);
+    let anchor_min_bottom = if anchor_h > 0.0 { status_bottom + anchor_h + prompt_gap } else { status_bottom };
+    let prompt_bottom = math.max(anchor_min_bottom, vh - solved_rects[1].y - prompt_h);
+    patches = patches.push(ui.patch("native-context-prompt", "bottom", px(prompt_bottom)));
+    patches = patches.push(ui.patch("native-context-prompt", "left", if is_portrait_mobile { "auto" } else { "50%" }));
+    patches = patches.push(ui.patch("native-context-prompt", "right", if is_portrait_mobile { "12px" } else { "auto" }));
+    patches = patches.push(ui.patch("native-context-prompt", "transform", if is_portrait_mobile { "none" } else { "translateX(-50%)" }));
+    patches = patches.push(ui.patch("native-context-prompt", "max-width", px(if is_portrait_mobile { vw - 24.0 } else { math.min(380.0, vw - 24.0) })));
+
+    // Vehicle, fly, and history epoch strip positioning
+    patches = patches.push(ui.patch("native-fly-controls", "right", if is_mob { "12px" } else { "16px" }));
+    patches = patches.push(ui.patch("native-fly-controls", "left", "auto"));
+    patches = patches.push(ui.patch("native-fly-controls", "bottom", px(if is_mob { 62.0 + safe_bottom } else { 336.0 })));
+    patches = patches.push(ui.patch("native-vehicle-cluster", "top", if is_mob && ctx.flying { px(compass_bottom + 8.0) } else { "auto" }));
+    patches = patches.push(ui.patch("native-vehicle-cluster", "bottom", if is_mob && ctx.flying { "auto" } else if is_mob { px(106.0 + safe_bottom) } else { "62px" }));
+    patches = patches.push(ui.patch("history-epoch-bar", "left", if is_mob { "10px" } else if vw >= 1080.0 && ctx.history_drawer_open { "492px" } else { "16px" }));
+    patches = patches.push(ui.patch("history-epoch-bar", "right", if is_mob { "10px" } else if vw >= 1080.0 && ctx.history_drawer_open { "20px" } else { "176px" }));
+    patches = patches.push(ui.patch("history-epoch-bar", "bottom", px(if is_mob { 54.0 + safe_bottom } else { 122.0 })));
+    patches = patches.push(ui.patch("history-epoch-bar", "max-width", px(if is_mob { vw - 20.0 } else if vw >= 1080.0 && ctx.history_drawer_open { vw - 512.0 } else { 780.0 })));
+
+    // Unified mutually-exclusive drawer edges (explicit top/bottom pairing eliminates CSS conflicts)
+    let drawer_top = compass_bottom + 8.0;
+    let drawer_bottom_edge = mode_bottom + mode_bar_h + 10.0;
+    let drawer_max_h = math.max(160.0, if is_mob {
+        math.min(vh * (if is_landscape_phone { 0.60 } else { 0.65 }), vh - drawer_top - drawer_bottom_edge - 8.0)
+    } else {
+        vh - drawer_top - drawer_bottom_edge - 8.0
+    });
+    let d_top_val = if is_mob { "auto" } else { px(drawer_top) };
+    let d_bot_val = if is_mob { px(drawer_bottom_edge) } else { "auto" };
+    let d_max_val = px(drawer_max_h);
+    let drawers = [
+        "native-proof-lab", "native-tour-drawer", "native-field-guide-drawer",
+        "native-stats-drawer", "native-debug-drawer", "native-anatomy-drawer",
+        "native-world-ui", "webizen-explorer-drawer", "webizen-civics-inspector",
+        "native-dash-phone", "native-asset-drawer", "native-play-toolbox",
+        "history-story-drawer"
+    ];
+    for id in drawers {
+        patches = patches.push(ui.patch(id, "top", d_top_val));
+        patches = patches.push(ui.patch(id, "bottom", d_bot_val));
+        patches = patches.push(ui.patch(id, "max-height", d_max_val));
+        if is_mob {
+            patches = patches.push(ui.patch(id, "left", "10px"));
+            patches = patches.push(ui.patch(id, "right", "10px"));
+            patches = patches.push(ui.patch(id, "max-width", px(vw - 20.0)));
+        }
+    }
+    patches = patches.push(ui.patch("native-atlas-drawer", "top", px(drawer_top)));
+    patches = patches.push(ui.patch("native-atlas-drawer", "bottom", px(drawer_bottom_edge)));
+    patches = patches.push(ui.patch("native-atlas-drawer", "max-height", "none"));
+    let taxi_min = ctx.star_taxi_minimized;
+    patches = patches.push(ui.patch("star-taxi-hud", "top", if is_mob && !taxi_min { "auto" } else { px(drawer_top) }));
+    patches = patches.push(ui.patch("star-taxi-hud", "bottom", if is_mob && !taxi_min { px(drawer_bottom_edge) } else { "auto" }));
+    patches = patches.push(ui.patch("star-taxi-hud", "max-height", px(math.max(120.0, drawer_max_h - 40.0))));
+
+    return ui.patch_batch(patches);
+}

@@ -3,12 +3,15 @@
 use serde_json::{json, Value};
 
 use super::super::plenum_render_governor::QualityStepAction;
-use super::harding_decision::{
-    sanitize_nonneg, ColorPrimaries, HardingFrameDecision, ITU_BT1702_HARDING_CEILING_HZ,
-};
+#[cfg(test)]
+use super::harding_decision::{sanitize_nonneg, ColorPrimaries};
+use super::harding_decision::{HardingFrameDecision, ITU_BT1702_HARDING_CEILING_HZ};
 use super::profile::ETALON_ANVIL_OVERRIDE_NAMES;
-use super::runtime_state::{AnvilFrameLuminanceInput, AnvilOutputRuntime};
+#[cfg(test)]
+use super::runtime_state::AnvilFrameLuminanceInput;
+use super::runtime_state::AnvilOutputRuntime;
 
+#[cfg(test)]
 #[inline]
 fn wrap_angle_delta_rad(delta: f32) -> f32 {
     if !delta.is_finite() {
@@ -28,6 +31,7 @@ impl AnvilOutputRuntime {
     /// Evaluate a dynamic `2x2` spatial quadrant luminance & saturated-red field incorporating
     /// solar elevation/azimuth glare, camera angular/translational contrast velocity, sky luminance,
     /// water Fresnel glint, and lightning/thruster transients (`INST-05`).
+    #[cfg(test)]
     pub fn evaluate_frame(&mut self, input: &AnvilFrameLuminanceInput) -> HardingFrameDecision {
         let now_sec = if input.timestamp_ms.is_finite() && input.timestamp_ms >= 0.0 {
             input.timestamp_ms * 0.001
@@ -223,6 +227,30 @@ impl AnvilOutputRuntime {
         decision
     }
 
+    /// Drain the latest completed `16x16` GPU framebuffer readback slot from `self.harding_ring`
+    /// and regulate exposure & luminance under ITU-R BT.1702 (`<= 2.95 Hz` duty-of-care ceiling).
+    pub fn drain_harding_ring(&mut self, base_exposure_ev: f32) -> Option<HardingFrameDecision> {
+        let safe_base = if base_exposure_ev.is_finite() {
+            base_exposure_ev.clamp(-8.0, 8.0)
+        } else {
+            0.0
+        };
+        self.base_exposure_ev = safe_base;
+        self.base_exposure_captured = true;
+        let eval = self
+            .harding_ring
+            .drain_and_evaluate(&mut self.harding_guard, safe_base)?;
+        let regulated = eval
+            .decision
+            .apply_to_rgb(eval.mean_linear_rgb, self.prev_presentation_rgb);
+        self.prev_presentation_rgb = Some(regulated);
+        self.last_regulated_rgb = regulated;
+        self.last_quad_rgba = eval.quad_linear_rgba;
+        self.last_decision = eval.decision;
+        self.last_readback_source = eval.source;
+        Some(eval.decision)
+    }
+
     /// Compute the regulated exposure EV to apply to `QualiaPortal::set_exposure_compensation`
     /// when [`super::HardingFlashGuard`] damps an active photosensitive flash.
     #[must_use]
@@ -238,7 +266,8 @@ impl AnvilOutputRuntime {
     }
 
     /// Emit deterministic receipt JSON compatible with `wesl_forge_hud` and `output_guard_hud`,
-    /// augmented with live `portal_policy` and `plenum_quality_governor` state.
+    /// augmented with live `anvil_core::AnvilHwProfile`, `portal_policy`, `plenum_quality_governor`,
+    /// and real `16x16` framebuffer Harding readback telemetry.
     #[must_use]
     pub fn to_receipt_json(&self) -> Value {
         let d = &self.last_decision;
@@ -256,6 +285,9 @@ impl AnvilOutputRuntime {
         json!({
             "hw_profile": self.overrides.profile.as_str(),
             "anvil_hw_profile_u32": self.overrides.profile.as_u32(),
+            "anvil_core_hw_profile_u8": self.anvil_core_profile.as_u8(),
+            "anvil_core_step_cap": self.anvil_core_profile.step_cap(),
+            "portal_runtime_tier_u8": self.overrides.profile.to_portal_runtime_tier_u8(self.multi_display_rig),
             "fidelity_tier": self.overrides.fidelity_tier,
             "assurance_class": self.overrides.assurance_class,
             "max_texture_units": self.overrides.max_texture_units,
@@ -296,6 +328,10 @@ impl AnvilOutputRuntime {
             "out05_harding": {
                 "ceiling_hz": ITU_BT1702_HARDING_CEILING_HZ,
                 "max_flash_hz": self.harding_guard.max_flash_hz,
+                "readback_source": self.last_readback_source.as_str(),
+                "readback_grid_dim": super::harding_readback::HARDING_GRID_DIM,
+                "readback_frames_submitted": self.harding_ring.frames_submitted,
+                "readback_frames_evaluated": self.harding_ring.frames_evaluated,
                 "total_frames": self.harding_guard.total_frames,
                 "clamped_frames": self.harding_guard.clamped_frames,
                 "observed_flash_hz": d.observed_flash_hz,

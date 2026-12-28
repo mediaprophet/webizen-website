@@ -21,6 +21,95 @@ pub(crate) struct ProbedGraphicsSession {
     pub anvil_limits: super::super::anvil_output_guard::AnvilAdapterLimits,
 }
 
+#[wasm_bindgen::prelude::wasm_bindgen(inline_js = r#"
+export function install_webgpu_device_tracker_js() {
+  if (typeof globalThis === "undefined" || globalThis.__webizenGpuDeviceHookInstalled) {
+    return;
+  }
+  if (typeof GPUAdapter === "undefined" || !GPUAdapter.prototype || typeof GPUAdapter.prototype.requestDevice !== "function") {
+    return;
+  }
+  globalThis.__webizenGpuDeviceHookInstalled = true;
+  const origRequestDevice = GPUAdapter.prototype.requestDevice;
+  GPUAdapter.prototype.requestDevice = async function (...args) {
+    const dev = await origRequestDevice.apply(this, args);
+    globalThis.__webizenActiveGpuDevice = dev;
+    return dev;
+  };
+}
+export function set_webgpu_software_adapter_js(isSoftware) {
+  if (typeof globalThis !== "undefined") {
+    globalThis.__webizenWebGpuIsSoftware = Boolean(isSoftware);
+  }
+}
+export function request_next_webgpu_frame_js(cb) {
+  if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+    return;
+  }
+  const dev = typeof globalThis !== "undefined" ? globalThis.__webizenActiveGpuDevice : null;
+  if (!dev || !dev.queue || typeof dev.queue.onSubmittedWorkDone !== "function") {
+    window.requestAnimationFrame(cb);
+    return;
+  }
+  const isSoft = Boolean(globalThis.__webizenWebGpuIsSoftware);
+  let scheduled = false;
+  const scheduleNext = () => {
+    if (scheduled) {
+      return;
+    }
+    scheduled = true;
+    if (isSoft) {
+      setTimeout(() => window.requestAnimationFrame(cb), 180);
+    } else {
+      window.requestAnimationFrame(cb);
+    }
+  };
+  const watchdog = setTimeout(scheduleNext, 3500);
+  const done = () => {
+    clearTimeout(watchdog);
+    scheduleNext();
+  };
+  try {
+    dev.queue.onSubmittedWorkDone().then(done, done);
+  } catch (_err) {
+    done();
+  }
+}
+export function request_next_webgl2_frame_js(cb) {
+  if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+    return;
+  }
+  const isSoft = Boolean(globalThis.__webizenWebGpuIsSoftware);
+  if (isSoft) {
+    setTimeout(() => window.requestAnimationFrame(cb), 120);
+  } else {
+    window.requestAnimationFrame(cb);
+  }
+}
+"#)]
+extern "C" {
+    fn install_webgpu_device_tracker_js();
+    fn set_webgpu_software_adapter_js(is_software: bool);
+    fn request_next_webgpu_frame_js(cb: &js_sys::Function);
+    fn request_next_webgl2_frame_js(cb: &js_sys::Function);
+}
+
+pub(in super::super) fn install_webgpu_device_tracker() {
+    install_webgpu_device_tracker_js();
+}
+
+pub(in super::super) fn set_webgpu_software_adapter(is_software: bool) {
+    set_webgpu_software_adapter_js(is_software);
+}
+
+pub(in super::super) fn request_next_webgpu_frame(cb: &js_sys::Function) {
+    request_next_webgpu_frame_js(cb);
+}
+
+pub(in super::super) fn request_next_webgl2_frame(cb: &js_sys::Function) {
+    request_next_webgl2_frame_js(cb);
+}
+
 thread_local! {
     pub(super) static LAST_PROBED_GRAPHICS_SESSION: RefCell<Option<ProbedGraphicsSession>> =
         const { RefCell::new(None) };

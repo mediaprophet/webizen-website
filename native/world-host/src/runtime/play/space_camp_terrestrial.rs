@@ -182,15 +182,9 @@ pub(super) fn tick_space_camp_local_enu(
         );
         if !taxi_boarded && !craft_flying {
             for asset in &mut w.scene.assets {
-                if is_thruster_plume_asset_id(&asset.id) {
-                    let aid = asset.id.clone();
-                    local_dirty |= upsert_single_placement(
-                        asset,
-                        &aid,
-                        [0.0, -500.0, 0.0],
-                        [0.0, 0.0, 0.0, 1.0],
-                        [0.01, 0.01, 0.01],
-                    );
+                if is_thruster_plume_asset_id(&asset.id) && !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    local_dirty = true;
                 }
             }
         }

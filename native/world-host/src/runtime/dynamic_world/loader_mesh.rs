@@ -233,7 +233,7 @@ pub(in super::super) fn mount_10d_into_world_batched(
 pub(in super::super) async fn hydrate_encoded_textures_time_sliced(
     textures: Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)>,
     state: &super::super::Shared,
-) -> usize {
+) -> Result<usize, String> {
     let mut count = 0usize;
     for (digest, mime, role, cutoff, encoded) in textures {
         let tex_hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
@@ -242,17 +242,13 @@ pub(in super::super) async fn hydrate_encoded_textures_time_sliced(
                 .portal
                 .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
                 .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
-            match crate::boot_policy::check_fail_closed_texture_admission(&tex_hex, upload_res) {
-                Ok(()) => count += 1,
-                Err(reason) => {
-                    web_sys::console::error_1(&super::super::err(reason));
-                }
-            }
+            crate::boot_policy::check_fail_closed_texture_admission(&tex_hex, upload_res)?;
+            count += 1;
         }
         drop(encoded);
         next_animation_frame().await;
     }
-    count
+    Ok(count)
 }
 
 pub(in super::super) async fn fetch_and_mount_dynamic_mesh(
@@ -324,7 +320,9 @@ pub(in super::super) async fn fetch_and_mount_dynamic_mesh(
     let payload_10d = extract_10d_payload_from_bytes(&raw).map_err(super::super::err)?;
     drop(raw);
     if !embedded_textures.is_empty() {
-        let _ = hydrate_encoded_textures_time_sliced(embedded_textures, state).await;
+        hydrate_encoded_textures_time_sliced(embedded_textures, state)
+            .await
+            .map_err(super::super::err)?;
     } else {
         next_animation_frame().await;
     }

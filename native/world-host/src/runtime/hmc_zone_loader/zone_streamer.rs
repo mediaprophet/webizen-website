@@ -4,12 +4,10 @@
 
 use super::entity_mount::{
     fetch_and_mount_hmc_entity_batched, fetch_and_mount_hmc_zone,
-    resolve_or_extract_hmc_physics_spec,
 };
 use super::policy::{cached_hmc_package, HmcFetchPolicy};
 use super::types::{placement_from_zone_record, ZoneManifest, ZonePlacementRecord};
 use crate::runtime::dynamic_world::DynamicWorldHost;
-use crate::runtime::hmc_physics::register_live_hmc_collider;
 use crate::runtime::instances::Placement;
 use crate::runtime::instruments::civics_kit_hud::{current_epoch, EVENT_EPOCH_SELECT};
 use crate::runtime::locomotion::{catchment_height_at, current_regime};
@@ -109,7 +107,8 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                 .try_borrow()
                 .ok()
                 .map(|w| {
-                    let uploaded = w.upload["uploaded"].as_bool() == Some(true);
+                    let uploaded = w.upload["uploaded"].as_bool() == Some(true)
+                        || w.upload["assets_loaded"].as_u64().unwrap_or(0) > 0;
                     let busy = w
                         .ewm
                         .as_ref()
@@ -278,33 +277,13 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                                 let asset_id = format!("cg-kit-{old_slug}");
                                 if let Some(a) = w.scene.assets.iter_mut().find(|a| a.id == asset_id)
                                 {
-                                    let stowed_id = format!("stowed-cg-{old_slug}");
-                                    let already_stowed = a.placements.len() == 1
-                                        && a.placements[0].id == stowed_id;
-                                    if !already_stowed {
+                                    if !a.placements.is_empty() {
                                         let prev_ids: Vec<String> =
                                             a.placements.iter().map(|p| p.id.clone()).collect();
-                                        let stowed_spec = resolve_or_extract_hmc_physics_spec(
-                                            &asset_id,
-                                            &a.url,
-                                            &[],
-                                        );
                                         for pid in prev_ids {
-                                            let _ = register_live_hmc_collider(
-                                                pid,
-                                                asset_id.clone(),
-                                                stowed_spec.clone(),
-                                                [0.0, -500.0, 0.0],
-                                                0.0,
-                                                [0.001, 0.001, 0.001],
-                                            );
+                                            let _ = crate::runtime::hmc_physics::remove_live_hmc_collider(&pid);
                                         }
-                                        a.placements = vec![Placement {
-                                            id: stowed_id,
-                                            translation: [0.0, -500.0, 0.0],
-                                            rotation: [0.0, 0.0, 0.0, 1.0],
-                                            scale: [0.001, 0.001, 0.001],
-                                        }];
+                                        a.placements.clear();
                                         wave_mutated = true;
                                     }
                                 }

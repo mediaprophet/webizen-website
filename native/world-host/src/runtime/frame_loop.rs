@@ -2,25 +2,32 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::recovery::{diagnostics_requested, recover_graphics_device, GRAPHICS_RECOVERY_STATE};
+use super::recovery::{
+    diagnostics_requested, recover_graphics_device, should_attempt_recovery, GRAPHICS_RECOVERY_STATE,
+};
 use super::*;
 
-fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
+fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
     if doc().hidden() {
-        return Ok(());
+        return Ok(false);
     }
     if GRAPHICS_RECOVERY_STATE.with(|st| st.borrow().in_flight) {
-        return Ok(());
+        return Ok(false);
     }
     let Ok(mut w) = state.try_borrow_mut() else {
-        return Ok(());
+        return Ok(false);
     };
+    let is_webgpu = w.receipt["graphics_backend"]
+        .as_str()
+        .or_else(|| w.receipt["backend"].as_str())
+        .or_else(|| w.receipt["renderer"].as_str())
+        .is_some_and(|b| b.eq_ignore_ascii_case("webgpu"));
     let interval = stamp - w.last_frame;
     let dt_s = crate::boot_policy::clamp_frame_dt_seconds(interval);
     let dt = crate::boot_policy::frame_dt_s_to_portal_ms(dt_s);
     w.last_frame = stamp;
     if w.benchmarking {
-        return Ok(());
+        return Ok(false);
     }
 
     if locomotion::current_mode() == locomotion::MovementMode::ObserveOrbit
@@ -91,7 +98,7 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
     if w.portal.graphics_recovery_requested() {
         let should_spawn = GRAPHICS_RECOVERY_STATE.with(|st| {
             let mut st = st.borrow_mut();
-            if st.in_flight || (stamp - st.last_attempt_ms) < 750.0 {
+            if !should_attempt_recovery(st.in_flight, stamp, st.last_attempt_ms) {
                 false
             } else {
                 st.in_flight = true;
@@ -114,7 +121,7 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
                 recover_graphics_device(recover_state).await;
             });
         }
-        return Ok(());
+        return Ok(false);
     }
     tick_res?;
 
@@ -128,7 +135,7 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
                 .set_attribute("data-anvil-profile", rt.overrides.profile.as_str());
         }
     });
-    if w.frames == 1 || (diag_on && w.frames % 60 == 0) {
+    if w.frames <= 4 || (diag_on && w.frames % 60 == 0) {
         let place_id = w
             .ewm
             .as_ref()
@@ -267,12 +274,17 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
                     w.receipt["shader_pipeline"] = serde_json::from_str(&s).unwrap_or(Value::Null);
                 }
             }
-            let parsed = js_sys::JSON::parse(&w.receipt.to_string())?;
             let win = web_sys::window().unwrap();
-            js_sys::Reflect::set(&win, &"__webizenNativeWorld".into(), &parsed)?;
             js_sys::Reflect::set(&win, &"__webizenNativeDebug".into(), &debug)?;
             js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &shader_js)?;
         }
+        let evicted_count = w.portal.residency_metrics().slots_evicted;
+        w.receipt["evicted_count"] = json!(evicted_count);
+        w.receipt["ewm_evicted_total"] = json!(evicted_count);
+        let parsed = js_sys::JSON::parse(&w.receipt.to_string())?;
+        let win = web_sys::window().unwrap();
+        stream::hooks::attach_evict_lru_handles(&state, Some(&parsed), evicted_count);
+        js_sys::Reflect::set(&win, &"__webizenNativeWorld".into(), &parsed)?;
     }
     let job = ewm_jobs::take_ewm_tile_job(&mut w)?;
     drop(w);
@@ -282,20 +294,40 @@ fn frame(state: &Shared, stamp: f64) -> Result<(), JsValue> {
             ewm_jobs::run_ewm_tile_job(state, job).await;
         });
     }
-    Ok(())
+    Ok(is_webgpu)
 }
 
 pub(super) fn start_frames(state: Shared) -> Result<(), JsValue> {
+    if let Ok(w) = state.try_borrow() {
+        recovery::install_context_lost_listener(&w.canvas, &state);
+    }
     let closure = Rc::new(RefCell::new(None::<Closure<dyn FnMut(f64)>>));
     let keep = closure.clone();
     *closure.borrow_mut() = Some(Closure::new(move |stamp: f64| {
-        if let Err(e) = frame(&state, stamp) {
-            fail(&e);
-            return;
-        }
+        let submitted_webgpu = match frame(&state, stamp) {
+            Ok(flag) => flag,
+            Err(e) => {
+                let post_boot = state
+                    .try_borrow()
+                    .map(|w| w.frames > 0)
+                    .unwrap_or(false);
+                if post_boot {
+                    web_sys::console::warn_1(&format!("[webizen::raf] recoverable tick error: {e:?}").into());
+                    if let Ok(mut w) = state.try_borrow_mut() {
+                        w.receipt["last_tick_warning"] = json!(e.as_string().unwrap_or_else(|| format!("{e:?}")));
+                    }
+                    false
+                } else {
+                    fail(&e);
+                    return;
+                }
+            }
+        };
         if let Some(cb) = keep.borrow().as_ref() {
-            if let Some(win) = web_sys::window() {
-                let _ = win.request_animation_frame(cb.as_ref().unchecked_ref());
+            if submitted_webgpu {
+                graphics::request_next_webgpu_frame(cb.as_ref().unchecked_ref());
+            } else {
+                graphics::request_next_webgl2_frame(cb.as_ref().unchecked_ref());
             }
         }
     }));
@@ -316,6 +348,10 @@ pub fn fail(error: &JsValue) {
     creation_loader::on_failed(&message);
     if let Ok(a) = element("native-fallback", "a") {
         let _ = a.set_attribute("href", "/publication/reading.html");
+        let _ = a.set_attribute(
+            "style",
+            "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:40;",
+        );
         a.set_text_content(Some("Continue with the accessible reading view"));
     }
 }

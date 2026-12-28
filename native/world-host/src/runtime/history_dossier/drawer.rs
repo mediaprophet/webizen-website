@@ -9,7 +9,6 @@ use super::data::{
 };
 use super::navigator::{
     apply_time_band_to_world, fly_camera_to, focus_gis_route_on_terrain,
-    install_history_responsive_styles,
 };
 
 pub(super) fn mount_story_drawer_dom(
@@ -18,7 +17,7 @@ pub(super) fn mount_story_drawer_dom(
     scenes: &[StorySceneItem],
     claims: &[EpistemicClaimItem],
 ) -> Result<(), JsValue> {
-    install_history_responsive_styles();
+    super::super::ui::request_vibe_hud_refresh();
     let body = doc().body().ok_or_else(|| err("Document missing body"))?;
     let drawer = doc().create_element("aside")?;
     drawer.set_id("history-story-drawer");

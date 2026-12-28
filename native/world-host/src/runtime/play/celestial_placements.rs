@@ -74,31 +74,15 @@ pub(super) fn apply_celestial_scene_placements(w: &mut World, space_clock_s: f64
                 space_clock_s,
             )
         });
-        let (id, translation, rotation, scale) = match next {
-            Some(p) => (p.id, p.translation, p.rotation, p.scale),
-            None => (
-                format!("stowed-{}", asset.id),
-                [0.0, -500.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-                [0.01, 0.01, 0.01],
-            ),
-        };
-        if asset.placements.is_empty() {
-            asset.placements.push(super::super::instances::Placement {
-                id,
-                translation,
-                rotation,
-                scale,
-            });
-            changed = true;
-        } else {
-            let p = &mut asset.placements[0];
-            if p.translation != translation || p.rotation != rotation || p.scale != scale {
-                p.id = id;
-                p.translation = translation;
-                p.rotation = rotation;
-                p.scale = scale;
-                changed = true;
+        match next {
+            Some(p) => {
+                changed |= upsert_single_placement(asset, &p.id, p.translation, p.rotation, p.scale);
+            }
+            None => {
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    changed = true;
+                }
             }
         }
     }

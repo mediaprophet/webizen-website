@@ -338,6 +338,22 @@ def scan_workspace(root: Path, *, strict_mode: str = "wave0") -> list[str]:
         if "4f9e3e9ebb6b0cd04978b775e3b3279d123fef7c" in rtext:
             errors.append("ENF-11: tooling/native-host/receipt.py still defaults to stale Etalon revision")
 
+    # 9. VibeScript-for-CSS enforcement (ENF-13, REQ-CORE-07)
+    wh_src = root / "native/world-host/src"
+    if wh_src.is_dir():
+        for rs in sorted(wh_src.rglob("*.rs")):
+            rel_rs = rs.relative_to(root).as_posix()
+            if rel_rs == "native/world-host/src/runtime/ui/vibe_hud.rs":
+                continue
+            rtext = rs.read_text(encoding="utf-8", errors="replace")
+            if re.search(r"\bconst\s+CSS\s*:\s*&str\b", rtext):
+                errors.append(f"ENF-13: hardcoded const CSS blob forbidden outside vibe_hud.rs ({rel_rs})")
+            if 'create_element("style")' in rtext:
+                errors.append(f"ENF-13: create_element(\"style\") forbidden outside vibe_hud.rs ({rel_rs})")
+    idx_html = root / "site/index.html"
+    if idx_html.is_file() and 'id="webizen-v034r7-responsive"' in idx_html.read_text(encoding="utf-8", errors="replace"):
+        errors.append("ENF-13: legacy inline responsive <style id=\"webizen-v034r7-responsive\"> must be removed from site/index.html")
+
     return errors
 
 

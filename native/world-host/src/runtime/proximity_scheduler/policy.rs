@@ -176,60 +176,53 @@ fn apply_policy_num_field(p: &mut ProximityPolicy, key: &str, num: f64) {
     }
 }
 
-/// Evaluate `/world/ambient-encounters.vibe` via `PoetSnapshot` (`crate::policy::evaluate`)
-/// first when a function entrypoint (`ambient_policy`, `proximity_policy`,
-/// `ambient_encounters_policy`, or `policy`) is exported, falling back to [`parse_vibe_policy`]
-/// only when no function entrypoint is exported.
+#[cfg(feature = "qualia-runtime")]
+thread_local! {
+    static AMBIENT_POLICY_HOST: std::cell::RefCell<qualia_core_db::vibe_host::PoetSnapshot> =
+        std::cell::RefCell::new(qualia_core_db::vibe_host::PoetSnapshot::default());
+}
+
+/// Evaluate `/world/ambient-encounters.vibe` via persistent `PoetSnapshot`
+/// (`crate::policy::evaluate`) invoking `policy`, `ambient_policy`, `proximity_policy`,
+/// or `ambient_encounters_policy`. Bare `let` text scraping is removed so VibeScript
+/// execution is always genuine.
 pub fn evaluate_vibe_policy(source: &str) -> ProximityPolicy {
     #[cfg(feature = "qualia-runtime")]
     if source.contains("fn ") {
-        let mut host = qualia_core_db::vibe_host::PoetSnapshot::default();
-        for entry_fn in [
-            "ambient_policy",
-            "proximity_policy",
-            "ambient_encounters_policy",
-            "policy",
-        ] {
-            if !source.contains(entry_fn) {
-                continue;
-            }
-            if let Ok(serde_json::Value::Object(map)) =
-                crate::policy::evaluate(&mut host, source, entry_fn, &[])
-            {
-                let mut p = parse_vibe_policy(source);
-                for (k, v) in map {
-                    if let Some(s) = v.as_str() {
-                        apply_policy_str_field(&mut p, &k, s);
-                    } else if let Some(n) = v.as_f64() {
-                        apply_policy_num_field(&mut p, &k, n);
-                    }
+        return AMBIENT_POLICY_HOST.with(|cell| {
+            let mut host = cell.borrow_mut();
+            for entry_fn in [
+                "policy",
+                "ambient_policy",
+                "proximity_policy",
+                "ambient_encounters_policy",
+            ] {
+                if !source.contains(entry_fn) {
+                    continue;
                 }
-                return p;
+                if let Ok(serde_json::Value::Object(map)) =
+                    crate::policy::evaluate(&mut host, source, entry_fn, &[])
+                {
+                    let mut p = ProximityPolicy::default();
+                    for (k, v) in map {
+                        if let Some(s) = v.as_str() {
+                            apply_policy_str_field(&mut p, &k, s);
+                        } else if let Some(n) = v.as_f64() {
+                            apply_policy_num_field(&mut p, &k, n);
+                        }
+                    }
+                    return p;
+                }
             }
-        }
+            ProximityPolicy::default()
+        });
     }
-    parse_vibe_policy(source)
+    let _ = source;
+    ProximityPolicy::default()
 }
 
+/// Backwards-compatible alias delegating strictly to [`evaluate_vibe_policy`]
+/// (zero `let` line scraping).
 pub fn parse_vibe_policy(source: &str) -> ProximityPolicy {
-    let mut p = ProximityPolicy::default();
-    for raw_line in source.lines() {
-        let line = raw_line.split("//").next().unwrap_or("").trim();
-        let Some(rest) = line.strip_prefix("let ") else {
-            continue;
-        };
-        let Some((lhs, rhs_raw)) = rest.split_once('=') else {
-            continue;
-        };
-        let key = lhs.split(':').next().unwrap_or(lhs).trim();
-        let val = rhs_raw.trim().trim_end_matches(';').trim();
-        if let Some(str_val) = val.strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
-            apply_policy_str_field(&mut p, key, str_val);
-            continue;
-        }
-        if let Ok(num) = val.parse::<f64>() {
-            apply_policy_num_field(&mut p, key, num);
-        }
-    }
-    p
+    evaluate_vibe_policy(source)
 }

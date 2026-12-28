@@ -5,7 +5,7 @@
 //! Camera-move SelectionIntent recompile is [`selection`].
 
 mod admit_fetch;
-mod cache;
+pub(in crate::runtime) mod cache;
 mod catchment_catalog;
 mod catchment_fetch;
 mod catchment_loop;
@@ -18,12 +18,12 @@ mod first_paint;
 mod first_paint_extras;
 #[allow(dead_code)]
 mod flag;
-mod hooks;
+pub(in crate::runtime) mod hooks;
 mod rdf;
 #[allow(dead_code)]
 pub mod selection;
 pub(in crate::runtime) mod slot_sync;
-mod species_lod;
+pub(in crate::runtime) mod species_lod;
 #[cfg(test)]
 mod tests;
 #[allow(dead_code)]

@@ -66,7 +66,7 @@ impl WorkerAssetBridge {
             .unwrap_or(false);
         let transport_mode = select_worker_transport(isolated);
         let transport_label = match transport_mode {
-            etalon_wasm::TransportMode::SharedArrayBufferRing => "sab-ring".to_string(),
+            etalon_wasm::TransportMode::SharedArrayBufferRing => "transferable".to_string(),
             etalon_wasm::TransportMode::TransferableArrayBuffer => "transferable".to_string(),
         };
 
@@ -256,6 +256,26 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
                     &"__webizenWorkerScope".into(),
                     &"WorkerGlobalScope".into(),
                 );
+                let stats_obj = js_sys::Reflect::get(&win, &"__webizenStreamStats".into())
+                    .ok()
+                    .filter(|v| v.is_object())
+                    .unwrap_or_else(|| js_sys::Object::new().into());
+                let _ = js_sys::Reflect::set(&stats_obj, &"worker_scope".into(), &"WorkerGlobalScope".into());
+                let _ = js_sys::Reflect::set(&stats_obj, &"worker_active".into(), &JsValue::TRUE);
+                let _ = js_sys::Reflect::set(
+                    &stats_obj,
+                    &"worker_status".into(),
+                    &worker_status_label(st.status).into(),
+                );
+                let _ = js_sys::Reflect::set(
+                    &stats_obj,
+                    &"worker_transport".into(),
+                    &st.transport_label.as_str().into(),
+                );
+                let _ = js_sys::Reflect::set(&win, &"__webizenStreamStats".into(), &stats_obj);
+            }
+            if let Some(el) = doc().get_element_by_id("native-stream-status") {
+                el.set_text_content(Some(worker_status_label(st.status)));
             }
             web_sys::console::info_1(&worker_status_label(st.status).into());
         } else {

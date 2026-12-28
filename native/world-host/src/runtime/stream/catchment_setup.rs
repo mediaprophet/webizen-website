@@ -94,7 +94,8 @@ pub(super) fn prefetch_stage0_terrain(worker_pool: &Rc<WorkerAssetBridge>, tier_
 pub(super) async fn wait_for_first_paint_ready(state: &Shared) {
     for _ in 0..1200 {
         let ready = if let Ok(w) = state.try_borrow() {
-            let uploaded = w.upload["uploaded"].as_bool() == Some(true);
+            let uploaded = w.upload["uploaded"].as_bool() == Some(true)
+                || w.upload["assets_loaded"].as_u64().unwrap_or(0) > 0;
             let busy = w
                 .ewm
                 .as_ref()

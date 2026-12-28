@@ -11,16 +11,34 @@ const path = require("node:path");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 
-const WEBGPU_LAUNCH_ARGS = [
-  "--headless=new",
-  "--no-sandbox",
-  "--disable-setuid-sandbox",
-  "--disable-dev-shm-usage",
-  "--enable-unsafe-webgpu",
-  "--enable-features=Vulkan",
-  "--use-vulkan=native",
-  "--ignore-gpu-blocklist",
-];
+const HAS_LINUX_HW_GPU =
+  process.platform !== "linux" || fs.existsSync("/dev/dri/renderD128");
+
+const WEBGPU_LAUNCH_ARGS =
+  process.platform === "linux" && !HAS_LINUX_HW_GPU
+    ? [
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan",
+        "--use-vulkan=swiftshader",
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+      ]
+    : [
+        "--headless=new",
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--enable-unsafe-webgpu",
+        "--enable-features=Vulkan",
+        "--use-vulkan=native",
+        "--ignore-gpu-blocklist",
+      ];
 
 const WEBGL2_LAUNCH_ARGS = [
   "--headless=new",
@@ -48,11 +66,20 @@ function webgpuLaunchEnv() {
   if (process.env.VK_ICD_FILENAMES) {
     return { ...process.env };
   }
-  for (const icd of [
-    "/usr/share/vulkan/icd.d/lvp_icd.json",
-    "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
-    "/usr/share/vulkan/icd.d/vk_swiftshader_icd.json",
-  ]) {
+  const candidates = HAS_LINUX_HW_GPU
+    ? [
+        "/usr/share/vulkan/icd.d/lvp_icd.json",
+        "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
+        "/opt/google/chrome/vk_swiftshader_icd.json",
+        "/usr/share/vulkan/icd.d/vk_swiftshader_icd.json",
+      ]
+    : [
+        "/opt/google/chrome/vk_swiftshader_icd.json",
+        "/usr/share/vulkan/icd.d/vk_swiftshader_icd.json",
+        "/usr/share/vulkan/icd.d/lvp_icd.json",
+        "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
+      ];
+  for (const icd of candidates) {
     if (fs.existsSync(icd)) {
       return { ...process.env, VK_ICD_FILENAMES: icd };
     }

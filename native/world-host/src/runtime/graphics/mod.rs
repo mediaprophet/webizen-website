@@ -23,6 +23,8 @@ pub(crate) use device_tier::{DeviceTier, TierBudget};
 pub(crate) use dpr_viewport::{
     clamp_dpr, clamp_render_dimensions, parse_requested_backend,
 };
+#[cfg(target_arch = "wasm32")]
+pub(crate) use dpr_viewport::resolve_initial_canvas_css_size;
 pub(crate) use settings::READING_FALLBACK_URL;
 
 #[cfg(target_arch = "wasm32")]
@@ -33,6 +35,6 @@ pub(super) use init::{initialise, initialise_with_query};
 pub(crate) use telemetry_wasm::last_probed_graphics_session;
 #[cfg(target_arch = "wasm32")]
 pub(super) use telemetry_wasm::{
-    mark_first_frame, publish, record_boot_phase, tier_budget_json,
-    GraphicsInit,
+    mark_first_frame, publish, record_boot_phase, request_next_webgl2_frame,
+    request_next_webgpu_frame, tier_budget_json, GraphicsInit,
 };

@@ -1,0 +1,314 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// VibeScript v0.02 declarative HUD stylesheet replacing hardcoded Rust CSS blobs
+// and responsive HTML/CSS @media overrides (REQ-CORE-07, ENF-13).
+module <https://webizen.au/world/hud_style>;
+
+pure fn d(pairs: List) -> Record {
+    return record.from_entries(pairs);
+}
+
+pure fn r(sel: String, base_pairs: List) -> Record {
+    return ui.rule(sel, d(base_pairs), {});
+}
+
+pure fn hud_stylesheet(ctx: Record) -> Record {
+    let m = ui.media(ctx);
+    let tok = ui.tokens({ reduced_motion: m.reduced_motion });
+    let show_diag = m.diag && !m.clean_view;
+    let is_compact = m.vw <= 1600.0;
+    let is_mid = m.vw <= 1120.0;
+    let is_mob = m.is_portrait_mobile;
+    let is_land = m.is_landscape_phone;
+    let atlas_cols = if m.vw <= 860.0 { "1fr" } else { "296px minmax(0, 1fr)" };
+    let atlas_rows = if m.vw <= 860.0 { "minmax(200px, 42%) minmax(0, 1fr)" } else { "minmax(0, 1fr)" };
+    let hide_keys = m.is_touch;
+    let focus_sels = "#native-mode-bar button, #native-explore-dock button, #webizen-explorer-bar button, #native-fly-controls button, #native-anatomy-drawer button, #native-atlas-drawer button";
+    let scroll_sels = "#star-taxi-hud, #native-tour-drawer, #native-field-guide, #native-field-guide-drawer, #native-world-guide, #native-world-ui, #native-explorer-drawer, #webizen-explorer-drawer, #native-inspect-dialog, #native-play-toolbox, #native-dash-phone, #native-stats-drawer, #native-debug-drawer, #native-anatomy-drawer, #native-atlas-drawer";
+    let sb_track_1 = "#star-taxi-hud::-webkit-scrollbar-track, #native-tour-drawer::-webkit-scrollbar-track, #native-field-guide-drawer::-webkit-scrollbar-track, #native-world-ui::-webkit-scrollbar-track, #webizen-explorer-drawer::-webkit-scrollbar-track";
+    let sb_track_2 = "#native-dash-phone::-webkit-scrollbar-track, #native-stats-drawer::-webkit-scrollbar-track, #native-debug-drawer::-webkit-scrollbar-track, #native-anatomy-drawer::-webkit-scrollbar-track, #native-atlas-drawer::-webkit-scrollbar-track";
+    let sb_thumb_1 = "#star-taxi-hud::-webkit-scrollbar-thumb, #native-tour-drawer::-webkit-scrollbar-thumb, #native-field-guide-drawer::-webkit-scrollbar-thumb, #native-world-ui::-webkit-scrollbar-thumb, #webizen-explorer-drawer::-webkit-scrollbar-thumb";
+    let sb_thumb_2 = "#native-dash-phone::-webkit-scrollbar-thumb, #native-stats-drawer::-webkit-scrollbar-thumb, #native-debug-drawer::-webkit-scrollbar-thumb, #native-anatomy-drawer::-webkit-scrollbar-thumb, #native-atlas-drawer::-webkit-scrollbar-thumb";
+    let sb_all_1 = "#star-taxi-hud::-webkit-scrollbar, #native-tour-drawer::-webkit-scrollbar, #native-field-guide-drawer::-webkit-scrollbar, #native-world-ui::-webkit-scrollbar, #webizen-explorer-drawer::-webkit-scrollbar";
+    let sb_all_2 = "#native-dash-phone::-webkit-scrollbar, #native-stats-drawer::-webkit-scrollbar, #native-debug-drawer::-webkit-scrollbar, #native-anatomy-drawer::-webkit-scrollbar, #native-atlas-drawer::-webkit-scrollbar";
+
+    let mut rules = [];
+
+    // Header & responsive pill ergonomics (migrated from site/index.html & native.css)
+    rules = rules.push(r("header nav", [["gap", if is_mob { "4px" } else if is_compact { "2px" } else { "6px" }], ["font-size", "12px"], ["flex-wrap", "nowrap"], ["min-width", "0"], ["overflow-x", "auto"]]));
+    rules = rules.push(r("header nav a", [["font-size", if is_mob { "11px" } else if is_compact { "10.5px" } else { "12px" }], ["white-space", "nowrap"], ["padding", if is_mob { "4px 8px" } else if is_compact { "4px 5px" } else { "4px 8px" }]]));
+    rules = rules.push(ui.rule("body > header", d([
+        ["padding", if is_mob || is_land { "0 8px" } else if is_mid { "0 10px" } else if is_compact { "0 12px" } else { "0 16px" }],
+        ["gap", if is_mob { "6px" } else { "8px" }],
+        ["height", if is_land { "42px" } else if is_mob { "44px" } else { "46px" }]
+    ]), { when: !m.embed_mode, important: true }));
+    rules = rules.push(ui.rule(".brand small, .locale", d([["display", "none"]]), { when: is_mob, important: true }));
+    rules = rules.push(r(".brand b", [["font-size", if is_mob { "19px" } else if is_mid { "20px" } else if is_compact { "21px" } else { "22px" }]]));
+    rules = rules.push(r(".brand span", [["font-size", if is_mob { "12.5px" } else if is_compact { "13.5px" } else { "15px" }]]));
+    rules = rules.push(ui.rule(".wex-menu-btn", d([["display", "none"]]), { when: !is_mob }));
+    rules = rules.push(ui.rule("#webizen-explorer-bar .wex-desktop-only, .dock-desktop-pill", d([["display", "none"]]), { when: is_mob || is_land, important: true }));
+    rules = rules.push(r("#native-explore-dock .native-pill", [["min-height", if is_mob { "26px" } else { "28px" }], ["padding", if is_mob { "3px 6px" } else if is_mid { "3px 4px" } else { "4px 6.5px" }], ["font-size", if is_mob { "10.5px" } else if is_mid { "10px" } else { "11px" }], ["gap", if is_mid { "2px" } else { "3px" }]]));
+    rules = rules.push(r("#webizen-explorer-bar button", [["min-height", if is_mob { "28px" } else { "27px" }], ["padding", if is_mob { "4px 10px" } else if is_mid { "3px 6px" } else { "4px 8px" }], ["font-size", if is_mob { "11px" } else if is_mid { "10.5px" } else { "11.5px" }]]));
+    rules = rules.push(r("#native-mode-bar .native-pill, #native-mode-bar #native-play-toggle", [["min-height", if is_mob { "30px" } else { "30px" }], ["padding", if is_mob { "4px 7px" } else { "4px 8px" }], ["font-size", if is_mob { "10.5px" } else { "11px" }], ["gap", "3px"]]));
+    rules = rules.push(r("#native-mode-bar", [["max-height", "calc(100dvh - 20px)"], ["overflow-x", "auto"], ["flex-wrap", "nowrap"], ["padding", if is_mob || is_mid { "3px 5px" } else { "4px 6px" }]]));
+    rules = rules.push(r("#native-compass-scale", [["min-height", if is_land { "26px" } else { "30px" }], ["padding", if is_land { "3px 9px" } else { "4px 10px" }], ["gap", "5px"], ["font-size", if is_land { "10px" } else { "10.5px" }]]));
+    rules = rules.push(ui.rule("button[data-key]::after", d([["display", if hide_keys { "none" } else { "inline-flex" }]]), { important: true }));
+
+    // Focus rings & active pill states
+    rules = rules.push(ui.rule(focus_sels, d([]), {
+        important: true,
+        states: {
+            focus_not_visible: d([["outline", "none"], ["box-shadow", "none"]]),
+            focus_visible: d([["outline", "2.5px solid #dfc077"], ["outline-offset", "2px"]]),
+        }
+    }));
+    rules = rules.push(ui.rule("#native-mode-bar .native-pill, #native-play-toggle", d([]), {
+        important: true,
+        states: { pressed: d([["background", "#d2a866"], ["color", "#0e1714"], ["border-color", "#f5e5ba"], ["font-weight", "700"]]) }
+    }));
+    rules = rules.push(ui.rule("#native-view-toggle, #native-freelook-toggle, #native-rhizosphere-toggle, #native-explore-dock .native-pill, #webizen-explorer-bar button", d([]), {
+        states: {
+            pressed: d([["background", "#1d4e46"], ["color", "#eef6f2"], ["border-color", "rgba(158,216,199,0.55)"]]),
+            expanded: d([["background", "#1d4e46"], ["color", "#eef6f2"], ["border-color", "rgba(158,216,199,0.55)"]]),
+        }
+    }));
+    rules = rules.push(r("#native-world-map-link, #native-world-map-link:hover, #native-world-map-link:visited", [["text-decoration", "none"]]));
+    rules = rules.push(r("#native-vehicle-cluster .veh-gear-box", [["display", "inline-flex"], ["align-items", "baseline"], ["gap", "6px"]]));
+    rules = rules.push(r("input[type=\"range\"]", [["accent-color", "#d2a866"]]));
+    rules = rules.push(r("#native-world-status", [["padding", if is_mob { "6px 12px" } else { "8px 16px" }], ["font-size", if is_mob { "11px" } else { "12px" }]]));
+    rules = rules.push(r("#native-hud-toast, #native-status-toast", [["max-width", "calc(100vw - 24px)"]]));
+    rules = rules.push(r("#native-context-prompt", [["padding", if is_mob { "7px 12px 7px 9px" } else { "8px 14px 8px 10px" }], ["gap", "8px"]]));
+
+    // Mobile vehicle / touch cluster ergonomics
+    rules = rules.push(ui.rule("#native-touch-joystick", d([["left", "12px"], ["bottom", "calc(58px + env(safe-area-inset-bottom, 0px))"], ["width", "96px"], ["height", "96px"]]), { when: is_mob || is_land }));
+    rules = rules.push(ui.rule("#native-touch-knob", d([["width", "40px"], ["height", "40px"]]), { when: is_mob || is_land }));
+    rules = rules.push(ui.rule("#native-drive-touch", d([["left", "12px"], ["right", "12px"], ["bottom", "calc(56px + env(safe-area-inset-bottom, 0px))"], ["gap", "8px"]]), { when: is_mob || is_land }));
+    rules = rules.push(ui.rule(".drive-touch-btn", d([["min-width", "52px"], ["min-height", "42px"], ["padding", "7px 11px"], ["font-size", "11.5px"]]), { when: is_mob || is_land }));
+    rules = rules.push(ui.rule("#native-touch-joystick, #native-drive-touch", d([["display", "none"]]), { when: !m.is_touch, important: true }));
+    rules = rules.push(ui.rule("#native-vehicle-cluster", d([["left", "10px"], ["right", "10px"], ["width", "auto"], ["max-width", "calc(100vw - 20px)"], ["padding", "8px 11px"], ["gap", "6px"], ["border-radius", "14px"]]), { when: is_mob || is_land }));
+    rules = rules.push(ui.rule(".tour-stops-grid, .debug-actions-grid, .fg-meta, .construct-pills, .help-grid", d([["grid-template-columns", "1fr"]]), { when: m.vw <= 650.0 }));
+
+    // Star Taxi HUD & camera bar
+    rules = rules.push(r("#star-taxi-hud, .star-taxi-hud", [["left", "16px"], ["right", "auto"], ["width", "min(300px, calc(100vw - 32px))"], ["max-width", "300px"], ["overflow-y", "auto"]]));
+    rules = rules.push(r("#star-taxi-cam-bar", [["display", "flex"], ["align-items", "center"], ["gap", "5px"], ["margin", "4px 0 8px"], ["flex-wrap", "wrap"]]));
+    rules = rules.push(r("#star-taxi-cam-bar .star-taxi-cam-label", [["font-size", "10px"], ["font-weight", "700"], ["letter-spacing", "0.08em"], ["color", "#b8f0d4"], ["margin-right", "2px"]]));
+    rules = rules.push(ui.rule("#star-taxi-cam-bar .star-taxi-cam-btn", d([["min-height", "24px"], ["padding", "3px 8px"], ["font-size", "10.5px"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.28)"], ["background", "rgba(16, 44, 36, 0.86)"], ["color", "#eef6f2"], ["cursor", "pointer"]]), {
+        states: {
+            hover: d([["border-color", "rgba(223, 192, 119, 0.6)"], ["color", "#fff6dc"]]),
+            pressed: d([["background", "#d2a866"], ["color", "#0e1714"], ["border-color", "#f5e5ba"], ["font-weight", "700"]]),
+        }
+    }));
+
+    // Radial Orb + 5 Epistemic states
+    rules = rules.push(ui.rule("#native-radial-orb", d([["width", "280px"], ["height", "280px"], ["position", "fixed"], ["z-index", "950"], ["pointer-events", "none"], ["transform", "translate(-50%, -50%) scale(0.92)"], ["opacity", "0"], ["transition", "opacity 140ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1)"]]), {
+        states: {
+            hidden: d([["display", "none"]]),
+            data: d([["[data-open=\"true\"]", d([["opacity", "1"], ["transform", "translate(-50%, -50%) scale(1)"]])]]),
+        }
+    }));
+    rules = rules.push(r("#native-radial-orb .radial-orb-ring", [["position", "absolute"], ["left", "50%"], ["top", "50%"], ["width", "214px"], ["height", "214px"], ["transform", "translate(-50%, -50%)"], ["border-radius", "50%"], ["border", "1px solid rgba(223, 192, 119, 0.30)"], ["background", "radial-gradient(circle, rgba(16, 46, 38, 0.34) 0%, rgba(9, 26, 21, 0.12) 62%, transparent 74%)"], ["box-shadow", "0 0 36px rgba(223, 192, 119, 0.16), inset 0 0 24px rgba(140, 229, 190, 0.08)"], ["pointer-events", "none"]]));
+    rules = rules.push(r("#native-radial-orb .radial-orb-epistemic-wrap", [["position", "absolute"], ["left", "50%"], ["bottom", "calc(50% + 52px)"], ["transform", "translateX(-50%)"], ["display", "flex"], ["flex-direction", "column"], ["align-items", "center"], ["gap", "2px"], ["pointer-events", "none"], ["z-index", "3"], ["max-width", "196px"]]));
+    rules = rules.push(ui.rule("#native-radial-orb .radial-orb-epistemic", d([["display", "inline-flex"], ["align-items", "center"], ["padding", "2px 8px"], ["border-radius", "999px"], ["font-size", "8.5px"], ["font-weight", "800"], ["letter-spacing", "0.09em"], ["text-transform", "uppercase"], ["white-space", "nowrap"], ["backdrop-filter", "blur(12px) saturate(140%)"], ["box-shadow", "0 4px 14px rgba(2, 10, 8, 0.62)"], ["border", "1px solid rgba(110, 231, 183, 0.58)"], ["background", "rgba(12, 68, 52, 0.90)"], ["color", "#6ee7b7"]]), {
+        states: {
+            data: record.from_entries([
+                ["[data-epistemic=\"empirical\"]", d([["border-color", "rgba(110, 231, 183, 0.62)"], ["background", "rgba(10, 62, 48, 0.92)"], ["color", "#7ef2c4"]])],
+                ["[data-epistemic=\"model-estimate\"]", d([["border-color", "rgba(242, 207, 102, 0.64)"], ["background", "rgba(74, 58, 16, 0.92)"], ["color", "#f6d97e"]])],
+                ["[data-epistemic=\"hypothesis\"]", d([["border-color", "rgba(125, 211, 252, 0.64)"], ["background", "rgba(14, 52, 78, 0.92)"], ["color", "#9be0ff"]])],
+                ["[data-epistemic=\"counterfactual\"]", d([["border-color", "rgba(196, 181, 253, 0.64)"], ["background", "rgba(48, 28, 86, 0.92)"], ["color", "#d6cbff"]])],
+                ["[data-epistemic=\"fictional\"]", d([["border-color", "rgba(249, 168, 212, 0.64)"], ["background", "rgba(84, 22, 54, 0.92)"], ["color", "#fbbce0"]])]
+            ]),
+        }
+    }));
+    rules = rules.push(r("#native-radial-orb .radial-orb-ocs", [["font", "600 8.5px/1.15 var(--font-mono, ui-monospace, monospace)"], ["color", "rgba(218, 238, 229, 0.88)"], ["background", "rgba(7, 20, 16, 0.78)"], ["padding", "1px 6px"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.22)"], ["white-space", "nowrap"], ["max-width", "192px"], ["overflow", "hidden"], ["text-overflow", "ellipsis"]]));
+    rules = rules.push(ui.rule("#native-radial-orb .radial-orb-center", d([["position", "absolute"], ["left", "50%"], ["top", "50%"], ["width", "96px"], ["height", "96px"], ["font-size", "10.5px"], ["line-height", "1.2"], ["padding", "8px"], ["transform", "translate(-50%, -50%)"], ["border-radius", "50%"], ["border", "1.5px solid rgba(223, 192, 119, 0.80)"], ["background", "radial-gradient(circle at 32% 28%, rgba(34, 84, 68, 0.94), rgba(10, 26, 21, 0.96))"], ["box-shadow", "0 8px 28px rgba(2, 10, 8, 0.74), 0 0 22px rgba(223, 192, 119, 0.28)"], ["backdrop-filter", "blur(16px) saturate(145%)"], ["color", "#fff7df"], ["pointer-events", "auto"], ["cursor", "pointer"], ["display", "flex"], ["flex-direction", "column"], ["align-items", "center"], ["justify-content", "center"], ["gap", "2px"], ["text-align", "center"]]), {
+        states: {
+            hover: d([["border-color", "#f6e3a8"], ["transform", "translate(-50%, -50%) scale(1.05)"], ["outline", "none"]]),
+            focus_visible: d([["border-color", "#f6e3a8"], ["transform", "translate(-50%, -50%) scale(1.05)"], ["outline", "none"]]),
+        }
+    }));
+    rules = rules.push(r("#native-radial-orb .radial-orb-title", [["font-size", "10.5px"], ["font-weight", "700"], ["line-height", "1.2"], ["color", "#fff6dc"], ["max-width", "80px"], ["overflow", "hidden"], ["text-overflow", "ellipsis"], ["display", "-webkit-box"], ["-webkit-line-clamp", "3"], ["-webkit-box-orient", "vertical"], ["word-break", "break-word"]]));
+    rules = rules.push(r("#native-radial-orb .radial-orb-close", [["font-size", "12px"], ["line-height", "1"], ["color", "#dfc077"], ["font-weight", "700"]]));
+    rules = rules.push(ui.rule("#native-radial-orb .radial-orb-pill", d([["position", "absolute"], ["transform", "translate(-50%, -50%)"], ["pointer-events", "auto"], ["padding", "6px 11px"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.38)"], ["background", "rgba(11, 30, 24, 0.92)"], ["color", "#f6f3e8"], ["font-size", "11px"], ["font-weight", "600"], ["white-space", "nowrap"], ["cursor", "pointer"], ["box-shadow", "0 8px 22px rgba(2, 10, 8, 0.68)"], ["backdrop-filter", "blur(14px) saturate(140%)"]]), {
+        states: {
+            hover: d([["background", "rgba(210, 168, 102, 0.95)"], ["color", "#0e1714"], ["border-color", "#f6e7bd"], ["transform", "translate(-50%, -50%) scale(1.06)"], ["outline", "none"]]),
+            focus_visible: d([["background", "rgba(210, 168, 102, 0.95)"], ["color", "#0e1714"], ["border-color", "#f6e7bd"], ["transform", "translate(-50%, -50%) scale(1.06)"], ["outline", "none"]]),
+        }
+    }));
+
+    // Anatomy Drawer
+    rules = rules.push(r("#native-anatomy-drawer", [["position", "fixed"], ["right", "16px"], ["left", "auto"], ["z-index", "13"], ["width", "min(340px, calc(100vw - 32px))"], ["overflow-y", "auto"], ["padding", "14px 16px"], ["border-radius", "16px"], ["background", "rgba(10, 26, 21, 0.92)"], ["border", "1px solid rgba(182, 222, 196, 0.24)"], ["box-shadow", "0 20px 56px rgba(2, 10, 8, 0.72)"], ["backdrop-filter", "blur(18px) saturate(145%)"], ["color", "#f4f1e6"], ["font-size", "12px"], ["line-height", "1.45"], ["pointer-events", "auto"], ["overscroll-behavior", "contain"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-head", [["display", "flex"], ["align-items", "center"], ["justify-content", "space-between"], ["gap", "8px"], ["padding-bottom", "9px"], ["margin-bottom", "10px"], ["border-bottom", "1px solid rgba(182, 222, 196, 0.18)"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-head h2", [["margin", "0"], ["font", "700 17px/1.15 var(--font-serif, Georgia, serif)"], ["color", "#fff7df"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-close", [["width", "26px"], ["height", "26px"], ["padding", "0"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.28)"], ["background", "rgba(20, 58, 48, 0.85)"], ["color", "#f4f1e6"], ["font-size", "12px"], ["cursor", "pointer"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-subject", [["display", "flex"], ["flex-direction", "column"], ["gap", "2px"], ["padding", "8px 10px"], ["margin-bottom", "10px"], ["border-radius", "10px"], ["background", "rgba(16, 44, 36, 0.82)"], ["border", "1px solid rgba(223, 192, 119, 0.34)"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-subject small", [["font-size", "9.5px"], ["letter-spacing", "0.08em"], ["text-transform", "uppercase"], ["color", "#dfc077"], ["font-weight", "700"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-subject strong", [["font-size", "12.5px"], ["color", "#fff8e6"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-card", [["padding", "10px 11px"], ["border-radius", "12px"], ["background", "rgba(14, 38, 31, 0.78)"], ["border", "1px solid rgba(182, 222, 196, 0.18)"], ["display", "flex"], ["flex-direction", "column"], ["gap", "8px"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-card h3", [["margin", "0"], ["font-size", "12px"], ["font-weight", "700"], ["color", "#f6e7bd"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-custody", [["margin", "0"], ["padding", "6px 8px"], ["border-radius", "8px"], ["background", "rgba(7, 20, 16, 0.82)"], ["border-left", "2.5px solid #8ce5be"], ["font", "500 10.5px/1.4 var(--font-mono, monospace)"], ["color", "#bfe3d3"]]));
+    rules = rules.push(r("#native-anatomy-drawer .anat-organ-grid", [["display", "grid"], ["grid-template-columns", "repeat(2, minmax(0, 1fr))"], ["gap", "6px"]]));
+    rules = rules.push(ui.rule("#native-anatomy-drawer .anat-organ-btn", d([["padding", "6px 8px"], ["border-radius", "9px"], ["border", "1px solid rgba(182, 222, 196, 0.24)"], ["background", "rgba(20, 56, 46, 0.86)"], ["color", "#eef5f0"], ["font-size", "11px"], ["font-weight", "600"], ["text-align", "left"], ["cursor", "pointer"]]), {
+        states: {
+            hover: d([["background", "rgba(31, 82, 67, 0.92)"], ["border-color", "rgba(223, 192, 119, 0.52)"]]),
+            pressed: d([["background", "#7f382f"], ["color", "#fff1e8"], ["border-color", "#f0a899"], ["font-weight", "700"]]),
+            data: record.from_entries([["[data-organ=\"whole-body-ecorche\"]", d([["grid-column", "1 / -1"], ["text-align", "center"]])]]),
+        }
+    }));
+    rules = rules.push(r("#native-anatomy-drawer .anat-status", [["margin", "0"], ["font-size", "11px"], ["color", "#c2d1c4"]]));
+    rules = rules.push(ui.rule("#native-anatomy-drawer .anat-switch-btn", d([["width", "100%"], ["padding", "7px 11px"], ["border-radius", "999px"], ["border", "1px solid rgba(223, 192, 119, 0.55)"], ["background", "rgba(223, 192, 119, 0.18)"], ["color", "#fff4d2"], ["font-size", "11.5px"], ["font-weight", "700"], ["cursor", "pointer"]]), {
+        states: { hover: d([["background", "#dfc077"], ["color", "#10261f"]]) }
+    }));
+
+    // Australia Atlas Drawer (responsive columns driven by ui.media)
+    rules = rules.push(ui.rule("#native-atlas-drawer", d([["position", "fixed"], ["left", "16px"], ["right", "16px"], ["z-index", "48"], ["width", "auto"], ["display", "flex"], ["flex-direction", "column"], ["overflow", "hidden"], ["padding", "12px 14px"], ["border-radius", "18px"], ["background", "rgba(8, 22, 18, 0.95)"], ["border", "1px solid rgba(182, 222, 196, 0.32)"], ["box-shadow", "0 24px 64px rgba(2, 10, 8, 0.82)"], ["backdrop-filter", "blur(20px) saturate(150%)"], ["color", "#f4f1e6"], ["font-size", "12px"], ["line-height", "1.4"], ["pointer-events", "auto"], ["overscroll-behavior", "contain"]]), {
+        states: { hidden: d([["display", "none"]]) }
+    }));
+    rules = rules.push(r("#native-atlas-drawer .atlas-head", [["display", "flex"], ["align-items", "center"], ["justify-content", "space-between"], ["gap", "10px"], ["padding-bottom", "8px"], ["margin-bottom", "8px"], ["border-bottom", "1px solid rgba(182, 222, 196, 0.18)"], ["flex-shrink", "0"]]));
+    rules = rules.push(r("#native-atlas-drawer .atlas-title-wrap", [["display", "flex"], ["align-items", "center"], ["flex-wrap", "wrap"], ["gap", "8px 14px"], ["min-width", "0"]]));
+    rules = rules.push(r("#native-atlas-drawer .atlas-head h2", [["margin", "0"], ["font", "700 16.5px/1.15 var(--font-serif, Georgia, serif)"], ["color", "#fff7df"], ["white-space", "nowrap"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-preset-bar, #native-atlas-drawer .aus-era-bar, #native-atlas-drawer .atlas-ref-links, #native-atlas-drawer .aus-insp-actions", [["display", "flex"], ["flex-wrap", "wrap"], ["gap", "4px"]]));
+    rules = rules.push(ui.rule("#native-atlas-drawer .aus-preset-pill, #native-atlas-drawer .aus-era-pill, #native-atlas-drawer .atlas-ref-link", d([["padding", "3px 8px"], ["border-radius", "999px"], ["border", "1px solid rgba(158, 216, 199, 0.28)"], ["background", "rgba(18, 52, 43, 0.85)"], ["color", "#dcf4ea"], ["font-size", "10.5px"], ["font-weight", "600"], ["cursor", "pointer"], ["text-decoration", "none"]]), {
+        states: {
+            hover: d([["border-color", "#dfc077"], ["color", "#fff7df"], ["background", "rgba(28, 76, 62, 0.95)"]]),
+            data: record.from_entries([[".is-active", d([["background", "rgba(131, 89, 33, 0.9)"], ["border-color", "#dfc077"], ["color", "#fff8e6"]])]]),
+        }
+    }));
+    rules = rules.push(r("#native-atlas-drawer .atlas-close", [["width", "28px"], ["height", "28px"], ["padding", "0"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.3)"], ["background", "rgba(20, 58, 48, 0.88)"], ["color", "#f4f1e6"], ["font-size", "13px"], ["cursor", "pointer"], ["flex-shrink", "0"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-atlas-body", [["flex", "1"], ["min-height", "0"], ["display", "grid"], ["grid-template-columns", atlas_cols], ["grid-template-rows", atlas_rows], ["gap", "12px"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-atlas-sidebar", [["display", "flex"], ["flex-direction", "column"], ["gap", "6px"], ["min-height", "0"], ["overflow-y", "auto"], ["padding-right", "4px"]]));
+    rules = rules.push(r("#native-atlas-drawer .atlas-section-title", [["margin", "2px 0 1px"], ["font-size", "10px"], ["font-weight", "700"], ["letter-spacing", "0.08em"], ["text-transform", "uppercase"], ["color", "#dfc077"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-base-switcher", [["display", "grid"], ["grid-template-columns", "repeat(3, 1fr)"], ["gap", "4px"]]));
+    rules = rules.push(ui.rule("#native-atlas-drawer .aus-base-btn", d([["padding", "5px 6px"], ["border-radius", "8px"], ["border", "1px solid rgba(158, 216, 199, 0.24)"], ["background", "rgba(14, 38, 32, 0.82)"], ["color", "#cbe6da"], ["font-size", "11px"], ["font-weight", "600"], ["cursor", "pointer"]]), {
+        states: { data: record.from_entries([[".is-active", d([["background", "rgba(42, 112, 88, 0.95)"], ["border-color", "#dfc077"], ["color", "#fff9e8"]])]]) }
+    }));
+    rules = rules.push(r("#native-atlas-drawer .aus-layers-list", [["display", "flex"], ["flex-direction", "column"], ["gap", "3px"], ["padding", "6px 8px"], ["border-radius", "10px"], ["background", "rgba(12, 33, 28, 0.72)"], ["border", "1px solid rgba(158, 216, 199, 0.16)"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-layer-toggle", [["display", "flex"], ["align-items", "center"], ["gap", "6px"], ["font-size", "11px"], ["color", "#e6f4ed"], ["cursor", "pointer"], ["user-select", "none"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-layer-dot", [["width", "8px"], ["height", "8px"], ["border-radius", "999px"], ["flex-shrink", "0"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-search-input", [["width", "100%"], ["box-sizing", "border-box"], ["padding", "6px 9px"], ["border-radius", "8px"], ["border", "1px solid rgba(158, 216, 199, 0.28)"], ["background", "rgba(6, 18, 15, 0.86)"], ["color", "#f5f9f7"], ["font-size", "11.5px"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-zone-count", [["font-size", "10px"], ["color", "#9ed8c7"], ["font-weight", "600"]]));
+    rules = rules.push(r("#native-atlas-drawer .atlas-zone-list", [["flex", "1"], ["min-height", "110px"], ["overflow-y", "auto"], ["display", "flex"], ["flex-direction", "column"], ["gap", "4px"], ["padding-right", "2px"]]));
+    rules = rules.push(ui.rule("#native-atlas-drawer .atlas-zone-btn", d([["display", "flex"], ["flex-direction", "column"], ["align-items", "flex-start"], ["gap", "1px"], ["width", "100%"], ["padding", "6px 9px"], ["border-radius", "9px"], ["border", "1px solid rgba(158, 216, 199, 0.2)"], ["background", "rgba(16, 44, 37, 0.82)"], ["color", "#f4f7f3"], ["text-align", "left"], ["cursor", "pointer"]]), {
+        states: {
+            hover: d([["background", "rgba(28, 78, 63, 0.95)"], ["border-color", "rgba(223, 192, 119, 0.75)"]]),
+            data: record.from_entries([[".is-selected", d([["background", "rgba(28, 78, 63, 0.95)"], ["border-color", "rgba(223, 192, 119, 0.75)"]])]]),
+        }
+    }));
+    rules = rules.push(r("#native-atlas-drawer .atlas-zone-title", [["font-size", "11.5px"], ["font-weight", "700"], ["color", "#fff8e6"]]));
+    rules = rules.push(r("#native-atlas-drawer .atlas-zone-coords", [["font", "500 10px/1.25 var(--font-mono, monospace)"], ["color", "#9be6d2"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-map-stage", [["position", "relative"], ["min-width", "0"], ["min-height", "260px"], ["border-radius", "13px"], ["overflow", "hidden"], ["border", "1px solid rgba(158, 216, 199, 0.28)"], ["background", "#0c2233"]]));
+    rules = rules.push(ui.rule("#native-atlas-drawer .aus-map-canvas", d([["width", "100%"], ["height", "100%"], ["display", "block"], ["touch-action", "none"], ["cursor", "grab"]]), { states: { active: d([["cursor", "grabbing"]]) } }));
+    rules = rules.push(r("#native-atlas-drawer .aus-map-controls", [["position", "absolute"], ["top", "10px"], ["right", "10px"], ["display", "flex"], ["flex-direction", "column"], ["gap", "5px"], ["z-index", "3"]]));
+    rules = rules.push(ui.rule("#native-atlas-drawer .aus-map-controls button", d([["width", "32px"], ["height", "32px"], ["padding", "0"], ["border-radius", "9px"], ["border", "1px solid rgba(182, 222, 196, 0.36)"], ["background", "rgba(8, 24, 20, 0.9)"], ["color", "#fff7df"], ["font-size", "16px"], ["font-weight", "700"], ["cursor", "pointer"], ["box-shadow", "0 4px 14px rgba(0,0,0,0.45)"]]), {
+        states: { hover: d([["border-color", "#dfc077"], ["background", "rgba(22, 62, 50, 0.96)"]]) }
+    }));
+    rules = rules.push(ui.rule("#native-atlas-drawer .aus-map-inspector", d([["position", "absolute"], ["left", "10px"], ["bottom", "34px"], ["max-width", "min(430px, calc(100% - 20px))"], ["padding", "10px 12px"], ["border-radius", "12px"], ["background", "rgba(8, 22, 19, 0.93)"], ["border", "1px solid rgba(223, 192, 119, 0.48)"], ["box-shadow", "0 10px 28px rgba(0,0,0,0.6)"], ["z-index", "3"], ["display", "flex"], ["flex-direction", "column"], ["gap", "4px"]]), {
+        states: { hidden: d([["display", "none"]]) }
+    }));
+    rules = rules.push(r("#native-atlas-drawer .aus-insp-title", [["font-size", "13px"], ["color", "#fff6dc"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-insp-meta", [["font", "500 10.5px/1.3 var(--font-mono, monospace)"], ["color", "#9be6d2"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-insp-note", [["margin", "0"], ["font-size", "11px"], ["color", "#d8ebe2"], ["line-height", "1.35"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-btn-primary", [["padding", "5px 10px"], ["border-radius", "8px"], ["border", "1px solid #dfc077"], ["background", "linear-gradient(180deg, #2d7a5e, #1d5742)"], ["color", "#fffaf0"], ["font-size", "11px"], ["font-weight", "700"], ["cursor", "pointer"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-btn-secondary, #native-atlas-drawer .aus-btn-link", [["padding", "5px 9px"], ["border-radius", "8px"], ["border", "1px solid rgba(158, 216, 199, 0.32)"], ["background", "rgba(16, 46, 38, 0.9)"], ["color", "#d8f2e7"], ["font-size", "11px"], ["font-weight", "600"], ["text-decoration", "none"], ["cursor", "pointer"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-map-hudbar", [["position", "absolute"], ["left", "0"], ["right", "0"], ["bottom", "0"], ["padding", "4px 10px"], ["background", "rgba(5, 14, 12, 0.86)"], ["border-top", "1px solid rgba(158, 216, 199, 0.18)"], ["display", "flex"], ["align-items", "center"], ["justify-content", "space-between"], ["gap", "10px"], ["font-size", "10.5px"], ["color", "#cde6dc"], ["z-index", "2"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-scale-pill", [["padding", "1px 8px"], ["border-left", "2px solid #9be6d2"], ["border-right", "2px solid #9be6d2"], ["border-bottom", "2px solid #9be6d2"], ["font", "600 10px/1.1 var(--font-mono, monospace)"], ["color", "#fff6dc"]]));
+    rules = rules.push(r("#native-atlas-drawer .aus-map-attrib", [["font-size", "10px"], ["color", "rgba(205, 230, 220, 0.82)"], ["white-space", "nowrap"], ["overflow", "hidden"], ["text-overflow", "ellipsis"]]));
+
+    // Minimap 4-mode themes
+    rules = rules.push(ui.rule("#native-minimap", d([]), {
+        important: true,
+        states: {
+            hidden: d([["display", "none"]]),
+            data: record.from_entries([
+                [" .mm-layer, #native-minimap .mm-arrow-mode", d([["display", "none"]])],
+                ["[data-minimap-mode=\"walk\"]", d([["border-color", "rgba(186,204,128,0.38)"], ["background", "rgba(18,22,14,0.86)"]])],
+                ["[data-minimap-mode=\"walk\"] #native-minimap-title", d([["color", "#cfd990"]])],
+                ["[data-minimap-mode=\"walk\"] #mm-layer-walk, #native-minimap[data-minimap-mode=\"walk\"] #mm-base-chevron", d([["display", "inline"]])],
+                ["[data-minimap-mode=\"drive\"]", d([["border-color", "rgba(88,196,248,0.42)"], ["background", "rgba(10,16,24,0.88)"]])],
+                ["[data-minimap-mode=\"drive\"] #native-minimap-title", d([["color", "#6ad4ff"]])],
+                ["[data-minimap-mode=\"drive\"] #mm-layer-drive, #native-minimap[data-minimap-mode=\"drive\"] #mm-drive-cone, #native-minimap[data-minimap-mode=\"drive\"] #mm-base-chevron", d([["display", "inline"]])],
+                ["[data-minimap-mode=\"fly\"]", d([["border-color", "rgba(126,238,154,0.42)"], ["background", "rgba(8,19,22,0.88)"]])],
+                ["[data-minimap-mode=\"fly\"] #native-minimap-title", d([["color", "#8ff5a4"]])],
+                ["[data-minimap-mode=\"fly\"] #mm-layer-fly, #native-minimap[data-minimap-mode=\"fly\"] #mm-fly-vector", d([["display", "inline"]])],
+                ["[data-minimap-mode=\"orbit\"]", d([["border-color", "rgba(164,170,255,0.46)"], ["background", "rgba(9,10,24,0.90)"]])],
+                ["[data-minimap-mode=\"orbit\"] #native-minimap-title", d([["color", "#b8beff"]])],
+                ["[data-minimap-mode=\"orbit\"] #mm-layer-orbit, #native-minimap[data-minimap-mode=\"orbit\"] #mm-orbit-craft", d([["display", "inline"]])]
+            ]),
+        }
+    }));
+
+    // History dossier & brass chronometer (migrated from history_dossier/navigator.rs)
+    rules = rules.push(ui.rule("#history-epoch-bar", d([["position", "fixed"], ["z-index", "26"], ["max-height", "calc(100dvh - 140px)"]]), { states: { hidden: d([["display", "none"]]) } }));
+    rules = rules.push(ui.rule("#history-story-drawer", d([["position", "fixed"], ["z-index", "30"], ["width", if is_mob { "auto" } else { "min(460px, calc(100vw - 32px))" }]]), { states: { hidden: d([["display", "none"]]) } }));
+    rules = rules.push(ui.rule("#history-clock-minimized", d([["position", "fixed"], ["left", "16px"], ["bottom", "112px"], ["z-index", "28"], ["display", "flex"], ["align-items", "center"], ["gap", "9px"], ["padding", "6px 12px 6px 8px"], ["border-radius", "999px"], ["background", "linear-gradient(145deg,rgba(24,34,38,0.94),rgba(10,16,20,0.96))"], ["border", "1px solid rgba(243,210,133,0.62)"], ["box-shadow", "0 10px 28px rgba(0,0,0,0.55)"], ["color", "#f9e4a8"], ["cursor", "pointer"], ["font", "700 11.5px/1.15 system-ui,sans-serif"]]), {
+        states: { hidden: d([["display", "none"]]) },
+        keyframes: {
+            stClockSpinSec: { from: d([["transform", "rotate(0deg)"]]), to: d([["transform", "rotate(360deg)"]]) },
+            stClockSpinMin: { from: d([["transform", "rotate(30deg)"]]), to: d([["transform", "rotate(390deg)"]]) },
+            stClockSpinHr: { from: d([["transform", "rotate(210deg)"]]), to: d([["transform", "rotate(570deg)"]]) },
+            stClockFloat: { from: d([["transform", "perspective(260px) rotateX(10deg) rotateY(-8deg) translateY(0px)"]]), half: d([["transform", "perspective(260px) rotateX(4deg) rotateY(8deg) translateY(-2px)"]]), to: d([["transform", "perspective(260px) rotateX(10deg) rotateY(-8deg) translateY(0px)"]]) },
+        }
+    }));
+    rules = rules.push(r("#history-clock-minimized .st-clock-3d", [["width", "34px"], ["height", "34px"], ["display", "block"], ["animation", if m.reduced_motion { "none" } else { "stClockFloat 5.5s ease-in-out infinite" }]]));
+    rules = rules.push(r("#history-clock-minimized .st-hand-sec", [["transform-origin", "24px 24px"], ["animation", if m.reduced_motion { "none" } else { "stClockSpinSec 12s linear infinite" }]]));
+    rules = rules.push(r("#history-clock-minimized .st-hand-min", [["transform-origin", "24px 24px"], ["animation", if m.reduced_motion { "none" } else { "stClockSpinMin 60s linear infinite" }]]));
+    rules = rules.push(r("#history-clock-minimized .st-hand-hr", [["transform-origin", "24px 24px"], ["animation", if m.reduced_motion { "none" } else { "stClockSpinHr 360s linear infinite" }]]));
+    rules = rules.push(ui.rule("body[data-historical-realm=\"1\"] #webizen-explorer-bar, body[data-historical-realm=\"1\"] #native-mode-drive", d([["display", "none"]]), { when: m.historical_realm, important: true }));
+
+    // Diagnostics asset pill & drawer (migrated from rdf_diagnostics/hud.rs, gated on ?diag=1)
+    rules = rules.push(ui.rule("#native-asset-pill", d([["position", "fixed"], ["left", "16px"], ["bottom", "64px"], ["z-index", "28"], ["display", "inline-flex"], ["align-items", "center"], ["gap", "7px"], ["padding", "6px 12px"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.34)"], ["background", "rgba(10, 26, 21, 0.88)"], ["color", "#f4f1e6"], ["font", "600 11.5px/1.1 system-ui, sans-serif"], ["cursor", "pointer"], ["backdrop-filter", "blur(14px)"], ["box-shadow", "0 8px 24px rgba(2, 10, 8, 0.55)"]]), {
+        when: show_diag,
+        states: {
+            hover: d([["border-color", "#dfc077"], ["background", "rgba(16, 42, 34, 0.94)"]]),
+            data: record.from_entries([
+                [" .asset-dot", d([["width", "8px"], ["height", "8px"], ["border-radius", "50%"], ["background", "#f2cf66"], ["flex-shrink", "0"]])],
+                ["[data-state=\"ready\"] .asset-dot", d([["background", "#6ee7b7"]])],
+                ["[data-state=\"error\"]", d([["border-color", "rgba(248, 113, 113, 0.72)"]])],
+                ["[data-state=\"error\"] .asset-dot", d([["background", "#f87171"]])]
+            ]),
+        }
+    }));
+    rules = rules.push(ui.rule("#native-asset-drawer", d([["position", "fixed"], ["left", "16px"], ["z-index", "29"], ["width", "min(440px, calc(100vw - 32px))"], ["overflow-y", "auto"], ["padding", "13px 15px"], ["border-radius", "14px"], ["border", "1px solid rgba(182, 222, 196, 0.28)"], ["background", "rgba(8, 22, 18, 0.94)"], ["color", "#eef5f0"], ["font", "500 11.5px/1.4 system-ui, sans-serif"], ["backdrop-filter", "blur(18px)"], ["box-shadow", "0 18px 52px rgba(2, 10, 8, 0.78)"]]), {
+        when: show_diag,
+        states: { hidden: d([["display", "none"]]) }
+    }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-head", d([["display", "flex"], ["align-items", "center"], ["justify-content", "space-between"], ["gap", "8px"], ["margin-bottom", "8px"], ["padding-bottom", "7px"], ["border-bottom", "1px solid rgba(182, 222, 196, 0.18)"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-head strong", d([["font-size", "13px"], ["color", "#fff6dc"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-actions", d([["display", "flex"], ["gap", "6px"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-btn", d([["padding", "3px 8px"], ["border-radius", "999px"], ["border", "1px solid rgba(182, 222, 196, 0.30)"], ["background", "rgba(18, 52, 42, 0.86)"], ["color", "#eef5f0"], ["font-size", "10.5px"], ["font-weight", "600"], ["cursor", "pointer"]]), { when: show_diag, states: { hover: d([["border-color", "#dfc077"], ["color", "#fff6dc"]]) } }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-bar-wrap", d([["height", "6px"], ["border-radius", "999px"], ["background", "rgba(255, 255, 255, 0.10)"], ["overflow", "hidden"], ["margin", "6px 0 8px"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-bar", d([["height", "100%"], ["background", "linear-gradient(90deg, #6ee7b7, #dfc077)"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-stats", d([["display", "grid"], ["grid-template-columns", "repeat(4, 1fr)"], ["gap", "6px"], ["margin-bottom", "8px"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-stat", d([["padding", "5px 6px"], ["border-radius", "8px"], ["background", "rgba(16, 44, 36, 0.78)"], ["border", "1px solid rgba(182, 222, 196, 0.16)"], ["text-align", "center"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-stat b", d([["display", "block"], ["font-size", "13px"], ["color", "#fff6dc"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-stat span", d([["font-size", "9.5px"], ["color", "#b7d7c8"], ["text-transform", "uppercase"], ["letter-spacing", "0.05em"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-shaders", d([["margin-bottom", "8px"], ["padding", "6px 8px"], ["border-radius", "8px"], ["background", "rgba(12, 34, 28, 0.82)"], ["border", "1px solid rgba(182, 222, 196, 0.18)"], ["font", "500 10.5px/1.35 ui-monospace, monospace"], ["color", "#bfe3d3"], ["word-break", "break-word"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-err", d([["margin-bottom", "8px"], ["padding", "7px 9px"], ["border-radius", "8px"], ["background", "rgba(127, 29, 29, 0.45)"], ["border", "1px solid rgba(248, 113, 113, 0.55)"], ["color", "#fecaca"], ["font", "500 10.5px/1.35 ui-monospace, monospace"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-list", d([["display", "flex"], ["flex-direction", "column"], ["gap", "4px"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-row", d([["display", "grid"], ["grid-template-columns", "1fr auto auto"], ["gap", "6px"], ["align-items", "center"], ["padding", "4px 7px"], ["border-radius", "7px"], ["background", "rgba(14, 38, 31, 0.65)"], ["font-size", "10.5px"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-row .ad-id", d([["overflow", "hidden"], ["text-overflow", "ellipsis"], ["white-space", "nowrap"], ["color", "#f4f1e6"], ["font-family", "ui-monospace, monospace"]]), { when: show_diag }));
+    rules = rules.push(ui.rule("#native-asset-drawer .ad-badge", d([["padding", "1px 6px"], ["border-radius", "999px"], ["font-size", "9.5px"], ["font-weight", "700"], ["text-transform", "uppercase"]]), {
+        when: show_diag,
+        states: {
+            data: record.from_entries([
+                [".rendered", d([["background", "rgba(16, 185, 129, 0.22)"], ["color", "#6ee7b7"]])],
+                [".verified", d([["background", "rgba(242, 207, 102, 0.22)"], ["color", "#f6d97e"]])],
+                [".downloading", d([["background", "rgba(56, 189, 248, 0.22)"], ["color", "#7dd3fc"]])],
+                [".error", d([["background", "rgba(239, 68, 68, 0.28)"], ["color", "#fca5a5"]])]
+            ]),
+        }
+    }));
+
+    // Clean-view & embed-mode suppression
+    rules = rules.push(ui.rule("html.clean-view #native-radial-orb, html.clean-view #native-anatomy-drawer, html.clean-view #native-atlas-drawer, html.clean-view #native-asset-pill, html.clean-view #native-asset-drawer", d([["display", "none"]]), { important: true }));
+    rules = rules.push(ui.rule("html.webizen-embed-mode body > header, html.webizen-embed-mode #native-proof-lab, html.webizen-embed-mode #native-explore-dock, html.webizen-embed-mode #native-world-status", d([["display", "none"]]), { when: m.embed_mode, important: true }));
+
+    // Thin scrollbars
+    rules = rules.push(r(scroll_sels, [["scrollbar-width", "thin"], ["scrollbar-color", "rgba(255,255,255,0.28) transparent"]]));
+    rules = rules.push(r(sb_all_1, [["width", "5px"], ["height", "5px"]]));
+    rules = rules.push(r(sb_all_2, [["width", "5px"], ["height", "5px"]]));
+    rules = rules.push(r(sb_track_1, [["background", "transparent"]]));
+    rules = rules.push(r(sb_track_2, [["background", "transparent"]]));
+    rules = rules.push(ui.rule(sb_thumb_1, d([["background", "rgba(255,255,255,0.28)"], ["border-radius", "999px"]]), { states: { hover: d([["background", "rgba(255,255,255,0.44)"]]) } }));
+    rules = rules.push(ui.rule(sb_thumb_2, d([["background", "rgba(255,255,255,0.28)"], ["border-radius", "999px"]]), { states: { hover: d([["background", "rgba(255,255,255,0.44)"]]) } }));
+
+    return ui.stylesheet(tok, rules);
+}

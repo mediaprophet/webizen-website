@@ -1,62 +1,9 @@
 /* @ts-self-types="./webizen_world.d.ts" */
+import { set_webgpu_software_adapter_js } from './snippets/webizen-world-host-90fa648773572e6e/inline0.js';
+import * as import1 from "./snippets/webizen-world-host-90fa648773572e6e/inline0.js"
+import * as import2 from "./snippets/webizen-world-host-90fa648773572e6e/inline0.js"
+import * as import3 from "./snippets/webizen-world-host-90fa648773572e6e/inline0.js"
 
-/**
- * The Federated Node Manager handles discovery and WebRTC offloading
- */
-export class FederatedNodeManager {
-    __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        FederatedNodeManagerFinalization.unregister(this);
-        return ptr;
-    }
-    free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_federatednodemanager_free(ptr, 0);
-    }
-    /**
-     * Probes the local network/IPC for an installed 64-bit native daemon
-     * @returns {boolean}
-     */
-    discover_capabilities() {
-        const ret = wasm.federatednodemanager_discover_capabilities(this.__wbg_ptr);
-        return ret !== 0;
-    }
-    /**
-     * Creates the node manager.
-     */
-    constructor() {
-        const ret = wasm.federatednodemanager_new();
-        this.__wbg_ptr = ret;
-        FederatedNodeManagerFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-    }
-    /**
-     * Attempts to route a heavy mathematical payload to the native daemon
-     * @param {WasmOffloadIntent} intent
-     * @returns {string}
-     */
-    offload_intent(intent) {
-        let deferred2_0;
-        let deferred2_1;
-        try {
-            _assertClass(intent, WasmOffloadIntent);
-            const ret = wasm.federatednodemanager_offload_intent(this.__wbg_ptr, intent.__wbg_ptr);
-            var ptr1 = ret[0];
-            var len1 = ret[1];
-            if (ret[3]) {
-                ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(ret[2]);
-            }
-            deferred2_0 = ptr1;
-            deferred2_1 = len1;
-            return getStringFromWasm0(ptr1, len1);
-        } finally {
-            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-        }
-    }
-}
-if (Symbol.dispose) FederatedNodeManager.prototype[Symbol.dispose] = FederatedNodeManager.prototype.free;
 
 /**
  * Browser canvas HUD. Place its transparent canvas above the Portal canvas.
@@ -263,6 +210,28 @@ export class QualiaPortal {
      */
     acoustic_uniform_floats() {
         const ret = wasm.qualiaportal_acoustic_uniform_floats(this.__wbg_ptr);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * JS-facing incremental slot admission over a sealed `.10d` asset payload.
+     * @param {string} slot_id
+     * @param {Uint8Array} encoded_10d
+     * @param {number} r
+     * @param {number} g
+     * @param {number} b
+     * @param {number} a
+     * @param {number} lod_level
+     * @returns {any}
+     */
+    add_asset_slot_js(slot_id, encoded_10d, r, g, b, a, lod_level) {
+        const ptr0 = passStringToWasm0(slot_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArray8ToWasm0(encoded_10d, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_add_asset_slot_js(this.__wbg_ptr, ptr0, len0, ptr1, len1, r, g, b, a, lod_level);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -914,6 +883,25 @@ export class QualiaPortal {
         return ret;
     }
     /**
+     * Evicts unpinned LRU slots until at least `target_bytes` are freed, physically dropping
+     * their GPU/WebGL2 buffers; returns real bytes freed (`ENF-08`).
+     * @param {bigint} target_bytes
+     * @returns {bigint}
+     */
+    evict_lru_slots(target_bytes) {
+        const ret = wasm.qualiaportal_evict_lru_slots(this.__wbg_ptr, target_bytes);
+        return BigInt.asUintN(64, ret);
+    }
+    /**
+     * JS-facing LRU eviction accepting `f64` byte target and returning evicted slot count (`u32`).
+     * @param {number} target_bytes
+     * @returns {number}
+     */
+    evict_lru_slots_js(target_bytes) {
+        const ret = wasm.qualiaportal_evict_lru_slots_js(this.__wbg_ptr, target_bytes);
+        return ret >>> 0;
+    }
+    /**
      * Evicts all resident GPU textures matching `sha256_hex` (`64`-char hex digest) from WebGPU
      * and/or WebGL2 and releases their VRAM reservations. Returns `true` if at least one resident
      * texture was evicted.
@@ -1248,22 +1236,7 @@ export class QualiaPortal {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
-     * S5.8 — load the **whole body** as a set of per-organ `.10d` meshes, each painted its body-system's
-     * σ-derived RGBA, accumulated into one combined GPU mesh. This is the real-mesh render path.
-     *
-     * The CCF/HRA reference organs are authored in ONE shared body coordinate space (a brain's vertices
-     * sit at the head, a bladder's at the pelvis, skin envelops the whole body), so this **preserves
-     * each organ's TRUE position and relative size**: it accumulates the whole-body bounds across all
-     * organs and applies **one global centre + scale**, rather than normalising each organ separately
-     * (which would flatten proportions and shrink the full-body skin mesh to a dot). Governance
-     * fail-closed per organ, as in `load_10d_colored`.
-     *
-     * `organs` is a JS `Array` of objects: `{ bytes: Uint8Array, r: f32, g: f32, b: f32, a: f32 }`
-     * (per-organ colour). Any `x/y/z` fields are ignored — the mesh already carries its position.
-     * Returns `{ organs_loaded, organs_refused, total_triangles }`.
-     *
-     * Prefer [`Self::load_body_from_qualia_bundle_mixed`] for packs — that path never materialises a
-     * per-organ JS `Uint8Array` copy (critical on phones).
+     * Loads per-organ `.10d` meshes in one shared body coordinate space with zero asset-specific colour overrides.
      * @param {Array<any>} organs
      * @returns {any}
      */
@@ -1471,7 +1444,9 @@ export class QualiaPortal {
     /**
      * Admit one content-addressed encoded texture for subsequent PBR mesh uploads.
      *
-     * `role`: `0` = sRGB colour, `1` = tangent normal, `2` = linear packed scalar, `3` = alpha-masked sRGB.
+     * `role`: `0` = sRGB colour, `1` = linear tangent normal (`Rgba8Unorm`),
+     * `2` = linear packed ORM (`Rgba8Unorm`), `3` = alpha-masked sRGB.
+     * Never silently drops `role=1`/`role=2` or returns `Ok(false)` on unsupported KTX2.
      * @param {Uint8Array} digest
      * @param {string} mime
      * @param {number} role
@@ -1559,6 +1534,15 @@ export class QualiaPortal {
     static new_qac_reader() {
         const ret = wasm.qualiaportal_new_qac_reader();
         return QualiaPortal.__wrap(ret);
+    }
+    /**
+     * Notify the portal that the browser fired `webglcontextlost` (or an external
+     * surface teardown) on the active canvas so `PortalGpu` is dropped and rebuilt.
+     * @returns {boolean}
+     */
+    notify_graphics_context_lost() {
+        const ret = wasm.qualiaportal_notify_graphics_context_lost(this.__wbg_ptr);
+        return ret !== 0;
     }
     /**
      * Select at pixel; returns index immediately on CPU fallback, else `-1` until next `tick`.
@@ -1747,6 +1731,17 @@ export class QualiaPortal {
         return takeFromExternrefTable0(ret[0]);
     }
     /**
+     * JS-facing single-slot eviction with real GPU buffer drop.
+     * @param {string} slot_id
+     * @returns {boolean}
+     */
+    remove_asset_slot_js(slot_id) {
+        const ptr0 = passStringToWasm0(slot_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_remove_asset_slot_js(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
+    }
+    /**
      * Draw the current EMF slice on a portal GPU canvas no larger than 1024²,
      * preserving the uploaded field's projection mode (`0` volumetric spectral +
      * Stokes when optical carrier/sigma data is present, `1` electric-magnitude
@@ -1771,6 +1766,17 @@ export class QualiaPortal {
      */
     render_emf_preview_with_mode(amplitude_gain, projection_mode) {
         const ret = wasm.qualiaportal_render_emf_preview_with_mode(this.__wbg_ptr, amplitude_gain, projection_mode);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return takeFromExternrefTable0(ret[0]);
+    }
+    /**
+     * Returns structured `ResidencyMetrics` telemetry (`slots_added`, `slots_swapped`, `slots_evicted`, `resident_bytes`, `last_op_bytes_uploaded`).
+     * @returns {any}
+     */
+    residency_metrics_js() {
+        const ret = wasm.qualiaportal_residency_metrics_js(this.__wbg_ptr);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -2313,7 +2319,7 @@ export class QualiaPortal {
     }
     /**
      * Sets the maximum decoded/uploaded texture dimension for subsequent texture loads
-     * (e.g. `4096` TierA, `2048`/`1024` TierB, `512` TierC; default `4096`).
+     * (e.g. `4096` H6, `2048` H4–H5, `1024` H1–H3, `512` H0; default `4096`).
      * @param {number} max_dim
      */
     set_max_texture_dimension(max_dim) {
@@ -2439,6 +2445,21 @@ export class QualiaPortal {
      */
     set_sky_preset(preset) {
         wasm.qualiaportal_set_sky_preset(this.__wbg_ptr, preset);
+    }
+    /**
+     * JS-facing per-slot instance transform upload (JSON array of `SlotTransform`).
+     * @param {string} slot_id
+     * @param {string} transforms_json
+     */
+    set_slot_instances_json(slot_id, transforms_json) {
+        const ptr0 = passStringToWasm0(slot_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(transforms_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_set_slot_instances_json(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
     }
     /**
      * Human-Centric observer standpoint IPC (independent of camera lens).
@@ -2744,6 +2765,26 @@ export class QualiaPortal {
         return ret;
     }
     /**
+     * JS-facing incremental LOD replacement for one slot.
+     * @param {string} slot_id
+     * @param {Uint8Array} encoded_10d
+     * @param {number} r
+     * @param {number} g
+     * @param {number} b
+     * @param {number} a
+     * @param {number} lod_level
+     */
+    swap_asset_lod_js(slot_id, encoded_10d, r, g, b, a, lod_level) {
+        const ptr0 = passStringToWasm0(slot_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArray8ToWasm0(encoded_10d, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.qualiaportal_swap_asset_lod_js(this.__wbg_ptr, ptr0, len0, ptr1, len1, r, g, b, a, lod_level);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Standpoint temporal-slice position ∈ [0, 1].
      * @returns {number}
      */
@@ -2864,418 +2905,6 @@ export class QualiaPortal {
 if (Symbol.dispose) QualiaPortal.prototype[Symbol.dispose] = QualiaPortal.prototype.free;
 
 /**
- * WASM edge offload descriptor — distinct from governance [`crate::llm_agent::AgentIntent`].
- */
-export class WasmOffloadIntent {
-    static __wrap(ptr) {
-        const obj = Object.create(WasmOffloadIntent.prototype);
-        obj.__wbg_ptr = ptr;
-        WasmOffloadIntentFinalization.register(obj, obj.__wbg_ptr, obj);
-        return obj;
-    }
-    __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        WasmOffloadIntentFinalization.unregister(this);
-        return ptr;
-    }
-    free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_wasmoffloadintent_free(ptr, 0);
-    }
-    /**
-     * @returns {number}
-     */
-    get opcode() {
-        const ret = wasm.__wbg_get_wasmoffloadintent_opcode(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * @returns {number}
-     */
-    get payload_size() {
-        const ret = wasm.__wbg_get_wasmoffloadintent_payload_size(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * @returns {number}
-     */
-    get priority() {
-        const ret = wasm.__wbg_get_wasmoffloadintent_priority(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * @param {number} arg0
-     */
-    set opcode(arg0) {
-        wasm.__wbg_set_wasmoffloadintent_opcode(this.__wbg_ptr, arg0);
-    }
-    /**
-     * @param {number} arg0
-     */
-    set payload_size(arg0) {
-        wasm.__wbg_set_wasmoffloadintent_payload_size(this.__wbg_ptr, arg0);
-    }
-    /**
-     * @param {number} arg0
-     */
-    set priority(arg0) {
-        wasm.__wbg_set_wasmoffloadintent_priority(this.__wbg_ptr, arg0);
-    }
-    /**
-     * Creates `WasmOffloadIntent` with the given state.
-     * @param {number} opcode
-     * @param {number} priority
-     * @param {number} payload_size
-     */
-    constructor(opcode, priority, payload_size) {
-        const ret = wasm.wasmoffloadintent_new(opcode, priority, payload_size);
-        this.__wbg_ptr = ret;
-        WasmOffloadIntentFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-    }
-    /**
-     * Builder: `string-payload`.
-     * @param {number} opcode
-     * @param {number} priority
-     * @param {string} payload
-     * @returns {WasmOffloadIntent}
-     */
-    static with_string_payload(opcode, priority, payload) {
-        const ptr0 = passStringToWasm0(payload, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmoffloadintent_with_string_payload(opcode, priority, ptr0, len0);
-        return WasmOffloadIntent.__wrap(ret);
-    }
-}
-if (Symbol.dispose) WasmOffloadIntent.prototype[Symbol.dispose] = WasmOffloadIntent.prototype.free;
-
-export class WasmQ42Session {
-    static __wrap(ptr) {
-        const obj = Object.create(WasmQ42Session.prototype);
-        obj.__wbg_ptr = ptr;
-        WasmQ42SessionFinalization.register(obj, obj.__wbg_ptr, obj);
-        return obj;
-    }
-    __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        WasmQ42SessionFinalization.unregister(this);
-        return ptr;
-    }
-    free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_wasmq42session_free(ptr, 0);
-    }
-    /**
-     * Number of quins in the session's active state.
-     * @returns {number}
-     */
-    active_quin_count() {
-        const ret = wasm.wasmq42session_active_quin_count(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Advances the session clock to `tick` (Lamport-style; must be monotone).
-     * @param {bigint} tick
-     */
-    advance_tick(tick) {
-        wasm.wasmq42session_advance_tick(this.__wbg_ptr, tick);
-    }
-    /**
-     * Commits staged mutations to the journal under `command_hash`/`actor_did`
-     * provenance; returns the committed tick/sequence.
-     * @param {bigint} command_hash
-     * @param {bigint} actor_did
-     * @returns {number}
-     */
-    commit_transaction(command_hash, actor_did) {
-        const ret = wasm.wasmq42session_commit_transaction(this.__wbg_ptr, command_hash, actor_did);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return ret[0] >>> 0;
-    }
-    /**
-     * The session's current logical tick.
-     * @returns {bigint}
-     */
-    current_tick() {
-        const ret = wasm.wasmq42session_current_tick(this.__wbg_ptr);
-        return BigInt.asUintN(64, ret);
-    }
-    /**
-     * Export all currently active Quins as a flat contiguous 48-byte buffer.
-     * @returns {Uint8Array}
-     */
-    export_active_quins_bytes() {
-        const ret = wasm.wasmq42session_export_active_quins_bytes(this.__wbg_ptr);
-        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v1;
-    }
-    /**
-     * Exports the underlying journal's raw bytes (durable serialization).
-     * @returns {Uint8Array}
-     */
-    export_journal_bytes() {
-        const ret = wasm.wasmq42session_export_journal_bytes(this.__wbg_ptr);
-        var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-        return v1;
-    }
-    /**
-     * Load an existing durable Q42 session from journal bytes and optional base Quin snapshot bytes.
-     * @param {Uint8Array} journal_bytes
-     * @param {Uint8Array} base_quins_bytes
-     * @returns {WasmQ42Session}
-     */
-    static load_from_bytes(journal_bytes, base_quins_bytes) {
-        const ptr0 = passArray8ToWasm0(journal_bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(base_quins_bytes, wasm.__wbindgen_malloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmq42session_load_from_bytes(ptr0, len0, ptr1, len1);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        return WasmQ42Session.__wrap(ret[0]);
-    }
-    /**
-     * Creates a new durable Q42 session for `world_did_hash` over an
-     * in-memory journal; `base_digest_bytes` supplies the 32-byte base digest
-     * (shorter inputs error).
-     * @param {bigint} world_did_hash
-     * @param {Uint8Array} base_digest_bytes
-     */
-    constructor(world_did_hash, base_digest_bytes) {
-        const ptr0 = passArray8ToWasm0(base_digest_bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmq42session_new(world_did_hash, ptr0, len0);
-        if (ret[2]) {
-            throw takeFromExternrefTable0(ret[1]);
-        }
-        this.__wbg_ptr = ret[0];
-        WasmQ42SessionFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-    }
-    /**
-     * Check if a Quin matching the given pattern exists in the active session (0 = wildcard).
-     * @param {bigint} s
-     * @param {bigint} p
-     * @param {bigint} o
-     * @returns {boolean}
-     */
-    query_has_quin(s, p, o) {
-        const ret = wasm.wasmq42session_query_has_quin(this.__wbg_ptr, s, p, o);
-        return ret !== 0;
-    }
-    /**
-     * Query the object value for a given (subject, predicate) pair.
-     * @param {bigint} s
-     * @param {bigint} p
-     * @returns {bigint | undefined}
-     */
-    query_object_for_predicate(s, p) {
-        const ret = wasm.wasmq42session_query_object_for_predicate(this.__wbg_ptr, s, p);
-        return ret[0] === 0 ? undefined : BigInt.asUintN(64, ret[1]);
-    }
-    /**
-     * Rewind session state to a specific simulation/historical tick.
-     * @param {Uint8Array} base_quins_bytes
-     * @param {bigint} target_tick
-     */
-    rewind_to_tick(base_quins_bytes, target_tick) {
-        const ptr0 = passArray8ToWasm0(base_quins_bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmq42session_rewind_to_tick(this.__wbg_ptr, ptr0, len0, target_tick);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-    /**
-     * Discards all staged adds/removes in the open transaction.
-     */
-    rollback_staged() {
-        wasm.wasmq42session_rollback_staged(this.__wbg_ptr);
-    }
-    /**
-     * Stages an add of the quin built from `(s,p,o,c,m)` — parity is computed
-     * as the XOR fold — into the current transaction.
-     * @param {bigint} s
-     * @param {bigint} p
-     * @param {bigint} o
-     * @param {bigint} c
-     * @param {bigint} m
-     */
-    stage_add_quin(s, p, o, c, m) {
-        wasm.wasmq42session_stage_add_quin(this.__wbg_ptr, s, p, o, c, m);
-    }
-    /**
-     * Stages a remove of the quin built from `(s,p,o,c,m)` (XOR-fold parity
-     * computed) in the current transaction.
-     * @param {bigint} s
-     * @param {bigint} p
-     * @param {bigint} o
-     * @param {bigint} c
-     * @param {bigint} m
-     */
-    stage_remove_quin(s, p, o, c, m) {
-        wasm.wasmq42session_stage_remove_quin(this.__wbg_ptr, s, p, o, c, m);
-    }
-}
-if (Symbol.dispose) WasmQ42Session.prototype[Symbol.dispose] = WasmQ42Session.prototype.free;
-
-export class WasmSimulationWorld {
-    __destroy_into_raw() {
-        const ptr = this.__wbg_ptr;
-        this.__wbg_ptr = 0;
-        WasmSimulationWorldFinalization.unregister(this);
-        return ptr;
-    }
-    free() {
-        const ptr = this.__destroy_into_raw();
-        wasm.__wbg_wasmsimulationworld_free(ptr, 0);
-    }
-    /**
-     * Compute group formation destinations for `count` agents (QG-11).
-     * Returns interleaved destination coordinates: [x0, y0, x1, y1, ...].
-     * @param {number} target_x
-     * @param {number} target_y
-     * @param {number} count
-     * @param {Uint8Array} obstacles
-     * @param {number} width
-     * @param {number} height
-     * @returns {Int32Array}
-     */
-    compute_group_formation(target_x, target_y, count, obstacles, width, height) {
-        const ptr0 = passArray8ToWasm0(obstacles, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmsimulationworld_compute_group_formation(this.__wbg_ptr, target_x, target_y, count, ptr0, len0, width, height);
-        var v2 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v2;
-    }
-    /**
-     * Deterministic hash of the world state (for replay verification).
-     * @returns {bigint}
-     */
-    compute_state_hash() {
-        const ret = wasm.wasmsimulationworld_compute_state_hash(this.__wbg_ptr);
-        return BigInt.asUintN(64, ret);
-    }
-    /**
-     * The current simulation tick.
-     * @returns {bigint}
-     */
-    current_tick() {
-        const ret = wasm.wasmsimulationworld_current_tick(this.__wbg_ptr);
-        return BigInt.asUintN(64, ret);
-    }
-    /**
-     * Deterministic 2D grid pathfinder (QG-11).
-     * Returns interleaved waypoint coordinates: [x0, y0, x1, y1, ...].
-     * @param {number} start_x
-     * @param {number} start_y
-     * @param {number} target_x
-     * @param {number} target_y
-     * @param {Uint8Array} obstacles
-     * @param {number} width
-     * @param {number} height
-     * @returns {Int32Array}
-     */
-    find_path_grid(start_x, start_y, target_x, target_y, obstacles, width, height) {
-        const ptr0 = passArray8ToWasm0(obstacles, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.wasmsimulationworld_find_path_grid(this.__wbg_ptr, start_x, start_y, target_x, target_y, ptr0, len0, width, height);
-        var v2 = getArrayI32FromWasm0(ret[0], ret[1]).slice();
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v2;
-    }
-    /**
-     * X position of `entity_id` in millimetres, or `None` if unregistered.
-     * @param {bigint} entity_id
-     * @returns {bigint | undefined}
-     */
-    get_agent_pos_x_mm(entity_id) {
-        const ret = wasm.wasmsimulationworld_get_agent_pos_x_mm(this.__wbg_ptr, entity_id);
-        return ret[0] === 0 ? undefined : ret[1];
-    }
-    /**
-     * Y position of `entity_id` in millimetres, or `None` if unregistered.
-     * @param {bigint} entity_id
-     * @returns {bigint | undefined}
-     */
-    get_agent_pos_y_mm(entity_id) {
-        const ret = wasm.wasmsimulationworld_get_agent_pos_y_mm(this.__wbg_ptr, entity_id);
-        return ret[0] === 0 ? undefined : ret[1];
-    }
-    /**
-     * Creates a deterministic fixed-tick simulation world with RNG `seed`.
-     * @param {bigint} seed
-     */
-    constructor(seed) {
-        const ret = wasm.wasmsimulationworld_new(seed);
-        this.__wbg_ptr = ret;
-        WasmSimulationWorldFinalization.register(this, this.__wbg_ptr, this);
-        return this;
-    }
-    /**
-     * Spatial box query returning matching entity IDs as strings (for u64 JS precision).
-     * @param {bigint} min_x_mm
-     * @param {bigint} min_y_mm
-     * @param {bigint} max_x_mm
-     * @param {bigint} max_y_mm
-     * @returns {string[]}
-     */
-    query_agents_in_bounds(min_x_mm, min_y_mm, max_x_mm, max_y_mm) {
-        const ret = wasm.wasmsimulationworld_query_agents_in_bounds(this.__wbg_ptr, min_x_mm, min_y_mm, max_x_mm, max_y_mm);
-        var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
-        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
-        return v1;
-    }
-    /**
-     * Registers `entity_id` at position `(x_mm, y_mm)`; `false` if the entity
-     * table is full.
-     * @param {bigint} entity_id
-     * @param {bigint} x_mm
-     * @param {bigint} y_mm
-     * @returns {boolean}
-     */
-    register_agent(entity_id, x_mm, y_mm) {
-        const ret = wasm.wasmsimulationworld_register_agent(this.__wbg_ptr, entity_id, x_mm, y_mm);
-        return ret !== 0;
-    }
-    /**
-     * Advances the simulation one tick, draining the command queue; returns
-     * the number of receipts produced.
-     * @returns {number}
-     */
-    step_tick() {
-        const ret = wasm.wasmsimulationworld_step_tick(this.__wbg_ptr);
-        return ret >>> 0;
-    }
-    /**
-     * Queues a `SimulationCommand` for `target_tick`; rejected commands
-     * return a JS error describing the rejection reason.
-     * @param {bigint} target_tick
-     * @param {number} sequence
-     * @param {bigint} actor_did
-     * @param {number} command_opcode
-     * @param {bigint} target_entity
-     * @param {bigint} arg0
-     * @param {bigint} arg1
-     */
-    submit_command(target_tick, sequence, actor_did, command_opcode, target_entity, arg0, arg1) {
-        const ret = wasm.wasmsimulationworld_submit_command(this.__wbg_ptr, target_tick, sequence, actor_did, command_opcode, target_entity, arg0, arg1);
-        if (ret[1]) {
-            throw takeFromExternrefTable0(ret[0]);
-        }
-    }
-}
-if (Symbol.dispose) WasmSimulationWorld.prototype[Symbol.dispose] = WasmSimulationWorld.prototype.free;
-
-/**
  * Legacy alias — prefer `QualiaPortal`.
  */
 export class WebEngine {
@@ -3362,308 +2991,6 @@ export class WebEngine {
 if (Symbol.dispose) WebEngine.prototype[Symbol.dispose] = WebEngine.prototype.free;
 
 /**
- * WASM bridge: align-sequences.
- * @param {any} val
- * @returns {any}
- */
-export function align_sequences_wasm(val) {
-    const ret = wasm.align_sequences_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Black-Scholes European option pricing with full Greeks.
- * @param {any} val
- * @returns {any}
- */
-export function black_scholes_wasm(val) {
-    const ret = wasm.black_scholes_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Evaluates input-output multipliers and total requirements via the Leontief inverse (I - A)^(-1).
- * @param {any} val
- * @returns {any}
- */
-export function calculate_leontief_multipliers_wasm(val) {
-    const ret = wasm.calculate_leontief_multipliers_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Evaluates distributional and welfare metrics (Gini, Atkinson index, Palma ratio,
- * mean, median, P10, P90) and emits an auditable `CalculationReceipt`.
- * @param {any} val
- * @returns {any}
- */
-export function calculate_welfare_metrics_wasm(val) {
-    const ret = wasm.calculate_welfare_metrics_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Symbolic derivative. Input `{ expr, var }` (e.g. `{ "expr":"x^3 - 2*x^2 + 5",
- * "var":"x" }`) → `{ derivative }`. The result is simplified, then rendered with the
- * `Expr` `Display` (fully parenthesised). Errors on a parse failure.
- * @param {any} val
- * @returns {any}
- */
-export function cas_differentiate_wasm(val) {
-    const ret = wasm.cas_differentiate_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Numerically evaluate an expression given variable bindings. Input
- * `{ expr, bindings }` where `bindings` is an object of `name -> number`
- * (e.g. `{ "expr":"x^2 + 3*x + 2", "bindings":{ "x":4 } }`) → `{ value }`.
- * Errors if a referenced variable is unbound, or the result is non-finite
- * (division by zero, √negative, ln of a non-positive value).
- * @param {any} val
- * @returns {any}
- */
-export function cas_evaluate_wasm(val) {
-    const ret = wasm.cas_evaluate_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Distribute products over sums and expand small (≤ 8) positive integer powers, so the
- * result has no product/power over an additive child. Value-preserving. Input
- * `{ expr }` → `{ expanded }`. Errors on a parse failure.
- * @param {any} val
- * @returns {any}
- */
-export function cas_expand_wasm(val) {
-    const ret = wasm.cas_expand_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Factor a real quadratic `a·x² + b·x + c` into `a·(x − r₁)·(x — r₂)` (roots snapped to
- * integers/halves when numerically close). Input `{ a, b, c, var }` (`var` defaults to
- * `"x"`) → `{ factored }`. Errors when `a = 0` or the discriminant is negative (no real
- * factorisation).
- * @param {any} val
- * @returns {any}
- */
-export function cas_factor_wasm(val) {
-    const ret = wasm.cas_factor_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Algebraic simplification (constant folding + identity elimination, to a bounded
- * fixpoint). Input `{ expr }` → `{ simplified }`. Errors on a parse failure.
- * @param {any} val
- * @returns {any}
- */
-export function cas_simplify_wasm(val) {
-    const ret = wasm.cas_simplify_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Symbolic roots of `a·x² + b·x + c = 0` as `(-b ± √(b²−4ac)) / (2a)` (simplified
- * `Expr` strings), plus their numeric values when the discriminant is non-negative.
- * Input `{ a, b, c }` → `{ roots:[{ expr, value }] }`. For `a = 0, b ≠ 0` returns the
- * single linear root `-c/b`; for `a = 0, b = 0` returns an empty list. A complex /
- * non-finite root value is reported as `null`.
- * @param {any} val
- * @returns {any}
- */
-export function cas_solve_quadratic_wasm(val) {
-    const ret = wasm.cas_solve_quadratic_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * But-for / reachability causation (`causal::caused`).
- * @param {any} val
- * @returns {any}
- */
-export function causal_caused_wasm(val) {
-    const ret = wasm.causal_caused_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: check-drug-interactions.
- * @param {any} val
- * @returns {any}
- */
-export function check_drug_interactions_wasm(val) {
-    const ret = wasm.check_drug_interactions_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Description-logic subsumption check (`check_subsumption_quin`).
- * @param {any} val
- * @returns {any}
- */
-export function check_subsumption_wasm(val) {
-    const ret = wasm.check_subsumption_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Compiles a query string (SPARQL WHERE-clause or N-Triples pattern) to a JSON
- * description of the Webizen VM bytecode program.  Useful for playground inspection
- * and benchmarking the compilation pipeline without supplying a database.
- * @param {string} query
- * @returns {string}
- */
-export function compile_query_to_json(query) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ptr0 = passStringToWasm0(query, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.compile_query_to_json(ptr0, len0);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
-}
-
-/**
- * Compile Turtle / N3 `sh:NodeShape` documents into ShapeSpec-compatible JSON (UE-050).
- * @param {string} turtle
- * @returns {any}
- */
-export function compile_shacl_turtle_wasm(turtle) {
-    const ptr0 = passStringToWasm0(turtle, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.compile_shacl_turtle_wasm(ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: compute-framingham-risk.
- * @param {any} val
- * @returns {any}
- */
-export function compute_framingham_risk_wasm(val) {
-    const ret = wasm.compute_framingham_risk_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: compute-molecular-descriptors.
- * @param {any} val
- * @returns {any}
- */
-export function compute_molecular_descriptors_wasm(val) {
-    const ret = wasm.compute_molecular_descriptors_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Evaluates ordinary least squares regression with complete diagnostics and receipt.
- * @param {any} val
- * @returns {any}
- */
-export function compute_ols_diagnostics_wasm(val) {
-    const ret = wasm.compute_ols_diagnostics_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Stateless PID controller step.
- * Returns { output, new_error, new_integral } for chaining into the next step.
- * @param {any} val
- * @returns {any}
- */
-export function compute_pid_step_wasm(val) {
-    const ret = wasm.compute_pid_step_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: compute-reaction-metrics.
- * @param {any} val
- * @returns {any}
- */
-export function compute_reaction_metrics_wasm(val) {
-    const ret = wasm.compute_reaction_metrics_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: compute-thermochemistry.
- * @param {any} val
- * @returns {any}
- */
-export function compute_thermochemistry_wasm(val) {
-    const ret = wasm.compute_thermochemistry_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
  * Creates `canvas`.
  * @param {number} width
  * @param {number} height
@@ -3671,117 +2998,6 @@ export function compute_thermochemistry_wasm(val) {
  */
 export function create_canvas(width, height) {
     const ret = wasm.create_canvas(width, height);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * AEAD decrypt + verify. Input `{ algorithm, key:{text|hex}, nonce:{text|hex},
- * ciphertext:{text|hex}, aad?:{text|hex} }` → `{ algorithm, plaintext_hex,
- * plaintext_utf8?, bytes }`. Fails closed on a bad tag / wrong key, nonce, or aad.
- * @param {any} val
- * @returns {any}
- */
-export function crypto_aead_decrypt(val) {
-    const ret = wasm.crypto_aead_decrypt(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * AEAD encrypt. Input `{ algorithm, key:{text|hex}, nonce:{text|hex},
- * plaintext:{text|hex}, aad?:{text|hex} }` → `{ algorithm, ciphertext_hex, bytes }`.
- * `algorithm` ∈ aes256gcm | chacha20poly1305 | xchacha20poly1305. Key is 32 bytes;
- * nonce 12 (24 for xchacha). The caller owns the nonce — NEVER reuse a (key, nonce).
- * @param {any} val
- * @returns {any}
- */
-export function crypto_aead_encrypt(val) {
-    const ret = wasm.crypto_aead_encrypt(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * BLAKE3 digest (256-bit).
- * @param {any} val
- * @returns {any}
- */
-export function crypto_blake3(val) {
-    const ret = wasm.crypto_blake3(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * HKDF-SHA256 key derivation (RFC 5869). Input
- * `{ ikm:{text|hex}, salt?:{text|hex}, info?:{text|hex}, length }` →
- * `{ algorithm, okm_hex, length }`. `length` is output bytes (1..=8160).
- * @param {any} val
- * @returns {any}
- */
-export function crypto_hkdf_sha256(val) {
-    const ret = wasm.crypto_hkdf_sha256(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * SHA-256 digest of `{ text } | { hex }` → `{ algorithm, hex, bytes }`.
- * @param {any} val
- * @returns {any}
- */
-export function crypto_sha256(val) {
-    const ret = wasm.crypto_sha256(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * SHA3-256 (Keccak) digest.
- * @param {any} val
- * @returns {any}
- */
-export function crypto_sha3_256(val) {
-    const ret = wasm.crypto_sha3_256(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * SHA-512 digest.
- * @param {any} val
- * @returns {any}
- */
-export function crypto_sha512(val) {
-    const ret = wasm.crypto_sha512(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Dummy design. `{ categories:number[] }` → matrix + labels.
- * @param {any} val
- * @returns {any}
- */
-export function design_dummies_wasm(val) {
-    const ret = wasm.design_dummies_wasm(val);
     if (ret[2]) {
         throw takeFromExternrefTable0(ret[1]);
     }
@@ -3797,31 +3013,6 @@ export function design_encode_wasm(json) {
     const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.design_encode_wasm(ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: detect-functional-groups.
- * @param {any} val
- * @returns {any}
- */
-export function detect_functional_groups_wasm(val) {
-    const ret = wasm.detect_functional_groups_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: device-storage-policy.
- * @returns {any}
- */
-export function device_storage_policy_wasm() {
-    const ret = wasm.device_storage_policy_wasm();
     if (ret[2]) {
         throw takeFromExternrefTable0(ret[1]);
     }
@@ -3848,275 +3039,6 @@ export function eject_cartridge(cartridge_id) {
         deferred3_0 = ptr2;
         deferred3_1 = len2;
         return getStringFromWasm0(ptr2, len2);
-    } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-    }
-}
-
-/**
- * Enforces the rights ontology prior to transmission (e.g., checking DID constraints)
- * @param {bigint} subject_did
- * @returns {boolean}
- */
-export function enforce_rights_ontology(subject_did) {
-    const ret = wasm.enforce_rights_ontology(subject_did);
-    return ret !== 0;
-}
-
-/**
- * Runs ontological entity verification over a `.10d` container and returns
- * the report as a JS value (`NULL` on serialization failure).
- * @param {Uint8Array} bytes
- * @returns {any}
- */
-export function entity_verify_10d_wasm(bytes) {
-    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.entity_verify_10d_wasm(ptr0, len0);
-    return ret;
-}
-
-/**
- * Runs ontological entity verification over an `.hmc` bundle and returns
- * the report as a JS value (`NULL` on serialization failure).
- * @param {Uint8Array} bytes
- * @returns {any}
- */
-export function entity_verify_bundle_wasm(bytes) {
-    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.entity_verify_bundle_wasm(ptr0, len0);
-    return ret;
-}
-
-/**
- * Enumerate ASP stable-model world contexts (`enumerate_stable_models`).
- * @param {any} val
- * @returns {any}
- */
-export function enumerate_stable_models_wasm(val) {
-    const ret = wasm.enumerate_stable_models_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Query the browser's storage quota and current OPFS usage (bytes).
- *
- * Returns `{ quota: number, usage: number, available: number }`.
- * On mobile PWA the quota is typically 60 % of free disk space (Chrome) or
- * up to 1 GB on iOS Safari. Call this before a large ingest to check headroom.
- * @returns {Promise<any>}
- */
-export function estimate_browser_storage() {
-    const ret = wasm.estimate_browser_storage();
-    return ret;
-}
-
-/**
- * Evaluate deontic norms in a quin frame (`evaluate_deontic_contract`).
- * @param {any} val
- * @returns {any}
- */
-export function evaluate_deontic_wasm(val) {
-    const ret = wasm.evaluate_deontic_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Evaluate epistemic claims (`evaluate_epistemic_frame`).
- * @param {any} val
- * @returns {any}
- */
-export function evaluate_epistemic_wasm(val) {
-    const ret = wasm.evaluate_epistemic_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: evaluate-inference-guard.
- * @param {any} value
- * @returns {any}
- */
-export function evaluate_inference_guard_wasm(value) {
-    const ret = wasm.evaluate_inference_guard_wasm(value);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: evaluate-lipinski.
- * @param {any} val
- * @returns {any}
- */
-export function evaluate_lipinski_wasm(val) {
-    const ret = wasm.evaluate_lipinski_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Evaluate an LTL formula against a quin trace (`evaluate_ltl_trace`).
- * @param {any} val
- * @returns {any}
- */
-export function evaluate_ltl_trace_wasm(val) {
-    const ret = wasm.evaluate_ltl_trace_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Exact sum `a + b`. Input `{ a: String, b: String }` -> `{ result }`.
- * @param {any} val
- * @returns {any}
- */
-export function exact_bigint_add(val) {
-    const ret = wasm.exact_bigint_add(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Truncated division with remainder: `a = quotient*b + remainder`, remainder
- * taking the sign of `a` (toward-zero truncation, matching Rust `/` and `%`).
- * Input `{ a: String, b: String }` -> `{ quotient, remainder }`. Fails closed
- * (`Err`) when `b` is zero.
- * @param {any} val
- * @returns {any}
- */
-export function exact_bigint_divmod(val) {
-    const ret = wasm.exact_bigint_divmod(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Factorial `n!` as an exact decimal string. Input `{ n: u32 }` ->
- * `{ result }`. Computed from the wasm-clean `BigInt` primitives (the same
- * `mul` loop the solver's `factorial_100_known_value` test uses), so e.g.
- * `n = 100` returns the full 158-digit value with no overflow.
- * @param {any} val
- * @returns {any}
- */
-export function exact_bigint_factorial(val) {
-    const ret = wasm.exact_bigint_factorial(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Greatest common divisor `gcd(a, b)` (always non-negative; `gcd(0,0) = 0`).
- * Input `{ a: String, b: String }` -> `{ result }`.
- * @param {any} val
- * @returns {any}
- */
-export function exact_bigint_gcd(val) {
-    const ret = wasm.exact_bigint_gcd(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Exact product `a * b`. Input `{ a: String, b: String }` -> `{ result }`.
- * @param {any} val
- * @returns {any}
- */
-export function exact_bigint_mul(val) {
-    const ret = wasm.exact_bigint_mul(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Exact integer power `base ^ exp`. Input `{ base: String, exp: u32 }` ->
- * `{ result }`. `base` is an arbitrary-precision decimal string; e.g.
- * `base = "2", exp = 100` returns `1267650600228229401496703205376`.
- * @param {any} val
- * @returns {any}
- */
-export function exact_bigint_pow(val) {
-    const ret = wasm.exact_bigint_pow(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Exact rational sum `a + b`, returned reduced and sign-normalised as `"p/q"`
- * (q > 0). Inputs are `"p/q"` strings (a bare `"p"` is read as `p/1`). Input
- * `{ a: String, b: String }` -> `{ result }`. E.g. `"1/3" + "1/6" = "1/2"`.
- * @param {any} val
- * @returns {any}
- */
-export function exact_rational_add(val) {
-    const ret = wasm.exact_rational_add(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Exact rational product `a * b`, returned reduced and sign-normalised as
- * `"p/q"` (q > 0). Inputs are `"p/q"` strings (a bare `"p"` is read as `p/1`).
- * Input `{ a: String, b: String }` -> `{ result }`. E.g. `"3/4" * "1/4" =
- * "3/16"`.
- * @param {any} val
- * @returns {any}
- */
-export function exact_rational_mul(val) {
-    const ret = wasm.exact_rational_mul(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Executes `ntriples-query`.
- * @param {string} query
- * @param {Uint8Array} db_bytes
- * @param {number} max_results
- * @returns {string}
- */
-export function execute_ntriples_query(query, db_bytes, max_results) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
-        const ptr0 = passStringToWasm0(query, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passArray8ToWasm0(db_bytes, wasm.__wbindgen_malloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.execute_ntriples_query(ptr0, len0, ptr1, len1, max_results);
-        deferred3_0 = ret[0];
-        deferred3_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
@@ -4151,167 +3073,6 @@ export function export_tensor_slice_wasm(max_nodes) {
 }
 
 /**
- * Forward-chaining defeasible inference engine.
- * Input: `{ facts: ["bird", "penguin"], rules: [{ head: "flies", body: ["bird"], defeaters: ["penguin"] }, ...] }`
- * Output: `{ inferred: ["swims"] }`
- * @param {any} val
- * @returns {any}
- */
-export function forward_chain_wasm(val) {
-    const ret = wasm.forward_chain_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Fuzzy t-norm (Gödel min / Łukasiewicz / product).
- * @param {any} val
- * @returns {any}
- */
-export function fuzzy_t_norm_wasm(val) {
-    const ret = wasm.fuzzy_t_norm_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Compute the 2-D convex hull of a point set.
- *
- * `points` is a flat `[x0, y0, x1, y1, ...]` array.
- * Returns `{ indices, vertex_count, hull_points }` where `hull_points`
- * is a flat `[x0, y0, ...]` array of hull vertices in order.
- *
- * Over the 5-point fixture `[[0,0],[1,0],[0.5,0.5],[1,1],[0,1]]` this
- * returns `indices = [0,1,3,4]`, `vertex_count = 4` — identical to the
- * native `execute_geometry_tool_json` test.
- * @param {any} val
- * @returns {any}
- */
-export function geometry_convex_hull_2(val) {
-    const ret = wasm.geometry_convex_hull_2(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Compute the Delaunay triangulation of a 2-D point set.
- * @param {any} val
- * @returns {any}
- */
-export function geometry_delaunay_2(val) {
-    const ret = wasm.geometry_delaunay_2(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Execute any geometry tool via the JSON boundary — same function as
- * `execute_geometry_tool_json` on native. This is the full op surface
- * (`orientation_2`, `convex_hull_2`, `triangle_topology`, `mesh_topology`,
- * `delaunay_2`, `voronoi_2`, `nearest_site`).
- * @param {string} args
- * @returns {string}
- */
-export function geometry_execute_json(args) {
-    let deferred3_0;
-    let deferred3_1;
-    try {
-        const ptr0 = passStringToWasm0(args, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.geometry_execute_json(ptr0, len0);
-        var ptr2 = ret[0];
-        var len2 = ret[1];
-        if (ret[3]) {
-            ptr2 = 0; len2 = 0;
-            throw takeFromExternrefTable0(ret[2]);
-        }
-        deferred3_0 = ptr2;
-        deferred3_1 = len2;
-        return getStringFromWasm0(ptr2, len2);
-    } finally {
-        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
-    }
-}
-
-/**
- * Find the nearest site to a query point (brute-force).
- *
- * Returns the index of the nearest site, or -1 if the point set is empty.
- * @param {Float64Array} points
- * @param {number} qx
- * @param {number} qy
- * @returns {number}
- */
-export function geometry_nearest_site(points, qx, qy) {
-    const ptr0 = passArrayF64ToWasm0(points, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.geometry_nearest_site(ptr0, len0, qx, qy);
-    return ret;
-}
-
-/**
- * Robust 2-D orientation predicate.
- *
- * Returns `"clockwise"`, `"collinear"`, or `"counter_clockwise"` —
- * identical to the native `orientation_2` sign.
- * @param {number} ax
- * @param {number} ay
- * @param {number} bx
- * @param {number} by
- * @param {number} cx
- * @param {number} cy
- * @returns {string}
- */
-export function geometry_orientation_2(ax, ay, bx, by, cx, cy) {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.geometry_orientation_2(ax, ay, bx, by, cx, cy);
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * Numeric orientation sign (-1, 0, 1) for machine consumption.
- * @param {number} ax
- * @param {number} ay
- * @param {number} bx
- * @param {number} by
- * @param {number} cx
- * @param {number} cy
- * @returns {number}
- */
-export function geometry_orientation_2_sign(ax, ay, bx, by, cx, cy) {
-    const ret = wasm.geometry_orientation_2_sign(ax, ay, bx, by, cx, cy);
-    return ret;
-}
-
-/**
- * Compute the Voronoi diagram of a 2-D point set.
- * @param {any} val
- * @returns {any}
- */
-export function geometry_voronoi_2(val) {
-    const ret = wasm.geometry_voronoi_2(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
  * WASM: runs a GeoSPARQL op.
  * @param {string} json
  * @returns {any}
@@ -4327,389 +3088,10 @@ export function geosparql_operation_wasm(json) {
 }
 
 /**
- * Structured engine metadata for browser UIs and diagnostics.
- * @returns {any}
- */
-export function get_engine_info() {
-    const ret = wasm.get_engine_info();
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Returns the qualia-core-db crate version baked in at compile time (matches daemon `/health`).
- * @returns {string}
- */
-export function get_engine_version() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.get_engine_version();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * Machine-readable SHACL capability and constraint coverage manifest (QW-05).
- * @returns {any}
- */
-export function get_shacl_capability_manifest_wasm() {
-    const ret = wasm.get_shacl_capability_manifest_wasm();
-    return ret;
-}
-
-/**
- * Poll WebGPU engine init stage text (same surface as the LLM package).
- * Gets `webgpu-init-status`.
- * @returns {string}
- */
-export function get_webgpu_init_status() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.get_webgpu_init_status();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * Fuzzy RDF graph similarity (Ma, Li & Ma) — degree-aware Jaccard and Dice over two
- * sets of weighted triples. Terms are interned term ids (non-negative integers);
- * degrees are membership values in `[0,1]`. Two empty graphs are defined as 1.0.
- *
- * Input `{ g1:[[s,p,o,degree],..], g2:[[s,p,o,degree],..] }` ->
- * `{ jaccard, dice }`.
- * @param {any} val
- * @returns {any}
- */
-export function graph_fuzzy_similarity(val) {
-    const ret = wasm.graph_fuzzy_similarity(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Knowledge-graph link prediction: score a set of candidate tails for a fixed
- * (head, relation) under TransE / DistMult / ComplEx / RotatE and rank them by
- * plausibility (higher = better). Input
- * `{ model, head:[f64], relation:[f64], candidates:[[f64],…], p?, top_k? }` →
- * `{ model, rank, ranking:[{index, score}] }` sorted best-first.
- * @param {any} val
- * @returns {any}
- */
-export function graph_kge_predict(val) {
-    const ret = wasm.graph_kge_predict(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Knowledge-graph embedding plausibility score for a single triple
- * `(head, relation, tail)` under one of the four embedding families. Higher = more
- * plausible (translational models return the negative distance). Vector layout by
- * model (rank `k`):
- * * `transe` / `distmult` — head, relation, tail are length `k`.
- * * `complex` — all three length `2k` (`[re(0..k), im(k..2k)]`).
- * * `rotate` — head/tail length `2k` (`[re, im]`); relation length `k` (phase angles).
- *
- * `k` is inferred from the vector lengths; mismatched lengths fail closed.
- *
- * Input `{ model, head:[f64], relation:[f64], tail:[f64], p? }` -> `{ score, model,
- * rank }`. `p` (1 or 2) is the TransE norm order (default 2); ignored by other models.
- * @param {any} val
- * @returns {any}
- */
-export function graph_kge_score(val) {
-    const ret = wasm.graph_kge_score(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Single-source single-target shortest path over a directed, non-negative weighted
- * graph (Dijkstra, the engine's exact reference). The distance comes straight from
- * `solvers::graph_opt::dijkstra`; the node sequence is reconstructed by backtracking
- * on that distance field (`dist[u] + w == dist[v]`), so the math stays owned by the
- * solver.
- *
- * Input `{ edges:[[u,v,w],..], source, target, n? }` ->
- * `{ distance, reachable, path:[node,..] }` (path empty and reachable=false when
- * `target` is unreachable; `distance` is then null).
- * @param {any} val
- * @returns {any}
- */
-export function graph_shortest_path(val) {
-    const ret = wasm.graph_shortest_path(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Spreading activation (Kornai, *Vector Semantics*) — propagate activation from seed
- * concepts through directed weighted edges, decaying each hop and pruning below a
- * threshold. Returns per-node total activation and a top-k relevance ranking.
- *
- * Input `{ edges:[[u,v,w],..], seeds:[[node,activation],..], decay, threshold?,
- * max_hops?, top_k?, n? }` -> `{ activation:[f64;n], ranking:[node,..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function graph_spreading_activation(val) {
-    const ret = wasm.graph_spreading_activation(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Construct the volumetric renderer on the shared WebGPU device (no canvas).
- * @param {number} width
- * @param {number} height
- * @param {number} particle_cap
- * @returns {Promise<void>}
- */
-export function init_offscreen_renderer(width, height, particle_cap) {
-    const ret = wasm.init_offscreen_renderer(width, height, particle_cap);
-    return ret;
-}
-
-/**
  * Initializes `panic-hook`.
  */
 export function init_panic_hook() {
     wasm.init_panic_hook();
-}
-
-/**
- * Create the process-wide WebGPU device used by graph accel, offscreen
- * rendering, and LLM decode. Idempotent.
- * @returns {Promise<void>}
- */
-export function init_shared_webgpu() {
-    const ret = wasm.init_shared_webgpu();
-    return ret;
-}
-
-/**
- * Intercepts heavy computational opcodes and constructs a WASM offload intent.
- * @param {number} opcode
- * @param {number} payload_size
- * @returns {WasmOffloadIntent | undefined}
- */
-export function intercept_computational_opcode(opcode, payload_size) {
-    const ret = wasm.intercept_computational_opcode(opcode, payload_size);
-    return ret === 0 ? undefined : WasmOffloadIntent.__wrap(ret);
-}
-
-/**
- * `WasmOffloadIntent::intercept_pharmacogenomics_intent`.
- * @param {string} smiles
- * @returns {WasmOffloadIntent}
- */
-export function intercept_pharmacogenomics_intent(smiles) {
-    const ptr0 = passStringToWasm0(smiles, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.intercept_pharmacogenomics_intent(ptr0, len0);
-    return WasmOffloadIntent.__wrap(ret);
-}
-
-/**
- * Check whether a SuperBlock is cached in the OPFS vault.
- * Returns `true` if the `.qblk` file exists, `false` otherwise.
- * @param {number} block_index
- * @returns {Promise<boolean>}
- */
-export function is_opfs_block_cached(block_index) {
-    const ret = wasm.is_opfs_block_cached(block_index);
-    return ret;
-}
-
-/**
- * Return the pinned Qualia JSON-LD 1.1 context + SHA-256 digest (UE-012).
- *
- * Packages should embed `context` and record `digest` on receipts — do not
- * fetch remote `@context` URLs at admission time.
- * @returns {any}
- */
-export function jsonld_context_digest_wasm() {
-    const ret = wasm.jsonld_context_digest_wasm();
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Hohfeld correlative position for a jural opcode.
- * @param {any} val
- * @returns {any}
- */
-export function jural_correlative_wasm(val) {
-    const ret = wasm.jural_correlative_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Determinant of a square matrix via LU (partial pivoting).
- * Input `{ rows, cols, data }` (rows==cols) → `{ determinant }`.
- * @param {any} val
- * @returns {any}
- */
-export function la_determinant_wasm(val) {
-    const ret = wasm.la_determinant_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Symmetric eigendecomposition (cyclic Jacobi). Input `{ rows, cols, data }`
- * (square, symmetric) → `{ eigenvalues:[..], eigenvectors:{rows,cols,data} }`
- * where eigenvector `j` is column `j` of the row-major `eigenvectors` matrix.
- * @param {any} val
- * @returns {any}
- */
-export function la_eigen_symmetric_wasm(val) {
-    const ret = wasm.la_eigen_symmetric_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * General (non-symmetric) eigenvalues via the characteristic polynomial.
- * Input `{ rows, cols, data }` (square) → `{ eigenvalues:[{re,im}] }`.
- * @param {any} val
- * @returns {any}
- */
-export function la_eigenvalues_wasm(val) {
-    const ret = wasm.la_eigenvalues_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * `C = A · B`. Input `{ a:{rows,cols,data}, b:{rows,cols,data} }`,
- * output `{ rows, cols, data }`. Errors on a shape mismatch (`a.cols != b.rows`).
- * @param {any} val
- * @returns {any}
- */
-export function la_matmul_wasm(val) {
-    const ret = wasm.la_matmul_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * All complex roots of a real polynomial (Durand–Kerner). Input
- * `{ coeffs:[cₙ,…,c₁,c₀] }` (descending) → `{ degree, roots:[{re,im}] }`.
- * @param {any} val
- * @returns {any}
- */
-export function la_polynomial_roots_wasm(val) {
-    const ret = wasm.la_polynomial_roots_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Solve `A · x = b` for a square `A` via LU. Input `{ a:{rows,cols,data}, b:[..] }`
- * (b length == a.rows) → `{ x:[..] }`. Errors if `A` is singular.
- * @param {any} val
- * @returns {any}
- */
-export function la_solve_wasm(val) {
-    const ret = wasm.la_solve_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Thin SVD `A = U·Σ·Vᵀ`. Input `{ rows, cols, data }` →
- * `{ singular_values:[..], u:{rows,cols,data}, v:{rows,cols,data} }`
- * (`u` is m×n, `v` is n×n; singular vectors are columns; values descending).
- * @param {any} val
- * @returns {any}
- */
-export function la_svd_wasm(val) {
-    const ret = wasm.la_svd_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Transpose. Input `{ rows, cols, data }` → output `{ rows:cols, cols:rows, data }`.
- * @param {any} val
- * @returns {any}
- */
-export function la_transpose_wasm(val) {
-    const ret = wasm.la_transpose_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Capability names available in this WASM build.
- * @returns {any}
- */
-export function list_capabilities_wasm() {
-    const ret = wasm.list_capabilities_wasm();
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Lists the entries (key, kind, offset, length) of an HMC bundle as a JS
- * array; errors when the bundle fails to parse.
- * @param {Uint8Array} bundle_bytes
- * @returns {any}
- */
-export function list_hmc_bundle_entries_wasm(bundle_bytes) {
-    const ptr0 = passArray8ToWasm0(bundle_bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.list_hmc_bundle_entries_wasm(ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
 }
 
 /**
@@ -4726,18 +3108,6 @@ export function list_mounted_cartridges_json() {
     } finally {
         wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
     }
-}
-
-/**
- * Names that are intentionally native-only (UE-035/044/045) — never stubbed in browser.
- * @returns {any}
- */
-export function list_native_only_capabilities_wasm() {
-    const ret = wasm.list_native_only_capabilities_wasm();
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
 }
 
 /**
@@ -4780,432 +3150,6 @@ export function mount_cartridge_url(url) {
 }
 
 /**
- * Airy functions `Ai(x)` and `Bi(x)` (both, from one Maclaurin-series evaluation).
- * Input `{ x }` -> `{ ai, bi }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_airy_wasm(val) {
-    const ret = wasm.num_airy_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Euler's totient `phi(n)`, the Mobius `mu(n)`, divisor count `d(n)` and divisor sum
- * `sigma(n)` — the classic multiplicative arithmetic functions, all from the prime
- * factorization. Input `{ n }` -> `{ totient, mobius, divisor_count, divisor_sum }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_arithmetic_functions_wasm(val) {
-    const ret = wasm.num_arithmetic_functions_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Modified Bessel function of the first kind `I_n(x)`, integer order. Defined for all
- * real `x`. Input `{ n, x }` -> `{ value }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_bessel_i_wasm(val) {
-    const ret = wasm.num_bessel_i_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Bessel function of the first kind `J_n(x)`, integer order (any sign), defined for all
- * real `x`. Input `{ n, x }` -> `{ value }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_bessel_j_wasm(val) {
-    const ret = wasm.num_bessel_j_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Modified Bessel function of the second kind `K_n(x)`, integer order `n >= 0`. Requires
- * `x > 0`. Input `{ n, x }` -> `{ value }`; errors for `x <= 0`.
- * @param {any} val
- * @returns {any}
- */
-export function num_bessel_k_wasm(val) {
-    const ret = wasm.num_bessel_k_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Bessel function of the second kind `Y_n(x)`, integer order `n >= 0`. Requires `x > 0`
- * (singular at the origin) and `J_0(x) != 0`. Input `{ n, x }` -> `{ value }`; errors
- * for `x <= 0` or an ill-posed Wronskian solve.
- * @param {any} val
- * @returns {any}
- */
-export function num_bessel_y_wasm(val) {
-    const ret = wasm.num_bessel_y_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Binomial coefficient `C(n, k)` (exact integer at every step). Result is returned as a
- * decimal **string** since it may exceed `f64`/`u53` precision. Errors (fail closed) on
- * `u128` overflow. Input `{ n, k }` -> `{ value }` (value is a string).
- * @param {any} val
- * @returns {any}
- */
-export function num_binomial_wasm(val) {
-    const ret = wasm.num_binomial_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * The `n`-th Catalan number, plus the Stirling numbers `S(n,k)` (second kind) and
- * `c(n,k)` (unsigned first kind). All exact integers as decimal **strings**; errors
- * (fail closed) on `u128` overflow. Input `{ n, k }` ->
- * `{ catalan, stirling_second, stirling_first }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_combinatorics_wasm(val) {
-    const ret = wasm.num_combinatorics_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Natural cubic spline through `(xs, ys)` (xs strictly increasing), evaluated at each
- * query in `queries`. Errors on insufficient data, unsorted/duplicate nodes, or a
- * singular tridiagonal system. Input `{ xs:[..], ys:[..], queries:[..] }` ->
- * `{ values:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_cubic_spline_wasm(val) {
-    const ret = wasm.num_cubic_spline_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * All positive divisors of `n`, ascending. Input `{ n }` -> `{ divisors:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_divisors_wasm(val) {
-    const ret = wasm.num_divisors_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Factorial `n!` as an exact integer (decimal **string**; `f64` cannot hold it).
- * Errors (fail closed) for `n >= 35` (`35!` overflows `u128`).
- * Input `{ n }` -> `{ value }` (value is a string).
- * @param {any} val
- * @returns {any}
- */
-export function num_factorial_wasm(val) {
-    const ret = wasm.num_factorial_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Greatest common divisor and least common multiple of `a` and `b`.
- * Input `{ a, b }` -> `{ gcd, lcm }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_gcd_lcm_wasm(val) {
-    const ret = wasm.num_gcd_lcm_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Deterministic Miller-Rabin primality test (exact for all `u64`).
- * Input `{ n }` -> `{ prime }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_is_prime_wasm(val) {
-    const ret = wasm.num_is_prime_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Evaluate the Lagrange interpolating polynomial through `(xs, ys)` at `x`. Errors on
- * empty/mismatched data or duplicate nodes. Input `{ xs:[..], ys:[..], x }` -> `{ value }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_lagrange_eval_wasm(val) {
-    const ret = wasm.num_lagrange_eval_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Piecewise-linear interpolation of `(xs, ys)` (xs strictly increasing) at `x` (clamped
- * to the endpoints outside the range). Input `{ xs:[..], ys:[..], x }` -> `{ value }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_linear_interp_wasm(val) {
-    const ret = wasm.num_linear_interp_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Minimize a built-in benchmark objective with the Nelder-Mead simplex method
- * (derivative-free, deterministic, zero-allocation `[f64; 4]` simplex).
- *
- * `objective` is one of `"sphere" | "rosenbrock" | "booth" | "matyas" | "sum_abs"`.
- * `start` is the initial 4-D point (missing components default to 0, extras ignored).
- * `max_iterations` (optional, default 1000) and `tolerance` (optional, default 1e-6)
- * configure the solver. Input
- * `{ objective, start:[..], max_iterations?, tolerance? }` ->
- * `{ best_point:[4], best_value, iterations, converged }`. Errors on an unknown objective.
- * @param {any} val
- * @returns {any}
- */
-export function num_minimize_wasm(val) {
-    const ret = wasm.num_minimize_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Modular multiplicative inverse: the `x` with `a*x ≡ 1 (mod m)`. Errors (fail closed)
- * when `gcd(a, m) != 1`. Input `{ a, m }` -> `{ inverse }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_mod_inverse_wasm(val) {
-    const ret = wasm.num_mod_inverse_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * `(base^exp) mod modulus` by repeated squaring (overflow-safe via `u128`).
- * Input `{ base, exp, modulus }` -> `{ value }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_mod_pow_wasm(val) {
-    const ret = wasm.num_mod_pow_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Newton divided-difference interpolation: build the coefficients from `(xs, ys)` and
- * evaluate the interpolant at `x`. Input `{ xs:[..], ys:[..], x }` ->
- * `{ value, coefficients:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_newton_eval_wasm(val) {
-    const ret = wasm.num_newton_eval_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Smallest prime strictly greater than `n`. Input `{ n }` -> `{ next_prime }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_next_prime_wasm(val) {
-    const ret = wasm.num_next_prime_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Classical orthogonal polynomial `P_n(x)` by three-term recurrence. `kind` is one of
- * `"legendre" | "chebyshev_t" | "chebyshev_u" | "hermite" | "laguerre"`.
- * Input `{ kind, n, x }` -> `{ value }`; errors on an unknown kind.
- * @param {any} val
- * @returns {any}
- */
-export function num_orthopoly_wasm(val) {
-    const ret = wasm.num_orthopoly_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Number of integer partitions `p(n)` (ways to write `n` as an unordered sum of positive
- * integers). Input `{ n }` -> `{ value }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_partitions_wasm(val) {
-    const ret = wasm.num_partitions_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Least-squares polynomial fit of degree `degree` to `(xs, ys)` (via the normal
- * equations). Returns coefficients in **ascending** order `[c0, c1, ..., c_degree]` (so
- * the polynomial is `sum c_k x^k`). Optionally evaluates the fit at each `queries` value.
- * Errors on too few points, `degree + 1 > n`, or a singular system.
- * Input `{ xs:[..], ys:[..], degree, queries?:[..] }` ->
- * `{ coefficients:[..], values:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function num_poly_fit_wasm(val) {
-    const ret = wasm.num_poly_fit_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Prime factorization (trial division then Pollard's rho), correct across all `u64`.
- * Input `{ n }` -> `{ factors:[{ prime, exponent }] }`. Empty for `n < 2`.
- * @param {any} val
- * @returns {any}
- */
-export function num_prime_factorize_wasm(val) {
-    const ret = wasm.num_prime_factorize_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Riemann zeta function `zeta(s)` for real `s > 1` (Euler-Maclaurin). Input `{ s }` ->
- * `{ value }`; errors for `s <= 1` (needs analytic continuation, out of this domain).
- * @param {any} val
- * @returns {any}
- */
-export function num_zeta_wasm(val) {
-    const ret = wasm.num_zeta_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Multiple OLS. Input `{ x:number[][], y:number[], fit_intercept?:bool }` →
- * coefficients, SE, t, p, R², adj-R², F, residuals, fitted, n, k.
- * @param {any} val
- * @returns {any}
- */
-export function ols_multiple_wasm(val) {
-    const ret = wasm.ols_multiple_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Pack raw NQuin field bytes into a fully-structured SuperBlock with correct ECC parity.
- *
- * `raw_quin_bytes` must be `N × 48` bytes where each 48-byte chunk contains the
- * five semantic `u64` fields (40 bytes) followed by 8 placeholder bytes (ignored —
- * ECC is computed here). `N` must not exceed `QUINS_PER_BLOCK` (850).
- *
- * Returns exactly `BLOCK_MULTIPLIER_SIZE` (40 960) bytes, ready to write to OPFS.
- * This is the canonical packing path — **the JS ingest worker must call this**
- * instead of reimplementing the SuperBlock layout in JavaScript.
- * @param {bigint} seq_id
- * @param {bigint} owner_did
- * @param {Uint8Array} raw_quin_bytes
- * @returns {Uint8Array}
- */
-export function pack_quins_into_superblock(seq_id, owner_did, raw_quin_bytes) {
-    const ptr0 = passArray8ToWasm0(raw_quin_bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.pack_quins_into_superblock(seq_id, owner_did, ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Package exposure receipt: context + shapes + vibe AST digests (UE-053).
- * @param {string} shapes_json
- * @param {Uint8Array | null} [vibe_program_cbor]
- * @returns {any}
- */
-export function package_exposure_manifest_wasm(shapes_json, vibe_program_cbor) {
-    const ptr0 = passStringToWasm0(shapes_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    var ptr1 = isLikeNone(vibe_program_cbor) ? 0 : passArray8ToWasm0(vibe_program_cbor, wasm.__wbindgen_malloc);
-    var len1 = WASM_VECTOR_LEN;
-    const ret = wasm.package_exposure_manifest_wasm(ptr0, len0, ptr1, len1);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
  * WASM bridge: parse-cbor-ld.
  * @param {Uint8Array} payload
  * @returns {any}
@@ -5218,37 +3162,7 @@ export function parse_cbor_ld_wasm(payload) {
 }
 
 /**
- * Parses CSV text per `CsvParseParams` field mappings into Quins via
- * `csv_parser::parse_csv_to_quins`, returning them as a JS value.
- * @param {any} val
- * @returns {any}
- */
-export function parse_csv_wasm(val) {
-    const ret = wasm.parse_csv_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Parses JSON records per a mapping profile (JSONPath-ish field → predicate)
- * into Quins, returned as a JS value.
- * @param {any} val
- * @returns {any}
- */
-export function parse_json_mapping_wasm(val) {
-    const ret = wasm.parse_json_mapping_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Parses a JSON array of flat `{s,p,o}` triples and returns them as a JS
- * array of `{subject,predicate,object}` objects; `JsValue::NULL` on parse
- * failure.
+ * WASM bridge: parse-json.
  * @param {string} payload
  * @returns {any}
  */
@@ -5257,96 +3171,6 @@ export function parse_json_wasm(payload) {
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.parse_json_wasm(ptr0, len0);
     return ret;
-}
-
-/**
- * Parse JSON-LD 1.1 text into packed quins (Civics primary semantic format).
- *
- * Profile: `application/ld+json`. Context must be embedded/pinned by the caller;
- * this binding does not fetch remote contexts.
- * @param {string} payload
- * @returns {any}
- */
-export function parse_jsonld_wasm(payload) {
-    const ptr0 = passStringToWasm0(payload, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.parse_jsonld_wasm(ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: parse-n3logic.
- * @param {string} payload
- * @returns {any}
- */
-export function parse_n3logic_wasm(payload) {
-    const ptr0 = passStringToWasm0(payload, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.parse_n3logic_wasm(ptr0, len0);
-    return ret;
-}
-
-/**
- * Parse an RDF document by Solid/LDP Content-Type (or Qualia format id).
- * @param {string} content_type
- * @param {string} payload
- * @returns {any}
- */
-export function parse_rdf_document_wasm(content_type, payload) {
-    const ptr0 = passStringToWasm0(content_type, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(payload, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.parse_rdf_document_wasm(ptr0, len0, ptr1, len1);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: parse-turtle.
- * @param {string} payload
- * @returns {any}
- */
-export function parse_turtle_wasm(payload) {
-    const ptr0 = passStringToWasm0(payload, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.parse_turtle_wasm(ptr0, len0);
-    return ret;
-}
-
-/**
- * Parse and compile a yaml-ld-q42 document (workspace pages or HCF HypermediaDocument) into quins and lexicon.
- * @param {string} source
- * @param {bigint | null} [namespace]
- * @param {bigint | null} [lamport]
- * @returns {any}
- */
-export function parse_yaml_ld_q42_wasm(source, namespace, lamport) {
-    const ptr0 = passStringToWasm0(source, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.parse_yaml_ld_q42_wasm(ptr0, len0, !isLikeNone(namespace), isLikeNone(namespace) ? BigInt(0) : namespace, !isLikeNone(lamport), isLikeNone(lamport) ? BigInt(0) : lamport);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: plan-device-storage.
- * @param {any} val
- * @returns {any}
- */
-export function plan_device_storage_wasm(val) {
-    const ret = wasm.plan_device_storage_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
 }
 
 /**
@@ -5432,15 +3256,6 @@ export function portal_webgpu_canvas_claimed() {
 }
 
 /**
- * WASM bridge: predict-receptor-binding.
- * @returns {number}
- */
-export function predict_receptor_binding_wasm() {
-    const ret = wasm.predict_receptor_binding_wasm();
-    return ret;
-}
-
-/**
  * Probe browser graphics APIs without claiming the page's presentation canvas.
  *
  * `recommended_backend` is a recommendation from API/adapter availability only;
@@ -5452,69 +3267,6 @@ export function predict_receptor_binding_wasm() {
  */
 export function probe_portal_graphics() {
     const ret = wasm.probe_portal_graphics();
-    return ret;
-}
-
-/**
- * Performs topological pruning and validates meshes prior to physics offloading
- * @param {bigint} mesh_id
- * @returns {boolean}
- */
-export function prune_and_validate_mesh(mesh_id) {
-    const ret = wasm.prune_and_validate_mesh(mesh_id);
-    return ret !== 0;
-}
-
-/**
- * RDFC-1.0 graph hash — **honest fail-closed** until a conforming implementation ships (UE-013).
- *
- * Never returns a digest labelled as RDFC-1.0. Optionally includes a
- * `provisional_spo_sha256` under profile `qualia:provisional-spo-sha256-v1`
- * for scaffolding only.
- * @param {any} val
- * @returns {any}
- */
-export function rdfc10_graph_hash_wasm(val) {
-    const ret = wasm.rdfc10_graph_hash_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Reads entry `key` from an HMC bundle, verifying its checksum before
- * returning the raw bytes; errors on parse failure, missing key, or checksum
- * mismatch.
- * @param {Uint8Array} bundle_bytes
- * @param {string} key
- * @returns {Uint8Array}
- */
-export function read_hmc_bundle_entry_wasm(bundle_bytes, key) {
-    const ptr0 = passArray8ToWasm0(bundle_bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(key, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.read_hmc_bundle_entry_wasm(ptr0, len0, ptr1, len1);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v3 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v3;
-}
-
-/**
- * Read a cached SuperBlock from the OPFS vault.
- *
- * Returns the raw 40 960 bytes as `Uint8Array`, or `null` if the block has not
- * been written yet (cache miss). Callers should fall back to an HTTP Range
- * request (see the JS `VFS` class) on cache miss.
- * @param {number} block_index
- * @returns {Promise<any>}
- */
-export function read_opfs_block(block_index) {
-    const ret = wasm.read_opfs_block(block_index);
     return ret;
 }
 
@@ -5575,47 +3327,6 @@ export function reconcile_port_4242_state_json(base_url, health_json, qdnf_json,
 }
 
 /**
- * Resolves two conflicting NQuin entries using Last-Writer-Wins semantics.
- * The Lamport clock is encoded in the metadata field; on ties, higher object wins.
- * @param {any} local_val
- * @param {any} remote_val
- * @returns {any}
- */
-export function resolve_lww_wasm(local_val, remote_val) {
-    const ret = wasm.resolve_lww_wasm(local_val, remote_val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Route contradictions into an isolated context (`route_paraconsistent`).
- * @param {any} val
- * @returns {any}
- */
-export function route_paraconsistent_wasm(val) {
-    const ret = wasm.route_paraconsistent_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Runs `semantic-simulation`.
- * @param {any} val
- * @returns {any}
- */
-export function run_semantic_simulation(val) {
-    const ret = wasm.run_semantic_simulation(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
  * WASM: samples browser telemetry.
  * @returns {any}
  */
@@ -5625,25 +3336,6 @@ export function sample_browser_telemetry_wasm() {
         throw takeFromExternrefTable0(ret[1]);
     }
     return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Bounded stride sample of packed 48-byte Quins. Browser graphs cannot mmap
- * `.q42` files; this is the WASM-safe equivalent of `mmap_sample_quins`.
- * @param {Uint8Array} db_bytes
- * @param {number} max_quins
- * @returns {Uint8Array}
- */
-export function sample_packed_quins_wasm(db_bytes, max_quins) {
-    const ptr0 = passArray8ToWasm0(db_bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.sample_packed_quins_wasm(ptr0, len0, max_quins);
-    if (ret[3]) {
-        throw takeFromExternrefTable0(ret[2]);
-    }
-    var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
-    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
-    return v2;
 }
 
 /**
@@ -5672,129 +3364,6 @@ export function select_accelerator_plan_json(probe_json) {
 }
 
 /**
- * Serializes the given Quins to CSV text following the provided column
- * profile, returned as a JS string.
- * @param {any} val
- * @returns {any}
- */
-export function serialize_csv_wasm(val) {
-    const ret = wasm.serialize_csv_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Continuous Mathematical Serialization into Float64Array
- * @param {Float64Array} data
- * @returns {Float64Array}
- */
-export function serialize_float64_array(data) {
-    const ptr0 = passArrayF64ToWasm0(data, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.serialize_float64_array(ptr0, len0);
-    return ret;
-}
-
-/**
- * Packs an array of floats into a Uint8Array strictly typed buffer to avoid IEEE-754 truncation
- * @param {Float32Array} data
- * @returns {Uint8Array}
- */
-export function serialize_float_array(data) {
-    const ptr0 = passArrayF32ToWasm0(data, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.serialize_float_array(ptr0, len0);
-    return ret;
-}
-
-/**
- * Serializes the given Quins to a JSON payload following the provided
- * mapping profile, returned as a JS value.
- * @param {any} val
- * @returns {any}
- */
-export function serialize_json_wasm(val) {
-    const ret = wasm.serialize_json_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Serialize quins to RDF. `format` accepts Qualia ids (`turtle`, `jsonld`, `n3`)
- * or Solid MIME types (`text/turtle`, `application/ld+json`, `text/n3`).
- * @param {any} val
- * @returns {any}
- */
-export function serialize_rdf_wasm(val) {
-    const ret = wasm.serialize_rdf_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Simulates a GBM price path and returns the full series together with
- * min_price, max_price, and final_price.
- * @param {any} val
- * @returns {any}
- */
-export function simulate_gbm_path_wasm(val) {
-    const ret = wasm.simulate_gbm_path_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Negotiate Solid `Accept` → preferred RDF Content-Type.
- * @param {string} accept
- * @returns {any}
- */
-export function solid_negotiate_accept_wasm(accept) {
-    const ptr0 = passStringToWasm0(accept, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.solid_negotiate_accept_wasm(ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Solves dy/dt = -k·y via classical RK4, returning t_values, y_values, and final_y.
- * @param {any} val
- * @returns {any}
- */
-export function solve_ode_exponential_decay_wasm(val) {
-    const ret = wasm.solve_ode_exponential_decay_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Bounded DPLL SAT solver.
- * Input: `{ clauses: [[1, 2, -3], [-1, 3], ...] }` (signed literal convention).
- * Output: `{ satisfiable: bool, assignment: { "1": true, "2": false, ... } }`
- * @param {any} val
- * @returns {any}
- */
-export function solve_sat_wasm(val) {
-    const ret = wasm.solve_sat_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
  * WASM: encodes a spatial payload.
  * @param {string} json
  * @returns {any}
@@ -5811,757 +3380,6 @@ export function spatial_encode_wasm(json) {
 
 export function start() {
     wasm.start();
-}
-
-/**
- * One-way ANOVA F-test for equality of `k` group means. Input
- * `{ groups:[[..],[..],..] }` (≥ 2 groups, each non-empty, total > k) →
- * `{ f_statistic, p_value, df_between, df_within, ss_between, ss_within,
- * ms_between, ms_within }`. Errors on degenerate input.
- * @param {any} val
- * @returns {any}
- */
-export function stats_anova_wasm(val) {
-    const ret = wasm.stats_anova_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Breusch–Pagan. `{ residuals, x:number[][] }` (x = original predictors).
- * @param {any} val
- * @returns {any}
- */
-export function stats_breusch_pagan_wasm(val) {
-    const ret = wasm.stats_breusch_pagan_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Pearson χ² goodness-of-fit test, `Σ(Oᵢ−Eᵢ)²/Eᵢ`, dof = k−1. Input
- * `{ observed:[..], expected:[..] }` (equal length ≥ 2, all expected > 0) →
- * `{ statistic, p_value, dof }`. Errors on length mismatch, len < 2, or a
- * non-positive expected count.
- * @param {any} val
- * @returns {any}
- */
-export function stats_chi_square_gof_wasm(val) {
-    const ret = wasm.stats_chi_square_gof_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * χ² test of independence on an R×C contingency table of counts. Input
- * `{ table:[[..],[..],..] }` (≥ 2 rows, ≥ 2 cols, rectangular, grand total > 0) →
- * `{ statistic, p_value, dof }` with `dof = (R−1)(C−1)`. Errors on a ragged or
- * undersized table.
- * @param {any} val
- * @returns {any}
- */
-export function stats_chi_square_independence_wasm(val) {
-    const ret = wasm.stats_chi_square_independence_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * χ² (chi-squared) distribution pdf/cdf at `x` with `k` degrees of freedom, plus
- * the upper-tail p-value. Input `{ x:f64, k:f64, p?:f64 }` (`k` > 0, `x` ≥ 0) →
- * `{ pdf, cdf, upper_p, quantile }`. `quantile` is the inverse-cdf at `p` when
- * supplied (0<p<1), else `null`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_chi_squared_dist_wasm(val) {
-    const ret = wasm.stats_chi_squared_dist_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Chow structural break. `{ x, y, break_index }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_chow_test_wasm(val) {
-    const ret = wasm.stats_chow_test_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Pearson, Spearman, and Kendall correlation of two equal-length series, plus the
- * two-sided p-value for the Pearson coefficient. Input `{ x:[..], y:[..] }` →
- * `{ pearson, spearman, kendall, pearson_p_value }`. Each coefficient is `null`
- * when undefined (lengths differ, or n < 2); `pearson_p_value` is `null` for n < 3.
- * @param {any} val
- * @returns {any}
- */
-export function stats_correlation_wasm(val) {
-    const ret = wasm.stats_correlation_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Full descriptive summary of a sample. Input `{ data:[..], sample?:bool }`
- * (`sample` defaults to `true` → Bessel-corrected variance/std) →
- * `{ n, sum, mean, variance, std_dev, min, max, median, q1, q3, skewness, kurtosis }`.
- * `variance`/`std_dev` are `null` when n < 2 in sample mode (no residual dof);
- * `skewness`/`kurtosis` are excess-kurtosis (Fisher) conventions.
- * @param {any} val
- * @returns {any}
- */
-export function stats_describe_wasm(val) {
-    const ret = wasm.stats_describe_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Durbin–Watson. `{ residuals:[..] }` → `{ statistic, approx_p_value }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_durbin_watson_wasm(val) {
-    const ret = wasm.stats_durbin_watson_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Fisher–Snedecor F-distribution: pdf and cdf at x with (d1, d2) degrees of
- * freedom, plus the inverse-cdf quantile when an optional `p` is supplied.
- * Input `{ x, d1, d2, p? }` → `{ pdf, cdf, quantile? }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_fisher_f_wasm(val) {
-    const ret = wasm.stats_fisher_f_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Friedman test for k treatments across n blocks (e.g. classifiers × datasets).
- * Input `{ blocks:[[m1,…,mk], …] }` (each block length k, higher = better) →
- * `{ chi_square, chi_p_value, df, iman_davenport_f, f_p_value }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_friedman_wasm(val) {
-    const ret = wasm.stats_friedman_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Influence (leverage / Cook / studentized). `{ x, y }` — flags only, never drops.
- * @param {any} val
- * @returns {any}
- */
-export function stats_influence_wasm(val) {
-    const ret = wasm.stats_influence_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Jarque–Bera on a residual vector. `{ residuals:[..] }` → `{ statistic, p_value, skewness, excess_kurtosis }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_jarque_bera_wasm(val) {
-    const ret = wasm.stats_jarque_bera_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * LDA. `{ x:number[][], y:number[] (int class labels) }` → classes + predictions.
- * @param {any} val
- * @returns {any}
- */
-export function stats_lda_wasm(val) {
-    const ret = wasm.stats_lda_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Simple (one-predictor) OLS linear regression of `y` on `x`. Input
- * `{ x:[..], y:[..] }` (equal length, n ≥ 3, x not constant) →
- * `{ slope, intercept, r_squared, residual_std_error, slope_std_error, slope_t,
- * slope_p_value, intercept_std_error, intercept_p_value, n }`. Errors on length
- * mismatch, n < 3, or zero-variance `x`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_linear_regression_wasm(val) {
-    const ret = wasm.stats_linear_regression_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Binary logit. `{ x:number[][], y:number[] (0/1), fit_intercept?:bool }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_logit_wasm(val) {
-    const ret = wasm.stats_logit_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Mahalanobis outliers. `{ x:number[][], alpha?:number }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_mahalanobis_outliers_wasm(val) {
-    const ret = wasm.stats_mahalanobis_outliers_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * McNemar's test for two paired binary classifiers. Input `{ b, c }` — the
- * discordant counts (b = first right / second wrong, c = first wrong / second
- * right) — → `{ statistic, p_value, dof }`. Continuity-corrected χ², dof 1.
- * @param {any} val
- * @returns {any}
- */
-export function stats_mcnemar_wasm(val) {
-    const ret = wasm.stats_mcnemar_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Normal (Gaussian) distribution pdf/cdf/quantile at one point. Input
- * `{ x:f64, mu?:f64, sigma?:f64, p?:f64 }` (`mu` defaults 0, `sigma` defaults 1,
- * must be > 0) → `{ pdf, cdf, quantile }`. `pdf`/`cdf` are evaluated at `x`;
- * `quantile` is `Φ⁻¹(p)` when `p` is supplied (0<p<1), else `null`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_normal_wasm(val) {
-    const ret = wasm.stats_normal_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * One-sample t-test of the sample mean against `mu`. Input `{ data:[..], mu:f64 }`
- * → `{ t_statistic, p_value, degrees_of_freedom, ci_lower, ci_upper }`
- * (95% CI around the sample mean, t critical value). Errors if n < 2.
- * @param {any} val
- * @returns {any}
- */
-export function stats_one_sample_t_wasm(val) {
-    const ret = wasm.stats_one_sample_t_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Univariate outlier screen. `{ data:[..] }` → mean/median + 2σ/3σ indices.
- * @param {any} val
- * @returns {any}
- */
-export function stats_outlier_screen_univariate_wasm(val) {
-    const ret = wasm.stats_outlier_screen_univariate_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Paired t-test (one-sample t-test of the paired differences against 0). Input
- * `{ a:[..], b:[..] }` (equal length) → `{ t_statistic, p_value,
- * degrees_of_freedom, ci_lower, ci_upper }`. Errors if lengths differ or n < 2.
- * @param {any} val
- * @returns {any}
- */
-export function stats_paired_t_wasm(val) {
-    const ret = wasm.stats_paired_t_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Linear-interpolated quantile (numpy "linear" / R type-7). Input
- * `{ data:[..], q:0.0..1.0 }` → `{ quantile }`. `q` is clamped to `[0,1]`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_quantile_wasm(val) {
-    const ret = wasm.stats_quantile_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Ramsey RESET. `{ x, y, power_max?:number }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_ramsey_reset_wasm(val) {
-    const ret = wasm.stats_ramsey_reset_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Residual runs test. `{ residuals:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_residual_runs_wasm(val) {
-    const ret = wasm.stats_residual_runs_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Residual symmetry. `{ residuals:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_residual_symmetry_wasm(val) {
-    const ret = wasm.stats_residual_symmetry_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Spurious-regression guard. `{ y, x?:number[] }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_spurious_guard_wasm(val) {
-    const ret = wasm.stats_spurious_guard_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Backward stepwise (exploratory). `{ x, y, exit_alpha?, max_steps? }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_stepwise_backward_wasm(val) {
-    const ret = wasm.stats_stepwise_backward_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Student's t-distribution pdf/cdf at `t` with `nu` degrees of freedom, plus the
- * two-sided p-value. Input `{ t:f64, nu:f64, p?:f64 }` (`nu` > 0) →
- * `{ pdf, cdf, two_sided_p, quantile }`. `quantile` is the inverse-cdf at `p`
- * when supplied (0<p<1), else `null`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_students_t_wasm(val) {
-    const ret = wasm.stats_students_t_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Two-sample t-test of `mean(a) − mean(b) = 0`. Input
- * `{ a:[..], b:[..], equal_var?:bool }` (`equal_var` defaults to `false` → the
- * Welch test; `true` → pooled Student) → `{ t_statistic, p_value,
- * degrees_of_freedom, mean_difference, ci_lower, ci_upper }`. Errors if either
- * sample has n < 2.
- * @param {any} val
- * @returns {any}
- */
-export function stats_two_sample_t_wasm(val) {
-    const ret = wasm.stats_two_sample_t_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * VIF per predictor column. `{ x:number[][] }` → `{ vif:[..] }`.
- * @param {any} val
- * @returns {any}
- */
-export function stats_vif_wasm(val) {
-    const ret = wasm.stats_vif_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * STIT: did agent bring about content?
- * @param {any} val
- * @returns {any}
- */
-export function stit_brought_about_wasm(val) {
-    const ret = wasm.stit_brought_about_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Series transform. `{ values, kind: "log"|"log1p"|"sqrt"|"square"|"reciprocal"|"exp" }`.
- * @param {any} val
- * @returns {any}
- */
-export function transform_series_wasm(val) {
-    const ret = wasm.transform_series_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Look up a CODATA / SI-2019 physical constant by name, returning its value (in coherent
- * SI base units) and its physical dimension as the 7-vector.
- *
- * Input `{ name }` → `{ name, symbol, description, value, dimension:{..} }`.
- * Accepted names are those from `units_list_constants` (canonical name or symbol alias).
- * @param {any} val
- * @returns {any}
- */
-export function units_constant(val) {
-    const ret = wasm.units_constant(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Convert a magnitude between two named units of the **same** physical dimension.
- * Affine (Celsius/Fahrenheit) and linear scales are both handled. Fails closed if the
- * units have different dimensions (e.g. `m` → `s`).
- *
- * Input `{ value, from, to }` → `{ value, from, to, dimension:{..} }`.
- * @param {any} val
- * @returns {any}
- */
-export function units_convert(val) {
-    const ret = wasm.units_convert(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * List every CODATA constant available to `units_constant`, with value, symbol,
- * description and dimension. Takes an empty object `{}`.
- * Input `{}` → `{ constants:[{name,symbol,description,value,dimension}] }`.
- * @param {any} _val
- * @returns {any}
- */
-export function units_list_constants(_val) {
-    const ret = wasm.units_list_constants(_val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * List every unit the engine can convert between, with a human label and its dimension
- * 7-vector. Takes an empty object `{}`. Input `{}` → `{ units:[{symbol,label,dimension}] }`.
- * @param {any} _val
- * @returns {any}
- */
-export function units_list_units(_val) {
-    const ret = wasm.units_list_units(_val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Multiply or divide two dimensioned quantities, composing their dimensions. Each
- * quantity is `{ value, unit }`; the unit string is resolved to its SI factor so the
- * result value is in coherent SI base units, and the result dimension is returned as the
- * 7-vector. `divide` fails closed on a zero divisor.
- *
- * Input `{ a:{value,unit}, b:{value,unit}, op:"multiply"|"divide" }`
- * → `{ value, dimension:{..} }`.
- * @param {any} val
- * @returns {any}
- */
-export function units_quantity_op(val) {
-    const ret = wasm.units_quantity_op(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: validate-fasta.
- * @param {any} val
- * @returns {any}
- */
-export function validate_fasta_wasm(val) {
-    const ret = wasm.validate_fasta_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: validate-fhir-observation.
- * @param {any} val
- * @returns {any}
- */
-export function validate_fhir_observation_wasm(val) {
-    const ret = wasm.validate_fhir_observation_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: validate-shacl-constraint.
- * @param {any} val
- * @returns {any}
- */
-export function validate_shacl_constraint_wasm(val) {
-    const ret = wasm.validate_shacl_constraint_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Validates raw packed 48-byte Quins against a list of JSON ShapeSpecs.
- * @param {Uint8Array} db_bytes
- * @param {string} shapes_json
- * @returns {any}
- */
-export function validate_shacl_graph_wasm(db_bytes, shapes_json) {
-    const ptr0 = passArray8ToWasm0(db_bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(shapes_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.validate_shacl_graph_wasm(ptr0, len0, ptr1, len1);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Full graph SHACL validation from N3/N-Triples data and JSON ShapeSpecs.
- * Returns the complete `ValidationReport` preserving conforms, focus node, path,
- * severity, and constraint component.
- * @param {string} data_n3
- * @param {string} shapes_json
- * @returns {any}
- */
-export function validate_shacl_json_wasm(data_n3, shapes_json) {
-    const ptr0 = passStringToWasm0(data_n3, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(shapes_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.validate_shacl_json_wasm(ptr0, len0, ptr1, len1);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Values abuse-check (agency.n3 G1/G1' personhood guard) — WASM surface for Civics.
- * @param {any} val
- * @returns {any}
- */
-export function values_check_wasm(val) {
-    const ret = wasm.values_check_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Consent non-coerced guard (`capacity::detect_duress` inverted).
- * @param {any} val
- * @returns {any}
- */
-export function values_consent_non_coerced_wasm(val) {
-    const ret = wasm.values_consent_non_coerced_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Harm-below-ceiling guard (wasm-safe numeric; CAS marginal-harm stays native).
- * @param {any} val
- * @returns {any}
- */
-export function values_harm_below_ceiling_wasm(val) {
-    const ret = wasm.values_harm_below_ceiling_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * WASM bridge: verify-backup-manifest.
- * @param {any} manifest
- * @param {string} payload_sha256_hex
- * @returns {any}
- */
-export function verify_backup_manifest_wasm(manifest, payload_sha256_hex) {
-    const ptr0 = passStringToWasm0(payload_sha256_hex, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.verify_backup_manifest_wasm(manifest, ptr0, len0);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Verify a signed law package (JSON) against an Ed25519 public key.
- * @param {string} json
- * @param {Uint8Array} public_key
- * @returns {boolean}
- */
-export function verify_law_package_wasm(json, public_key) {
-    const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passArray8ToWasm0(public_key, wasm.__wbindgen_malloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.verify_law_package_wasm(ptr0, len0, ptr1, len1);
-    return ret !== 0;
-}
-
-/**
- * Multiple OLS + verification report with Civics calculation receipt.
- * @param {any} val
- * @returns {any}
- */
-export function verify_regression_model_receipt_wasm(val) {
-    const ret = wasm.verify_regression_model_receipt_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Full verification report + soft/hard flags. `{ x, y, alpha?, strict? }`.
- * @param {any} val
- * @returns {any}
- */
-export function verify_regression_model_wasm(val) {
-    const ret = wasm.verify_regression_model_wasm(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Validate ECC parity for every NQuin in a raw SuperBlock.
- *
- * Returns JSON: `{"valid":bool,"total":N,"bad":[indices...]}`
- * A non-empty `bad` array indicates sector corruption.
- * @param {Uint8Array} block_bytes
- * @returns {string}
- */
-export function verify_superblock_ecc(block_bytes) {
-    let deferred2_0;
-    let deferred2_1;
-    try {
-        const ptr0 = passArray8ToWasm0(block_bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.verify_superblock_ecc(ptr0, len0);
-        deferred2_0 = ret[0];
-        deferred2_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
-    }
 }
 
 /**
@@ -6593,205 +3411,11 @@ export function wasm_delaunay_triangulation_2d(points_flat) {
     }
     return takeFromExternrefTable0(ret[0]);
 }
-
-/**
- * Polls the local Webizen for pending agreements waiting for the user's signature.
- * @returns {string}
- */
-export function webizen_poll_agreements() {
-    let deferred1_0;
-    let deferred1_1;
-    try {
-        const ret = wasm.webizen_poll_agreements();
-        deferred1_0 = ret[0];
-        deferred1_1 = ret[1];
-        return getStringFromWasm0(ret[0], ret[1]);
-    } finally {
-        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
-    }
-}
-
-/**
- * Proposes a new M:N Guardianship agreement to the local WebRTC mesh.
- * @param {Array<any>} _nominated_guardians
- * @param {string} principal
- * @param {string} domain
- * @param {number} threshold
- * @returns {bigint}
- */
-export function webizen_propose_agreement(_nominated_guardians, principal, domain, threshold) {
-    const ptr0 = passStringToWasm0(principal, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ptr1 = passStringToWasm0(domain, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len1 = WASM_VECTOR_LEN;
-    const ret = wasm.webizen_propose_agreement(_nominated_guardians, ptr0, len0, ptr1, len1, threshold);
-    return BigInt.asUintN(64, ret);
-}
-
-/**
- * Signs a pending agreement, advancing its state machine and triggering WebRTC peer sync.
- * @param {bigint} _agreement_id
- * @param {string} _private_key_mock
- */
-export function webizen_sign_agreement(_agreement_id, _private_key_mock) {
-    const ptr0 = passStringToWasm0(_private_key_mock, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-    const len0 = WASM_VECTOR_LEN;
-    wasm.webizen_sign_agreement(_agreement_id, ptr0, len0);
-}
-
-/**
- * Write a SuperBlock to the OPFS vault at `block_index`.
- *
- * `block_bytes` must be exactly `BLOCK_MULTIPLIER_SIZE` (40 960) bytes — use
- * `pack_quins_into_superblock()` to produce correctly-structured blocks.
- *
- * File name: `block_XXXXXXXX.qblk` (zero-padded 8-digit decimal index).
- * Compatible with the naming convention used by the JS VFS class.
- * @param {number} block_index
- * @param {Uint8Array} block_bytes
- * @returns {Promise<void>}
- */
-export function write_opfs_block(block_index, block_bytes) {
-    const ptr0 = passArray8ToWasm0(block_bytes, wasm.__wbindgen_malloc);
-    const len0 = WASM_VECTOR_LEN;
-    const ret = wasm.write_opfs_block(block_index, ptr0, len0);
-    return ret;
-}
-
-/**
- * Forward discrete Fourier transform `X[k] = Σ_n x[n] e^{-2πi kn/N}`
- * (un-normalized, forward sign convention). f64-exact CPU reference path.
- *
- * Input `{ data:[..] }` (real signal) OR `{ re:[..], im:[..] }` (complex signal).
- * Output `{ re:[..], im:[..], magnitude:[..], n }`.
- * @param {any} val
- * @returns {any}
- */
-export function xform_dft(val) {
-    const ret = wasm.xform_dft(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Inverse discrete Fourier transform `x[n] = (1/N) Σ_k X[k] e^{+2πi kn/N}`.
- * Round-trips `xform_dft` to ~1e-9.
- *
- * Input the spectrum as `{ re:[..], im:[..] }` (complex bins) OR `{ data:[..] }`
- * (real bins → imaginary parts taken as 0).
- * Output `{ re:[..], im:[..], magnitude:[..], n }` — the recovered samples.
- * @param {any} val
- * @returns {any}
- */
-export function xform_idft(val) {
-    const ret = wasm.xform_idft(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Numerical Laplace transform `L{f}(s) = ∫₀^∞ e^{-st} f(t) dt` by Simpson
- * quadrature, for a built-in time-function family (so a deterministic kernel
- * crosses the JS boundary instead of an arbitrary closure):
- * * `"one"`   → f(t)=1            (closed form 1/s)
- * * `"t"`     → f(t)=t            (1/s²)
- * * `"exp"`   → f(t)=e^{a·t}      (1/(s-a) for s>a)
- * * `"poly"`  → f(t)=tⁿ           (n!/s^{n+1}); supply `n`
- * * `"sin"`   → f(t)=sin(a·t)     (a/(s²+a²))
- * * `"cos"`   → f(t)=cos(a·t)     (s/(s²+a²))
- * `a` defaults to 1, `n` defaults to 1. Requires `s>0`, `t_max>0`, even `steps≥2`.
- *
- * Input `{ fn, s, t_max, steps, a?, n? }`. Output `{ value, s, t_max, steps }`.
- * @param {any} val
- * @returns {any}
- */
-export function xform_laplace_numeric(val) {
-    const ret = wasm.xform_laplace_numeric(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Symbolic Laplace transform of a polynomial in `t` from the table the CAS can
- * represent: a sum of `coeff · t^power` terms (constants are `power = 0`).
- * Returns the resulting `Expr` in `s` as a pretty string and, when `s` is
- * supplied, its numeric value `L{f}(s)`. Fails closed (`NotTransformable`) on
- * anything outside constants / integer powers / their linear combinations.
- *
- * Input `{ terms:[{coeff, power}, ..], s? }`. Output `{ expr, value? }`.
- * @param {any} val
- * @returns {any}
- */
-export function xform_laplace_table(val) {
-    const ret = wasm.xform_laplace_table(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Closed form of the geometric `aⁿ u[n]` Z-transform `X(z) = 1/(1 - a z^{-1})`
- * (valid for `|z| > |a|`). Fails closed where the denominator vanishes / at `z = 0`.
- *
- * Input `{ a, z_re, z_im }`. Output `{ re, im, magnitude }`.
- * @param {any} val
- * @returns {any}
- */
-export function xform_z_geometric(val) {
-    const ret = wasm.xform_z_geometric(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Z-transform of a finite causal sequence evaluated at a complex point `z`:
- * `X(z) = Σ_{n=0}^{N-1} x[n] z^{-n}`. Fails closed at `z = 0`.
- *
- * Input `{ x:[..], z_re, z_im }`. Output `{ re, im, magnitude }`.
- * @param {any} val
- * @returns {any}
- */
-export function xform_z_transform(val) {
-    const ret = wasm.xform_z_transform(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
-
-/**
- * Closed form of the unit-step `u[n]` Z-transform `X(z) = z/(z-1)`
- * (valid for `|z| > 1`). Fails closed at `z = 0` or `z = 1`.
- *
- * Input `{ z_re, z_im }`. Output `{ re, im, magnitude }`.
- * @param {any} val
- * @returns {any}
- */
-export function xform_z_unit_step(val) {
-    const ret = wasm.xform_z_unit_step(val);
-    if (ret[2]) {
-        throw takeFromExternrefTable0(ret[1]);
-    }
-    return takeFromExternrefTable0(ret[0]);
-}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
         __wbg_Error_30c8987f7c2ed4e2: function(arg0, arg1) {
             const ret = Error(getStringFromWasm0(arg0, arg1));
-            return ret;
-        },
-        __wbg_Number_14af1003b8dd5ead: function(arg0) {
-            const ret = Number(arg0);
             return ret;
         },
         __wbg_String_8564e559799eccda: function(arg0, arg1) {
@@ -6809,12 +3433,6 @@ function __wbg_get_imports() {
             const ret = arg0.WorkerGlobalScope;
             return ret;
         },
-        __wbg___wbindgen_bigint_get_as_i64_a2383202b9353e4c: function(arg0, arg1) {
-            const v = arg1;
-            const ret = typeof(v) === 'bigint' ? v : undefined;
-            getDataViewMemory0().setBigInt64(arg0 + 8 * 1, isLikeNone(ret) ? BigInt(0) : ret, true);
-            getDataViewMemory0().setInt32(arg0 + 4 * 0, !isLikeNone(ret), true);
-        },
         __wbg___wbindgen_boolean_get_5b446f51afd21013: function(arg0) {
             const v = arg0;
             const ret = typeof(v) === 'boolean' ? v : undefined;
@@ -6829,14 +3447,6 @@ function __wbg_get_imports() {
             const len1 = WASM_VECTOR_LEN;
             getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
             getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
-        },
-        __wbg___wbindgen_in_92f62ee1427d9e49: function(arg0, arg1) {
-            const ret = arg0 in arg1;
-            return ret;
-        },
-        __wbg___wbindgen_is_bigint_b123553bed3bb382: function(arg0) {
-            const ret = typeof(arg0) === 'bigint';
-            return ret;
         },
         __wbg___wbindgen_is_function_1f9d30630b8b1d3d: function(arg0) {
             const ret = typeof(arg0) === 'function';
@@ -6857,10 +3467,6 @@ function __wbg_get_imports() {
         },
         __wbg___wbindgen_is_undefined_8865fb403f8fe9d8: function(arg0) {
             const ret = arg0 === undefined;
-            return ret;
-        },
-        __wbg___wbindgen_jsval_eq_02babf21faa37971: function(arg0, arg1) {
-            const ret = arg0 === arg1;
             return ret;
         },
         __wbg___wbindgen_jsval_loose_eq_677f21e468d6b461: function(arg0, arg1) {
@@ -7187,10 +3793,6 @@ function __wbg_get_imports() {
         __wbg_closePath_355eb6da179dd9c2: function(arg0) {
             arg0.closePath();
         },
-        __wbg_close_4d4e83804e073061: function(arg0) {
-            const ret = arg0.close();
-            return ret;
-        },
         __wbg_closest_6abd1bf5d7559cda: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = arg0.closest(getStringFromWasm0(arg1, arg2));
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
@@ -7399,10 +4001,6 @@ function __wbg_get_imports() {
             const ret = arg0.createView(arg1);
             return ret;
         }, arguments); },
-        __wbg_createWritable_b127e5f5ceb19a0e: function(arg0) {
-            const ret = arg0.createWritable();
-            return ret;
-        },
         __wbg_crypto_38df2bab126b63dc: function(arg0) {
             const ret = arg0.crypto;
             return ret;
@@ -7424,6 +4022,10 @@ function __wbg_get_imports() {
         __wbg_dataTransfer_afa27477f2f9e0e6: function(arg0) {
             const ret = arg0.dataTransfer;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_data_522f7abc70721269: function(arg0) {
+            const ret = arg0.data;
+            return ret;
         },
         __wbg_deleteBuffer_070e58aaaf2a7a8b: function(arg0, arg1) {
             arg0.deleteBuffer(arg1);
@@ -7643,10 +4245,6 @@ function __wbg_get_imports() {
         __wbg_error_c9cf3fc2064683a9: function(arg0) {
             console.error(arg0);
         },
-        __wbg_estimate_4d87d5635e2c1fb9: function() { return handleError(function (arg0) {
-            const ret = arg0.estimate();
-            return ret;
-        }, arguments); },
         __wbg_exitPointerLock_062864cef95dbb47: function(arg0) {
             arg0.exitPointerLock();
         },
@@ -7739,10 +4337,6 @@ function __wbg_get_imports() {
         __wbg_framebufferTextureMultiviewOVR_77f19224ff7be6ef: function(arg0, arg1, arg2, arg3, arg4, arg5, arg6) {
             arg0.framebufferTextureMultiviewOVR(arg1 >>> 0, arg2 >>> 0, arg3, arg4, arg5, arg6);
         },
-        __wbg_fromCodePoint_269d9850f097439d: function() { return handleError(function (arg0) {
-            const ret = String.fromCodePoint(arg0 >>> 0);
-            return ret;
-        }, arguments); },
         __wbg_frontFace_6751b4b97f997aeb: function(arg0, arg1) {
             arg0.frontFace(arg1 >>> 0);
         },
@@ -7790,10 +4384,6 @@ function __wbg_get_imports() {
             const ret = arg0.getCurrentTexture();
             return ret;
         }, arguments); },
-        __wbg_getDirectory_8257f053b0d3e746: function(arg0) {
-            const ret = arg0.getDirectory();
-            return ret;
-        },
         __wbg_getElementById_cc94972b404e4eaa: function(arg0, arg1, arg2) {
             const ret = arg0.getElementById(getStringFromWasm0(arg1, arg2));
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
@@ -7806,18 +4396,6 @@ function __wbg_get_imports() {
             const ret = arg0.getExtension(getStringFromWasm0(arg1, arg2));
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         }, arguments); },
-        __wbg_getFileHandle_0357a6e30a3f80ba: function(arg0, arg1, arg2, arg3) {
-            const ret = arg0.getFileHandle(getStringFromWasm0(arg1, arg2), arg3);
-            return ret;
-        },
-        __wbg_getFileHandle_41a1c1b19fcfb783: function(arg0, arg1, arg2) {
-            const ret = arg0.getFileHandle(getStringFromWasm0(arg1, arg2));
-            return ret;
-        },
-        __wbg_getFile_75187c3eb15ebeee: function(arg0) {
-            const ret = arg0.getFile();
-            return ret;
-        },
         __wbg_getIndexedParameter_0f49864473e337fa: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = arg0.getIndexedParameter(arg1 >>> 0, arg2 >>> 0);
             return ret;
@@ -7954,10 +4532,6 @@ function __wbg_get_imports() {
             const ret = arg0[arg1 >>> 0];
             return ret;
         },
-        __wbg_get_with_ref_key_6412cf3094599694: function(arg0, arg1) {
-            const ret = arg0[arg1];
-            return ret;
-        },
         __wbg_gpu_c2bf55ee95421dfd: function(arg0) {
             const ret = arg0.gpu;
             return ret;
@@ -8040,16 +4614,6 @@ function __wbg_get_imports() {
             const ret = result;
             return ret;
         },
-        __wbg_instanceof_Blob_7c6191a4cd5834d3: function(arg0) {
-            let result;
-            try {
-                result = arg0 instanceof Blob;
-            } catch (_) {
-                result = false;
-            }
-            const ret = result;
-            return ret;
-        },
         __wbg_instanceof_CanvasRenderingContext2d_769208c72dcbf5e6: function(arg0) {
             let result;
             try {
@@ -8074,46 +4638,6 @@ function __wbg_get_imports() {
             let result;
             try {
                 result = arg0 instanceof Event;
-            } catch (_) {
-                result = false;
-            }
-            const ret = result;
-            return ret;
-        },
-        __wbg_instanceof_FileSystemDirectoryHandle_f9d9528a8c896a2b: function(arg0) {
-            let result;
-            try {
-                result = arg0 instanceof FileSystemDirectoryHandle;
-            } catch (_) {
-                result = false;
-            }
-            const ret = result;
-            return ret;
-        },
-        __wbg_instanceof_FileSystemFileHandle_f5198fa86c4096bc: function(arg0) {
-            let result;
-            try {
-                result = arg0 instanceof FileSystemFileHandle;
-            } catch (_) {
-                result = false;
-            }
-            const ret = result;
-            return ret;
-        },
-        __wbg_instanceof_FileSystemWritableFileStream_368c673c7ccb7824: function(arg0) {
-            let result;
-            try {
-                result = arg0 instanceof FileSystemWritableFileStream;
-            } catch (_) {
-                result = false;
-            }
-            const ret = result;
-            return ret;
-        },
-        __wbg_instanceof_File_b5643aaf31866db3: function(arg0) {
-            let result;
-            try {
-                result = arg0 instanceof File;
             } catch (_) {
                 result = false;
             }
@@ -8260,16 +4784,6 @@ function __wbg_get_imports() {
             const ret = result;
             return ret;
         },
-        __wbg_instanceof_StorageEstimate_b1bb2e81e6771e7c: function(arg0) {
-            let result;
-            try {
-                result = arg0 instanceof StorageEstimate;
-            } catch (_) {
-                result = false;
-            }
-            const ret = result;
-            return ret;
-        },
         __wbg_instanceof_Uint8Array_828cef2aaacafc31: function(arg0) {
             let result;
             try {
@@ -8329,10 +4843,6 @@ function __wbg_get_imports() {
             const ret = arg0.isFallbackAdapter;
             return ret;
         },
-        __wbg_isSafeInteger_717808ad6a54bd9e: function(arg0) {
-            const ret = Number.isSafeInteger(arg0);
-            return ret;
-        },
         __wbg_is_4b278c0bd3caba97: function(arg0, arg1) {
             const ret = Object.is(arg0, arg1);
             return ret;
@@ -8380,6 +4890,10 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbg_length_7f3c00c40364105e: function(arg0) {
+            const ret = arg0.length;
+            return ret;
+        },
+        __wbg_length_b5d0ffc9b832763b: function(arg0) {
             const ret = arg0.length;
             return ret;
         },
@@ -8654,7 +5168,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined_______true_(a, state0.b, arg0, arg1);
+                        return wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined_______true_(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -8681,6 +5195,10 @@ function __wbg_get_imports() {
             const ret = new SharedArrayBuffer(arg0 >>> 0);
             return ret;
         },
+        __wbg_new_d505504fa32ed7d2: function(arg0) {
+            const ret = new Uint8ClampedArray(arg0);
+            return ret;
+        },
         __wbg_new_ee2291f50781bf1d: function() {
             const ret = new Array();
             return ret;
@@ -8691,10 +5209,6 @@ function __wbg_get_imports() {
         },
         __wbg_new_from_slice_ca6ad97db1f4779a: function(arg0, arg1) {
             const ret = new Float32Array(getArrayF32FromWasm0(arg0, arg1));
-            return ret;
-        },
-        __wbg_new_from_slice_f545fd22ddc142b8: function(arg0, arg1) {
-            const ret = new Float64Array(getArrayF64FromWasm0(arg0, arg1));
             return ret;
         },
         __wbg_new_typed_689a3a281a8d4da6: function() {
@@ -8708,7 +5222,7 @@ function __wbg_get_imports() {
                     const a = state0.a;
                     state0.a = 0;
                     try {
-                        return wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined_______true_(a, state0.b, arg0, arg1);
+                        return wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined_______true_(a, state0.b, arg0, arg1);
                     } finally {
                         state0.a = a;
                     }
@@ -8733,6 +5247,10 @@ function __wbg_get_imports() {
         },
         __wbg_new_with_opt_u8_array_61e55e7dcb01a003: function() { return handleError(function (arg0, arg1) {
             const ret = new Response(arg0 === 0 ? undefined : getArrayU8FromWasm0(arg0, arg1));
+            return ret;
+        }, arguments); },
+        __wbg_new_with_options_71aab6b4fa03f46c: function() { return handleError(function (arg0, arg1, arg2) {
+            const ret = new Worker(getStringFromWasm0(arg0, arg1), arg2);
             return ret;
         }, arguments); },
         __wbg_new_with_str_and_init_4618dee4e950224f: function() { return handleError(function (arg0, arg1, arg2) {
@@ -8767,8 +5285,20 @@ function __wbg_get_imports() {
             const ret = Array.of(arg0, arg1);
             return ret;
         },
+        __wbg_of_c3eeaf412c4e95ae: function(arg0, arg1, arg2, arg3) {
+            const ret = Array.of(arg0, arg1, arg2, arg3);
+            return ret;
+        },
         __wbg_of_d5dbecdc59e02e34: function(arg0) {
             const ret = Array.of(arg0);
+            return ret;
+        },
+        __wbg_of_dde0b9d3265685ee: function(arg0, arg1, arg2) {
+            const ret = Array.of(arg0, arg1, arg2);
+            return ret;
+        },
+        __wbg_of_fea2613674ee0d0f: function(arg0, arg1, arg2, arg3, arg4) {
+            const ret = Array.of(arg0, arg1, arg2, arg3, arg4);
             return ret;
         },
         __wbg_ok_125878a7db256ecb: function(arg0) {
@@ -8848,6 +5378,9 @@ function __wbg_get_imports() {
             const ret = arg0.popErrorScope();
             return ret;
         },
+        __wbg_postMessage_f6c1b76077eb50d7: function() { return handleError(function (arg0, arg1) {
+            arg0.postMessage(arg1);
+        }, arguments); },
         __wbg_preventDefault_af59afb0f0a02e20: function(arg0) {
             arg0.preventDefault();
         },
@@ -8862,6 +5395,9 @@ function __wbg_get_imports() {
             getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
             getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
         }, arguments); },
+        __wbg_prototypesetcall_0e2bc23e51b9fbd2: function(arg0, arg1, arg2) {
+            Uint8ClampedArray.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
+        },
         __wbg_prototypesetcall_bc27214492979395: function(arg0, arg1, arg2) {
             Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), arg2);
         },
@@ -8933,6 +5469,9 @@ function __wbg_get_imports() {
         }, arguments); },
         __wbg_removeAttribute_2f2700a6f933a6be: function() { return handleError(function (arg0, arg1, arg2) {
             arg0.removeAttribute(getStringFromWasm0(arg1, arg2));
+        }, arguments); },
+        __wbg_removeEventListener_6e68185345978771: function() { return handleError(function (arg0, arg1, arg2, arg3) {
+            arg0.removeEventListener(getStringFromWasm0(arg1, arg2), arg3);
         }, arguments); },
         __wbg_removeItem_f7b602722ed566dd: function() { return handleError(function (arg0, arg1, arg2) {
             arg0.removeItem(getStringFromWasm0(arg1, arg2));
@@ -9227,9 +5766,6 @@ function __wbg_get_imports() {
         },
         __wbg_set_count_e6425ce84a3c0755: function(arg0, arg1) {
             arg0.count = arg1 >>> 0;
-        },
-        __wbg_set_create_4f5fb19abc6eb52a: function(arg0, arg1) {
-            arg0.create = arg1 !== 0;
         },
         __wbg_set_cull_mode_5a8614f3e200cf27: function(arg0, arg1) {
             arg0.cullMode = __wbindgen_enum_GpuCullMode[arg1];
@@ -9534,6 +6070,9 @@ function __wbg_get_imports() {
         __wbg_set_multisampled_3d7f7b50bc26c5c5: function(arg0, arg1) {
             arg0.multisampled = arg1 !== 0;
         },
+        __wbg_set_name_f3f189bb711d23ff: function(arg0, arg1, arg2) {
+            arg0.name = getStringFromWasm0(arg1, arg2);
+        },
         __wbg_set_offset_f64_3445d160c3b52296: function(arg0, arg1) {
             arg0.offset = arg1;
         },
@@ -9549,11 +6088,17 @@ function __wbg_get_imports() {
         __wbg_set_onclick_c978dc4919c3c885: function(arg0, arg1) {
             arg0.onclick = arg1;
         },
+        __wbg_set_onerror_215573294997c6ba: function(arg0, arg1) {
+            arg0.onerror = arg1;
+        },
         __wbg_set_onerror_a86948a2084e1fb8: function(arg0, arg1) {
             arg0.onerror = arg1;
         },
         __wbg_set_onload_86922d86835ee979: function(arg0, arg1) {
             arg0.onload = arg1;
+        },
+        __wbg_set_onmessage_2f9c1243dc2af4ec: function(arg0, arg1) {
+            arg0.onmessage = arg1;
         },
         __wbg_set_operation_1de34980313e9403: function(arg0, arg1) {
             arg0.operation = __wbindgen_enum_GpuBlendOperation[arg1];
@@ -9720,6 +6265,9 @@ function __wbg_get_imports() {
         __wbg_set_type_1a9e089c55f260ce: function(arg0, arg1) {
             arg0.type = __wbindgen_enum_GpuQueryType[arg1];
         },
+        __wbg_set_type_7e7fbc1cff5d403a: function(arg0, arg1) {
+            arg0.type = __wbindgen_enum_WorkerType[arg1];
+        },
         __wbg_set_type_d37a384deb884415: function(arg0, arg1) {
             arg0.type = __wbindgen_enum_GpuSamplerBindingType[arg1];
         },
@@ -9770,6 +6318,9 @@ function __wbg_get_imports() {
         },
         __wbg_set_visibility_8b1e4e6b92224fc3: function(arg0, arg1) {
             arg0.visibility = arg1 >>> 0;
+        },
+        __wbg_set_webgpu_software_adapter_js_fd7b59d4da7d2998: function(arg0) {
+            set_webgpu_software_adapter_js(arg0 !== 0);
         },
         __wbg_set_width_0ca908d167690992: function(arg0, arg1) {
             arg0.width = arg1 >>> 0;
@@ -9867,10 +6418,6 @@ function __wbg_get_imports() {
         __wbg_stopPropagation_effafbc3bc773f1c: function(arg0) {
             arg0.stopPropagation();
         },
-        __wbg_storage_f32f42a5cc35294c: function(arg0) {
-            const ret = arg0.storage;
-            return ret;
-        },
         __wbg_stringify_2d5ff1f8ed5edf8b: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = JSON.stringify(arg0, arg1, arg2);
             return ret;
@@ -9913,6 +6460,9 @@ function __wbg_get_imports() {
         __wbg_target_38ae9feb025b820c: function(arg0) {
             const ret = arg0.target;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
+        },
+        __wbg_terminate_03eb72774b924b74: function(arg0) {
+            arg0.terminate();
         },
         __wbg_texImage2D_151a358c7288e555: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10) {
             arg0.texImage2D(arg1 >>> 0, arg2, arg3, arg4, arg5, arg6, arg7 >>> 0, arg8 >>> 0, arg9 === 0 ? undefined : getArrayU8FromWasm0(arg9, arg10));
@@ -10234,126 +6784,127 @@ function __wbg_get_imports() {
         __wbg_writeTexture_194137314d310a16: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5) {
             arg0.writeTexture(arg1, getArrayU8FromWasm0(arg2, arg3), arg4, arg5);
         }, arguments); },
-        __wbg_write_7e3b24737a66970d: function() { return handleError(function (arg0, arg1, arg2) {
-            const ret = arg0.write(getArrayU8FromWasm0(arg1, arg2));
-            return ret;
-        }, arguments); },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 38, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true_);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 4843, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 4927, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [F64], shim_idx: 39, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___f64______true_);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("DragEvent")], shim_idx: 38, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true__487);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__257);
             return ret;
         },
         __wbindgen_generic_0000000000000005: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 1171, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___web_sys_99e3fc8133cf8378___features__gen_ErrorEvent__ErrorEvent______true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 1199, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000006: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Event")], shim_idx: 37, ret: Unit, inner_ret: Some(Unit) }, mutable: false }) -> Externref`.
-            const ret = makeClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___web_sys_99e3fc8133cf8378___features__gen_Event__Event______true_);
+            const ret = makeClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_Event__Event______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000007: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 2938, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDevice")], shim_idx: 3013, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000008: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 2939, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUDeviceLostInfo")], shim_idx: 3014, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000009: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("KeyboardEvent")], shim_idx: 38, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true__492);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__262);
             return ret;
         },
         __wbindgen_generic_000000000000000a: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 2938, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true__493);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("MessageEvent")], shim_idx: 1199, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true__263);
             return ret;
         },
         __wbindgen_generic_000000000000000b: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 2938, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true__494);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("any")], shim_idx: 3013, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__264);
             return ret;
         },
         __wbindgen_generic_000000000000000c: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 1910, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke_______true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("undefined")], shim_idx: 3013, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__265);
             return ret;
         },
         __wbindgen_generic_000000000000000d: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 36, ret: Externref, inner_ret: Some(Externref) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue__true_);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 1821, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke_______true_);
             return ret;
         },
-        __wbindgen_generic_000000000000000e: function(arg0) {
+        __wbindgen_generic_000000000000000e: function(arg0, arg1) {
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 36, ret: Externref, inner_ret: Some(Externref) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__true_);
+            return ret;
+        },
+        __wbindgen_generic_000000000000000f: function(arg0) {
             // Cast intrinsic for `F64 -> Externref`.
             const ret = arg0;
             return ret;
         },
-        __wbindgen_generic_000000000000000f: function(arg0) {
+        __wbindgen_generic_0000000000000010: function(arg0) {
             // Cast intrinsic for `I64 -> Externref`.
             const ret = arg0;
             return ret;
         },
-        __wbindgen_generic_0000000000000010: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000011: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(F32)) -> NamedExternref("Float32Array")`.
             const ret = getArrayF32FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000011: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000012: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(I16)) -> NamedExternref("Int16Array")`.
             const ret = getArrayI16FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000012: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000013: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(I32)) -> NamedExternref("Int32Array")`.
             const ret = getArrayI32FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000013: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000014: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(I8)) -> NamedExternref("Int8Array")`.
             const ret = getArrayI8FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000014: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000015: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U16)) -> NamedExternref("Uint16Array")`.
             const ret = getArrayU16FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000015: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000016: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U32)) -> NamedExternref("Uint32Array")`.
             const ret = getArrayU32FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000016: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000017: function(arg0, arg1) {
             // Cast intrinsic for `Ref(Slice(U8)) -> NamedExternref("Uint8Array")`.
             const ret = getArrayU8FromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000017: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000018: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
             return ret;
         },
-        __wbindgen_generic_0000000000000018: function(arg0) {
+        __wbindgen_generic_0000000000000019: function(arg0) {
             // Cast intrinsic for `U64 -> Externref`.
             const ret = BigInt.asUintN(64, arg0);
             return ret;
@@ -10371,76 +6922,83 @@ function __wbg_get_imports() {
     return {
         __proto__: null,
         "./webizen_world_bg.js": import0,
+        "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": import1,
+        "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": import2,
+        "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": import3,
     };
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke_______true_(arg0, arg1) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke_______true_(arg0, arg1);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke_______true_(arg0, arg1) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke_______true_(arg0, arg1);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue__true_(arg0, arg1) {
-    const ret = wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue__true_(arg0, arg1);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__true_(arg0, arg1) {
+    const ret = wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__true_(arg0, arg1);
     return ret;
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true__487(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true__487(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__257(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__257(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___web_sys_99e3fc8133cf8378___features__gen_ErrorEvent__ErrorEvent______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___web_sys_99e3fc8133cf8378___features__gen_ErrorEvent__ErrorEvent______true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___web_sys_99e3fc8133cf8378___features__gen_Event__Event______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___web_sys_99e3fc8133cf8378___features__gen_Event__Event______true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_Event__Event______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_Event__Event______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true__492(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue______true__492(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__262(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__262(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true_(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true__263(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true__263(arg0, arg1, arg2);
+}
+
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true_(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true__493(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true__493(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__264(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__264(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true__494(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___wasm_bindgen_80f2944fe2d0e6f6___sys__JsNullable_etalon_bb3cfd9652082e9c___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_80f2944fe2d0e6f6___JsError___true__494(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__265(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_68de1e8c5f3185d9___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__265(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined_______true_(arg0, arg1, arg2, arg3) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined___js_sys_72d35222e37b7414___Function_fn_wasm_bindgen_80f2944fe2d0e6f6___JsValue_____wasm_bindgen_80f2944fe2d0e6f6___sys__Undefined_______true_(arg0, arg1, arg2, arg3);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined_______true_(arg0, arg1, arg2, arg3) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined_______true_(arg0, arg1, arg2, arg3);
 }
 
-function wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___f64______true_(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_80f2944fe2d0e6f6___convert__closures_____invoke___f64______true_(arg0, arg1, arg2);
+function wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64______true_(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64______true_(arg0, arg1, arg2);
 }
 
 
@@ -10535,24 +7093,15 @@ const __wbindgen_enum_GpuVertexStepMode = ["vertex", "instance"];
 
 
 const __wbindgen_enum_RequestMode = ["same-origin", "no-cors", "cors", "navigate"];
-const FederatedNodeManagerFinalization = (typeof FinalizationRegistry === 'undefined')
-    ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_federatednodemanager_free(ptr, 1));
+
+
+const __wbindgen_enum_WorkerType = ["classic", "module"];
 const QualiaHudFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_qualiahud_free(ptr, 1));
 const QualiaPortalFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_qualiaportal_free(ptr, 1));
-const WasmOffloadIntentFinalization = (typeof FinalizationRegistry === 'undefined')
-    ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_wasmoffloadintent_free(ptr, 1));
-const WasmQ42SessionFinalization = (typeof FinalizationRegistry === 'undefined')
-    ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_wasmq42session_free(ptr, 1));
-const WasmSimulationWorldFinalization = (typeof FinalizationRegistry === 'undefined')
-    ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_wasmsimulationworld_free(ptr, 1));
 const WebEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_webengine_free(ptr, 1));
@@ -10561,12 +7110,6 @@ function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
     wasm.__wbindgen_externrefs.set(idx, obj);
     return idx;
-}
-
-function _assertClass(instance, klass) {
-    if (!(instance instanceof klass)) {
-        throw new Error(`expected instance of ${klass.name}`);
-    }
 }
 
 const CLOSURE_DTORS = (typeof FinalizationRegistry === 'undefined')
@@ -10661,17 +7204,6 @@ function getArrayI32FromWasm0(ptr, len) {
 function getArrayI8FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
     return getInt8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
-}
-
-function getArrayJsValueFromWasm0(ptr, len) {
-    ptr = ptr >>> 0;
-    const mem = getDataViewMemory0();
-    const result = [];
-    for (let i = ptr; i < ptr + 4 * len; i += 4) {
-        result.push(wasm.__wbindgen_externrefs.get(mem.getUint32(i, true)));
-    }
-    wasm.__externref_drop_slice(ptr, len);
-    return result;
 }
 
 function getArrayJsValueViewFromWasm0(ptr, len) {

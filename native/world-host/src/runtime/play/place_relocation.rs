@@ -49,12 +49,7 @@ pub(super) fn request_era_vehicle_stream(state: &Shared, asset_id: String, asset
         url: asset_url,
         colour: [1.0, 1.0, 1.0, 1.0],
         sha256: String::new(),
-        placements: vec![super::super::instances::Placement {
-            id: format!("live-{asset_id}"),
-            translation: [0.0, -500.0, 0.0],
-            rotation: [0.0, 0.0, 0.0, 1.0],
-            scale: [0.01, 0.01, 0.01],
-        }],
+        placements: Vec::new(),
     };
     let s = state.clone();
     let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());

@@ -48,6 +48,7 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
 
         if code == "KeyF" || matches!(key.as_str(), "f" | "F") {
             k.prevent_default();
+            k.stop_propagation();
             if is_convertible_craft_flying() {
                 if super::super::locomotion::current_regime() == ScaleRegime::LocalEnu {
                     toggle_convertible_craft_flight(&s, Some(false));
@@ -63,10 +64,7 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
             if super::super::space_taxi::is_boarded() {
                 if let Ok(mut w) = s.try_borrow_mut() {
                     match super::super::space_taxi::handle_world_key(&mut w, &key, &code) {
-                        Ok(true) => {
-                            k.stop_propagation();
-                            return;
-                        }
+                        Ok(true) => return,
                         Err(err) => show_error(err),
                         Ok(false) => {}
                     }
@@ -75,8 +73,10 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
             set_vehicle_active(&s, None);
             return;
         }
-        if !is_vehicle_active() && (code == "KeyQ" || matches!(key.as_str(), "q" | "Q")) {
+        // Wave emote bound to `Z` (non-conflicting) so `Q` cleanly descends in FlyGlide.
+        if !is_vehicle_active() && (code == "KeyZ" || matches!(key.as_str(), "z" | "Z")) {
             k.prevent_default();
+            k.stop_propagation();
             PLAY_BRIDGE.with(|b| {
                 let mut br = b.borrow_mut();
                 let until = br.wildlife_clock_s + 2.0;
@@ -87,13 +87,11 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
         }
         if !is_vehicle_active() && (code == "KeyE" || matches!(key.as_str(), "e" | "E")) {
             k.prevent_default();
+            k.stop_propagation();
             if super::super::space_taxi::is_boarded() {
                 if let Ok(mut w) = s.try_borrow_mut() {
                     match super::super::space_taxi::handle_world_key(&mut w, &key, &code) {
-                        Ok(true) => {
-                            k.stop_propagation();
-                            return;
-                        }
+                        Ok(true) => return,
                         Err(err) => show_error(err),
                         Ok(false) => {}
                     }

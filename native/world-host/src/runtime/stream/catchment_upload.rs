@@ -3,7 +3,6 @@
 //! Portal scene upload, instanced binding, far-ring texture eviction,
 //! and telemetry publication.
 
-use super::super::instances::Placement;
 use super::super::play::EwmStreamTelemetry;
 use super::super::*;
 use super::cache::{record_admitted_asset_receipt, remove_admitted_receipt};
@@ -140,19 +139,16 @@ pub(super) async fn upload_catchment_batch(
                                             tracker.set_instances(&mut w.portal, &sp.slug, all_ps)
                                         });
                                     }
+                                    let mut removed_far = false;
                                     if let Some(far_a) = w.scene.assets.iter_mut().find(|a| a.id == far_id) {
-                                        let stowed = vec![Placement {
-                                            id: format!("stowed-far-{}", sp.slug),
-                                            translation: [0.0, -500.0, 0.0],
-                                            rotation: [0.0, 0.0, 0.0, 1.0],
-                                            scale: [0.001, 0.001, 0.001],
-                                        }];
-                                        far_a.placements = stowed.clone();
-                                        let _ = stowed;
+                                        if !far_a.placements.is_empty() {
+                                            far_a.placements.clear();
+                                            removed_far = true;
+                                        }
                                     }
-                                    if let Some(stowed) = w.scene.assets.iter().find(|a| a.id == far_id).map(|a| a.placements.clone()) {
+                                    if removed_far || mounted_part_ids.contains(&far_id) {
                                         let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
-                                            tracker.set_instances(&mut w.portal, &far_id, &stowed)
+                                            tracker.remove_slot(&mut w.portal, &far_id)
                                         });
                                     }
                                 }
@@ -221,14 +217,19 @@ pub(super) async fn upload_catchment_batch(
                                                     .find(|a| a.id == *id)
                                                     .map(|a| a.placements.len().max(1))
                                                     .unwrap_or(1);
-                                                let shader_label = if species_slug_set
+                                                let is_webgl2 = w.receipt["graphics_backend"]
+                                                    .as_str()
+                                                    .is_some_and(|b| b.eq_ignore_ascii_case("webgl2"));
+                                                let is_flora = species_slug_set
                                                     .contains(id.as_str())
                                                     || super::super::rdf_diagnostics::is_flora_asset_id(
                                                         id, &meta.url,
-                                                    ) {
-                                                    "mesh.wgsl+prospect_d_emf_sggx"
-                                                } else {
-                                                    "mesh.wgsl+emf_4lane"
+                                                    );
+                                                let shader_label = match (is_webgl2, is_flora) {
+                                                    (true, true) => "glsl_es300_pbr_instanced+prospect_d",
+                                                    (true, false) => "glsl_es300_pbr_instanced",
+                                                    (false, true) => "mesh.wgsl+prospect_d_emf_sggx",
+                                                    (false, false) => "mesh.wgsl+emf_4lane",
                                                 };
                                                 tl.record_admitted(
                                                     now_ms,
@@ -248,6 +249,15 @@ pub(super) async fn upload_catchment_batch(
                                         if let Some(ewm) = w.ewm.as_mut() {
                                             ewm.enhancement_pending = false;
                                         }
+                                        let center_xz = [
+                                            w.camera.target[0] as f32,
+                                            w.camera.target[2] as f32,
+                                        ];
+                                        super::super::terrain_grid::sync_portal_biome_grass_from_active_terrain(
+                                            &mut w.portal,
+                                            center_xz,
+                                            0.94,
+                                        );
                                     }
 
                                     rt.ledger = plan.next_ledger;

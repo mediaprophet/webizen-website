@@ -303,6 +303,8 @@ pub(in super::super) fn install_controls(state: &Shared) -> Result<(), JsValue> 
         super::super::locomotion::rhizosphere_xray_active(),
     );
     sync_dynamic_hud(state);
+    super::vibe_hud::sync_vibe_hud_layout(state, true);
+    super::vibe_hud::ensure_live_hud_vibe_loaded(state.clone());
     refresh_streaming_status_pill(&state.borrow());
     start_hud_sync_loop(state)?;
     Ok(())
@@ -361,21 +363,32 @@ fn initialise_selection(state: &Shared) -> Result<(), JsValue> {
         .as_string()
         .unwrap_or_default();
     let requested = hash.trim_start_matches('#');
-    let selected = {
+    let has_requested_place = !requested.is_empty() && {
         let w = state.borrow();
-        if w.graph
+        w.graph
             .places
             .as_array()
             .unwrap()
             .iter()
             .any(|p| p["id"].as_str() == Some(requested))
-        {
-            requested.to_string()
-        } else {
-            "field-studio".into()
-        }
     };
-    place(&mut state.borrow_mut(), &selected)?;
+    if has_requested_place {
+        place(&mut state.borrow_mut(), requested)?;
+    } else {
+        let mut w = state.borrow_mut();
+        let rect = w.canvas.get_bounding_client_rect();
+        let aspect = rect.width().max(1.) / rect.height().max(1.);
+        let cam_json = serde_json::to_value(&w.camera).map_err(err)?;
+        let fitted = eval(&mut w, "fit_view", &[cam_json, json!(aspect)])?;
+        let mut fitted_cam: Camera = serde_json::from_value(fitted).map_err(err)?;
+        fitted_cam.yaw = wrap_angle_pi_f32(fitted_cam.yaw);
+        fitted_cam.validate().map_err(err)?;
+        w.portal.set_camera_fov(45.0);
+        w.camera = fitted_cam.clone();
+        w.goal = fitted_cam;
+        set_camera(&mut w)?;
+        text("native-place-title", "Field Studio");
+    }
     let query = js_sys::Reflect::get(&location, &"search".into())?
         .as_string()
         .unwrap_or_default();

@@ -84,20 +84,17 @@ pub(super) fn apply_space_camp_scene_and_camera(
         }
     }
 
-    // In space, if flying the convertible craft, stow `ocs-star-taxi` & `eva-pilot-seated` cleanly!
+    // In space, if flying the convertible craft, omit `ocs-star-taxi` & `eva-pilot-seated` cleanly (zero sentinels).
     if craft_flying {
         for slug in [
             super::super::space_taxi::PLAYABLE_SLUG,
             super::super::space_taxi::EVA_PILOT_SLUG,
         ] {
             if let Some(asset) = w.scene.assets.iter_mut().find(|a| a.id == slug) {
-                dirty |= upsert_single_placement(
-                    asset,
-                    slug,
-                    [0.0, -500.0, 0.0],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [0.01, 0.01, 0.01],
-                );
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    dirty = true;
+                }
             }
         }
     } else {
