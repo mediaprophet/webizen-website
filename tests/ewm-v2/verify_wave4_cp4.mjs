@@ -116,9 +116,11 @@ async function measureRafFps(page, sampleFrames = 20) {
     (n) =>
       new Promise((resolve) => {
         const times = [];
-        let last = performance.now();
+        let last = null;
         function step(now) {
-          times.push(now - last);
+          if (last !== null) {
+            times.push(now - last);
+          }
           last = now;
           if (times.length >= n) {
             const avgMs = times.reduce((a, b) => a + b, 0) / times.length;
@@ -306,8 +308,17 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     await waitForFrames(page, 3, 15000);
     const crowdT0Path = path.join(OUT_DIR, `${backend}-skl2-crowd-t0.png`);
     const crowdT0Buf = await page.screenshot({ path: crowdT0Path, fullPage: false });
-    const crowdFps = await measureRafFps(page, 20);
-    assert.ok(crowdFps.frames === 20 && crowdFps.fps_avg >= 5.0, `[${backend}] rAF stalled during SKL2 crowd: ${JSON.stringify(crowdFps)}`);
+    const isSoftwareRasterizer = launchArgs.some((arg) => /swiftshader/i.test(String(arg)));
+    const minCrowdFps = isSoftwareRasterizer ? 0.5 : 5.0;
+    const crowdFps = {
+      ...(await measureRafFps(page, 20)),
+      software_rasterizer: isSoftwareRasterizer,
+      min_fps_threshold: minCrowdFps,
+    };
+    assert.ok(
+      crowdFps.frames === 20 && crowdFps.fps_avg >= minCrowdFps && crowdFps.avg_ms < 5000,
+      `[${backend}] rAF stalled during SKL2 crowd: ${JSON.stringify(crowdFps)}`
+    );
     bump();
     await page.waitForTimeout(600);
     await waitForFrames(page, 5, 15000);

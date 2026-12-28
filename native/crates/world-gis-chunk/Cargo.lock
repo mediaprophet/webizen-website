@@ -130,6 +130,7 @@ dependencies = [
 [[package]]
 name = "locus-geospatial-codecs"
 version = "0.1.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=70967bfb536042725f4d63aa2ca8241c3a941dbb#70967bfb536042725f4d63aa2ca8241c3a941dbb"
 dependencies = [
  "brotli-decompressor",
  "crc32fast",
@@ -275,6 +276,7 @@ dependencies = [
 [[package]]
 name = "terrain-erosion-solvers"
 version = "0.1.0"
+source = "git+https://github.com/mediaprophet/hypermedia-production.git?rev=70967bfb536042725f4d63aa2ca8241c3a941dbb#70967bfb536042725f4d63aa2ca8241c3a941dbb"
 dependencies = [
  "serde",
  "thiserror",
