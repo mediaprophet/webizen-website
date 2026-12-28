@@ -2,8 +2,6 @@
 //! `anvil-core::{hmc_streaming, p64_residency, maturity_gate}` progressive `.hmc` range governor
 //! enforcing `< 15%` initial pull admission before first usable render (`REQ-ASSET-02`, `SOTA-14A`).
 
-#![allow(dead_code)]
-
 use super::merkle_range::{ByteRangeWindow, MerkleRangeError, MAX_INITIAL_PULL_RATIO};
 use anvil_core::hmc_streaming::{
     filter_range_chunks, select_streaming_tier_for_distance, AnvilHardwareTier, AnvilHmcTierBudget,

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! `requestAnimationFrame` loop, telemetry emission, picking, and adaptive pacing.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::recovery::{
     diagnostics_requested, recover_graphics_device, should_attempt_recovery, GRAPHICS_RECOVERY_STATE,
@@ -22,9 +21,14 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
         .or_else(|| w.receipt["backend"].as_str())
         .or_else(|| w.receipt["renderer"].as_str())
         .is_some_and(|b| b.eq_ignore_ascii_case("webgpu"));
+    if w.frames == 0 {
+        w.portal.set_reverse_z_infinite(true);
+        camera_director::set_portal_reverse_z_active(w.portal.is_reverse_z_infinite());
+    }
     let interval = stamp - w.last_frame;
     let dt_s = crate::boot_policy::clamp_frame_dt_seconds(interval);
     let dt = crate::boot_policy::frame_dt_s_to_portal_ms(dt_s);
+    camera_director::begin_frame(f64::from(dt_s), stamp);
     w.last_frame = stamp;
     if w.benchmarking {
         return Ok(false);
@@ -59,7 +63,6 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
                     .sum::<f32>()
                 > 0.00001
         {
-            w.portal.set_camera_fov(45.0);
             set_camera(&mut w)?;
         }
     }
@@ -73,11 +76,6 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
     if w.play_mode {
         play::follow_camera(&mut w)?;
     }
-    let cam_alt_m = locomotion::with_core_mut(|core| core.altitude_m())
-        .max((w.camera.target[1] as f64 + w.camera.zoom as f64).max(0.0));
-    let (near_m, far_m) = celestial_bodies::recommended_camera_near_far_m(cam_alt_m);
-    let _ = w.portal.set_camera_near_plane(near_m);
-    w.portal.set_camera_far_plane(far_m);
     if w.frames % 3 == 0 {
         let pose_9 = w.portal.camera_pose_vectors();
         if pose_9.len() == 9 {

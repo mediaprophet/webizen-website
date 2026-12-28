@@ -424,10 +424,20 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
                 max_blades_per_cell: 4.0, min_half_width_m: 0.02, max_half_width_m: 0.035,
                 min_lean: 0.22, max_lean: 0.52, root_sink_m: 0.015,
             };
-            let _ = w.portal.set_biome_grass_scatter(
-                &bundle.grass_samples, bundle.grass_dim, [-half as f32, -half as f32], [half as f32, half as f32],
-                grass_cfg, qualia_core_db::render::gpu::BiomeWindUniformGpu::default(),
-            );
+            let live_wind = crate::runtime::ethology::current_biome_wind_uniform();
+            if w.portal
+                .set_biome_grass_scatter(
+                    &bundle.grass_samples,
+                    bundle.grass_dim,
+                    [-half as f32, -half as f32],
+                    [half as f32, half as f32],
+                    grass_cfg,
+                    live_wind,
+                )
+                .is_ok()
+            {
+                crate::runtime::ethology::mark_gpu_wind_uniform_uploaded();
+            }
         }
 
         // Real WATER_SURFACE_WGSL geometry on WebGPU; translucent OpacityMode::Blend fallback on WebGL2.

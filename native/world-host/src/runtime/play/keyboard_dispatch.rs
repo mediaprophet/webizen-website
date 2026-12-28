@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Window and document keyboard capture-phase dispatch for drive controls and shortcuts.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
@@ -85,9 +84,13 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
             text("native-world-status", "Waving hello.");
             return;
         }
-        if !is_vehicle_active() && (code == "KeyE" || matches!(key.as_str(), "e" | "E")) {
+        if code == "KeyE" || matches!(key.as_str(), "e" | "E") {
             k.prevent_default();
             k.stop_propagation();
+            if is_vehicle_active() {
+                set_vehicle_active(&s, Some(false));
+                return;
+            }
             if super::super::space_taxi::is_boarded() {
                 if let Ok(mut w) = s.try_borrow_mut() {
                     match super::super::space_taxi::handle_world_key(&mut w, &key, &code) {

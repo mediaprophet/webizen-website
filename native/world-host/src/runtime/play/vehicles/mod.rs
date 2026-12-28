@@ -1,8 +1,6 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unified 6-DOF multi-rig vehicle controller, articulated towing, VibeScript thermal evaluation,
-//! Dismount Anywhere persistence, and deterministic test hooks (`REQ-SIM-02`).
-
-#![allow(dead_code)]
+//! Dismount Anywhere persistence, and live `ewm_tick` integration (`REQ-SIM-02`).
 
 pub mod dismount;
 pub mod rigs;
@@ -17,26 +15,25 @@ use std::cell::RefCell;
 use etalon_sim::{FixedTimestepAccumulator, LandVehicle6Dof, VehicleInput6Dof};
 use qualia_core_db::render::pga::Motor;
 use serde::Serialize;
-use webizen_kinematics::vehicle::{RigClass, VehicleDescriptor, VehicleInput, VehicleRig};
+use webizen_kinematics::vehicle::{CircleObstacle, RigClass, VehicleDescriptor, VehicleInput, VehicleRig};
 
 pub use dismount::{
     compute_safe_dismount_position, get_parked_vehicle_pose, notify_vehicle_exit,
-    on_vehicle_exit_pending, peek_vehicle_exit_seq, take_pending_vehicle_exit, ParkedVehiclePose,
-    ParkedVehicleRegistry, VehicleExitEvent,
+    peek_vehicle_exit_seq, ParkedVehiclePose, VehicleExitEvent,
 };
+#[cfg(test)]
+pub use dismount::{on_vehicle_exit_pending, take_pending_vehicle_exit};
 pub use rigs::{
     apply_gentle_deflection, build_land_vehicle_6dof, compute_wheel_child_transforms,
     extract_world_pose_ypr, load_canonical_rig_descriptor, step_land_vehicle_64hz,
     WheelChildTransform, VEHICLE_MAX_SUBSTEPS,
 };
 pub use thermal_vibe::{
-    eval_hill_climb_thermal, eval_torque_curve, eval_wildlife_yield, set_live_drive_vibe_source,
-    ThermalStepParams, VibeThermalStepResult, VibeTorqueCurveResult, VibeWildlifeYieldResult,
+    eval_hill_climb_thermal, eval_torque_curve, eval_wildlife_yield, ThermalStepParams,
 };
-pub use towing_hitch::{
-    toggle_camp_deploy_state, wrap_angle_pi, ArticulatedTrailerState, CAMP_DEPLOY_SPEED_LIMIT_KMH,
-    HITCH_PROXIMITY_MAX_M, JACKKNIFE_WARN_DEG,
-};
+pub use towing_hitch::{ArticulatedTrailerState, HITCH_PROXIMITY_MAX_M};
+#[cfg(test)]
+pub use towing_hitch::toggle_camp_deploy_state;
 
 /// Unified live 6-DOF vehicle controller pairing `etalon_sim::LandVehicle6Dof`,
 /// articulated trailer towing, VibeScript thermal load, and hierarchical wheel child transforms.
@@ -107,7 +104,6 @@ impl LiveVehicleController {
         }
     }
 
-    /// Switches active rig descriptor while preserving current world position & heading.
     pub fn select_descriptor(&mut self, desc: VehicleDescriptor) {
         let (pos, yaw, _, _) = extract_world_pose_ypr(&self.vehicle);
         let was_active = self.active;
@@ -134,7 +130,6 @@ impl LiveVehicleController {
         let speed_mps = self.vehicle.forward_speed() as f64;
         let speed_kmh = speed_mps * 3.6;
 
-        // Wildlife yield advisory via `drive-simulation.vibe`.
         let mut eff_throttle = if self.camp_deployed {
             0.0
         } else {
@@ -154,7 +149,6 @@ impl LiveVehicleController {
             self.wildlife_yield_active = false;
         }
 
-        // Torque curve via `drive-simulation.vibe`.
         let signed_throttle = if eff_brake > 0.05 && speed_mps <= 0.25 && eff_throttle < 0.05 {
             -eff_brake
         } else {
@@ -202,7 +196,6 @@ impl LiveVehicleController {
         let (pos, yaw, pitch, _) = extract_world_pose_ypr(&self.vehicle);
         let post_speed_mps = self.vehicle.forward_speed() as f64;
 
-        // Articulated trailer step & jackknife guard.
         let step_dt = (substeps as f64) * etalon_sim::FIXED_DELTA_SECONDS;
         if step_dt > 0.0 {
             self.trailer.step_hitched(
@@ -216,7 +209,6 @@ impl LiveVehicleController {
             );
         }
 
-        // Hill-climb coolant & oil thermal integration via `drive-simulation.vibe`.
         let grade_pct = (pitch.tan() * 100.0).clamp(-30.0, 30.0);
         let tow_mass_kg = if self.trailer.present && self.trailer.hitched {
             self.trailer.atm_kg
@@ -248,8 +240,23 @@ impl LiveVehicleController {
         substeps
     }
 
+    /// Applies gentle non-violent deflection against nearby corridor obstacles (`MAJOR #2`).
+    pub fn deflect_from_obstacles(&mut self, obstacles: &[CircleObstacle]) {
+        let p = self.vehicle.position();
+        for obs in obstacles {
+            let dx = p[0] - (obs.x as f32);
+            let dz = p[2] - (obs.z as f32);
+            let min_r = (obs.radius as f32) + 1.35;
+            let dist_sq = dx * dx + dz * dz;
+            if dist_sq < min_r * min_r && dist_sq > 1e-6 {
+                let strength = (1.0 - dist_sq.sqrt() / min_r).clamp(0.0, 1.0);
+                apply_gentle_deflection(&mut self.vehicle, [dx, dz], strength);
+            }
+        }
+    }
+
     /// Dismounts anywhere (`E`/`F`), freezing the vehicle at its exact 3D parked pose and emitting
-    /// the `VehicleExitEvent` hook so `w4-sota10` resets all 13 Explorer IK joints + `head`.
+    /// the `VehicleExitEvent` + `rigging::notify_vehicle_exit()` hook.
     pub fn dismount_anywhere<G>(&mut self, min_dry_y: f64, ground_at: G) -> VehicleExitEvent
     where
         G: Fn(f64, f64) -> f64,
@@ -291,7 +298,7 @@ impl LiveVehicleController {
         notify_vehicle_exit(pose, exit_pos, exit_yaw)
     }
 
-    /// Synchronizes controller pose from a legacy `VehicleRig` (when external teleport/spawn ran).
+    /// Synchronizes controller pose from `VehicleRig` on spawn/teleport/rebase/rig-switch.
     pub fn sync_from_legacy_rig(&mut self, rig: &VehicleRig) {
         if self.descriptor.id != rig.descriptor.id {
             self.select_descriptor(rig.descriptor.clone());
@@ -305,15 +312,6 @@ impl LiveVehicleController {
             Motor::from_quat_translation([cy, 0.0, sy, 0.0], pos).unwrap_or(self.vehicle.pose);
         self.vehicle.steering_angle = rig.steer_rad as f32;
         self.vehicle.linear_velocity = [rig.vx as f32, rig.vy as f32, rig.vz as f32];
-        for i in 0..4 {
-            self.vehicle.wheel_states[i].spin_angle_rad = rig.wheels.wheel_spin_rad as f32;
-            self.vehicle.wheel_states[i].compression_m = rig.wheels.compression[i] as f32;
-            self.vehicle.wheel_states[i].steer_angle_rad = match i {
-                0 => rig.wheels.steer_angle_fl as f32,
-                1 => rig.wheels.steer_angle_fr as f32,
-                _ => 0.0,
-            };
-        }
         self.wheels = compute_wheel_child_transforms(&self.vehicle);
         self.trailer.present = rig.trailer_present;
         self.trailer.hitched = rig.trailer.hitch_attached;
@@ -333,10 +331,23 @@ impl LiveVehicleController {
                 .trailer
                 .as_ref()
                 .is_some_and(|t| t.occludes_rear_mirror);
-        self.coolant_c = rig.thermal.coolant_temp_c;
-        self.oil_c = rig.thermal.oil_temp_c;
-        self.thermal_load = rig.thermal.thermal_load;
-        self.thermal_warning = rig.thermal.thermal_warning;
+    }
+
+    /// Writes the real stepped 64 Hz `LandVehicle6Dof` + `ArticulatedTrailerState` + `drive-simulation.vibe`
+    /// thermal state BACK onto `VehicleRig` so all HUD/camera/placement consumers stay 100% consistent.
+    pub fn sync_to_legacy_rig(&self, rig: &mut VehicleRig, input: VehicleInput) {
+        rigs::sync_vehicle_state_to_legacy_rig(
+            &self.vehicle,
+            &self.wheels,
+            &self.trailer,
+            self.active,
+            self.coolant_c,
+            self.oil_c,
+            self.thermal_load,
+            self.thermal_warning,
+            rig,
+            input,
+        );
     }
 
     pub fn telemetry_snapshot(&self) -> VehiclePhysicsTelemetry {
@@ -417,6 +428,44 @@ pub fn with_vehicle_ctrl<R>(f: impl FnOnce(&LiveVehicleController) -> R) -> R {
 
 pub fn sync_controller_from_rig(rig: &VehicleRig) {
     with_vehicle_ctrl_mut(|ctrl| ctrl.sync_from_legacy_rig(rig));
+}
+
+/// Steps the authoritative 64 Hz `LiveVehicleController` (`LandVehicle6Dof` + `drive-simulation.vibe`
+/// + `ArticulatedTrailerState` + `apply_gentle_deflection`) and mirrors state onto `rig` (`MAJOR #2`).
+pub fn step_active_vehicle_and_sync_rig<G>(
+    rig: &mut VehicleRig,
+    raw_dt_s: f64,
+    input: VehicleInput,
+    ambient_c: f64,
+    nearest_wildlife_dist_m: Option<f64>,
+    obstacles: &[CircleObstacle],
+    ground_surface_at: G,
+) -> usize
+where
+    G: Fn(f64, f64) -> (f64, [f32; 3]),
+{
+    with_vehicle_ctrl_mut(|ctrl| {
+        let (c_pos, ..) = extract_world_pose_ypr(&ctrl.vehicle);
+        let drift_sq = (c_pos[0] - rig.x).powi(2) + (c_pos[2] - rig.z).powi(2);
+        if ctrl.descriptor.id != rig.descriptor.id || drift_sq > 9.0 {
+            ctrl.sync_from_legacy_rig(rig);
+        }
+        ctrl.active = rig.active;
+        ctrl.camp_deployed = rig.camp_deployed;
+        ctrl.trailer.hitched = rig.trailer.hitch_attached;
+        let substeps = ctrl.step_frame(
+            raw_dt_s,
+            input,
+            ambient_c,
+            nearest_wildlife_dist_m,
+            &ground_surface_at,
+        );
+        if !obstacles.is_empty() {
+            ctrl.deflect_from_obstacles(obstacles);
+        }
+        ctrl.sync_to_legacy_rig(rig, input);
+        substeps
+    })
 }
 
 #[cfg(target_arch = "wasm32")]

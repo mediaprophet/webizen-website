@@ -155,13 +155,25 @@ fn rhizosphere_xray_refuses_algebraic_fabrication_and_fails_visibly_on_missing_o
     assert!(unloaded.error_banner.is_some());
     assert!(unloaded.summary_text.contains("no fabricated telemetry"));
 
-    // Corrupt rhizosphere.10d MUST fail closed and surface an explicit error banner.
+    // Corrupt rhizosphere.10d and SHA-256 mismatch MUST fail closed and surface an explicit error banner.
     let err = admit_rhizosphere_buffers(&flora.slug, b"NOT_A_10D_FILE", None, None);
     assert!(err.is_err());
+    let wrong_sha = crate::runtime::verified_digest::VerifiedSha256::from_hex(
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    )
+    .expect("valid hex");
+    let sha_err = admit_rhizosphere_buffers_verified(
+        &flora.slug,
+        b"10d\0payload-mismatch",
+        Some(wrong_sha),
+        None,
+        None,
+    );
+    assert!(sha_err.unwrap_err().contains("SHA-256 mismatch"));
     let missing = format_rhizosphere_emf_readout(&flora, &lens, &state64);
     assert_eq!(missing.buffer_status, "missing_asset");
     assert!(!missing.verified_from_buffers && missing.dominant_hz == 0.0);
-    assert!(missing.error_banner.as_deref().unwrap_or("").contains("10d\\0"));
+    assert!(missing.error_banner.as_deref().unwrap_or("").contains("SHA-256 mismatch"));
     clear_rhizosphere_buffers(&flora.slug);
 }
 

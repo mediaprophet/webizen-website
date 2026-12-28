@@ -3,8 +3,6 @@
 //! DID/URI routing + `CbUsriCellTag` locality ordering, and automatic multi-mirror failover
 //! under `COEP: require-corp` (`REQ-CORE-06`, `REQ-DECENT-01`, `SOTA-14A`).
 
-#![allow(dead_code)]
-
 use crate::qecp_signatures::{
     canonical_json_bytes, verify_manifest_envelope, QecpManifestEnvelope, QecpSignatureAlg,
     QecpSigningKeypair,

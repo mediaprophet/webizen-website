@@ -248,6 +248,7 @@ pub(super) fn apply_space_camp_scene_and_camera(
             w.camera.pitch,
             roll_f,
         );
+        let rev_z = w.portal.is_reverse_z_infinite();
         super::super::camera_director::with_director_mut(|d| {
             d.record_frame_telemetry(
                 super::super::camera_director::CameraMode::Flight6Dof,
@@ -265,6 +266,8 @@ pub(super) fn apply_space_camp_scene_and_camera(
                 0,
                 0.0,
                 0.0,
+                0.0,
+                rev_z,
             );
         });
         super::super::camera_director::apply_pose_with_transition(

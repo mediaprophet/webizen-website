@@ -139,6 +139,7 @@ impl WorldNavMeshController {
 }
 
 /// Computes total 3D Euclidean polyline length of a waypoint slice (used in funnel verification).
+#[cfg(test)]
 pub fn polyline_length_3d(points: &[Point3D]) -> f32 {
     if points.len() < 2 {
         return 0.0;

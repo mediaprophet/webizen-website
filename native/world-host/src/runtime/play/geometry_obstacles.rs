@@ -197,8 +197,8 @@ pub(super) fn avoid_vehicle_xz(x: f64, z: f64, rig: &VehicleRig, min_clear_m: f6
     (ox, oz)
 }
 
-/// Real 3D `etalon-sim` `QuadBvh64` + dynamic hull collide-and-slide preserving tangential velocity
-/// and persistent step-up (retiring zero-velocity teleport-slide per `REQ-SIM-01`).
+/// Real 3D `etalon-sim` `QuadBvh64` + `dynamic_bvh` vehicle/trailer collide-and-slide
+/// preserving tangential velocity and persistent step-up (zero legacy cylinder/fallback duplication).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn slide_outside_dynamic_obstacles(
     x: f64,
@@ -209,14 +209,13 @@ pub(super) fn slide_outside_dynamic_obstacles(
     radius: f64,
     body_height: f64,
     rig: &VehicleRig,
-    obstacles: &[CircleObstacle],
+    _obstacles: &[CircleObstacle],
     include_car: bool,
     include_trailer: bool,
     max_step_up_m: f64,
 ) -> webizen_kinematics::collision_slide::SlideResult {
     use etalon_sim::ColliderShape3D;
 
-    // Derive true velocity if caller passed `(0, 0)` by reading active walker velocity from locomotion.
     let (eff_vx, eff_vz) = if vx.abs() < 1e-5 && vz.abs() < 1e-5 {
         let (_, _, spd, _, _, _, dir) = super::super::locomotion::walker_full_state();
         (dir[0] * spd, dir[1] * spd)
@@ -257,63 +256,108 @@ pub(super) fn slide_outside_dynamic_obstacles(
             )
         });
 
-    // Apply vehicle/trailer OBB slide clearance cleanly while keeping `QuadBvh64` static hits authoritative.
-    use webizen_kinematics::collision_slide::{
-        resolve_collide_and_slide, SlideCollider, DEFAULT_SLIDE_FRICTION,
-    };
-    let mut veh_cols: Vec<SlideCollider> = Vec::with_capacity(2 + obstacles.len().min(8));
-    if include_trailer && rig.trailer_present {
-        veh_cols.push(SlideCollider::obb(
-            rig.trailer.x,
-            rig.trailer.y - 0.5,
-            rig.trailer.z,
-            1.12,
-            2.15,
-            3.0,
-            rig.trailer.yaw,
-        ));
+    webizen_kinematics::collision_slide::SlideResult {
+        x: bvh_pos[0],
+        y: bvh_pos[1],
+        z: bvh_pos[2],
+        vx: bvh_vel[0],
+        vz: bvh_vel[1],
+        stepped_up: bvh_stepped,
+        hit_count: bvh_hits.min(u32::from(u8::MAX)) as u8,
+        last_normal_xz: [0.0, 0.0],
     }
-    if include_car {
-        veh_cols.push(SlideCollider::obb(
-            rig.x,
-            rig.y - 0.5,
-            rig.z,
-            0.94,
-            2.38,
-            2.2,
-            rig.yaw,
-        ));
-    }
-    let mut res = resolve_collide_and_slide(
-        bvh_pos[0],
-        bvh_pos[1],
-        bvh_pos[2],
-        bvh_vel[0],
-        bvh_vel[1],
-        radius,
-        body_height,
-        max_step_up_m,
-        DEFAULT_SLIDE_FRICTION,
-        &veh_cols,
-    );
-    res.hit_count = res.hit_count.saturating_add(bvh_hits.min(u8::MAX as u32) as u8);
-    res.stepped_up = res.stepped_up || bvh_stepped;
-    res
 }
 
 thread_local! {
     static LAST_OBSTACLE_SYNC_SIG: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    static LAST_PATCH_CENTER_CELL: std::cell::Cell<(i32, i32)> = const { std::cell::Cell::new((i32::MAX, i32::MAX)) };
+    static LAST_RESIDENT_10D_LEN: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
-/// Builds 3D `QuadBvh64` static colliders and `OwnedNavMesh3D` directly from placed scene asset
-/// transforms and bounding extents (zero English-substring 2D cylinder heuristics).
+/// Decodes newly-mounted lightweight resident `.10d` asset meshes into `QuadBvh64` via
+/// `register_10d_collider_mesh` -> `append_decoded_10d_mesh` (`Wave 4 MAJOR #1`).
+#[cfg(target_arch = "wasm32")]
+pub(super) fn cook_resident_10d_colliders(w: &World) {
+    let Some(arr) = w.resident_js_assets.as_ref() else {
+        return;
+    };
+    let len = arr.length();
+    if LAST_RESIDENT_10D_LEN.with(|c| c.get() == len) {
+        return;
+    }
+    for idx in 0..len {
+        let item = arr.get(idx);
+        let Some(id) = js_sys::Reflect::get(&item, &"id".into())
+            .ok()
+            .and_then(|v| v.as_string())
+        else {
+            continue;
+        };
+        if id == "habitat-terrain"
+            || id.starts_with("catchment-600m-")
+            || id.starts_with("regional-terrain-")
+            || id.starts_with("regional-water-")
+            || id.starts_with("car-passat-b7--")
+            || id.starts_with("era-vehicle-")
+            || id.starts_with("player-explorer-")
+        {
+            continue;
+        }
+        let Some(p0) = w
+            .scene
+            .assets
+            .iter()
+            .find(|a| a.id == id)
+            .and_then(|a| a.placements.first())
+            .filter(|p| !super::super::instances::is_stowed_scale(p.scale))
+        else {
+            continue;
+        };
+        let Ok(bytes_val) = js_sys::Reflect::get(&item, &"bytes".into()) else {
+            continue;
+        };
+        let Ok(u8_arr) = bytes_val.dyn_into::<js_sys::Uint8Array>() else {
+            continue;
+        };
+        if u8_arr.length() < 64 || u8_arr.length() > 384 * 1024 {
+            continue;
+        }
+        let raw = u8_arr.to_vec();
+        let _ = super::physics::with_world_physics_mut(|phys| {
+            phys.register_10d_collider_mesh(&id, &raw, p0.translation, p0.rotation, p0.scale)
+        });
+    }
+    LAST_RESIDENT_10D_LEN.with(|c| c.set(len));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn cook_resident_10d_colliders(_w: &World) {}
+
+/// Builds 3D `QuadBvh64` static colliders and `OwnedNavMesh3D` centered on the active walker/player
+/// (rebuilding when assets change or player moves `> 12 m`) and cooks registered `.10d` triangles.
 pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
+    let (center_xz, region_opt) = PLAY_BRIDGE.with(|b| {
+        let Ok(br) = b.try_borrow() else {
+            return ([-22.0_f32, 28.0_f32], None);
+        };
+        let c = if br.vehicle.active {
+            [br.vehicle.x as f32, br.vehicle.z as f32]
+        } else {
+            let (wp, ..) = super::super::locomotion::walker_pose();
+            [wp[0] as f32, wp[2] as f32]
+        };
+        (c, br.drive_region.clone())
+    });
+    let cell = ((center_xz[0] / 12.0).floor() as i32, (center_xz[1] / 12.0).floor() as i32);
+
     let mut sig: u64 = (assets.len() as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     for a in assets {
         sig ^= (a.placements.len() as u64).rotate_left(7);
         sig = sig.wrapping_mul(0x0100_0000_01b3);
     }
-    if LAST_OBSTACLE_SYNC_SIG.with(|c| c.get() == sig) {
+    let unchanged = LAST_OBSTACLE_SYNC_SIG.with(|c| c.get() == sig)
+        && LAST_PATCH_CENTER_CELL.with(|c| c.get() == cell);
+    if unchanged {
         return;
     }
 
@@ -334,6 +378,11 @@ pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
         }
         for p in asset.placements.iter().take(64) {
             if super::super::instances::is_stowed_scale(p.scale) {
+                continue;
+            }
+            let dx = (p.translation[0] as f32) - center_xz[0];
+            let dz = (p.translation[2] as f32) - center_xz[1];
+            if dx * dx + dz * dz > 64.0 * 64.0 {
                 continue;
             }
             let sx = p.scale[0].abs().clamp(0.25, 4.0) as f32;
@@ -357,13 +406,6 @@ pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
         }
     }
 
-    let (center_xz, region_opt) = PLAY_BRIDGE.with(|b| {
-        let Ok(br) = b.try_borrow() else {
-            return ([-22.0_f32, 28.0_f32], None);
-        };
-        ([br.vehicle.x as f32, br.vehicle.z as f32], br.drive_region.clone())
-    });
-
     super::physics::with_world_physics_mut(|phys| {
         phys.rebuild_from_boxes_and_terrain(
             center_xz,
@@ -376,6 +418,7 @@ pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
     #[cfg(target_arch = "wasm32")]
     super::physics::publish_physics_telemetry();
     LAST_OBSTACLE_SYNC_SIG.with(|c| c.set(sig));
+    LAST_PATCH_CENTER_CELL.with(|c| c.set(cell));
 }
 
 #[allow(dead_code)]

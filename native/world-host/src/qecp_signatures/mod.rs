@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! QECP Hybrid Post-Quantum Signature Signing & Strict Dual Verification
 //! (`ed25519+ml-dsa-87` and `ed25519+ml-dsa-65`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Enforces strict post-quantum hybrid verification across Webizen World Packs,
 //! Social-Graph World Contributions, and dynamic container admission:
@@ -25,4 +24,8 @@ pub use alg::{
 };
 pub use helpers::{canonical_json_bytes, decode_hex, encode_hex};
 pub use keypair::QecpSigningKeypair;
-pub use verify::{verify_manifest_envelope, verify_qecp_detached, verify_qecp_detached_hex};
+pub use verify::{
+    verify_manifest_envelope, verify_pinned_runtime_identity_envelope, verify_qecp_detached,
+    verify_qecp_detached_hex, TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
+    TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
+};

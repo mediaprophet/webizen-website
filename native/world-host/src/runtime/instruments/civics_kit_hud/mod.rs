@@ -38,7 +38,7 @@ pub const PRICE_HONESTY_LABEL: &str =
 pub use epochs::TimeViewport;
 pub use presets::CivicsArtefactCard;
 pub use state::{
-    build_embed_iframe_html, build_place_uri, current_epoch, open_default_kit_inspector, open_inspector, open_noticeboard,
-    parse_query_param, set_epoch, set_epoch_silent,
-    trigger_copy_place_uri_and_embed,
+    build_embed_iframe_html, build_place_uri, current_epoch, hmc_range_summary_from_federation,
+    open_default_kit_inspector, open_inspector, open_noticeboard, parse_query_param, set_epoch,
+    set_epoch_silent, trigger_copy_place_uri_and_embed,
 };

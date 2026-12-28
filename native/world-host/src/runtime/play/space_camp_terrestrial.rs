@@ -233,6 +233,7 @@ pub(super) fn tick_space_camp_local_enu(
                 let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
                 let (fov_y, _) =
                     super::super::camera_director::resolve_hor_plus_fov(vw, vh, 52.0);
+                let rev_z = w.portal.is_reverse_z_infinite();
                 super::super::camera_director::with_director_mut(|d| {
                     d.record_frame_telemetry(
                         super::super::camera_director::CameraMode::Flight6Dof,
@@ -250,6 +251,8 @@ pub(super) fn tick_space_camp_local_enu(
                         0,
                         0.0,
                         0.0,
+                        0.0,
+                        rev_z,
                     );
                 });
                 super::super::camera_director::apply_pose_with_transition(

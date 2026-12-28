@@ -14,7 +14,7 @@
 <main id="native-world-ui" hidden></main>
 <div id="native-world-status" role="status" aria-live="polite">Loading spatial field model…</div>
 <noscript><p class="no-script">The generated loader needs permission to start the WASM runtime. <a href="/publication/reading.html">Read the publication without scripts.</a></p></noscript>
-<!-- Generated wasm-bindgen loader only. All world logic is VibeScript, Q42, and Rust/WASM. -->
-<script type="module">import init from '/pkg/native-world/webizen_world.js';await init();</script>
+<!-- Pinned QECP + pre-instantiation SHA-256 WASM chunk loader. All world logic is VibeScript, Q42, and Rust/WASM. -->
+<script type="module">import { bootVerifiedCore } from '/world/wasm-chunks.js';await bootVerifiedCore();</script>
 </body>
 </html>

@@ -8,7 +8,6 @@ use super::prelude::*;
 use super::*;
 
 /// Frames an inspected specimen's bounding sphere cleanly via `CameraDirector` on portrait & desktop.
-#[allow(dead_code)]
 pub(crate) fn frame_inspected_specimen(
     w: &mut World,
     center: [f32; 3],
@@ -49,8 +48,8 @@ pub(crate) fn frame_inspected_specimen(
 pub(crate) fn interact_nearest(w: &mut World) -> Result<bool, JsValue> {
     let origin = w.camera.target;
     let uploaded = uploaded_ids(w);
-    let mut best_priority: Option<(f32, String, String)> = None;
-    let mut best_any: Option<(f32, String, String)> = None;
+    let mut best_priority: Option<(f32, String, String, [f32; 3])> = None;
+    let mut best_any: Option<(f32, String, String, [f32; 3])> = None;
 
     for asset in &w.scene.assets {
         if asset.id == "gpu-suffix"
@@ -79,8 +78,8 @@ pub(crate) fn interact_nearest(w: &mut World) -> Result<bool, JsValue> {
 
         let check_pos = |pos: [f32; 3],
                          placement_id: String,
-                         best_priority: &mut Option<(f32, String, String)>,
-                         best_any: &mut Option<(f32, String, String)>| {
+                         best_priority: &mut Option<(f32, String, String, [f32; 3])>,
+                         best_any: &mut Option<(f32, String, String, [f32; 3])>| {
             let dx = pos[0] - origin[0];
             let dy = pos[1] - origin[1];
             let dz = pos[2] - origin[2];
@@ -89,8 +88,8 @@ pub(crate) fn interact_nearest(w: &mut World) -> Result<bool, JsValue> {
                 return;
             }
             let slot = if is_priority { best_priority } else { best_any };
-            if slot.as_ref().map(|(d, _, _)| dist < *d).unwrap_or(true) {
-                *slot = Some((dist, placement_id, asset.id.clone()));
+            if slot.as_ref().map(|(d, ..)| dist < *d).unwrap_or(true) {
+                *slot = Some((dist, placement_id, asset.id.clone(), pos));
             }
         };
 
@@ -117,7 +116,10 @@ pub(crate) fn interact_nearest(w: &mut World) -> Result<bool, JsValue> {
         }
     }
 
-    if let Some((_, placement_id, asset_id)) = best_priority.or(best_any) {
+    if let Some((_, placement_id, asset_id, hit_pos)) = best_priority.or(best_any) {
+        if current_mode() == MovementMode::ObserveOrbit && !is_vehicle_active() {
+            let _ = frame_inspected_specimen(w, hit_pos, 1.35);
+        }
         fill_toolbox(w, &placement_id, &asset_id)?;
         return Ok(true);
     }
@@ -129,6 +131,14 @@ pub(crate) fn interact_nearest(w: &mut World) -> Result<bool, JsValue> {
             .map(|(dist, idx)| (dist, br.placements[idx].clone()))
     });
     if let Some((_, placement_ref)) = nearest_catchment {
+        if current_mode() == MovementMode::ObserveOrbit && !is_vehicle_active() {
+            let p = [
+                placement_ref.pos[0] as f32,
+                placement_ref.pos[1] as f32,
+                placement_ref.pos[2] as f32,
+            ];
+            let _ = frame_inspected_specimen(w, p, 1.5);
+        }
         fill_toolbox(w, &placement_ref.id, &placement_ref.slug)?;
         return Ok(true);
     }

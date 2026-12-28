@@ -218,11 +218,13 @@ fn anatomy_xray_and_device_tier_select_verified_assets() {
         assert_eq!(desc.url, HOMO_SAPIENS_ANATOMY_XRAY_URL);
         assert_eq!(desc.triangle_count, 5_088);
         assert_eq!(desc.bytes, 133_184);
-        assert!(desc.sha256.is_empty());
+        assert_eq!(desc.sha256.len(), 64);
+        assert!(desc.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
     }
-    assert!(ASSET_LOD0.sha256.is_empty());
-    assert!(ASSET_LOD1.sha256.is_empty());
-    assert!(ASSET_LOD2.sha256.is_empty());
+    for desc in [ASSET_LOD0, ASSET_LOD1, ASSET_LOD2, ASSET_ANATOMY_XRAY] {
+        assert_eq!(desc.sha256.len(), 64);
+        assert!(desc.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
+    }
     assert_eq!(
         ASSET_LOD0.with_cartridge_sha256("cartridge-digest-lod0").sha256,
         "cartridge-digest-lod0"

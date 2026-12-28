@@ -83,7 +83,7 @@ impl WorkerAssetBridge {
         }));
 
         let opts = web_sys::WorkerOptions::new();
-        opts.set_type(web_sys::WorkerType::Classic);
+        opts.set_type(web_sys::WorkerType::Module);
         opts.set_name("webizen-asset-worker");
         match web_sys::Worker::new_with_options(WORKER_SCRIPT_URL, &opts) {
             Ok(worker) => {
@@ -306,6 +306,32 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
         });
         match bytes_res {
             Ok(bytes) => {
+                if js_sys::Reflect::get(&data, &"wasmWorkerActive".into())
+                    .ok()
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false)
+                {
+                    if let Some(worker_sha) =
+                        js_sys::Reflect::get(&data, &"workerWasmSha256".into())
+                            .ok()
+                            .and_then(|v| v.as_string())
+                    {
+                        super::super::chunk_loader::record_worker_chunk_verified(&worker_sha);
+                    }
+                    if let Some(win) = web_sys::window() {
+                        if let Ok(stats_obj) =
+                            js_sys::Reflect::get(&win, &"__webizenStreamStats".into())
+                        {
+                            if stats_obj.is_object() {
+                                let _ = js_sys::Reflect::set(
+                                    &stats_obj,
+                                    &"worker_wasm_active".into(),
+                                    &JsValue::TRUE,
+                                );
+                            }
+                        }
+                    }
+                }
                 st.completed += 1;
                 *slot.borrow_mut() = Some(Ok((bytes, url, true)));
             }

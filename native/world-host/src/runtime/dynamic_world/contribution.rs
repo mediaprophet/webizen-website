@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Social-graph WorldContribution schema, QECP hybrid signatures, and container verification.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::types::{
     DynamicContainerKind, MAGIC_10D, MAGIC_Q42, MAGIC_QBDL_HMC, MAX_CONTRIBUTION_BYTES,
@@ -302,15 +301,20 @@ pub fn verify_container_bytes(
             max_bytes
         ));
     }
-    let digest = sha256_hex(bytes);
-    if !expected_sha256.is_empty() && digest != expected_sha256.to_ascii_lowercase() {
+    let expected = crate::runtime::verified_digest::VerifiedSha256::from_hex(expected_sha256)
+        .map_err(|e| {
+            format!(
+                "ENF-07 fail-closed: {} payload requires valid pinned SHA-256 ({e})",
+                kind.as_str()
+            )
+        })?;
+    if !expected.verify_bytes(bytes) {
         return Err(format!(
-            "SHA-256 mismatch for {} payload: got {}, expected {}",
-            kind.as_str(),
-            digest,
-            expected_sha256
+            "SHA-256 mismatch for {} payload",
+            kind.as_str()
         ));
     }
+    let digest = expected.to_hex();
     match kind {
         DynamicContainerKind::TenD => {
             if bytes.len() < 4 || &bytes[..4] != MAGIC_10D {

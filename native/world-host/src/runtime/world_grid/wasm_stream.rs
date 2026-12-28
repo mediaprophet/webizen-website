@@ -88,7 +88,15 @@ pub(crate) async fn boot_world_grid_runtime(
     use qualia_core_db::q42::q42_volume::WasmSliceQ42Reader;
 
     let q42_bytes = super::super::bytes(WORLD_GRID_Q42_URL, 2 * 1024 * 1024).await?;
-    let q42_sha256 = VerifiedSha256::compute(&q42_bytes).to_hex();
+    let expected_q42 = super::super::federation::resolve_in_repo_manifest_digest(
+        "world-grid-suite",
+        WORLD_GRID_Q42_URL,
+    )
+    .ok_or_else(|| super::super::err("ENF-07 fail-closed: missing pinned digest for world-grid-suite.q42"))?;
+    if !expected_q42.verify_bytes(&q42_bytes) {
+        return Err(super::super::err("world-grid-suite.q42 digest mismatch"));
+    }
+    let q42_sha256 = expected_q42.to_hex();
     let reader = WasmSliceQ42Reader::open(&q42_bytes).map_err(|e| super::super::err(e.to_string()))?;
     let q42_quins = reader
         .collect_all_quins()
@@ -111,7 +119,15 @@ pub(crate) async fn boot_world_grid_runtime(
     };
 
     let vibe_bytes = super::super::bytes(WORLD_GRID_VIBE_URL, 512 * 1024).await?;
-    let vibe_sha256 = VerifiedSha256::compute(&vibe_bytes).to_hex();
+    let expected_vibe = super::super::federation::resolve_in_repo_manifest_digest(
+        "environment-resolver",
+        WORLD_GRID_VIBE_URL,
+    )
+    .ok_or_else(|| super::super::err("ENF-07 fail-closed: missing pinned digest for environment-resolver.vibe"))?;
+    if !expected_vibe.verify_bytes(&vibe_bytes) {
+        return Err(super::super::err("environment-resolver.vibe digest mismatch"));
+    }
+    let vibe_sha256 = expected_vibe.to_hex();
     let vibe_src = String::from_utf8(vibe_bytes.clone())
         .map_err(|_| super::super::err("environment-resolver.vibe is not valid UTF-8"))?;
     let (probe_scale_near, probe_scale_clipmap) = {
@@ -209,13 +225,25 @@ pub async fn stream_lazy_requested_morphology_tiles(
     for slug in pending {
         let asset_id = format!("world-grid-neutral--{slug}");
         let url = format!("/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/{slug}.10d");
+        let Some(expected_sha) =
+            VerifiedSha256::from_hex(&super::super::cartridge_expected_sha256(&asset_id))
+                .ok()
+                .or_else(|| super::super::federation::resolve_in_repo_manifest_digest(&asset_id, &url))
+        else {
+            web_sys::console::warn_1(&super::super::err(format!(
+                "ENF-07 fail-closed: refusing unpinned Ring-0 neutral tile {asset_id} (no manifest digest)"
+            )));
+            continue;
+        };
         let Ok(raw) = super::super::bytes(&url, 256 * 1024).await else {
             continue;
         };
-        if super::super::admission::check(&asset_id, &raw).is_err() {
+        if !expected_sha.verify_bytes(&raw)
+            || super::super::admission::check(&asset_id, &raw).is_err()
+        {
             continue;
         }
-        let sha256 = VerifiedSha256::compute(&raw).to_hex();
+        let sha256 = expected_sha.to_hex();
         let placements =
             ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow().placements_for_slug(&slug));
         let asset = super::super::Asset {

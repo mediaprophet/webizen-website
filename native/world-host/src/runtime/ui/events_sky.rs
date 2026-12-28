@@ -368,7 +368,7 @@ pub(in super::super) fn apply_time_of_day_utc(
     cloud_cover_01: f32,
 ) {
     use super::super::instruments::species::{
-        BitemporalStrataClock, evaluate_ephemeris_atmosphere,
+        evaluate_ephemeris_atmosphere_tuned, AtmosphereVibeTuning, BitemporalStrataClock,
     };
     use super::super::plenum_world::{BitemporalEarthClock, with_live_plenum_world};
 
@@ -381,21 +381,27 @@ pub(in super::super) fn apply_time_of_day_utc(
     let alt_m = current_altitude_m(w);
     let mut vibe_evaluated = false;
     let mut eff_cloud = base_cloud;
-    let mut vibe_warmth_bias = 0.0_f32;
-    let mut vibe_exposure_ev: Option<f32> = None;
+    let mut tuning = AtmosphereVibeTuning::default();
     let mut vibe_desc: Option<String> = None;
 
     if alt_m < 10_000.0 {
         if let Some(rec) = eval_ephemeris_vibe(lat_deg, lon_deg, utc_unix_s, base_cloud) {
             vibe_evaluated = true;
             if let Some(turb) = rec["turbidity"].as_f64().filter(|v| v.is_finite()) {
+                tuning.turbidity = Some(turb as f32);
                 eff_cloud = (((turb as f32) - 1.55) / 4.8).clamp(base_cloud * 0.5, 1.0);
             }
+            if let Some(oz) = rec["ozone_du"].as_f64().filter(|v| v.is_finite()) {
+                tuning.ozone_du = Some(oz as f32);
+            }
+            if let Some(hz) = rec["haze_strength"].as_f64().filter(|v| v.is_finite()) {
+                tuning.haze_strength = Some(hz as f32);
+            }
             if let Some(wb) = rec["warmth_bias"].as_f64().filter(|v| v.is_finite()) {
-                vibe_warmth_bias = (wb as f32).clamp(-0.12, 0.16);
+                tuning.warmth_bias = Some((wb as f32).clamp(-0.12, 0.16));
             }
             if let Some(ev) = rec["exposure_ev"].as_f64().filter(|v| v.is_finite()) {
-                vibe_exposure_ev = Some((ev as f32).clamp(-1.5, 1.5));
+                tuning.exposure_ev = Some((ev as f32).clamp(-1.5, 1.5));
             }
             if let Some(d) = rec["description_en_au"].as_str().filter(|s| !s.is_empty()) {
                 vibe_desc = Some(d.to_string());
@@ -404,17 +410,9 @@ pub(in super::super) fn apply_time_of_day_utc(
         }
     }
 
-    let state = evaluate_ephemeris_atmosphere(lat_deg, lon_deg, utc_unix_s, alt_m, eff_cloud);
-    let mut spec = state.lighting;
-    if alt_m < 10_000.0 {
-        if state.ephemeris.solar_elevation_deg >= -6.0 && vibe_warmth_bias.abs() > 1e-4 {
-            spec.clear_color[0] = (spec.clear_color[0] + vibe_warmth_bias as f64 * 0.45).clamp(0.02, 1.0);
-            spec.clear_color[2] = (spec.clear_color[2] - vibe_warmth_bias as f64 * 0.30).clamp(0.05, 1.0);
-        }
-        if let Some(ev) = vibe_exposure_ev {
-            spec.exposure_ev = ev;
-        }
-    }
+    let state = evaluate_ephemeris_atmosphere_tuned(lat_deg, lon_deg, utc_unix_s, alt_m, eff_cloud, tuning);
+    super::super::ethology::update_solar_radiative_context(state.ephemeris.solar_elevation_deg, eff_cloud);
+    let spec = state.lighting;
     let desc = vibe_desc.unwrap_or_else(|| spec.description_en_au.to_string());
     let live_r_over_b = (spec.clear_color[0] / spec.clear_color[2].max(1.0e-4)) as f32;
 

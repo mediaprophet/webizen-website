@@ -2,16 +2,18 @@
 //! Lazy-loaded Webizen GIS WASM chunk (`webizen_gis_bg.wasm`).
 //!
 //! Compiles `locus-geospatial-codecs` with full `pmtiles-brotli`, `pmtiles-zstd`, and
-//! `lidar-laz` codecs alongside `terrain-erosion-solvers` hydrology without inflating
-//! the initial `webizen_world_bg.wasm` boot core.
+//! `lidar-laz` codecs, Cloud Optimized GeoTIFF (COG) IFD/tile-offset validation, and
+//! `terrain-erosion-solvers` hydrology without inflating the `webizen_world_bg.wasm` core.
 
 #![forbid(unsafe_code)]
 
+pub mod cog;
 pub mod decode;
 
 #[cfg(test)]
 mod tests;
 
+pub use cog::{inspect_cog_geotiff_impl, CogGeotiffInspection, CogIfdSummary};
 pub use decode::{
     chunk_capabilities_info, decode_lidar_points_impl, decode_pmtiles_tile_impl,
     solve_dem_hydrology_impl, DemHydrologyResult, GisChunkCapabilities, LidarDecodeResult,
@@ -20,7 +22,7 @@ pub use decode::{
 
 #[cfg(target_arch = "wasm32")]
 mod wasm_api {
-    use super::decode;
+    use super::{cog, decode};
     use serde::Serialize;
     use wasm_bindgen::prelude::*;
 
@@ -50,6 +52,13 @@ mod wasm_api {
         to_js_value(&res)
     }
 
+    /// Inspect a Cloud Optimized GeoTIFF (COG) header, IFD chain, GeoKeys, and tile offsets.
+    #[wasm_bindgen]
+    pub fn inspect_cog_geotiff(raw: &[u8]) -> Result<JsValue, JsValue> {
+        let res = cog::inspect_cog_geotiff_impl(raw).map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
     /// Solve DEM priority-flood conditioning, D8 flow accumulation, and lacustrine lake fill.
     #[wasm_bindgen]
     pub fn solve_dem_hydrology(
@@ -72,5 +81,6 @@ mod wasm_api {
 
 #[cfg(target_arch = "wasm32")]
 pub use wasm_api::{
-    chunk_capabilities, decode_lidar_points, decode_pmtiles_tile, solve_dem_hydrology,
+    chunk_capabilities, decode_lidar_points, decode_pmtiles_tile, inspect_cog_geotiff,
+    solve_dem_hydrology,
 };

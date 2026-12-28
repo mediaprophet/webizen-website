@@ -296,3 +296,31 @@ fn navmesh_funnel_string_pulling_and_xpbd_body_settle_on_quad_bvh64() {
         "XPBD dynamic sphere should settle at radius 0.4 m on QuadBvh64 floor, got y={settled_y}"
     );
 }
+
+#[test]
+fn static_bvh_accessor_dynamic_bvh_depenetration_and_idle_xpbd_stepping() {
+    let mut live = LivePhysicsWorld::default();
+    live.rebuild_from_boxes_and_terrain([0.0, 0.0], 16.0, &[], |_x, _z| 0.0, 42);
+    assert!(live.colliders.static_view().is_some());
+    let steps = live.step_world_physics_idle(1.0 / 32.0);
+    assert_eq!(steps, 2);
+    assert!(live.telemetry_snapshot().total_substeps >= 2);
+
+    // Capsule placed overlapping a vehicle cuboid in `dynamic_bvh` must depenetrate horizontally.
+    let hull = (
+        ColliderShape3D::Cuboid {
+            half_extents: [1.0, 0.9, 2.2],
+        },
+        [0.0_f32, 0.9, 0.0],
+        [1.0_f32, 0.0, 0.0, 0.0],
+    );
+    let (resolved, _vel, hits, _stepped) =
+        live.resolve_body_slide_3d([0.95, 0.0, 0.0], [-1.0, 0.0], 0.36, 1.76, 0.0, &[hull]);
+    assert!(hits >= 1, "dynamic_bvh cuboid overlap must register hit");
+    assert!(
+        resolved[0] > 1.25,
+        "dynamic_bvh depenetration must push capsule outside cuboid x=1.0+0.36, got x={}",
+        resolved[0]
+    );
+}
+

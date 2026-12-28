@@ -118,6 +118,15 @@ pub(crate) fn nearest_placement_for_slug(slug: &str) -> Option<[f32; 3]> {
     })
 }
 
+pub(super) fn lookup_species_entry_and_pos(slug: &str) -> Option<(SpeciesCatalogEntry, [f32; 3])> {
+    FIELD_GUIDE.with(|fg| {
+        let st = fg.borrow();
+        let entry = st.entries.iter().find(|e| e.slug == slug)?.clone();
+        let pos = st.placements.iter().find(|(s, ..)| s == slug).map(|(_, _, _, p)| *p).unwrap_or([0.0; 3]);
+        Some((entry, pos))
+    })
+}
+
 pub(crate) fn current_time_of_day() -> TimeOfDayPreset {
     FIELD_GUIDE.with(|fg| fg.borrow().time_of_day)
 }

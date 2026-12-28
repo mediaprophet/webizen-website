@@ -1,6 +1,5 @@
-//! Same-origin HTTP fetch helpers and mirror URL resolution for `webizen-world-host`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Same-origin & QECP-signed federated mirror HTTP fetch helpers for `webizen-world-host`.
 
 use super::*;
 
@@ -62,7 +61,10 @@ fn configured_asset_mirrors() -> Vec<String> {
     let attr = web_sys::window()
         .and_then(|w| w.document())
         .and_then(|d| d.get_element_by_id("native-world"))
-        .and_then(|el| el.get_attribute("data-asset-mirror"))
+        .and_then(|el| {
+            el.get_attribute("data-asset-mirror")
+                .or_else(|| el.get_attribute("data-asset-cdn"))
+        })
         .unwrap_or_default();
     let allow_http = is_local_dev_host() || is_http_page_context();
     attr.split(',')
@@ -72,79 +74,79 @@ fn configured_asset_mirrors() -> Vec<String> {
         .collect()
 }
 
+/// Resolve ordered candidate fetch URLs via `runtime::federation` (`SignedMirrorDirectory` +
+/// `qualia-qdnf` routing + `MirrorHealthTracker`) with zero hardcoded GitHub org rewrites.
 pub(crate) fn candidate_fetch_urls(raw_path: &str) -> Vec<String> {
     let norm = admission::normalize_qualia_or_http_logical_url(raw_path);
     let path = norm.as_str();
-    let local_url = resolve_fetch_url(path);
-    let mut remote_urls: Vec<String> = Vec::new();
-    if path.starts_with("/intenteco/")
+    let is_federated_ns = path.starts_with("/intenteco/")
         || path.starts_with("/poiesis/")
         || path.starts_with("/humancentrichealth/")
-    {
-        for mirror in configured_asset_mirrors() {
-            remote_urls.push(format!("{mirror}{path}"));
-        }
+        || raw_path.starts_with("qualia://")
+        || raw_path.starts_with("q42s://")
+        || raw_path.starts_with("webizen://")
+        || raw_path.starts_with("solid://");
+    if !is_federated_ns {
+        return vec![resolve_fetch_url(path)];
     }
-    if let Some(rest) = path.strip_prefix("/intenteco/") {
-        if let Some((slug, sub)) = rest.split_once('/') {
-            if !slug.is_empty() && !sub.is_empty() {
-                remote_urls.push(format!(
-                    "https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}"
-                ));
-            }
-        }
-    } else if let Some(rest) = path.strip_prefix("/poiesis/") {
-        if let Some((slug, sub)) = rest.split_once('/') {
-            if !slug.is_empty() && !sub.is_empty() {
-                remote_urls.push(format!(
-                    "https://raw.githubusercontent.com/qualia-poiesis/{slug}/main/{sub}"
-                ));
-            }
-        }
-    } else if let Some(rest) = path.strip_prefix("/humancentrichealth/") {
-        if let Some((slug, sub)) = rest.split_once('/') {
-            if !slug.is_empty() && !sub.is_empty() {
-                remote_urls.push(format!(
-                    "https://raw.githubusercontent.com/humancentrichealth/{slug}/main/{sub}"
-                ));
-            }
-        }
-    } else if let Some(sub) = path.strip_prefix("/data/ewm/history-exhibit-01/assets/") {
-        if !sub.is_empty() {
-            remote_urls.push(format!(
-                "https://raw.githubusercontent.com/WebCivics/australian-history/main/exhibits/beyond_the_limits_lhotsky_mcfarlane/assets/{sub}"
-            ));
-        }
+    let overrides = configured_asset_mirrors();
+    let prefer_local = is_local_dev_host() || overrides.is_empty();
+    let mut urls: Vec<String> = Vec::new();
+    let mut cands = federation::resolve_federated_candidates(raw_path, &overrides, prefer_local);
+    if is_local_dev_host() && overrides.is_empty() {
+        cands.retain(|(_, u)| u.starts_with('/'));
     }
-    let mut urls = Vec::with_capacity(remote_urls.len() + 1);
-    if !remote_urls.is_empty() {
-        if is_local_dev_host() {
-            urls.push(local_url);
-            urls.extend(remote_urls);
+    for (_, cand) in cands {
+        let materialized = if cand.starts_with('/') {
+            resolve_fetch_url(&cand)
         } else {
-            urls.extend(remote_urls);
-            urls.push(local_url);
+            cand
+        };
+        if !urls.iter().any(|u| u == &materialized) {
+            urls.push(materialized);
         }
-    } else {
-        urls.push(local_url);
+    }
+    if urls.is_empty() {
+        urls.push(resolve_fetch_url(path));
     }
     urls
 }
 
 pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsValue> {
+    federation::publish_federation_telemetry();
     let norm = admission::normalize_qualia_or_http_logical_url(raw_path);
     let path = norm.as_str();
     same_origin(path)?;
-    let candidates = candidate_fetch_urls(path);
+    let overrides = configured_asset_mirrors();
+    let prefer_local = is_local_dev_host() || overrides.is_empty();
+    let candidates: Vec<(String, String)> = if path.starts_with("/intenteco/")
+        || path.starts_with("/poiesis/")
+        || path.starts_with("/humancentrichealth/")
+    {
+        let mut cands = federation::resolve_federated_candidates(raw_path, &overrides, prefer_local);
+        if is_local_dev_host() && overrides.is_empty() {
+            cands.retain(|(_, u)| u.starts_with('/'));
+        }
+        cands
+            .into_iter()
+            .map(|(mid, u)| {
+                let resolved = if u.starts_with('/') { resolve_fetch_url(&u) } else { u };
+                (mid, resolved)
+            })
+            .collect()
+    } else {
+        vec![("same-origin-edge".into(), resolve_fetch_url(path))]
+    };
+
     let win = web_sys::window().ok_or_else(|| err("No browser window"))?;
     let mut last_status: u16 = 0;
-    for fetch_url in &candidates {
+    for (idx, (mirror_id, fetch_url)) in candidates.iter().enumerate() {
         let revalidate_same_origin = fetch_url.starts_with('/')
             && (fetch_url.ends_with(".q42")
                 || fetch_url.ends_with(".q42.yaml")
                 || fetch_url.ends_with(".vibe")
                 || fetch_url.ends_with(".cborld"));
-        let needs_cors = fetch_url.starts_with("https://");
+        let needs_cors = fetch_url.starts_with("https://") || fetch_url.starts_with("http://");
         let fetch_promise = if revalidate_same_origin || needs_cors {
             let init = web_sys::RequestInit::new();
             if revalidate_same_origin {
@@ -162,6 +164,9 @@ pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsVal
             win.fetch_with_str(fetch_url)
         };
         let Ok(resp_val) = JsFuture::from(fetch_promise).await else {
+            if idx + 1 < candidates.len() {
+                federation::mark_federated_mirror_degraded(mirror_id);
+            }
             continue;
         };
         let Ok(response) = resp_val.dyn_into::<web_sys::Response>() else {
@@ -169,6 +174,9 @@ pub(super) async fn bytes(raw_path: &str, limit: usize) -> Result<Vec<u8>, JsVal
         };
         if !response.ok() {
             last_status = response.status();
+            if idx + 1 < candidates.len() {
+                federation::mark_federated_mirror_degraded(mirror_id);
+            }
             continue;
         }
         let ab = JsFuture::from(response.array_buffer()?).await?;

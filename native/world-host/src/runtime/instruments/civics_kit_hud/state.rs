@@ -196,7 +196,8 @@ pub fn build_place_uri(manifold: &str, zone: &str, epoch: TimeViewport) -> Strin
     format!("qualia://spatial/webizen/{m}/{z}?epoch={}", epoch.as_slug())
 }
 
-/// Standard browser-accessible HTTP/HTTPS Place URL (`<origin>/p/<region>/<zone>/?epoch=<epoch>`).
+/// Standard browser-accessible HTTP/HTTPS Place URL routed to live `/cotter/`, `/lab/`,
+/// or `/?realm=...` entrypoints (replacing pruned per-zone `/p/...` HTML clones).
 pub fn build_place_http_url(
     origin: &str,
     manifold: &str,
@@ -210,37 +211,37 @@ pub fn build_place_http_url(
         base
     };
     let raw_m = sanitize_path_segment(manifold, "cotter-corridor");
-    let region = match raw_m.as_str() {
-        "m1" => "cotter-corridor",
-        "m2" => "field-studio",
-        "m3" => "heliosphere",
-        other => other,
-    };
     let z = sanitize_path_segment(zone, "community-grounds");
-    format!("{base}/p/{region}/{z}/?epoch={}", epoch.as_slug())
+    match raw_m.as_str() {
+        "m1" | "cotter-corridor" | "cotter" => {
+            format!("{base}/cotter/?zone={z}&epoch={}", epoch.as_slug())
+        }
+        "m2" | "field-studio" => {
+            format!("{base}/?realm=field-studio-camp&zone={z}&epoch={}", epoch.as_slug())
+        }
+        "m0" | "m3" | "heliosphere" => {
+            format!("{base}/?realm=heliosphere-tour&zone={z}&epoch={}", epoch.as_slug())
+        }
+        "lab" | "laboratory" => {
+            format!("{base}/lab/?zone={z}&epoch={}", epoch.as_slug())
+        }
+        other => {
+            format!("{base}/?realm={other}&zone={z}&epoch={}", epoch.as_slug())
+        }
+    }
 }
 
-/// Standard `dev.civics.au` credentialless iframe embed snippet.
+/// Standard `dev.civics.au` credentialless iframe embed snippet routed to live entrypoints.
 pub fn build_embed_iframe_html(
     origin: &str,
     manifold: &str,
     zone: &str,
     epoch: TimeViewport,
 ) -> String {
-    let base = origin.trim().trim_end_matches('/');
-    let base = if base.is_empty() {
-        "https://webizen.au"
-    } else {
-        base
-    };
-    let m = sanitize_path_segment(manifold, "m1");
-    let z = sanitize_path_segment(zone, "community-grounds");
+    let url = build_place_http_url(origin, manifold, zone, epoch);
     format!(
-        r#"<iframe src="{}/p/{}/{}/?epoch={}&embed=1" credentialless width="100%" height="560" style="border:0;border-radius:12px" allow="fullscreen"></iframe>"#,
-        esc_html(base),
-        esc_html(&m),
-        esc_html(&z),
-        epoch.as_slug(),
+        r#"<iframe src="{url}&amp;embed=1" credentialless width="100%" height="560" style="border:0;border-radius:12px" allow="fullscreen"></iframe>"#,
+        url = esc_html(&url),
     )
 }
 

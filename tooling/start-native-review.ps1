@@ -6,11 +6,11 @@ $ErrorActionPreference = 'Stop'
 $reviewRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $reviewLogs = Join-Path $reviewRoot 'evidence/aaa-server'
 New-Item -ItemType Directory -Path $reviewLogs -Force | Out-Null
-$reviewUrl = "http://127.0.0.1:$Port/aaa-proof.html"
+$reviewUrl = "http://127.0.0.1:$Port/"
 $reviewListener = [System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object Port -eq $Port
 if ($reviewListener) { try {
     $response = Invoke-WebRequest -Uri $reviewUrl -TimeoutSec 2
-    if ($response.StatusCode -eq 200 -and $response.Content.Contains('data-scene="/production/aaa-proof/scene.json"')) {
+    if ($response.StatusCode -eq 200 -and $response.Content.Contains('data-boot-vibe="/realms/public-field-atlas.vibe"')) {
         $capabilities = Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/capabilities" -TimeoutSec 15
         if (-not $capabilities.morphisms) { throw 'Listener does not expose the native Synth capabilities.' }
         Write-Output "Native Synth review is already available: $reviewUrl"

@@ -369,6 +369,41 @@ def _inspect_field_sidecar_txvr(sidecar: bytes) -> int:
     return _verify_txvr_records_slice(payload)
 
 
+def _verify_inner_holo_payload(payload: bytes) -> tuple[bool, list[str]]:
+    """Validate 64-byte `HolographicPhaseHeader` (`HOLO` v1) magic, bounds, `header_crc32c`, and `payload_crc32c`."""
+    if len(payload) < 64:
+        return False, ["HOLO_payload_too_short"]
+    if payload[:4] != b"HOLO":
+        return False, ["invalid_HOLO_magic"]
+    ver, _flags, seg_cnt, wf_cnt, _max_harm, max_steps, _lut_idx, _lens_kind = struct.unpack_from(
+        "<4H4B", payload, 4
+    )
+    errs: list[str] = []
+    if ver != 1:
+        errs.append(f"unsupported_HOLO_version:{ver}")
+    if seg_cnt > 4096 or wf_cnt > 1024:
+        errs.append("HOLO_segment_or_wavefield_limit_exceeded")
+        return False, errs
+    if max_steps == 0 or max_steps > 32:
+        errs.append(f"invalid_HOLO_raymarch_steps:{max_steps}")
+    aabb_min = struct.unpack_from("<3f", payload, 16)
+    aabb_max = struct.unpack_from("<3f", payload, 28)
+    for axis in range(3):
+        if not math.isfinite(aabb_min[axis]) or not math.isfinite(aabb_max[axis]) or aabb_min[axis] > aabb_max[axis]:
+            errs.append("invalid_HOLO_aabb_bounds")
+            break
+    expected_len = 64 + (seg_cnt + wf_cnt) * 64
+    if len(payload) != expected_len:
+        errs.append(f"invalid_HOLO_payload_length:expected={expected_len},got={len(payload)}")
+        return False, errs
+    stored_payload_crc, stored_header_crc = struct.unpack_from("<2I", payload, 56)
+    if crc32c(payload[:60]) != stored_header_crc:
+        errs.append("invalid_HOLO_header_crc32c")
+    if crc32c(payload[64:expected_len]) != stored_payload_crc:
+        errs.append("invalid_HOLO_payload_crc32c")
+    return len(errs) == 0, errs
+
+
 def inspect_10d_bytes(
     data: bytes,
     *,
@@ -480,8 +515,15 @@ def inspect_10d_bytes(
                             violations.append(f"MID2_field_out_of_bounds:kind={f_kind:#06x}")
                             continue
                     if f_kind == FIELD_KIND_HOLO:
-                        if p_sec != 0 and p_len > 0:
-                            has_holo = True
+                        if p_sec == 0 or p_len == 0:
+                            violations.append("empty_HOLO_0x0306_payload")
+                        else:
+                            holo_slice = sections_by_type[p_sec][p_off : p_off + p_len]
+                            holo_ok, holo_errs = _verify_inner_holo_payload(holo_slice)
+                            if holo_ok:
+                                has_holo = True
+                            else:
+                                violations.extend(holo_errs)
                     elif f_kind == FIELD_KIND_AREF:
                         has_aref = True
                     elif f_kind == FIELD_KIND_IOVR:
@@ -1356,8 +1398,21 @@ def _build_mid2_section(field_kinds: list[tuple[int, int, int, int]]) -> bytes:
     return bytes(buf)
 
 
-def _build_txvr_sidecar(tex_digest: bytes, include_txvr: bool = True) -> bytes:
-    base = bytearray(b"HOLO" + b"\x00" * 60)
+def _build_txvr_sidecar(
+    tex_digest: bytes, include_txvr: bool = True, corrupt_holo_crc: bool = False
+) -> bytes:
+    seg = b"\x01" * 64
+    pay_crc = crc32c(seg)
+    holo_hdr = bytearray(64)
+    holo_hdr[:4] = b"HOLO"
+    struct.pack_into("<4H4B", holo_hdr, 4, 1, 0, 1, 0, 4, 32, 0, 0)
+    struct.pack_into("<6f", holo_hdr, 16, -1.0, -1.0, -1.0, 1.0, 1.0, 1.0)
+    struct.pack_into("<I", holo_hdr, 56, pay_crc)
+    hdr_crc = crc32c(bytes(holo_hdr[:60]))
+    if corrupt_holo_crc:
+        hdr_crc ^= 0xDEADBEEF
+    struct.pack_into("<I", holo_hdr, 60, hdr_crc)
+    base = bytearray(bytes(holo_hdr) + seg)
     if not include_txvr:
         return bytes(base)
     while len(base) % 16 != 0:
@@ -1400,12 +1455,17 @@ def _build_mat5_section(tex_digest: bytes | None) -> bytes:
 def _build_test_10d(
     *,
     include_holo: bool = True,
+    corrupt_holo_crc: bool = False,
     tex_digest: bytes | None = None,
     include_txvr: bool = True,
     include_skl2: bool = False,
 ) -> bytes:
-    sidecar = _build_txvr_sidecar(tex_digest or (b"\x22" * 32), include_txvr=include_txvr)
-    mid2_fields = [(1, FIELD_KIND_HOLO if include_holo else 0x0001, SEC_FIELD_SIDECAR, 64)]
+    sidecar = _build_txvr_sidecar(
+        tex_digest or (b"\x22" * 32),
+        include_txvr=include_txvr,
+        corrupt_holo_crc=corrupt_holo_crc,
+    )
+    mid2_fields = [(1, FIELD_KIND_HOLO if include_holo else 0x0001, SEC_FIELD_SIDECAR, 128)]
     secs: list[tuple[int, int, int, int, bytes]] = [
         (SEC_FIELD_SIDECAR, 2, 0, 0, sidecar),
         (SEC_MATERIALS, 3, 0, 0, _build_mat5_section(tex_digest)),
@@ -1507,7 +1567,7 @@ def run_self_test(website_root: Path) -> int:
         expect_true(r_bad_10d_crc.returncode != 0, "Corrupted .10d CRC-32C must exit non-zero")
         expect_true("invalid_10d_crc32c" in (r_bad_10d_crc.stdout + r_bad_10d_crc.stderr), "Expected invalid_10d_crc32c")
 
-        # 5. Negative Tamper C: Missing HOLO 0x0306 (re-sealed with valid CRC!) -> MUST exit non-zero.
+        # 5. Negative Tamper C: Missing HOLO 0x0306 AND inner HOLO header_crc32c tamper -> MUST exit non-zero.
         no_holo_path = tmp / "missing-holo.10d"
         no_holo_path.write_bytes(_build_test_10d(include_holo=False, tex_digest=None))
         r_no_holo = subprocess.run(
@@ -1517,6 +1577,21 @@ def run_self_test(website_root: Path) -> int:
         )
         expect_true(r_no_holo.returncode != 0, "Missing HOLO 0x0306 must exit non-zero")
         expect_true("missing_HOLO_0x0306" in (r_no_holo.stdout + r_no_holo.stderr), "Expected missing_HOLO_0x0306")
+
+        bad_holo_crc_path = tmp / "bad-inner-holo-crc.10d"
+        bad_holo_crc_path.write_bytes(
+            _build_test_10d(include_holo=True, corrupt_holo_crc=True, tex_digest=None)
+        )
+        r_bad_holo_crc = subprocess.run(
+            [sys.executable, str(script_path), "--inspect-file", str(bad_holo_crc_path)],
+            capture_output=True,
+            text=True,
+        )
+        expect_true(r_bad_holo_crc.returncode != 0, "Corrupted inner HOLO header_crc32c must exit non-zero")
+        expect_true(
+            "invalid_HOLO_header_crc32c" in (r_bad_holo_crc.stdout + r_bad_holo_crc.stderr),
+            "Expected invalid_HOLO_header_crc32c",
+        )
 
         # 6. Negative Tamper D: Missing TXVR 0x0412 on textured .10d (valid CRC) -> MUST exit non-zero.
         no_txvr_path = tmp / "missing-txvr.10d"

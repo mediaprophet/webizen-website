@@ -16,43 +16,52 @@ pub(crate) fn drive_position() -> [f64; 2] {
 }
 
 pub(super) fn apply_vehicle_camera(w: &mut World, rig: &VehicleRig) {
-    let now_ms = super::super::now();
-    let real_dt = if w.last_frame > 0.0 && now_ms > w.last_frame {
-        ((now_ms - w.last_frame) * 0.001).clamp(0.001, 0.05)
-    } else {
-        super::physics::FIXED_DT_S
-    };
+    let real_dt = super::super::camera_director::last_frame_dt_s();
     apply_vehicle_camera_dt(w, rig, real_dt);
 }
 
 pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64) {
+    let eff_dt = if dt_s.is_finite() && dt_s > 0.001 {
+        dt_s.clamp(0.001, 0.1)
+    } else {
+        super::super::camera_director::last_frame_dt_s()
+    };
     let obstacles = active_camera_obstacles_3d();
-    let (frame, orbit_yaw_off, orbit_pitch_off) = PLAY_BRIDGE.with(|b| {
+    // Pass `&[]` obstacles to `GtaChaseCamera` so `CameraDirector::resolve_spring_arm_once`
+    // is the SINGLE authoritative 5-ray occlusion solver (zero legacy double occlusion!).
+    let (frame, orbit_yaw_off, orbit_pitch_off, region_opt) = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         let throttle = combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal).throttle;
-        let frame = if let Some(region) = br.drive_region.clone() {
+        let region_opt = br.drive_region.clone();
+        let frame = if let Some(region) = region_opt.clone() {
             br.vehicle_camera.step_for_rig_with_obstacles(
                 rig,
                 throttle,
-                dt_s,
-                &obstacles,
+                eff_dt,
+                &[],
                 |x, z| region.height(x, z),
             )
         } else {
             br.vehicle_camera.step_for_rig_with_obstacles(
                 rig,
                 throttle,
-                dt_s,
-                &obstacles,
+                eff_dt,
+                &[],
                 |x, z| live_ground_at(x, z, None),
             )
         };
-        (frame, frame.orbit_yaw_offset_rad, frame.orbit_pitch_offset_rad)
+        (
+            frame,
+            frame.orbit_yaw_offset_rad,
+            frame.orbit_pitch_offset_rad,
+            region_opt,
+        )
     });
 
     let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
     let (hor_plus_fov, _) =
         super::super::camera_director::resolve_hor_plus_fov(vw, vh, frame.fov_deg);
+    let rev_z = w.portal.is_reverse_z_infinite();
 
     w.camera.yaw = frame.pose.yaw;
     w.camera.pitch = frame.pose.pitch;
@@ -90,6 +99,8 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
                 orbit_yaw_off,
                 orbit_pitch_off,
             );
+        w.portal.set_camera_near_plane(0.04);
+        w.portal.set_camera_far_plane(250_000.0);
         super::super::camera_director::with_director_mut(|d| {
             d.record_frame_telemetry(
                 dir_mode,
@@ -105,8 +116,10 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
                 250_000.0,
                 false,
                 0,
+                0.0,
                 lag_m,
                 0.0,
+                rev_z,
             );
         });
         super::super::camera_director::apply_pose_with_transition(
@@ -118,7 +131,31 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
             0.04,
             w.reduced,
         );
-    } else if let Some((eye, quat)) = frame.pose_6dof {
+    } else {
+        // Exterior `VehicleChase` / `VehicleWideTow`: single 5-ray `CameraDirector` spring arm!
+        let arm = super::super::camera_director::resolve_spring_arm_once(
+            w.camera.target,
+            w.camera.yaw,
+            w.camera.pitch,
+            w.camera.zoom,
+            0.55,
+            w.reduced,
+            &obstacles,
+            |orig, ray_dir, max_t| {
+                super::physics::raycast_world_bvh(orig, ray_dir, max_t).map(|(_, toi, _)| toi)
+            },
+            |gx, gz| live_ground_at(gx, gz, region_opt.as_deref()),
+        );
+        w.camera.zoom = arm.distance_m;
+        w.goal.zoom = arm.distance_m;
+        w.portal.set_camera_near_plane(0.05);
+        w.portal.set_camera_far_plane(250_000.0);
+        let (eye, quat) = super::super::camera_director::orbit_camera_to_pose_6dof(
+            w.camera.target,
+            w.camera.yaw,
+            w.camera.pitch,
+            arm.distance_m,
+        );
         super::super::camera_director::with_director_mut(|d| {
             d.record_frame_telemetry(
                 dir_mode,
@@ -126,16 +163,18 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
                 quat,
                 w.camera.yaw,
                 w.camera.pitch,
-                w.camera.zoom,
+                arm.distance_m,
                 hor_plus_fov,
                 vw,
                 vh,
                 0.05,
                 250_000.0,
-                frame.ground_clamped,
-                if frame.ground_clamped { 1 } else { 0 },
+                arm.occluded,
+                arm.hit_ray_count,
+                arm.pitch_whip_rad,
                 0.0,
-                w.camera.zoom,
+                arm.distance_m,
+                rev_z,
             );
         });
         super::super::camera_director::apply_pose_with_transition(
@@ -147,25 +186,6 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
             0.05,
             w.reduced,
         );
-    } else {
-        let _ = set_camera(w);
-        if super::super::camera_director::is_transition_active() {
-            let (eye, quat) = super::super::camera_director::orbit_camera_to_pose_6dof(
-                w.camera.target,
-                w.camera.yaw,
-                w.camera.pitch,
-                w.camera.zoom,
-            );
-            super::super::camera_director::apply_pose_with_transition(
-                &mut w.portal,
-                w.last_frame,
-                eye,
-                quat,
-                hor_plus_fov,
-                0.05,
-                w.reduced,
-            );
-        }
     }
 }
 

@@ -1,14 +1,57 @@
-//! Strict fail-closed QECP dual signature verification (`Ed25519` AND `ML-DSA-87`/`65`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Strict fail-closed QECP dual signature verification (`Ed25519` AND `ML-DSA-87`/`65`)
+//! with pinned runtime-identity trust anchors.
 
-use super::alg::{QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN};
-use super::helpers::{build_domain_digest, build_ed25519_preimage, decode_hex, validate_context};
+use super::alg::{
+    QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN,
+    QECP_CTX_RUNTIME_IDENTITY,
+};
+use super::helpers::{
+    build_domain_digest, build_ed25519_preimage, decode_hex, encode_hex, validate_context,
+};
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey};
 use ml_dsa::{
     EncodedSignature, EncodedVerifyingKey, MlDsa65, MlDsa87, Signature as MlDsaSignature,
     VerifyingKey as MlDsaVerifyingKey,
 };
+use sha2::{Digest, Sha256};
+
+const DEFAULT_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX: &str =
+    "4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe483";
+const DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256: &str =
+    "16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334";
+
+/// Pinned Ed25519 public key (32 bytes hex) trusted to sign `runtime-identity.q42.yaml`.
+/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` may override at compile time via
+/// `WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX`.
+pub const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX: &str =
+    match option_env!("WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX") {
+        Some(v) => v,
+        None => DEFAULT_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
+    };
+
+/// Pinned SHA-256 digest (hex) of the 2592-byte ML-DSA-87 public key trusted for `runtime-identity.q42.yaml`.
+/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` may override at compile time via
+/// `WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256`.
+pub const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256: &str =
+    match option_env!("WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256") {
+        Some(v) => v,
+        None => DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
+    };
+
+fn ct_eq_ascii_hex(a: &str, b: &str) -> bool {
+    let ab = a.trim().as_bytes();
+    let bb = b.trim().as_bytes();
+    if ab.len() != bb.len() || ab.is_empty() {
+        return false;
+    }
+    ab.iter()
+        .zip(bb.iter())
+        .fold(0u8, |acc, (&x, &y)| {
+            acc | (x.to_ascii_lowercase() ^ y.to_ascii_lowercase())
+        })
+        == 0
+}
 
 /// Strictly verify BOTH the Ed25519 signature AND the ML-DSA-87 / ML-DSA-65 signature
 /// over `payload` under domain separation context `ctx`.
@@ -131,4 +174,45 @@ pub fn verify_manifest_envelope(
         &envelope.public_key_hex,
         &envelope.signature_hex,
     )
+}
+
+/// Verify a `runtime-identity.q42.yaml` `QecpManifestEnvelope` against BOTH the pinned
+/// `TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX` and `TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256`
+/// trust anchors, rejecting arbitrary attacker-self-signed public keys fail-closed.
+pub fn verify_pinned_runtime_identity_envelope(
+    envelope: &QecpManifestEnvelope,
+    payload: &[u8],
+) -> Result<QecpSignatureAlg, String> {
+    let alg = QecpSignatureAlg::parse(&envelope.signature_alg)?;
+    if alg != QecpSignatureAlg::Ed25519MlDsa87 {
+        return Err(format!(
+            "Refused runtime-identity signature_alg '{}': pinned hybrid 'ed25519+ml-dsa-87' required",
+            envelope.signature_alg
+        ));
+    }
+    let pk_bytes = decode_hex(&envelope.public_key_hex)
+        .map_err(|e| format!("Invalid QECP public_key_hex: {e}"))?;
+    if pk_bytes.len() != alg.combined_pk_len() {
+        return Err(format!(
+            "Invalid runtime-identity public key length: got {}, expected {}",
+            pk_bytes.len(),
+            alg.combined_pk_len()
+        ));
+    }
+    let (ed_pk, ml_pk) = pk_bytes.split_at(ED25519_PK_LEN);
+    let ed_pk_hex = encode_hex(ed_pk);
+    if !ct_eq_ascii_hex(&ed_pk_hex, TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX) {
+        return Err(
+            "Refused untrusted QECP runtime-identity Ed25519 public key (pin mismatch; fail-closed)"
+                .to_string(),
+        );
+    }
+    let ml_pk_sha = encode_hex(Sha256::digest(ml_pk).as_slice());
+    if !ct_eq_ascii_hex(&ml_pk_sha, TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256) {
+        return Err(
+            "Refused untrusted QECP runtime-identity ML-DSA-87 public key (pin mismatch; fail-closed)"
+                .to_string(),
+        );
+    }
+    verify_manifest_envelope(envelope, QECP_CTX_RUNTIME_IDENTITY, payload)
 }

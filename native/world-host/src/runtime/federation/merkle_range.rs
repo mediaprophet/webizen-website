@@ -2,8 +2,6 @@
 //! 4 KiB-aligned `hmc-kit` Merkle-verified HTTP Range header, footer, and chunk proof verification
 //! (`REQ-ASSET-02`, `SOTA-14A`).
 
-#![allow(dead_code)]
-
 use anvil_core::hmc_streaming::{AnvilHmcTierBudget, HmcStreamingError};
 use anvil_core::maturity_gate::MaturityGateError;
 use anvil_core::p64_residency::ResidencyError;

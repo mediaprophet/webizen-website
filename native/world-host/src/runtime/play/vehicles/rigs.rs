@@ -341,3 +341,77 @@ pub fn apply_gentle_deflection(veh: &mut LandVehicle6Dof, away_xz: [f32; 2], str
     veh.linear_velocity[0] += nx * nudge;
     veh.linear_velocity[2] += nz * nudge;
 }
+
+/// Copies the stepped 64 Hz `LandVehicle6Dof`, `WheelChildTransform`, `ArticulatedTrailerState`,
+/// and `drive-simulation.vibe` thermal telemetry onto `VehicleRig`.
+#[allow(clippy::too_many_arguments)]
+pub fn sync_vehicle_state_to_legacy_rig(
+    veh: &LandVehicle6Dof,
+    wheels: &[WheelChildTransform; 4],
+    trailer: &super::towing_hitch::ArticulatedTrailerState,
+    active: bool,
+    coolant_c: f64,
+    oil_c: f64,
+    thermal_load: f64,
+    thermal_warning: bool,
+    rig: &mut webizen_kinematics::vehicle::VehicleRig,
+    input: webizen_kinematics::vehicle::VehicleInput,
+) {
+    use webizen_kinematics::vehicle::Gear;
+    let (pos, yaw, pitch, roll) = extract_world_pose_ypr(veh);
+    let spd = veh.forward_speed() as f64;
+    rig.x = pos[0];
+    rig.y = pos[1];
+    rig.z = pos[2];
+    rig.vx = veh.linear_velocity[0] as f64;
+    rig.vy = veh.linear_velocity[1] as f64;
+    rig.vz = veh.linear_velocity[2] as f64;
+    rig.yaw = yaw;
+    rig.yaw_rate = veh.angular_velocity[1] as f64;
+    rig.pitch_rad = pitch;
+    rig.roll_rad = roll;
+    rig.steer_rad = veh.steering_angle as f64;
+    rig.speed_mps = spd;
+    rig.brake_lights_on = input.brake > 0.08 || input.handbrake;
+    rig.reverse_lights_on = spd < -0.15;
+    rig.gear = if !active || (input.handbrake && spd.abs() < 0.1) {
+        Gear::Park
+    } else if spd < -0.15 {
+        Gear::Reverse
+    } else if spd.abs() < 0.08 && input.throttle < 0.02 {
+        Gear::Neutral
+    } else {
+        match veh.current_gear {
+            0 => Gear::Reverse,
+            1 => Gear::Neutral,
+            2 => Gear::D1,
+            3 => Gear::D2,
+            4 => Gear::D3,
+            5 => Gear::D4,
+            6 => Gear::D5,
+            _ => Gear::D6,
+        }
+    };
+    for i in 0..4 {
+        rig.wheels.compression[i] = wheels[i].suspension_travel_m as f64;
+        rig.wheels.normal_force_n[i] = wheels[i].normal_force_n as f64;
+        rig.wheels.contact_y[i] = wheels[i].world_pos[1];
+    }
+    rig.wheels.steer_angle_fl = wheels[0].steer_rad as f64;
+    rig.wheels.steer_angle_fr = wheels[1].steer_rad as f64;
+    rig.wheels.wheel_spin_rad = wheels[0].spin_rad as f64;
+    rig.trailer.x = trailer.x;
+    rig.trailer.y = trailer.y;
+    rig.trailer.z = trailer.z;
+    rig.trailer.yaw = trailer.yaw_rad;
+    rig.trailer.pitch_rad = trailer.pitch_rad;
+    rig.trailer.roll_rad = trailer.roll_rad;
+    rig.trailer.hitch_angle_rad = trailer.articulation_angle_rad;
+    rig.trailer.speed_mps = trailer.speed_mps;
+    rig.trailer.wheel_spin_rad = trailer.wheel_spin_rad;
+    rig.trailer.hitch_attached = trailer.hitched;
+    rig.thermal.coolant_temp_c = coolant_c;
+    rig.thermal.oil_temp_c = oil_c;
+    rig.thermal.thermal_load = thermal_load;
+    rig.thermal.thermal_warning = thermal_warning;
+}

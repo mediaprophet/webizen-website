@@ -313,6 +313,59 @@ pub fn append_measured_member(catalog_row_json: &str) -> Result<Value, JsValue> 
     validate_measured_member(catalog_row_json).map_err(|e| JsValue::from_str(&e))
 }
 
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(crate) async fn ensure_gis_chunk_loaded() -> Result<JsValue, JsValue> {
+    super::chunk_loader::ensure_chunk_loaded(super::chunk_loader::WasmChunkKind::Gis).await
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+async fn call_gis_export(export_name: &str, args: &js_sys::Array) -> Result<JsValue, JsValue> {
+    use wasm_bindgen::JsCast;
+    let gis_mod = ensure_gis_chunk_loaded().await?;
+    let func = js_sys::Reflect::get(&gis_mod, &JsValue::from_str(export_name))?
+        .dyn_into::<js_sys::Function>()
+        .map_err(|_| JsValue::from_str(&format!("webizen_gis_bg.wasm missing {export_name}")))?;
+    func.apply(&gis_mod, args)
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub async fn webizen_gis_decode_pmtiles(
+    pmtiles_bytes: Vec<u8>, z: u8, x: u32, y: u32,
+) -> Result<JsValue, JsValue> {
+    let arr = js_sys::Uint8Array::from(pmtiles_bytes.as_slice());
+    call_gis_export("decode_pmtiles_tile", &js_sys::Array::of4(
+        &arr.into(), &JsValue::from_f64(f64::from(z)),
+        &JsValue::from_f64(f64::from(x)), &JsValue::from_f64(f64::from(y)),
+    )).await
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub async fn webizen_gis_decode_lidar(raw: Vec<u8>) -> Result<JsValue, JsValue> {
+    let arr = js_sys::Uint8Array::from(raw.as_slice());
+    call_gis_export("decode_lidar_points", &js_sys::Array::of1(&arr.into())).await
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub async fn webizen_gis_inspect_cog(raw: Vec<u8>) -> Result<JsValue, JsValue> {
+    let arr = js_sys::Uint8Array::from(raw.as_slice());
+    call_gis_export("inspect_cog_geotiff", &js_sys::Array::of1(&arr.into())).await
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub async fn webizen_gis_solve_dem_hydrology(
+    heights_f32: Vec<f32>, width: usize, height: usize, water_floor_m: f32,
+) -> Result<JsValue, JsValue> {
+    let arr = js_sys::Float32Array::from(heights_f32.as_slice());
+    call_gis_export("solve_dem_hydrology", &js_sys::Array::of4(
+        &arr.into(), &JsValue::from_f64(width as f64),
+        &JsValue::from_f64(height as f64), &JsValue::from_f64(f64::from(water_floor_m)),
+    )).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -324,20 +377,15 @@ mod tests {
     fn valid_row() -> String {
         r#"{"scene_id":"canberra-reference-terrain","epistemic_class":"measured-gis","url":"/packages/by-sha256/bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de","sha256":"bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"}"#.into()
     }
-
     fn river_row() -> String {
         r#"{"scene_id":"river-osm-waterway","epistemic_class":"measured-gis","url":"/packages/by-sha256/c4f1b0e29a7d6c8f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081","sha256":"c4f1b0e29a7d6c8f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"}"#.into()
     }
 
     #[test]
     fn public_boot_stays_default_deny() {
-        assert!(!public_boot_calls_live_adapters());
-        assert!(output_is_create_only());
-        assert!(job_is_explicit_action_only());
-        assert!(gbif_live_parse_deferred());
-        assert!(!wasm_ingest_opt_in_allowed());
+        assert!(!public_boot_calls_live_adapters() && output_is_create_only() && job_is_explicit_action_only());
+        assert!(gbif_live_parse_deferred() && !wasm_ingest_opt_in_allowed() && consent_fixture_required_without_live_hosts());
         assert_eq!(second_public_place_id(), "river");
-        assert!(consent_fixture_required_without_live_hosts());
     }
 
     #[test]
@@ -349,39 +397,24 @@ mod tests {
 
     #[test]
     fn empty_registry_fails_closed_for_live_gis() {
-        assert!(consent::live_gis_denied(
-            "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/7487/4954.png"
-        ));
+        assert!(consent::live_gis_denied("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/7487/4954.png"));
         assert!(consent::live_gis_denied("https://api.gbif.org/v1/occurrence/search"));
-        assert!(!consent::live_gis_denied(
-            "/packages/by-sha256/bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"
-        ));
+        assert!(!consent::live_gis_denied("/packages/by-sha256/bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"));
     }
 
     #[test]
     fn measured_member_rejects_live_url_wrong_class_and_zero_sha() {
         assert!(validate_measured_member(&valid_row()).is_ok());
-        assert!(validate_measured_member(
-            r#"{"scene_id":"a","epistemic_class":"authored-artwork","url":"/packages/x","sha256":"bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"}"#
-        )
-        .is_err());
-        assert!(validate_measured_member(
-            r#"{"scene_id":"a","epistemic_class":"measured-gis","url":"https://example.invalid/dem.10d","sha256":"bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"}"#
-        )
-        .is_err());
-        assert!(validate_measured_member(
-            r#"{"scene_id":"a","epistemic_class":"measured-gis","url":"/packages/x","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}"#
-        )
-        .is_err());
+        assert!(validate_measured_member(r#"{"scene_id":"a","epistemic_class":"authored-artwork","url":"/packages/x","sha256":"bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"}"#).is_err());
+        assert!(validate_measured_member(r#"{"scene_id":"a","epistemic_class":"measured-gis","url":"https://example.invalid/dem.10d","sha256":"bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"}"#).is_err());
+        assert!(validate_measured_member(r#"{"scene_id":"a","epistemic_class":"measured-gis","url":"/packages/x","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}"#).is_err());
     }
 
     #[test]
     fn gis_ingest_locus_codecs_pmtiles_v3_and_fail_closed_egress() {
-        // 1. Build a genuine MVT 2.1 + PMTiles v3 archive via locus-geospatial-codecs
         let mvt = MvtTile {
             layers: vec![MvtLayer::new(
-                "roads",
-                DEFAULT_MVT_EXTENT,
+                "roads", DEFAULT_MVT_EXTENT,
                 vec![MvtFeature::new(
                     Some(1),
                     Geometry::LineString(vec![Point2D::new(100.0, 100.0), Point2D::new(500.0, 500.0)]),
@@ -391,103 +424,33 @@ mod tests {
         };
         let pbf = encode_mvt_tile(&mvt).expect("encode MVT");
         let opts = PmTilesWriteOptions {
-            tile_type: TileType::Mvt,
-            internal_compression: Compression::Gzip,
-            tile_compression: Compression::Gzip,
-            min_zoom: 14,
-            max_zoom: 14,
+            tile_type: TileType::Mvt, internal_compression: Compression::Gzip,
+            tile_compression: Compression::Gzip, min_zoom: 14, max_zoom: 14,
             bounds_wsen: [148.94, -35.33, 148.96, -35.32],
             center_lon_lat_zoom: (148.9516, -35.3250, 14),
-            metadata_json: br#"{"name":"cotter-test"}"#.to_vec(),
-            max_root_entries: 0,
+            metadata_json: br#"{"name":"cotter-test"}"#.to_vec(), max_root_entries: 0,
         };
-        let pmtiles = write_pmtiles_v3_zxy(&[(14, 14970, 9912, pbf.clone())], &opts)
-            .expect("write PMTiles v3");
+        let pmtiles = write_pmtiles_v3_zxy(&[(14, 14970, 9912, pbf.clone())], &opts).expect("write PMTiles v3");
         assert!(pmtiles.len() >= 127);
 
-        // 2. Unconsented external URL MUST fail closed on empty NetworkDisclosureRegistry
         let empty = NetworkDisclosureRegistry::new();
         let ext_url = "https://tile.openstreetmap.org/14/14970/9912.pmtiles";
-        assert!(
-            ingest_gis_payload_with_consent(&empty, ext_url, GisCodecKind::PmTilesV3, &pmtiles, None)
-                .is_err(),
-            "unconsented external GIS URL must fail closed"
-        );
+        assert!(ingest_gis_payload_with_consent(&empty, ext_url, GisCodecKind::PmTilesV3, &pmtiles, None).is_err());
+        assert!(ingest_gis_payload_with_consent(&empty, "/data/ewm/datasets/regional-packs/cotter/vectors.pmtiles", GisCodecKind::PmTilesV3, b"PMTiles\x03000000000000000000", None).is_err());
 
-        // 3. Reject 26-byte PMTiles stub even on same-origin URL
-        let stub_26 = b"PMTiles\x03000000000000000000";
-        assert!(
-            ingest_gis_payload_with_consent(
-                &empty,
-                "/data/ewm/datasets/regional-packs/cotter/vectors.pmtiles",
-                GisCodecKind::PmTilesV3,
-                stub_26,
-                None,
-            )
-            .is_err(),
-            "26-byte PMTiles stub must be refused fail-closed"
-        );
-
-        // 4. Explicit consent via NetworkDisclosureRegistry admits PMTiles v3, MVT, LandXML, WKB, KML
         let mut reg = NetworkDisclosureRegistry::new();
-        reg.register_egress(
-            EWM_RANGE_ADAPTER,
-            "https://tile.openstreetmap.org/",
-            "User consented OSM vector tile ingest",
-            "Explicit opt-in",
-        );
-        let pm_sum = ingest_gis_payload_with_consent(
-            &reg,
-            ext_url,
-            GisCodecKind::PmTilesV3,
-            &pmtiles,
-            None,
-        )
-        .expect("consented PMTiles v3 ingest succeeds");
-        assert_eq!(pm_sum.tile_count, 1);
-        assert_eq!(pm_sum.host, "tile.openstreetmap.org");
-        assert_eq!(pm_sum.licence, "ODbL-1.0");
-
-        let mvt_sum = ingest_gis_payload_with_consent(
-            &empty,
-            "/data/ewm/datasets/regional-packs/cotter/tile.pbf",
-            GisCodecKind::MvtPbf,
-            &pbf,
-            None,
-        )
-        .expect("same-origin MVT ingest succeeds");
-        assert_eq!(mvt_sum.feature_count, 1);
+        reg.register_egress(EWM_RANGE_ADAPTER, "https://tile.openstreetmap.org/", "User consented OSM vector tile ingest", "Explicit opt-in");
+        let pm_sum = ingest_gis_payload_with_consent(&reg, ext_url, GisCodecKind::PmTilesV3, &pmtiles, None).expect("consented PMTiles");
+        assert_eq!((pm_sum.tile_count, pm_sum.host.as_str(), pm_sum.licence.as_str()), (1, "tile.openstreetmap.org", "ODbL-1.0"));
+        assert_eq!(ingest_gis_payload_with_consent(&empty, "/data/ewm/datasets/regional-packs/cotter/tile.pbf", GisCodecKind::MvtPbf, &pbf, None).unwrap().feature_count, 1);
 
         let wkb = encode_wkb(&Geometry::Point(Point2D::new(148.9516, -35.3250)));
-        assert!(ingest_gis_payload_with_consent(
-            &empty,
-            "/data/ewm/datasets/regional-packs/cotter/pt.wkb",
-            GisCodecKind::Wkb,
-            &wkb,
-            None,
-        )
-        .is_ok());
+        assert!(ingest_gis_payload_with_consent(&empty, "/data/ewm/datasets/regional-packs/cotter/pt.wkb", GisCodecKind::Wkb, &wkb, None).is_ok());
 
         let xml = r#"<LandXML><Surfaces><Surface name="G"><Definition surfType="TIN"><Pnts><P id="1">0 0 1</P><P id="2">1 0 1</P><P id="3">0 1 2</P></Pnts><Faces><F>1 2 3</F></Faces></Definition></Surface></Surfaces></LandXML>"#;
-        let lxml = ingest_gis_payload_with_consent(
-            &empty,
-            "/data/ewm/datasets/regional-packs/cotter/contours.landxml",
-            GisCodecKind::LandXml,
-            xml.as_bytes(),
-            None,
-        )
-        .expect("LandXML ingest");
-        assert_eq!(lxml.surface_count, 1);
+        assert_eq!(ingest_gis_payload_with_consent(&empty, "/data/ewm/datasets/regional-packs/cotter/contours.landxml", GisCodecKind::LandXml, xml.as_bytes(), None).unwrap().surface_count, 1);
 
         let kml = r#"<kml><Document><Placemark><name>Cotter</name><Point><coordinates>148.9516,-35.3250,480</coordinates></Point></Placemark></Document></kml>"#;
-        let kml_sum = ingest_gis_payload_with_consent(
-            &empty,
-            "/data/ewm/datasets/regional-packs/cotter/sites.kml",
-            GisCodecKind::Kml,
-            kml.as_bytes(),
-            None,
-        )
-        .expect("KML ingest");
-        assert_eq!(kml_sum.feature_count, 1);
+        assert_eq!(ingest_gis_payload_with_consent(&empty, "/data/ewm/datasets/regional-packs/cotter/sites.kml", GisCodecKind::Kml, kml.as_bytes(), None).unwrap().feature_count, 1);
     }
 }

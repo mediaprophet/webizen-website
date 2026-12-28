@@ -1,7 +1,7 @@
 // Browser test harness only; never shipped as world implementation.
 const {chromium}=require('./_portable_playwright.cjs').resolvePlaywright();
 const fs=require('node:fs');
-const route=process.argv[2]||'/native-prototype.html',mobile=process.argv.includes('--mobile');
+const route=process.argv[2]||'/',mobile=process.argv.includes('--mobile');
 const out='evidence/native-world/browser/'+(route.includes('prototype')?'prototype':'world')+(mobile?'-mobile':'');fs.mkdirSync(out,{recursive:true});
 (async()=>{const b=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:process.env.NATIVE_GPU==='hardware'?['--enable-unsafe-webgpu','--ignore-gpu-blocklist']:['--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-gpu-sandbox']});try{
 const p=await b.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},reducedMotion:'reduce',locale:'en-US',hasTouch:mobile});const errors=[],scripts=[],failed=[];

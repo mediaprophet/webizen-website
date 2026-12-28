@@ -59,6 +59,29 @@ export function decode_pmtiles_tile(pmtiles_bytes, z, x, y) {
 }
 
 /**
+ * Inspect a Cloud Optimized GeoTIFF (COG) header, IFD chain, GeoKeys, and tile offsets.
+ * @param {Uint8Array} raw
+ * @returns {any}
+ */
+export function inspect_cog_geotiff(raw) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(raw, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.inspect_cog_geotiff(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * Solve DEM priority-flood conditioning, D8 flow accumulation, and lacustrine lake fill.
  * @param {Float32Array} heights_f32
  * @param {number} width

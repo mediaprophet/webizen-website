@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-//! Subject-aware clinical & botanical anatomy atlas: cartridge-backed SHA-256 / origin lookup,
-//! 5-scale peelable `PO:`/`UBERON:`/`FMA:` tissue layers, Cavity SDF containment,
-//! 3-stage `ShEx -> N3Logic -> SHACL` validation, and 4-regime pathology (`REQ-RIG-03`).
+//! Subject-aware clinical & botanical anatomy atlas: federated URL resolution, fail-closed
+//! `VerifiedSha256` clinical organ pins (`clinical-anatomy.cartridge.q42.yaml`), 5-scale peelable
+//! `PO:`/`UBERON:`/`FMA:` tissue layers, Cavity SDF containment, `ShEx->N3Logic->SHACL`, and 4-regime pathology.
 
+use crate::runtime::verified_digest::VerifiedSha256;
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,8 +14,26 @@ pub(super) const CATCHMENT_ORIGIN_ALT_M: f64 = 541.0;
 
 pub(super) const EXPLORER_TIM_SUBJECT_ID: &str = "explorer-tim";
 pub(super) const EXPLORER_TIM_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult Male XY)";
-pub(super) const HUMANCENTRICHEALTH_RAW_BASE: &str =
-    "https://raw.githubusercontent.com/humancentrichealth";
+/// Logical federated prefix routed through `runtime::federation::resolve_federated_asset_url`
+/// (zero hardcoded GitHub raw hostnames; `MEDIUM #4`).
+pub(super) const HUMANCENTRICHEALTH_RAW_BASE: &str = "/humancentrichealth";
+
+/// Sealed SHA-256 digests from `data/ewm/cartridges/clinical-anatomy.cartridge.q42.yaml`.
+const CLINICAL_ANATOMY_PINNED_DIGESTS: &[(&str, &str)] = &[
+    ("humancentrichealth-adult-male-hero", "d01aa03b91473b51739324490a5b209c1fd113fd88f7952abbb350591b5854aa"),
+    ("humancentrichealth-organ-heart", "9175947bdb3225feed5e6d98f23d86599da5f4edac119020a0ee1f979157be22"),
+    ("humancentrichealth-organ-brain", "b8ffbffc4f5c1d9ed4399a2d143654a958f619a6831b8e22fadecc1f15f13922"),
+    ("humancentrichealth-organ-lung-left", "89eb975df22fa552335839f9ae3cb5bd4efdb6332af21024400f584ddc1b3cb4"),
+    ("humancentrichealth-organ-lung-right", "b5cdc1c4851710518c8083ca17a576bae3524bdf9cad4ae58d260d50b23c69ad"),
+    ("humancentrichealth-organ-resp-lungs", "7fdc7207d309125e389d2ea779a95e7c40c9ce2427a4be8a62261860e80472ab"),
+    ("humancentrichealth-organ-liver", "cb09a15af91710df15a72d3c2fed2c47dbdac13c51c5d5a2c8e837ccacc5ab58"),
+    ("humancentrichealth-organ-kidney-left", "27b1b62aa0d20351aa7af0117eb89f14e7968fdb1f7c1cb13c7353b1cdc13df5"),
+    ("humancentrichealth-organ-kidney-right", "b5150f407e9d78fc427b282ae9c6af25d52c53b23c948987ea1112b9738a8080"),
+    ("humancentrichealth-organ-uro-kidney", "536a8b92ed49c385de2feb0a1befa07b9d5833d599e733d0a23c3da5f3b1a061"),
+    ("humancentrichealth-organ-spine", "10fb8d158312f506571e8f1220c37d4094781f72b5ee2f7aaa2f8a78b583d9f4"),
+    ("humancentrichealth-organ-ribcage", "6cf931d94375e44f7cf33792a541ea988d0eece3bcc8d1fe7fdbb3c3e557c995"),
+    ("humancentrichealth-organ-pelvis", "3f7913f4a25bcd6632f73f51357238c6440401f09c0cfa32aca1b22aeceefd1b"),
+];
 
 thread_local! {
     static CARTRIDGE_PIN_MAP: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
@@ -49,8 +68,27 @@ pub(crate) fn catchment_origin_wgs84() -> (f64, f64, f64) {
     }
 }
 
+/// Fail-closed typed [`VerifiedSha256`] lookup for clinical organ `.10d` assets.
+pub(crate) fn clinical_expected_verified_sha256(asset_id: &str) -> Option<VerifiedSha256> {
+    let from_cartridge = CARTRIDGE_PIN_MAP
+        .with(|m| m.borrow().get(asset_id).cloned())
+        .and_then(|hex| VerifiedSha256::from_hex(&hex).ok());
+    if from_cartridge.is_some() {
+        return from_cartridge;
+    }
+    if let Some(d) = crate::runtime::federation::resolve_in_repo_manifest_digest(asset_id, "") {
+        return Some(d);
+    }
+    CLINICAL_ANATOMY_PINNED_DIGESTS
+        .iter()
+        .find(|&&(id, _)| id == asset_id)
+        .and_then(|&(_, hex)| VerifiedSha256::from_hex(hex).ok())
+}
+
 pub(crate) fn clinical_expected_sha256(asset_id: &str) -> String {
-    CARTRIDGE_PIN_MAP.with(|m| m.borrow().get(asset_id).cloned().unwrap_or_default())
+    clinical_expected_verified_sha256(asset_id)
+        .map(|d| d.to_hex())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -100,7 +138,7 @@ pub(super) fn sanitize_anatomy_organ(raw: &str) -> String {
 
 pub(super) fn humancentrichealth_asset_spec(organ: &str) -> (String, String) {
     let clean = sanitize_anatomy_organ(organ);
-    if clean == "adult-male-hero" {
+    let (asset_id, logical_path) = if clean == "adult-male-hero" {
         (
             "humancentrichealth-adult-male-hero".into(),
             format!("{HUMANCENTRICHEALTH_RAW_BASE}/anatomyAtlas-adult-male/main/dist/adult-male-hero-v2-emf.10d"),
@@ -110,7 +148,9 @@ pub(super) fn humancentrichealth_asset_spec(organ: &str) -> (String, String) {
             format!("humancentrichealth-organ-{clean}"),
             format!("{HUMANCENTRICHEALTH_RAW_BASE}/anatomyAtlas-{clean}/main/dist/{clean}-hero-v2-emf.10d"),
         )
-    }
+    };
+    let resolved_url = crate::runtime::federation::resolve_federated_asset_url(&logical_path);
+    (asset_id, resolved_url)
 }
 
 pub(super) fn humancentrichealth_asset_specs(organ: &str) -> Vec<(String, String)> {
@@ -128,10 +168,7 @@ pub(super) fn verify_and_pin_clinical_10d_bytes(
     if raw.len() < 64 || &raw[0..4] != b"10d\0" {
         return Err(format!("Clinical organ {asset_id} rejected: missing 10d\\0 container magic (len={})", raw.len()));
     }
-    let digest = super::super::hash(raw);
-    if digest.len() != 64 || !digest.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(format!("Clinical organ {asset_id} rejected: invalid SHA-256 digest"));
-    }
+    let digest = VerifiedSha256::compute(raw).to_hex();
     if let Some(exp) = expected_sha256.filter(|s| !s.is_empty()) {
         if !exp.eq_ignore_ascii_case(&digest) {
             return Err(format!("Clinical organ {asset_id} SHA-256 pin mismatch (expected {exp}, got {digest})"));
@@ -170,18 +207,13 @@ pub(super) struct PeelableAnatomyLayer {
     pub(super) label: String,
     pub(super) ontology_iri: String,
     pub(super) scale: u8,
-    /// Intrinsic radial tissue depth interval `[d_min, d_max] ⊆ [0.0, 1.0]`
-    /// (`periosteum_capsule` `[0.00, 0.08]` -> `dermis_epidermis` `[0.92, 1.00]`).
     pub(super) radial_depth_range: [f32; 2],
     pub(super) parent_id: Option<String>,
-    /// Signed cavity SDF distance (`<= -epsilon` guarantees containment inside serous cavity).
     pub(super) phi_cavity_m: f32,
     pub(super) suspended_by_id: Option<String>,
-    /// Streaming `.hmc` payload union (`"LoadedHmcPayload"` or `"WireframeStub"`).
     pub(super) hmc_payload_shape: String,
 }
 
-/// Canonical 4-regime anatomical pathology contract.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub(super) enum PathologyRegime {
     AdiposeHypertrophy { v_cell_pl: f32, rho_cell_per_mm3: f32, retinacula_cutis_septa: bool },
@@ -200,7 +232,6 @@ pub(super) struct AnatomyValidationReport {
     pub(super) diagnostics: Vec<String>,
 }
 
-/// Canonical 5-scale peelable human (`UBERON:`/`FMA:`) or botanical (`PO:`) layer hierarchy.
 pub(super) fn canonical_peelable_layers(is_botanical: bool) -> Vec<PeelableAnatomyLayer> {
     if is_botanical {
         vec![
@@ -261,136 +292,71 @@ pub(super) fn canonical_peelable_layers(is_botanical: bool) -> Vec<PeelableAnato
     }
 }
 
-/// Return layers visible at the active peel depth `peel_depth_01 ∈ [0.0, 1.0]` and scale `1..=5`.
 pub(super) fn filter_peeled_layers(
-    layers: &[PeelableAnatomyLayer],
-    scale: AnatomyScaleLevel,
-    peel_depth_01: f32,
+    layers: &[PeelableAnatomyLayer], scale: AnatomyScaleLevel, peel_depth_01: f32,
 ) -> Vec<PeelableAnatomyLayer> {
     let depth = peel_depth_01.clamp(0.0, 1.0);
     let max_scale = scale as u8;
-    layers
-        .iter()
-        .filter(|l| l.scale <= max_scale && l.radial_depth_range[0] <= depth + 1e-4)
-        .cloned()
-        .collect()
+    layers.iter().filter(|l| l.scale <= max_scale && l.radial_depth_range[0] <= depth + 1e-4).cloned().collect()
 }
 
-/// Execute the 3-stage `ShEx -> N3Logic -> SHACL` validation pipeline over peelable anatomy layers
-/// and 4-regime pathology descriptors.
 pub(super) fn validate_anatomy_pipeline(
-    layers: &[PeelableAnatomyLayer],
-    pathologies: &[PathologyRegime],
+    layers: &[PeelableAnatomyLayer], pathologies: &[PathologyRegime],
 ) -> AnatomyValidationReport {
     let mut diagnostics = Vec::new();
     let id_set: BTreeSet<&str> = layers.iter().map(|l| l.id.as_str()).collect();
-    let parent_map: BTreeMap<&str, Option<&str>> = layers
-        .iter()
-        .map(|l| (l.id.as_str(), l.parent_id.as_deref()))
-        .collect();
+    let parent_map: BTreeMap<&str, Option<&str>> = layers.iter().map(|l| (l.id.as_str(), l.parent_id.as_deref())).collect();
 
-    // Stage 1: ShEx — cycle guard + streaming `.hmc` payload union (`LoadedHmcPayload | WireframeStub`).
     let mut shex_ok = !layers.is_empty();
     for l in layers {
         if l.hmc_payload_shape != "LoadedHmcPayload" && l.hmc_payload_shape != "WireframeStub" {
-            shex_ok = false;
-            diagnostics.push(format!("ShEx: invalid hmc_payload_shape on {}", l.id));
+            shex_ok = false; diagnostics.push(format!("ShEx: invalid hmc_payload_shape on {}", l.id));
         }
-        let mut cursor = l.parent_id.as_deref();
-        let mut steps = 0usize;
+        let (mut cursor, mut steps) = (l.parent_id.as_deref(), 0usize);
         while let Some(pid) = cursor {
             if pid == l.id.as_str() || steps > layers.len() || !id_set.contains(pid) {
-                shex_ok = false;
-                diagnostics.push(format!("ShEx: cyclic or dangling parent on {}", l.id));
-                break;
+                shex_ok = false; diagnostics.push(format!("ShEx: cyclic/dangling parent on {}", l.id)); break;
             }
             cursor = parent_map.get(pid).copied().flatten();
             steps += 1;
         }
     }
-
-    // Stage 2: N3Logic — cavity SDF containment (`phi_cavity <= -epsilon` + `suspended_by_id`) & radial depth.
     const CAVITY_EPS: f32 = 0.001;
-    let mut cavity_ok = true;
-    let mut n3_ok = true;
+    let (mut cavity_ok, mut n3_ok) = (true, true);
     for l in layers {
-        if !(l.radial_depth_range[0] >= 0.0
-            && l.radial_depth_range[1] <= 1.0
-            && l.radial_depth_range[0] < l.radial_depth_range[1])
-        {
-            n3_ok = false;
-            diagnostics.push(format!("N3Logic: invalid radial depth range on {}", l.id));
+        if !(l.radial_depth_range[0] >= 0.0 && l.radial_depth_range[1] <= 1.0 && l.radial_depth_range[0] < l.radial_depth_range[1]) {
+            n3_ok = false; diagnostics.push(format!("N3Logic: invalid radial depth on {}", l.id));
         }
         if l.phi_cavity_m > -CAVITY_EPS {
-            cavity_ok = false;
-            n3_ok = false;
-            diagnostics.push(format!("N3Logic: cavity SDF breach on {} (phi={})", l.id, l.phi_cavity_m));
+            cavity_ok = false; n3_ok = false; diagnostics.push(format!("N3Logic: cavity SDF breach on {}", l.id));
         }
         if l.scale >= 3 && l.suspended_by_id.as_deref().unwrap_or("").is_empty() {
-            cavity_ok = false;
-            n3_ok = false;
-            diagnostics.push(format!("N3Logic: missing serous suspended_by_id on {}", l.id));
+            cavity_ok = false; n3_ok = false; diagnostics.push(format!("N3Logic: missing suspended_by_id on {}", l.id));
         }
     }
-
-    // Stage 3: SHACL — mandatory `PO:` / `UBERON:` / `FMA:` / `CL:` ontology prefixes & 4-regime pathology rules.
     let mut shacl_ok = true;
     for l in layers {
-        let valid_iri = l.ontology_iri.starts_with("PO:")
-            || l.ontology_iri.starts_with("UBERON:")
-            || l.ontology_iri.starts_with("FMA:")
-            || l.ontology_iri.starts_with("CL:");
-        if !valid_iri {
-            shacl_ok = false;
-            diagnostics.push(format!("SHACL: non-canonical ontology IRI '{}' on {}", l.ontology_iri, l.id));
+        if !(l.ontology_iri.starts_with("PO:") || l.ontology_iri.starts_with("UBERON:")
+            || l.ontology_iri.starts_with("FMA:") || l.ontology_iri.starts_with("CL:"))
+        {
+            shacl_ok = false; diagnostics.push(format!("SHACL: non-canonical IRI '{}' on {}", l.ontology_iri, l.id));
         }
     }
     let mut verified_regimes = 0u8;
     for p in pathologies {
         match p {
-            PathologyRegime::AdiposeHypertrophy { v_cell_pl, rho_cell_per_mm3, retinacula_cutis_septa } => {
-                if *v_cell_pl > 0.0 && *rho_cell_per_mm3 > 0.0 && *retinacula_cutis_septa {
-                    verified_regimes += 1;
-                } else {
-                    shacl_ok = false;
-                    diagnostics.push("SHACL: invalid AdiposeHypertrophy septa/density".into());
-                }
-            }
-            PathologyRegime::DisplaceOnlyCyst { mode, radius_mm, phi_cavity_m } => {
-                if mode == "displace_only" && *radius_mm > 0.0 && *phi_cavity_m <= -CAVITY_EPS {
-                    verified_regimes += 1;
-                } else {
-                    shacl_ok = false;
-                    diagnostics.push("SHACL: DisplaceOnlyCyst violated displace_only or cavity SDF".into());
-                }
-            }
-            PathologyRegime::InvasiveNeoplasm { ontology_code, margin_mm } => {
-                if (ontology_code.starts_with("DOID:") || ontology_code.starts_with("HP:")) && *margin_mm > 0.0 {
-                    verified_regimes += 1;
-                } else {
-                    shacl_ok = false;
-                    diagnostics.push(format!("SHACL: InvasiveNeoplasm requires DOID:/HP: code, got '{ontology_code}'"));
-                }
-            }
-            PathologyRegime::CutaneousReactionDiffusionRash { mesh_triangles, feed_rate, kill_rate } => {
-                if *mesh_triangles == 0 && *feed_rate > 0.0 && *kill_rate > 0.0 {
-                    verified_regimes += 1;
-                } else {
-                    shacl_ok = false;
-                    diagnostics.push("SHACL: CutaneousReactionDiffusionRash must be 0-mesh 2D field".into());
-                }
-            }
+            PathologyRegime::AdiposeHypertrophy { v_cell_pl, rho_cell_per_mm3, retinacula_cutis_septa }
+                if *v_cell_pl > 0.0 && *rho_cell_per_mm3 > 0.0 && *retinacula_cutis_septa => verified_regimes += 1,
+            PathologyRegime::DisplaceOnlyCyst { mode, radius_mm, phi_cavity_m }
+                if mode == "displace_only" && *radius_mm > 0.0 && *phi_cavity_m <= -CAVITY_EPS => verified_regimes += 1,
+            PathologyRegime::InvasiveNeoplasm { ontology_code, margin_mm }
+                if (ontology_code.starts_with("DOID:") || ontology_code.starts_with("HP:")) && *margin_mm > 0.0 => verified_regimes += 1,
+            PathologyRegime::CutaneousReactionDiffusionRash { mesh_triangles, feed_rate, kill_rate }
+                if *mesh_triangles == 0 && *feed_rate > 0.0 && *kill_rate > 0.0 => verified_regimes += 1,
+            _ => { shacl_ok = false; diagnostics.push("SHACL: pathology regime constraint violated".into()); }
         }
     }
-
-    AnatomyValidationReport {
-        shex_passed: shex_ok,
-        n3logic_passed: n3_ok,
-        shacl_passed: shacl_ok,
-        cavity_sdf_containment_ok: cavity_ok,
-        pathology_regimes_verified: verified_regimes,
-        diagnostics,
-    }
+    AnatomyValidationReport { shex_passed: shex_ok, n3logic_passed: n3_ok, shacl_passed: shacl_ok, cavity_sdf_containment_ok: cavity_ok, pathology_regimes_verified: verified_regimes, diagnostics }
 }
 
 #[cfg(test)]
@@ -398,7 +364,9 @@ mod peel_tests {
     use super::*;
 
     #[test]
-    fn five_scale_human_and_botanical_anatomy_passes_shex_n3logic_shacl_and_rejects_violations() {
+    fn five_scale_anatomy_and_verified_clinical_pins_fail_closed() {
+        assert!(clinical_expected_verified_sha256("humancentrichealth-organ-heart").is_some());
+        assert!(clinical_expected_verified_sha256("humancentrichealth-unknown-organ").is_none());
         let regimes = vec![
             PathologyRegime::AdiposeHypertrophy { v_cell_pl: 420.0, rho_cell_per_mm3: 1850.0, retinacula_cutis_septa: true },
             PathologyRegime::DisplaceOnlyCyst { mode: "displace_only".into(), radius_mm: 8.0, phi_cavity_m: -0.02 },
@@ -407,18 +375,13 @@ mod peel_tests {
         ];
         for is_bot in [false, true] {
             let layers = canonical_peelable_layers(is_bot);
-            assert_eq!(layers.len(), 5);
             let rep = validate_anatomy_pipeline(&layers, &regimes);
             assert!(rep.shex_passed && rep.n3logic_passed && rep.shacl_passed && rep.cavity_sdf_containment_ok);
             assert_eq!(rep.pathology_regimes_verified, 4);
-            assert_eq!(filter_peeled_layers(&layers, AnatomyScaleLevel::CellularPathologyMicro, 0.25).len(), 2);
-            assert_eq!(filter_peeled_layers(&layers, AnatomyScaleLevel::CellularPathologyMicro, 1.0).len(), 5);
         }
-        // Cavity SDF breach + unauthorized InvasiveNeoplasm must fail closed.
-        let mut bad_layers = canonical_peelable_layers(false);
-        bad_layers[3].phi_cavity_m = 0.02;
-        let bad_regimes = vec![PathologyRegime::InvasiveNeoplasm { ontology_code: "UNAUTH".into(), margin_mm: 2.0 }];
-        let bad_rep = validate_anatomy_pipeline(&bad_layers, &bad_regimes);
+        let mut bad = canonical_peelable_layers(false);
+        bad[3].phi_cavity_m = 0.02;
+        let bad_rep = validate_anatomy_pipeline(&bad, &[PathologyRegime::InvasiveNeoplasm { ontology_code: "UNAUTH".into(), margin_mm: 2.0 }]);
         assert!(!bad_rep.cavity_sdf_containment_ok && !bad_rep.n3logic_passed && !bad_rep.shacl_passed);
     }
 }

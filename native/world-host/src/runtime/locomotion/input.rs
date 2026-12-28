@@ -74,16 +74,21 @@ pub fn apply_zoom_input(w: &mut super::super::World, dy: f32) -> Result<bool, Js
     Ok(true)
 }
 
-/// Set a tap-to-walk target `(x, z)` clamped to the active catchment or GIS `DriveRegion` bounds.
+/// Set a tap-to-walk target `(x, z)` clamped to the active catchment or GIS `DriveRegion` bounds,
+/// and plan a 3D funnel-pulled route through `WORLD_PHYSICS.navmesh`.
 pub fn set_walk_goal_world(x: f64, z: f64) {
     if !x.is_finite() || !z.is_finite() {
         return;
     }
-    let (_, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(x, z);
-    ENGINE.with(|e| {
+    let (gy, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(x, z);
+    let gx = x.clamp(min_x, max_x);
+    let gz = z.clamp(min_z, max_z);
+    let start_pos = ENGINE.with(|e| {
         let mut core = e.borrow_mut();
-        core.walk_goal = Some([x.clamp(min_x, max_x), z.clamp(min_z, max_z)]);
+        core.walk_goal = Some([gx, gz]);
+        [core.pos[0] as f32, core.pos[1] as f32, core.pos[2] as f32]
     });
+    super::super::play::physics::plan_walk_goal_funnel(start_pos, [gx as f32, gy as f32, gz as f32]);
 }
 
 pub fn tap_terrain_at(
@@ -201,9 +206,7 @@ pub fn tap_terrain_at(
             let ht = 0.5 * (lo + hi);
             let gx = (p0[0] + dir[0] * ht).clamp(min_x, max_x);
             let gz = (p0[2] + dir[2] * ht).clamp(min_z, max_z);
-            ENGINE.with(|e| {
-                e.borrow_mut().walk_goal = Some([gx, gz]);
-            });
+            set_walk_goal_world(gx, gz);
             return true;
         }
         prev_t = t;

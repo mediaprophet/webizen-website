@@ -85,6 +85,7 @@ pub struct GisChunkCapabilities {
     pub pmtiles_zstd: bool,
     pub lidar_las14: bool,
     pub lidar_laz: bool,
+    pub cog_geotiff: bool,
     pub dem_hydrology: bool,
     pub max_pmtiles_tile_bytes: usize,
     pub max_lidar_points: usize,
@@ -113,6 +114,7 @@ fn tile_type_label(t: TileType) -> &'static str {
 }
 
 /// Decode a PMTiles v3 tile at `(z, x, y)` using full Gzip/Brotli/Zstd codecs.
+/// Fails closed on corrupt MVT protobuf payloads.
 pub fn decode_pmtiles_tile_impl(
     pmtiles_bytes: &[u8],
     z: u8,
@@ -137,14 +139,12 @@ pub fn decode_pmtiles_tile_impl(
     let (found, payload_bytes, mvt_layer_count, mvt_feature_count) = match tile_opt {
         Some(bytes) => {
             let (layers, features) = if header.tile_type == TileType::Mvt && !bytes.is_empty() {
-                match decode_mvt_tile(&bytes) {
-                    Ok(mvt) => {
-                        let feat_count: usize =
-                            mvt.layers.iter().map(|layer| layer.features.len()).sum();
-                        (mvt.layers.len(), feat_count)
-                    }
-                    Err(_) => (0, 0),
-                }
+                let mvt = decode_mvt_tile(&bytes).map_err(|e| {
+                    format!("Corrupt MVT protobuf payload in PMTiles tile ({z}/{x}/{y}): {e}")
+                })?;
+                let feat_count: usize =
+                    mvt.layers.iter().map(|layer| layer.features.len()).sum();
+                (mvt.layers.len(), feat_count)
             } else {
                 (0, 0)
             };
@@ -297,6 +297,7 @@ pub const fn chunk_capabilities_info() -> GisChunkCapabilities {
         pmtiles_zstd: true,
         lidar_las14: true,
         lidar_laz: true,
+        cog_geotiff: true,
         dem_hydrology: true,
         max_pmtiles_tile_bytes: MAX_PMTILES_TILE_BYTES,
         max_lidar_points: MAX_LIDAR_POINTS,

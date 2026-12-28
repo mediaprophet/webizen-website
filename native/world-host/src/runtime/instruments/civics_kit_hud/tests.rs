@@ -164,17 +164,17 @@ fn place_uri_embed_builder_and_query_parser() {
     );
     assert_eq!(
         http_url,
-        "https://webizen.au/p/cotter-corridor/community-grounds/?epoch=nearFuture"
+        "https://webizen.au/cotter/?zone=community-grounds&epoch=nearFuture"
     );
     let local_http_url = build_place_http_url(
         "http://localhost:8787",
-        "cotter-corridor",
-        "community-grounds",
+        "field-studio",
+        "riparian-creek",
         TimeViewport::Present,
     );
     assert_eq!(
         local_http_url,
-        "http://localhost:8787/p/cotter-corridor/community-grounds/?epoch=present"
+        "http://localhost:8787/?realm=field-studio-camp&zone=riparian-creek&epoch=present"
     );
     let iframe = build_embed_iframe_html(
         "https://webizen.au/",
@@ -182,7 +182,7 @@ fn place_uri_embed_builder_and_query_parser() {
         "community-grounds",
         TimeViewport::NearFuture,
     );
-    assert!(iframe.contains("https://webizen.au/p/m1/community-grounds/?epoch=nearFuture&embed=1"));
+    assert!(iframe.contains("https://webizen.au/cotter/?zone=community-grounds&amp;epoch=nearFuture&amp;embed=1"));
     assert!(iframe.contains("credentialless"));
     assert!(iframe.contains(r#"allow="fullscreen""#));
 }

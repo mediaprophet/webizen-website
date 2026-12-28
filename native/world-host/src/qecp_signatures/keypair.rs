@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! QECP hybrid signing keypair (`Ed25519 + ML-DSA-87` / `ML-DSA-65`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::alg::{QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN};
 use super::helpers::{build_domain_digest, build_ed25519_preimage, encode_hex, validate_context};
@@ -60,6 +59,31 @@ impl QecpSigningKeypair {
             ml_dsa_sk,
             combined_pk,
         })
+    }
+
+    /// Derive an independent dual-seed QECP hybrid keypair from a high-entropy private seed (`>= 32` bytes).
+    pub fn from_master_seed(alg: QecpSignatureAlg, master_seed: &[u8]) -> Result<Self, String> {
+        if master_seed.len() < 32 {
+            return Err("QECP master signing seed must be at least 32 bytes".to_string());
+        }
+        if master_seed.iter().all(|&b| b == 0) {
+            return Err("QECP master signing seed must not be all-zero".to_string());
+        }
+        let mut ed_hasher = Sha256::new();
+        ed_hasher.update(b"QECP-KEYGEN-SEED-ED25519-V1\0");
+        ed_hasher.update(alg.as_str().as_bytes());
+        ed_hasher.update(b"\0");
+        ed_hasher.update(master_seed);
+        let ed_seed: [u8; 32] = ed_hasher.finalize().into();
+
+        let mut ml_hasher = Sha256::new();
+        ml_hasher.update(b"QECP-KEYGEN-SEED-MLDSA-V1\0");
+        ml_hasher.update(alg.as_str().as_bytes());
+        ml_hasher.update(b"\0");
+        ml_hasher.update(master_seed);
+        let ml_seed: [u8; 32] = ml_hasher.finalize().into();
+
+        Self::from_seeds(alg, &ed_seed, &ml_seed)
     }
 
     /// Deterministically derive an independent dual-seed QECP hybrid keypair from a domain-scoped label.

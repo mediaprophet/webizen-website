@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-//! Player explorer `SKL2`/`SKL1` placement, 13/13 Explorer IK with slope hip-drop & foot/toe
-//! raycasts, and complete vehicle-exit joint reset including `head` (`REQ-RIG-02`).
+//! Player explorer `SKL2`/`SKL1` placement, 13/13 Explorer IK with live `QuadBvh64` slope
+//! foot/toe raycasts, real frame `dt_s`, clean omission of hidden placements, and single-writer
+//! 26-joint vehicle-exit reset including `head` (`REQ-RIG-02`, Wave 4 `MAJOR #5`, `MEDIUM #3`).
 
 #![allow(unused_imports)]
 
@@ -17,20 +18,21 @@ pub(super) fn wrap_angle_pi(a: f64) -> f64 {
 }
 
 /// Update the visible Male/Female playable Explorer placement, clip crossfade, 13/13 Explorer IK
-/// (`pelvis_root` hip drop, spine, ribcage, `head`, bilateral hips/knees/ankles/toes), and full
-/// vehicle-exit joint reset (`REQ-RIG-02`).
+/// (`pelvis_root` hip drop, spine, ribcage, `head`, bilateral hips/knees/ankles/toes) raycasted
+/// against live `QuadBvh64`, and clean 26-joint vehicle-exit reset (`REQ-RIG-02`).
 pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
-    #[cfg(target_arch = "wasm32")]
-    super::anatomy_stream::ensure_anatomy_peel_window_hook();
     if w.upload.is_null() {
         return false;
     }
+    let ik_dt_s = super::super::rigging::next_explorer_ik_dt_s(anim_s);
     let has_explorer = w
         .scene
         .assets
         .iter()
         .any(|a| a.id == "player-explorer-male" || a.id == "player-explorer-female");
     if !has_explorer {
+        // Still drain any queued vehicle-exit reset so telemetry reflects dismounts cleanly.
+        let _ = super::super::rigging::consume_vehicle_exit_reset();
         super::super::rigging::publish_live_rigging_telemetry(w);
         return false;
     }
@@ -204,45 +206,36 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 && !super::super::space_taxi::walk_avatar_hidden()
                 && !anatomy_mesh_mounted;
             let aid = asset.id.clone();
-            changed |= if show {
-                upsert_single_placement(
+            if show {
+                changed |= upsert_single_placement(
                     asset,
                     &aid,
                     target_pos,
                     quat_yaw_pitch_roll(target_yaw, 0.0, 0.0),
                     [scale_h, scale_h, scale_h],
-                )
-            } else {
-                upsert_single_placement(
-                    asset,
-                    &aid,
-                    [target_pos[0], target_pos[1] - 60.0, target_pos[2]],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [0.001, 0.001, 0.001],
-                )
-            };
+                );
+            } else if !asset.placements.is_empty() {
+                // Omit hidden explorer placements cleanly (zero subterranean y-60 sentinel).
+                asset.placements.clear();
+                changed = true;
+            }
         } else if asset.id.starts_with("humancentrichealth-") {
             let show = anatomy_active_asset_ids.iter().any(|aid| aid == &asset.id)
                 && !hide_in_cockpit
                 && !super::super::space_taxi::walk_avatar_hidden();
             let aid = asset.id.clone();
-            changed |= if show {
-                upsert_single_placement(
+            if show {
+                changed |= upsert_single_placement(
                     asset,
                     &aid,
                     target_pos,
                     quat_yaw_pitch_roll(target_yaw, 0.0, 0.0),
                     [scale_h, scale_h, scale_h],
-                )
-            } else {
-                upsert_single_placement(
-                    asset,
-                    &aid,
-                    [target_pos[0], target_pos[1] - 60.0, target_pos[2]],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [0.001, 0.001, 0.001],
-                )
-            };
+                );
+            } else if !asset.placements.is_empty() {
+                asset.placements.clear();
+                changed = true;
+            }
         } else if matches!(
             asset.id.as_str(),
             "field-studio-operator-opt"
@@ -273,15 +266,19 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
             .select_scene_animation_clip(root_hash, q_hash(&desired_clip), 0.22);
     }
 
-    // Apply full seated driver IK, complete 26-joint vehicle-exit identity reset (including `head`
-    // and `pelvis_root`), or full 13/13 on-foot Explorer IK with slope foot/toe raycasts (`REQ-RIG-02`).
+    // Single authoritative Explorer IK writer (`MAJOR #5`):
+    // 1. Seated driving: apply full seated driver joints (including `head` turn into corners).
+    // 2. Vehicle exit (`consume_vehicle_exit_reset` or `clear_seated_ik`): apply ALL 26 identity
+    //    resets cleanly and do NOT overwrite with `step_on_foot` in the same frame!
+    // 3. On foot: cast 4 foot/toe rays against live `QuadBvh64` (`with_static_trimesh_bvh`) and
+    //    step all 13/13 joints with real elapsed `ik_dt_s`.
     if rig.active {
         let seated_deltas = super::super::rigging::RIGGING_STATE.with(|s| {
             s.borrow_mut().explorer_ik.step_seated_driver(
                 rig.y as f32,
                 rig.pitch_rad as f32,
                 rig.steer_rad as f32,
-                1.0 / 60.0,
+                ik_dt_s,
                 w.reduced,
             )
         });
@@ -290,21 +287,20 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
             root_hash,
             &seated_deltas,
         );
+    } else if let Some(resets) = super::super::rigging::consume_vehicle_exit_reset().or_else(|| {
+        clear_seated_ik.then(|| {
+            super::super::rigging::RIGGING_STATE
+                .with(|s| s.borrow_mut().explorer_ik.on_vehicle_exit())
+        })
+    }) {
+        let _ = super::super::rigging::explorer_ik::apply_identity_resets_to_portal(
+            &mut w.portal,
+            root_hash,
+            &resets,
+        );
     } else {
-        if clear_seated_ik {
-            let resets = super::super::rigging::RIGGING_STATE
-                .with(|s| s.borrow_mut().explorer_ik.on_vehicle_exit());
-            let _ = super::super::rigging::explorer_ik::apply_identity_resets_to_portal(
-                &mut w.portal,
-                root_hash,
-                &resets,
-            );
-        }
-        let contacts = super::super::rigging::raycast_feet_on_bvh(
-            target_pos,
-            target_yaw,
-            None,
-            |px, pz| {
+        let contacts = super::physics::with_static_trimesh_bvh(|bvh| {
+            super::super::rigging::raycast_feet_on_bvh(target_pos, target_yaw, bvh, |px, pz| {
                 if let Some(surf) = crate::terrain_grid::sample_active_terrain_surface(px, pz) {
                     surf
                 } else {
@@ -318,12 +314,12 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     let len = (nx * nx + 1.0 + nz * nz).sqrt().max(1e-6);
                     (h, [nx / len, 1.0 / len, nz / len])
                 }
-            },
-        );
+            })
+        });
         let ik_sol = super::super::rigging::RIGGING_STATE.with(|s| {
             s.borrow_mut()
                 .explorer_ik
-                .step_on_foot(pose_state, contacts, 1.0 / 60.0, w.reduced)
+                .step_on_foot(pose_state, contacts, ik_dt_s, w.reduced)
         });
         let _ = super::super::rigging::explorer_ik::apply_joint_deltas_to_portal(
             &mut w.portal,

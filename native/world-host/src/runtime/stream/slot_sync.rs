@@ -122,15 +122,16 @@ pub(in crate::runtime) fn apply_shd11_foliage_materials(
             }
         }
         mat.subsurface_weight = mat.subsurface_weight.max(opt.translucency_gain);
+        // 6-band spectral layout: [0]=UV/violet, [1]=Blue, [2]=Green, [3]=Red, [4]=RedEdge, [5]=NIR.
         mat.subsurface_radius_rgb = [
-            opt.prospect_d_trans_6band[2].max(0.14),
-            opt.prospect_d_trans_6band[1].max(0.32),
-            opt.prospect_d_trans_6band[0].max(0.08),
+            opt.prospect_d_trans_6band[3].max(0.14),
+            opt.prospect_d_trans_6band[2].max(0.32),
+            opt.prospect_d_trans_6band[1].max(0.08),
         ];
         mat.sheen_color = [
-            opt.prospect_d_refl_6band[2].clamp(0.08, 0.35),
-            opt.prospect_d_refl_6band[1].clamp(0.12, 0.42),
-            opt.prospect_d_refl_6band[0].clamp(0.06, 0.28),
+            opt.prospect_d_refl_6band[3].clamp(0.08, 0.35),
+            opt.prospect_d_refl_6band[2].clamp(0.12, 0.42),
+            opt.prospect_d_refl_6band[1].clamp(0.06, 0.28),
         ];
         mat.sheen_roughness = opt.sggx_sigma_roughness[1].clamp(0.35, 0.78);
     }

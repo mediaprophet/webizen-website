@@ -50,7 +50,8 @@ fn celestial_meshes_are_enhancement_not_first_paint() {
         assert!(is_celestial_or_space_enhancement_url(spec.url));
         assert!(!spec.url.contains(".json"));
         assert!(spec.url.ends_with(".10d"));
-        assert!(spec.sha256.is_empty());
+        assert_eq!(spec.sha256.len(), 64);
+        assert!(spec.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
         assert!(!spec.url.starts_with("data:"));
         assert_ne!(spec.design_did, PLAYABLE_CRAFT_DID);
         assert!(!is_woodland_first_paint_id(spec.mesh_id));

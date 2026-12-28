@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Emergent idle ambient wildlife encounters (Field Studio / Community Grounds)
-//! synchronized with the 60 Hz `EthologyMobScheduler` (`REQ-RIG-03`).
+//! driven directly from `runtime::ethology::LivingEthologyWorld` (`EthologyMobScheduler`),
+//! omitting hidden placements cleanly when inactive (`REQ-RIG-03`, `MAJOR #6`, `MEDIUM #3`).
 
 #![allow(unused_imports)]
 
@@ -43,82 +44,107 @@ pub(super) fn apply_ambient_encounters(
         },
     );
 
-    if upd.active {
-        // Mirror active encounter individuals into the 60 Hz `EthologyMobScheduler` roster.
-        super::super::ethology::ETHOLOGY_STATE.with(|s| {
-            let mut st = s.borrow_mut();
-            let gy = live_ground_at(act_snap.anchor_pos[0], act_snap.anchor_pos[2], region);
-            let _ = st.world.ensure_actor(
-                &act_snap.policy.magpie_slug,
-                0,
-                [act_snap.anchor_pos[0] + 5.5, act_snap.anchor_pos[2] - 4.0],
-                10.0,
-                super::super::ethology::HABITAT_AVIAN_ARBOREAL,
-                gy,
-            );
-            let _ = st.world.ensure_actor(
-                &act_snap.policy.kangaroo_graze_slug,
-                0,
-                [act_snap.anchor_pos[0] - 11.0, act_snap.anchor_pos[2] - 8.5],
-                12.0,
-                super::super::ethology::HABITAT_TERRESTRIAL_DRY,
-                gy,
-            );
-        });
-    }
-
-    if upd.active && in_cotter_catchment {
-        for list in [
-            &mut upd.magpie_placements,
-            &mut upd.roo_graze_placements,
-            &mut upd.roo_play_placements,
-        ] {
-            for p in list.iter_mut() {
-                if !super::super::instances::is_stowed_scale(p.scale) {
-                    let dry_x = enforce_cotter_habitat_xz(
-                        p.translation[0],
-                        p.translation[2],
-                        act_snap.anchor_pos[0],
-                        act_snap.anchor_pos[2],
-                        FaunaHabitatKind::TerrestrialDry,
-                        true,
-                    );
-                    if (dry_x - p.translation[0]).abs() > 1e-4 {
-                        p.translation[0] = dry_x;
-                        p.translation[1] = live_ground_at(dry_x, p.translation[2], region);
-                    }
+    if !upd.active {
+        for asset in &mut w.scene.assets {
+            if asset.id == act_snap.policy.magpie_slug
+                || asset.id == act_snap.policy.kangaroo_graze_slug
+                || asset.id == act_snap.policy.kangaroo_play_slug
+            {
+                if !asset.placements.is_empty() {
+                    asset.placements.clear();
+                    changed = true;
                 }
             }
         }
+        return changed;
     }
 
-    for asset in &mut w.scene.assets {
-        let target_list = if asset.id == act_snap.policy.magpie_slug {
-            Some(&upd.magpie_placements)
-        } else if asset.id == act_snap.policy.kangaroo_graze_slug {
-            Some(&upd.roo_graze_placements)
-        } else if asset.id == act_snap.policy.kangaroo_play_slug {
-            Some(&upd.roo_play_placements)
-        } else {
-            None
-        };
-        if let Some(placements) = target_list {
-            let already_stowed = !upd.active
-                && asset
-                    .placements
-                    .first()
-                    .map(|p| super::super::instances::is_stowed_scale(p.scale))
-                    .unwrap_or(false);
-            if !already_stowed {
-                asset.placements = placements.clone();
-                changed = true;
+    // Drive ALL active magpies and kangaroos directly from `EthologyMobScheduler` poses
+    // (using `upd` only for emergence scale, initial spawn anchors, and vertical hop arc).
+    let (magpie_clip, graze_clip, play_clip) = super::super::ethology::ETHOLOGY_STATE.with(|s| {
+        let mut st = s.borrow_mut();
+        let sync_group = |world: &mut super::super::ethology::LivingEthologyWorld,
+                          slug: &str,
+                          list: &mut [super::super::instances::Placement],
+                          hab: u8,
+                          patrol_r: f64|
+         -> &'static str {
+            let mut clip = "walk";
+            for (idx, p) in list.iter_mut().enumerate() {
+                let gy_base = live_ground_at(p.translation[0], p.translation[2], region);
+                let agl = (p.translation[1] - gy_base).max(0.0);
+                if let Ok(actor_idx) = world.ensure_actor(
+                    slug,
+                    idx,
+                    [p.translation[0], p.translation[2]],
+                    patrol_r,
+                    hab,
+                    gy_base,
+                ) {
+                    if let Some(a) = world.actors().get(actor_idx) {
+                        let mut x = a.pos_xz[0];
+                        let z = a.pos_xz[1];
+                        if in_cotter_catchment && hab == super::super::ethology::HABITAT_TERRESTRIAL_DRY {
+                            x = enforce_cotter_habitat_xz(
+                                x,
+                                z,
+                                act_snap.anchor_pos[0],
+                                act_snap.anchor_pos[2],
+                                FaunaHabitatKind::TerrestrialDry,
+                                true,
+                            );
+                        }
+                        let (cx, cz) = clamp_outside_camp_obstacles(x, z, 0.72);
+                        let gy = live_ground_at(cx, cz, region);
+                        p.translation = [cx, gy + agl, cz];
+                        p.rotation = quat_yaw_pitch_roll(a.yaw_rad, 0.0, 0.0);
+                        if idx == 0 {
+                            clip = super::super::ethology::posture_to_clip(a.active_posture);
+                        }
+                    }
+                }
             }
+            clip
+        };
+
+        let mc = sync_group(
+            &mut st.world,
+            &act_snap.policy.magpie_slug,
+            &mut upd.magpie_placements,
+            super::super::ethology::HABITAT_AVIAN_ARBOREAL,
+            9.0,
+        );
+        let gc = sync_group(
+            &mut st.world,
+            &act_snap.policy.kangaroo_graze_slug,
+            &mut upd.roo_graze_placements,
+            super::super::ethology::HABITAT_TERRESTRIAL_DRY,
+            11.0,
+        );
+        let pc = sync_group(
+            &mut st.world,
+            &act_snap.policy.kangaroo_play_slug,
+            &mut upd.roo_play_placements,
+            super::super::ethology::HABITAT_TERRESTRIAL_DRY,
+            12.0,
+        );
+        (mc, gc, pc)
+    });
+
+    for asset in &mut w.scene.assets {
+        if asset.id == act_snap.policy.magpie_slug {
+            asset.placements = upd.magpie_placements.clone();
+            changed = true;
+        } else if asset.id == act_snap.policy.kangaroo_graze_slug {
+            asset.placements = upd.roo_graze_placements.clone();
+            changed = true;
+        } else if asset.id == act_snap.policy.kangaroo_play_slug {
+            asset.placements = upd.roo_play_placements.clone();
+            changed = true;
         }
     }
-    if upd.active {
-        pending_clips.push(("magpie_root".to_string(), upd.magpie_clip.to_string()));
-        pending_clips.push(("roo_graze_root".to_string(), upd.roo_graze_clip.to_string()));
-        pending_clips.push(("roo_bound_root".to_string(), upd.roo_play_clip.to_string()));
-    }
+    pending_clips.push(("magpie_root".to_string(), magpie_clip.to_string()));
+    pending_clips.push(("roo_graze_root".to_string(), graze_clip.to_string()));
+    pending_clips.push(("roo_bound_root".to_string(), play_clip.to_string()));
     changed
 }

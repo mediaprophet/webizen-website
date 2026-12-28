@@ -1,6 +1,5 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Single-scheduler EWM, vehicle physics, wildlife fleet, and proximity tick (LOOP-01).
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Single-scheduler EWM, 64 Hz vehicle physics, wildlife fleet, and proximity tick (LOOP-01).
 
 #![allow(unused_imports)]
 
@@ -16,6 +15,7 @@ pub(crate) fn tick_ewm_and_vehicles(
 ) -> Result<(), JsValue> {
     let in_local_enu = super::super::locomotion::current_regime() == ScaleRegime::LocalEnu;
     if in_local_enu {
+        super::geometry_obstacles::cook_resident_10d_colliders(w);
         sync_dynamic_obstacles_from_scene(&w.scene.assets);
     }
     let mode = current_mode();
@@ -43,7 +43,7 @@ pub(crate) fn tick_ewm_and_vehicles(
             if in_local_enu {
                 br.wildlife_clock_s += raw_dt.min(0.35);
                 if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
-                    let input = if br.vehicle.active {
+                    let mut input = if br.vehicle.active {
                         combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
                     } else {
                         VehicleInput {
@@ -51,42 +51,54 @@ pub(crate) fn tick_ewm_and_vehicles(
                             ..VehicleInput::default()
                         }
                     };
+                    if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
+                        input.throttle = 0.0;
+                        input.handbrake = true;
+                    } else if br.vehicle.speed_mps.abs() < 0.18
+                        && input.throttle < 0.02
+                        && input.brake < 0.02
+                    {
+                        input.handbrake = true;
+                    }
                     let obstacles = br.vehicle_obstacles.clone();
+                    let nearest_fauna_d: Option<f64> = br
+                        .wildlife
+                        .actors
+                        .iter()
+                        .map(|a| (a.pos_enu[0] - br.vehicle.x).hypot(a.pos_enu[1] - br.vehicle.z))
+                        .fold(None, |acc, d| Some(acc.map_or(d, |m: f64| m.min(d))));
                     let mut out_of_region_restore: Option<(f64, f64, Rc<super::super::drive_region::DriveRegion>)> = None;
+                    let (prev_x, prev_z) = (br.vehicle.x, br.vehicle.z);
                     if let Some(region) = br.drive_region.clone() {
-                        let (x, z) = (br.vehicle.x, br.vehicle.z);
-                        let surface = region.surface(x, z);
-                        let mut input = input;
-                        if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
-                            input.throttle = 0.;
-                            input.handbrake = true;
-                        } else if br.vehicle.speed_mps.abs() < 0.18
-                            && input.throttle < 0.02
-                            && input.brake < 0.02
-                        {
-                            input.handbrake = true;
-                        }
-                        br.vehicle.step_with_terrain(
-                            input,
+                        let _ = super::vehicles::step_active_vehicle_and_sync_rig(
+                            &mut br.vehicle,
                             dt_s,
-                            |x, z| region.height(x, z),
-                            Some(surface),
+                            input,
+                            22.0,
+                            nearest_fauna_d,
                             &obstacles,
+                            |x, z| {
+                                let h = region.height(x, z);
+                                let n = super::super::terrain_grid::live_terrain_normal_at(x, z)
+                                    .unwrap_or([0.0, 1.0, 0.0]);
+                                (h, n)
+                            },
                         );
-                        out_of_region_restore = Some((x, z, region));
+                        out_of_region_restore = Some((prev_x, prev_z, region));
                     } else {
-                        let ground_y = live_ground_at(br.vehicle.x, br.vehicle.z, None);
-                        let live_surface = crate::runtime::vehicle::surface_type_at(
-                            br.vehicle.x,
-                            br.vehicle.z,
-                            ground_y,
-                        );
-                        br.vehicle.step_with_terrain(
-                            input,
+                        let _ = super::vehicles::step_active_vehicle_and_sync_rig(
+                            &mut br.vehicle,
                             dt_s,
-                            |x, z| live_ground_at(x, z, None),
-                            Some(live_surface),
+                            input,
+                            22.0,
+                            nearest_fauna_d,
                             &obstacles,
+                            |x, z| {
+                                let h = live_ground_at(x, z, None);
+                                let n = super::super::terrain_grid::live_terrain_normal_at(x, z)
+                                    .unwrap_or([0.0, 1.0, 0.0]);
+                                (h, n)
+                            },
                         );
                     }
                     let rig_for_clamp = br.vehicle.clone();
@@ -111,16 +123,21 @@ pub(crate) fn tick_ewm_and_vehicles(
                         br.vehicle.vz = slide.vz;
                         let (fx, fz) = (-br.vehicle.yaw.sin(), -br.vehicle.yaw.cos());
                         br.vehicle.speed_mps = slide.vx * fx + slide.vz * fz;
+                        super::vehicles::sync_controller_from_rig(&br.vehicle);
                     }
                     if let Some((x, z, region)) = out_of_region_restore {
                         if !region.contains(br.vehicle.x, br.vehicle.z) {
                             let yaw = br.vehicle.yaw;
                             br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
                             br.vehicle.enter();
+                            super::vehicles::sync_controller_from_rig(&br.vehicle);
                         }
                     }
-                    let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
-                    br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
+                }
+                if mode != MovementMode::WalkExplore && dt_s > 0.0 {
+                    super::physics::with_world_physics_mut(|phys| {
+                        let _ = phys.step_world_physics_idle(dt_s);
+                    });
                 }
 
                 // Atomic quantized floating-origin rebase across ALL locomotion modes
@@ -178,6 +195,7 @@ pub(crate) fn tick_ewm_and_vehicles(
                     br.vehicle.trailer.x = trailer_xz[0];
                     br.vehicle.trailer.z = trailer_xz[1];
                     br.vehicle.floating_origin_enu = br.floating_origin.anchor_enu;
+                    super::vehicles::sync_controller_from_rig(&br.vehicle);
                     br.vehicle_camera.snap_to_rig(&br.vehicle);
                     br.plenum.rebase_count = br.plenum.rebase_count.saturating_add(1);
                     br.plenum.last_rebase_delta = Some(delta);
@@ -415,17 +433,14 @@ pub(crate) fn tick_ewm_and_vehicles(
             || rhizo != br.last_rhizosphere_active
             || veh_changed
             || (stamp - br.last_publish_ms) >= 500.0;
-        let has_cotter_fauna = !br.wildlife_homes.is_empty();
         let anim_now = if !in_local_enu {
             false
         } else if vehicle_active || actively_walking {
             (stamp - br.last_wildlife_sync_ms) >= 40.0
         } else if encounter_animating {
-            (stamp - br.last_wildlife_sync_ms) >= 75.0
-        } else if has_cotter_fauna {
-            (stamp - br.last_wildlife_sync_ms) >= 180.0
+            (stamp - br.last_wildlife_sync_ms) >= 60.0
         } else {
-            false
+            (stamp - br.last_wildlife_sync_ms) >= 75.0
         };
         // Throttle `publish_vehicle_state` JSON/JS bridge writes to 10 Hz (`100 ms`) instead of 60 Hz (`LOOP-02`).
         let veh_pub = in_local_enu
@@ -450,9 +465,13 @@ pub(crate) fn tick_ewm_and_vehicles(
         if let Some(ref sn) = act_snap {
             super::super::proximity_scheduler::publish_proximity_telemetry(sn);
         }
+        #[cfg(target_arch = "wasm32")]
+        super::physics::publish_physics_telemetry();
     }
     if should_publish_vehicle {
         publish_vehicle_state(&vehicle_snapshot);
+        #[cfg(target_arch = "wasm32")]
+        super::vehicles::publish_vehicle_physics_telemetry();
     }
 
     ewm_tick_sync_and_publish(

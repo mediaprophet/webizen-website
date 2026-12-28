@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! WASM `.10d` / `.hmc` scene mounting and time-sliced GPU texture hydration.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![cfg(target_arch = "wasm32")]
 
@@ -258,15 +257,27 @@ pub(in super::super) async fn fetch_and_mount_dynamic_mesh(
     state: &super::super::Shared,
     host_slot: &std::rc::Rc<std::cell::RefCell<DynamicWorldHost>>,
 ) -> Result<DynamicAssetRecord, wasm_bindgen::JsValue> {
+    use crate::runtime::verified_digest::VerifiedSha256;
+
+    let expected_sha = VerifiedSha256::from_hex(&asset.sha256)
+        .ok()
+        .or_else(|| VerifiedSha256::from_hex(&super::super::cartridge_expected_sha256(&asset.id)).ok())
+        .or_else(|| super::super::federation::resolve_in_repo_manifest_digest(&asset.id, &asset.url))
+        .ok_or_else(|| {
+            super::super::err(format!(
+                "ENF-07 fail-closed: refusing dynamic asset {} without pinned VerifiedSha256",
+                asset.id
+            ))
+        })?;
     let raw = fetch_dynamic_bytes_with_cdn(&asset.url, 16 * 1024 * 1024).await?;
     let raw_len = raw.len();
-    let digest = super::super::hash(&raw);
-    if !asset.sha256.is_empty() && digest != asset.sha256 {
+    if !expected_sha.verify_bytes(&raw) {
         return Err(super::super::err(format!(
             "Dynamic asset SHA-256 mismatch for {}",
             asset.id
         )));
     }
+    let digest = expected_sha.to_hex();
     let kind = if raw.starts_with(MAGIC_QBDL_HMC) {
         DynamicContainerKind::HmcQbdl
     } else {
@@ -327,9 +338,7 @@ pub(in super::super) async fn fetch_and_mount_dynamic_mesh(
         next_animation_frame().await;
     }
     let mut mount_asset = asset.clone();
-    if mount_asset.sha256.is_empty() {
-        mount_asset.sha256 = digest.clone();
-    }
+    mount_asset.sha256 = digest.clone();
     let uploaded_to_portal = mount_10d_into_world(owner_id, mount_asset, &payload_10d, state)?;
     drop(payload_10d);
 

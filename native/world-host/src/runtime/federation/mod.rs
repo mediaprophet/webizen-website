@@ -3,17 +3,19 @@
 //! `anvil-core` tier/residency/maturity governance, QECP-signed mirror directories +
 //! `qualia-qdnf` DID/URI routing, consent-gated `:4242` peer quarantine, and live HUD telemetry.
 
-#![allow(dead_code)]
-
 pub mod anvil_governor;
+pub mod manifest_pins;
 pub mod merkle_range;
 pub mod mirror_directory;
 pub mod sanctuary_peer;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm_hooks;
 
 #[cfg(test)]
 mod tests;
 
 pub use anvil_governor::{attested_m2_claim, MerkleRangePlan, ProgressiveRangeBudgetGuard};
+pub use manifest_pins::{lookup_static_manifest_digest, IN_REPO_MANIFEST_DIGESTS};
 pub use merkle_range::{
     initial_header_probe_range, locate_merkle_footer_range, verify_hmc1_header_and_footer,
     verify_ranged_chunk, ByteRangeWindow, MerkleRangeError, VerifiedChunkReceipt,
@@ -28,95 +30,21 @@ pub use sanctuary_peer::{
     FederatedPeerClaim, ParaconsistentSubjectBucket, SanctuaryPeerFederation, QECP_CTX_PEER_CLAIM,
     QUALIA_PEER_SYNC_ENDPOINT, QUALIA_SOLID_BRIDGE_ENDPOINT,
 };
+#[cfg(target_arch = "wasm32")]
+pub use wasm_hooks::{fetch_range_with_mirror_failover, install_federation_window_hooks};
 
+use crate::qecp_signatures::{QecpSignatureAlg, QecpSigningKeypair};
 use crate::runtime::verified_digest::VerifiedSha256;
+use anvil_core::hmc_streaming::AnvilHardwareTier;
+use anvil_core::p64_residency::P64ResidencyPhase;
+use hmc_kit::MAGIC_HMC1;
+use ml_dsa::{MlDsa65, VerifyingKey as MlDsaVerifyingKey};
+use qualia_qdnf::CbUsriCellTag;
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-/// Static in-repo manifest digest table sourced exclusively from sealed in-repo manifests
-/// (`data/ewm/gis/cotter-scene.json`, `data/ewm/catalog.ttl`, `data/ewm/world-tiles.q42.yaml`,
-/// `data/ewm/plenum/era-fleet-descriptors.json`, `data/ewm/space-camp/taxi-park.n3`,
-/// `site/world/ambient-encounters.vibe`). External assets absent from manifests fail closed.
-const IN_REPO_MANIFEST_DIGESTS: &[(&str, &str, &str)] = &[
-    (
-        "catchment-river-granite-boulder",
-        "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
-        "b63035922ac4170619ebecf0331123a380eae426f9c410d9d5f4860e533651e6",
-    ),
-    (
-        "catchment-river-cobble-bar",
-        "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-river-cobbles-55f04457b8bc.10d",
-        "040376c3186d2c56e6565c3048fb918e4b936497a1336fbf5b3504693a54a0a7",
-    ),
-    (
-        "catchment-river-riffle-rocks",
-        "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-ironstone-rock-da6b489d4315.10d",
-        "5420f55409047c7b643ab88471efd14ef7cc6e2cbbedd160d4b21560a2637391",
-    ),
-    (
-        "jayco-1980s-vintage-camper",
-        "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d",
-        "b3a25743e02ad45e74184fee07f19ded8cb3cf992bb6648da30079921f5703df",
-    ),
-    (
-        "player-explorer-male",
-        "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d",
-        "fd4e77803f691faa2e02b0fec216c46d09ecd28ec2b21d8a23c0ce4f817cd7f6",
-    ),
-    (
-        "player-explorer-female",
-        "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d",
-        "a887da19fe5144d149f11c1311f9a4a1739ed76d1560424c7828c83311f14185",
-    ),
-    (
-        "ocs-star-taxi",
-        "/poiesis/ocs-star-taxi/dist/ocs-star-taxi.10d",
-        "4a0643b789f4a8faa25dd59f95a09affc92051e2a76360ad620bd0f36275ac0c",
-    ),
-    (
-        "era-vehicle-peugeot-306-cabriolet-red",
-        "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
-        "0a1faa70e5ecf9c4656de1980d7f2e2fbcf712a01c9980d60252871d7bbc6d44",
-    ),
-    (
-        "era-vehicle-subaru-liberty-wagon-1996-white",
-        "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
-        "223c64939de85f41b2d6e24bb36a208e1e2b5d15f58026517c618d2eb9737a53",
-    ),
-    (
-        "era-vehicle-volvo-xc70-2006-grey",
-        "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
-        "fdd3eee3e546d9e1f23fcb7d5068dfbf05dd33bc73daf7d816bb0c424e343325",
-    ),
-    (
-        "era-vehicle-audi-a4-avant-2009-silver",
-        "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
-        "3ed37d70fd43b3c8ab0e02e0e36f38c701ecc512bf8290d05d29a3af95644ee5",
-    ),
-    (
-        "era-vehicle-vw-transporter-van",
-        "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
-        "98515d8d2abec8702e1dc119b3a694e89b640a8f7871ef36ba0a73cb60a47734",
-    ),
-    (
-        "ambient-gymnorhina-family",
-        "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
-        "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906",
-    ),
-    (
-        "ambient-macropus-graze",
-        "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-        "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc",
-    ),
-    (
-        "ambient-macropus-play",
-        "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-        "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc",
-    ),
-];
-
-/// Per-slug live `.hmc` Merkle Range transfer metrics (replaces static HUD byte figures).
+/// Per-slug live `.hmc` Range transfer metrics (replaces static HUD byte figures).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HmcStreamMetrics {
     pub slug: String,
@@ -135,6 +63,7 @@ pub struct FederationTelemetrySnapshot {
     pub total_transferred_bytes: u64,
     pub total_bundle_bytes: u64,
     pub total_chunks_verified: u64,
+    pub merkle_verified_bundles: u64,
     pub tamper_rejections: u64,
     pub mirror_failovers: u64,
     pub qdnf_routes_resolved: u64,
@@ -150,6 +79,216 @@ thread_local! {
         const { RefCell::new(BTreeMap::new()) };
     static PEER_FEDERATION: RefCell<SanctuaryPeerFederation> =
         RefCell::new(SanctuaryPeerFederation::new());
+    static MIRROR_HEALTH: RefCell<MirrorHealthTracker> =
+        RefCell::new(MirrorHealthTracker::new());
+    static SIGNED_DIRECTORY: RefCell<Option<SignedMirrorDirectory>> =
+        const { RefCell::new(None) };
+}
+
+fn build_default_signed_directory() -> SignedMirrorDirectory {
+    let kp = QecpSigningKeypair::from_domain_label(
+        QecpSignatureAlg::Ed25519MlDsa65,
+        "webizen-federation-directory-default-v1",
+    )
+    .expect("deterministic QECP federation directory keypair");
+    let ns = vec![
+        "/intenteco/".into(),
+        "/poiesis/".into(),
+        "/humancentrichealth/".into(),
+        "/data/ewm/".into(),
+        "/realms/".into(),
+    ];
+    let payload = MirrorDirectoryPayload {
+        schema: "webizen.federation-mirrors/v1".into(),
+        directory_id: "webizen-default-au-se".into(),
+        issued_at_unix: 1_798_360_000,
+        catalog_q42_sha256: VerifiedSha256::compute(b"webizen-federation-mirrors-v1"),
+        mirrors: vec![
+            MirrorDirectoryEntry {
+                mirror_id: "same-origin-edge".into(),
+                base_url: "/".into(),
+                namespaces: ns.clone(),
+                priority: 10,
+                bioregion_code: SE_AUSTRALIA_BIOREGION_CODE,
+                healpix_order: 4,
+                healpix_pixel: 100,
+                supports_http_206_range: true,
+                corp_cross_origin: true,
+                coep_compatible: true,
+            },
+            MirrorDirectoryEntry {
+                mirror_id: "r2-assets-webizen-au".into(),
+                base_url: "https://assets.webizen.au".into(),
+                namespaces: ns,
+                priority: 20,
+                bioregion_code: SE_AUSTRALIA_BIOREGION_CODE,
+                healpix_order: 4,
+                healpix_pixel: 101,
+                supports_http_206_range: true,
+                corp_cross_origin: true,
+                coep_compatible: true,
+            },
+        ],
+    };
+    SignedMirrorDirectory::sign(payload, "did:q42:steward:webizen-au", &kp)
+        .expect("default signed mirror directory")
+}
+
+/// Ensure the process-local QECP-signed mirror directory is verified and return a clone.
+pub fn active_signed_mirror_directory() -> SignedMirrorDirectory {
+    SIGNED_DIRECTORY.with(|cell| {
+        let mut opt = cell.borrow_mut();
+        let dir = opt.get_or_insert_with(build_default_signed_directory);
+        dir.clone()
+    })
+}
+
+/// Install a verified external QECP-signed mirror directory at runtime (fail-closed on bad sig).
+pub fn install_signed_mirror_directory(dir: SignedMirrorDirectory) -> Result<(), String> {
+    dir.verify()?;
+    SIGNED_DIRECTORY.with(|cell| *cell.borrow_mut() = Some(dir));
+    Ok(())
+}
+
+/// Resolve a `qualia://`, `q42s://`, `webizen://`, `did:q42:`, `did:qi:`, or `/...` asset
+/// identifier to its top healthy QECP-signed mirror URL (zero hardcoded GitHub org rewrites).
+pub fn resolve_federated_asset_url(path: &str) -> String {
+    let candidates = resolve_federated_candidates(path, &[], true);
+    candidates
+        .into_iter()
+        .next()
+        .map(|(_, url)| url)
+        .unwrap_or_else(|| path.trim().to_string())
+}
+
+/// Resolve ordered `(mirror_id, url)` failover candidates through `qualia-qdnf` routing,
+/// QECP-verified `SignedMirrorDirectory`, `CbUsriCellTag` locality, and live `MirrorHealthTracker`.
+pub fn resolve_federated_candidates(
+    raw_path: &str,
+    mirror_overrides: &[String],
+    prefer_same_origin: bool,
+) -> Vec<(String, String)> {
+    #[cfg(target_arch = "wasm32")]
+    install_federation_window_hooks();
+
+    let trimmed = raw_path.trim();
+    if trimmed.starts_with("qualia://")
+        || trimmed.starts_with("q42s://")
+        || trimmed.starts_with("webizen://")
+        || trimmed.starts_with("solid://")
+        || trimmed.starts_with("did:")
+    {
+        if route_federated_identifier(trimmed).is_ok() {
+            record_qdnf_route_resolved();
+        }
+    }
+    let Ok(logical) = normalize_logical_resource_path(trimmed) else {
+        return vec![("direct".into(), trimmed.to_string())];
+    };
+
+    let mut out: Vec<(String, String)> = Vec::new();
+    if prefer_same_origin {
+        out.push(("same-origin-edge".into(), logical.clone()));
+    }
+    for (idx, base) in mirror_overrides.iter().enumerate() {
+        let clean = base.trim().trim_end_matches('/');
+        if !clean.is_empty() {
+            let url = format!("{clean}{logical}");
+            if !out.iter().any(|(_, u)| u == &url) {
+                out.push((format!("override-mirror-{idx}"), url));
+            }
+        }
+    }
+    let dir = active_signed_mirror_directory();
+    if dir.verify().is_ok() {
+        if let Ok(visitor) = CbUsriCellTag::try_derive_bioregion(SE_AUSTRALIA_BIOREGION_CODE, 4, 100) {
+            let resolved = MIRROR_HEALTH.with(|h| {
+                dir.resolve_failover_urls(&logical, visitor, &h.borrow())
+            });
+            if let Ok(cands) = resolved {
+                for c in cands {
+                    if !out.iter().any(|(_, u)| u == &c.url) {
+                        out.push((c.mirror_id, c.url));
+                    }
+                }
+            }
+        }
+    }
+    if out.is_empty() {
+        out.push(("same-origin-edge".into(), logical));
+    }
+    out
+}
+
+/// Mark a mirror degraded in the live `MirrorHealthTracker` so subsequent calls fail over.
+pub fn mark_federated_mirror_degraded(mirror_id: &str) {
+    MIRROR_HEALTH.with(|h| h.borrow_mut().mark_degraded(mirror_id));
+    record_mirror_failover();
+}
+
+/// Honestly verify an `.hmc` buffer: runs real `hmc-kit` `HMC1` v1.1 ML-DSA-65 + Merkle proof
+/// verification + `ProgressiveRangeBudgetGuard` when `raw` starts with `HMC1` and `issuer_vk`
+/// is supplied; records `merkle_verified = false` honestly for `QBDL` CBOR SHA-256 bundles.
+pub fn verify_hmc_bundle_bytes_live(
+    slug: &str,
+    raw: &[u8],
+    transferred_bytes: u64,
+    total_bundle_bytes: u64,
+    mirror_id: &str,
+    issuer_vk: Option<&MlDsaVerifyingKey<MlDsa65>>,
+) -> Result<bool, MerkleRangeError> {
+    let guard = ProgressiveRangeBudgetGuard::for_hardware_tier(
+        AnvilHardwareTier::H3,
+        P64ResidencyPhase::Live10dSimulation,
+    );
+    guard.check_maturity(&attested_m2_claim())?;
+
+    if raw.len() >= 128 && raw[0..4] == MAGIC_HMC1 {
+        let vk = issuer_vk.ok_or(MerkleRangeError::SignatureVerificationFailed)?;
+        let probe = initial_header_probe_range();
+        let header_end = (probe.end_inclusive as usize + 1).min(raw.len());
+        let header_slice = &raw[..header_end];
+        let footer_win = locate_merkle_footer_range(header_slice)?;
+        let f_start = footer_win.start as usize;
+        let f_end = footer_win.end_inclusive as usize;
+        if f_end >= raw.len() {
+            return Err(MerkleRangeError::UnalignedRangeSlice {
+                offset: footer_win.start,
+                length: footer_win.byte_len(),
+            });
+        }
+        let manifest = verify_hmc1_header_and_footer(
+            header_slice,
+            &raw[f_start..=f_end],
+            vk,
+            &guard.budget,
+        )?;
+        let win0 = manifest.chunk_range(0)?;
+        let c_end = win0.end_inclusive as usize;
+        if c_end >= raw.len() {
+            return Err(MerkleRangeError::UnalignedRangeSlice {
+                offset: win0.start,
+                length: win0.byte_len(),
+            });
+        }
+        if let Err(err) = verify_ranged_chunk(&manifest, 0, &raw[win0.start as usize..=c_end]) {
+            record_merkle_tamper_rejection();
+            return Err(err);
+        }
+        record_hmc_range_transfer(
+            slug,
+            transferred_bytes,
+            total_bundle_bytes.max(manifest.total_bundle_bytes()),
+            manifest.data_chunks.len() as u32,
+            mirror_id,
+            true,
+        );
+        return Ok(true);
+    }
+
+    // QBDL v1 bundle verified by CBOR TOC + per-entry SHA-256 (NOT HMC1 Merkle + ML-DSA-65).
+    record_hmc_range_transfer(slug, transferred_bytes, total_bundle_bytes, 1, mirror_id, false);
+    Ok(false)
 }
 
 /// Register a verified digest pin loaded from a mounted `.q42` catalog or cartridge at runtime.
@@ -172,15 +311,10 @@ pub fn resolve_in_repo_manifest_digest(asset_id: &str, url: &str) -> Option<Veri
     if runtime_hit.is_some() {
         return runtime_hit;
     }
-    for &(id, manifest_url, hex) in IN_REPO_MANIFEST_DIGESTS {
-        if id == asset_id || manifest_url == url {
-            return VerifiedSha256::from_hex(hex).ok();
-        }
-    }
-    None
+    lookup_static_manifest_digest(asset_id, url)
 }
 
-/// Record live HTTP 206 Merkle Range transfer counters for `slug` (consumed by `civics_kit_hud`).
+/// Record live HTTP 206 Range transfer counters for `slug` (consumed by `civics_kit_hud`).
 pub fn record_hmc_range_transfer(
     slug: &str,
     transferred_bytes: u64,
@@ -209,21 +343,10 @@ pub fn record_hmc_range_transfer(
         }
         entry.merkle_verified = entry.merkle_verified || merkle_verified;
 
-        st.total_transferred_bytes = st
-            .by_slug
-            .values()
-            .map(|e| e.transferred_bytes)
-            .sum();
-        st.total_bundle_bytes = st
-            .by_slug
-            .values()
-            .map(|e| e.total_bundle_bytes)
-            .sum();
-        st.total_chunks_verified = st
-            .by_slug
-            .values()
-            .map(|e| u64::from(e.chunks_verified))
-            .sum();
+        st.total_transferred_bytes = st.by_slug.values().map(|e| e.transferred_bytes).sum();
+        st.total_bundle_bytes = st.by_slug.values().map(|e| e.total_bundle_bytes).sum();
+        st.total_chunks_verified = st.by_slug.values().map(|e| u64::from(e.chunks_verified)).sum();
+        st.merkle_verified_bundles = st.by_slug.values().filter(|e| e.merkle_verified).count() as u64;
     });
     publish_federation_telemetry();
 }
@@ -291,12 +414,15 @@ pub fn reset_federation_telemetry_for_test() {
     FEDERATION_TELEMETRY.with(|t| *t.borrow_mut() = FederationTelemetrySnapshot::default());
     RUNTIME_MANIFEST_PINS.with(|m| m.borrow_mut().clear());
     PEER_FEDERATION.with(|p| *p.borrow_mut() = SanctuaryPeerFederation::new());
+    MIRROR_HEALTH.with(|h| *h.borrow_mut() = MirrorHealthTracker::new());
+    SIGNED_DIRECTORY.with(|d| *d.borrow_mut() = None);
 }
 
 /// Publish live federation metrics onto `window.__webizenFederationTelemetry` on `wasm32`.
 pub fn publish_federation_telemetry() {
     #[cfg(target_arch = "wasm32")]
     {
+        install_federation_window_hooks();
         if let Some(win) = web_sys::window() {
             let snap = federation_telemetry_snapshot();
             if let Ok(raw) = serde_json::to_string(&snap) {
@@ -310,83 +436,4 @@ pub fn publish_federation_telemetry() {
             }
         }
     }
-}
-
-/// WASM HTTP 206 byte-range fetch with automatic signed-mirror failover under `COEP: require-corp`.
-#[cfg(target_arch = "wasm32")]
-pub async fn fetch_range_with_mirror_failover(
-    directory: &SignedMirrorDirectory,
-    logical_path: &str,
-    window_range: ByteRangeWindow,
-    visitor_cell: qualia_qdnf::CbUsriCellTag,
-    health: &mut MirrorHealthTracker,
-) -> Result<(String, Vec<u8>), String> {
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen_futures::JsFuture;
-
-    directory.verify()?;
-    let candidates = directory.resolve_failover_urls(logical_path, visitor_cell, health)?;
-    let win = web_sys::window().ok_or_else(|| "No browser window".to_string())?;
-    let expected_len = usize::try_from(window_range.byte_len())
-        .map_err(|_| "Range window overflows usize".to_string())?;
-    let mut last_err = String::from("No healthy mirrors");
-
-    for cand in candidates {
-        let headers = web_sys::Headers::new().map_err(|_| "Headers alloc failed".to_string())?;
-        let _ = headers.set("Range", &window_range.http_range_header());
-        let opts = web_sys::RequestInit::new();
-        opts.set_method("GET");
-        opts.set_headers(headers.unchecked_ref());
-        if cand.url.starts_with("http://") || cand.url.starts_with("https://") {
-            opts.set_mode(web_sys::RequestMode::Cors);
-        } else {
-            opts.set_mode(web_sys::RequestMode::SameOrigin);
-        }
-        let Ok(req) = web_sys::Request::new_with_str_and_init(&cand.url, &opts) else {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            continue;
-        };
-        let Ok(resp_val) = JsFuture::from(win.fetch_with_request(&req)).await else {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            last_err = format!("Network error on mirror {}", cand.mirror_id);
-            continue;
-        };
-        let Ok(resp) = resp_val.dyn_into::<web_sys::Response>() else {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            continue;
-        };
-        if resp.status() != 206 {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            last_err = format!("Mirror {} returned HTTP {}", cand.mirror_id, resp.status());
-            continue;
-        }
-        let Ok(ab_prom) = resp.array_buffer() else {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            continue;
-        };
-        let Ok(ab) = JsFuture::from(ab_prom).await else {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            continue;
-        };
-        let bytes = js_sys::Uint8Array::new(&ab).to_vec();
-        if bytes.len() != expected_len {
-            health.mark_degraded(&cand.mirror_id);
-            record_mirror_failover();
-            last_err = format!(
-                "Mirror {} range length mismatch: got {}, expected {}",
-                cand.mirror_id,
-                bytes.len(),
-                expected_len
-            );
-            continue;
-        }
-        return Ok((cand.mirror_id, bytes));
-    }
-    Err(last_err)
 }

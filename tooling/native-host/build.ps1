@@ -57,17 +57,45 @@ try {
   }
 
   if ($SkipIfUnchanged) {
-    $wasmPath = Join-Path $out 'webizen_world_bg.wasm'
-    $loaderPath = Join-Path $out 'webizen_world.js'
-    $gisWasm = Join-Path $out 'webizen_gis_bg.wasm'
-    $workerWasm = Join-Path $out 'webizen_worker_bg.wasm'
+    $servedFiles = @(
+      (Join-Path $out 'webizen_world_bg.wasm'),
+      (Join-Path $out 'webizen_world.js'),
+      (Join-Path $out 'webizen_gis_bg.wasm'),
+      (Join-Path $out 'webizen_gis.js'),
+      (Join-Path $out 'webizen_worker_bg.wasm'),
+      (Join-Path $out 'webizen_worker.js')
+    )
     $lockPath = Join-Path $crate 'Cargo.lock'
-    if ((Test-Path -LiteralPath $identityYaml) -and (Test-Path -LiteralPath $wasmPath) -and (Test-Path -LiteralPath $loaderPath) -and (Test-Path -LiteralPath $gisWasm) -and (Test-Path -LiteralPath $workerWasm) -and (Test-Path -LiteralPath $lockPath)) {
+    $allPresent = (Test-Path -LiteralPath $identityYaml) -and (Test-Path -LiteralPath $lockPath)
+    foreach ($sf in $servedFiles) { if (-not (Test-Path -LiteralPath $sf)) { $allPresent = $false } }
+    if ($allPresent) {
       $rawYaml = Get-Content -LiteralPath $identityYaml -Raw
       $curFp = Get-NativeSourceFingerprint -RootDir $repoRoot -NativeDir $nativeRoot
       $curLock = (Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant()
-      if ($rawYaml.Contains($curFp) -and $rawYaml.Contains($curLock) -and $rawYaml.Contains('wasm_chunks:') -and $rawYaml.Contains('qecp_signature:')) {
-        Write-Output "Skipping native-world WASM build: signed runtime-identity.q42.yaml, host_source_fingerprint, Cargo.lock, and wasm_chunks unchanged ($($curFp.Substring(0, 12)))."
+      $chunkManifestLines = @()
+      foreach ($relM in @(
+        'native/crates/world-gis-chunk/Cargo.toml',
+        'native/crates/world-gis-chunk/Cargo.lock',
+        'native/crates/world-worker-chunk/Cargo.toml',
+        'native/crates/world-worker-chunk/Cargo.lock'
+      )) {
+        $mp = Join-Path $repoRoot $relM
+        if (Test-Path -LiteralPath $mp) {
+          $mh = (Get-FileHash -LiteralPath $mp -Algorithm SHA256).Hash.ToLowerInvariant()
+          $chunkManifestLines += "${relM}:${mh}"
+        }
+      }
+      $shaObj = [Security.Cryptography.SHA256]::Create()
+      try {
+        $curChunkFp = ([BitConverter]::ToString($shaObj.ComputeHash([Text.Encoding]::UTF8.GetBytes([string]::Join("`n", $chunkManifestLines))))).Replace('-', '').ToLowerInvariant()
+      } finally { $shaObj.Dispose() }
+      $servedHashesOk = $true
+      foreach ($sf in $servedFiles) {
+        $sh = (Get-FileHash -LiteralPath $sf -Algorithm SHA256).Hash.ToLowerInvariant()
+        if (-not $rawYaml.Contains($sh)) { $servedHashesOk = $false }
+      }
+      if ($servedHashesOk -and $rawYaml.Contains($curFp) -and $rawYaml.Contains($curLock) -and $rawYaml.Contains($curChunkFp) -and $rawYaml.Contains('wasm_chunks:') -and $rawYaml.Contains('qecp_signature:')) {
+        Write-Output "Skipping native-world WASM build: signed runtime-identity.q42.yaml, source, chunk manifests, Cargo.lock, and all 6 on-disk chunk SHA-256s unchanged ($($curFp.Substring(0, 12)))."
         return
       }
     }

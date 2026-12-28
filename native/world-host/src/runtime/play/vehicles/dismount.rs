@@ -142,6 +142,7 @@ pub fn notify_vehicle_exit(
     });
     #[cfg(target_arch = "wasm32")]
     {
+        crate::runtime::rigging::notify_vehicle_exit();
         if let Ok(detail) = serde_json::to_value(&ev) {
             crate::runtime::ui::emit_custom_event("webizen:vehicle-exit", &detail);
         }

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Species catalog entry types, cartridge hydration, and RDF display-name sanitization.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::guilds::{is_known_bioluminescent_fungus, BiosphereGuild};
 #[cfg(target_arch = "wasm32")]
@@ -191,10 +190,10 @@ impl SpeciesCatalogEntry {
             substrate_m64_url: entry.sidecar_substrate_m64.as_ref().map(|(u, _)| u.clone()),
             call_qac_url: call_qac_url.map(str::to_string),
             call_qac_remote_url: call_qac_url.map(|_| {
-                format!(
-                    "https://raw.githubusercontent.com/intenteco/{}/main/dist/{}-call.qac",
+                crate::runtime::federation::resolve_federated_asset_url(&format!(
+                    "/intenteco/{}/dist/{}-call.qac",
                     entry.slug, entry.slug
-                )
+                ))
             }),
             call_name: String::new(),
             call_fundamental_hz: 0.0,
@@ -270,9 +269,9 @@ impl SpeciesCatalogEntry {
         let call_qac_remote_url = qindex_text(index, &clean_iri, "sidecarCallQacRemote").or_else(
             || {
                 call_qac_url.as_ref().map(|_| {
-                    format!(
-                        "https://raw.githubusercontent.com/intenteco/{slug}/main/dist/{slug}-call.qac"
-                    )
+                    crate::runtime::federation::resolve_federated_asset_url(&format!(
+                        "/intenteco/{slug}/dist/{slug}-call.qac"
+                    ))
                 })
             },
         );
@@ -309,9 +308,9 @@ impl SpeciesCatalogEntry {
             remote_url: qindex_text(index, &clean_iri, "canonicalRemoteUrl")
                 .filter(|u| !is_dead_r2_host(u))
                 .unwrap_or_else(|| {
-                    format!(
-                        "https://raw.githubusercontent.com/intenteco/{slug}/main/dist/{slug}.10d"
-                    )
+                    crate::runtime::federation::resolve_federated_asset_url(&format!(
+                        "/intenteco/{slug}/dist/{slug}.10d"
+                    ))
                 }),
             sha256: qindex_text(index, &clean_iri, "canonicalSha256").unwrap_or_default(),
             taxon_q42_url: qindex_text(index, &clean_iri, "sidecarTaxonQ42")

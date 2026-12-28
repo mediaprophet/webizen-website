@@ -207,13 +207,20 @@ impl SpringArm5RaySolver {
             target[1] + dir[1] * self.current_distance_m,
             target[2] + dir[2] * self.current_distance_m,
         ];
+        // Measure actual pitch deflection from (target -> final_eye) vs requested pitch.
+        let rdx = final_eye[0] - target[0];
+        let rdy = final_eye[1] - target[1];
+        let rdz = final_eye[2] - target[2];
+        let r_horiz = (rdx * rdx + rdz * rdz).sqrt().max(1e-5);
+        let measured_pitch = rdy.atan2(r_horiz);
+        let measured_whip = (measured_pitch - pitch.clamp(-1.535_889_7, 1.535_889_7)).abs();
         SpringArmResult {
             distance_m: self.current_distance_m,
             desired_distance_m: desired,
             eye: final_eye,
             occluded,
             hit_ray_count: hit_rays,
-            pitch_whip_rad: 0.0,
+            pitch_whip_rad: if measured_whip < 1e-5 { 0.0 } else { measured_whip },
             avatar_fade_alpha: avatar_proximity_fade_alpha(self.current_distance_m),
         }
     }

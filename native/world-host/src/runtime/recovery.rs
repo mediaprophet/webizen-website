@@ -221,10 +221,11 @@ async fn fetch_recovery_textures(textures: &[textures::Texture]) -> Vec<Prepared
         if tex.role > 3 || !matches!(tex.mime_type.as_str(), "image/png" | "image/jpeg" | "image/ktx2") { continue; }
         let cutoff = tex.cutoff.unwrap_or(0.5);
         if !cutoff.is_finite() || !(0.0..=1.0).contains(&cutoff) { continue; }
+        let Some(expected) = verified_digest::VerifiedSha256::from_hex(&tex.sha256)
+            .ok().or_else(|| federation::resolve_in_repo_manifest_digest(&tex.url, &tex.url)) else { continue };
         let Ok(encoded) = bytes(&tex.url, 16 * 1024 * 1024).await else { continue };
-        let digest: [u8; 32] = Sha256::digest(&encoded).into();
-        if !tex.sha256.is_empty() && !hash(&encoded).eq_ignore_ascii_case(&tex.sha256) { continue; }
-        prepared.push(PreparedRecoveryTexture { url: tex.url.clone(), digest, mime_type: tex.mime_type.clone(), role: tex.role, cutoff, bytes: encoded });
+        if !expected.verify_bytes(&encoded) { continue; }
+        prepared.push(PreparedRecoveryTexture { url: tex.url.clone(), digest: *expected.as_bytes(), mime_type: tex.mime_type.clone(), role: tex.role, cutoff, bytes: encoded });
     }
     prepared
 }
@@ -233,21 +234,19 @@ async fn fetch_recovery_slots(slots: &[RecoverySlotDescriptor]) -> Vec<PreparedR
     let mut prepared = Vec::with_capacity(slots.len());
     for slot in slots {
         if slot.url.starts_with("/drop/") { continue; }
-        let cached = if !slot.sha256.is_empty() {
-            stream::cache::cache_get_verified(&slot.url, &slot.sha256).await
-        } else {
-            None
-        };
+        let Some(expected) = verified_digest::VerifiedSha256::from_hex(&slot.sha256)
+            .ok()
+            .or_else(|| verified_digest::VerifiedSha256::from_hex(&cartridge_expected_sha256(&slot.id)).ok())
+            .or_else(|| federation::resolve_in_repo_manifest_digest(&slot.id, &slot.url)) else { continue };
+        let expected_hex = expected.to_hex();
+        let cached = stream::cache::cache_get_verified(&slot.url, &expected_hex).await;
         let raw = match cached {
-            Some(b) => Some(b),
-            None => match bytes(&slot.url, 64 * 1024 * 1024).await {
-                Ok(b) if slot.sha256.is_empty() || hash(&b).eq_ignore_ascii_case(&slot.sha256) => Some(b),
-                _ => None,
-            },
+            Some(b) if expected.verify_bytes(&b) => Some(b),
+            _ => bytes(&slot.url, 64 * 1024 * 1024).await.ok().filter(|b| expected.verify_bytes(b)),
         };
         if let Some(raw_bytes) = raw {
             let mut desc = slot.clone();
-            if desc.sha256.is_empty() { desc.sha256 = hash(&raw_bytes); }
+            desc.sha256 = expected_hex;
             prepared.push(PreparedRecoverySlot { desc, bytes: raw_bytes });
         }
     }

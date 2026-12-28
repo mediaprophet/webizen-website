@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //
-// Real Web Worker streaming & verification pipeline (`RUNTIME-04`, `ENF-08`).
-// Executes inside a dedicated `WorkerGlobalScope`, performs HTTP Range fetches
-// with bounded fallback, verifies SHA-256 via WebCrypto `crypto.subtle.digest`,
-// inspects container magic bytes off the main thread, and returns verified bytes
-// via `SharedArrayBuffer` ring (when `crossOriginIsolated`) or `Transferable`
-// `ArrayBuffer` fallback. Never fakes `WorkerGlobalScope` identity.
+// Real ES Module Web Worker streaming & WASM binary verification pipeline (`RUNTIME-04`, `ENF-08`).
+// Executes inside a dedicated `WorkerGlobalScope`, performs HTTP Range fetches with bounded
+// fallback, verifies SHA-256 via WebCrypto `crypto.subtle.digest`, lazily loads the QECP-verified
+// `webizen_worker_bg.wasm` chunk for full structural `.10d` / `.hmc` (`QBDL`) / KTX2 validation,
+// and returns verified bytes via `SharedArrayBuffer` ring or `Transferable` `ArrayBuffer`.
 
-'use strict';
+import { loadWasmChunk, getWasmChunkTelemetry } from './wasm-chunks.js';
 
 const IN_WORKER_SCOPE =
   typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope;
@@ -17,9 +16,21 @@ const SAB_RING_VERSION = 1;
 const SAB_HEADER_BYTES = 24;
 const HEADER_STATE_READY = 0;
 
+let workerWasmPromise = null;
+
+async function ensureWorkerWasm() {
+  if (!workerWasmPromise) {
+    workerWasmPromise = loadWasmChunk('worker').catch((err) => {
+      workerWasmPromise = null;
+      throw err;
+    });
+  }
+  return workerWasmPromise;
+}
+
 function detectMagicTag(bytes) {
   if (!bytes || bytes.byteLength < 4) return 'unknown';
-  if (bytes[0] === 0x31 && bytes[1] === 0x30 && bytes[2] === 0x64) return '10d';
+  if (bytes[0] === 0x31 && bytes[1] === 0x30 && bytes[2] === 0x64 && bytes[3] === 0x00) return '10d';
   if (bytes[0] === 0x51 && bytes[1] === 0x42 && bytes[2] === 0x44 && bytes[3] === 0x4c) return 'hmc';
   if (bytes[0] === 0x51 && bytes[1] === 0x34 && bytes[2] === 0x32) {
     if (bytes.byteLength >= 8 && bytes[3] === 0x45 && bytes[4] === 0x4d && bytes[5] === 0x46) {
@@ -42,7 +53,7 @@ function detectMagicTag(bytes) {
 function bytesToHex(buf) {
   const arr = new Uint8Array(buf);
   const parts = new Array(arr.length);
-  for (let i = 0; i < arr.length; i++) {
+  for (let i = 0; i < arr.length; i += 1) {
     parts[i] = arr[i].toString(16).padStart(2, '0');
   }
   return parts.join('');
@@ -104,6 +115,32 @@ async function fetchBoundedBytes(url, maxBytes, rangeStart, rangeEnd) {
   };
 }
 
+/**
+ * Perform real structural `.10d` / `.hmc` (`QBDL`) / KTX2 validation inside
+ * `webizen_worker_bg.wasm` (fail-closed on any CRC, HOLO 0x0306, or SHA-256 tamper).
+ */
+async function inspectBinaryWithWorkerWasm(magic, view, sha256) {
+  if (magic !== '10d' && magic !== 'hmc' && magic !== 'ktx2') {
+    return { wasmWorkerActive: false, workerWasmSha256: null, inspection: null };
+  }
+  const workerMod = await ensureWorkerWasm();
+  let inspection = null;
+  if (magic === '10d') {
+    inspection = workerMod.verify_and_inspect_10d(view, sha256);
+  } else if (magic === 'hmc') {
+    inspection = workerMod.verify_and_inspect_hmc(view, sha256);
+  } else if (magic === 'ktx2') {
+    inspection = workerMod.inspect_ktx2(view);
+  }
+  const telemetry = getWasmChunkTelemetry();
+  return {
+    wasmWorkerActive: true,
+    workerWasmSha256: telemetry.verified_digests.worker || null,
+    workerWasmBytes: telemetry.chunk_sizes.worker ? telemetry.chunk_sizes.worker.raw_bytes : null,
+    inspection,
+  };
+}
+
 async function handleFetchVerify(msg) {
   const { id, url, expectedSha256, maxBytes, rangeStart, rangeEnd, sabControl } = msg;
   const cap = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : 64 * 1024 * 1024;
@@ -119,6 +156,10 @@ async function handleFetchVerify(msg) {
     }
     const view = new Uint8Array(fetched.buf);
     const magic = detectMagicTag(view);
+    const wasmResult = fetched.ranged
+      ? { wasmWorkerActive: false, workerWasmSha256: null, workerWasmBytes: null, inspection: null }
+      : await inspectBinaryWithWorkerWasm(magic, view, expected.length === 64 ? expected : actualSha);
+
     const usedSab = Boolean(self.crossOriginIsolated && sabControl && writeSabPacket(sabControl, view));
     const reply = {
       kind: 'fetch-ok',
@@ -133,6 +174,10 @@ async function handleFetchVerify(msg) {
       scope: IN_WORKER_SCOPE ? 'WorkerGlobalScope' : 'main-thread',
       inWorkerGlobalScope: IN_WORKER_SCOPE,
       transport: usedSab ? 'sab-ring' : 'transferable',
+      wasmWorkerActive: wasmResult.wasmWorkerActive,
+      workerWasmSha256: wasmResult.workerWasmSha256,
+      workerWasmBytes: wasmResult.workerWasmBytes,
+      inspection: wasmResult.inspection,
     };
     if (usedSab) {
       self.postMessage(reply);
@@ -152,6 +197,34 @@ async function handleFetchVerify(msg) {
   }
 }
 
+async function handleInspectBinary(msg) {
+  const { id, buffer, expectedSha256 } = msg;
+  try {
+    const view = new Uint8Array(buffer);
+    const actualSha = await sha256Hex(buffer);
+    const expected = typeof expectedSha256 === 'string' ? expectedSha256.trim().toLowerCase() : '';
+    const magic = detectMagicTag(view);
+    const wasmResult = await inspectBinaryWithWorkerWasm(magic, view, expected.length === 64 ? expected : actualSha);
+    self.postMessage({
+      kind: 'inspect-ok',
+      id,
+      magic,
+      sha256: actualSha,
+      scope: IN_WORKER_SCOPE ? 'WorkerGlobalScope' : 'main-thread',
+      inWorkerGlobalScope: IN_WORKER_SCOPE,
+      ...wasmResult,
+    });
+  } catch (err) {
+    self.postMessage({
+      kind: 'inspect-err',
+      id,
+      error: err instanceof Error ? err.message : String(err),
+      scope: IN_WORKER_SCOPE ? 'WorkerGlobalScope' : 'main-thread',
+      inWorkerGlobalScope: IN_WORKER_SCOPE,
+    });
+  }
+}
+
 if (IN_WORKER_SCOPE) {
   self.addEventListener('message', (event) => {
     const data = event && event.data;
@@ -161,11 +234,14 @@ if (IN_WORKER_SCOPE) {
         kind: 'worker-ready',
         scope: 'WorkerGlobalScope',
         inWorkerGlobalScope: true,
+        workerModuleType: 'module',
         crossOriginIsolated: Boolean(self.crossOriginIsolated),
         transport: self.crossOriginIsolated ? 'sab-ring' : 'transferable',
       });
     } else if (data.kind === 'fetch-verify') {
       void handleFetchVerify(data);
+    } else if (data.kind === 'inspect-binary') {
+      void handleInspectBinary(data);
     }
   });
 
@@ -173,6 +249,7 @@ if (IN_WORKER_SCOPE) {
     kind: 'worker-ready',
     scope: 'WorkerGlobalScope',
     inWorkerGlobalScope: true,
+    workerModuleType: 'module',
     crossOriginIsolated: Boolean(self.crossOriginIsolated),
     transport: self.crossOriginIsolated ? 'sab-ring' : 'transferable',
   });

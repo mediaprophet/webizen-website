@@ -864,9 +864,17 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
     dir_lines[-1] = dir_lines[-1].rstrip(" ;") + " ."
     dir_lines.append("")
 
+    def _live_https_route_for_zone(z_slug: str, z_realm_vibe: str) -> str:
+        if (ROOT / "site" / "p" / z_slug / "index.html").is_file():
+            return f"/p/{z_slug}/"
+        realm_stem = Path(z_realm_vibe).stem
+        if z_slug.startswith("cotter-corridor/"):
+            return f"/cotter/?realm={realm_stem}&zone={z_slug}"
+        return f"/?realm={realm_stem}&zone={z_slug}"
+
     for slug, manifold, hmc_url, realm_vibe, realm_q42, spawn, yaw, regime, epoch, epistemic, trig_r, label in zones:
         uri = f"qualia://spatial/webizen/{slug}"
-        route = f"/p/{slug}/"
+        route = _live_https_route_for_zone(slug, realm_vibe)
         dir_lines.extend(
             [
                 f"<{uri}>",

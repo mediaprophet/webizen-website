@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-//! Living 60 Hz wildlife animation backed by `runtime::ethology` (`EthologyMobScheduler` +
-//! `OwnedNavMesh3D` funnel steering + GPU structural cohort wind sway) — zero frozen ellipses (`REQ-RIG-03`).
+//! Living 60 Hz wildlife animation synced from `runtime::ethology` (`EthologyMobScheduler` +
+//! real DEM `OwnedNavMesh3D`) — zero frozen ellipses, zero phantom unrendered sentinels (`REQ-RIG-03`, `MAJOR #6`, `MINOR #4`).
 
 #![allow(unused_imports)]
 
@@ -24,8 +24,8 @@ fn sample_surface_normal(
     [nx / len, 1.0 / len, nz / len]
 }
 
-/// Update live animated fauna placements from the 60 Hz `EthologyMobScheduler` & `OwnedNavMesh3D`
-/// plus GPU structural cohort wind forcing and ambient encounters (retiring frozen 28 s ellipses).
+/// Synchronize live animated fauna placements with `LivingEthologyWorld` (stepped every frame
+/// in `ewm_tick_publish.rs`), applying terrain normals, aquatic Kelvin wakes, and ambient encounters.
 pub(super) fn apply_wildlife_scene_placements(
     w: &mut World,
     rig: &VehicleRig,
@@ -37,19 +37,7 @@ pub(super) fn apply_wildlife_scene_placements(
     let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
     let apply_cotter_bounds = region.is_none();
 
-    let (visitor_xz, visitor_vel_xz) = if rig.active {
-        (
-            [rig.x, rig.z],
-            [-rig.yaw.sin() * rig.speed_mps, -rig.yaw.cos() * rig.speed_mps],
-        )
-    } else if current_mode() == MovementMode::WalkExplore {
-        let (wp, _, ws, _, _, _, wd) = super::super::locomotion::walker_full_state();
-        ([wp[0], wp[2]], [wd[0] * ws, wd[1] * ws])
-    } else {
-        ([w.camera.target[0] as f64, w.camera.target[2] as f64], [0.0, 0.0])
-    };
-
-    // 1. Register fauna home transforms and drain Plenum event bus.
+    // 1. Register rendered fauna home transforms and drain Plenum event bus.
     let mut fauna_meta: Vec<(
         usize,
         String,
@@ -104,16 +92,9 @@ pub(super) fn apply_wildlife_scene_placements(
         fauna_meta.push((asset_idx, asset.id.clone(), habitat, manifest_opt));
     }
 
-    // 2. Step GPU wind cohorts & 60 Hz `EthologyMobScheduler` with live terrain ground height.
+    // 2. Register real rendered fauna individuals (zero phantom sentinels!) and read their live poses.
     let ethology_poses = super::super::ethology::ETHOLOGY_STATE.with(|s| {
         let mut st = s.borrow_mut();
-        let dt_s = if st.last_anim_s > 0.0 && anim_s >= st.last_anim_s {
-            (anim_s - st.last_anim_s).clamp(1.0 / 120.0, 0.1)
-        } else {
-            1.0 / 60.0
-        };
-        st.last_anim_s = anim_s;
-
         for (_, asset_id, habitat, _) in &fauna_meta {
             let homes = PLAY_BRIDGE.with(|b| b.borrow().wildlife_homes.get(asset_id).cloned());
             if let Some(homes) = homes {
@@ -135,28 +116,6 @@ pub(super) fn apply_wildlife_scene_placements(
                 }
             }
         }
-        // Keep ambient sentinel mob alive even before remote fauna .10d meshes finish streaming.
-        if st.world.actors().is_empty() {
-            let gy = live_ground_at(-14.0, 22.0, region.as_deref());
-            let _ = st.world.ensure_actor(
-                "cotter-macropus-mob-sentinel",
-                0,
-                [-14.0, 22.0],
-                14.0,
-                super::super::ethology::HABITAT_TERRESTRIAL_DRY,
-                gy,
-            );
-        }
-
-        let wind_tel = st.wind.step(dt_s as f32, None);
-        st.world.step_frame(
-            dt_s,
-            visitor_xz,
-            visitor_vel_xz,
-            wind_tel.gust_alert_active,
-            |px, pz| live_ground_at(px, pz, region.as_deref()),
-        );
-
         let mut poses = BTreeMap::<(String, usize), ([f64; 2], f64, u16, f64)>::new();
         for a in st.world.actors() {
             poses.insert(
@@ -171,7 +130,7 @@ pub(super) fn apply_wildlife_scene_placements(
     let mut wakes: Vec<[f32; 6]> = Vec::with_capacity(8);
     let mut pending_clips: Vec<(String, String)> = Vec::new();
 
-    // 3. Apply live `EthologyMobScheduler` poses, terrain surface alignment, and posture clips.
+    // 3. Apply live `EthologyMobScheduler` poses, terrain normals, and posture clips.
     for (asset_idx, asset_id, habitat, manifest_opt) in fauna_meta {
         let Some(homes) = PLAY_BRIDGE.with(|b| b.borrow().wildlife_homes.get(&asset_id).cloned())
         else {
@@ -262,7 +221,7 @@ pub(super) fn apply_wildlife_scene_placements(
         pending_clips.push((root_name.to_string(), lead_clip.to_string()));
     }
 
-    // 4. Step emergent quiet-clearing ambient encounters routed through `EthologyMobScheduler`.
+    // 4. Step emergent quiet-clearing ambient encounters driven directly by `EthologyMobScheduler`.
     let act_snap = super::super::proximity_scheduler::current_activity_snapshot();
     let is_dusk = matches!(
         super::super::instruments::species::current_time_of_day(),

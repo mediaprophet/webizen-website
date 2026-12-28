@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-//! Subject-aware clinical & botanical anatomy streaming, 5-scale `PO:`/`UBERON:`/`FMA:`
-//! peel depth controller, and live `window.__webizenSetAnatomyPeel` / `__webizenAnatomyTelemetry`.
+//! Subject-aware clinical & botanical anatomy streaming, fail-closed `VerifiedSha256` organ
+//! admission, and live GPU-wired 5-scale `PO:`/`UBERON:`/`FMA:` peel controller (`MAJOR #7`, `MEDIUM #4`).
 
 #![allow(unused_imports)]
 
 use super::super::*;
 use super::anatomy_atlas::{
-    canonical_peelable_layers, filter_peeled_layers, validate_anatomy_pipeline, AnatomyScaleLevel,
-    PathologyRegime,
+    canonical_peelable_layers, clinical_expected_verified_sha256, filter_peeled_layers,
+    validate_anatomy_pipeline, AnatomyScaleLevel, PathologyRegime,
 };
 use super::prelude::*;
 use super::*;
@@ -17,12 +17,21 @@ struct AnatomyPeelRuntime {
     scale_level: u8,
     peel_depth_01: f32,
     is_botanical: bool,
+    applied_to_portal: bool,
+    portal_cutaway_opacity: f32,
     hook_installed: bool,
 }
 
 impl Default for AnatomyPeelRuntime {
     fn default() -> Self {
-        Self { scale_level: 4, peel_depth_01: 1.0, is_botanical: false, hook_installed: false }
+        Self {
+            scale_level: 4,
+            peel_depth_01: 1.0,
+            is_botanical: false,
+            applied_to_portal: false,
+            portal_cutaway_opacity: 1.0,
+            hook_installed: false,
+        }
     }
 }
 
@@ -32,32 +41,45 @@ thread_local! {
 
 fn default_four_pathology_regimes() -> Vec<PathologyRegime> {
     vec![
-        PathologyRegime::AdiposeHypertrophy {
-            v_cell_pl: 420.0,
-            rho_cell_per_mm3: 1_850.0,
-            retinacula_cutis_septa: true,
-        },
-        PathologyRegime::DisplaceOnlyCyst {
-            mode: "displace_only".into(),
-            radius_mm: 8.5,
-            phi_cavity_m: -0.025,
-        },
-        PathologyRegime::InvasiveNeoplasm {
-            ontology_code: "DOID:162".into(),
-            margin_mm: 4.0,
-        },
-        PathologyRegime::CutaneousReactionDiffusionRash {
-            mesh_triangles: 0,
-            feed_rate: 0.037,
-            kill_rate: 0.060,
-        },
+        PathologyRegime::AdiposeHypertrophy { v_cell_pl: 420.0, rho_cell_per_mm3: 1_850.0, retinacula_cutis_septa: true },
+        PathologyRegime::DisplaceOnlyCyst { mode: "displace_only".into(), radius_mm: 8.5, phi_cavity_m: -0.025 },
+        PathologyRegime::InvasiveNeoplasm { ontology_code: "DOID:162".into(), margin_mm: 4.0 },
+        PathologyRegime::CutaneousReactionDiffusionRash { mesh_triangles: 0, feed_rate: 0.037, kill_rate: 0.060 },
     ]
 }
 
+/// Apply active 5-scale peel depth directly to `QualiaPortal` cutaway shader & scene layer visibility.
+#[cfg(target_arch = "wasm32")]
+fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is_botanical: bool) -> (bool, f32) {
+    let peel = peel_depth_01.clamp(0.0, 1.0);
+    let cutaway_opacity = if peel < 0.99 {
+        (0.20 + 0.72 * peel).clamp(0.20, 0.96)
+    } else {
+        1.0
+    };
+    w.portal.set_ground_cutaway_opacity(cutaway_opacity);
+    w.portal.set_tensor_projection_enabled(peel < 0.99 || super::super::locomotion::rhizosphere_xray_active());
+    html_class(peel < 0.99, "anatomy-xray");
+
+    // Hide peeled outer anatomical/integument layers cleanly when peeling deeper than 0.85.
+    let hide_outer_integument = !is_botanical && peel < 0.85 && scale_u8 >= 2;
+    let mut dirty = false;
+    for asset in &mut w.scene.assets {
+        if hide_outer_integument && asset.id == "humancentrichealth-adult-male-hero" && !asset.placements.is_empty() {
+            asset.placements.clear();
+            dirty = true;
+        }
+    }
+    if dirty {
+        flush_resident_instances(w);
+    }
+    (true, cutaway_opacity)
+}
+
 pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> serde_json::Value {
-    let (scale_u8, peel_depth, is_bot) = ANATOMY_PEEL.with(|p| {
+    let (scale_u8, peel_depth, is_bot, applied_to_portal, portal_cutaway_opacity) = ANATOMY_PEEL.with(|p| {
         let st = p.borrow();
-        (st.scale_level, st.peel_depth_01, st.is_botanical)
+        (st.scale_level, st.peel_depth_01, st.is_botanical, st.applied_to_portal, st.portal_cutaway_opacity)
     });
     let scale = AnatomyScaleLevel::from_u8(scale_u8);
     let all_layers = canonical_peelable_layers(is_bot);
@@ -69,6 +91,8 @@ pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> 
         "is_botanical": is_bot,
         "scale_level": scale_u8,
         "peel_depth_01": peel_depth,
+        "applied_to_portal": applied_to_portal,
+        "portal_cutaway_opacity": portal_cutaway_opacity,
         "total_layers": all_layers.len(),
         "visible_layer_count": visible.len(),
         "visible_layers": visible,
@@ -91,7 +115,7 @@ pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> 
 }
 
 #[cfg(target_arch = "wasm32")]
-pub(super) fn ensure_anatomy_peel_window_hook() {
+pub(super) fn ensure_anatomy_peel_window_hook(state: &Shared) {
     use wasm_bindgen::closure::Closure;
     use wasm_bindgen::JsValue;
 
@@ -103,19 +127,30 @@ pub(super) fn ensure_anatomy_peel_window_hook() {
         return;
     }
     let Some(win) = web_sys::window() else { return };
+    let world_rc = state.clone();
     let cb = Closure::<dyn FnMut(f64, f64, JsValue) -> JsValue>::new(
         move |scale_f: f64, peel_f: f64, bot_js: JsValue| {
             let scale_u8 = if scale_f.is_finite() { (scale_f.round() as i64).clamp(1, 5) as u8 } else { 4 };
             let peel_01 = if peel_f.is_finite() { (peel_f as f32).clamp(0.0, 1.0) } else { 0.5 };
             let is_bot = bot_js.as_bool().unwrap_or(false);
+            let (applied, opacity) = if let Ok(mut w) = world_rc.try_borrow_mut() {
+                apply_peel_state_to_world(&mut w, scale_u8, peel_01, is_bot)
+            } else {
+                (false, 1.0)
+            };
             ANATOMY_PEEL.with(|p| {
                 let mut st = p.borrow_mut();
                 st.scale_level = scale_u8;
                 st.peel_depth_01 = peel_01;
                 st.is_botanical = is_bot;
+                st.applied_to_portal = applied;
+                st.portal_cutaway_opacity = opacity;
             });
             let subject = if is_bot { "eucalyptus-camaldulensis" } else { EXPLORER_TIM_SUBJECT_ID };
-            let val = publish_anatomy_peel_telemetry(subject, true);
+            let val = publish_anatomy_peel_telemetry(subject, peel_01 < 0.99);
+            if let Ok(mut w) = world_rc.try_borrow_mut() {
+                w.receipt["anatomy_peel"] = val.clone();
+            }
             js_sys::JSON::parse(&val.to_string()).unwrap_or(JsValue::NULL)
         },
     );
@@ -131,12 +166,7 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
 
 #[cfg(target_arch = "wasm32")]
 pub(super) fn request_humancentrichealth_anatomy_stream(
-    state: &Shared,
-    w: &World,
-    organ: &str,
-    target_pos: [f64; 3],
-    target_yaw: f64,
-    scale_h: f64,
+    state: &Shared, w: &World, organ: &str, target_pos: [f64; 3], target_yaw: f64, scale_h: f64,
 ) {
     let organ_label = clean_anatomy_organ_slug(organ).replace('-', " ");
     let specs = humancentrichealth_asset_specs(organ);
@@ -152,6 +182,13 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
             text("native-world-status", &msg);
             return;
         }
+        // Fail closed unless a non-zero VerifiedSha256 pin exists for this clinical organ (`MEDIUM #4`).
+        let Some(verified_sha) = clinical_expected_verified_sha256(&asset_id) else {
+            let msg = format!("Clinical organ '{asset_id}' rejected: missing pinned VerifiedSha256 digest.");
+            text("native-anatomy-organ-status", &msg);
+            text("native-world-status", &msg);
+            return;
+        };
         let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
         let mounted = if w.resident_js_assets.is_some() {
             has_scene_asset && super::super::dynamic_world::resident_has_id(w, &asset_id)
@@ -170,12 +207,9 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
             id: asset_id.clone(),
             url,
             colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: clinical_expected_sha256(&asset_id),
+            sha256: verified_sha.to_hex(),
             placements: vec![super::super::instances::Placement {
-                id: asset_id,
-                translation: target_pos,
-                rotation: rot,
-                scale: [scale_h, scale_h, scale_h],
+                id: asset_id, translation: target_pos, rotation: rot, scale: [scale_h, scale_h, scale_h],
             }],
         });
     }
@@ -199,19 +233,14 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
             if res.is_err() { any_err = true; }
         }
         if !any_err {
-            let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
-                let br = b.borrow();
-                (br.vehicle.clone(), br.wildlife_clock_s)
-            });
+            let (rig, anim_s) = PLAY_BRIDGE.with(|b| { let br = b.borrow(); (br.vehicle.clone(), br.wildlife_clock_s) });
             if let Ok(mut w) = s.try_borrow_mut() {
                 let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
                 flush_resident_instances(&mut w);
             }
             text("native-anatomy-organ-status", &format!("Active anatomical focus: {organ_label}"));
         } else {
-            let err_msg = format!(
-                "Could not load anatomical organ ({organ_label}) — check connection or select another system."
-            );
+            let err_msg = format!("Could not load anatomical organ ({organ_label}) — check connection or select another system.");
             text("native-anatomy-organ-status", &err_msg);
             text("native-world-status", &err_msg);
         }
@@ -219,17 +248,12 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
 }
 
 pub(super) fn apply_subject_aware_anatomy(
-    state: &Shared,
-    desired_active: Option<bool>,
-    explicit_subject: Option<String>,
-    explicit_organ: Option<String>,
+    state: &Shared, desired_active: Option<bool>, explicit_subject: Option<String>, explicit_organ: Option<String>,
 ) {
     #[cfg(target_arch = "wasm32")]
-    ensure_anatomy_peel_window_hook();
+    ensure_anatomy_peel_window_hook(state);
 
-    let next_active =
-        desired_active.unwrap_or_else(|| !super::super::locomotion::anatomy_xray_active());
-
+    let next_active = desired_active.unwrap_or_else(|| !super::super::locomotion::anatomy_xray_active());
     let (subject_id, subject_label, organ, rig, anim_s, species_focus_pos, species_has_rhizo) =
         PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
@@ -250,9 +274,7 @@ pub(super) fn apply_subject_aware_anatomy(
                 br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
                 br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
             }
-            if let Some(raw_org) = explicit_organ {
-                br.active_anatomy_organ = clean_anatomy_organ_slug(&raw_org);
-            }
+            if let Some(raw_org) = explicit_organ { br.active_anatomy_organ = clean_anatomy_organ_slug(&raw_org); }
             let is_tim_now = is_explorer_tim_subject(&br.active_subject_id);
             let sub_id = if is_tim_now { EXPLORER_TIM_SUBJECT_ID.to_string() } else { br.active_subject_id.clone() };
             let sub_label = if is_tim_now { EXPLORER_TIM_SUBJECT_LABEL.to_string() } else { br.active_subject_label.clone() };
@@ -269,31 +291,21 @@ pub(super) fn apply_subject_aware_anatomy(
         });
 
     let is_tim = is_explorer_tim_subject(&subject_id);
-    ANATOMY_PEEL.with(|p| { p.borrow_mut().is_botanical = !is_tim && species_has_rhizo; });
-    let peel_telemetry = publish_anatomy_peel_telemetry(&subject_id, next_active);
-
-    let payload = if is_tim {
-        json!({
-            "active": next_active, "kind": "personal", "taxon": "tim-homo-sapiens",
-            "subject_id": EXPLORER_TIM_SUBJECT_ID, "subject_label": EXPLORER_TIM_SUBJECT_LABEL,
-            "label": EXPLORER_TIM_SUBJECT_LABEL, "species_class": "homo-sapiens-male",
-            "organ": organ, "custody": "sanctuary-private",
-            "clinical_gate": "held-pending-qualified-review", "peel": peel_telemetry,
-        })
-    } else {
-        json!({
-            "active": next_active, "kind": "species", "subject_id": subject_id,
-            "subject_label": subject_label, "label": subject_label, "species_class": "species",
-            "organ": serde_json::Value::Null, "custody": "sanctuary-private",
-            "clinical_gate": "held-pending-qualified-review", "peel": peel_telemetry,
-        })
-    };
-
     if let Ok(mut w) = state.try_borrow_mut() {
         super::super::locomotion::set_anatomy_xray(&mut w, next_active);
-        html_class(next_active, "anatomy-xray");
+        let peel_depth = if next_active { 0.45 } else { 1.0 };
+        #[cfg(target_arch = "wasm32")]
+        let (applied, op) = apply_peel_state_to_world(&mut w, 4, peel_depth, !is_tim && species_has_rhizo);
+        #[cfg(not(target_arch = "wasm32"))]
+        let (applied, op) = (false, 1.0);
+        ANATOMY_PEEL.with(|p| {
+            let mut st = p.borrow_mut();
+            st.is_botanical = !is_tim && species_has_rhizo;
+            st.peel_depth_01 = peel_depth;
+            st.applied_to_portal = applied;
+            st.portal_cutaway_opacity = op;
+        });
         if next_active {
-            w.portal.set_tensor_projection_enabled(true);
             if is_tim {
                 let (tim_pos, tim_yaw, scale_h, is_driving) = resolve_explorer_tim_pose();
                 if !is_driving {
@@ -311,12 +323,19 @@ pub(super) fn apply_subject_aware_anatomy(
                     w.goal.zoom = w.goal.zoom.clamp(2.5, 6.0);
                 }
             }
-        } else {
-            w.portal.set_tensor_projection_enabled(super::super::locomotion::rhizosphere_xray_active());
         }
+        let peel_telemetry = publish_anatomy_peel_telemetry(&subject_id, next_active);
+        let payload = json!({
+            "active": next_active,
+            "kind": if is_tim { "personal" } else { "species" },
+            "subject_id": subject_id, "subject_label": subject_label, "label": subject_label,
+            "organ": if is_tim { json!(organ) } else { serde_json::Value::Null },
+            "custody": "sanctuary-private", "clinical_gate": "held-pending-qualified-review",
+            "peel": peel_telemetry,
+        });
         w.receipt["anatomy_dyad"] = payload.clone();
         let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
         flush_resident_instances(&mut w);
+        super::super::ui::emit_custom_event("webizen:anatomy-state", &payload);
     }
-    super::super::ui::emit_custom_event("webizen:anatomy-state", &payload);
 }

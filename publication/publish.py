@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 """Publish authored public entities through the real QualiaDB Q42 codec, gated fail-closed on:
-1. `synth qprod` Stage-9 (`STAGE-9:SEAL-STREAM`) 4 KB-aligned `QBDL` v1 Chronicle receipt
-2. `synth-p64-forge` 4-view parity (`FrontElevation`, `Isometric34`, `OrthoTopDown`, `HeroCloseUp`) receipt
+1. `synth qprod` Stage-9 (`qprod.stage9-release-receipt/v1.9`) 4 KB-aligned `QBDL` v1 Chronicle receipt
+   with full-field canonical `receipt_sha256` verification
+2. `synth-p64-forge` FIPS 204 `ML-DSA-65`-signed (`1,952`B PK + `3,309`B signature) 4-view parity receipt
 3. `h6-master-export` ITU-R BT.1702 / `OUT-05` Harding `< 3.0 Hz` photosensitive safety receipt
+   cross-bound to `stage9_seal.hmc_sha256`
 4. `tooling/ci/verify_corpus_hmc.py` machine corpus & boot-cartridge verification pass (`REQ-GOV-04`, `ENF-10`).
 """
 from __future__ import annotations
@@ -40,30 +42,369 @@ JOURNEY_FIELDS = (
     "landscape_copy",
 )
 
+QPROD_STAGE9_RELEASE_RECEIPT_SCHEMA = "qprod.stage9-release-receipt/v1.9"
+PARITY_REPORT_MLDSA_CTX = b"synth-p64-forge/parity-report/v1"
 HARDING_STRICT_CEILING_HZ = 3.0
 PARITY_MIN_SILHOUETTE_IOU_BPS = 9_200
 PARITY_MIN_DEPTH_IOU_BPS = 9_200
 PARITY_MIN_MS_SSIM_BPS = 8_800
-REQUIRED_PARITY_VIEWS = frozenset(
-    {"FrontElevation", "Isometric34", "OrthoTopDown", "HeroCloseUp"}
-)
+ORDERED_PARITY_VIEWS = ("FrontElevation", "Isometric34", "OrthoTopDown", "HeroCloseUp")
+REQUIRED_PARITY_VIEWS = frozenset(ORDERED_PARITY_VIEWS)
 _HEX64_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+
+# --- Pure-stdlib NIST FIPS 204 ML-DSA-65 (q=8380417, k=6, l=5, PK=1952B, SIG=3309B) ---
+_MLDSA_Q = 8_380_417
+_MLDSA_D = 13
+_MLDSA_K = 6
+_MLDSA_L = 5
+_MLDSA_ETA = 4
+_MLDSA_TAU = 49
+_MLDSA_BETA = 196
+_MLDSA_GAMMA1 = 1 << 19
+_MLDSA_GAMMA2 = (_MLDSA_Q - 1) // 32
+_MLDSA_OMEGA = 55
+_MLDSA_CTILDE_BYTES = 48
+ML_DSA_65_PK_LEN = 1_952
+ML_DSA_65_SK_LEN = 4_032
+ML_DSA_65_SIG_LEN = 3_309
+
+
+def _bitrev8(x: int) -> int:
+    r = 0
+    for _ in range(8):
+        r = (r << 1) | (x & 1)
+        x >>= 1
+    return r
+
+
+_MLDSA_ZETAS = [pow(1753, _bitrev8(i), _MLDSA_Q) for i in range(256)]
+_MLDSA_INV_256 = pow(256, _MLDSA_Q - 2, _MLDSA_Q)
+
+
+def _mldsa_ntt(a: list[int]) -> list[int]:
+    w = list(a)
+    m, length = 0, 128
+    while length >= 1:
+        start = 0
+        while start < 256:
+            m += 1
+            z = _MLDSA_ZETAS[m]
+            for j in range(start, start + length):
+                t = (z * w[j + length]) % _MLDSA_Q
+                w[j + length] = (w[j] - t) % _MLDSA_Q
+                w[j] = (w[j] + t) % _MLDSA_Q
+            start += 2 * length
+        length >>= 1
+    return w
+
+
+def _mldsa_inv_ntt(a: list[int]) -> list[int]:
+    w = list(a)
+    m, length = 256, 1
+    while length < 256:
+        start = 0
+        while start < 256:
+            m -= 1
+            z = -_MLDSA_ZETAS[m] % _MLDSA_Q
+            for j in range(start, start + length):
+                t = w[j]
+                w[j] = (t + w[j + length]) % _MLDSA_Q
+                w[j + length] = (z * (t - w[j + length])) % _MLDSA_Q
+            start += 2 * length
+        length <<= 1
+    return [(x * _MLDSA_INV_256) % _MLDSA_Q for x in w]
+
+
+def _poly_add(a: list[int], b: list[int]) -> list[int]:
+    return [(x + y) % _MLDSA_Q for x, y in zip(a, b)]
+
+
+def _poly_sub(a: list[int], b: list[int]) -> list[int]:
+    return [(x - y) % _MLDSA_Q for x, y in zip(a, b)]
+
+
+def _poly_pw(a: list[int], b: list[int]) -> list[int]:
+    return [(x * y) % _MLDSA_Q for x, y in zip(a, b)]
+
+
+def _mod_pm(r: int, alpha: int) -> int:
+    r %= alpha
+    return r - alpha if r > alpha // 2 else r
+
+
+def _power2round(r: int) -> tuple[int, int]:
+    rp = r % _MLDSA_Q
+    r0 = _mod_pm(rp, 1 << _MLDSA_D)
+    return (rp - r0) >> _MLDSA_D, r0
+
+
+def _decompose(r: int) -> tuple[int, int]:
+    rp = r % _MLDSA_Q
+    r0 = _mod_pm(rp, 2 * _MLDSA_GAMMA2)
+    if rp - r0 == _MLDSA_Q - 1:
+        return 0, r0 - 1
+    return (rp - r0) // (2 * _MLDSA_GAMMA2), r0
+
+
+def _use_hint(h: int, r: int) -> int:
+    m = (_MLDSA_Q - 1) // (2 * _MLDSA_GAMMA2)
+    r1, r0 = _decompose(r)
+    if h == 0:
+        return r1
+    return (r1 + 1) % m if r0 > 0 else (r1 - 1) % m
+
+
+def _simple_bit_pack(w: list[int], bits: int) -> bytes:
+    acc, shift = 0, 0
+    out = bytearray()
+    for coeff in w:
+        acc |= coeff << shift
+        shift += bits
+        while shift >= 8:
+            out.append(acc & 0xFF)
+            acc >>= 8
+            shift -= 8
+    if shift > 0:
+        out.append(acc & 0xFF)
+    return bytes(out)
+
+
+def _simple_bit_unpack(buf: bytes, bits: int) -> list[int]:
+    acc = int.from_bytes(buf, "little")
+    mask = (1 << bits) - 1
+    return [(acc >> (i * bits)) & mask for i in range(256)]
+
+
+def _bit_pack(w: list[int], a: int, b: int) -> bytes:
+    return _simple_bit_pack([b - c for c in w], (a + b).bit_length())
+
+
+def _bit_unpack(buf: bytes, a: int, b: int) -> list[int]:
+    vals = _simple_bit_unpack(buf, (a + b).bit_length())
+    out = [b - v for v in vals]
+    if any(c < -a or c > b for c in out):
+        raise ValueError("ML-DSA-65 coefficient out of range")
+    return out
+
+
+def _expand_a(rho: bytes) -> list[list[list[int]]]:
+    mat: list[list[list[int]]] = []
+    for r in range(_MLDSA_K):
+        row: list[list[int]] = []
+        for s in range(_MLDSA_L):
+            stream = hashlib.shake_128(rho + bytes([s, r])).digest(960)
+            coeffs: list[int] = []
+            pos = 0
+            while len(coeffs) < 256:
+                if pos + 3 > len(stream):
+                    stream = hashlib.shake_128(rho + bytes([s, r])).digest(len(stream) + 480)
+                z = stream[pos] | (stream[pos + 1] << 8) | ((stream[pos + 2] & 0x7F) << 16)
+                pos += 3
+                if z < _MLDSA_Q:
+                    coeffs.append(z)
+            row.append(coeffs)
+        mat.append(row)
+    return mat
+
+
+def _sample_in_ball(c_tilde: bytes) -> list[int]:
+    stream = hashlib.shake_256(c_tilde).digest(272)
+    signs = int.from_bytes(stream[:8], "little")
+    pos = 8
+    c = [0] * 256
+    for i in range(256 - _MLDSA_TAU, 256):
+        while True:
+            if pos >= len(stream):
+                stream = hashlib.shake_256(c_tilde).digest(len(stream) + 136)
+            j = stream[pos]
+            pos += 1
+            if j <= i:
+                break
+        c[i] = c[j]
+        c[j] = (_MLDSA_Q - 1) if (signs & 1) else 1
+        signs >>= 1
+    return c
+
+
+def _sig_decode_65(sig: bytes) -> tuple[bytes, list[list[int]], list[list[int]]]:
+    if len(sig) != ML_DSA_65_SIG_LEN:
+        raise ValueError("invalid ML-DSA-65 signature length")
+    c_tilde = sig[:_MLDSA_CTILDE_BYTES]
+    off = _MLDSA_CTILDE_BYTES
+    z = [
+        _bit_unpack(sig[off + i * 640 : off + (i + 1) * 640], _MLDSA_GAMMA1 - 1, _MLDSA_GAMMA1)
+        for i in range(_MLDSA_L)
+    ]
+    y = sig[off + _MLDSA_L * 640 :]
+    h = [[0] * 256 for _ in range(_MLDSA_K)]
+    idx = 0
+    for i in range(_MLDSA_K):
+        end = y[_MLDSA_OMEGA + i]
+        if end < idx or end > _MLDSA_OMEGA:
+            raise ValueError("malformed ML-DSA-65 hint count")
+        for j in range(idx, end):
+            if j > idx and y[j] <= y[j - 1]:
+                raise ValueError("unsorted ML-DSA-65 hint indices")
+            h[i][y[j]] = 1
+        idx = end
+    if any(y[j] != 0 for j in range(idx, _MLDSA_OMEGA)):
+        raise ValueError("nonzero ML-DSA-65 hint padding")
+    return c_tilde, z, h
+
+
+def verify_mldsa65_with_context(pk: bytes, message: bytes, ctx: bytes, sig: bytes) -> bool:
+    """Pure NIST FIPS 204 Algorithm 3 (`ML-DSA-65.Verify`) cryptographic verification."""
+    if len(pk) != ML_DSA_65_PK_LEN or len(sig) != ML_DSA_65_SIG_LEN or len(ctx) > 255:
+        return False
+    m_prime = bytes([0, len(ctx)]) + ctx + message
+    try:
+        rho = pk[:32]
+        t1 = [_simple_bit_unpack(pk[32 + i * 320 : 32 + (i + 1) * 320], 10) for i in range(_MLDSA_K)]
+        c_tilde, z_signed, h = _sig_decode_65(sig)
+    except ValueError:
+        return False
+    if any(abs(c) >= _MLDSA_GAMMA1 - _MLDSA_BETA for poly in z_signed for c in poly):
+        return False
+    if sum(sum(row) for row in h) > _MLDSA_OMEGA:
+        return False
+    a_hat = _expand_a(rho)
+    tr = hashlib.shake_256(pk).digest(64)
+    mu = hashlib.shake_256(tr + m_prime).digest(64)
+    c_hat = _mldsa_ntt(_sample_in_ball(c_tilde))
+    z_hat = [_mldsa_ntt([c % _MLDSA_Q for c in poly]) for poly in z_signed]
+    w1_enc = bytearray()
+    for i in range(_MLDSA_K):
+        az = [0] * 256
+        for j in range(_MLDSA_L):
+            az = _poly_add(az, _poly_pw(a_hat[i][j], z_hat[j]))
+        t1_scaled = _mldsa_ntt([(c << _MLDSA_D) % _MLDSA_Q for c in t1[i]])
+        w_approx = _mldsa_inv_ntt(_poly_sub(az, _poly_pw(c_hat, t1_scaled)))
+        w1_enc.extend(_simple_bit_pack([_use_hint(h[i][idx], w_approx[idx]) for idx in range(256)], 4))
+    return c_tilde == hashlib.shake_256(mu + bytes(w1_enc)).digest(_MLDSA_CTILDE_BYTES)
+
+
+def _keygen_and_sign_mldsa65_deterministic(xi: bytes, message: bytes, ctx: bytes) -> tuple[bytes, bytes]:
+    """Deterministic NIST FIPS 204 `ML-DSA-65` keygen + sign used strictly by `--self-test`."""
+    assert len(xi) == 32 and len(ctx) <= 255
+    expanded = hashlib.shake_256(xi + bytes([_MLDSA_K, _MLDSA_L])).digest(128)
+    rho, rho_p, k_seed = expanded[:32], expanded[32:96], expanded[96:128]
+    a_hat = _expand_a(rho)
+
+    def rej_eta(nonce: int) -> list[int]:
+        st = hashlib.shake_256(rho_p + nonce.to_bytes(2, "little")).digest(680)
+        out: list[int] = []
+        p = 0
+        while len(out) < 256:
+            if p >= len(st):
+                st = hashlib.shake_256(rho_p + nonce.to_bytes(2, "little")).digest(len(st) + 340)
+            b = st[p]
+            p += 1
+            for z in (b & 0x0F, b >> 4):
+                if z < 9 and len(out) < 256:
+                    out.append((_MLDSA_ETA - z) % _MLDSA_Q)
+        return out
+
+    s1 = [rej_eta(r) for r in range(_MLDSA_L)]
+    s2 = [rej_eta(_MLDSA_L + r) for r in range(_MLDSA_K)]
+    s1_hat = [_mldsa_ntt(p) for p in s1]
+    s2_hat = [_mldsa_ntt(p) for p in s2]
+    t1, t0 = [], []
+    for i in range(_MLDSA_K):
+        acc = [0] * 256
+        for j in range(_MLDSA_L):
+            acc = _poly_add(acc, _poly_pw(a_hat[i][j], s1_hat[j]))
+        ti = _poly_add(_mldsa_inv_ntt(acc), s2[i])
+        prs = [_power2round(c) for c in ti]
+        t1.append([x[0] for x in prs])
+        t0.append([x[1] % _MLDSA_Q for x in prs])
+    t0_hat = [_mldsa_ntt(p) for p in t0]
+    pk = rho + b"".join(_simple_bit_pack(p, 10) for p in t1)
+    tr = hashlib.shake_256(pk).digest(64)
+    m_prime = bytes([0, len(ctx)]) + ctx + message
+    mu = hashlib.shake_256(tr + m_prime).digest(64)
+    rho_pp = hashlib.shake_256(k_seed + (b"\x00" * 32) + mu).digest(64)
+    kappa = 0
+    as_signed = lambda c: c - _MLDSA_Q if c > _MLDSA_Q // 2 else c
+    while True:
+        y = [
+            [
+                c % _MLDSA_Q
+                for c in _bit_unpack(
+                    hashlib.shake_256(rho_pp + (kappa + r).to_bytes(2, "little")).digest(640),
+                    _MLDSA_GAMMA1 - 1,
+                    _MLDSA_GAMMA1,
+                )
+            ]
+            for r in range(_MLDSA_L)
+        ]
+        kappa += _MLDSA_L
+        y_hat = [_mldsa_ntt(p) for p in y]
+        w, w1_enc = [], bytearray()
+        for i in range(_MLDSA_K):
+            acc = [0] * 256
+            for j in range(_MLDSA_L):
+                acc = _poly_add(acc, _poly_pw(a_hat[i][j], y_hat[j]))
+            wi = _mldsa_inv_ntt(acc)
+            w.append(wi)
+            w1_enc.extend(_simple_bit_pack([_decompose(c)[0] for c in wi], 4))
+        c_tilde = hashlib.shake_256(mu + bytes(w1_enc)).digest(_MLDSA_CTILDE_BYTES)
+        c_hat = _mldsa_ntt(_sample_in_ball(c_tilde))
+        cs1 = [_mldsa_inv_ntt(_poly_pw(c_hat, s1_hat[j])) for j in range(_MLDSA_L)]
+        z_s = [[as_signed((y[j][idx] + cs1[j][idx]) % _MLDSA_Q) for idx in range(256)] for j in range(_MLDSA_L)]
+        if any(abs(c) >= _MLDSA_GAMMA1 - _MLDSA_BETA for p in z_s for c in p):
+            continue
+        cs2 = [_mldsa_inv_ntt(_poly_pw(c_hat, s2_hat[i])) for i in range(_MLDSA_K)]
+        if any(abs(_decompose((w[i][idx] - cs2[i][idx]) % _MLDSA_Q)[1]) >= _MLDSA_GAMMA2 - _MLDSA_BETA for i in range(_MLDSA_K) for idx in range(256)):
+            continue
+        ct0 = [_mldsa_inv_ntt(_poly_pw(c_hat, t0_hat[i])) for i in range(_MLDSA_K)]
+        if any(abs(as_signed(c)) >= _MLDSA_GAMMA2 for p in ct0 for c in p):
+            continue
+        h_idx_rows: list[list[int]] = []
+        total_h = 0
+        for i in range(_MLDSA_K):
+            row_h = []
+            for idx in range(256):
+                base = (w[i][idx] - cs2[i][idx] + ct0[i][idx]) % _MLDSA_Q
+                if _decompose(base)[0] != _decompose((base - ct0[i][idx]) % _MLDSA_Q)[0]:
+                    row_h.append(idx)
+            total_h += len(row_h)
+            h_idx_rows.append(row_h)
+        if total_h > _MLDSA_OMEGA:
+            continue
+        sig_out = bytearray(c_tilde)
+        for p in z_s:
+            sig_out.extend(_bit_pack(p, _MLDSA_GAMMA1 - 1, _MLDSA_GAMMA1))
+        h_buf = bytearray(_MLDSA_OMEGA + _MLDSA_K)
+        pos = 0
+        for i, row_h in enumerate(h_idx_rows):
+            for idx in row_h:
+                h_buf[pos] = idx
+                pos += 1
+            h_buf[_MLDSA_OMEGA + i] = pos
+        sig_out.extend(h_buf)
+        return pk, bytes(sig_out)
+
+
+def _parse_exact_nonzero_bytes(val: Any, expected_len: int, label: str) -> bytes:
+    if isinstance(val, str):
+        s = val.strip()
+        if len(s) != expected_len * 2:
+            raise ValueError(f"{label}: expected {expected_len * 2}-char hex ({expected_len} bytes), got {len(s)}")
+        try:
+            raw = bytes.fromhex(s)
+        except ValueError as exc:
+            raise ValueError(f"{label}: invalid hex string") from exc
+    elif isinstance(val, list) and len(val) == expected_len and all(type(b) is int and 0 <= b <= 255 for b in val):
+        raw = bytes(val)
+    else:
+        raise ValueError(f"{label}: expected {expected_len * 2}-char hex or {expected_len}-byte array")
+    if all(b == 0 for b in raw):
+        raise ValueError(f"{label}: all-zero byte buffer is forbidden")
+    return raw
 
 
 def _parse_nonzero_sha256(val: Any, label: str) -> str:
-    if isinstance(val, str):
-        s = val.strip()
-        if not _HEX64_RE.fullmatch(s):
-            raise ValueError(f"{label}: expected 64-char hex SHA-256")
-        low = s.lower()
-        if low == "0" * 64:
-            raise ValueError(f"{label}: all-zero SHA-256 digest is forbidden")
-        return low
-    if isinstance(val, list) and len(val) == 32 and all(type(b) is int and 0 <= b <= 255 for b in val):
-        if all(b == 0 for b in val):
-            raise ValueError(f"{label}: all-zero 32-byte SHA-256 digest is forbidden")
-        return bytes(val).hex()
-    raise ValueError(f"{label}: expected 64-hex string or 32-byte array")
+    return _parse_exact_nonzero_bytes(val, 32, label).hex()
 
 
 def _load_json_object(path: Path, gate_name: str) -> tuple[dict[str, Any], str]:
@@ -80,29 +421,113 @@ def _load_json_object(path: Path, gate_name: str) -> tuple[dict[str, Any], str]:
     return obj, sha
 
 
+def build_canonical_parity_signing_bytes(
+    source_sha: str,
+    vibe_sha: str,
+    views_sha: str,
+    issuer_pk_digest: str,
+    views_by_name: dict[str, dict[str, Any]],
+) -> bytes:
+    """Exact canonical UTF-8 JSON bytes signed under `PARITY_REPORT_MLDSA_CTX` (matches Rust byte-for-byte)."""
+    ordered_views = [
+        {
+            "cand_foreground_pixels": views_by_name[vname]["cand_foreground_pixels"],
+            "depth_iou_bps": views_by_name[vname]["depth_iou_bps"],
+            "inverted_normal_pixels": views_by_name[vname]["inverted_normal_pixels"],
+            "ms_ssim_bps": views_by_name[vname]["ms_ssim_bps"],
+            "passed": True,
+            "ref_foreground_pixels": views_by_name[vname]["ref_foreground_pixels"],
+            "silhouette_iou_bps": views_by_name[vname]["silhouette_iou_bps"],
+            "view": vname,
+        }
+        for vname in ORDERED_PARITY_VIEWS
+    ]
+    payload = {
+        "issuer_pk_digest": issuer_pk_digest,
+        "rendered_views_sha256": views_sha,
+        "report": {
+            "all_passed": True,
+            "thermal_sanity_passed": True,
+            "views": ordered_views,
+        },
+        "source_scene_sha256": source_sha,
+        "vibescript_sha256": vibe_sha,
+    }
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def compute_release_receipt_digest(obj: dict[str, Any]) -> str:
+    """Recompute the full-field canonical SHA-256 of a `qprod.stage9-release-receipt/v1.9` envelope."""
+    seal = obj["stage9_seal"]
+    parity = obj["four_view_parity"]
+    harding = obj["harding_safety"]
+    canonical_map = {
+        "acceptance_digest_sha256": str(obj["acceptance_digest_sha256"]),
+        "acceptance_passed": bool(obj["acceptance_passed"]),
+        "art_approval": str(obj["art_approval"]),
+        "chronicle_did": str(obj["chronicle_did"]),
+        "current_stage": str(obj["current_stage"]),
+        "harding_ceiling_hz": f"{float(harding['ceiling_hz']):.6f}",
+        "harding_fps": f"{float(harding['fps']):.6f}",
+        "harding_frame_count": int(harding["frame_count"]),
+        "harding_general_flashes_peak_per_sec": f"{float(harding['general_flashes_peak_per_sec']):.6f}",
+        "harding_master_sha256_hex": str(harding["master_sha256_hex"]),
+        "harding_passed": bool(harding["passed"]),
+        "harding_receipt_sha256": str(harding["harding_receipt_sha256"]),
+        "harding_red_flashes_peak_per_sec": f"{float(harding['red_flashes_peak_per_sec']):.6f}",
+        "parity_all_passed": bool(parity["all_passed"]),
+        "parity_issuer_pk_digest": str(parity["issuer_pk_digest"]),
+        "parity_min_depth_iou_bps": int(parity["min_depth_iou_bps"]),
+        "parity_min_ms_ssim_bps": int(parity["min_ms_ssim_bps"]),
+        "parity_min_silhouette_iou_bps": int(parity["min_silhouette_iou_bps"]),
+        "parity_mldsa65_signed": bool(parity["mldsa65_signed"]),
+        "parity_receipt_sha256": str(parity["parity_receipt_sha256"]),
+        "parity_rendered_views_sha256": str(parity["rendered_views_sha256"]),
+        "parity_source_scene_sha256": str(parity["source_scene_sha256"]),
+        "parity_thermal_sanity_passed": bool(parity["thermal_sanity_passed"]),
+        "parity_total_inverted_normal_pixels": int(parity["total_inverted_normal_pixels"]),
+        "parity_vibescript_sha256": str(parity["vibescript_sha256"]),
+        "parity_view_count": int(parity["view_count"]),
+        "schema": QPROD_STAGE9_RELEASE_RECEIPT_SCHEMA,
+        "stage9_entity_count": int(seal["entity_count"]),
+        "stage9_hmc_sha256": str(seal["hmc_sha256"]),
+        "stage9_maturity_tier": str(seal["maturity_tier"]),
+        "stage9_page_aligned_4096": bool(seal["page_aligned_4096"]),
+        "stage9_stage": str(seal["stage"]),
+        "stage9_tier_chunk_count": int(seal["tier_chunk_count"]),
+        "stage9_total_bundle_bytes": int(seal["total_bundle_bytes"]),
+        "title": str(obj["title"]),
+    }
+    encoded = json.dumps(canonical_map, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def verify_qprod_stage9_receipt(path: Path) -> dict[str, Any]:
-    """Fail-closed gate 1: `synth qprod` `STAGE-9:SEAL-STREAM` receipt pass."""
+    """Fail-closed gate 1: `synth qprod` `qprod.stage9-release-receipt/v1.9` pass + digest recomputation."""
     obj, file_sha = _load_json_object(path, "synth-qprod-stage9")
     if obj.get("safeguard_halt_reason") not in (None, ""):
         raise RuntimeError("synth qprod receipt rejected: safeguard_halt_reason is active")
+    if obj.get("schema") != QPROD_STAGE9_RELEASE_RECEIPT_SCHEMA:
+        raise RuntimeError(
+            f"synth qprod receipt rejected: bare seal_report is forbidden; required schema '{QPROD_STAGE9_RELEASE_RECEIPT_SCHEMA}', got {obj.get('schema')!r}"
+        )
+    if obj.get("gate_passed") is not True or obj.get("acceptance_passed") is not True:
+        raise RuntimeError("synth qprod Stage-9 release receipt reports gate_passed/acceptance_passed != True")
+    if obj.get("current_stage") != "STAGE-9:SEAL-STREAM":
+        raise RuntimeError(f"synth qprod receipt not at STAGE-9:SEAL-STREAM: {obj.get('current_stage')!r}")
+    if not isinstance(obj.get("title"), str) or not obj["title"].strip():
+        raise RuntimeError("synth qprod Stage-9 release receipt missing non-empty title")
+    _parse_nonzero_sha256(obj.get("acceptance_digest_sha256"), "acceptance_digest_sha256")
+    claimed_receipt_sha = _parse_nonzero_sha256(obj.get("receipt_sha256"), "receipt_sha256")
 
-    if obj.get("schema") == "qprod.stage9-release-receipt/v1.9":
-        if obj.get("gate_passed") is not True or obj.get("acceptance_passed") is not True:
-            raise RuntimeError("synth qprod Stage-9 release receipt reports gate_passed/acceptance_passed != True")
-        if obj.get("current_stage") != "STAGE-9:SEAL-STREAM":
-            raise RuntimeError(f"synth qprod receipt not at STAGE-9:SEAL-STREAM: {obj.get('current_stage')!r}")
-        _parse_nonzero_sha256(obj.get("acceptance_digest_sha256"), "acceptance_digest_sha256")
-        _parse_nonzero_sha256(obj.get("receipt_sha256"), "receipt_sha256")
-        seal = obj.get("stage9_seal")
-        if not isinstance(seal, dict):
-            raise RuntimeError("synth qprod Stage-9 release receipt missing stage9_seal object")
-    else:
-        seal = obj.get("seal_report") if isinstance(obj.get("seal_report"), dict) else obj
+    seal = obj.get("stage9_seal")
+    parity = obj.get("four_view_parity")
+    harding = obj.get("harding_safety")
+    if not isinstance(seal, dict) or not isinstance(parity, dict) or not isinstance(harding, dict):
+        raise RuntimeError("synth qprod Stage-9 release receipt missing stage9_seal/four_view_parity/harding_safety")
 
-    if seal.get("stage") != "STAGE-9:SEAL-STREAM":
-        raise RuntimeError(f"synth qprod seal receipt requires STAGE-9:SEAL-STREAM, got {seal.get('stage')!r}")
-    if seal.get("page_aligned_4096") is not True:
-        raise RuntimeError("synth qprod Stage-9 receipt failed 4096-byte QBDL v1 page alignment requirement")
+    if seal.get("stage") != "STAGE-9:SEAL-STREAM" or seal.get("page_aligned_4096") is not True:
+        raise RuntimeError("synth qprod Stage-9 receipt failed STAGE-9:SEAL-STREAM 4096-byte QBDL v1 requirement")
     hmc_sha = _parse_nonzero_sha256(seal.get("hmc_sha256"), "stage9_seal.hmc_sha256")
     total_bytes = seal.get("total_bundle_bytes")
     if type(total_bytes) is not int or total_bytes <= 0:
@@ -110,40 +535,56 @@ def verify_qprod_stage9_receipt(path: Path) -> dict[str, Any]:
     did = str(seal.get("chronicle_did") or obj.get("chronicle_did") or "").strip()
     if not did:
         raise RuntimeError("synth qprod Stage-9 receipt missing chronicle_did")
+
+    if parity.get("mldsa65_signed") is not True:
+        raise RuntimeError("synth qprod Stage-9 receipt four_view_parity.mldsa65_signed must be True")
+    parity_ref_sha = _parse_nonzero_sha256(parity.get("parity_receipt_sha256"), "parity_receipt_sha256")
+    harding_ref_sha = _parse_nonzero_sha256(harding.get("harding_receipt_sha256"), "harding_receipt_sha256")
+    harding_master_sha = _parse_nonzero_sha256(harding.get("master_sha256_hex"), "harding_safety.master_sha256_hex")
+    if harding_master_sha != hmc_sha:
+        raise RuntimeError(
+            f"synth qprod Stage-9 receipt cross-binding mismatch: harding.master_sha256_hex ({harding_master_sha}) != stage9_seal.hmc_sha256 ({hmc_sha})"
+        )
+
+    expected_receipt_sha = compute_release_receipt_digest(obj)
+    if claimed_receipt_sha != expected_receipt_sha:
+        raise RuntimeError(
+            f"synth qprod Stage-9 receipt_sha256 tamper/mismatch (expected {expected_receipt_sha}, got {claimed_receipt_sha})"
+        )
+
     return {
         "gate": "synth_qprod_stage9",
         "passed": True,
-        "receipt_sha256": file_sha,
+        "receipt_file_sha256": file_sha,
+        "receipt_sha256": claimed_receipt_sha,
         "chronicle_did": did,
         "hmc_sha256": hmc_sha,
+        "parity_receipt_sha256": parity_ref_sha,
+        "harding_receipt_sha256": harding_ref_sha,
         "total_bundle_bytes": total_bytes,
         "page_aligned_4096": True,
     }
 
 
 def verify_p64_forge_parity_receipt(path: Path) -> dict[str, Any]:
-    """Fail-closed gate 2: `synth-p64-forge` 4-view parity receipt pass."""
+    """Fail-closed gate 2: cryptographic FIPS 204 `ML-DSA-65` (`1,952`B PK + `3,309`B sig) 4-view parity pass."""
     obj, file_sha = _load_json_object(path, "synth-p64-forge-4view-parity")
-    signed = False
-    if "report" in obj:
-        rep = obj["report"]
-        if not isinstance(rep, dict):
-            raise RuntimeError("BoundParityReport.report must be an object")
-        for key in ("source_scene_sha256", "vibescript_sha256", "rendered_views_sha256", "issuer_pk_digest"):
-            _parse_nonzero_sha256(obj.get(key), key)
-        sig = obj.get("mldsa65_sig")
-        if isinstance(sig, str):
-            s = sig.strip()
-            if len(s) < 128 or len(s) % 2 != 0 or not all(c in "0123456789abcdefABCDEF" for c in s) or set(s) == {"0"}:
-                raise RuntimeError("BoundParityReport has invalid or zeroed mldsa65_sig")
-        elif isinstance(sig, list):
-            if len(sig) < 64 or not any(type(b) is int and b != 0 for b in sig):
-                raise RuntimeError("BoundParityReport has invalid or zeroed mldsa65_sig byte array")
-        else:
-            raise RuntimeError("BoundParityReport missing mldsa65_sig")
-        signed = True
-    else:
-        rep = obj
+    rep = obj.get("report")
+    if not isinstance(rep, dict):
+        raise RuntimeError(
+            "4-view parity receipt rejected: unsigned bare ParityReport is forbidden; signed BoundParityReport with 'report', 'mldsa65_pk', and 'mldsa65_sig' is mandatory"
+        )
+    src_hex = _parse_nonzero_sha256(obj.get("source_scene_sha256"), "source_scene_sha256")
+    vibe_hex = _parse_nonzero_sha256(obj.get("vibescript_sha256"), "vibescript_sha256")
+    views_hex = _parse_nonzero_sha256(obj.get("rendered_views_sha256"), "rendered_views_sha256")
+    issuer_hex = _parse_nonzero_sha256(obj.get("issuer_pk_digest"), "issuer_pk_digest")
+
+    pk_val = obj.get("mldsa65_pk") if "mldsa65_pk" in obj else obj.get("issuer_pk_hex")
+    pk_bytes = _parse_exact_nonzero_bytes(pk_val, ML_DSA_65_PK_LEN, "mldsa65_pk")
+    sig_bytes = _parse_exact_nonzero_bytes(obj.get("mldsa65_sig"), ML_DSA_65_SIG_LEN, "mldsa65_sig")
+
+    if hashlib.sha256(pk_bytes).hexdigest() != issuer_hex:
+        raise RuntimeError("BoundParityReport issuer_pk_digest does not match SHA-256(mldsa65_pk)")
 
     if rep.get("all_passed") is not True or rep.get("thermal_sanity_passed") is not True:
         raise RuntimeError("4-view parity receipt rejected: all_passed and thermal_sanity_passed must both be True")
@@ -151,17 +592,14 @@ def verify_p64_forge_parity_receipt(path: Path) -> dict[str, Any]:
     if not isinstance(views, list) or len(views) != 4:
         raise RuntimeError("4-view parity receipt requires exactly 4 ParityView entries")
 
-    seen: set[str] = set()
-    min_sil = 10_000
-    min_dep = 10_000
-    min_ssim = 10_000
+    views_by_name: dict[str, dict[str, Any]] = {}
+    min_sil, min_dep, min_ssim = 10_000, 10_000, 10_000
     for idx, v in enumerate(views):
         if not isinstance(v, dict):
             raise RuntimeError(f"4-view parity views[{idx}] must be an object")
         vname = v.get("view")
-        if vname not in REQUIRED_PARITY_VIEWS or vname in seen:
+        if vname not in REQUIRED_PARITY_VIEWS or vname in views_by_name:
             raise RuntimeError(f"4-view parity invalid or duplicate view {vname!r}")
-        seen.add(vname)
         if v.get("passed") is not True:
             raise RuntimeError(f"4-view parity view {vname} has passed != True")
         sil = v.get("silhouette_iou_bps")
@@ -181,17 +619,23 @@ def verify_p64_forge_parity_receipt(path: Path) -> dict[str, Any]:
             or ssim < PARITY_MIN_MS_SSIM_BPS
         ):
             raise RuntimeError(f"4-view parity view {vname} failed threshold or normal invariants")
+        views_by_name[vname] = v
         min_sil = min(min_sil, sil)
         min_dep = min(min_dep, dep)
         min_ssim = min(min_ssim, ssim)
 
-    if seen != REQUIRED_PARITY_VIEWS:
-        raise RuntimeError("4-view parity receipt did not cover all 4 distinct ParityView angles")
+    canonical_msg = build_canonical_parity_signing_bytes(
+        src_hex, vibe_hex, views_hex, issuer_hex, views_by_name
+    )
+    if not verify_mldsa65_with_context(pk_bytes, canonical_msg, PARITY_REPORT_MLDSA_CTX, sig_bytes):
+        raise RuntimeError("FIPS 204 ML-DSA-65 cryptographic signature verification FAILED on 4-view parity receipt")
+
     return {
         "gate": "synth_p64_forge_4view_parity",
         "passed": True,
         "receipt_sha256": file_sha,
-        "mldsa65_signed": signed,
+        "issuer_pk_digest": issuer_hex,
+        "mldsa65_signed": True,
         "min_silhouette_iou_bps": min_sil,
         "min_depth_iou_bps": min_dep,
         "min_ms_ssim_bps": min_ssim,
@@ -202,17 +646,13 @@ def verify_h6_harding_receipt(path: Path) -> dict[str, Any]:
     """Fail-closed gate 3: `h6-master-export` ITU-R BT.1702 / `OUT-05` Harding `< 3.0 Hz` pass."""
     obj, file_sha = _load_json_object(path, "h6-master-export-harding")
     cmaf = obj["cmaf_manifest"] if isinstance(obj.get("cmaf_manifest"), dict) else obj
-    if "harding_safety" in cmaf:
-        hs = cmaf["harding_safety"]
-        if not isinstance(hs, dict):
-            raise RuntimeError("h6-master-export harding_safety must be an object")
-        if "master_sha256_hex" in cmaf:
-            _parse_nonzero_sha256(cmaf.get("master_sha256_hex"), "master_sha256_hex")
-        seam = cmaf.get("seam_report")
-        if isinstance(seam, dict) and seam.get("passed") is not True:
-            raise RuntimeError("h6-master-export seam_report.passed != True")
-    else:
-        hs = cmaf
+    if "master_sha256_hex" not in cmaf:
+        raise RuntimeError("h6-master-export Harding receipt missing required master_sha256_hex for Chronicle binding")
+    master_sha = _parse_nonzero_sha256(cmaf.get("master_sha256_hex"), "master_sha256_hex")
+    seam = cmaf.get("seam_report")
+    if isinstance(seam, dict) and seam.get("passed") is not True:
+        raise RuntimeError("h6-master-export seam_report.passed != True")
+    hs = cmaf["harding_safety"] if isinstance(cmaf.get("harding_safety"), dict) else cmaf
 
     if hs.get("passed") is not True:
         raise RuntimeError("OUT-05 Harding photosensitive safety receipt has passed != True")
@@ -236,6 +676,7 @@ def verify_h6_harding_receipt(path: Path) -> dict[str, Any]:
         "gate": "h6_master_export_harding_lt_3hz",
         "passed": True,
         "receipt_sha256": file_sha,
+        "master_sha256_hex": master_sha,
         "fps": float(fps),
         "frame_count": frames,
         "general_flashes_peak_per_sec": float(gen_hz),
@@ -312,15 +753,30 @@ def verify_release_gates(
     intenteco_root: Path | None = None,
     poiesis_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Enforce all 4 fail-closed release gates (`REQ-GOV-04`) with zero silent bypasses."""
+    """Enforce all 4 fail-closed release gates (`REQ-GOV-04`) with cryptographic cross-receipt binding."""
     ev_dir = website / "publication/evidence"
     qprod_p = Path(qprod_receipt_path or (ev_dir / "qprod-stage9-receipt.json"))
     parity_p = Path(parity_receipt_path or (ev_dir / "p64-forge-4view-parity.json"))
     harding_p = Path(harding_receipt_path or (ev_dir / "h6_master.cmaf.json"))
 
-    g_qprod = verify_qprod_stage9_receipt(qprod_p)
     g_parity = verify_p64_forge_parity_receipt(parity_p)
     g_harding = verify_h6_harding_receipt(harding_p)
+    g_qprod = verify_qprod_stage9_receipt(qprod_p)
+
+    # Cross-bind Harding master_sha256_hex & individual receipt SHA-256s to the Stage-9 release receipt.
+    if g_harding["master_sha256_hex"] != g_qprod["hmc_sha256"]:
+        raise RuntimeError(
+            f"Cross-receipt binding FAILED: Harding master_sha256_hex ({g_harding['master_sha256_hex']}) != Stage-9 hmc_sha256 ({g_qprod['hmc_sha256']})"
+        )
+    if g_qprod["parity_receipt_sha256"] != g_parity["receipt_sha256"]:
+        raise RuntimeError(
+            f"Cross-receipt binding FAILED: Stage-9 parity_receipt_sha256 ({g_qprod['parity_receipt_sha256']}) != parity file SHA-256 ({g_parity['receipt_sha256']})"
+        )
+    if g_qprod["harding_receipt_sha256"] != g_harding["receipt_sha256"]:
+        raise RuntimeError(
+            f"Cross-receipt binding FAILED: Stage-9 harding_receipt_sha256 ({g_qprod['harding_receipt_sha256']}) != Harding file SHA-256 ({g_harding['receipt_sha256']})"
+        )
+
     g_corpus = verify_corpus_hmc_gate(
         website,
         out_dir,
@@ -842,7 +1298,7 @@ def publish(
 
 
 def _run_gates_self_test() -> int:
-    """Verify all 4 fail-closed release gates reject missing/failed inputs and reject --skip-gates."""
+    """Verify real FIPS 204 ML-DSA-65 parity verification, full-field receipt SHA-256, cross-binding, and zero loopholes."""
     assertions = 0
 
     def expect_raises(fn, *args, **kwargs):
@@ -872,51 +1328,79 @@ def _run_gates_self_test() -> int:
         harding_p = tmp / "harding.json"
 
         # 2. Missing receipts fail closed
-        expect_raises(verify_release_gates, ROOT, out_dir, qprod_receipt_path=qprod_p, parity_receipt_path=parity_p, harding_receipt_path=harding_p)
+        expect_raises(
+            verify_release_gates,
+            ROOT,
+            out_dir,
+            qprod_receipt_path=qprod_p,
+            parity_receipt_path=parity_p,
+            harding_receipt_path=harding_p,
+        )
 
-        good_qprod = {
-            "schema": "qprod.stage9-release-receipt/v1.9",
-            "chronicle_did": "did:q42:chronicle:cotter-field-study",
-            "current_stage": "STAGE-9:SEAL-STREAM",
-            "acceptance_passed": True,
-            "acceptance_digest_sha256": "a" * 64,
-            "gate_passed": True,
-            "receipt_sha256": "b" * 64,
-            "stage9_seal": {
-                "stage": "STAGE-9:SEAL-STREAM",
-                "chronicle_did": "did:q42:chronicle:cotter-field-study",
-                "hmc_sha256": "c" * 64,
-                "page_aligned_4096": True,
-                "total_bundle_bytes": 16_384,
-            },
-        }
+        # Build a REAL FIPS 204 ML-DSA-65 signed BoundParityReport (1,952B PK + 3,309B signature)
+        views_list = [
+            {
+                "view": v,
+                "passed": True,
+                "silhouette_iou_bps": 9_500,
+                "depth_iou_bps": 9_450,
+                "ms_ssim_bps": 9_100,
+                "ref_foreground_pixels": 1024,
+                "cand_foreground_pixels": 1020,
+                "inverted_normal_pixels": 0,
+            }
+            for v in ORDERED_PARITY_VIEWS
+        ]
+        views_map = {v["view"]: v for v in views_list}
+        src_sha = "21" * 32
+        vibe_sha = "32" * 32
+        rviews_sha = "43" * 32
+        pk_probe, _ = _keygen_and_sign_mldsa65_deterministic(b"\x53" * 32, b"probe", PARITY_REPORT_MLDSA_CTX)
+        issuer_digest = hashlib.sha256(pk_probe).hexdigest()
+        canonical_msg = build_canonical_parity_signing_bytes(
+            src_sha, vibe_sha, rviews_sha, issuer_digest, views_map
+        )
+        pk_bytes, sig_bytes = _keygen_and_sign_mldsa65_deterministic(
+            b"\x53" * 32, canonical_msg, PARITY_REPORT_MLDSA_CTX
+        )
+        assert pk_bytes == pk_probe and len(pk_bytes) == ML_DSA_65_PK_LEN and len(sig_bytes) == ML_DSA_65_SIG_LEN
+
         good_parity = {
             "report": {
                 "all_passed": True,
                 "thermal_sanity_passed": True,
-                "views": [
-                    {
-                        "view": v,
-                        "passed": True,
-                        "silhouette_iou_bps": 9_500,
-                        "depth_iou_bps": 9_450,
-                        "ms_ssim_bps": 9_100,
-                        "ref_foreground_pixels": 1024,
-                        "cand_foreground_pixels": 1020,
-                        "inverted_normal_pixels": 0,
-                    }
-                    for v in ("FrontElevation", "Isometric34", "OrthoTopDown", "HeroCloseUp")
-                ],
+                "views": views_list,
             },
-            "source_scene_sha256": "1" * 64,
-            "vibescript_sha256": "2" * 64,
-            "rendered_views_sha256": "3" * 64,
-            "issuer_pk_digest": "4" * 64,
-            "mldsa65_sig": "ab" * 128,
+            "source_scene_sha256": src_sha,
+            "vibescript_sha256": vibe_sha,
+            "rendered_views_sha256": rviews_sha,
+            "issuer_pk_digest": issuer_digest,
+            "mldsa65_pk": pk_bytes.hex(),
+            "mldsa65_sig": sig_bytes.hex(),
         }
+
+        # 3. Unsigned bare ParityReport fails closed
+        save(parity_p, good_parity["report"])
+        expect_raises(verify_p64_forge_parity_receipt, parity_p)
+
+        # 4. Forged 3,309-byte ML-DSA-65 signature fails closed
+        forged_parity = {**good_parity, "mldsa65_sig": "ab" * ML_DSA_65_SIG_LEN}
+        save(parity_p, forged_parity)
+        expect_raises(verify_p64_forge_parity_receipt, parity_p)
+
+        # 5. Tampered metric after real ML-DSA-65 signing fails closed
+        tampered_metric = json.loads(json.dumps(good_parity))
+        tampered_metric["report"]["views"][0]["silhouette_iou_bps"] = 9_501
+        save(parity_p, tampered_metric)
+        expect_raises(verify_p64_forge_parity_receipt, parity_p)
+
+        save(parity_p, good_parity)
+        parity_file_sha = digest(parity_p)
+
+        chronicle_hmc_sha = "c4" * 32
         good_harding = {
             "schema": "qualia.h6-master.cmaf/v1",
-            "master_sha256_hex": "5" * 64,
+            "master_sha256_hex": chronicle_hmc_sha,
             "harding_safety": {
                 "fps": 60.0,
                 "frame_count": 120,
@@ -927,29 +1411,94 @@ def _run_gates_self_test() -> int:
             "seam_report": {"passed": True},
         }
 
-        # 3. Unsealed Stage-8 qprod fails closed
-        bad_qprod = {**good_qprod, "current_stage": "STAGE-8:DERIVE"}
-        save(qprod_p, bad_qprod)
-        expect_raises(verify_qprod_stage9_receipt, qprod_p)
-        save(qprod_p, good_qprod)
-
-        # 4. 4-view parity inverted normal or missing view fails closed
-        bad_parity = json.loads(json.dumps(good_parity))
-        bad_parity["report"]["views"][0]["inverted_normal_pixels"] = 2
-        save(parity_p, bad_parity)
-        expect_raises(verify_p64_forge_parity_receipt, parity_p)
-        save(parity_p, good_parity)
-
-        # 5. Harding >= 3.0 Hz fails closed
+        # 6. Harding >= 3.0 Hz fails closed
         bad_harding = json.loads(json.dumps(good_harding))
         bad_harding["harding_safety"]["general_flashes_peak_per_sec"] = 3.0
         save(harding_p, bad_harding)
         expect_raises(verify_h6_harding_receipt, harding_p)
-        save(harding_p, good_harding)
 
-        # 6. Full 4-gate positive pass with self-contained in-repo cartridge fixture
+        save(harding_p, good_harding)
+        harding_file_sha = digest(harding_p)
+
+        good_qprod: dict[str, Any] = {
+            "schema": QPROD_STAGE9_RELEASE_RECEIPT_SCHEMA,
+            "chronicle_did": "did:q42:chronicle:cotter-field-study",
+            "title": "Cotter Field Study Chronicle",
+            "current_stage": "STAGE-9:SEAL-STREAM",
+            "acceptance_passed": True,
+            "acceptance_digest_sha256": "a1" * 32,
+            "stage9_seal": {
+                "stage": "STAGE-9:SEAL-STREAM",
+                "chronicle_did": "did:q42:chronicle:cotter-field-study",
+                "hmc_path": "cotter-field-study.hmc",
+                "hmc_sha256": chronicle_hmc_sha,
+                "maturity_tier": "M2",
+                "page_aligned_4096": True,
+                "total_bundle_bytes": 16_384,
+                "index_bytes_read": 4_096,
+                "range_reads": 2,
+                "tier_chunk_count": 4,
+                "entity_count": 1,
+            },
+            "four_view_parity": {
+                "parity_receipt_sha256": parity_file_sha,
+                "source_scene_sha256": src_sha,
+                "vibescript_sha256": vibe_sha,
+                "rendered_views_sha256": rviews_sha,
+                "issuer_pk_digest": issuer_digest,
+                "mldsa65_signed": True,
+                "view_count": 4,
+                "min_silhouette_iou_bps": 9_500,
+                "min_depth_iou_bps": 9_450,
+                "min_ms_ssim_bps": 9_100,
+                "total_inverted_normal_pixels": 0,
+                "thermal_sanity_passed": True,
+                "all_passed": True,
+            },
+            "harding_safety": {
+                "harding_receipt_sha256": harding_file_sha,
+                "master_sha256_hex": chronicle_hmc_sha,
+                "fps": 60.0,
+                "frame_count": 120,
+                "general_flashes_peak_per_sec": 1.2,
+                "red_flashes_peak_per_sec": 0.4,
+                "ceiling_hz": 3.0,
+                "passed": True,
+            },
+            "art_approval": "PENDING_HUMAN_REVIEW",
+            "gate_passed": True,
+            "receipt_sha256": "",
+        }
+        good_qprod["receipt_sha256"] = compute_release_receipt_digest(good_qprod)
+
+        # 7. Bare seal_report fallback is rejected fail-closed
+        save(qprod_p, good_qprod["stage9_seal"])
+        expect_raises(verify_qprod_stage9_receipt, qprod_p)
+
+        # 8. Dummy receipt_sha256 ("b"*64) or tampered title fails closed
+        dummy_sha_qprod = {**good_qprod, "receipt_sha256": "b" * 64}
+        save(qprod_p, dummy_sha_qprod)
+        expect_raises(verify_qprod_stage9_receipt, qprod_p)
+
+        save(qprod_p, good_qprod)
+
+        # 9. Cross-receipt master_sha256_hex mismatch fails closed
+        mismatched_harding = json.loads(json.dumps(good_harding))
+        mismatched_harding["master_sha256_hex"] = "99" * 32
+        bad_harding_p = tmp / "harding_mismatch.json"
+        save(bad_harding_p, mismatched_harding)
+        expect_raises(
+            verify_release_gates,
+            ROOT,
+            out_dir,
+            qprod_receipt_path=qprod_p,
+            parity_receipt_path=parity_p,
+            harding_receipt_path=bad_harding_p,
+        )
+
+        # 10. Full 4-gate positive pass with self-contained in-repo cartridge fixture
         in_repo_cart = tmp / "self-contained.cartridge.q42.yaml"
-        vibe_sha = digest(ROOT / "data/ewm/cartridges/cotter-realism-rig.vibe")
+        vibe_f_sha = digest(ROOT / "data/ewm/cartridges/cotter-realism-rig.vibe")
         vibe_len = (ROOT / "data/ewm/cartridges/cotter-realism-rig.vibe").stat().st_size
         cat_sha = digest(ROOT / "data/ewm/species-catalog.q42")
         cat_len = (ROOT / "data/ewm/species-catalog.q42").stat().st_size
@@ -981,7 +1530,7 @@ def _run_gates_self_test() -> int:
                     "vibe_scripts:",
                     '  - id: "cotter-realism-rig"',
                     '    url: "/data/ewm/cartridges/cotter-realism-rig.vibe"',
-                    f'    sha256: "{vibe_sha}"',
+                    f'    sha256: "{vibe_f_sha}"',
                     f"    bytes: {vibe_len}",
                     "hmc_bundles: []",
                     "assets: []",

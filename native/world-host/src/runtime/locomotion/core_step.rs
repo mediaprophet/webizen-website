@@ -43,6 +43,8 @@ impl LocomotionCore {
                     _ => self.keys_right = true,
                 }
                 self.walk_goal = None;
+                #[cfg(target_arch = "wasm32")]
+                super::super::play::physics::clear_walk_goal_funnel();
                 if self.posture == ExplorerPosture::Sitting {
                     self.posture = ExplorerPosture::Standing;
                 }
@@ -134,18 +136,105 @@ impl LocomotionCore {
 
         match self.mode {
             MovementMode::WalkExplore => {
-                // Deterministic 64 Hz fixed-timestep accumulator clamped to <= 4 substeps/frame (`REQ-SIM-01`).
-                self.physics_accum.max_substeps = LOCOMOTION_MAX_SUBSTEPS;
-                let substeps = self.physics_accum.advance(dt_s);
-                self.last_substeps = substeps;
-                for _ in 0..substeps {
-                    self.step_walk_substep(LOCOMOTION_FIXED_DT_S, reduced);
+                #[cfg(target_arch = "wasm32")]
+                if self.regime == ScaleRegime::LocalEnu {
+                    self.step_walk_etalon_sim_live(dt_s, reduced);
+                } else {
+                    self.step_walk_fixed_fallback(dt_s, reduced);
                 }
+                #[cfg(not(target_arch = "wasm32"))]
+                self.step_walk_fixed_fallback(dt_s, reduced);
             }
             MovementMode::FlyGlide => self.step_fly(clamped_look_dt),
             MovementMode::ObserveOrbit | MovementMode::DriveVehicle => {}
         }
         self.regime = select_regime_with_hysteresis(self.regime, self.altitude_m());
+    }
+
+    /// Live 64 Hz `etalon-sim` `CharacterPhysicsEngine::step_frame` + `QuadBvh64` + XPBD +
+    /// `WorldNavMeshController` funnel steering (`Wave 4 MAJOR #1`, zero 2D overhang snapping).
+    #[cfg(target_arch = "wasm32")]
+    fn step_walk_etalon_sim_live(&mut self, dt_s: f64, reduced: bool) {
+        let (strafe, fwd) = self.planar_input();
+        let (wish_fwd, wish_strafe) = if strafe.abs() > 1e-4 || fwd.abs() > 1e-4 {
+            (fwd as f32, strafe as f32)
+        } else if let Some([gx, gz]) = self.walk_goal {
+            let pos3 = [self.pos[0] as f32, self.pos[1] as f32, self.pos[2] as f32];
+            if let Some([sx, sz]) = super::super::play::physics::steer_active_walk_goal(pos3) {
+                self.yaw = wrap_yaw_pi((-sx).atan2(-sz));
+                (1.0_f32, 0.0_f32)
+            } else {
+                let rx = gx - self.pos[0];
+                let rz = gz - self.pos[2];
+                if rx.hypot(rz) <= 0.65 {
+                    self.walk_goal = None;
+                    super::super::play::physics::clear_walk_goal_funnel();
+                    (0.0, 0.0)
+                } else {
+                    self.yaw = wrap_yaw_pi((-rx).atan2(-rz) as f32);
+                    (1.0_f32, 0.0_f32)
+                }
+            }
+        } else {
+            (0.0, 0.0)
+        };
+
+        let (eff_fwd, eff_strafe) = if self.posture == ExplorerPosture::Sitting {
+            (0.0, 0.0)
+        } else {
+            (wish_fwd, wish_strafe)
+        };
+        let jump_req = !self.grounded && self.vel_y > 2.0;
+        let step_in = super::super::play::physics::CharacterStepInput {
+            forward: eff_fwd,
+            strafe_right: eff_strafe,
+            yaw_rad: self.yaw,
+            pitch_rad: self.pitch,
+            sprint: self.keys_sprint && self.posture == ExplorerPosture::Standing,
+            jump: jump_req,
+            crouch: self.posture == ExplorerPosture::Crouching,
+        };
+        let prev = self.pos;
+        let out = super::super::play::physics::with_world_physics_mut(|phys| {
+            phys.step_live_walker_64hz(dt_s, step_in, prev, |_x, _z| {
+                CATCHMENT_WATER_LEVEL_M as f32
+            })
+        });
+        let (_, min_x, max_x, min_z, max_z) = active_walk_bounds_and_height(out.position[0], out.position[2]);
+        let next_x = out.position[0].clamp(min_x, max_x);
+        let next_z = out.position[2].clamp(min_z, max_z);
+        let (ground_y, ..) = active_walk_bounds_and_height(next_x, next_z);
+        // Never snap upward onto an overhead bridge/deck (`out.under_overhang` preserves real 3D Y).
+        let next_y = if out.under_overhang {
+            out.position[1].max(ground_y - 0.15)
+        } else {
+            out.position[1].max(ground_y)
+        };
+        self.pos = [next_x, next_y, next_z];
+        self.vel_y = out.velocity[1] as f64;
+        self.grounded = out.grounded;
+        self.last_slope_deg = out.slope_deg as f64;
+        self.submersion = out.submersion;
+        self.water_depth_m = out.water_depth_m as f64;
+        self.last_substeps = out.substeps_executed;
+        let dx = next_x - prev[0];
+        let dz = next_z - prev[2];
+        let horiz_d = dx.hypot(dz);
+        if horiz_d > 1e-4 {
+            self.last_move_dir = [dx / horiz_d, dz / horiz_d];
+        }
+        self.last_speed_mps = if dt_s > 1e-5 { horiz_d / dt_s } else { 0.0 };
+        self.update_eye_and_character_pose(dt_s, reduced, None);
+        super::super::play::physics::publish_physics_telemetry();
+    }
+
+    fn step_walk_fixed_fallback(&mut self, dt_s: f64, reduced: bool) {
+        self.physics_accum.max_substeps = LOCOMOTION_MAX_SUBSTEPS;
+        let substeps = self.physics_accum.advance(dt_s);
+        self.last_substeps = substeps;
+        for _ in 0..substeps {
+            self.step_walk_substep(LOCOMOTION_FIXED_DT_S, reduced);
+        }
     }
 
     fn planar_input(&mut self) -> (f64, f64) {
@@ -155,8 +244,7 @@ impl LocomotionCore {
             if self.keys_right { 1.0 } else { 0.0 } - if self.keys_left { 1.0 } else { 0.0 };
         let mut strafe = key_strafe + self.joystick[0];
         let mut fwd = key_fwd + self.joystick[1];
-        let manual = strafe.abs() > 1e-4 || fwd.abs() > 1e-4;
-        if manual {
+        if strafe.abs() > 1e-4 || fwd.abs() > 1e-4 {
             self.walk_goal = None;
         }
         let mag = (strafe * strafe + fwd * fwd).sqrt();
@@ -172,9 +260,7 @@ impl LocomotionCore {
         let (dir_x, dir_z) = if strafe.abs() > 1e-4 || fwd.abs() > 1e-4 {
             let sin_y = (self.yaw as f64).sin();
             let cos_y = (self.yaw as f64).cos();
-            let dx = cos_y * strafe - sin_y * fwd;
-            let dz = -sin_y * strafe - cos_y * fwd;
-            (dx, dz)
+            (cos_y * strafe - sin_y * fwd, -sin_y * strafe - cos_y * fwd)
         } else if let Some([gx, gz]) = self.walk_goal {
             let rx = gx - self.pos[0];
             let rz = gz - self.pos[2];
@@ -223,15 +309,12 @@ impl LocomotionCore {
             0.0
         };
         self.last_slope_deg = slope_deg;
-
-        // Enforce > 42° cliff blocking for uphill ascent (`REQ-SIM-01`).
         let slope_mult = if rise_m > 0.0 && slope_deg > WALKABLE_CLIFF_BLOCK_DEG {
             0.0
         } else {
             slope_speed_factor(slope_deg)
         };
 
-        // Wading & water buoyancy depth tracking (`REQ-SIM-01`).
         let water_depth = if h0 < 4.0 {
             (CATCHMENT_WATER_LEVEL_M - self.pos[1]).max(0.0)
         } else {
@@ -250,53 +333,15 @@ impl LocomotionCore {
 
         let prev_x = self.pos[0];
         let prev_z = self.pos[2];
-        let cand_x = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
-        let cand_z = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
-
-        #[cfg(target_arch = "wasm32")]
-        let ([next_x, next_z], supported_deck_y) = if self.regime == ScaleRegime::LocalEnu {
-            let (hmc_xz, deck) =
-                super::super::hmc_physics::resolve_walker_obb_and_deck([cand_x, cand_z], 0.35, h0);
-            let vx = (hmc_xz[0] - prev_x) / dt.max(1e-5);
-            let vz = (hmc_xz[1] - prev_z) / dt.max(1e-5);
-            let (bvh_pos, _, _, stepped) =
-                super::super::play::physics::with_world_physics_mut(|phys| {
-                    phys.resolve_body_slide_3d(
-                        [hmc_xz[0], self.pos[1], hmc_xz[1]],
-                        [vx, vz],
-                        0.36,
-                        1.76,
-                        0.36,
-                        &[],
-                    )
-                });
-            let deck_out = if stepped {
-                Some(deck.map(|d| d.max(bvh_pos[1])).unwrap_or(bvh_pos[1]))
-            } else {
-                deck
-            };
-            ([bvh_pos[0], bvh_pos[2]], deck_out)
-        } else {
-            ([cand_x, cand_z], None)
-        };
-        #[cfg(not(target_arch = "wasm32"))]
-        let ([next_x, next_z], supported_deck_y): ([f64; 2], Option<f64>) =
-            ([cand_x, cand_z], None);
-
-        self.pos[0] = next_x.clamp(min_x, max_x);
-        self.pos[2] = next_z.clamp(min_z, max_z);
+        self.pos[0] = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
+        self.pos[2] = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
         self.last_speed_mps = if dt > 1e-5 {
             (self.pos[0] - prev_x).hypot(self.pos[2] - prev_z) / dt
         } else {
             0.0
         };
 
-        let (raw_ground_y, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
-        let ground_y = if let Some(deck_y) = supported_deck_y {
-            raw_ground_y.max(deck_y)
-        } else {
-            raw_ground_y
-        };
+        let (ground_y, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
         if !self.grounded {
             self.vel_y -= GRAVITY_MPS2 * dt;
             self.pos[1] += self.vel_y * dt;
@@ -306,13 +351,15 @@ impl LocomotionCore {
                 self.grounded = true;
             }
         } else if self.submersion == SubmersionState::Swimming {
-            // Archimedes buoyancy lifts smoothly in deep water without submerging the camera.
             let float_y = (CATCHMENT_WATER_LEVEL_M - 0.95).max(ground_y);
             self.pos[1] += (float_y - self.pos[1]) * (1.0 - (-dt * 8.0).exp());
         } else {
             self.pos[1] = ground_y;
         }
+        self.update_eye_and_character_pose(dt, reduced, None);
+    }
 
+    fn update_eye_and_character_pose(&mut self, dt: f64, reduced: bool, supported_deck_y: Option<f64>) {
         let eye_offset = match self.posture {
             ExplorerPosture::Standing => EYE_HEIGHT_M,
             ExplorerPosture::Crouching => CROUCH_EYE_HEIGHT_M,

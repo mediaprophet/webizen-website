@@ -30,11 +30,11 @@ const COMMUNITY_GROUNDS_DIGESTS: &[(&str, &str)] = &[
     ),
     (
         "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
-        "fcc1e32e00b737e8f98d4ac06e441646480bdbd5cb2754e7abd3f8664e1b1e7c",
+        "81b2d133e5f0f438ed279fe6695cda80ec7c6cbc930f8eed00435bc176d3b11f",
     ),
     (
         "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
-        "e02c129815d40fdd9de848f7568c7e5ef25e308dc5afc44248c2bbfb168ccad7",
+        "4267123176d2a5703ce7c431935299cc090d6a75ea653c24fe2b09e4f7671d99",
     ),
 ];
 
@@ -201,9 +201,6 @@ pub(super) fn resolve_place_coords(raw: &str) -> Option<(f64, f64, f64, &'static
         "community" | "community-grounds" | "town" | "townoutskirtscommunitygrounds" | "cotter"
         | "cotter-bend" | "cotter-bend-picnic" | "cotter-campground"
         | "cotter-bend-campground" => Some((52.0, 148.0, -0.85, "Cotter & Community Grounds")),
-        "talbingo-jounama" | "talbingo" | "jounama" | "jounama-pondage" => {
-            Some((18.5, 22.0, 0.72, "Talbingo / Jounama Pondage"))
-        }
         "star-taxi-pad" | "field-studio/star-taxi-pad" => {
             Some((-18.0, 28.6, std::f64::consts::PI, "Star Taxi Pad"))
         }

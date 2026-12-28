@@ -1,9 +1,8 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Celestial asset catalog, Enhancement URLs, and cartridge SHA-256 resolution.
 //!
 //! Celestial `.10d` assets Range in when `ScaleRegime` leaves `LocalEnu`;
 //! they are never packed into woodland boot or compiled into wasm.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use crate::runtime::ocs_frames::ScaleRegime;
 
@@ -131,6 +130,7 @@ impl CelestialAssetSpec {
 }
 
 /// Enhancement asset table. Taxi cabin is not in this list.
+/// Digests match `data/ewm/cartridges/space-camp-celestial.cartridge.q42.yaml`.
 pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
     CelestialAssetSpec {
         instance_id: ID_EARTH,
@@ -139,7 +139,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_EARTH,
         usri: USRI_EARTH,
         url: URL_EARTH,
-        sha256: "",
+        sha256: "1f3d2c826d3e3125d443e90ce17a7ec66e3790ed3df7da3181df002b23e98823",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -151,7 +151,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_EARTH,
         usri: USRI_EARTH,
         url: URL_EARTH_ATMOSPHERE,
-        sha256: "",
+        sha256: "e97fef44e63f886d51a3c80447a46b75dc603c1b074392d32066605691956b3b",
         authored_radius: ATMOSPHERE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -163,7 +163,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_MOON,
         usri: USRI_MOON,
         url: URL_MOON,
-        sha256: "",
+        sha256: "54ebf5f7a8f9b29fdc8e104015b0e79cd35ec0729079bd6075092f4ca15027ca",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -175,7 +175,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_SUN,
         usri: USRI_SUN,
         url: URL_SUN,
-        sha256: "",
+        sha256: "728df3d1bc3cd1dde880846e36c405f5885a6ade964afb07d62022d59037ca13",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -187,7 +187,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_STARMAN,
         usri: USRI_STARMAN,
         url: URL_STARMAN,
-        sha256: "",
+        sha256: "22e78d770e5801d38115a04707359feed8847403f77b299c28d4282e45ef124e",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: false,
         role: ROLE_ENHANCEMENT,
@@ -199,7 +199,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_VENUS,
         usri: USRI_VENUS,
         url: URL_VENUS,
-        sha256: "",
+        sha256: "c6af2f928d15474faca7abc7d9434fab072910e30fa7790b578c4bd050932cd0",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -211,7 +211,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_MARS,
         usri: USRI_MARS,
         url: URL_MARS,
-        sha256: "",
+        sha256: "446445eda48263294317b70ab51896722db98f22f2c956f29fc8bf03ba15ab43",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -223,7 +223,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_JUPITER,
         usri: USRI_JUPITER,
         url: URL_JUPITER,
-        sha256: "",
+        sha256: "7b7253c0e075a55365c679f9387437f1434dd27cf80c75bac370819ad5bdcbe2",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,
@@ -235,7 +235,7 @@ pub const CELESTIAL_ASSETS: &[CelestialAssetSpec] = &[
         frame_id: FRAME_SATURN,
         usri: USRI_SATURN,
         url: URL_SATURN,
-        sha256: "",
+        sha256: "c26fcc8c9ce9538e4aef2b414ba27b90ed0ce9f44f41093b2353610988f5a9a0",
         authored_radius: GLOBE_AUTHORED_RADIUS,
         scale_from_node_radius: true,
         role: ROLE_ENHANCEMENT,

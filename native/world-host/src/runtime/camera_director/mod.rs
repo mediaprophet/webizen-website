@@ -1,13 +1,11 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Single-Owner 6-DOF `CameraDirector` (`REQ-SIM-03`, `REQ-RENDER-04`):
-//! - Evaluated once per frame with real `dt_s` (never hardcoded `1/60`)
+//! - Evaluated with real `dt_s` recorded once per frame in `frame_loop.rs` (never `0 ms` / hardcoded `1/60`)
+//! - Single 5-ray spring-arm occlusion pass per frame (`resolve_spring_arm_once`) with measured `pitch_whip_rad`
 //! - `Hor+` aspect-adaptive FOV (`>= 52°` horizontal on portrait `390x844`)
-//! - Reverse-Z `Depth32Float` infinite far-plane metrics (`0.05 m .. 384,400 km+`)
+//! - Truthful Reverse-Z infinite far-plane status queried directly from `QualiaPortal::is_reverse_z_infinite()`
 //! - `SE(3)` shortest-arc quaternion SLERP transitions (`350..=650 ms`, `0 ms` reduced-motion)
-//! - 5-ray 3D damped spring-arm occlusion without pitch whip
 //! - Zero-lag chassis-parented Cockpit/Bonnet (`±115°` head-look) & `0 m` eye-pivot 1st-person (`±88°`).
-
-#![allow(dead_code)]
 
 pub mod modes;
 pub mod se3_slerp;
@@ -16,34 +14,34 @@ pub mod spring_arm;
 #[cfg(test)]
 mod tests;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use serde::Serialize;
+use webizen_kinematics::camera_boundary::CameraObstacle3d;
 
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 use qualia_core_db::QualiaPortal;
 
 pub use modes::{
     apply_orbit_zoom, compute_yaw_aligned_orbit_pan, evaluate_chassis_parented_vehicle_pose,
-    evaluate_first_person_pose, frame_bounding_sphere_specimen, CameraMode, SpecimenFraming,
-    COCKPIT_HEAD_LOOK_MAX_PITCH_RAD, COCKPIT_HEAD_LOOK_MAX_YAW_RAD, EYE_HEIGHT_CROUCH_M,
-    EYE_HEIGHT_SITTING_M, EYE_HEIGHT_STANDING_M, FIRST_PERSON_MAX_PITCH_RAD, ORBIT_ZOOM_MAX_M,
+    evaluate_first_person_pose, frame_bounding_sphere_specimen, CameraMode, ORBIT_ZOOM_MAX_M,
     ORBIT_ZOOM_MIN_M,
 };
+#[cfg(test)]
+pub use modes::{
+    EYE_HEIGHT_CROUCH_M, EYE_HEIGHT_SITTING_M, EYE_HEIGHT_STANDING_M,
+};
 pub use se3_slerp::{
-    avatar_proximity_fade_alpha, compute_hor_plus_fov_y_deg, compute_horizontal_fov_deg,
-    normalize_quat_xyzw, orbit_camera_to_pose_6dof, pose_from_camera_vectors,
-    quat_from_forward_up_rh, quat_rotate_vec3, reverse_z_infinite_perspective_rh,
-    reverse_z_ndc_depth, shortest_arc_yaw_delta, slerp_quat_shortest_arc, smoothstep_c1,
-    wrap_angle_pi_f32, wrap_angle_pi_f64, SampledPose6Dof, Se3TransitionState,
-    AVATAR_PROXIMITY_FADE_INNER_M, AVATAR_PROXIMITY_FADE_OUTER_M, DEFAULT_BASE_FOV_Y_DEG,
-    DEFAULT_MIN_HORIZ_FOV_DEG, DEFAULT_TRANSITION_DURATION_MS, MAX_TRANSITION_DURATION_MS,
-    MIN_TRANSITION_DURATION_MS,
+    compute_hor_plus_fov_y_deg, compute_horizontal_fov_deg, orbit_camera_to_pose_6dof,
+    pose_from_camera_vectors, wrap_angle_pi_f32, SampledPose6Dof, Se3TransitionState,
+    DEFAULT_BASE_FOV_Y_DEG, DEFAULT_MIN_HORIZ_FOV_DEG, DEFAULT_TRANSITION_DURATION_MS,
 };
-pub use spring_arm::{
-    SpringArm5RaySolver, SpringArmResult, SPRING_ARM_MIN_DIST_M, SPRING_ARM_RAY_COUNT,
-    SPRING_ARM_SURFACE_CUSHION_M, SPRING_ARM_WHISKER_RADIUS_M,
+#[cfg(test)]
+pub use se3_slerp::{
+    quat_rotate_vec3, reverse_z_infinite_perspective_rh, reverse_z_ndc_depth,
+    shortest_arc_yaw_delta, slerp_quat_shortest_arc,
 };
+pub use spring_arm::{SpringArm5RaySolver, SpringArmResult};
 
 /// Live telemetry snapshot published to `window.__webizenCameraTelemetry`.
 #[derive(Clone, Debug, Serialize)]
@@ -71,6 +69,7 @@ pub struct CameraTelemetrySnapshot {
     pub spring_arm_pitch_whip_rad: f32,
     pub cockpit_lag_m: f32,
     pub eye_pivot_offset_m: f32,
+    pub frame_dt_s: f64,
     pub orbit_zoom_range_m: [f32; 2],
 }
 
@@ -92,8 +91,11 @@ pub struct CameraDirector {
     pub last_far_m: f32,
     pub last_spring_occluded: bool,
     pub last_spring_hits: u8,
+    pub last_spring_pitch_whip_rad: f32,
     pub last_cockpit_lag_m: f32,
     pub last_eye_pivot_offset_m: f32,
+    pub portal_reverse_z_active: bool,
+    pub last_spring_result: SpringArmResult,
 }
 
 impl Default for CameraDirector {
@@ -117,22 +119,28 @@ impl CameraDirector {
             last_fov_x_deg: 73.74,
             last_viewport: [1280.0, 720.0],
             last_near_m: 0.05,
-            last_far_m: 384_400_000.0,
+            last_far_m: 250_000.0,
             last_spring_occluded: false,
             last_spring_hits: 0,
+            last_spring_pitch_whip_rad: 0.0,
             last_cockpit_lag_m: 0.0,
             last_eye_pivot_offset_m: 0.0,
+            portal_reverse_z_active: false,
+            last_spring_result: SpringArmResult {
+                distance_m: 3.4,
+                desired_distance_m: 3.4,
+                eye: [0.0, 4.0, 12.0],
+                occluded: false,
+                hit_ray_count: 0,
+                pitch_whip_rad: 0.0,
+                avatar_fade_alpha: 1.0,
+            },
         }
     }
 
     #[inline]
     pub fn is_active(&self) -> bool {
         self.transition.is_active()
-    }
-
-    #[inline]
-    pub fn clear(&mut self) {
-        self.transition.clear();
     }
 
     pub fn begin_transition(
@@ -169,6 +177,7 @@ impl CameraDirector {
         sampled
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn record_frame_telemetry(
         &mut self,
         mode: CameraMode,
@@ -184,8 +193,10 @@ impl CameraDirector {
         far_m: f32,
         spring_occluded: bool,
         spring_hits: u8,
+        spring_pitch_whip_rad: f32,
         cockpit_lag_m: f32,
         eye_pivot_offset_m: f32,
+        reverse_z_active: bool,
     ) {
         self.mode = mode;
         self.last_eye = eye;
@@ -201,8 +212,10 @@ impl CameraDirector {
         self.last_far_m = far_m;
         self.last_spring_occluded = spring_occluded;
         self.last_spring_hits = spring_hits;
+        self.last_spring_pitch_whip_rad = spring_pitch_whip_rad;
         self.last_cockpit_lag_m = cockpit_lag_m;
         self.last_eye_pivot_offset_m = eye_pivot_offset_m;
+        self.portal_reverse_z_active = reverse_z_active;
     }
 
     pub fn telemetry_snapshot(&self) -> CameraTelemetrySnapshot {
@@ -222,15 +235,16 @@ impl CameraDirector {
             viewport_h: self.last_viewport[1],
             near_m: self.last_near_m,
             far_m: self.last_far_m,
-            reverse_z_infinite: true,
+            reverse_z_infinite: self.portal_reverse_z_active,
             transition_active: self.transition.is_active(),
             transition_duration_ms: self.transition.duration_ms(),
             spring_arm_dist_m: self.spring_arm.current_distance_m,
             spring_arm_occluded: self.last_spring_occluded,
             spring_arm_hit_rays: self.last_spring_hits,
-            spring_arm_pitch_whip_rad: 0.0,
+            spring_arm_pitch_whip_rad: self.last_spring_pitch_whip_rad,
             cockpit_lag_m: self.last_cockpit_lag_m,
             eye_pivot_offset_m: self.last_eye_pivot_offset_m,
+            frame_dt_s: last_frame_dt_s(),
             orbit_zoom_range_m: [ORBIT_ZOOM_MIN_M, ORBIT_ZOOM_MAX_M],
         }
     }
@@ -238,6 +252,107 @@ impl CameraDirector {
 
 thread_local! {
     static DIRECTOR: RefCell<CameraDirector> = const { RefCell::new(CameraDirector::new()) };
+    static FRAME_DT_S: Cell<f64> = const { Cell::new(1.0 / 64.0) };
+    static FRAME_STAMP_MS: Cell<f64> = const { Cell::new(0.0) };
+    static SPRING_ARM_SOLVED_STAMP_MS: Cell<f64> = const { Cell::new(-1.0) };
+}
+
+/// Called ONCE at the start of every animation frame (before `w.last_frame = stamp`) so all
+/// camera & vehicle subsystems share the true frame `dt_s` and single-pass spring-arm guard.
+pub fn begin_frame(dt_s: f64, stamp_ms: f64) {
+    let clamped = if dt_s.is_finite() && dt_s > 0.0 {
+        dt_s.clamp(0.001, 0.1)
+    } else {
+        1.0 / 64.0
+    };
+    FRAME_DT_S.with(|c| c.set(clamped));
+    FRAME_STAMP_MS.with(|c| c.set(stamp_ms));
+}
+
+#[inline]
+pub fn last_frame_dt_s() -> f64 {
+    FRAME_DT_S.with(Cell::get)
+}
+
+pub fn set_portal_reverse_z_active(active: bool) {
+    DIRECTOR.with(|d| d.borrow_mut().portal_reverse_z_active = active);
+}
+
+/// Evaluates the 5-ray damped spring-arm occlusion solver AT MOST ONCE per frame stamp (`MAJOR #3`).
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_spring_arm_once<B, G>(
+    target: [f32; 3],
+    yaw: f32,
+    pitch: f32,
+    desired_distance_m: f32,
+    ground_clearance_m: f32,
+    reduced_motion: bool,
+    obstacles: &[CameraObstacle3d],
+    bvh_raycast: B,
+    terrain_height_at: G,
+) -> SpringArmResult
+where
+    B: Fn([f32; 3], [f32; 3], f32) -> Option<f32>,
+    G: Fn(f64, f64) -> f64,
+{
+    let stamp = FRAME_STAMP_MS.with(Cell::get);
+    let already = SPRING_ARM_SOLVED_STAMP_MS.with(|c| stamp > 0.0 && (c.get() - stamp).abs() < 1e-6);
+    if already {
+        return DIRECTOR.with(|d| d.borrow().last_spring_result);
+    }
+    let dt_s = last_frame_dt_s() as f32;
+    let res = DIRECTOR.with(|d| {
+        let mut dir = d.borrow_mut();
+        let res = dir.spring_arm.resolve(
+            target,
+            yaw,
+            pitch,
+            desired_distance_m,
+            ground_clearance_m,
+            dt_s,
+            reduced_motion,
+            obstacles,
+            bvh_raycast,
+            terrain_height_at,
+        );
+        dir.last_spring_result = res;
+        dir.last_spring_occluded = res.occluded;
+        dir.last_spring_hits = res.hit_ray_count;
+        dir.last_spring_pitch_whip_rad = res.pitch_whip_rad;
+        res
+    });
+    if stamp > 0.0 {
+        SPRING_ARM_SOLVED_STAMP_MS.with(|c| c.set(stamp));
+    }
+    res
+}
+
+/// Single-owner near/far plane selection honoring 0.04 m cockpit/1st-person near, altitude scaling,
+/// and 1.0e9 m orbital/lunar far without post-hoc clobbering (`MAJOR #3`).
+pub fn recommended_near_far_m(mode: CameraMode, altitude_m: f64, zoom_m: f32) -> (f32, f32) {
+    match mode {
+        CameraMode::FirstPersonWalk
+        | CameraMode::VehicleCockpitDriver
+        | CameraMode::VehicleBonnetHood => (0.04, 250_000.0),
+        CameraMode::Flight6Dof => {
+            if altitude_m > 10_000.0 {
+                let near = (altitude_m * 1.0e-4).clamp(1.0, 50_000.0) as f32;
+                (near, 1.0e9)
+            } else {
+                (0.05, 1.0e9)
+            }
+        }
+        _ => {
+            let eff_dist = (altitude_m.max(zoom_m as f64)).max(0.0);
+            if eff_dist > 50_000.0 {
+                let near = (eff_dist * 1.0e-4).clamp(1.0, 50_000.0) as f32;
+                let far = (eff_dist * 80.0).clamp(250_000.0, 1.0e9) as f32;
+                (near, far)
+            } else {
+                (if zoom_m <= 0.35 { 0.04 } else { 0.05 }, 250_000.0)
+            }
+        }
+    }
 }
 
 pub fn with_director_mut<R>(f: impl FnOnce(&mut CameraDirector) -> R) -> R {
@@ -248,7 +363,6 @@ pub fn with_director<R>(f: impl FnOnce(&CameraDirector) -> R) -> R {
     DIRECTOR.with(|d| f(&d.borrow()))
 }
 
-/// Starts a smooth `SE(3)` shortest-arc SLERP transition on the runtime singleton director.
 pub fn begin_mode_transition(
     from_eye: [f32; 3],
     from_quat: [f32; 4],
@@ -261,17 +375,10 @@ pub fn begin_mode_transition(
     });
 }
 
-/// Returns `true` when an `SE(3)` mode or perspective transition is currently in progress.
 pub fn is_transition_active() -> bool {
     DIRECTOR.with(|d| d.borrow().is_active())
 }
 
-/// Clears any active transition on the runtime singleton director.
-pub fn clear_mode_transition() {
-    DIRECTOR.with(|d| d.borrow_mut().clear());
-}
-
-/// Computes `Hor+` vertical FOV (`>= 52°` horizontal on portrait viewports) from viewport size.
 pub fn resolve_hor_plus_fov(viewport_w: f32, viewport_h: f32, base_fov_y_deg: f32) -> (f32, f32) {
     let fov_y =
         compute_hor_plus_fov_y_deg(base_fov_y_deg, DEFAULT_MIN_HORIZ_FOV_DEG, viewport_w, viewport_h);
@@ -280,14 +387,14 @@ pub fn resolve_hor_plus_fov(viewport_w: f32, viewport_h: f32, base_fov_y_deg: f3
     (fov_y, fov_x)
 }
 
-/// Captures `(eye_xyz, quat_xyzw)` from `portal.camera_pose_vectors()`.
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub fn capture_portal_pose(portal: &QualiaPortal) -> Option<([f32; 3], [f32; 4])> {
     let pose_9 = portal.camera_pose_vectors();
     pose_from_camera_vectors(&pose_9)
 }
 
-/// Evaluates the active `SE(3)` transition and submits the resulting 6-DOF pose to `QualiaPortal`.
+/// Evaluates the active `SE(3)` transition and submits the resulting 6-DOF pose to `QualiaPortal`,
+/// reading truthful `portal.is_reverse_z_infinite()` before publishing telemetry.
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub fn apply_pose_with_transition(
     portal: &mut QualiaPortal,
@@ -298,8 +405,11 @@ pub fn apply_pose_with_transition(
     near_m: f32,
     reduced_motion: bool,
 ) {
+    let rev_z = portal.is_reverse_z_infinite();
     let sampled = DIRECTOR.with(|d| {
-        d.borrow_mut().evaluate(
+        let mut dir = d.borrow_mut();
+        dir.portal_reverse_z_active = rev_z;
+        dir.evaluate(
             stamp_ms,
             target_eye,
             target_quat,

@@ -124,8 +124,19 @@ pub(super) async fn load_boot_cartridges(
                 if !(entry.default_boot || boot_set.contains(entry.id.as_str())) {
                     continue;
                 }
+                let Ok(expected_cart) = crate::runtime::verified_digest::VerifiedSha256::from_hex(&entry.sha256)
+                    .or_else(|_| {
+                        crate::runtime::federation::resolve_in_repo_manifest_digest(&entry.id, &entry.url)
+                            .ok_or(crate::runtime::verified_digest::VerifiedDigestError::Empty)
+                    })
+                else {
+                    web_sys::console::warn_1(
+                        &format!("[webizen::cartridge] ENF-07 fail-closed: missing pinned sha256 for boot cartridge {}; skipping", entry.id).into(),
+                    );
+                    continue;
+                };
                 if let Ok(raw) = bytes(&entry.url, 2 * 1024 * 1024).await {
-                    if !entry.sha256.is_empty() && hash(&raw) != entry.sha256 {
+                    if !expected_cart.verify_bytes(&raw) {
                         web_sys::console::warn_1(
                             &format!("[webizen::cartridge] digest mismatch for boot cartridge {}; skipping", entry.id).into(),
                         );
@@ -175,16 +186,25 @@ pub(super) async fn load_boot_cartridges(
     let mut vibe_rig_evaluated = false;
     let mut verified_vibe_digests = Vec::new();
     for vref in declared_vibe_scripts {
+        let Some(expected_vibe) = crate::runtime::verified_digest::VerifiedSha256::from_hex(&vref.sha256)
+            .ok()
+            .or_else(|| crate::runtime::federation::resolve_in_repo_manifest_digest(&vref.id, &vref.url))
+        else {
+            web_sys::console::warn_1(
+                &format!("[webizen::cartridge] ENF-07 fail-closed: missing pinned sha256 for vibe script {}", vref.id).into(),
+            );
+            continue;
+        };
         let Ok(raw_vibe) = bytes(&vref.url, 512 * 1024).await else {
             continue;
         };
-        let actual_sha = hash(&raw_vibe);
-        if !vref.sha256.is_empty() && !actual_sha.eq_ignore_ascii_case(&vref.sha256) {
+        if !expected_vibe.verify_bytes(&raw_vibe) {
             web_sys::console::warn_1(
-                &format!("[webizen::cartridge] vibe digest mismatch for {} ({actual_sha})", vref.id).into(),
+                &format!("[webizen::cartridge] vibe digest mismatch for {}", vref.id).into(),
             );
             continue;
         }
+        let actual_sha = expected_vibe.to_hex();
         if let Ok(src) = String::from_utf8(raw_vibe) {
             verified_vibe_digests.push(json!({ "id": vref.id, "url": vref.url, "sha256": actual_sha }));
             if vref.role == "realism-rig" || vref.id.contains("realism-rig") {

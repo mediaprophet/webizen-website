@@ -20,21 +20,7 @@ pub struct OrientedBoxCollider {
 }
 
 impl OrientedBoxCollider {
-    pub fn from_aabb(min: [f32; 3], max: [f32; 3]) -> Option<Self> {
-        let hx = 0.5 * (max[0] - min[0]);
-        let hy = 0.5 * (max[1] - min[1]);
-        let hz = 0.5 * (max[2] - min[2]);
-        if !hx.is_finite() || !hy.is_finite() || !hz.is_finite() || hx <= 1e-3 || hy <= 1e-3 || hz <= 1e-3
-        {
-            return None;
-        }
-        Some(Self {
-            center: [0.5 * (min[0] + max[0]), 0.5 * (min[1] + max[1]), 0.5 * (min[2] + max[2])],
-            half_extents: [hx, hy, hz],
-            rotation_xyzw: [0.0, 0.0, 0.0, 1.0],
-        })
-    }
-
+    #[cfg(test)]
     pub fn from_center_extents_yaw(center: [f32; 3], half_extents: [f32; 3], yaw_rad: f32) -> Self {
         let (sy, cy) = (0.5 * yaw_rad).sin_cos();
         Self {
@@ -71,14 +57,14 @@ pub fn append_oriented_box_mesh(
     let base = positions.len() as u32;
     let [hx, hy, hz] = box_col.half_extents;
     let corners = [
-        [-hx, -hy, -hz], // 0
-        [hx, -hy, -hz],  // 1
-        [hx, hy, -hz],   // 2
-        [-hx, hy, -hz],  // 3
-        [-hx, -hy, hz],  // 4
-        [hx, -hy, hz],   // 5
-        [hx, hy, hz],    // 6
-        [-hx, hy, hz],   // 7
+        [-hx, -hy, -hz],
+        [hx, -hy, -hz],
+        [hx, hy, -hz],
+        [-hx, hy, -hz],
+        [-hx, -hy, hz],
+        [hx, -hy, hz],
+        [hx, hy, hz],
+        [-hx, hy, hz],
     ];
     for c in corners {
         let r = rotate_quat_xyzw(box_col.rotation_xyzw, c);
@@ -88,26 +74,13 @@ pub fn append_oriented_box_mesh(
             box_col.center[2] + r[2],
         ]);
     }
-    // Counter-clockwise outward-facing winding (right-handed Y-up)
     const FACES: [[u32; 3]; 12] = [
-        // +Y top (normal [0, +1, 0])
-        [3, 7, 6],
-        [3, 6, 2],
-        // -Y bottom (normal [0, -1, 0])
-        [0, 1, 5],
-        [0, 5, 4],
-        // +Z front (normal [0, 0, +1])
-        [4, 5, 6],
-        [4, 6, 7],
-        // -Z back (normal [0, 0, -1])
-        [1, 0, 3],
-        [1, 3, 2],
-        // +X right (normal [+1, 0, 0])
-        [5, 1, 2],
-        [5, 2, 6],
-        // -X left (normal [-1, 0, 0])
-        [0, 4, 7],
-        [0, 7, 3],
+        [3, 7, 6], [3, 6, 2], // +Y top
+        [0, 1, 5], [0, 5, 4], // -Y bottom
+        [4, 5, 6], [4, 6, 7], // +Z front
+        [1, 0, 3], [1, 3, 2], // -Z back
+        [5, 1, 2], [5, 2, 6], // +X right
+        [0, 4, 7], [0, 7, 3], // -X left
     ];
     for [a, b, c] in FACES {
         triangles.push([base + a, base + b, base + c]);
@@ -147,7 +120,6 @@ pub fn append_heightfield_patch<F>(
             let i10 = i00 + 1;
             let i01 = base + ((iz + 1) * cols + ix) as u32;
             let i11 = i01 + 1;
-            // e1 = (0, dy, +dz), e2 = (+dx, dy, 0) => cross(e1, e2) = (..., +dx*dz, ...) -> +Y normal
             triangles.push([i00, i01, i10]);
             triangles.push([i10, i01, i11]);
         }
@@ -211,6 +183,8 @@ pub struct SceneColliderWorld {
     pub xpbd_config: XpbdSolverConfig,
     pub last_xpbd_contacts: usize,
     pub signature: u64,
+    pub patch_center_xz: [f32; 2],
+    pub cooked_10d_meshes: usize,
 }
 
 impl Default for SceneColliderWorld {
@@ -235,6 +209,8 @@ impl SceneColliderWorld {
             xpbd_config: XpbdSolverConfig::default(),
             last_xpbd_contacts: 0,
             signature: 0,
+            patch_center_xz: [-22.0, 28.0],
+            cooked_10d_meshes: 0,
         }
     }
 
@@ -265,23 +241,114 @@ impl SceneColliderWorld {
         Some(idx)
     }
 
-    /// Updates or registers a kinematic/static collider box (e.g. parked vehicle / trailer hull) in `dynamic_bvh`.
+    /// Updates kinematic/static vehicle & trailer hulls in `dynamic_bvh` while preserving dynamic XPBD props.
     pub fn sync_dynamic_collider_slots(&mut self, colliders: &[(ColliderShape3D, [f32; 3], [f32; 4])]) {
+        let mut preserved_dynamic: Vec<RigidBody3D> = self
+            .dynamic_bodies
+            .iter()
+            .copied()
+            .filter(|b| b.inv_mass > 0.0)
+            .collect();
         self.dynamic_bvh = BroadphaseBvh::<64>::new(0.12);
         self.dynamic_bodies.clear();
         self.dynamic_shapes.clear();
         self.dynamic_motors.clear();
         self.dynamic_velocities.clear();
-        for (idx, &(shape, pos, quat_wxyz)) in colliders.iter().take(64).enumerate() {
+        for &(shape, pos, quat_wxyz) in colliders.iter().take(48) {
             let motor = Motor::from_quat_translation(quat_wxyz, pos)
                 .unwrap_or_else(|| motor_translate(pos));
             let body = RigidBody3D::new_static(motor, shape);
-            let _ = self.dynamic_bvh.insert(idx as u32, shape.world_aabb(&motor));
+            let idx = self.dynamic_bodies.len() as u32;
+            let _ = self.dynamic_bvh.insert(idx, shape.world_aabb(&motor));
             self.dynamic_bodies.push(body);
             self.dynamic_shapes.push(shape);
             self.dynamic_motors.push(motor);
             self.dynamic_velocities.push([0.0; 3]);
         }
+        for body in preserved_dynamic.drain(..).take(64 - self.dynamic_bodies.len()) {
+            let _ = self.push_dynamic_body(body);
+        }
+    }
+
+    /// Queries `dynamic_bvh` for horizontal depenetration of a vertical capsule `(center, radius, half_h)`
+    /// against dynamic/kinematic vehicle/trailer cuboids and XPBD bodies (`MAJOR #1`).
+    pub fn resolve_dynamic_bvh_depenetration(
+        &self,
+        center: &mut [f32; 3],
+        vel_xz: &mut [f32; 2],
+        radius: f32,
+        half_height: f32,
+    ) -> u32 {
+        if self.dynamic_shapes.is_empty() {
+            return 0;
+        }
+        let query_aabb = Aabb3D::from_center_half_extents(
+            *center,
+            [radius + 0.05, half_height + radius + 0.05, radius + 0.05],
+        );
+        let mut candidates = [0u32; 32];
+        let hit_n = self.dynamic_bvh.overlap_aabb(&query_aabb, &mut candidates);
+        let mut contacts = 0u32;
+        for &cid in &candidates[..hit_n] {
+            let idx = cid as usize;
+            let (Some(shape), Some(motor)) = (self.dynamic_shapes.get(idx), self.dynamic_motors.get(idx)) else {
+                continue;
+            };
+            let (q_wxyz, pos) = motor.to_quat_translation();
+            let aabb = shape.world_aabb(motor);
+            if center[1] - half_height - radius > aabb.max[1] || center[1] + half_height + radius < aabb.min[1] {
+                continue;
+            }
+            let (hx, hz) = match *shape {
+                ColliderShape3D::Cuboid { half_extents } => (half_extents[0], half_extents[2]),
+                ColliderShape3D::Sphere { radius: sr } => (sr, sr),
+                ColliderShape3D::Capsule { radius: cr, .. }
+                | ColliderShape3D::Cylinder { radius: cr, .. } => (cr, cr),
+                ColliderShape3D::ConvexHull { .. } | ColliderShape3D::SdfAnalytical { .. } => (
+                    (aabb.max[0] - aabb.min[0]).max(0.05) * 0.5,
+                    (aabb.max[2] - aabb.min[2]).max(0.05) * 0.5,
+                ),
+            };
+            // Rotate delta into collider local XZ using inverse yaw from quaternion.
+            let yaw = (2.0 * (q_wxyz[0] * q_wxyz[2] + q_wxyz[1] * q_wxyz[3]))
+                .atan2(1.0 - 2.0 * (q_wxyz[2] * q_wxyz[2] + q_wxyz[3] * q_wxyz[3]));
+            let (sy, cy) = yaw.sin_cos();
+            let dx = center[0] - pos[0];
+            let dz = center[2] - pos[2];
+            let lx = dx * cy - dz * sy;
+            let lz = dx * sy + dz * cy;
+            let cx = lx.clamp(-hx, hx);
+            let cz = lz.clamp(-hz, hz);
+            let rx = lx - cx;
+            let rz = lz - cz;
+            let dist_sq = rx * rx + rz * rz;
+            if dist_sq < radius * radius {
+                let (lnx, lnz, pen) = if dist_sq > 1e-8 {
+                    let d = dist_sq.sqrt();
+                    (rx / d, rz / d, radius - d)
+                } else {
+                    let px = hx - lx.abs();
+                    let pz = hz - lz.abs();
+                    if px < pz {
+                        (if lx >= 0.0 { 1.0 } else { -1.0 }, 0.0, px + radius)
+                    } else {
+                        (0.0, if lz >= 0.0 { 1.0 } else { -1.0 }, pz + radius)
+                    }
+                };
+                let wnx = lnx * cy + lnz * sy;
+                let wnz = -lnx * sy + lnz * cy;
+                let push = pen.min(0.45);
+                center[0] += wnx * push;
+                center[2] += wnz * push;
+                let vn = vel_xz[0] * wnx + vel_xz[1] * wnz;
+                if vn < 0.0 {
+                    vel_xz[0] -= wnx * vn;
+                    vel_xz[1] -= wnz * vn;
+                }
+                contacts = contacts.saturating_add(1);
+            }
+        }
+        contacts
     }
 
     /// Steps the XPBD rigid-body solver against the cooked `QuadBvh64` static trimesh.
@@ -321,7 +388,6 @@ impl SceneColliderWorld {
         (!self.static_bvh.blocks.is_empty()).then(|| self.static_bvh.as_view())
     }
 
-    /// Front-to-back 4-wide SIMD raycast against `QuadBvh64` returning `(tri_id, toi, unit_normal)`.
     #[inline]
     pub fn raycast_static(
         &self,
@@ -332,7 +398,6 @@ impl SceneColliderWorld {
         self.static_view()?.raycast(origin, dir, max_toi)
     }
 
-    /// Sweeps a vertical capsule against `QuadBvh64` static geometry.
     #[inline]
     pub fn cast_capsule_static(
         &self,
@@ -359,15 +424,5 @@ impl SceneColliderWorld {
     #[inline]
     pub fn bvh_block_count(&self) -> usize {
         self.static_bvh.blocks.len()
-    }
-
-    /// Query world AABB overlap count against `QuadBvh64` (useful for spatial probes & telemetry).
-    pub fn count_overlapping_blocks(&self, aabb: &Aabb3D) -> usize {
-        let Some(view) = self.static_view() else {
-            return 0;
-        };
-        let mut hits = 0usize;
-        view.visit_aabb_blocks(aabb, |_| hits += 1);
-        hits
     }
 }

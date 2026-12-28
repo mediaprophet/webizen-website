@@ -6,7 +6,7 @@ const out='evidence/'+(process.argv.includes('--repository')?'aaa-repository-bro
 (async()=>{const b=await chromium.launch({executablePath:require('./_portable_playwright.cjs').resolveChromeExecutable(),headless:true,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist']});try{
  const p=await b.newPage({viewport:{width:1600,height:1000},locale:'en-US',reducedMotion:'reduce'});const errors=[],scripts=[];
  p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.resourceType()==='script')scripts.push(r.url());});
- await p.goto(base+'/'+(process.argv.includes('--instanced')?'aaa-instanced-proof.html':process.argv.includes('--full')?'aaa-full-proof.html':process.argv.includes('--terrain')?'terrain-proof.html':process.argv.includes('--lab')?'lab-proof.html#observatory':'aaa-proof.html'));
+ await p.goto(base+'/'+(process.argv.includes('--lab')?'lab/':process.argv.includes('--terrain')?'cotter/':''));
  await p.waitForFunction(()=>window.__webizenNativeWorld||document.getElementById('native-fallback'),null,{timeout:120000});
  await p.screenshot({path:out+'/world.png'});
  const world=await p.evaluate(()=>({receipt:window.__webizenNativeWorld,upload:window.__webizenNativeUpload,initialisation:window.__webizenNativeInit,status:document.getElementById('native-world-status')?.textContent,lang:document.documentElement.lang}));
@@ -87,7 +87,7 @@ const out='evidence/'+(process.argv.includes('--repository')?'aaa-repository-bro
  }
  const crypto=require('node:crypto');
  fs.writeFileSync(out+'/instruments.json',JSON.stringify({world,query,permitted,withdrawn,space,checks,benchmark,cancelled,modules,purposes,field,errors,scripts},null,2));
- const identity=JSON.parse(fs.readFileSync('site/pkg/native-world/runtime-identity.json','utf8'));
+ const idText=fs.readFileSync('site/pkg/native-world/runtime-identity.q42.yaml','utf8');const mWasm=idText.match(/^wasm:\n[\s\S]*?^  sha256:\s*"?([0-9a-f]{64})"?/m);const identity={wasm:{sha256:mWasm?mWasm[1]:''}};
  const served=await p.request.get(base+'/pkg/native-world/webizen_world_bg.wasm');
  const servedSha=crypto.createHash('sha256').update(await served.body()).digest('hex');
  if(servedSha!==identity.wasm.sha256)throw Error('Served native runtime identity mismatch');

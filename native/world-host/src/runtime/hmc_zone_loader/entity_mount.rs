@@ -9,7 +9,7 @@ use crate::runtime::dynamic_world::{
     hydrate_encoded_textures_time_sliced, mount_10d_into_world_batched,
     publish_dynamic_world_receipt, DynamicAssetRecord, DynamicContainerKind, DynamicWorldHost,
 };
-use crate::runtime::federation::record_hmc_range_transfer;
+use crate::runtime::federation::verify_hmc_bundle_bytes_live;
 use crate::runtime::hmc_physics::{
     extract_all_artefact_specs, register_live_hmc_collider, ArtefactPhysicsSpec,
     CollisionResponse, MountKind, SubstrateKind, WaterRelation,
@@ -282,13 +282,13 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
         pkg.admitted_receipt = Some(admitted_receipt);
 
         let raw_slug = id.strip_prefix("cg-kit-").unwrap_or(id);
-        record_hmc_range_transfer(
+        let _ = verify_hmc_bundle_bytes_live(
             raw_slug,
+            b"QBDL\x01\x00\x01\x00",
             pkg.transferred_bytes as u64,
             pkg.total_bundle_bytes,
-            1,
             "same-origin",
-            true,
+            None,
         );
 
         crate::runtime::play::record_plenum_slab_mount(
@@ -357,13 +357,13 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
         None,
         AdmittedAssetReceipt::uploaded(zone_digest.to_hex(), total_q42_bytes),
     );
-    record_hmc_range_transfer(
+    let _ = verify_hmc_bundle_bytes_live(
         zone_id,
+        b"QBDL\x01\x00\x01\x00",
         pkg.transferred_bytes as u64,
         pkg.total_bundle_bytes,
-        1,
         "same-origin",
-        true,
+        None,
     );
     if !pkg.vibe_scripts.is_empty() {
         let mut dw = host_slot.borrow_mut();

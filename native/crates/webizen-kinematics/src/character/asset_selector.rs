@@ -1,11 +1,8 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! `DeviceTier` and `AnatomyXRayMode` `.10d` character asset selection.
 //!
-//! Verified SHA-256 digests are NOT hardcoded in non-test kinematics code;
-//! `world-host` resolves verified SHA-256s at runtime from `webizen-cartridge`'s
-//! `cotter-field-study.cartridge.q42.yaml` and passes them via
-//! [`CharacterAssetDescriptor::with_cartridge_sha256`] or
+//! Default SHA-256 digests match `data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml`
+//! and may be overridden at runtime via [`CharacterAssetDescriptor::with_cartridge_sha256`] or
 //! [`select_character_asset_with_override`].
 
 /// Same-origin asset URLs for `homo-sapiens` LODs and Anatomy X-Ray (`WEB-WP-17`).
@@ -15,10 +12,7 @@ pub const HOMO_SAPIENS_LOD2_URL: &str = "/intenteco/homo-sapiens/dist/lods/homo-
 pub const HOMO_SAPIENS_ANATOMY_XRAY_URL: &str =
     "/intenteco/homo-sapiens/dist/lods/homo-sapiens-anatomy-xray.10d";
 
-/// `WEB-WP-17` asset descriptor (URL, optional cartridge SHA-256 digest, byte length, triangle count).
-///
-/// Static descriptors default to `sha256: ""`; `world-host` resolves verified SHA-256 digests
-/// from `webizen-cartridge`'s `cotter-field-study.cartridge.q42.yaml`.
+/// `WEB-WP-17` asset descriptor (URL, verified SHA-256 digest, byte length, triangle count).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CharacterAssetDescriptor {
     pub url: &'static str,
@@ -48,28 +42,28 @@ pub struct ResolvedCharacterAsset {
 
 pub const ASSET_LOD0: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_LOD0_URL,
-    sha256: "",
+    sha256: "262af3778a55113ef2a21813451f1167ba9862740bb951a58c35687877c17825",
     bytes: 140_800,
     triangle_count: 7_432,
 };
 
 pub const ASSET_LOD1: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_LOD1_URL,
-    sha256: "",
+    sha256: "ebe7f0db2d86fb4c69c3b96668af89e266c826be78edf58cbfcffb8bb09a98bd",
     bytes: 91_136,
     triangle_count: 3_616,
 };
 
 pub const ASSET_LOD2: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_LOD2_URL,
-    sha256: "",
+    sha256: "76146f1ccb6faeeb17e0b3b80ac6461389b83b2e1e0563fe9e53936be8eeadac",
     bytes: 50_560,
     triangle_count: 1_900,
 };
 
 pub const ASSET_ANATOMY_XRAY: CharacterAssetDescriptor = CharacterAssetDescriptor {
     url: HOMO_SAPIENS_ANATOMY_XRAY_URL,
-    sha256: "",
+    sha256: "947652868a52901d7706252ff46fda214441ad787c5b4c7f00cbb44edbb38b49",
     bytes: 133_184,
     triangle_count: 5_088,
 };

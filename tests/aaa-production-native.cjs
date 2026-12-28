@@ -5,7 +5,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const assert=require('node:assert/strict');
 const base=process.env.WEBIZEN_TEST_ORIGIN||'http://127.0.0.1:8802';
-const entry=process.env.WEBIZEN_TEST_PAGE||'/aaa-instanced-proof.html';
+const entry=process.env.WEBIZEN_TEST_PAGE||'/';
 const out=path.resolve('evidence/aaa-production-browser');fs.mkdirSync(out,{recursive:true});
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const safe=s=>s.replace(/[^a-z0-9._-]/gi,'_');
@@ -99,7 +99,7 @@ async function verifyResponse(page,response,id){
     await page.waitForFunction(y=>window.__webizenNativeWorld.camera.yaw!==y,yaw);
     const world=await page.evaluate(()=>window.__webizenNativeWorld);
     assert.ok(world.frame_timing.sample_count>0);assert.equal(world.frame_timing.gpu_duration_measured,false);
-    const identity=await (await page.request.get(base+'/pkg/native-world/runtime-identity.json')).json();
+    const idYaml=await (await page.request.get(base+'/pkg/native-world/runtime-identity.q42.yaml')).text();const mWasm=idYaml.match(/^wasm:\n[\s\S]*?^  sha256:\s*"?([0-9a-f]{64})"?/m);const identity={wasm:{sha256:mWasm?mWasm[1]:''}};
     const wasm=await (await page.request.get(base+'/pkg/native-world/webizen_world_bg.wasm')).body();assert.equal(sha(wasm),identity.wasm.sha256);
     assert.equal(world.served_build_identity.wasm.sha256,identity.wasm.sha256,"Served runtime changed during browser qualification");
     assert.equal(new Set(scripts).size,1);assert.ok(scripts.every(s=>s.endsWith('/pkg/native-world/webizen_world.js')));assert.deepEqual(errors,[]);

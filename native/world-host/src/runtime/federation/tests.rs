@@ -317,13 +317,49 @@ fn sanctuary_peer_enforces_default_deny_quarantine_paraconsistency_and_privacy_f
     assert_eq!(status["paraconsistent_conflicts"], 1);
     assert_eq!(status["rejected_privacy_leaks"], 1);
 
-    // Live telemetry & in-repo manifest digest verification.
+    // Live telemetry, honest QBDL vs HMC1 verification, federated URL routing, and sealed digests.
     reset_federation_telemetry_for_test();
     assert!(resolve_in_repo_manifest_digest("jayco-1980s-vintage-camper", "").is_some());
+    assert!(resolve_in_repo_manifest_digest("earth", "").is_some());
+    assert!(resolve_in_repo_manifest_digest("celestial-saturn", "").is_some());
+    assert!(resolve_in_repo_manifest_digest("homo-sapiens-lod0", "").is_some());
+    assert!(resolve_in_repo_manifest_digest("abs-erp-asgs2021-act-sa2", "").is_some());
     assert!(resolve_in_repo_manifest_digest("unsealed-unknown-asset", "/poiesis/x.10d").is_none());
-    record_hmc_range_transfer("cotter-bend-river", 65_536, 7_036_980, 2, "r2-primary-edge", true);
+
+    let fed_url = resolve_federated_asset_url("qualia://intenteco/cotter-bend-river/dist/cotter-bend-river.hmc");
+    assert_eq!(fed_url, "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc");
+    assert!(!fed_url.contains("raw.githubusercontent.com"));
+
+    // QBDL bundle MUST record merkle_verified == false honestly (never faked true).
+    let qbdl_ok = verify_hmc_bundle_bytes_live("qbdl-probe", b"QBDL\x01\x00\x01\x00", 4096, 100_000, "same-origin", None).unwrap();
+    assert!(!qbdl_ok);
+    assert_eq!(federation_telemetry_snapshot().merkle_verified_bundles, 0);
+
+    // Real HMC1 ML-DSA-65 Merkle bundle records merkle_verified == true.
+    let (sk, vk) = deterministic_mldsa65_pair(0x55);
+    let q42_data = [0x44u8; 96];
+    let hmc_streams = [HmcStreamInput {
+        stream_id: STREAM_ID_TOKEN_SEMANTICS_Q42,
+        codec: 0,
+        flags: 0,
+        stride_bytes: 48,
+        payload: &q42_data,
+    }];
+    let mut hmc_buf = vec![0u8; 16_384];
+    let hmc_len = write_tier_b_hmc(&hmc_streams, 12, 0, &sk, &vk, &mut hmc_buf).unwrap();
+    let hmc_ok = verify_hmc_bundle_bytes_live(
+        "hmc1-verified",
+        &hmc_buf[..hmc_len],
+        hmc_len as u64,
+        hmc_len as u64,
+        "r2-assets-webizen-au",
+        Some(&vk),
+    )
+    .unwrap();
+    assert!(hmc_ok);
+    assert_eq!(federation_telemetry_snapshot().merkle_verified_bundles, 1);
     assert_eq!(
-        live_hmc_counters_for_slug("cotter-bend-river"),
-        Some((65_536, 7_036_980))
+        live_hmc_counters_for_slug("hmc1-verified"),
+        Some((hmc_len as u64, hmc_len as u64))
     );
 }

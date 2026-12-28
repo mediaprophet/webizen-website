@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-// Wave 4 CP-4 / HG-3 live browser verifier across WebGPU and WebGL2:
+// Wave 4 CP-4 / HG-3 live browser verifier across WebGPU and WebGL2 (zero vacuous skips, zero route mocks):
 // - Pre-consent external HTTP request gate (0 external requests on boot)
-// - Live vehicle drive, steering, camera mode switch, HUD non-overlap, and dismount
-// - Explorer 13/13 IK binding & clean `head` joint reset on vehicle exit (REQ-RIG-02)
-// - >= 50 animated SKL2 crowd benchmark (>= 1,000-2,048 active joints, WebGPU SSBO & WebGL2 RGBA32F,
-//   cpu_skinning_fallback === false, cpu_uploaded_vertices === 0, live limb pixel diff) (REQ-RIG-01)
-// - 60 Hz EthologyMobScheduler rational clock, OwnedNavMesh3D, monaro_flora gust alerts, GPU wind cohorts
-// - Real Rhizosphere X-Ray (soil translucency + fail-visible missing asset + zero fabricated telemetry)
-// - 5-scale peelable PO:/UBERON:/FMA: anatomy + Cavity SDF + ShEx->N3Logic->SHACL + 4-regime pathology
-// - Zero route-interception monkey-patching (ENF-04). Receipt art_approval = PENDING_HUMAN_REVIEW.
+// - 64 Hz physics (__webizenPhysicsTelemetry: total_substeps > 0, bvh_triangles > 0)
+// - Live 6-DOF vehicle driving (__webizenVehiclePhysics: last_substeps > 0, drive_simulation_vibe_evaluated,
+//   speed_kmh > 0, wheel spin/steer, driveDiff > 0.002), 0 m cockpit lag (__webizenCameraTelemetry), dismount
+// - Explorer 13/13 IK & clean `head` reset on vehicle exit (explorer_vehicle_exit_resets >= 1)
+// - >= 50 animated SKL2 crowd benchmark (WebGPU SSBO & WebGL2 RGBA32F 256x32, gpu_skinning_active === true,
+//   cpu_skinning_fallback === false, cpu_uploaded_vertices === 0, crowdDiff > 0.0005, live FPS asserted)
+// - Pure RAF-driven 60 Hz EthologyMobScheduler, real DEM OwnedNavMesh3D, monaro_flora gusts, GPU wind uploads
+// - Real Rhizosphere X-Ray: BOTH negative missing-asset fail-visible path AND positive VerifiedSha256 mount
+// - Live GPU-wired 5-scale peelable PO:/UBERON:/FMA: anatomy (applied_to_portal === true)
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -33,6 +34,11 @@ const { chromium } = resolvePlaywright();
 const { PNG } = resolvePngJs();
 const CHROME_PATH = resolveChromeExecutable();
 const OUT_DIR = path.join(ROOT, "artifacts", "overnight-review", "wave-4");
+
+// Real local in-repo Cotter .10d + .emf assets served by world_server.py (0 external HTTP requests).
+const LOCAL_RHIZO_10D_URL = "/intenteco/cotter-bend-river/dist/lods/cotter-bend-river-lod2.10d";
+const LOCAL_RHIZO_10D_SHA256 = "63001a085d6d3573bfb6e4d31bb8e3be2fe1045301cf52658d5dd08e374b80fd";
+const LOCAL_RHIZO_EMF_URL = "/intenteco/cotter-bend-river/dist/cotter-bend-river-field.emf";
 
 function isExternalUrl(rawUrl, baseUrl) {
   try {
@@ -77,17 +83,13 @@ async function waitForWorldReady(page, timeoutMs = 60000) {
             (w.backend || w.renderer) &&
             typeof window.__webizenSpawnSkl2Crowd === "function" &&
             typeof window.__webizenGetEthologyTelemetry === "function" &&
-            typeof window.__webizenSetRhizosphereXray === "function"
+            typeof window.__webizenSetRhizosphereXray === "function" &&
+            typeof window.__webizenMountRhizosphereVerified === "function" &&
+            typeof window.__webizenSetAnatomyPeel === "function"
         ),
         err: w?.error || null,
         frames: Number(w?.frames || 0),
         backend: w?.backend || w?.renderer || null,
-        hooks: {
-          rigging: typeof window.__webizenSpawnSkl2Crowd === "function",
-          ethology: typeof window.__webizenGetEthologyTelemetry === "function",
-          rhizosphere: typeof window.__webizenSetRhizosphereXray === "function",
-          anatomy: typeof window.__webizenSetAnatomyPeel === "function",
-        },
       };
     });
     last = state;
@@ -141,7 +143,7 @@ async function measureRafFps(page, sampleFrames = 20) {
 async function measureHudOverlapPx2(page) {
   return await page.evaluate(() => {
     const nodes = Array.from(document.querySelectorAll(".native-pill, #native-world-status, #native-mode-bar button"))
-      .map((el) => ({ id: el.id || el.textContent?.slice(0, 24) || "el", r: el.getBoundingClientRect() }))
+      .map((el) => ({ r: el.getBoundingClientRect() }))
       .filter((x) => x.r.width > 1 && x.r.height > 1);
     let overlap = 0;
     for (let i = 0; i < nodes.length; i++) {
@@ -159,9 +161,7 @@ async function measureHudOverlapPx2(page) {
 
 async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
   let assertions = 0;
-  const bump = () => {
-    assertions += 1;
-  };
+  const bump = () => { assertions += 1; };
   const browser = await chromium.launch({
     executablePath: CHROME_PATH,
     headless: true,
@@ -180,12 +180,8 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
       if (isExternalUrl(req.url(), baseUrl)) externalRequests.push({ method: req.method(), url: req.url() });
     });
     page.on("pageerror", (e) => pageErrors.push(e.message));
-    page.on("console", (m) => {
-      if (m.type() === "error") consoleErrors.push(m.text());
-    });
-    page.on("response", (r) => {
-      if (r.status() >= 400) httpErrors.push({ url: r.url(), status: r.status() });
-    });
+    page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
+    page.on("response", (r) => { if (r.status() >= 400) httpErrors.push({ url: r.url(), status: r.status() }); });
 
     await page.goto(`${baseUrl}/?backend=${backend}&region=cotter`, {
       waitUntil: "domcontentloaded",
@@ -199,141 +195,190 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
     await waitForFrames(page, 4, 15000);
 
-    // 1. Driving, steering, camera mode switch, HUD non-overlap, and clean vehicle-exit head IK reset
+    // 1. Live 6-DOF vehicle driving, steering, wheel articulation, camera lag, HUD overlap & dismount
     const driveBeforePath = path.join(OUT_DIR, `${backend}-drive-before.png`);
     const driveBeforeBuf = await page.screenshot({ path: driveBeforePath, fullPage: false });
     await page.evaluate(() => {
       window.dispatchEvent(new CustomEvent("webizen:drive-toggle", { detail: { active: true } }));
+      if (typeof window.__webizenDriveInput === "function") {
+        window.__webizenDriveInput(0.85, 0.0, 0.65, false);
+      }
       window.dispatchEvent(new CustomEvent("webizen:pedal-input", { detail: { throttle: 0.85, steer: 0.65, brake: 0.0 } }));
     });
-    await waitForFrames(page, 8, 15000);
-    await page.waitForTimeout(550);
+    await waitForFrames(page, 10, 15000);
+    await page.waitForTimeout(650);
     const driveAfterPath = path.join(OUT_DIR, `${backend}-drive-after.png`);
     const driveAfterBuf = await page.screenshot({ path: driveAfterPath, fullPage: false });
     const driveDiff = pixelDiffRatio(driveBeforeBuf, driveAfterBuf);
+    assert.ok(driveDiff > 0.002, `[${backend}] expected visible drive pixel diff > 0.002, got ${driveDiff.toFixed(4)}`);
+    bump();
+
     const hudOverlapPx2 = await measureHudOverlapPx2(page);
     assert.ok(hudOverlapPx2 <= 1.0, `[${backend}] HUD overlap detected: ${hudOverlapPx2} px^2`);
     bump();
 
-    // Cycle to CockpitDriver then exit vehicle to verify 0 m cockpit lag & full 26-joint reset including `head`
+    // Cycle to CockpitDriver and strictly assert SOTA-09 vehicle & camera telemetry (no silent skips!)
     await page.evaluate(() => {
-      if (typeof window.__webizenSetCameraMode === "function") {
-        window.__webizenSetCameraMode("cockpit");
-      }
+      if (typeof window.__webizenSetCameraMode === "function") window.__webizenSetCameraMode("cockpit");
       window.dispatchEvent(new CustomEvent("webizen:drive-camera-toggle", { detail: { mode: "cockpit" } }));
     });
-    await waitForFrames(page, 3, 15000);
+    await waitForFrames(page, 4, 15000);
     const cockpitPath = path.join(OUT_DIR, `${backend}-cockpit.png`);
     await page.screenshot({ path: cockpitPath, fullPage: false });
+
     const sota09Live = await page.evaluate(() => ({
       vehicle: window.__webizenVehiclePhysics || null,
       camera: window.__webizenCameraTelemetry || null,
     }));
-    if (sota09Live.camera) {
-      assert.ok(Number(sota09Live.camera.cockpit_lag_m || 0) <= 1e-4, `[${backend}] cockpit lag must be 0 m, got ${sota09Live.camera.cockpit_lag_m}`);
-      bump();
-    }
+    assert.ok(sota09Live.vehicle, `[${backend}] missing window.__webizenVehiclePhysics`);
+    assert.ok(Number(sota09Live.vehicle.last_substeps || 0) > 0, `[${backend}] vehicle 64Hz substeps must be > 0`);
+    assert.equal(sota09Live.vehicle.drive_simulation_vibe_evaluated, true, `[${backend}] drive-simulation.vibe not evaluated`);
+    assert.ok(Number(sota09Live.vehicle.speed_kmh || 0) > 0.1, `[${backend}] vehicle speed_kmh must be > 0.1, got ${sota09Live.vehicle.speed_kmh}`);
+    const wheelsMoved = Array.isArray(sota09Live.vehicle.wheels) &&
+      sota09Live.vehicle.wheels.some((w) => Math.abs(Number(w.spin_rad || 0)) > 1e-3 || Math.abs(Number(w.steer_rad || 0)) > 1e-3);
+    assert.ok(wheelsMoved, `[${backend}] expected wheel spin_rad or steer_rad articulation`);
+    bump();
+    assert.ok(sota09Live.camera, `[${backend}] missing window.__webizenCameraTelemetry`);
+    assert.ok(Number(sota09Live.camera.cockpit_lag_m || 0) <= 1e-4, `[${backend}] cockpit lag must be 0 m, got ${sota09Live.camera.cockpit_lag_m}`);
+    bump();
 
+    // Dismount vehicle -> assert vehicle_exit_seq >= 1, Explorer 13/13 IK, explorer_vehicle_exit_resets >= 1 & clean head reset
     await page.evaluate(() => {
+      if (typeof window.__webizenDriveInput === "function") window.__webizenDriveInput(0.0, 1.0, 0.0, false);
       window.dispatchEvent(new CustomEvent("webizen:pedal-input", { detail: { throttle: 0.0, steer: 0.0, brake: 1.0 } }));
-      window.dispatchEvent(new CustomEvent("webizen:drive-toggle", { detail: { active: false } }));
+      if (typeof window.__webizenDismountVehicle === "function") {
+        window.__webizenDismountVehicle();
+      } else {
+        window.dispatchEvent(new CustomEvent("webizen:drive-toggle", { detail: { active: false } }));
+      }
     });
     await waitForFrames(page, 5, 15000);
+    // Step on foot briefly to exercise 64 Hz CharacterPhysicsEngine (`total_substeps > 0`).
+    await page.keyboard.down("KeyW");
+    await waitForFrames(page, 6, 15000);
+    await page.waitForTimeout(350);
+    await page.keyboard.up("KeyW");
+    await waitForFrames(page, 3, 15000);
+
     const sota09PostExit = await page.evaluate(() => ({
       vehicle: window.__webizenVehiclePhysics || null,
       camera: window.__webizenCameraTelemetry || null,
+      physics: window.__webizenPhysicsTelemetry || null,
     }));
-    if (sota09PostExit.vehicle) {
-      assert.ok(Number(sota09PostExit.vehicle.vehicle_exit_seq || 0) >= 1, `[${backend}] vehicle_exit_seq did not increment on dismount`);
-      bump();
-    }
-    const riggingPostExit = await page.evaluate(() => window.__webizenGetRiggingTelemetry());
-    assert.equal(riggingPostExit.explorer_ik_joints_bound, 13, `[${backend}] Explorer IK must bind 13/13 joints`);
+    assert.ok(sota09PostExit.vehicle && Number(sota09PostExit.vehicle.vehicle_exit_seq || 0) >= 1, `[${backend}] vehicle_exit_seq did not increment`);
     bump();
-    assert.equal(riggingPostExit.explorer_head_reset_clean, true, `[${backend}] Explorer head must reset cleanly on vehicle exit`);
-    bump();
-    assert.ok(
-      Math.abs(Number(riggingPostExit.explorer_head_euler_rad?.[1] || 0)) < 1e-4,
-      `[${backend}] residual head yaw after vehicle exit: ${JSON.stringify(riggingPostExit.explorer_head_euler_rad)}`
-    );
+    assert.ok(sota09PostExit.physics, `[${backend}] missing window.__webizenPhysicsTelemetry`);
+    assert.ok(Number(sota09PostExit.physics.total_substeps || 0) > 0, `[${backend}] 64 Hz physics total_substeps must be > 0`);
+    assert.equal(sota09PostExit.physics.legacy_substring_cylinders_retired, true, `[${backend}] legacy substring cylinders must be retired`);
     bump();
 
-    // 2. Live >= 50 animated SKL2 crowd benchmark (>= 1,568 active joints on >= 2,048-joint GPU palette)
+    const riggingPostExit = await page.evaluate(() => window.__webizenGetRiggingTelemetry());
+    assert.equal(riggingPostExit.explorer_ik_joints_bound, 13, `[${backend}] Explorer IK must bind 13/13 joints`);
+    assert.ok(Number(riggingPostExit.explorer_vehicle_exit_resets || 0) >= 1, `[${backend}] explorer_vehicle_exit_resets must be >= 1`);
+    assert.equal(riggingPostExit.explorer_head_reset_clean, true, `[${backend}] Explorer head must reset cleanly on exit`);
+    assert.ok(Math.abs(Number(riggingPostExit.explorer_head_euler_rad?.[1] || 0)) < 1e-4, `[${backend}] residual head yaw after exit`);
+    bump();
+
+    // 2. >= 50 animated SKL2 crowd benchmark (WebGPU SSBO & WebGL2 RGBA32F, zero CPU fallback, real limb pixel diff & FPS)
     const crowdTel = await page.evaluate(() => window.__webizenSpawnSkl2Crowd(56, 28));
     assert.ok(crowdTel && typeof crowdTel === "object", `[${backend}] spawn SKL2 crowd failed: ${JSON.stringify(crowdTel)}`);
     assert.ok(crowdTel.active_skl2_actors >= 50, `[${backend}] expected >= 50 SKL2 actors, got ${crowdTel.active_skl2_actors}`);
-    bump();
     assert.ok(crowdTel.active_skl2_joints >= 1000, `[${backend}] expected >= 1000 SKL2 joints, got ${crowdTel.active_skl2_joints}`);
-    bump();
     assert.ok(crowdTel.palette_joint_capacity >= 2048, `[${backend}] expected >= 2048 palette capacity, got ${crowdTel.palette_joint_capacity}`);
-    bump();
+    assert.equal(crowdTel.gpu_skinning_active, true, `[${backend}] real GPU skinning must be active`);
     assert.equal(crowdTel.cpu_skinning_fallback, false, `[${backend}] forbidden CPU skinning fallback detected`);
-    bump();
     assert.equal(crowdTel.cpu_uploaded_vertices, 0, `[${backend}] expected 0 CPU re-skinned vertices, got ${crowdTel.cpu_uploaded_vertices}`);
-    bump();
-    const expectedPaletteBackend = backend === "webgl2" ? "webgl2_rgba32f_texture" : "webgpu_storage_buffer";
-    assert.equal(crowdTel.palette_backend, expectedPaletteBackend, `[${backend}] palette backend mismatch: ${crowdTel.palette_backend}`);
+    if (backend === "webgl2") {
+      assert.equal(crowdTel.palette_backend, "webgl2_rgba32f_texture", `[${backend}] expected webgl2_rgba32f_texture, got ${crowdTel.palette_backend}`);
+      assert.deepEqual(crowdTel.palette_tex_dims, [256, 32], `[${backend}] expected [256, 32] RGBA32F bone texture`);
+    } else {
+      assert.ok(
+        crowdTel.palette_backend === "webgpu_storage_buffer" || crowdTel.palette_backend === "webgpu_ssbo",
+        `[${backend}] unexpected WebGPU palette backend: ${crowdTel.palette_backend}`
+      );
+    }
     bump();
 
     await waitForFrames(page, 3, 15000);
     const crowdT0Path = path.join(OUT_DIR, `${backend}-skl2-crowd-t0.png`);
     const crowdT0Buf = await page.screenshot({ path: crowdT0Path, fullPage: false });
     const crowdFps = await measureRafFps(page, 20);
-    await page.waitForTimeout(550);
-    await waitForFrames(page, 4, 15000);
+    assert.ok(crowdFps.frames === 20 && crowdFps.fps_avg >= 5.0, `[${backend}] rAF stalled during SKL2 crowd: ${JSON.stringify(crowdFps)}`);
+    bump();
+    await page.waitForTimeout(600);
+    await waitForFrames(page, 5, 15000);
     const crowdT1Path = path.join(OUT_DIR, `${backend}-skl2-crowd-t1.png`);
     const crowdT1Buf = await page.screenshot({ path: crowdT1Path, fullPage: false });
     const crowdDiff = pixelDiffRatio(crowdT0Buf, crowdT1Buf);
+    assert.ok(crowdDiff > 0.0005, `[${backend}] SKL2 crowd frames look frozen (crowdDiff=${crowdDiff.toFixed(5)})`);
+    bump();
     const riggingPostCrowd = await page.evaluate(() => window.__webizenGetRiggingTelemetry());
-    assert.equal(riggingPostCrowd.cpu_skinning_fallback, false, `[${backend}] CPU skinning fallback triggered during crowd playback`);
+    assert.equal(riggingPostCrowd.gpu_skinning_active, true, `[${backend}] GPU skinning dropped during crowd playback`);
+    assert.equal(riggingPostCrowd.cpu_skinning_fallback, false, `[${backend}] CPU skinning fallback triggered`);
     bump();
 
-    // 3. 60 Hz Living Ethology (EthologyMobScheduler + OwnedNavMesh3D + monaro_flora gust cohorts)
+    // 3. Pure RAF-driven 60 Hz Living Ethology + real DEM OwnedNavMesh3D + monaro_flora gust + live GPU wind upload
     const eth0 = await page.evaluate(() => window.__webizenGetEthologyTelemetry());
     await page.evaluate(() => window.__webizenTriggerWindGust(12.5));
-    await page.waitForTimeout(500);
-    await waitForFrames(page, 4, 15000);
+    await page.waitForTimeout(650);
+    await waitForFrames(page, 6, 15000);
     const eth1 = await page.evaluate(() => window.__webizenGetEthologyTelemetry());
-    assert.ok(eth1.rational_60hz_ticks >= eth0.rational_60hz_ticks + 1, `[${backend}] Rational60HzClock did not advance`);
-    bump();
+    assert.ok(
+      eth1.rational_60hz_ticks >= eth0.rational_60hz_ticks + 10,
+      `[${backend}] Rational60HzClock did not advance via RAF loop (t0=${eth0.rational_60hz_ticks}, t1=${eth1.rational_60hz_ticks})`
+    );
     assert.equal(eth1.frozen_ellipse_fallback, false, `[${backend}] frozen ellipse fallback must be false`);
-    bump();
+    assert.equal(eth1.navmesh_built_from_live_dem, true, `[${backend}] OwnedNavMesh3D must be built from live DEM`);
     assert.ok(eth1.navmesh_polygons >= 32, `[${backend}] expected live OwnedNavMesh3D polygons, got ${eth1.navmesh_polygons}`);
-    bump();
-    assert.equal(eth1.wind_cohorts?.biome_wind_uniform_updated, true, `[${backend}] GPU wind cohort uniform not updated`);
-    bump();
+    assert.equal(eth1.wind_cohorts?.biome_wind_uniform_updated, true, `[${backend}] live GPU wind uniform not uploaded to QualiaPortal`);
+    assert.ok(Number(eth1.wind_cohorts?.gpu_wind_uploads || 0) >= 1, `[${backend}] expected >= 1 GPU wind upload`);
     assert.equal(eth1.wind_cohorts?.gust_alert_active, true, `[${backend}] monaro_flora >9.5 m/s gust alert did not fire`);
-    bump();
     assert.ok(Number(eth1.wind_cohorts?.max_cantilever_deflection_m || 0) > 0, `[${backend}] cantilever deflection must be > 0`);
     bump();
 
-    // 4. Real Rhizosphere X-Ray (soil translucency + fail-visible missing asset + zero fabricated telemetry)
-    const rhizoOn = await page.evaluate(() => window.__webizenSetRhizosphereXray(true, "eucalyptus-camaldulensis"));
-    await waitForFrames(page, 3, 15000);
-    assert.equal(rhizoOn.soil_translucency_active, true, `[${backend}] soil translucency pass not active`);
+    // 4. Real Rhizosphere X-Ray: BOTH negative missing-asset fail-visible AND positive VerifiedSha256 mount
+    const rhizoNeg = await page.evaluate(() => window.__webizenSetRhizosphereXray(true, "nonexistent-missing-taxon"));
+    await waitForFrames(page, 2, 15000);
+    assert.equal(rhizoNeg.soil_translucency_active, true, `[${backend}] soil translucency not active`);
+    assert.ok(Math.abs(Number(rhizoNeg.ground_opacity) - 0.28) < 0.01, `[${backend}] cutaway opacity mismatch: ${rhizoNeg.ground_opacity}`);
+    assert.equal(rhizoNeg.fabricated_telemetry, false, `[${backend}] fabricated rhizosphere telemetry forbidden`);
+    assert.equal(rhizoNeg.status, "missing_asset", `[${backend}] expected missing_asset status, got ${rhizoNeg.status}`);
+    assert.ok(Boolean(rhizoNeg.error), `[${backend}] missing rhizosphere asset must surface explicit error`);
+    assert.equal(rhizoNeg.dominant_hz, 0, `[${backend}] missing asset must report 0 Hz`);
+    assert.equal(rhizoNeg.hydraulic_lift_l_per_day, 0, `[${backend}] missing asset must report 0 hydraulic lift`);
     bump();
-    assert.ok(rhizoOn.ground_opacity < 0.5, `[${backend}] ground opacity not cut away: ${rhizoOn.ground_opacity}`);
-    bump();
-    assert.equal(rhizoOn.fabricated_telemetry, false, `[${backend}] fabricated rhizosphere telemetry forbidden`);
-    bump();
-    if (rhizoOn.status === "missing_asset") {
-      assert.ok(Boolean(rhizoOn.error), `[${backend}] missing rhizosphere asset must surface explicit error banner`);
-      assert.equal(rhizoOn.dominant_hz, 0, `[${backend}] missing asset must report 0 Hz (zero fabrication)`);
-      assert.equal(rhizoOn.hydraulic_lift_l_per_day, 0, `[${backend}] missing asset must report 0 hydraulic lift`);
-      bump();
+
+    await page.evaluate(
+      ([u10d, sha, uemf]) => window.__webizenMountRhizosphereVerified("cotter-root-probe", u10d, sha, uemf),
+      [LOCAL_RHIZO_10D_URL, LOCAL_RHIZO_10D_SHA256, LOCAL_RHIZO_EMF_URL]
+    );
+    const rhizoDeadline = Date.now() + 10000;
+    let rhizoPos = null;
+    while (Date.now() < rhizoDeadline) {
+      rhizoPos = await page.evaluate(() => window.__webizenGetRhizosphereTelemetry());
+      if (rhizoPos?.slug === "cotter-root-probe" && (rhizoPos.status === "resident" || rhizoPos.status === "decode_error" || rhizoPos.status === "missing_asset")) {
+        break;
+      }
+      await page.waitForTimeout(150);
     }
+    assert.ok(rhizoPos && rhizoPos.status === "resident", `[${backend}] positive verified rhizosphere mount failed: ${JSON.stringify(rhizoPos)}`);
+    assert.equal(rhizoPos.sha256_verified, true, `[${backend}] positive rhizosphere mount must be SHA-256 verified`);
+    assert.equal(rhizoPos.fabricated_telemetry, false);
+    assert.ok(Number(rhizoPos.root_triangles || 0) > 0, `[${backend}] expected decoded root triangles > 0`);
+    assert.ok(Number(rhizoPos.emf_cells || 0) > 0, `[${backend}] expected decoded EMF cells > 0`);
+    bump();
+    await waitForFrames(page, 3, 15000);
     const rhizoPath = path.join(OUT_DIR, `${backend}-rhizosphere-xray.png`);
     await page.screenshot({ path: rhizoPath, fullPage: false });
-    await page.evaluate(() => window.__webizenSetRhizosphereXray(false, "eucalyptus-camaldulensis"));
+    const rhizoOff = await page.evaluate(() => window.__webizenSetRhizosphereXray(false, "cotter-root-probe"));
+    assert.equal(rhizoOff.status, "inactive", `[${backend}] rhizosphere toggle-off did not deactivate`);
+    bump();
 
-    // 5. 5-Scale Peelable PO:/UBERON:/FMA: Anatomy + Cavity SDF + ShEx->N3Logic->SHACL + 4-Regime Pathology
-    const anatHuman = await page.evaluate(() =>
-      typeof window.__webizenSetAnatomyPeel === "function" ? window.__webizenSetAnatomyPeel(5, 0.45, false) : null
-    );
-    const anatBot = await page.evaluate(() =>
-      typeof window.__webizenSetAnatomyPeel === "function" ? window.__webizenSetAnatomyPeel(5, 0.35, true) : null
-    );
-    assert.ok(anatHuman && anatBot, `[${backend}] 5-scale anatomy peel hook unavailable`);
+    // 5. Live GPU-wired 5-Scale Peelable PO:/UBERON:/FMA: Anatomy
+    const anatHuman = await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 0.45, false));
+    const anatBot = await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 0.35, true));
+    assert.equal(anatHuman.applied_to_portal, true, `[${backend}] anatomy peel must mutate QualiaPortal`);
+    assert.ok(Number(anatHuman.portal_cutaway_opacity) < 0.99, `[${backend}] anatomy peel must reduce portal cutaway opacity`);
     assert.equal(anatHuman.validation_pipeline.shex_passed, true);
     assert.equal(anatHuman.validation_pipeline.n3logic_passed, true);
     assert.equal(anatHuman.validation_pipeline.shacl_passed, true);
@@ -345,18 +390,17 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     await waitForFrames(page, 2, 15000);
     const anatPath = path.join(OUT_DIR, `${backend}-anatomy-peel.png`);
     await page.screenshot({ path: anatPath, fullPage: false });
+    await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 1.0, false));
 
     assert.equal(httpErrors.length, 0, `[${backend}] HTTP errors: ${JSON.stringify(httpErrors)}`);
-    bump();
     assert.equal(pageErrors.length, 0, `[${backend}] pageErrors: ${JSON.stringify(pageErrors)}`);
-    bump();
     assert.equal(consoleErrors.length, 0, `[${backend}] consoleErrors: ${JSON.stringify(consoleErrors.slice(0, 5))}`);
     bump();
 
     console.log(
       `[${backend}] PASS: actors=${crowdTel.active_skl2_actors} joints=${crowdTel.active_skl2_joints}/${crowdTel.palette_joint_capacity} ` +
-        `fps=${crowdFps.fps_avg} cpuFallback=${riggingPostCrowd.cpu_skinning_fallback} ` +
-        `ethTicks=${eth1.rational_60hz_ticks} rhizo=${rhizoOn.status} assertions=${assertions}`
+        `fps=${crowdFps.fps_avg} crowdDiff=${crowdDiff.toFixed(4)} driveDiff=${driveDiff.toFixed(4)} ` +
+        `ethTicks=${eth0.rational_60hz_ticks}->${eth1.rational_60hz_ticks} rhizo=${rhizoPos.status}(${rhizoPos.root_triangles}t/${rhizoPos.emf_cells}c) assertions=${assertions}`
     );
 
     return {
@@ -372,7 +416,7 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
       riggingPostExit,
       riggingPostCrowd,
       ethology: eth1,
-      rhizosphere: rhizoOn,
+      rhizosphere: { negative: rhizoNeg, positive: rhizoPos, inactive: rhizoOff },
       anatomy: { human: anatHuman, botanical: anatBot },
       screenshots: {
         driveBefore: path.relative(ROOT, driveBeforePath),
@@ -412,19 +456,11 @@ async function main() {
     const outJson = path.join(OUT_DIR, "wave-4-cp4-receipt.json");
     let existingProfiles = {};
     if (backendArg !== "all" && fs.existsSync(outJson)) {
-      try {
-        existingProfiles = JSON.parse(fs.readFileSync(outJson, "utf8")).profiles || {};
-      } catch {
-        existingProfiles = {};
-      }
+      try { existingProfiles = JSON.parse(fs.readFileSync(outJson, "utf8")).profiles || {}; } catch { existingProfiles = {}; }
     }
     const profiles = { ...existingProfiles };
-    if (runWebgpu) {
-      profiles.webgpu = await runBackendProfile(baseUrl, "webgpu", WEBGPU_LAUNCH_ARGS, webgpuLaunchEnv());
-    }
-    if (runWebgl2) {
-      profiles.webgl2 = await runBackendProfile(baseUrl, "webgl2", WEBGL2_LAUNCH_ARGS, { ...process.env });
-    }
+    if (runWebgpu) profiles.webgpu = await runBackendProfile(baseUrl, "webgpu", WEBGPU_LAUNCH_ARGS, webgpuLaunchEnv());
+    if (runWebgl2) profiles.webgl2 = await runBackendProfile(baseUrl, "webgl2", WEBGL2_LAUNCH_ARGS, { ...process.env });
     const totalAssertions = Object.values(profiles).reduce((acc, p) => acc + Number(p?.assertions || 0), 0);
     const receipt = {
       schema: "webizen.wave4-cp4.hg3-receipt/v1",
@@ -434,14 +470,7 @@ async function main() {
       profiles,
     };
     fs.writeFileSync(outJson, JSON.stringify(receipt, null, 2));
-    console.log(
-      "Wrote CP-4 receipt to",
-      outJson,
-      "backends=",
-      Object.keys(profiles).join(","),
-      "assertions_passed=",
-      receipt.assertions_passed
-    );
+    console.log("Wrote CP-4 receipt to", outJson, "backends=", Object.keys(profiles).join(","), "assertions_passed=", receipt.assertions_passed);
   } finally {
     server.kill("SIGTERM");
   }

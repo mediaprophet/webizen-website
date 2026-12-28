@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Q42 SPARQL Species Inspection Card & Field Guide Drawer HTML builders
 //! with full 11-guild multi-kingdom biosphere badges and XSS-safe escaping.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::entry::{clean_species_display_name, format_custodial_country, SpeciesCatalogEntry};
 #[cfg(not(target_arch = "wasm32"))]
@@ -204,7 +203,7 @@ pub(super) fn resolve_intenteco_public_href(raw: &str) -> String {
                 && !slug.contains('\\')
                 && !sub.contains('\\')
             {
-                return format!("https://raw.githubusercontent.com/intenteco/{slug}/main/{sub}");
+                return crate::runtime::federation::resolve_federated_asset_url(trimmed);
             }
         }
     }

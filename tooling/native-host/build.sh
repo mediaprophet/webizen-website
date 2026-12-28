@@ -63,10 +63,11 @@ if [[ "$SKIP_IF_UNCHANGED" -eq 1 \
   && -f "$OUTPUT_DIR/webizen_world_bg.wasm" && -f "$OUTPUT_DIR/webizen_world.js" \
   && -f "$OUTPUT_DIR/webizen_gis_bg.wasm" && -f "$OUTPUT_DIR/webizen_gis.js" \
   && -f "$OUTPUT_DIR/webizen_worker_bg.wasm" && -f "$OUTPUT_DIR/webizen_worker.js" ]]; then
-  if "$PYTHON_BIN" - "$REPO_ROOT" "$OUTPUT_DIR/runtime-identity.q42.yaml" "$CRATE_DIR/Cargo.lock" <<'PY'
+  if "$PYTHON_BIN" - "$REPO_ROOT" "$OUTPUT_DIR" "$CRATE_DIR/Cargo.lock" <<'PY'
 import hashlib, pathlib, sys
 root = pathlib.Path(sys.argv[1])
-identity_text = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+out_dir = pathlib.Path(sys.argv[2])
+identity_text = (out_dir / "runtime-identity.q42.yaml").read_text(encoding="utf-8")
 lock_sha = hashlib.sha256(pathlib.Path(sys.argv[3]).read_bytes()).hexdigest()
 native_root = root / "native"
 rs_files = sorted(
@@ -79,10 +80,38 @@ rs_files = sorted(
 fp = hashlib.sha256(
     "\n".join(f"{p.relative_to(root).as_posix()}:{hashlib.sha256(p.read_bytes()).hexdigest()}" for p in rs_files).encode()
 ).hexdigest()
-sys.exit(0 if (fp in identity_text and lock_sha in identity_text and "wasm_chunks:" in identity_text) else 1)
+chunk_manifests = [
+    rel for rel in (
+        "native/crates/world-gis-chunk/Cargo.toml",
+        "native/crates/world-gis-chunk/Cargo.lock",
+        "native/crates/world-worker-chunk/Cargo.toml",
+        "native/crates/world-worker-chunk/Cargo.lock",
+    ) if (root / rel).is_file()
+]
+chunk_fp = hashlib.sha256(
+    "\n".join(f"{rel}:{hashlib.sha256((root / rel).read_bytes()).hexdigest()}" for rel in chunk_manifests).encode()
+).hexdigest()
+served_names = (
+    "webizen_world_bg.wasm", "webizen_world.js",
+    "webizen_gis_bg.wasm", "webizen_gis.js",
+    "webizen_worker_bg.wasm", "webizen_worker.js",
+)
+served_ok = all(
+    hashlib.sha256((out_dir / name).read_bytes()).hexdigest() in identity_text
+    for name in served_names
+)
+ok = (
+    fp in identity_text
+    and lock_sha in identity_text
+    and chunk_fp in identity_text
+    and "wasm_chunks:" in identity_text
+    and "qecp_signature:" in identity_text
+    and served_ok
+)
+sys.exit(0 if ok else 1)
 PY
   then
-    echo "Skipping native-world WASM build: host_source_fingerprint, Cargo.lock, and wasm_chunks unchanged."
+    echo "Skipping native-world WASM build: source, chunk manifests, Cargo.lock, and all 6 on-disk chunk SHA-256s unchanged."
     exit 0
   fi
 fi

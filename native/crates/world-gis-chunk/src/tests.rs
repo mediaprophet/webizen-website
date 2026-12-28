@@ -152,5 +152,75 @@ fn reports_full_gis_chunk_capabilities() {
     assert!(caps.pmtiles_brotli);
     assert!(caps.pmtiles_zstd);
     assert!(caps.lidar_laz);
+    assert!(caps.cog_geotiff);
     assert!(caps.dem_hydrology);
+}
+
+#[test]
+fn rejects_corrupt_mvt_protobuf_fail_closed() {
+    let opts = PmTilesWriteOptions {
+        tile_type: TileType::Mvt,
+        internal_compression: Compression::Gzip,
+        tile_compression: Compression::Gzip,
+        min_zoom: 14,
+        max_zoom: 14,
+        bounds_wsen: [148.94, -35.33, 148.96, -35.32],
+        center_lon_lat_zoom: (148.9516, -35.3250, 14),
+        metadata_json: br#"{"name":"corrupt-mvt-test"}"#.to_vec(),
+        max_root_entries: 0,
+    };
+    // Invalid truncated protobuf wire tag 0xFF 0xFF 0xFF inside MVT tile
+    let corrupt_pbf = vec![0xFFu8, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF];
+    let archive = write_pmtiles_v3_zxy(&[(14, 14970, 9912, corrupt_pbf)], &opts)
+        .expect("write PMTiles with corrupt MVT payload");
+    let err = decode_pmtiles_tile_impl(&archive, 14, 14970, 9912).unwrap_err();
+    assert!(err.contains("Corrupt MVT protobuf"), "unexpected error: {err}");
+}
+
+#[test]
+fn inspects_valid_cog_geotiff_and_rejects_out_of_bounds_tiles() {
+    use super::cog::inspect_cog_geotiff_impl;
+
+    // Build a valid Classic Little-Endian COG with 1 IFD at offset 8, GeoKeys at offset 128,
+    // and 1 tile payload at offset 160..192 (IFD precedes tile data => is_cog_layout == true).
+    let mut tif = vec![0u8; 192];
+    tif[0..2].copy_from_slice(b"II");
+    tif[2..4].copy_from_slice(&42u16.to_le_bytes());
+    tif[4..8].copy_from_slice(&8u32.to_le_bytes()); // IFD0 at offset 8
+
+    let write_entry = |buf: &mut [u8], idx: usize, tag: u16, ftype: u16, count: u32, val: u32| {
+        let p = 10 + idx * 12;
+        buf[p..p + 2].copy_from_slice(&tag.to_le_bytes());
+        buf[p + 2..p + 4].copy_from_slice(&ftype.to_le_bytes());
+        buf[p + 4..p + 8].copy_from_slice(&count.to_le_bytes());
+        buf[p + 8..p + 12].copy_from_slice(&val.to_le_bytes());
+    };
+    tif[8..10].copy_from_slice(&8u16.to_le_bytes()); // 8 IFD entries (10 + 96 + 4 = 110)
+    write_entry(&mut tif, 0, 256, 4, 1, 256); // ImageWidth = 256
+    write_entry(&mut tif, 1, 257, 4, 1, 256); // ImageLength = 256
+    write_entry(&mut tif, 2, 258, 3, 1, 32); // BitsPerSample = 32
+    write_entry(&mut tif, 3, 259, 3, 1, 8); // Compression = Deflate
+    write_entry(&mut tif, 4, 322, 4, 1, 256); // TileWidth = 256
+    write_entry(&mut tif, 5, 323, 4, 1, 256); // TileLength = 256
+    write_entry(&mut tif, 6, 324, 4, 1, 160); // TileOffsets = [160]
+    write_entry(&mut tif, 7, 325, 4, 1, 32); // TileByteCounts = [32]
+    // Next IFD offset at 106..110 is 0
+
+    let info = inspect_cog_geotiff_impl(&tif).expect("valid COG GeoTIFF");
+    assert_eq!(info.byte_order, "little-endian");
+    assert!(!info.is_bigtiff);
+    assert!(info.is_cog_layout);
+    assert_eq!(info.ifd_count, 1);
+    assert_eq!(info.ifds[0].image_width, 256);
+    assert_eq!(info.ifds[0].tile_width, 256);
+    assert_eq!(info.ifds[0].tile_count, 1);
+    assert_eq!(info.ifds[0].min_tile_offset, 160);
+
+    // Out-of-bounds tile byte count MUST fail closed
+    let mut bad = tif.clone();
+    write_entry(&mut bad, 7, 325, 4, 1, 9999);
+    assert!(inspect_cog_geotiff_impl(&bad).is_err());
+
+    // Non-TIFF header MUST fail closed
+    assert!(inspect_cog_geotiff_impl(b"NOT_A_TIFF").is_err());
 }

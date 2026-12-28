@@ -11,7 +11,7 @@ class Review(SimpleHTTPRequestHandler):
         elif rel.startswith(('/production/','/data/','/evidence/','/plans/')):
             base=ROOT;rel=rel.lstrip('/')
         else:
-            base=ROOT/'site';rel=rel.lstrip('/') or 'aaa-proof.html'
+            base=ROOT/'site';rel=rel.lstrip('/') or 'index.html'
         target=(base/rel).resolve()
         return str(target if target.is_relative_to(base.resolve()) else base/'__refused__')
     def end_headers(self):

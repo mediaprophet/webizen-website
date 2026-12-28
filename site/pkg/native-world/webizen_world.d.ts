@@ -374,6 +374,12 @@ export class QualiaPortal {
      */
     invalidate_temporal_history(): void;
     /**
+     * Returns `true` strictly when Reverse-Z infinite far-plane projection is genuinely active on
+     * the bound hardware backend (WebGPU, or WebGL2 with `EXT_clip_control` `ZERO_TO_ONE_EXT`).
+     * Never returns `true` when `EXT_clip_control` is absent or no hardware backend is bound.
+     */
+    is_reverse_z_infinite(): boolean;
+    /**
      * The most recently parsed scene payload, if any.
      */
     last_parsed(): any | undefined;
@@ -857,6 +863,12 @@ export class QualiaPortal {
      */
     set_preserve_authored_frame(on: boolean): void;
     /**
+     * Enables or disables Reverse-Z infinite far-plane projection (`near -> 1.0`, `inf -> 0.0`,
+     * `GreaterEqual` depth test, `0.0` depth clear) on WebGPU and on WebGL2 when `EXT_clip_control`
+     * (`ZERO_TO_ONE_EXT`) is active.
+     */
+    set_reverse_z_infinite(enabled: boolean): void;
+    /**
      * Uploads packed 12-float clustered local/spot lights (`[pos_x, pos_y, pos_z, range_m,
      * color_r, color_g, color_b, intensity, dir_x, dir_y, dir_z, cone_cos]`) for `cluster_light.wgsl`.
      */
@@ -993,6 +1005,11 @@ export class QualiaPortal {
      * Whether the active backend supports the shadow pass.
      */
     shadows_available(): boolean;
+    /**
+     * Returns live JSON telemetry for GPU `SKL2` skinning reflecting actual active GPU uploads:
+     * `{ "active": bool, "backend": "webgpu_ssbo" | "webgl2_rgba32f_texture", "palette_tex_dims": [u32; 2], "joint_count": usize, "cpu_fallback": bool }`.
+     */
+    skl2_gpu_skinning_telemetry_json(): string;
     /**
      * Number of sonic tokens currently queued in the SPSC ring.
      */
@@ -1242,6 +1259,14 @@ export function wasm_convex_hull_2d(points_flat: Float64Array): Uint32Array;
  */
 export function wasm_delaunay_triangulation_2d(points_flat: Float64Array): Uint32Array;
 
+export function webizen_gis_decode_lidar(raw: Uint8Array): Promise<any>;
+
+export function webizen_gis_decode_pmtiles(pmtiles_bytes: Uint8Array, z: number, x: number, y: number): Promise<any>;
+
+export function webizen_gis_inspect_cog(raw: Uint8Array): Promise<any>;
+
+export function webizen_gis_solve_dem_hydrology(heights_f32: Float32Array, width: number, height: number, water_floor_m: number): Promise<any>;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
@@ -1349,6 +1374,7 @@ export interface InitOutput {
     readonly qualiaportal_inspect_emf: (a: number, b: number, c: number) => [number, number, number];
     readonly qualiaportal_inspect_qac: (a: number, b: number, c: number) => [number, number, number];
     readonly qualiaportal_invalidate_temporal_history: (a: number) => void;
+    readonly qualiaportal_is_reverse_z_infinite: (a: number) => number;
     readonly qualiaportal_last_parsed: (a: number) => any;
     readonly qualiaportal_load_10d: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly qualiaportal_load_10d_colored: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => [number, number, number];
@@ -1445,6 +1471,7 @@ export interface InitOutput {
     readonly qualiaportal_set_mesh_instance_groups: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number, number];
     readonly qualiaportal_set_mesh_instances: (a: number, b: number, c: number, d: number) => [number, number, number];
     readonly qualiaportal_set_preserve_authored_frame: (a: number, b: number) => void;
+    readonly qualiaportal_set_reverse_z_infinite: (a: number, b: number) => void;
     readonly qualiaportal_set_scene_lights_packed: (a: number, b: number, c: number) => void;
     readonly qualiaportal_set_screen_space_ao: (a: number, b: number, c: number, d: number) => void;
     readonly qualiaportal_set_screen_space_ao_enabled: (a: number, b: number) => void;
@@ -1472,6 +1499,7 @@ export interface InitOutput {
     readonly qualiaportal_set_white_balance: (a: number, b: number, c: number) => number;
     readonly qualiaportal_shader_pipeline_receipt: (a: number) => any;
     readonly qualiaportal_shadows_available: (a: number) => number;
+    readonly qualiaportal_skl2_gpu_skinning_telemetry_json: (a: number) => [number, number];
     readonly qualiaportal_sonic_token_pending: (a: number) => number;
     readonly qualiaportal_spatial_encode: (a: number, b: number, c: number) => [number, number, number];
     readonly qualiaportal_standpoint_class: (a: number) => number;
@@ -1502,23 +1530,30 @@ export interface InitOutput {
     readonly webengine_mount_qapp: (a: number, b: number, c: number) => [number, number];
     readonly webengine_new: () => [number, number, number];
     readonly webengine_render_to_canvas: (a: number) => [number, number];
+    readonly webizen_gis_decode_lidar: (a: number, b: number) => any;
+    readonly webizen_gis_decode_pmtiles: (a: number, b: number, c: number, d: number, e: number) => any;
+    readonly webizen_gis_inspect_cog: (a: number, b: number) => any;
+    readonly webizen_gis_solve_dem_hydrology: (a: number, b: number, c: number, d: number, e: number) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64__f64__wasm_bindgen_ab0ea72fce0b300f___JsValue__wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number, c: number, d: number, e: any) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64__f64__wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number, c: number, d: number) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64__wasm_bindgen_ab0ea72fce0b300f___JsValue______true_: (a: number, b: number, c: number, d: any) => void;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64__wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number, c: number) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___f64______true_: (a: number, b: number, c: number) => void;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___alloc_98d089680bbbc9df___string__String__f64__f64__alloc_98d089680bbbc9df___string__String__js_sys_fb9e8883cea383d2___Promise__true_: (a: number, b: number, c: number, d: number, e: number, f: number, g: number, h: number) => any;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__wasm_bindgen_ab0ea72fce0b300f___JsValue__wasm_bindgen_ab0ea72fce0b300f___JsValue__wasm_bindgen_ab0ea72fce0b300f___JsValue__wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number, c: any, d: any, e: any, f: any) => any;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___alloc_98d089680bbbc9df___string__String__wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number, c: number, d: number) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___bool__wasm_bindgen_ab0ea72fce0b300f___JsValue__wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number, c: number, d: any) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined___js_sys_fb9e8883cea383d2___Function_fn_wasm_bindgen_ab0ea72fce0b300f___JsValue_____wasm_bindgen_ab0ea72fce0b300f___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_5a00c6fbfec64913___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_5a00c6fbfec64913___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__269: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_5a00c6fbfec64913___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__270: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___etalon_5a00c6fbfec64913___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_2a1d4c4462c9b4d0___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true_: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_2a1d4c4462c9b4d0___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__277: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___sys__JsNullable_etalon_2a1d4c4462c9b4d0___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_d941ad8722425d2e___result__Result_____wasm_bindgen_ab0ea72fce0b300f___JsError___true__278: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___etalon_2a1d4c4462c9b4d0___backend__webgpu__webgpu_sys__gen_GpuDeviceLostInfo__GpuDeviceLostInfo______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__262: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__267: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__270: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue______true__275: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true__268: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_ErrorEvent__ErrorEvent______true__276: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___web_sys_714388d70b29c6fc___features__gen_Event__Event______true_: (a: number, b: number, c: any) => void;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke___wasm_bindgen_ab0ea72fce0b300f___JsValue__true_: (a: number, b: number) => any;
     readonly wasm_bindgen_ab0ea72fce0b300f___convert__closures_____invoke_______true_: (a: number, b: number) => void;

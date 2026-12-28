@@ -225,24 +225,54 @@ def rel_url(from_dir_posix: str, target_root_path: str) -> str:
     return result + suffix
 
 
-def rewrite_html(html_path: Path) -> None:
-    rel_dir = html_path.parent.relative_to(OUT).as_posix()
-    text = html_path.read_text(encoding="utf-8")
+def _wasm_cache_bust_versions() -> dict[str, str]:
+    versions: dict[str, str] = {}
     identity_path = ROOT / "site" / "pkg" / "native-world" / "runtime-identity.q42.yaml"
-    wasm_short = ""
     if identity_path.is_file():
+        id_text = identity_path.read_text(encoding="utf-8")
         m_sha = re.search(
             r'(?m)^wasm:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+sha256:\s*["\']?([0-9a-fA-F]{12,64})["\']?',
-            identity_path.read_text(encoding="utf-8"),
+            id_text,
         )
         if m_sha:
-            wasm_short = m_sha.group(1)[:12]
+            core_short = m_sha.group(1)[:12]
+            versions["/pkg/native-world/webizen_world.js"] = core_short
+            versions["/pkg/native-world/webizen_world_bg.wasm"] = core_short
+        for chunk_key, stem in (("core", "webizen_world"), ("gis", "webizen_gis"), ("worker", "webizen_worker")):
+            m_block = re.search(
+                rf'(?m)^  {chunk_key}:\s*\n((?:    [^\n]*\n)+)',
+                id_text,
+            )
+            if not m_block:
+                continue
+            block = m_block.group(1)
+            m_w = re.search(r'(?m)^    sha256:\s*["\']?([0-9a-fA-F]{12,64})["\']?', block)
+            m_j = re.search(r'(?m)^    js_sha256:\s*["\']?([0-9a-fA-F]{12,64})["\']?', block)
+            if m_w:
+                versions[f"/pkg/native-world/{stem}_bg.wasm"] = m_w.group(1)[:12]
+            if m_j:
+                versions[f"/pkg/native-world/{stem}.js"] = m_j.group(1)[:12]
+            elif m_w:
+                versions[f"/pkg/native-world/{stem}.js"] = m_w.group(1)[:12]
+    chunks_js = ROOT / "site" / "world" / "wasm-chunks.js"
+    if chunks_js.is_file():
+        versions["/world/wasm-chunks.js"] = hashlib.sha256(chunks_js.read_bytes()).hexdigest()[:12]
+    return versions
+
+
+def rewrite_html(html_path: Path) -> None:
+    rel_dir = html_path.parent.relative_to(OUT).as_posix()
+    orig_text = html_path.read_text(encoding="utf-8")
+    text = orig_text
+    versions = _wasm_cache_bust_versions()
+    wasm_short = versions.get("/pkg/native-world/webizen_world_bg.wasm", "")
 
     def replace_attr(m: re.Match) -> str:
         attr, quote, val = m.group(1), m.group(2), m.group(3)
         if val.startswith("//"):
             return m.group(0)
-        return f"{attr}={quote}{rel_url(rel_dir, val)}{quote}"
+        target = f"{val}?v={versions[val]}" if val in versions else val
+        return f"{attr}={quote}{rel_url(rel_dir, target)}{quote}"
 
     text = re.sub(r'\b(href|src)=(["\'])(/[^"\']*)\2', replace_attr, text)
 
@@ -250,15 +280,13 @@ def rewrite_html(html_path: Path) -> None:
         prefix, quote, val = m.group(1), m.group(2), m.group(3)
         if val.startswith("//"):
             return m.group(0)
-        target = val
-        if wasm_short and target == "/pkg/native-world/webizen_world.js":
-            target = f"{target}?v={wasm_short}"
+        target = f"{val}?v={versions[val]}" if val in versions else val
         return f"{prefix}{quote}{rel_url(rel_dir, target)}{quote}"
 
     text = re.sub(r'(\bfrom\s+)(["\'])(/[^"\']+)\2', replace_import, text)
     text = re.sub(r'(\binit\s*\(\s*)(["\'])(/pkg/[^"\']+)\2', replace_import, text)
     text = re.sub(r'(\bmodule_or_path\s*:\s*)(["\'])(/pkg/[^"\']+)\2', replace_import, text)
-    if wasm_short and "/pkg/native-world/webizen_world.js" in html_path.read_text(encoding="utf-8"):
+    if wasm_short and "/pkg/native-world/webizen_world.js" in orig_text:
         wasm_rel = rel_url(rel_dir, f"/pkg/native-world/webizen_world_bg.wasm?v={wasm_short}")
         text = re.sub(
             r'\bawait\s+init\(\s*\)',
@@ -271,14 +299,25 @@ def rewrite_html(html_path: Path) -> None:
 def rewrite_js_imports(js_path: Path) -> None:
     rel_dir = js_path.parent.relative_to(OUT).as_posix()
     text = js_path.read_text(encoding="utf-8")
+    versions = _wasm_cache_bust_versions()
 
     def replace_import(m: re.Match) -> str:
         prefix, quote, val = m.group(1), m.group(2), m.group(3)
         if val.startswith("//"):
             return m.group(0)
-        return f"{prefix}{quote}{rel_url(rel_dir, val)}{quote}"
+        target = f"{val}?v={versions[val]}" if val in versions else val
+        return f"{prefix}{quote}{rel_url(rel_dir, target)}{quote}"
 
     updated = re.sub(r'(\bfrom\s+)(["\'])(/[^"\']+)\2', replace_import, text)
+    updated = re.sub(
+        r'(\bfrom\s+)(["\'])(\.\/wasm-chunks\.js)\2',
+        lambda m: (
+            f"{m.group(1)}{m.group(2)}./wasm-chunks.js?v={versions['/world/wasm-chunks.js']}{m.group(2)}"
+            if "/world/wasm-chunks.js" in versions
+            else m.group(0)
+        ),
+        updated,
+    )
     updated = re.sub(
         r'(\bfetch\s*\(\s*)(["\'])(/source/[^"\']+)\2',
         lambda m: f"{m.group(1)}{m.group(2)}{QUALIADB_DOCS_URL}{m.group(3)[len('/source/'):]}{m.group(2)}",
@@ -373,6 +412,9 @@ def main() -> int:
 
     for js_file in (OUT / "lab").rglob("*.js"):
         rewrite_js_imports(js_file)
+    worker_js = OUT / "world" / "asset-worker.js"
+    if worker_js.is_file():
+        rewrite_js_imports(worker_js)
 
     total_files = sum(1 for _ in OUT.rglob("*") if _.is_file())
     total_bytes = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())

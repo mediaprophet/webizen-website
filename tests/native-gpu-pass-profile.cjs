@@ -5,7 +5,7 @@ const path=require('node:path');
 const label=process.argv[2]||'instanced-gpu-pass';
 if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid evidence label');
 const base=process.argv[3]||'http://127.0.0.1:8801';
-const route=process.argv[4]||'aaa-instanced-proof.html';
+const route=process.argv[4]||'';
 const url=new URL(route,base+'/');url.searchParams.set('gpu-timing','1');
 const out=path.resolve(__dirname,'../evidence/aaa-performance');fs.mkdirSync(out,{recursive:true});
 const result={schema:'webizen.gpu-pass-profile/v1',label,url:url.href,viewport:{width:1600,height:1000},segments:[],errors:[],console_errors:[],scope:'Native GPU query ranges from AO through postprocessing; excludes earlier uniform/instance queue writes, CPU submission, presentation and readback. RAF is measured independently; GPU time is never inferred from CPU duration.'};

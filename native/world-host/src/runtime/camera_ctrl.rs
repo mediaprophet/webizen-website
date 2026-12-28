@@ -62,11 +62,10 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
 
 fn resolve_submitted_camera_pose(
     c: &Camera,
-    dt_s: f32,
     reduced: bool,
-) -> (f32, f32, f32, [f32; 3], bool, u8) {
+) -> (f32, f32, f32, [f32; 3], bool, u8, f32) {
     if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
-        return (c.yaw, c.pitch, c.zoom, c.target, false, 0);
+        return (c.yaw, c.pitch, c.zoom, c.target, false, 0, 0.0);
     }
     let mode = locomotion::current_mode();
     let is_first_person_or_cockpit = ((mode == locomotion::MovementMode::WalkExplore
@@ -75,7 +74,7 @@ fn resolve_submitted_camera_pose(
         || play::is_interior_or_bonnet_vehicle_camera()
         || c.zoom <= 0.35;
     if is_first_person_or_cockpit {
-        return (c.yaw, c.pitch, c.zoom, c.target, false, 0);
+        return (c.yaw, c.pitch, c.zoom, c.target, false, 0, 0.0);
     }
 
     let base_clearance = if locomotion::rhizosphere_xray_active() {
@@ -84,74 +83,57 @@ fn resolve_submitted_camera_pose(
         crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M.max(0.55) as f32
     };
     let obstacles = play::active_camera_obstacles_3d();
-    // 5-ray damped spring-arm occlusion (`QuadBvh64` + OBB/cylinder + terrain, ZERO pitch whip!).
-    let arm = camera_director::with_director_mut(|dir| {
-        dir.spring_arm.resolve(
-            c.target,
-            c.yaw,
-            c.pitch,
-            c.zoom,
-            base_clearance,
-            dt_s,
-            reduced,
-            &obstacles,
-            |orig, ray_dir, max_t| {
-                play::physics::raycast_world_bvh(orig, ray_dir, max_t).map(|(_, toi, _)| toi)
-            },
-            |x, z| {
-                let g = terrain_grid::live_terrain_or_catchment_ground_at(x, z);
-                if locomotion::rhizosphere_xray_active() {
-                    g
-                } else {
-                    g + slope_padded_clearance(0.0, x, z)
-                }
-            },
-        )
-    });
-    let mut final_dist = arm.distance_m;
-    if !locomotion::rhizosphere_xray_active() && final_dist > 1.0 {
-        let eye = crate::camera_boundary::orbit_eye_xyz(
-            [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
-            c.yaw as f64,
-            c.pitch as f64,
-            final_dist as f64,
-        );
-        if let Some((t_hit, _)) = terrain_grid::raycast_live_terrain(
-            [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
-            eye,
-        ) {
-            final_dist = (final_dist * (t_hit as f32 - 0.04).max(0.0)).max(0.55);
-        }
-    }
-    (c.yaw, c.pitch, final_dist, c.target, arm.occluded, arm.hit_ray_count)
+    // Single-pass 5-ray damped spring-arm occlusion (`QuadBvh64` + HMC OBB + dynamic obstacles + terrain).
+    let arm = camera_director::resolve_spring_arm_once(
+        c.target,
+        c.yaw,
+        c.pitch,
+        c.zoom,
+        base_clearance,
+        reduced,
+        &obstacles,
+        |orig, ray_dir, max_t| {
+            let bvh_hit = play::physics::raycast_world_bvh(orig, ray_dir, max_t).map(|(_, toi, _)| toi);
+            let obb_hit = hmc_physics::raycast_camera_obb_distance(
+                [orig[0] as f64, orig[1] as f64, orig[2] as f64],
+                [ray_dir[0] as f64, ray_dir[1] as f64, ray_dir[2] as f64],
+                max_t as f64,
+            )
+            .map(|d| d as f32);
+            match (bvh_hit, obb_hit) {
+                (Some(a), Some(b)) => Some(a.min(b)),
+                (Some(a), None) => Some(a),
+                (None, Some(b)) => Some(b),
+                (None, None) => None,
+            }
+        },
+        |x, z| {
+            let g = terrain_grid::live_terrain_or_catchment_ground_at(x, z);
+            if locomotion::rhizosphere_xray_active() {
+                g
+            } else {
+                g + slope_padded_clearance(0.0, x, z)
+            }
+        },
+    );
+    (
+        c.yaw,
+        c.pitch,
+        arm.distance_m,
+        c.target,
+        arm.occluded,
+        arm.hit_ray_count,
+        arm.pitch_whip_rad,
+    )
 }
 
 pub(super) fn set_camera(w: &mut World) -> Result<(), JsValue> {
     clamp_camera_to_ground_in_local_enu(&mut w.camera);
     let now_ms = now();
-    let dt_s = if w.last_frame > 0.0 && now_ms > w.last_frame {
-        ((now_ms - w.last_frame) * 0.001).clamp(0.001, 0.05) as f32
-    } else {
-        (1.0 / 64.0) as f32
-    };
-    let (sub_yaw, sub_pitch, sub_zoom, sub_target, occluded, hit_rays) =
-        resolve_submitted_camera_pose(&w.camera, dt_s, w.reduced);
+    let (sub_yaw, sub_pitch, sub_zoom, sub_target, occluded, hit_rays, pitch_whip_rad) =
+        resolve_submitted_camera_pose(&w.camera, w.reduced);
     let (vw, vh) = camera_director::canvas_viewport_dims(&w.canvas);
     let (fov_y_deg, _) = camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
-    let near_m = if sub_zoom <= 0.35 {
-        0.04
-    } else if sub_zoom > 50_000.0 {
-        (sub_zoom * 1.0e-4).clamp(1.0, 50_000.0)
-    } else {
-        0.05
-    };
-    let far_m = (sub_zoom * 80.0).clamp(250_000.0, 1.0e9);
-    w.portal.set_camera_fov(fov_y_deg);
-    w.portal.set_camera_near_plane(near_m);
-    w.portal.set_camera_far_plane(far_m);
-
-    let (target_eye, target_quat) =
-        camera_director::orbit_camera_to_pose_6dof(sub_target, sub_yaw, sub_pitch, sub_zoom);
     let cam_mode = match locomotion::current_mode() {
         locomotion::MovementMode::ObserveOrbit => camera_director::CameraMode::ObserveOrbit,
         locomotion::MovementMode::WalkExplore => {
@@ -164,6 +146,16 @@ pub(super) fn set_camera(w: &mut World) -> Result<(), JsValue> {
         locomotion::MovementMode::FlyGlide => camera_director::CameraMode::Flight6Dof,
         locomotion::MovementMode::DriveVehicle => camera_director::CameraMode::VehicleChase,
     };
+    let cam_alt_m = locomotion::with_core_mut(|core| core.altitude_m())
+        .max((sub_target[1] as f64 + sub_zoom as f64).max(0.0));
+    let (near_m, far_m) = camera_director::recommended_near_far_m(cam_mode, cam_alt_m, sub_zoom);
+    let rev_z = w.portal.is_reverse_z_infinite();
+    w.portal.set_camera_fov(fov_y_deg);
+    w.portal.set_camera_near_plane(near_m);
+    w.portal.set_camera_far_plane(far_m);
+
+    let (target_eye, target_quat) =
+        camera_director::orbit_camera_to_pose_6dof(sub_target, sub_yaw, sub_pitch, sub_zoom);
     camera_director::with_director_mut(|d| {
         d.record_frame_telemetry(
             cam_mode,
@@ -179,8 +171,10 @@ pub(super) fn set_camera(w: &mut World) -> Result<(), JsValue> {
             far_m,
             occluded,
             hit_rays,
+            pitch_whip_rad,
             0.0,
             if cam_mode == camera_director::CameraMode::FirstPersonWalk { 0.0 } else { sub_zoom },
+            rev_z,
         );
     });
 

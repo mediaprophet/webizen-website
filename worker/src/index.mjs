@@ -8,6 +8,9 @@ const RANGE_PREFIXES = ["/intenteco/", "/poiesis/", "/humancentrichealth/", "/as
 const UPSTREAM_USER_AGENT =
   "Webizen-Edge-Range-Proxy/0.0.41.7 (+https://webizen.au; Permissive-Commons)";
 
+const DIGITS_ONLY_RE = /^\d+$/;
+const MAX_FEDERATION_HOPS = 2;
+
 /**
  * Parse a single RFC 7233 `Range: bytes=start-end` header against `totalSize`.
  * Returns `{ start, end, length }` or `null` when unsatisfiable / malformed.
@@ -27,18 +30,21 @@ export function parseByteRange(rangeHeader, totalSize) {
   let start;
   let end;
   if (left === "") {
+    if (!DIGITS_ONLY_RE.test(right)) return null;
     const suffixLen = Number.parseInt(right, 10);
-    if (!Number.isInteger(suffixLen) || suffixLen <= 0) return null;
+    if (!Number.isSafeInteger(suffixLen) || suffixLen <= 0) return null;
     start = Math.max(0, totalSize - suffixLen);
     end = totalSize - 1;
   } else {
+    if (!DIGITS_ONLY_RE.test(left)) return null;
     start = Number.parseInt(left, 10);
-    if (!Number.isInteger(start) || start < 0 || start >= totalSize) return null;
+    if (!Number.isSafeInteger(start) || start < 0 || start >= totalSize) return null;
     if (right === "") {
       end = totalSize - 1;
     } else {
+      if (!DIGITS_ONLY_RE.test(right)) return null;
       end = Number.parseInt(right, 10);
-      if (!Number.isInteger(end) || end < start) return null;
+      if (!Number.isSafeInteger(end) || end < start) return null;
       end = Math.min(end, totalSize - 1);
     }
   }
@@ -269,18 +275,61 @@ async function handleR2OrMirrorRange(request, url, env) {
     }
   }
 
-  // 2. Failover path: configured mirror origins (`env.MIRROR_ORIGINS`, comma-separated).
+  // 2. Failover path: configured external mirror origins (`env.MIRROR_ORIGINS`, comma-separated),
+  // guarded against self-origin loops and excessive federation hops (`MAJOR #4`).
+  const hopRaw = (request.headers.get("X-Webizen-Federation-Hop") || "0").trim();
+  if (!DIGITS_ONLY_RE.test(hopRaw)) {
+    return new Response("Malformed X-Webizen-Federation-Hop header", {
+      status: 502,
+      headers: stampRangeHeaders({
+        contentType: "text/plain; charset=utf-8",
+        mirrorId: "loop-guard-blocked",
+        immutable: false,
+      }),
+    });
+  }
+  const incomingHop = Number.parseInt(hopRaw, 10);
+  if (incomingHop >= MAX_FEDERATION_HOPS) {
+    return new Response("Federation mirror hop limit reached", {
+      status: 502,
+      headers: stampRangeHeaders({
+        contentType: "text/plain; charset=utf-8",
+        mirrorId: "loop-guard-blocked",
+        immutable: false,
+      }),
+    });
+  }
+
   const rawMirrors = env && typeof env.MIRROR_ORIGINS === "string" ? env.MIRROR_ORIGINS : "";
   const mirrors = rawMirrors
     .split(",")
     .map((m) => m.trim().replace(/\/+$/, ""))
     .filter(Boolean);
   let lastStatus = 404;
+  let blockedSelfLoops = 0;
 
   for (let i = 0; i < mirrors.length; i += 1) {
     const mirrorBase = mirrors[i];
+    let mirrorUrl;
+    try {
+      mirrorUrl = new URL(mirrorBase);
+    } catch {
+      continue;
+    }
+    if (
+      mirrorUrl.origin === url.origin ||
+      (mirrorUrl.hostname.toLowerCase() === "assets.webizen.au" &&
+        url.hostname.toLowerCase() === "assets.webizen.au")
+    ) {
+      blockedSelfLoops += 1;
+      lastStatus = 502;
+      continue;
+    }
     const targetUrl = `${mirrorBase}/${key}`;
-    const fwdHeaders = new Headers({ "User-Agent": UPSTREAM_USER_AGENT });
+    const fwdHeaders = new Headers({
+      "User-Agent": UPSTREAM_USER_AGENT,
+      "X-Webizen-Federation-Hop": String(incomingHop + 1),
+    });
     if (rangeHeader) fwdHeaders.set("Range", rangeHeader);
     try {
       const upstream = await fetch(targetUrl, {
@@ -318,14 +367,19 @@ async function handleR2OrMirrorRange(request, url, env) {
     }
   }
 
-  return new Response("Federated asset unavailable across R2 and configured mirrors", {
-    status: lastStatus,
-    headers: stampRangeHeaders({
-      contentType: "text/plain; charset=utf-8",
-      mirrorId: "exhausted",
-      immutable: false,
-    }),
-  });
+  return new Response(
+    blockedSelfLoops > 0
+      ? "Mirror failover refused self-origin recursion loop"
+      : "Federated asset unavailable across R2 and configured mirrors",
+    {
+      status: blockedSelfLoops > 0 ? 502 : lastStatus,
+      headers: stampRangeHeaders({
+        contentType: "text/plain; charset=utf-8",
+        mirrorId: blockedSelfLoops > 0 ? "self-origin-loop-blocked" : "exhausted",
+        immutable: false,
+      }),
+    }
+  );
 }
 
 export default {

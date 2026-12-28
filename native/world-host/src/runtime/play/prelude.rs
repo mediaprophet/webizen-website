@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Shared external imports for `runtime::play` submodules.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
@@ -17,9 +16,9 @@ pub(super) use crate::runtime::dynamic_world::{
     fetch_and_mount_pack, publish_dynamic_world_receipt, DynamicWorldHost, WorldContribution,
 };
 pub(super) use crate::runtime::vehicle::{
-    corridor_height_at, corridor_zone_at, default_corridor_obstacles, CircleObstacle,
-    DriveCameraMode, Gear, VehicleDescriptor, VehicleInput, VehicleRig, CAMPSITE_SPAWN_X,
-    CAMPSITE_SPAWN_YAW_RAD, CAMPSITE_SPAWN_Z,
+    corridor_zone_at, default_corridor_obstacles, CircleObstacle, DriveCameraMode, Gear,
+    VehicleDescriptor, VehicleInput, VehicleRig, CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_YAW_RAD,
+    CAMPSITE_SPAWN_Z,
 };
 pub(super) use crate::runtime::vehicle_camera::GtaChaseCamera;
 pub(super) use crate::runtime::wildlife_yield::WildlifeFleet;

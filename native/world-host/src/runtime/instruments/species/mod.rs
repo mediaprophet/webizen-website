@@ -59,16 +59,17 @@ pub use flora_kinematics::{
 #[cfg(target_arch = "wasm32")]
 pub(super) use instrument_panel::{controls, install};
 pub use rhizosphere_lens::{
-    admit_rhizosphere_buffers, clear_rhizosphere_buffers, compute_rhizosphere_layers,
-    format_rhizosphere_emf_readout, record_rhizosphere_missing, rhizosphere_buffer_status,
-    DecodedRhizosphereBuffers, RhizosphereBufferStatus, RhizosphereEmfReadout,
-    RhizosphereLayerPlan, RhizosphereLensState, RhizosphereTelemetrySnapshot,
+    admit_rhizosphere_buffers, admit_rhizosphere_buffers_verified, clear_rhizosphere_buffers,
+    compute_rhizosphere_layers, format_rhizosphere_emf_readout, record_rhizosphere_missing,
+    rhizosphere_buffer_status, DecodedRhizosphereBuffers, RhizosphereBufferStatus,
+    RhizosphereEmfReadout, RhizosphereLayerPlan, RhizosphereLensState,
+    RhizosphereTelemetrySnapshot, RHIZOSPHERE_CUTAWAY_OPACITY,
 };
 pub use tour_atmosphere::{
-    evaluate_ephemeris_atmosphere, find_tour_stop, format_streaming_status_pill,
-    resolve_atmosphere_for_altitude, AtmosphereLightingSpec, BitemporalStrataClock,
-    EcologicalTourStop, TimeOfDayPreset, COTTER_DEFAULT_LAT_DEG, COTTER_DEFAULT_LON_DEG,
-    ECOLOGICAL_TOUR_STOPS,
+    evaluate_ephemeris_atmosphere, evaluate_ephemeris_atmosphere_tuned, find_tour_stop,
+    format_streaming_status_pill, resolve_atmosphere_for_altitude, AtmosphereLightingSpec,
+    AtmosphereVibeTuning, BitemporalStrataClock, EcologicalTourStop, TimeOfDayPreset,
+    COTTER_DEFAULT_LAT_DEG, COTTER_DEFAULT_LON_DEG, ECOLOGICAL_TOUR_STOPS,
 };
 pub use vocalization::{is_audio_opt_in_granted, set_audio_opt_in, vocalize_species_call};
 

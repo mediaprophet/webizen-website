@@ -156,7 +156,7 @@ pub(super) fn request_celestial_stream(state: &Shared, w: &World) {
             {
                 let mut asset = spec.to_scene_asset();
                 if VerifiedSha256::from_hex(&asset.sha256).is_err() {
-                    if let Some(sha) = resolve_verified_celestial_sha(w, &asset.id, &asset.url) {
+                    if let Some(sha) = resolve_verified_celestial_sha(w, spec.instance_id, &asset.url).or_else(|| resolve_verified_celestial_sha(w, spec.mesh_id, &asset.url)) {
                         asset.sha256 = sha.to_hex();
                     } else {
                         continue;

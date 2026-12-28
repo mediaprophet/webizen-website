@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Q42 ABS cube loader, cartridge SHA-256 verification, and `si:` instrument catalog hydration.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::{resolve_cube_sha256, CubeSpec, CUBES, HONESTY_POLICY_IRI, RDF_TYPE, SERVICE_DEMAND_THRESHOLD, SI_NS};
 use super::super::*;
@@ -129,7 +128,17 @@ fn decode_statistical_instruments_q42(raw: &[u8]) -> Option<HydratedInstrumentCa
 pub(super) async fn load_all_cubes_and_instruments(
 ) -> (Result<Vec<SdmxObservationV2>, JsValue>, HydratedInstrumentCatalog) {
     let hydrated = match bytes(STATISTICAL_INSTRUMENTS_Q42_URL, 2 * 1024 * 1024).await {
-        Ok(raw) => decode_statistical_instruments_q42(&raw).unwrap_or_default(),
+        Ok(raw) => {
+            let expected = crate::runtime::federation::resolve_in_repo_manifest_digest(
+                "statistical-instruments",
+                STATISTICAL_INSTRUMENTS_Q42_URL,
+            );
+            if expected.is_some_and(|exp| exp.verify_bytes(&raw)) {
+                decode_statistical_instruments_q42(&raw).unwrap_or_default()
+            } else {
+                HydratedInstrumentCatalog::default()
+            }
+        }
         Err(_) => HydratedInstrumentCatalog::default(),
     };
     let cubes_res = async {
@@ -145,11 +154,18 @@ pub(super) async fn load_all_cubes_and_instruments(
 }
 
 fn decode_cube(spec: CubeSpec, raw: &[u8]) -> Result<Vec<SdmxObservationV2>, JsValue> {
-    let actual = hash(raw);
-    let expected = resolve_cube_sha256(spec.resource_id);
-    if !expected.is_empty() && actual != expected {
+    let expected = crate::runtime::verified_digest::VerifiedSha256::from_hex(&resolve_cube_sha256(spec.resource_id))
+        .ok()
+        .or_else(|| crate::runtime::federation::resolve_in_repo_manifest_digest(spec.resource_id, spec.url))
+        .ok_or_else(|| {
+            err(format!(
+                "ENF-07 fail-closed: missing pinned SHA-256 for ABS cube {}",
+                spec.vault_path
+            ))
+        })?;
+    if !expected.verify_bytes(raw) {
         return Err(err(format!(
-            "{} digest mismatch: expected {expected}, got {actual}",
+            "{} digest mismatch",
             spec.vault_path
         )));
     }

@@ -39,20 +39,52 @@ fn declarative_vehicle_origin(vehicle_key: &str) -> ([f64; 3], f64) {
     (offset, yaw)
 }
 
-/// Drives hierarchical per-wheel child transforms (`wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`)
-/// onto `QualiaPortal::set_scene_joint_delta` every frame from live spin, steer, and suspension travel.
+const CANONICAL_WHEEL_JOINT_URNS: [&str; 4] = [
+    "urn:webizen:vehicle:joint:wheel_fl",
+    "urn:webizen:vehicle:joint:wheel_fr",
+    "urn:webizen:vehicle:joint:wheel_rl",
+    "urn:webizen:vehicle:joint:wheel_rr",
+];
+
+/// Drives hierarchical per-wheel child transforms (`urn:webizen:vehicle:joint:wheel_fl..rr` + short
+/// aliases + `urn:webizen:vehicle:joint:suspension`) onto `QualiaPortal::set_scene_joint_delta`
+/// every frame from live 64 Hz `LandVehicle6Dof` spin, steer, and suspension travel.
 fn apply_hierarchical_wheel_joint_deltas(w: &mut World, rig: &VehicleRig) {
-    super::vehicles::sync_controller_from_rig(rig);
+    if !rig.active {
+        let ctrl_active = super::vehicles::with_vehicle_ctrl(|c| c.active);
+        if ctrl_active {
+            super::vehicles::sync_controller_from_rig(rig);
+        }
+    }
     let wheels = super::vehicles::with_vehicle_ctrl(|c| c.wheels);
+    let avg_comp = (wheels[0].suspension_travel_m
+        + wheels[1].suspension_travel_m
+        + wheels[2].suspension_travel_m
+        + wheels[3].suspension_travel_m)
+        * 0.25;
     let candidate_roots = [
         q_hash(&rig.descriptor.id),
+        q_hash("urn:webizen:vehicle:joint:chassis"),
         q_hash("car-passat-b7"),
         q_hash("passat-b7-jayco"),
         q_hash("vehicle_root"),
     ];
     for root_hash in candidate_roots {
         let mut matched_any = false;
-        for wt in &wheels {
+        let susp_motor = qualia_core_db::render::skeletal::Motor::from_rotation_translation(
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, -(avg_comp as f64), 0.0],
+        );
+        if let Ok(applied) = w.portal.set_scene_joint_delta(
+            root_hash,
+            q_hash("urn:webizen:vehicle:joint:suspension"),
+            susp_motor,
+        ) {
+            if applied > 0 {
+                matched_any = true;
+            }
+        }
+        for (i, wt) in wheels.iter().enumerate() {
             let (sy, cy) = (0.5 * (wt.steer_rad as f64)).sin_cos();
             let (sx, cx) = (0.5 * (wt.spin_rad as f64)).sin_cos();
             let rw = cy * cx;
@@ -63,12 +95,15 @@ fn apply_hierarchical_wheel_joint_deltas(w: &mut World, rig: &VehicleRig) {
                 [rw, rx, ry, rz],
                 [0.0, -(wt.suspension_travel_m as f64), 0.0],
             );
-            if let Ok(applied) = w
-                .portal
-                .set_scene_joint_delta(root_hash, q_hash(wt.joint_name), motor)
-            {
-                if applied > 0 {
-                    matched_any = true;
+            for jname in [CANONICAL_WHEEL_JOINT_URNS[i], wt.joint_name] {
+                if let Ok(applied) = w
+                    .portal
+                    .set_scene_joint_delta(root_hash, q_hash(jname), motor)
+                {
+                    if applied > 0 {
+                        matched_any = true;
+                        break;
+                    }
                 }
             }
         }
@@ -149,31 +184,17 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         plane_roll
     };
 
-    // Preserve exact dismounted trailer pose wherever parked; only avoid initial river overlap at spawn.
+    // Preserve exact parked unhitched trailer pose (never teleporting to 7.6 m when driving nearby).
     let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);
-    if !rig.trailer.hitch_attached {
-        if (-34.0..=-14.0).contains(&rig.x)
-            && (18.0..=38.0).contains(&rig.z)
-            && jayco_x < -24.0
-            && super::vehicles::get_parked_vehicle_pose(&rig.descriptor.id).is_none()
-        {
-            jayco_x = -14.6;
-            jayco_z = 27.6;
-        } else {
-            let dx = jayco_x - rig.x;
-            let dz = jayco_z - rig.z;
-            let dist = dx.hypot(dz);
-            const MIN_PARKED_CENTER_DIST: f64 = 7.6;
-            if dist < MIN_PARKED_CENTER_DIST && rig.active {
-                let (dir_x, dir_z) = if dist > 0.05 {
-                    (dx / dist, dz / dist)
-                } else {
-                    (rig.yaw.sin(), rig.yaw.cos())
-                };
-                jayco_x = rig.x + dir_x * MIN_PARKED_CENTER_DIST;
-                jayco_z = rig.z + dir_z * MIN_PARKED_CENTER_DIST;
-            }
-        }
+    if !rig.trailer.hitch_attached
+        && !rig.active
+        && (-34.0..=-14.0).contains(&rig.x)
+        && (18.0..=38.0).contains(&rig.z)
+        && jayco_x < -24.0
+        && super::vehicles::get_parked_vehicle_pose(&rig.descriptor.id).is_none()
+    {
+        jayco_x = -14.6;
+        jayco_z = 27.6;
     }
 
     let camper_fallback_y = rig.trailer.y - super::super::vehicle::JAYCO_WHEEL_RADIUS_M;

@@ -17,6 +17,11 @@ export function decode_lidar_points(raw: Uint8Array): any;
 export function decode_pmtiles_tile(pmtiles_bytes: Uint8Array, z: number, x: number, y: number): any;
 
 /**
+ * Inspect a Cloud Optimized GeoTIFF (COG) header, IFD chain, GeoKeys, and tile offsets.
+ */
+export function inspect_cog_geotiff(raw: Uint8Array): any;
+
+/**
  * Solve DEM priority-flood conditioning, D8 flow accumulation, and lacustrine lake fill.
  */
 export function solve_dem_hydrology(heights_f32: Float32Array, width: number, height: number, water_floor_m: number): any;
@@ -28,6 +33,7 @@ export interface InitOutput {
     readonly chunk_capabilities: () => number;
     readonly decode_lidar_points: (a: number, b: number, c: number) => void;
     readonly decode_pmtiles_tile: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
+    readonly inspect_cog_geotiff: (a: number, b: number, c: number) => void;
     readonly solve_dem_hydrology: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly __wbindgen_export: (a: number) => void;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;

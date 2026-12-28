@@ -43,7 +43,7 @@ status, _, raw = request('/api/capabilities')
 capabilities = json.loads(raw)
 assert status == 200 and capabilities['morphisms']['count'] == 150
 assert len(capabilities['morphisms']['morphisms']) == 150
-for route, mime in [('/aaa-instanced-proof.html', 'text/html'),
+for route, mime in [('/', 'text/html'),
                     ('/atlas/', 'text/html'),
                     ('/pkg/native-world/webizen_world_bg.wasm', 'application/wasm')]:
     status, headers, data = request(route)

@@ -192,14 +192,39 @@ fn parse_holo_header(slice: &[u8]) -> Result<HoloPhaseSummary, String> {
     if slice.len() < 64 || slice[0..4] != MAGIC_HOLO {
         return Err("10d HOLO 0x0306 payload missing valid 64-byte HOLO header".into());
     }
+    let stored_payload_crc = r_u32(slice, 56);
+    let stored_header_crc = r_u32(slice, 60);
+    let actual_header_crc = crc32c(&slice[..60]);
+    if actual_header_crc != stored_header_crc {
+        return Err(format!(
+            "10d HOLO 0x0306 header_crc32c mismatch (expected {stored_header_crc:#010x}, got {actual_header_crc:#010x})"
+        ));
+    }
     let max_raymarch_steps = slice[13];
-    if max_raymarch_steps > 32 {
-        return Err(format!("10d HOLO 0x0306 max_raymarch_steps {max_raymarch_steps} > 32"));
+    if max_raymarch_steps == 0 || max_raymarch_steps > 32 {
+        return Err(format!("10d HOLO 0x0306 max_raymarch_steps {max_raymarch_steps} out of 1..=32"));
+    }
+    let holo_segment_count = r_u16(slice, 8);
+    let wavefield_count = r_u16(slice, 10);
+    let expected_len = 64usize
+        .checked_add((usize::from(holo_segment_count) + usize::from(wavefield_count)) * 64)
+        .ok_or_else(|| "10d HOLO 0x0306 payload length overflow".to_string())?;
+    if slice.len() < expected_len {
+        return Err(format!(
+            "10d HOLO 0x0306 payload truncated ({} < {expected_len} bytes)",
+            slice.len()
+        ));
+    }
+    let actual_payload_crc = crc32c(&slice[64..expected_len]);
+    if actual_payload_crc != stored_payload_crc {
+        return Err(format!(
+            "10d HOLO 0x0306 payload_crc32c mismatch (expected {stored_payload_crc:#010x}, got {actual_payload_crc:#010x})"
+        ));
     }
     Ok(HoloPhaseSummary {
-        version: r_u16(slice, 4), holo_segment_count: r_u16(slice, 8),
-        wavefield_count: r_u16(slice, 10), max_harmonic_order: slice[12],
-        max_raymarch_steps, proxy_aabb_min: r_f32_3(slice, 16), proxy_aabb_max: r_f32_3(slice, 28),
+        version: r_u16(slice, 4), holo_segment_count, wavefield_count,
+        max_harmonic_order: slice[12], max_raymarch_steps,
+        proxy_aabb_min: r_f32_3(slice, 16), proxy_aabb_max: r_f32_3(slice, 28),
     })
 }
 
@@ -212,6 +237,16 @@ pub fn verify_and_inspect_10d_impl(raw: &[u8], expected_sha256: &str) -> Result<
     let version = r_u16(raw, 4);
     if version != 1 && version != 2 { return Err(format!("Unsupported .10d version {version}")); }
     if raw[18] != 0 || raw[19] != 0 { return Err("Invalid .10d header: non-zero pad0".into()); }
+    let stored_hdr_crc = r_u32(raw, 52);
+    let actual_hdr_crc = !crc32c_update(
+        crc32c_update(crc32c_update(0xFFFF_FFFF, &raw[..52]), &[0u8; 4]),
+        &raw[56..],
+    );
+    if actual_hdr_crc != stored_hdr_crc {
+        return Err(format!(
+            ".10d whole-file header_crc32c mismatch (expected {stored_hdr_crc:#010x}, got {actual_hdr_crc:#010x})"
+        ));
+    }
     let flags = r_u16(raw, 6);
     let (table_offset, section_count) = (r_u32(raw, 56) as usize, r_u32(raw, 60) as usize);
     if (table_offset == 0) != (section_count == 0) || section_count > MAX_10D_SECTIONS {
@@ -314,7 +349,9 @@ pub fn verify_and_inspect_hmc_impl(raw: &[u8], expected_sha256: &str) -> Result<
     }
     let idx_off = usize::try_from(index_offset).map_err(|_| ".hmc index_offset overflow")?;
     let idx_len = usize::try_from(index_length).map_err(|_| ".hmc index_length overflow")?;
-    if idx_len > MAX_HMC_INDEX_BYTES { return Err(".hmc index exceeds cap".into()); }
+    if idx_off < 64 || idx_len > MAX_HMC_INDEX_BYTES {
+        return Err(".hmc index offset/length invalid".into());
+    }
     let idx_end = idx_off.checked_add(idx_len).ok_or_else(|| ".hmc index range overflow")?;
     let idx_slice = raw.get(idx_off..idx_end).ok_or_else(|| ".hmc CBOR index out of bounds")?;
     let raw_entries: Vec<RawQbdlEntry> = ciborium::from_reader(idx_slice)
@@ -324,20 +361,38 @@ pub fn verify_and_inspect_hmc_impl(raw: &[u8], expected_sha256: &str) -> Result<
     }
     let align: u64 = if (flags & 0x0001) != 0 { 4096 } else { 64 };
     let mut entries = Vec::with_capacity(raw_entries.len());
+    let mut seen_keys = std::collections::BTreeSet::new();
+    let mut spans: Vec<(usize, usize)> = Vec::with_capacity(raw_entries.len());
     for entry in raw_entries {
         if entry.key.is_empty() { return Err(".hmc entry has empty logical key".into()); }
+        if !seen_keys.insert(entry.key.clone()) {
+            return Err(format!(".hmc duplicate entry key '{}' (fail-closed)", entry.key));
+        }
         if entry.offset % align != 0 { return Err(format!(".hmc entry '{}' misaligned", entry.key)); }
         let e_off = usize::try_from(entry.offset).map_err(|_| ".hmc entry offset overflow")?;
+        if e_off < 64 {
+            return Err(format!(".hmc entry '{}' overlaps 64-byte QBDL header (offset {e_off})", entry.key));
+        }
         let e_len = usize::try_from(entry.length).map_err(|_| ".hmc entry length overflow")?;
         let e_end = e_off.checked_add(e_len).ok_or_else(|| ".hmc entry end overflow")?;
         if e_end > idx_off { return Err(format!(".hmc entry '{}' past index_offset", entry.key)); }
         if entry.sha256.len() != 32 || Sha256::digest(&raw[e_off..e_end]).as_slice() != entry.sha256.as_slice() {
             return Err(format!(".hmc entry '{}' SHA-256 verification failed", entry.key));
         }
+        spans.push((e_off, e_end));
         entries.push(HmcEntrySummary {
             key: entry.key, kind: entry.kind, offset: entry.offset,
             length: entry.length, sha256_hex: hex_encode(&entry.sha256),
         });
+    }
+    spans.sort_unstable_by_key(|&(start, _)| start);
+    for pair in spans.windows(2) {
+        if pair[0].1 > pair[1].0 {
+            return Err(format!(
+                ".hmc overlapping entry byte ranges ({}..{} overlaps {}..{})",
+                pair[0].0, pair[0].1, pair[1].0, pair[1].1
+            ));
+        }
     }
     Ok(HmcInspection {
         verified_sha256, format: "QBDL", version, flags, total_length, entry_count,

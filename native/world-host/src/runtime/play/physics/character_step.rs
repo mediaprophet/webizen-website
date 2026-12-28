@@ -268,6 +268,7 @@ impl CharacterPhysicsEngine {
 
     /// Evaluates water wading/swimming directly via `CharacterController::step_with_water` when
     /// stepping against a pure analytical/DEM ground & water heightfield.
+    #[cfg(test)]
     pub fn step_heightfield_with_water<G, W>(
         &mut self,
         raw_dt_s: f64,

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for QECP hybrid post-quantum signature signing and verification.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::alg::{ML_DSA_65_PK_LEN, ML_DSA_87_PK_LEN, ML_DSA_87_SIG_LEN};
 use super::*;
@@ -122,4 +121,60 @@ fn rejects_classical_only_ed25519_and_duplicate_keygen_seeds() {
         &same_seed,
     )
     .is_err());
+}
+
+#[test]
+fn pinned_runtime_identity_accepts_trusted_key_and_rejects_attacker_self_signed() {
+    let payload = canonical_json_bytes(&json!({
+        "schema": "webizen.native-runtime-identity/v1",
+        "wasm": { "bytes": 1024, "sha256": "1".repeat(64) }
+    }))
+    .unwrap();
+
+    // Default deterministic build key MUST match the compiled-in trust pins
+    let trusted = QecpSigningKeypair::from_domain_label(
+        QecpSignatureAlg::Ed25519MlDsa87,
+        "did:webizen:build:runtime-identity-v1",
+    )
+    .expect("trusted keypair");
+    let trusted_env = trusted
+        .sign_manifest_envelope(
+            "did:webizen:build:runtime-identity-v1",
+            QECP_CTX_RUNTIME_IDENTITY,
+            &payload,
+        )
+        .expect("trusted sign");
+    assert_eq!(
+        verify_pinned_runtime_identity_envelope(&trusted_env, &payload).unwrap(),
+        QecpSignatureAlg::Ed25519MlDsa87
+    );
+
+    // Attacker-self-signed keypair MUST be rejected fail-closed even though its own signature is valid
+    let attacker = QecpSigningKeypair::from_domain_label(
+        QecpSignatureAlg::Ed25519MlDsa87,
+        "did:attacker:forged-runtime-identity",
+    )
+    .expect("attacker keypair");
+    let forged_env = attacker
+        .sign_manifest_envelope(
+            "did:webizen:build:runtime-identity-v1",
+            QECP_CTX_RUNTIME_IDENTITY,
+            &payload,
+        )
+        .expect("attacker sign");
+    assert!(verify_manifest_envelope(&forged_env, QECP_CTX_RUNTIME_IDENTITY, &payload).is_ok());
+    let err = verify_pinned_runtime_identity_envelope(&forged_env, &payload).unwrap_err();
+    assert!(err.contains("pin mismatch"), "unexpected error: {err}");
+
+    // Master-seed keygen roundtrip (used by WEBIZEN_QECP_SIGNING_SEED)
+    let seeded = QecpSigningKeypair::from_master_seed(
+        QecpSignatureAlg::Ed25519MlDsa87,
+        b"0123456789abcdef0123456789abcdef-release-ci-custody-seed",
+    )
+    .expect("master seed keygen");
+    let seeded_env = seeded
+        .sign_manifest_envelope("did:webizen:release:ci", QECP_CTX_RUNTIME_IDENTITY, &payload)
+        .expect("seeded sign");
+    assert!(verify_manifest_envelope(&seeded_env, QECP_CTX_RUNTIME_IDENTITY, &payload).is_ok());
+    assert!(QecpSigningKeypair::from_master_seed(QecpSignatureAlg::Ed25519MlDsa87, b"short").is_err());
 }

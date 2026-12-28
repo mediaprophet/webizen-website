@@ -3,8 +3,6 @@
 //! default-deny boot (`0` pre-consent calls), Sanctuary Staging Quarantine (`collect != activate`),
 //! paraconsistent conflict preservation, and zero-PHI / location-export filtering (`REQ-DECENT-02`, `REQ-DECENT-03`).
 
-#![allow(dead_code)]
-
 use crate::port_4242_bridge::{
     validate_loopback_base_url, BridgeExecutionMode, SanctuaryManifoldState,
     SanctuaryQuarantineLedger, DEFAULT_DAEMON_BASE_URL, SANCTUARY_STAGING_COLLECTION_IRI,

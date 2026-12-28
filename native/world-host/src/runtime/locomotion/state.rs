@@ -7,7 +7,7 @@ use wasm_bindgen::JsValue;
 use super::super::macros::{self, DEFAULT_HITCH_RADIUS_M};
 use super::super::ocs_frames::ScaleRegime;
 use super::core::LocomotionCore;
-use super::effects::{reset_all_13_explorer_ik_joints, sync_locomotion_receipt};
+use super::effects::sync_locomotion_receipt;
 use super::terrain::safe_walk_ground_height;
 use super::types::{wrap_yaw_pi, ExplorerPosture, MovementMode, EYE_HEIGHT_M};
 
@@ -38,7 +38,6 @@ pub fn active_walk_zoom() -> f32 {
 /// Place the on-foot explorer at an exact world coordinate (e.g. beside the car door on exit).
 pub fn place_walker_at(w: &mut super::super::World, x: f64, y: f64, z: f64, yaw: f32, third_person: bool) {
     let safe_y = safe_walk_ground_height(x, z, y);
-    reset_all_13_explorer_ik_joints(&mut w.portal);
     ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         core.pos = [x, safe_y, z];

@@ -206,7 +206,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "9bd1fecc0d46fa023429d821d757bc33cedde693"
+    "WEBIZEN_ETALON_REV", "e4d5572c6f6a79a8af5b9fda8ece80cfcd2e4c6b"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(
@@ -282,6 +282,17 @@ render_provider = {
     "locked_all_platform_provider_crates": len(lock_providers),
 }
 
+chunk_manifest_entries = []
+for rel_manifest in (
+    "native/crates/world-gis-chunk/Cargo.toml",
+    "native/crates/world-gis-chunk/Cargo.lock",
+    "native/crates/world-worker-chunk/Cargo.toml",
+    "native/crates/world-worker-chunk/Cargo.lock",
+):
+    mp = ROOT / rel_manifest
+    if mp.is_file():
+        chunk_manifest_entries.append({"path": rel_manifest, "sha256": sha(mp)})
+
 identity = {
     "@context": {
         "@vocab": "https://ns.civics.au/qualiadb/core#",
@@ -305,6 +316,7 @@ identity = {
     "wasm_chunks": wasm_chunks,
     "host_source_fingerprint": tree_fingerprint(sources),
     "cargo_lock_sha256": sha(ROOT / "native/world-host/Cargo.lock"),
+    "chunk_manifests_fingerprint": tree_fingerprint(chunk_manifest_entries),
     "render_provider": render_provider,
     "native_core": {
         "repository": "qualiaDB",

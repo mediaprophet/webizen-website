@@ -302,45 +302,48 @@ pub(crate) fn configured_asset_cdn_origin() -> Option<String> {
     normalize_asset_cdn_origin(attr.as_deref())
 }
 
-/// Canonicalize `raw.githubusercontent.com/<org>/<slug>/<branch>/...` URLs to
-/// logical `/intenteco/...`, `/poiesis/...`, or `/humancentrichealth/...` paths.
+/// Canonicalize federated mirror URLs carrying `/intenteco/`, `/qualia-poiesis/`,
+/// `/poiesis/`, or `/humancentrichealth/` namespaces into logical `/...` paths
+/// without hardcoding third-party git hosts (`REQ-DECENT-01`).
 pub fn canonicalize_catalog_asset_path(raw: &str) -> String {
-    let mut norm = super::super::admission::normalize_qualia_or_http_logical_url(raw);
-    if let Some(rest) = norm.strip_prefix("https://raw.githubusercontent.com/intenteco/") {
-        let mut parts = rest.splitn(3, '/');
-        let slug = parts.next().unwrap_or("");
-        let _branch = parts.next().unwrap_or("");
-        let sub = parts.next().unwrap_or("");
-        if !slug.is_empty() && !sub.is_empty() {
-            norm = format!("/intenteco/{slug}/{sub}");
-        }
-    } else if let Some(rest) =
-        norm.strip_prefix("https://raw.githubusercontent.com/qualia-poiesis/")
-    {
-        let mut parts = rest.splitn(3, '/');
-        let slug = parts.next().unwrap_or("");
-        let _branch = parts.next().unwrap_or("");
-        let sub = parts.next().unwrap_or("");
-        if !slug.is_empty() && !sub.is_empty() {
-            norm = format!("/poiesis/{slug}/{sub}");
-        }
-    } else if let Some(rest) =
-        norm.strip_prefix("https://raw.githubusercontent.com/humancentrichealth/")
-    {
-        let mut parts = rest.splitn(3, '/');
-        let slug = parts.next().unwrap_or("");
-        let _branch = parts.next().unwrap_or("");
-        let sub = parts.next().unwrap_or("");
-        if !slug.is_empty() && !sub.is_empty() {
-            norm = format!("/humancentrichealth/{slug}/{sub}");
+    let norm = super::super::admission::normalize_qualia_or_http_logical_url(raw);
+    if norm.starts_with('/') {
+        return norm;
+    }
+    if let Some(after_scheme) = norm.strip_prefix("https://") {
+        if let Some((_host, path_part)) = after_scheme.split_once('/') {
+            let mut segs = path_part.splitn(4, '/');
+            let ns = segs.next().unwrap_or("");
+            let slug = segs.next().unwrap_or("");
+            let branch_or_sub = segs.next().unwrap_or("");
+            let rest = segs.next().unwrap_or("");
+            let logical_prefix = match ns {
+                "intenteco" => Some("/intenteco"),
+                "poiesis" | "qualia-poiesis" => Some("/poiesis"),
+                "humancentrichealth" => Some("/humancentrichealth"),
+                _ => None,
+            };
+            if let Some(prefix) = logical_prefix {
+                if !slug.is_empty() && !rest.is_empty() && matches!(branch_or_sub, "main" | "master") {
+                    return format!("{prefix}/{slug}/{rest}");
+                }
+                if !slug.is_empty() && !branch_or_sub.is_empty() {
+                    let tail = if rest.is_empty() {
+                        branch_or_sub.to_string()
+                    } else {
+                        format!("{branch_or_sub}/{rest}")
+                    };
+                    return format!("{prefix}/{slug}/{tail}");
+                }
+            }
         }
     }
     norm
 }
 
 /// Order candidate fetch URLs so an explicit `<canvas data-asset-cdn="https://assets.webizen.au">`
-/// first-party R2 HTTP/3 endpoint is queried FIRST (`priority 0`) with automatic fallback to
-/// `https://raw.githubusercontent.com/` (`priority 1`) and same-origin paths (`WP-10`).
+/// first-party R2 HTTP/3 endpoint is queried FIRST (`priority 0`), followed by local same-origin
+/// paths on dev hosts or signed HTTPS mirrors (`REQ-DECENT-01`, `WP-10`).
 pub fn prioritize_asset_candidates(
     logical_url: &str,
     mut candidates: Vec<String>,
@@ -375,13 +378,10 @@ pub fn prioritize_asset_candidates(
         if is_local_dev && u.starts_with('/') {
             return 1_u8;
         }
-        if u.starts_with("https://raw.githubusercontent.com/") {
+        if u.starts_with("https://") {
             return 2_u8;
         }
-        if u.starts_with("https://") {
-            return 3_u8;
-        }
-        4_u8
+        3_u8
     });
     candidates
 }

@@ -11,43 +11,46 @@ Every streaming spatial study shell on `webizen.au` resolves into the shared spa
 
 - **Root Spatial Atlas:** `qualia://spatial/webizen`
 
-### Addressable Place Routes (`/p/<region>/<zone>/`)
+### Addressable Place Routes (`/cotter/`, `/?realm=...`, & Canonical `/p/` Entry Points)
 
-| Region | Zone / Route | Canonical Place URI | Default Focus / Target |
+| Region | Live Route | Canonical Place URI | Default Focus / Target |
 | --- | --- | --- | --- |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/community-grounds/` | `qualia://spatial/webizen/cotter-corridor/community-grounds` | Community Grounds precinct (`nearFuture` epoch, `community-grounds.hmc`) |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/skid-plant/` | `qualia://spatial/webizen/cotter-corridor/skid-plant` | `skid-iso-20-plant` (ISO 20-ft containerized plant) |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/living-water/` | `qualia://spatial/webizen/cotter-corridor/living-water` | `reed-bed-wetland` (Reed-bed wetland loop) |
-| **M1 · Cotter Corridor** | `/p/cotter-corridor/river-pontoon/` | `qualia://spatial/webizen/cotter-corridor/river-pontoon` | `river-pontoon` (Cotter river landing) |
-| **M2 · Field Studio** | `/p/field-studio/riparian-creek/` | `qualia://spatial/webizen/field-studio/riparian-creek` | Riparian Creek & Platypus habitat (`platypus-creek`) |
-| **M2 · Field Studio** | `/p/field-studio/star-taxi-pad/` | `qualia://spatial/webizen/field-studio/star-taxi-pad` | `ocs-star-taxi` launch pad |
-| **M0 · Heliosphere** | `/p/heliosphere/earth-orbit/` | `urn:omni:v1:physical:observable:standard:earth:wgs84` | Earth WGS84 & orbital telemetry (`earth-solar-orbit`) |
-| **M0 · Heliosphere** | `/p/heliosphere/saturn/` | `urn:omni:v1:physical:observable:standard:saturn:icrf` | Saturn ICRF (`camp-to-saturn` charted trajectory) |
+| **M1 · Cotter Corridor** | `/cotter/?zone=community-grounds&epoch=nearFuture` *(or `/p/cotter-corridor/community-grounds/`)* | `qualia://spatial/webizen/cotter-corridor/community-grounds` | Community Grounds precinct (`nearFuture` epoch, `community-grounds.hmc`) |
+| **M1 · Cotter Corridor** | `/cotter/?zone=skid-plant&epoch=nearFuture` | `qualia://spatial/webizen/cotter-corridor/skid-plant` | `skid-iso-20-plant` (ISO 20-ft containerized plant) |
+| **M1 · Cotter Corridor** | `/cotter/?zone=living-water&epoch=nearFuture` | `qualia://spatial/webizen/cotter-corridor/living-water` | `reed-bed-wetland` (Reed-bed wetland loop) |
+| **M1 · Cotter Corridor** | `/cotter/?zone=river-pontoon&epoch=present` | `qualia://spatial/webizen/cotter-corridor/river-pontoon` | `river-pontoon` (Cotter river landing) |
+| **M2 · Field Studio** | `/?realm=field-studio-camp&zone=riparian-creek` *(or `/p/field-studio/riparian-creek/`)* | `qualia://spatial/webizen/field-studio/riparian-creek` | Riparian Creek & Platypus habitat (`platypus-creek`) |
+| **M2 · Field Studio** | `/?realm=field-studio-camp&zone=star-taxi-pad` | `qualia://spatial/webizen/field-studio/star-taxi-pad` | `ocs-star-taxi` launch pad |
+| **M0 · Heliosphere** | `/?realm=heliosphere-tour&zone=earth-orbit` *(or `/p/heliosphere/earth-orbit/`)* | `urn:omni:v1:physical:observable:standard:earth:wgs84` | Earth WGS84 & orbital telemetry (`earth-solar-orbit`) |
+| **M0 · Heliosphere** | `/?realm=heliosphere-tour&zone=saturn` | `urn:omni:v1:physical:observable:standard:saturn:icrf` | Saturn ICRF (`camp-to-saturn` charted trajectory) |
 
 Root entry points:
-- `/` — M2 Field Studio & Cotter Catchment (`qualia://spatial/webizen/field-studio/riparian-creek`, regional catchment + streamed `.hmc` zones).
-- `/native.html` — Unified EWM + Space Camp streaming runtime (`data-ewm-streaming="1"`, supports `#field-studio` and `#earth-solar-orbit`).
+- `/` — Unified Earth-Anchored Public Spatial Field Atlas (`qualia://spatial/webizen`, regional catchment + streamed `.hmc` zones, `#field-studio`, `#community-grounds`, `#earth-solar-orbit`).
+- `/cotter/` — Cotter Corridor & Community Grounds 5-Epoch Civics Study.
+- `/lab/` — Native Proof & Verification Laboratory.
 
 ---
 
 ## 2. Query Parameters
 
-Append any combination of these query parameters to `/`, `/native.html`, or any `/p/<region>/<zone>/` route:
+Append any combination of these query parameters to `/`, `/cotter/`, `/lab/`, or a canonical `/p/<region>/<zone>/` route:
 
 | Parameter | Values | Effect |
 | --- | --- | --- |
 | `embed` | `1` | Enables `html.webizen-embed-mode` minimal chrome: hides top header, Proof Lab, Drive Map, Radar, and developer drawers while keeping the 3D canvas, `#webizen-explorer-bar`, `#webizen-civics-inspector`, `#native-mode-bar`, and `#star-taxi-hud` responsive down to `560px` iframe height. |
 | `epoch` | `palaeo`, `pastoral`, `recent`, `present`, `nearFuture` | Selects the initial 5-epoch Time Viewport (e.g. `?epoch=nearFuture`). |
+| `zone` | `community-grounds`, `skid-plant`, `living-water`, `river-pontoon`, `riparian-creek`, `star-taxi-pad`, `earth-orbit`, `saturn` | Selects the focused zone inside the active realm. |
+| `realm` | `public-field-atlas`, `field-studio-camp`, `cotter-community-grounds`, `heliosphere-tour` | Selects the Earth-anchored `.vibe` / `.q42` realm module. |
 | `ewm` | `1`, `0` | Overrides the canvas `data-ewm-streaming` setting. |
 | `backend` | `webgpu`, `webgl2` | Requests a specific QualiaPortal GPU backend. |
 
 Example URL for `dev.civics.au` embedding:
 
 ```text
-https://webizen.au/p/cotter-corridor/community-grounds/?epoch=nearFuture&embed=1
+https://webizen.au/cotter/?zone=community-grounds&epoch=nearFuture&embed=1
 ```
 
-Both `tooling/world_server.py` (`:8800`) and Cloudflare Assets (`wrangler.jsonc` `"html_handling": "auto-trailing-slash"`) serve `/p/<region>/<zone>/index.html` cleanly with or without a trailing slash.
+Both `tooling/world_server.py` (`:8800`) and Cloudflare Workers (`worker/wrangler.jsonc` `"html_handling": "auto-trailing-slash"`) serve `/`, `/cotter/`, `/lab/`, and the canonical `/p/<region>/<zone>/` routes cleanly.
 
 ---
 
@@ -59,7 +62,7 @@ Because `webizen.au` serves `Cross-Origin-Opener-Policy: same-origin` and `Cross
 <iframe
   id="webizen-spatial-frame"
   title="Webizen Spatial Study — Community Grounds"
-  src="https://webizen.au/p/cotter-corridor/community-grounds/?epoch=nearFuture&embed=1"
+  src="https://webizen.au/cotter/?zone=community-grounds&amp;epoch=nearFuture&amp;embed=1"
   credentialless
   loading="lazy"
   allow="fullscreen; clipboard-write"

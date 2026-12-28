@@ -21,7 +21,7 @@
     }
   ],
   "vars": {
-    "MIRROR_ORIGINS": "https://assets.webizen.au"
+    "MIRROR_ORIGINS": ""
   },
   "build": {
     "command": "npm run build"

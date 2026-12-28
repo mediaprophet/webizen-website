@@ -1,36 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Runtime identity verification, Q42 graph admission, and scene/water projection for boot.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::vibe_resolve::{append_space_camp_enhancement_assets, DEFAULT_PUBLIC_REALM_VOLUME, SPATIAL_GRAPH_VOLUME};
 
 pub(super) fn verify_runtime_identity_envelope(runtime_identity: &Value) -> Result<(), String> {
-    if runtime_identity["schema"] != "webizen.native-runtime-identity/v1" {
-        return Err("Unsupported served native build identity".into());
-    }
-    let sig_val = runtime_identity
-        .get("qecp_signature")
-        .filter(|v| !v.is_null())
-        .ok_or_else(|| {
-            "Runtime identity missing required qecp_signature envelope (fail-closed)".to_string()
-        })?;
-    let envelope: crate::qecp_signatures::QecpManifestEnvelope =
-        serde_json::from_value(sig_val.clone()).map_err(|e| format!("Invalid qecp_signature: {e}"))?;
-    let mut unsigned_identity = runtime_identity.clone();
-    if let Some(obj) = unsigned_identity.as_object_mut() {
-        obj.remove("qecp_signature");
-        obj.remove("@context");
-        obj.remove("@id");
-        obj.remove("@type");
-    }
-    let preimage = crate::qecp_signatures::canonical_json_bytes(&unsigned_identity)?;
-    crate::qecp_signatures::verify_manifest_envelope(
-        &envelope,
-        crate::qecp_signatures::QECP_CTX_RUNTIME_IDENTITY,
-        &preimage,
-    )
-    .map(|_| ())
+    super::super::chunk_loader::verify_runtime_identity_qecp(runtime_identity)
 }
 
 pub(super) fn verify_wasm_digest_match(
@@ -57,19 +32,28 @@ pub(super) async fn load_and_verify_runtime_identity() -> Result<Value, JsValue>
     let mut runtime_identity: Value =
         yaml_ld_file("/pkg/native-world/runtime-identity.q42.yaml", 512 * 1024).await?;
     verify_runtime_identity_envelope(&runtime_identity).map_err(err)?;
+    let manifest =
+        super::super::chunk_loader::admit_verified_runtime_identity(&runtime_identity)
+            .map_err(err)?;
+    let core_entry = manifest
+        .chunks
+        .get("core")
+        .ok_or_else(|| err("Signed wasm_chunks manifest missing core entry"))?;
 
-    let wasm_url = runtime_identity["wasm"]["url"]
-        .as_str()
-        .filter(|u| u.starts_with("/pkg/") && u.ends_with(".wasm"))
-        .ok_or_else(|| err("Runtime identity missing valid same-origin wasm.url"))?
-        .to_string();
-    let expected_sha = runtime_identity["wasm"]["sha256"]
-        .as_str()
-        .ok_or_else(|| err("Runtime identity missing wasm.sha256"))?
-        .to_string();
-    let wasm_bytes = bytes(&wasm_url, 64 * 1024 * 1024).await?;
-    let verified_sha = verify_wasm_digest_match(&expected_sha, &wasm_bytes).map_err(err)?;
+    let verified_sha = if super::super::chunk_loader::core_preverified_by_chunk_loader(
+        &core_entry.sha256,
+        &core_entry.js_sha256,
+        core_entry.raw_bytes,
+    ) {
+        core_entry.sha256.clone()
+    } else {
+        let wasm_bytes = bytes(&core_entry.wasm_url, 64 * 1024 * 1024).await?;
+        let chunk_sha = super::super::chunk_loader::verify_chunk_bytes(core_entry, &wasm_bytes)
+            .map_err(err)?;
+        verify_wasm_digest_match(&chunk_sha, &wasm_bytes).map_err(err)?
+    };
     runtime_identity["wasm"]["verified_sha256"] = json!(verified_sha);
+    runtime_identity["wasm"]["chunks_admitted"] = json!(["core", "gis", "worker"]);
     Ok(runtime_identity)
 }
 
