@@ -195,6 +195,13 @@ pub fn inspect_cog_geotiff_impl(raw: &[u8]) -> Result<CogGeotiffInspection, Stri
         let (mut tile_w, mut tile_h, mut has_geo_keys, mut pixel_scale) = (0u32, 0u32, false, None);
         let (mut tile_offsets, mut tile_counts) = (Vec::new(), Vec::new());
 
+        let read_first = |ft: u16, cnt: usize, vs: &[u8]| -> Result<u64, String> {
+            read_u64_array(raw, end, ft, cnt, vs, inline_cap)?
+                .first()
+                .copied()
+                .ok_or_else(|| "empty TIFF IFD tag array".to_string())
+        };
+
         for idx in 0..entry_count {
             let pos = entries_start + idx * entry_size;
             let tag = end.u16(raw, pos)?;
@@ -205,13 +212,13 @@ pub fn inspect_cog_geotiff_impl(raw: &[u8]) -> Result<CogGeotiffInspection, Stri
                 (end.u32(raw, pos + 4)? as usize, &raw[pos + 8..pos + 12])
             };
             match tag {
-                256 => width = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u32,
-                257 => height = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u32,
-                258 => bps = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u16,
-                259 => comp = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u16,
-                277 => spp = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u16,
-                322 => tile_w = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u32,
-                323 => tile_h = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?[0] as u32,
+                256 => width = read_first(field_type, count, val_slice)? as u32,
+                257 => height = read_first(field_type, count, val_slice)? as u32,
+                258 => bps = read_first(field_type, count, val_slice)? as u16,
+                259 => comp = read_first(field_type, count, val_slice)? as u16,
+                277 => spp = read_first(field_type, count, val_slice)? as u16,
+                322 => tile_w = read_first(field_type, count, val_slice)? as u32,
+                323 => tile_h = read_first(field_type, count, val_slice)? as u32,
                 324 => tile_offsets = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?,
                 325 => tile_counts = read_u64_array(raw, end, field_type, count, val_slice, inline_cap)?,
                 33550 => pixel_scale = read_pixel_scale(raw, end, field_type, count, val_slice, inline_cap)?,

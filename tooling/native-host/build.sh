@@ -11,6 +11,7 @@ BINDGEN_BIN="${WASM_BINDGEN_BIN:-$(command -v wasm-bindgen || true)}"
 LOCAL_PREVIEW=0
 FAST_DEV=0
 SKIP_IF_UNCHANGED=0
+RELEASE_GATE=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -34,8 +35,12 @@ while [[ $# -gt 0 ]]; do
       SKIP_IF_UNCHANGED=1
       shift
       ;;
+    --gate)
+      RELEASE_GATE=1
+      shift
+      ;;
     --help|-h)
-      echo "Usage: $0 [--output <dir>] [--bindgen <path>] [--local-preview] [--fast-dev] [--skip-if-unchanged]"
+      echo "Usage: $0 [--output <dir>] [--bindgen <path>] [--local-preview] [--fast-dev] [--skip-if-unchanged] [--gate]"
       exit 0
       ;;
     *)
@@ -164,6 +169,28 @@ build_chunk() {
     --remove-producers-section
 }
 
+IS_CI_OR_GATE=0
+if [[ "$RELEASE_GATE" -eq 1 || "${CI:-}" == "true" || "${CI:-}" == "1" || "${GITHUB_ACTIONS:-}" == "true" || "${WEBIZEN_RELEASE_GATE:-}" == "1" ]]; then
+  IS_CI_OR_GATE=1
+fi
+if [[ "$IS_CI_OR_GATE" -eq 1 && -z "${WEBIZEN_QECP_SIGNING_SEED:-}" ]]; then
+  echo "ERROR: WEBIZEN_QECP_SIGNING_SEED is required on CI/release gates (fail-closed)." >&2
+  exit 2
+fi
+if [[ -n "${WEBIZEN_QECP_SIGNING_SEED:-}" ]]; then
+  PIN_ARGS=(--print-pins)
+  if [[ "$IS_CI_OR_GATE" -eq 1 ]]; then
+    PIN_ARGS+=(--gate)
+  fi
+  PIN_JSON="$(env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_TARGET_DIR \
+    cargo run --quiet --manifest-path "$CRATE_DIR/Cargo.toml" --bin sign_runtime_identity -- "${PIN_ARGS[@]}")"
+  read -r PIN_ED_HEX PIN_ML_SHA < <("$PYTHON_BIN" -c 'import json,sys; d=json.loads(sys.argv[1]); print(d["ed25519_pubkey_hex"], d["mldsa87_pubkey_sha256"])' "$PIN_JSON")
+  export WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX="$PIN_ED_HEX"
+  export WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX="$PIN_ED_HEX"
+  export WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256="$PIN_ML_SHA"
+  export WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256="$PIN_ML_SHA"
+fi
+
 # 1. Core boot module (`webizen_world_bg.wasm`) — strictly `--lib`
 (
   cd "$CRATE_DIR"
@@ -220,6 +247,9 @@ fi
 RECEIPT_ARGS=(--output "$OUTPUT_DIR" --bindgen "$BINDGEN_BIN")
 if [[ "$LOCAL_PREVIEW" -eq 1 ]]; then
   RECEIPT_ARGS+=(--local-preview)
+fi
+if [[ "$IS_CI_OR_GATE" -eq 1 ]]; then
+  RECEIPT_ARGS+=(--gate)
 fi
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
 "$PYTHON_BIN" "$SCRIPT_DIR/receipt.py" "${RECEIPT_ARGS[@]}"

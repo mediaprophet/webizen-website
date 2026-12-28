@@ -196,8 +196,9 @@ pub(crate) fn query_portal_rigging_telemetry(w: &crate::runtime::World) -> Skl2R
         };
         t.palette_tex_dims = [tex_w, tex_h];
         t.active_skl2_joints = portal_joints;
+        // 4 RGBA32F texels per 4x4 bone matrix (256 x 32 / 4 = 2,048 joints; `webgl2_skinning.rs`).
         t.palette_joint_capacity = if tex_w > 0 && tex_h > 0 {
-            (tex_w.saturating_mul(tex_h)) / 2
+            (tex_w.saturating_mul(tex_h)) / 4
         } else if active {
             MAX_SKIN_PALETTE_JOINTS as u32
         } else {

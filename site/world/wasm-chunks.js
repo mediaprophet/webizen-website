@@ -1,18 +1,28 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //
-// Option B multi-chunk WASM boot & lazy loader with pinned-key QECP Ed25519
-// authentication, pre-instantiation WebCrypto SHA-256 verification, zero-TOCTOU
-// Blob-URL JS instantiation, and `window.__webizenWasmChunks` telemetry.
+// Option B multi-chunk WASM boot & lazy loader with build-synced pinned-key QECP
+// Ed25519 authentication, pre-instantiation WebCrypto SHA-256 verification for
+// `.wasm`, `.js`, AND all `./snippets/**/*.js` imports, zero-TOCTOU Blob-URL
+// instantiation, and `window.__webizenWasmChunks` telemetry.
+
+import * as buildSyncedPins from '../pkg/native-world/wasm-chunk-pins.js';
 
 const IDENTITY_PATH = '/pkg/native-world/runtime-identity.q42.yaml';
 const MAX_STATIC_BYTES = 25 * 1024 * 1024;
 const ALLOWED_CHUNKS = new Set(['core', 'gis', 'worker']);
 const ALLOWED_LAZY_CHUNKS = new Set(['gis', 'worker']);
 
-export const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX =
-  '4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe483';
-export const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 =
-  '16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334';
+export const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX = String(
+  buildSyncedPins.TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX
+    || '4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe483',
+).trim().toLowerCase();
+export const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 = String(
+  buildSyncedPins.TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256
+    || '16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334',
+).trim().toLowerCase();
+export const ACTIVE_KEY_CUSTODY_MODE = String(
+  buildSyncedPins.KEY_CUSTODY_MODE || 'local-dev-deterministic',
+);
 
 const QECP_CTX_RUNTIME_IDENTITY = 'webizen-qecp-v1:runtime-identity';
 const ED25519_PK_LEN = 32;
@@ -29,9 +39,11 @@ const telemetryState = {
   loaded_chunks: [],
   verified_digests: {},
   verified_js_digests: {},
+  verified_snippet_digests: {},
   boot_core_bytes: 0,
   chunk_sizes: {},
   qecp_ed25519_verified: false,
+  key_custody_mode: ACTIVE_KEY_CUSTODY_MODE,
   pinned_ed25519_pubkey_hex: TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
   pinned_mldsa87_pubkey_sha256: TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
 };
@@ -97,10 +109,6 @@ function splitYamlKeyValue(text) {
   return null;
 }
 
-/**
- * Full YAML 1.2 subset parser matching `receipt.py`'s `_to_yaml()` output so the
- * exact unsigned canonical JSON preimage can be reconstructed and verified via Ed25519.
- */
 export function parseYaml12Document(yamlText) {
   if (typeof yamlText !== 'string' || yamlText.trim().length === 0) {
     throw new Error('Empty runtime-identity.q42.yaml payload (fail-closed)');
@@ -245,8 +253,7 @@ function sortJsonValue(value) {
 }
 
 function canonicalJsonBytes(value) {
-  const encoder = new TextEncoder();
-  return encoder.encode(JSON.stringify(sortJsonValue(value)));
+  return new TextEncoder().encode(JSON.stringify(sortJsonValue(value)));
 }
 
 function getSubtleCrypto() {
@@ -258,8 +265,7 @@ function getSubtleCrypto() {
 }
 
 async function sha256BytesWebCrypto(bytes) {
-  const subtle = getSubtleCrypto();
-  return new Uint8Array(await subtle.digest('SHA-256', bytes));
+  return new Uint8Array(await getSubtleCrypto().digest('SHA-256', bytes));
 }
 
 async function sha256HexWebCrypto(bytes) {
@@ -267,9 +273,9 @@ async function sha256HexWebCrypto(bytes) {
 }
 
 /**
- * Cryptographically verify the QECP runtime-identity envelope against the pinned
- * Ed25519 public key AND pinned ML-DSA-87 public key SHA-256 BEFORE trusting ANY
- * chunk hash. Fails closed on unsigned, `"fake-none"`, wrong key, or tampered payloads.
+ * Cryptographically verify the QECP runtime-identity envelope against the build-synced
+ * pinned Ed25519 public key AND pinned ML-DSA-87 public key SHA-256 BEFORE trusting ANY
+ * chunk or snippet hash. Fails closed on unsigned, `"fake-none"`, wrong key, or tamper.
  */
 export async function verifyRuntimeIdentitySignature(doc, pins = {}) {
   const trustedEdHex = (pins.ed25519PubkeyHex || TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX).toLowerCase();
@@ -343,10 +349,6 @@ export async function verifyRuntimeIdentitySignature(doc, pins = {}) {
   return true;
 }
 
-/**
- * Parse `runtime-identity.q42.yaml` into a normalized multi-chunk manifest structure
- * (preserving the full parsed document so `verifyRuntimeIdentitySignature` can authenticate it).
- */
 export function parseRuntimeIdentityYaml(yamlText) {
   const doc = parseYaml12Document(yamlText);
   if (!doc || typeof doc !== 'object' || doc.schema !== 'webizen.native-runtime-identity/v1') {
@@ -381,6 +383,22 @@ export function parseRuntimeIdentityYaml(yamlText) {
     if (!Number.isFinite(rawBytes) || rawBytes <= 0 || rawBytes >= MAX_STATIC_BYTES) {
       throw new Error(`Chunk '${name}' byte size ${rawBytes} violates static cap`);
     }
+    const snippets = {};
+    if (entry.snippets && typeof entry.snippets === 'object') {
+      for (const [relPath, meta] of Object.entries(entry.snippets)) {
+        if (!relPath.startsWith('./snippets/') || relPath.includes('..') || !relPath.endsWith('.js')) {
+          throw new Error(`Chunk '${name}' has invalid snippet path '${relPath}'`);
+        }
+        const sBytes = Number(meta && meta.raw_bytes);
+        if (!Number.isFinite(sBytes) || sBytes <= 0 || sBytes >= MAX_STATIC_BYTES) {
+          throw new Error(`Chunk '${name}' snippet '${relPath}' byte size ${sBytes} violates cap`);
+        }
+        snippets[relPath] = {
+          raw_bytes: sBytes,
+          sha256: assertValidSha256Hex(meta && meta.sha256, `wasm_chunks.${name}.snippets.${relPath}`),
+        };
+      }
+    }
     normalizedChunks[name] = {
       name,
       wasm_url: wasmUrl,
@@ -390,6 +408,7 @@ export function parseRuntimeIdentityYaml(yamlText) {
       sha256: assertValidSha256Hex(entry.sha256, `wasm_chunks.${name}.sha256`),
       js_sha256: assertValidSha256Hex(entry.js_sha256, `wasm_chunks.${name}.js_sha256`),
       load_mode: String(entry.load_mode || (name === 'core' ? 'eager-boot' : 'lazy-on-demand')),
+      snippets,
     };
   }
   for (const required of ['core', 'gis', 'worker']) {
@@ -400,6 +419,7 @@ export function parseRuntimeIdentityYaml(yamlText) {
 
   return {
     schema: doc.schema,
+    key_custody_mode: String(doc.key_custody_mode || ACTIVE_KEY_CUSTODY_MODE),
     wasm: {
       url: String(wasm.url || '/pkg/native-world/webizen_world_bg.wasm'),
       bytes: coreBytes,
@@ -414,6 +434,7 @@ export function parseRuntimeIdentityYaml(yamlText) {
 function recordTelemetryFromManifest(manifest) {
   telemetryState.boot_core_bytes = manifest.wasm.bytes;
   telemetryState.qecp_ed25519_verified = true;
+  telemetryState.key_custody_mode = manifest.key_custody_mode || ACTIVE_KEY_CUSTODY_MODE;
   const sizes = {};
   for (const [name, entry] of Object.entries(manifest.wasm_chunks)) {
     sizes[name] = {
@@ -450,29 +471,81 @@ export async function loadRuntimeChunkManifest(identityUrl = IDENTITY_PATH, pins
   return manifestPromise;
 }
 
-function rewriteVerifiedRelativeImports(jsBuf, jsUrl) {
-  const baseHref = typeof globalThis !== 'undefined' && globalThis.location && globalThis.location.href
-    ? new URL(jsUrl, globalThis.location.href).href
-    : null;
-  if (!baseHref) {
-    return jsBuf;
-  }
+const RELATIVE_IMPORT_RE = /(\b(?:from|import)\s*)(["'])(\.\.?\/[^"']+)\2/g;
+
+/**
+ * Fetch, verify `raw_bytes` + WebCrypto `SHA-256` against the QECP-signed
+ * `entry.snippets` table, create ephemeral verified `Blob` URLs for every
+ * `./snippets/...` import inside `jsBuf`, and rewrite specifiers so ZERO
+ * unhashed snippet JS is ever fetched or executed.
+ */
+export async function rewriteVerifiedRelativeImports(jsBuf, entry) {
   const text = new TextDecoder('utf-8', { fatal: true }).decode(jsBuf);
-  if (!text.includes('./') && !text.includes('../')) {
-    return jsBuf;
+  const uniqueSpecs = new Set();
+  for (const match of text.matchAll(RELATIVE_IMPORT_RE)) {
+    uniqueSpecs.add(match[3]);
   }
-  return text.replace(
-    /(\b(?:from|import)\s*)(["'])(\.\.?\/[^"']+)\2/g,
-    (_m, prefix, quote, relSpec) => `${prefix}${quote}${new URL(relSpec, baseHref).href}${quote}`,
-  );
+  if (uniqueSpecs.size === 0) {
+    return { payload: jsBuf, blobUrls: [] };
+  }
+
+  const pkgDir = entry.js_url.slice(0, entry.js_url.lastIndexOf('/') + 1);
+  const specToBlobUrl = new Map();
+  const blobUrls = [];
+
+  try {
+    for (const relSpec of uniqueSpecs) {
+      if (!relSpec.startsWith('./snippets/') || relSpec.includes('..') || !relSpec.endsWith('.js')) {
+        throw new Error(`Refused unexpected relative JS import '${relSpec}' in chunk '${entry.name}' (fail-closed)`);
+      }
+      const snipMeta = entry.snippets && entry.snippets[relSpec];
+      if (!snipMeta) {
+        throw new Error(
+          `Relative snippet '${relSpec}' in chunk '${entry.name}' missing from signed wasm_chunks.${entry.name}.snippets (fail-closed)`,
+        );
+      }
+      const snipPath = `${pkgDir}${relSpec.slice(2)}`;
+      const snipUrl = `${resolveSameOriginUrl(snipPath)}?v=${snipMeta.sha256.slice(0, 12)}`;
+      const snipResp = await fetch(snipUrl, { credentials: 'same-origin' });
+      if (!snipResp.ok) {
+        throw new Error(`HTTP ${snipResp.status} downloading snippet '${relSpec}' from ${snipUrl}`);
+      }
+      const snipBytes = await snipResp.arrayBuffer();
+      if (snipBytes.byteLength !== snipMeta.raw_bytes || snipBytes.byteLength >= MAX_STATIC_BYTES) {
+        throw new Error(
+          `Snippet '${relSpec}' byte length mismatch (expected ${snipMeta.raw_bytes}, got ${snipBytes.byteLength}; fail-closed)`,
+        );
+      }
+      const actualSnipSha = await sha256HexWebCrypto(snipBytes);
+      if (actualSnipSha !== snipMeta.sha256) {
+        throw new Error(
+          `Snippet '${relSpec}' SHA-256 mismatch (expected ${snipMeta.sha256}, got ${actualSnipSha}; fail-closed)`,
+        );
+      }
+      const snipBlobUrl = URL.createObjectURL(new Blob([snipBytes], { type: 'text/javascript' }));
+      blobUrls.push(snipBlobUrl);
+      specToBlobUrl.set(relSpec, snipBlobUrl);
+      telemetryState.verified_snippet_digests[relSpec] = actualSnipSha;
+    }
+  } catch (err) {
+    for (const u of blobUrls) URL.revokeObjectURL(u);
+    throw err;
+  }
+
+  const rewritten = text.replace(RELATIVE_IMPORT_RE, (full, prefix, quote, relSpec) => {
+    const mapped = specToBlobUrl.get(relSpec);
+    return mapped ? `${prefix}${quote}${mapped}${quote}` : full;
+  });
+  return { payload: rewritten, blobUrls };
 }
 
 /**
  * Single-fetch, zero-TOCTOU verification & instantiation for any chunk (`core`, `gis`, `worker`):
  * (a) fetch `.wasm` once, assert exact `raw_bytes` + WebCrypto SHA-256 === `entry.sha256`;
  * (b) fetch `.js` glue once, assert WebCrypto SHA-256 === `entry.js_sha256` (no bypass);
- * (c) import verified `.js` buffer via ephemeral `Blob` URL (revoked immediately in `finally`);
- * (d) pass already-verified `wasmBytes` (`ArrayBuffer`) into `init({ module_or_path: wasmBytes })`.
+ * (c) verify all `./snippets/...` imports against `entry.snippets`, bind via ephemeral `Blob` URLs;
+ * (d) import verified `.js` buffer via ephemeral `Blob` URL (revoking all Blob URLs in `finally`);
+ * (e) pass already-verified `wasmBytes` (`ArrayBuffer`) into `init({ module_or_path: wasmBytes })`.
  */
 async function fetchVerifyAndInstantiateChunk(name, options = {}) {
   if (!ALLOWED_CHUNKS.has(name)) {
@@ -532,19 +605,20 @@ async function fetchVerifyAndInstantiateChunk(name, options = {}) {
       );
     }
 
-    const blobPayload = rewriteVerifiedRelativeImports(jsBytes, resolveSameOriginUrl(entry.js_url));
-    const blobUrl = URL.createObjectURL(new Blob([blobPayload], { type: 'text/javascript' }));
+    const { payload: blobPayload, blobUrls: snippetBlobUrls } =
+      await rewriteVerifiedRelativeImports(jsBytes, entry);
+    const mainBlobUrl = URL.createObjectURL(new Blob([blobPayload], { type: 'text/javascript' }));
     let jsModule;
     try {
-      jsModule = await import(blobUrl);
+      jsModule = await import(mainBlobUrl);
     } finally {
-      URL.revokeObjectURL(blobUrl);
+      URL.revokeObjectURL(mainBlobUrl);
+      for (const u of snippetBlobUrls) URL.revokeObjectURL(u);
     }
     if (typeof jsModule.default !== 'function') {
       throw new Error(`WASM chunk '${name}' verified JS loader missing default init export`);
     }
 
-    // Record verified digest BEFORE init runs so Rust boot sees zero-TOCTOU pre-verified state
     if (!telemetryState.loaded_chunks.includes(name)) {
       telemetryState.loaded_chunks.push(name);
     }
@@ -565,19 +639,10 @@ async function fetchVerifyAndInstantiateChunk(name, options = {}) {
   return task;
 }
 
-/**
- * Primary HTML entrypoint boot function: verifies pinned QECP runtime-identity,
- * pre-verifies `webizen_world_bg.wasm` + `webizen_world.js` BEFORE instantiation,
- * and publishes `window.__webizenWasmChunks` telemetry immediately at boot.
- */
 export async function bootVerifiedCore(options = {}) {
   return fetchVerifyAndInstantiateChunk('core', options);
 }
 
-/**
- * Lazily fetch, verify SHA-256 (WASM + JS, zero TOCTOU) BEFORE instantiation,
- * and cache a lazy chunk (`"gis"` or `"worker"`).
- */
 export async function loadWasmChunk(chunkName, options = {}) {
   const name = String(chunkName || '').trim().toLowerCase();
   if (!ALLOWED_LAZY_CHUNKS.has(name)) {
@@ -607,9 +672,11 @@ export function getWasmChunkTelemetry() {
     loaded_chunks: [...telemetryState.loaded_chunks],
     verified_digests: { ...telemetryState.verified_digests },
     verified_js_digests: { ...telemetryState.verified_js_digests },
+    verified_snippet_digests: { ...telemetryState.verified_snippet_digests },
     boot_core_bytes: telemetryState.boot_core_bytes,
     chunk_sizes: { ...telemetryState.chunk_sizes },
     qecp_ed25519_verified: telemetryState.qecp_ed25519_verified,
+    key_custody_mode: telemetryState.key_custody_mode,
   };
 }
 
@@ -642,6 +709,9 @@ const globalApi = {
   get verified_js_digests() {
     return { ...telemetryState.verified_js_digests };
   },
+  get verified_snippet_digests() {
+    return { ...telemetryState.verified_snippet_digests };
+  },
   get boot_core_bytes() {
     return telemetryState.boot_core_bytes;
   },
@@ -650,6 +720,9 @@ const globalApi = {
   },
   get qecp_ed25519_verified() {
     return telemetryState.qecp_ed25519_verified;
+  },
+  get key_custody_mode() {
+    return telemetryState.key_custody_mode;
   },
   hasChunk: (name) => instantiatedChunks.has(String(name || '').toLowerCase()),
   bootVerifiedCore,

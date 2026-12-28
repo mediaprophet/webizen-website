@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Live production `PlenumWorld` singleton and async `catchment-600m.m64` streamer (`WP-39`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::clock::ScenarioBranch;
 use super::earth_strata::FourStratumSample;
@@ -16,8 +15,9 @@ pub const CATCHMENT_600M_PRIMARY_PATH: &str =
     "/intenteco/cotter-bend-terrain/dist/catchment-600m.m64";
 pub const CATCHMENT_600M_VARIANT_PATH: &str =
     "/intenteco/cotter-bend-terrain/dist/variants/catchment-600m.m64";
-pub const CATCHMENT_600M_GITHUB_RAW_URL: &str =
-    "https://raw.githubusercontent.com/intenteco/cotter-bend-terrain/main/dist/catchment-600m.m64";
+/// Legacy re-export alias retained for API compatibility; resolves strictly via federated
+/// `SignedMirrorDirectory` instead of hardcoded GitHub raw URLs (`REQ-DECENT-01`).
+pub const CATCHMENT_600M_GITHUB_RAW_URL: &str = CATCHMENT_600M_PRIMARY_PATH;
 
 struct LivePlenumSingleton {
     plenum: PlenumWorld,
@@ -179,17 +179,25 @@ pub fn ensure_catchment_m64_streamed() {
         }
 
         if let Some(win) = web_sys::window() {
-            for url in crate::runtime::http_fetch::candidate_fetch_urls(CATCHMENT_600M_PRIMARY_PATH)
-                .into_iter()
-                .chain(core::iter::once(CATCHMENT_600M_GITHUB_RAW_URL.to_string()))
-            {
+            let local_dev = crate::runtime::http_fetch::is_local_dev_host();
+            let mut cands = crate::runtime::federation::resolve_federated_candidates(
+                CATCHMENT_600M_PRIMARY_PATH,
+                &[],
+                true,
+            );
+            if local_dev {
+                cands.retain(|(_, u)| u.starts_with('/'));
+            }
+            for (mirror_id, url) in cands {
                 let Ok(resp_val) = wasm_bindgen_futures::JsFuture::from(win.fetch_with_str(&url)).await else {
+                    crate::runtime::federation::mark_federated_mirror_degraded(&mirror_id);
                     continue;
                 };
                 let Ok(resp) = resp_val.dyn_into::<web_sys::Response>() else {
                     continue;
                 };
                 if !resp.ok() {
+                    crate::runtime::federation::mark_federated_mirror_degraded(&mirror_id);
                     continue;
                 }
                 let Ok(ab_promise) = resp.array_buffer() else {

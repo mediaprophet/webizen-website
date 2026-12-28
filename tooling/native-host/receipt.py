@@ -58,6 +58,15 @@ if a.local_preview and is_ci_or_gate:
     print("ERROR: --local-preview is forbidden for CI, gate, and release receipts (GATE-08).", file=sys.stderr)
     raise SystemExit(2)
 
+has_secret_seed = bool(os.environ.get("WEBIZEN_QECP_SIGNING_SEED", "").strip())
+if is_ci_or_gate and not has_secret_seed:
+    print(
+        "ERROR: WEBIZEN_QECP_SIGNING_SEED is required on CI/release gates (deterministic local-dev key forbidden; fail-closed).",
+        file=sys.stderr,
+    )
+    raise SystemExit(2)
+key_custody_mode = "ci-secret-seed" if has_secret_seed else "local-dev-deterministic"
+
 WASM_CHUNK_SPECS = [
     ("core", "webizen_world", "eager-boot"),
     ("gis", "webizen_gis", "lazy-on-demand"),
@@ -121,6 +130,28 @@ for chunk_key, out_name, load_mode in WASM_CHUNK_SPECS:
         "js_sha256": chunk_artifacts[".js"]["sha256"],
         "load_mode": load_mode,
     }
+
+snippets_dir = a.output / "snippets"
+core_snippets = {}
+if snippets_dir.is_dir():
+    for sp in sorted(snippets_dir.rglob("*.js"), key=lambda p: p.relative_to(a.output).as_posix()):
+        if not sp.is_file():
+            continue
+        raw_bytes = sp.read_bytes()
+        size = len(raw_bytes)
+        if size >= MAX_STATIC_BYTES:
+            print(
+                f"ERROR: snippet artifact {rel_posix(sp)} ({size} B) exceeds < 25 MiB limit",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+        rel_out = sp.relative_to(a.output).as_posix()
+        digest = hashlib.sha256(raw_bytes).hexdigest()
+        rec = {"path": rel_posix(sp), "bytes": size, "sha256": digest}
+        files.append(rec)
+        files_by_name[rel_out] = rec
+        core_snippets[f"./{rel_out}"] = {"raw_bytes": size, "sha256": digest}
+wasm_chunks["core"]["snippets"] = core_snippets
 
 for static_path in sorted((ROOT / "site").rglob("*")):
     if static_path.is_file() and static_path.stat().st_size >= MAX_STATIC_BYTES:
@@ -206,7 +237,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "e4d5572c6f6a79a8af5b9fda8ece80cfcd2e4c6b"
+    "WEBIZEN_ETALON_REV", "6358af57561512fda0751884d4e95d0b9f7b27ee"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(
@@ -307,6 +338,7 @@ identity = {
     "@type": ["HypermediaDocument", "webizen:NativeRuntimeIdentity"],
     "schema": "webizen.native-runtime-identity/v1",
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
+    "key_custody_mode": key_custody_mode,
     "wasm": {
         "url": "/pkg/native-world/webizen_world_bg.wasm",
         "bytes": files_by_name["webizen_world_bg.wasm"]["bytes"],
@@ -376,16 +408,19 @@ def _sign_identity_with_qecp(doc: dict) -> dict:
         for k, v in os.environ.items()
         if k not in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_TARGET_DIR")
     }
+    cmd = [
+        "cargo",
+        "run",
+        "--quiet",
+        "--manifest-path",
+        str(ROOT / "native/world-host/Cargo.toml"),
+        "--bin",
+        "sign_runtime_identity",
+    ]
+    if is_ci_or_gate:
+        cmd.extend(["--", "--gate"])
     proc = subprocess.run(
-        [
-            "cargo",
-            "run",
-            "--quiet",
-            "--manifest-path",
-            str(ROOT / "native/world-host/Cargo.toml"),
-            "--bin",
-            "sign_runtime_identity",
-        ],
+        cmd,
         input=payload,
         text=True,
         capture_output=True,
@@ -412,7 +447,31 @@ def _sign_identity_with_qecp(doc: dict) -> dict:
     return signed
 
 
+def _write_wasm_chunk_pins_js(out_dir: Path, signed_identity: dict) -> Path:
+    pk_hex = signed_identity["qecp_signature"]["public_key_hex"].strip().lower()
+    pk_bytes = bytes.fromhex(pk_hex)
+    if len(pk_bytes) <= 32:
+        print("ERROR: invalid QECP combined public key length", file=sys.stderr)
+        raise SystemExit(1)
+    ed_hex = pk_bytes[:32].hex()
+    ml_sha = hashlib.sha256(pk_bytes[32:]).hexdigest()
+    custody = signed_identity.get("key_custody_mode", "local-dev-deterministic")
+    pins_path = out_dir / "wasm-chunk-pins.js"
+    pins_path.write_text(
+        "// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0\n"
+        "// Auto-generated build-synced QECP runtime-identity trust anchors emitted by\n"
+        "// `tooling/native-host/receipt.py`. Matches compile-time Rust pins baked into\n"
+        "// `webizen_world_bg.wasm`.\n\n"
+        f"export const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX =\n  '{ed_hex}';\n"
+        f"export const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 =\n  '{ml_sha}';\n"
+        f"export const KEY_CUSTODY_MODE = '{custody}';\n",
+        encoding="utf-8",
+    )
+    return pins_path
+
+
 identity = _sign_identity_with_qecp(identity)
+pins_js_path = _write_wasm_chunk_pins_js(a.output, identity)
 
 stale_json = a.output / "runtime-identity.json"
 if stale_json.exists():
@@ -426,6 +485,7 @@ if a.local_preview:
             {
                 "wasm_bytes": files_by_name["webizen_world_bg.wasm"]["bytes"],
                 "wasm_sha256": files_by_name["webizen_world_bg.wasm"]["sha256"],
+                "key_custody_mode": key_custody_mode,
                 "wasm_chunks": {
                     k: {
                         "raw_bytes": v["raw_bytes"],
@@ -456,6 +516,7 @@ result = {
     "binding_generator_sha256": sha(a.bindgen),
     "source_files": sources,
     "cargo_lock_sha256": sha(ROOT / "native/world-host/Cargo.lock"),
+    "key_custody_mode": key_custody_mode,
     "native_renderer": "QualiaPortal / PortalGpu / Etalon",
     "controller": "Rust/WASM",
     "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -463,6 +524,7 @@ result = {
     "authored_javascript_world_logic": False,
     "outputs": files,
     "wasm_chunks": wasm_chunks,
+    "pins_js": rel_posix(pins_js_path),
     "runtime_visual_acceptance": "pending browser QA",
     "runtime_identity": identity,
 }
@@ -477,9 +539,11 @@ if os.environ.get("WEBIZEN_ARCHIVE_QUALIFIED") == "1":
     if not bundle.exists():
         with tempfile.TemporaryDirectory(prefix=".preparing-", dir=qualified) as scratch:
             prepared = Path(scratch)
-            bundle_files = list(files_by_name.keys()) + ["runtime-identity.q42.yaml"]
+            bundle_files = list(files_by_name.keys()) + ["runtime-identity.q42.yaml", "wasm-chunk-pins.js"]
             for name in bundle_files:
-                shutil.copy2(a.output / name, prepared / name)
+                dst = prepared / name
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(a.output / name, dst)
             for name, rec in files_by_name.items():
                 assert sha(prepared / name) == rec["sha256"], f"Bundle checksum mismatch for {name}"
             os.rename(prepared, bundle)
@@ -501,6 +565,7 @@ print(
             "wasm_bytes": files_by_name["webizen_world_bg.wasm"]["bytes"],
             "wasm_sha256": files_by_name["webizen_world_bg.wasm"]["sha256"],
             "generated_loader": files_by_name["webizen_world.js"]["path"],
+            "key_custody_mode": key_custody_mode,
             "wasm_chunks": {
                 k: {
                     "raw_bytes": v["raw_bytes"],

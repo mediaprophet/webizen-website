@@ -20,6 +20,7 @@ struct AnatomyPeelRuntime {
     applied_to_portal: bool,
     portal_cutaway_opacity: f32,
     hook_installed: bool,
+    cached_hero_placements: Vec<super::super::instances::Placement>,
 }
 
 impl Default for AnatomyPeelRuntime {
@@ -31,6 +32,7 @@ impl Default for AnatomyPeelRuntime {
             applied_to_portal: false,
             portal_cutaway_opacity: 1.0,
             hook_installed: false,
+            cached_hero_placements: Vec::new(),
         }
     }
 }
@@ -61,13 +63,25 @@ fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is
     w.portal.set_tensor_projection_enabled(peel < 0.99 || super::super::locomotion::rhizosphere_xray_active());
     html_class(peel < 0.99, "anatomy-xray");
 
-    // Hide peeled outer anatomical/integument layers cleanly when peeling deeper than 0.85.
+    // Cache outer integument placements before hiding at `peel < 0.85` and restore when `>= 0.85` (`MINOR #3`).
     let hide_outer_integument = !is_botanical && peel < 0.85 && scale_u8 >= 2;
     let mut dirty = false;
     for asset in &mut w.scene.assets {
-        if hide_outer_integument && asset.id == "humancentrichealth-adult-male-hero" && !asset.placements.is_empty() {
+        if asset.id != "humancentrichealth-adult-male-hero" {
+            continue;
+        }
+        if hide_outer_integument && !asset.placements.is_empty() {
+            ANATOMY_PEEL.with(|p| {
+                p.borrow_mut().cached_hero_placements = asset.placements.clone();
+            });
             asset.placements.clear();
             dirty = true;
+        } else if !hide_outer_integument && asset.placements.is_empty() {
+            let restored = ANATOMY_PEEL.with(|p| p.borrow().cached_hero_placements.clone());
+            if !restored.is_empty() {
+                asset.placements = restored;
+                dirty = true;
+            }
         }
     }
     if dirty {

@@ -1,38 +1,56 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 
 use wasm_bindgen::JsValue;
 
 use super::super::macros::{self, DEFAULT_HITCH_RADIUS_M};
 use super::super::ocs_frames::ScaleRegime;
-use super::core::LocomotionCore;
+use super::core::{LocomotionCore, LocomotionMirror};
 use super::effects::sync_locomotion_receipt;
 use super::terrain::safe_walk_ground_height;
 use super::types::{wrap_yaw_pi, ExplorerPosture, MovementMode, EYE_HEIGHT_M};
 
 thread_local! {
     pub(super) static ENGINE: RefCell<LocomotionCore> = RefCell::new(LocomotionCore::new());
+    static MIRROR: Cell<LocomotionMirror> = Cell::new(LocomotionMirror::default());
+}
+
+#[inline]
+pub(super) fn sync_mirror(core: &LocomotionCore) {
+    MIRROR.with(|m| m.set(LocomotionMirror::from_core(core)));
+}
+
+#[inline]
+fn read_mirror() -> LocomotionMirror {
+    ENGINE.with(|e| match e.try_borrow() {
+        Ok(core) => {
+            let snap = LocomotionMirror::from_core(&core);
+            MIRROR.with(|m| m.set(snap));
+            snap
+        }
+        Err(_) => MIRROR.with(Cell::get),
+    })
 }
 
 pub fn current_mode() -> MovementMode {
-    ENGINE.with(|e| e.borrow().mode)
+    read_mirror().mode
 }
 
 pub fn rhizosphere_xray_active() -> bool {
-    ENGINE.with(|e| e.borrow().rhizosphere_xray)
+    read_mirror().rhizosphere_xray
 }
 
 pub fn anatomy_xray_active() -> bool {
-    ENGINE.with(|e| e.borrow().anatomy_xray)
+    read_mirror().anatomy_xray
 }
 
 pub fn third_person_active() -> bool {
-    ENGINE.with(|e| e.borrow().third_person)
+    read_mirror().third_person
 }
 
 pub fn active_walk_zoom() -> f32 {
-    ENGINE.with(|e| e.borrow().walk_zoom)
+    read_mirror().walk_zoom
 }
 
 /// Place the on-foot explorer at an exact world coordinate (e.g. beside the car door on exit).
@@ -58,6 +76,7 @@ pub fn place_walker_at(w: &mut super::super::World, x: f64, y: f64, z: f64, yaw:
         w.camera.target = core.eye_target();
         w.goal = w.camera.clone();
         core.last_camera_target = w.camera.target;
+        sync_mirror(&core);
     });
     let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
     let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
@@ -68,49 +87,50 @@ pub fn place_walker_at(w: &mut super::super::World, x: f64, y: f64, z: f64, yaw:
 }
 
 pub fn walker_pose() -> ([f64; 3], f32, f64, bool) {
-    ENGINE.with(|e| {
-        let core = e.borrow();
-        (core.pos, core.yaw, core.last_speed_mps, core.keys_sprint)
-    })
+    let m = read_mirror();
+    (m.pos, m.yaw, m.last_speed_mps, m.keys_sprint)
 }
 
 pub fn walker_full_state() -> ([f64; 3], f32, f64, bool, bool, ExplorerPosture, [f64; 2]) {
-    ENGINE.with(|e| {
-        let core = e.borrow();
-        (
-            core.pos,
-            core.yaw,
-            core.last_speed_mps,
-            core.keys_sprint,
-            core.grounded,
-            core.posture,
-            core.last_move_dir,
-        )
-    })
+    let m = read_mirror();
+    (
+        m.pos,
+        m.yaw,
+        m.last_speed_mps,
+        m.keys_sprint,
+        m.grounded,
+        m.posture,
+        m.last_move_dir,
+    )
 }
 
 pub fn current_regime() -> ScaleRegime {
-    ENGINE.with(|e| e.borrow().regime)
+    read_mirror().regime
 }
 
 pub fn with_core_mut<R>(f: impl FnOnce(&mut LocomotionCore) -> R) -> R {
-    ENGINE.with(|e| f(&mut e.borrow_mut()))
+    ENGINE.with(|e| {
+        let mut core = e.borrow_mut();
+        let res = f(&mut core);
+        sync_mirror(&core);
+        res
+    })
 }
 
 pub fn set_posture(posture: ExplorerPosture) {
-    ENGINE.with(|e| e.borrow_mut().set_posture(posture));
+    with_core_mut(|core| core.set_posture(posture));
 }
 
 pub fn toggle_crouch() -> ExplorerPosture {
-    ENGINE.with(|e| e.borrow_mut().toggle_crouch())
+    with_core_mut(LocomotionCore::toggle_crouch)
 }
 
 pub fn toggle_sit() -> ExplorerPosture {
-    ENGINE.with(|e| e.borrow_mut().toggle_sit())
+    with_core_mut(LocomotionCore::toggle_sit)
 }
 
 pub fn trigger_jump() {
-    ENGINE.with(|e| e.borrow_mut().trigger_hop());
+    with_core_mut(LocomotionCore::trigger_hop);
 }
 
 pub fn ensure_walk_mode(w: &mut super::super::World) {
@@ -154,6 +174,7 @@ pub fn set_mode(w: &mut super::super::World, next: MovementMode) -> Result<bool,
                 core.last_camera_target = w.camera.target;
             }
         }
+        sync_mirror(&core);
         changed
     });
     if changed {
@@ -201,6 +222,7 @@ pub fn set_perspective(w: &mut super::super::World, third_person: bool) -> bool 
         if matches!(core.mode, MovementMode::WalkExplore | MovementMode::FlyGlide) {
             core.last_camera_target = t;
         }
+        sync_mirror(&core);
         (active, core.active_zoom(), t, core.mode)
     });
     if let Some((from_eye, from_quat)) = prior_pose {
@@ -235,8 +257,8 @@ pub fn toggle_anatomy_xray(w: &mut super::super::World) -> bool {
 }
 
 pub fn set_anatomy_xray(w: &mut super::super::World, active: bool) -> bool {
-    ENGINE.with(|e| {
-        e.borrow_mut().set_anatomy_xray(active);
+    with_core_mut(|core| {
+        core.set_anatomy_xray(active);
     });
     sync_locomotion_receipt(w);
     let msg = if active {
@@ -254,12 +276,12 @@ pub fn toggle_rhizosphere_xray(w: &mut super::super::World) -> bool {
 }
 
 pub fn set_rhizosphere_xray(w: &mut super::super::World, active: bool) -> bool {
-    ENGINE.with(|e| {
-        e.borrow_mut().rhizosphere_xray = active;
+    with_core_mut(|core| {
+        core.rhizosphere_xray = active;
     });
     let _ = w
         .portal
-        .set_ground_cutaway_opacity(if active { 0.34 } else { 1.0 });
+        .set_ground_cutaway_opacity(if active { 0.28 } else { 1.0 });
     sync_locomotion_receipt(w);
     super::super::ui::sync_mode_ui(current_mode(), active);
     let msg = if active {

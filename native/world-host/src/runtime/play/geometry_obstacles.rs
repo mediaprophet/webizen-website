@@ -216,12 +216,9 @@ pub(super) fn slide_outside_dynamic_obstacles(
 ) -> webizen_kinematics::collision_slide::SlideResult {
     use etalon_sim::ColliderShape3D;
 
-    let (eff_vx, eff_vz) = if vx.abs() < 1e-5 && vz.abs() < 1e-5 {
-        let (_, _, spd, _, _, _, dir) = super::super::locomotion::walker_full_state();
-        (dir[0] * spd, dir[1] * spd)
-    } else {
-        (vx, vz)
-    };
+    // Use caller-supplied velocity directly — NEVER re-borrow `locomotion::ENGINE` here because
+    // callers such as `ewm_tick.rs` invoke `slide_outside_dynamic_obstacles` inside `with_core_mut`.
+    let (eff_vx, eff_vz) = (vx, vz);
 
     let mut hulls: Vec<(ColliderShape3D, [f32; 3], [f32; 4])> = Vec::with_capacity(4);
     if include_trailer && rig.trailer_present {

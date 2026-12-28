@@ -56,7 +56,9 @@ pub(super) fn update_riparian_water_wakes(w: &mut super::super::World) -> Result
     }
 
     ENGINE.with(|e| {
-        let core = e.borrow();
+        let Ok(core) = e.try_borrow() else {
+            return;
+        };
         if core.regime == ScaleRegime::LocalEnu {
             let (px, pz) = (core.pos[0], core.pos[2]);
             let river_dist = (px - catchment_river_x(pz)).abs();
@@ -93,7 +95,9 @@ pub(super) fn update_riparian_water_wakes(w: &mut super::super::World) -> Result
 
 pub(super) fn sync_locomotion_receipt(w: &mut super::super::World) {
     ENGINE.with(|e| {
-        let core = e.borrow();
+        let Ok(core) = e.try_borrow() else {
+            return;
+        };
         let ground = core.ground_y();
         let alt = core.altitude_m();
         w.receipt["movement_mode"] = json!(core.mode.as_str());

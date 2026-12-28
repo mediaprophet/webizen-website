@@ -22,21 +22,27 @@ const DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256: &str =
     "16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334";
 
 /// Pinned Ed25519 public key (32 bytes hex) trusted to sign `runtime-identity.q42.yaml`.
-/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` may override at compile time via
-/// `WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX`.
+/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` inject the synchronized pin at
+/// compile time via `WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX` (or `*_PK_HEX`).
 pub const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX: &str =
-    match option_env!("WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX") {
+    match option_env!("WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX") {
         Some(v) => v,
-        None => DEFAULT_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
+        None => match option_env!("WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX") {
+            Some(v) => v,
+            None => DEFAULT_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
+        },
     };
 
 /// Pinned SHA-256 digest (hex) of the 2592-byte ML-DSA-87 public key trusted for `runtime-identity.q42.yaml`.
-/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` may override at compile time via
-/// `WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256`.
+/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` inject the synchronized pin at
+/// compile time via `WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256` (or `*_PK_SHA256`).
 pub const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256: &str =
-    match option_env!("WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256") {
+    match option_env!("WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256") {
         Some(v) => v,
-        None => DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
+        None => match option_env!("WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256") {
+            Some(v) => v,
+            None => DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
+        },
     };
 
 fn ct_eq_ascii_hex(a: &str, b: &str) -> bool {

@@ -380,13 +380,45 @@ function verifyRealmsCleanupAndPagesCap(bump) {
     const txt = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.ok(!emptyShaRe.test(txt), `Empty sha256 bypass remained in ${rel}`);
   }
-  for (const rel of [
-    "native/world-host/src/runtime/http_fetch.rs",
-    "native/world-host/src/runtime/stream/cache.rs",
-  ]) {
-    const txt = fs.readFileSync(path.join(ROOT, rel), "utf8");
-    assert.ok(!txt.includes("raw.githubusercontent.com"), `Hardcoded raw.githubusercontent.com remained in ${rel}`);
+  // Scan ALL non-test .rs files under native/world-host/src/runtime/ for raw.githubusercontent.com
+  // outbound fetch/rewrite leaks (only read-only inbound URL validators / static history fallback plates
+  // outside SOTA-14A scope are explicitly enumerated).
+  const ALLOWED_INBOUND_VALIDATOR_FILES = new Set([
+    "native/world-host/src/runtime/admission/url.rs",
+    "native/world-host/src/runtime/history_dossier/fallback_exhibits.rs",
+    "native/world-host/src/runtime/instruments/species/vocalization.rs",
+  ]);
+  function walkRuntimeRs(dir, acc = []) {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        walkRuntimeRs(full, acc);
+      } else if (
+        ent.isFile() &&
+        ent.name.endsWith(".rs") &&
+        ent.name !== "tests.rs" &&
+        !ent.name.startsWith("tests_")
+      ) {
+        acc.push(full);
+      }
+    }
+    return acc;
   }
+  const runtimeRsFiles = walkRuntimeRs(path.join(ROOT, "native", "world-host", "src", "runtime"));
+  const rawGithubViolations = [];
+  for (const fullPath of runtimeRsFiles) {
+    const rel = path.relative(ROOT, fullPath).replace(/\\/g, "/");
+    if (ALLOWED_INBOUND_VALIDATOR_FILES.has(rel)) continue;
+    const txt = fs.readFileSync(fullPath, "utf8");
+    if (txt.includes("raw.githubusercontent.com")) {
+      rawGithubViolations.push(rel);
+    }
+  }
+  assert.deepEqual(
+    rawGithubViolations,
+    [],
+    `Hardcoded raw.githubusercontent.com remained in runtime .rs files: ${rawGithubViolations.join(", ")}`
+  );
   bump();
 
   return { realm_sizes_bytes: realmSizes, distinct_realms: realmHashes.size, build_pages_loud_25mib_refusal: true };
@@ -499,7 +531,12 @@ async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bum
       assert.equal(w.rangeFailover?.failover_count, 1);
       assert.equal(w.rangeFailover?.sha256, expectedSliceSha);
       assert.equal(w.civicsHud?.ok, true, "WASM civics_kit_hud live federation summary failed");
-      assert.ok(String(w.civicsHud?.summary || "").includes("HTTP 206"));
+      const hudSummary = String(w.civicsHud?.summary || "");
+      const kibMatch = /^Streamed\s+([0-9]+(?:\.[0-9]+)?)\s+KiB\b/.exec(hudSummary);
+      assert.ok(
+        kibMatch && Number(kibMatch[1]) >= 4.0,
+        `Expected live streamed >= 4.0 KiB summary from civics_kit_hud, got: ${hudSummary}`
+      );
       assert.ok((w.telemetry?.tamper_rejections || 0) >= 1);
       assert.ok((w.telemetry?.mirror_failovers || 0) >= 1);
       assert.ok((w.telemetry?.total_transferred_bytes || 0) >= 4096);

@@ -172,12 +172,24 @@ HEADERS = """\
 """
 
 QUALIADB_DOCS_URL = "https://mediaprophet.github.io/qualiaDB/"
-ALLOWED_RUNTIME_JS = frozenset({"webizen_world.js", "webizen_gis.js", "webizen_worker.js", "asset-worker.js", "audio-worklet.js", "wasm-chunks.js"})
+ALLOWED_RUNTIME_JS = frozenset({
+    "webizen_world.js",
+    "webizen_gis.js",
+    "webizen_worker.js",
+    "wasm-chunk-pins.js",
+    "asset-worker.js",
+    "audio-worklet.js",
+    "wasm-chunks.js",
+})
 
 
 def ignore_filter(directory: str, contents: list[str]) -> set[str]:
     ignored = set()
     rel_dir = Path(directory).resolve().relative_to(ROOT).as_posix()
+    in_wasm_snippets = (
+        rel_dir == "site/pkg/native-world/snippets"
+        or rel_dir.startswith("site/pkg/native-world/snippets/")
+    )
     for name in contents:
         if name in ("__pycache__", ".git", ".preview", "runs") or name.startswith("rustc"):
             ignored.add(name)
@@ -185,7 +197,7 @@ def ignore_filter(directory: str, contents: list[str]) -> set[str]:
         if name.endswith((".pyc", ".py", ".sh", ".ps1", ".bat", ".exe", ".pdb", ".o")):
             ignored.add(name)
             continue
-        if name.endswith((".js", ".mjs")) and name not in ALLOWED_RUNTIME_JS:
+        if name.endswith((".js", ".mjs")) and not in_wasm_snippets and name not in ALLOWED_RUNTIME_JS:
             ignored.add(name)
             continue
         if rel_dir == "evidence" and name == "prior-local-files":
@@ -257,6 +269,9 @@ def _wasm_cache_bust_versions() -> dict[str, str]:
     chunks_js = ROOT / "site" / "world" / "wasm-chunks.js"
     if chunks_js.is_file():
         versions["/world/wasm-chunks.js"] = hashlib.sha256(chunks_js.read_bytes()).hexdigest()[:12]
+    pins_js = ROOT / "site" / "pkg" / "native-world" / "wasm-chunk-pins.js"
+    if pins_js.is_file():
+        versions["/pkg/native-world/wasm-chunk-pins.js"] = hashlib.sha256(pins_js.read_bytes()).hexdigest()[:12]
     return versions
 
 
@@ -314,6 +329,15 @@ def rewrite_js_imports(js_path: Path) -> None:
         lambda m: (
             f"{m.group(1)}{m.group(2)}./wasm-chunks.js?v={versions['/world/wasm-chunks.js']}{m.group(2)}"
             if "/world/wasm-chunks.js" in versions
+            else m.group(0)
+        ),
+        updated,
+    )
+    updated = re.sub(
+        r'(\bfrom\s+)(["\'])(\.\.\/pkg\/native-world\/wasm-chunk-pins\.js)\2',
+        lambda m: (
+            f"{m.group(1)}{m.group(2)}../pkg/native-world/wasm-chunk-pins.js?v={versions['/pkg/native-world/wasm-chunk-pins.js']}{m.group(2)}"
+            if "/pkg/native-world/wasm-chunk-pins.js" in versions
             else m.group(0)
         ),
         updated,
@@ -412,9 +436,10 @@ def main() -> int:
 
     for js_file in (OUT / "lab").rglob("*.js"):
         rewrite_js_imports(js_file)
-    worker_js = OUT / "world" / "asset-worker.js"
-    if worker_js.is_file():
-        rewrite_js_imports(worker_js)
+    for world_js_name in ("asset-worker.js", "wasm-chunks.js"):
+        wjs = OUT / "world" / world_js_name
+        if wjs.is_file():
+            rewrite_js_imports(wjs)
 
     total_files = sum(1 for _ in OUT.rglob("*") if _.is_file())
     total_bytes = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())

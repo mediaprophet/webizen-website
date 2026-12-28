@@ -383,3 +383,81 @@ impl LocomotionCore {
                 ))
     }
 }
+
+/// Lock-free `Copy` snapshot of `LocomotionCore` read safely even if `ENGINE` is currently
+/// mutably borrowed (eliminates `RefCell already mutably borrowed` panics on re-entrant calls).
+#[derive(Clone, Copy, Debug)]
+pub struct LocomotionMirror {
+    pub mode: MovementMode,
+    pub posture: ExplorerPosture,
+    pub pos: [f64; 3],
+    pub yaw: f32,
+    pub walk_zoom: f32,
+    pub grounded: bool,
+    pub keys_sprint: bool,
+    pub last_speed_mps: f64,
+    pub last_move_dir: [f64; 2],
+    pub regime: ScaleRegime,
+    pub rhizosphere_xray: bool,
+    pub anatomy_xray: bool,
+    pub third_person: bool,
+}
+
+impl LocomotionMirror {
+    pub fn from_core(core: &LocomotionCore) -> Self {
+        Self {
+            mode: core.mode,
+            posture: core.posture,
+            pos: core.pos,
+            yaw: core.yaw,
+            walk_zoom: core.walk_zoom,
+            grounded: core.grounded,
+            keys_sprint: core.keys_sprint,
+            last_speed_mps: core.last_speed_mps,
+            last_move_dir: core.last_move_dir,
+            regime: core.regime,
+            rhizosphere_xray: core.rhizosphere_xray,
+            anatomy_xray: core.anatomy_xray,
+            third_person: core.third_person,
+        }
+    }
+}
+
+impl Default for LocomotionMirror {
+    fn default() -> Self {
+        Self::from_core(&LocomotionCore::new())
+    }
+}
+
+/// Cross-target re-entrancy-safe cell wrapping `RefCell<LocomotionCore>` with a `Copy` mirror.
+pub struct LocomotionEngineCell {
+    pub engine: std::cell::RefCell<LocomotionCore>,
+    pub mirror: std::cell::Cell<LocomotionMirror>,
+}
+
+impl LocomotionEngineCell {
+    pub fn new() -> Self {
+        let core = LocomotionCore::new();
+        let snap = LocomotionMirror::from_core(&core);
+        Self {
+            engine: std::cell::RefCell::new(core),
+            mirror: std::cell::Cell::new(snap),
+        }
+    }
+
+    pub fn snapshot(&self) -> LocomotionMirror {
+        match self.engine.try_borrow() {
+            Ok(core) => {
+                let m = LocomotionMirror::from_core(&core);
+                self.mirror.set(m);
+                m
+            }
+            Err(_) => self.mirror.get(),
+        }
+    }
+
+    pub fn sync_from(&self, core: &LocomotionCore) {
+        self.mirror.set(LocomotionMirror::from_core(core));
+    }
+}
+

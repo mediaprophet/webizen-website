@@ -11,7 +11,7 @@
 
 #![allow(dead_code)]
 
-mod cdn;
+pub(crate) mod cdn;
 mod contribution;
 mod host;
 #[cfg(feature = "qualia-runtime")]

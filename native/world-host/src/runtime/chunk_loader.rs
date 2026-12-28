@@ -193,13 +193,6 @@ impl ChunkRegistry {
     pub fn apply_manifest(&mut self, manifest: WasmChunkManifest) {
         self.telemetry.schema = manifest.schema.clone();
         self.telemetry.boot_core_bytes = manifest.boot_core_bytes;
-        if !self.telemetry.loaded_chunks.iter().any(|c| c == WasmChunkKind::Core.as_str()) {
-            self.telemetry.loaded_chunks.push(WasmChunkKind::Core.as_str().to_string());
-        }
-        if let Some(core) = manifest.chunks.get(WasmChunkKind::Core.as_str()) {
-            self.telemetry.verified_digests.insert(core.name.clone(), core.sha256.clone());
-            self.telemetry.verified_js_digests.insert(core.name.clone(), core.js_sha256.clone());
-        }
         self.telemetry.chunk_sizes.clear();
         for (name, entry) in &manifest.chunks {
             self.telemetry.chunk_sizes.insert(name.clone(), ChunkSizeTelemetry {
@@ -271,17 +264,30 @@ mod wasm_bridge {
         }
     }
 
-    /// Admit a QECP-pinned `runtime-identity.q42.yaml` at boot, recording all 3 chunk digests.
+    /// Admit a QECP-pinned `runtime-identity.q42.yaml` at boot (records manifest metadata only;
+    /// `"core"` is published to `window.__webizenWasmChunks` only after digest verification succeeds).
     pub(crate) fn admit_verified_runtime_identity(runtime_identity: &Value) -> Result<WasmChunkManifest, String> {
         verify_runtime_identity_qecp(runtime_identity)?;
         let manifest = parse_wasm_chunk_manifest(runtime_identity)?;
+        REGISTRY.with(|reg| {
+            reg.borrow_mut().apply_manifest(manifest.clone());
+        });
+        Ok(manifest)
+    }
+
+    /// Publish `"core"` as verified to `window.__webizenWasmChunks` AFTER either pre-instantiation
+    /// or fallback `verify_chunk_bytes` verification succeeds.
+    pub(crate) fn record_core_chunk_verified(verified_sha: &str, verified_js_sha: &str) {
         let telemetry = REGISTRY.with(|reg| {
             let mut r = reg.borrow_mut();
-            r.apply_manifest(manifest.clone());
+            r.mark_loaded(
+                WasmChunkKind::Core,
+                verified_sha.to_ascii_lowercase(),
+                Some(verified_js_sha.to_ascii_lowercase()),
+            );
             r.telemetry().clone()
         });
         publish_telemetry_to_window(&telemetry);
-        Ok(manifest)
     }
 
     /// Returns `true` when `site/world/wasm-chunks.js` (`bootVerifiedCore`) already verified
@@ -379,7 +385,7 @@ mod wasm_bridge {
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(crate) use wasm_bridge::{
     admit_verified_runtime_identity, core_preverified_by_chunk_loader, ensure_chunk_loaded,
-    record_worker_chunk_verified,
+    record_core_chunk_verified, record_worker_chunk_verified,
 };
 
 #[cfg(test)]
@@ -405,6 +411,7 @@ mod tests {
     fn parses_manifest_and_verifies_chunk_bytes_fail_closed() {
         let valid_wasm = b"\0asm\x01\x00\x00\x00";
         let manifest = parse_wasm_chunk_manifest(&sample_identity(valid_wasm)).expect("manifest");
+        let core = manifest.chunks.get("core").expect("core chunk").clone();
         let gis = manifest.chunks.get("gis").expect("gis chunk").clone();
         let sha = verify_chunk_bytes(&gis, valid_wasm).expect("valid wasm bytes verify");
         assert_eq!(sha, gis.sha256);
@@ -413,8 +420,10 @@ mod tests {
 
         let mut reg = ChunkRegistry::default();
         reg.apply_manifest(manifest);
+        assert!(reg.telemetry().loaded_chunks.is_empty());
+        reg.mark_loaded(WasmChunkKind::Core, core.sha256.clone(), Some(core.js_sha256.clone()));
         assert_eq!(reg.telemetry().loaded_chunks, vec!["core".to_string()]);
-        reg.mark_loaded(WasmChunkKind::Gis, sha, Some(gis.js_sha256.clone()));
+        reg.mark_loaded(WasmChunkKind::Gis, sha, Some(gis.js_sha256));
         assert_eq!(reg.telemetry().loaded_chunks, vec!["core".to_string(), "gis".to_string()]);
     }
 

@@ -232,3 +232,24 @@ fn walk_explore_clamps_64hz_substeps_to_4_on_tab_freeze() {
     assert_eq!(core.last_substeps, LOCOMOTION_MAX_SUBSTEPS);
     assert_eq!(LOCOMOTION_MAX_SUBSTEPS, 4);
 }
+
+#[test]
+fn engine_refcell_reentrancy_while_stepping_never_panics() {
+    use super::core::LocomotionEngineCell;
+    let cell = LocomotionEngineCell::new();
+    {
+        let mut core = cell.engine.borrow_mut();
+        core.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 0.15, [-22.0, 5.49, 28.0]);
+        core.keys_forward = true;
+        cell.sync_from(&core);
+        // Hold mutable borrow across step + re-entrant snapshot reads (current_mode / current_regime / walker_full_state).
+        core.step(0.05, false);
+        let snap_while_borrowed = cell.snapshot();
+        assert_eq!(snap_while_borrowed.mode, MovementMode::WalkExplore);
+        cell.sync_from(&core);
+    }
+    let post = cell.snapshot();
+    assert_eq!(post.mode, MovementMode::WalkExplore);
+    assert!(post.last_speed_mps > 0.0);
+}
+

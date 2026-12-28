@@ -149,6 +149,7 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
                 w.goal = w.camera.clone();
                 core.last_camera_target = w.camera.target;
             }
+            super::state::sync_mirror(&core);
         });
         let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
         let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);

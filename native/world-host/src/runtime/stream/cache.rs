@@ -302,44 +302,7 @@ pub(crate) fn configured_asset_cdn_origin() -> Option<String> {
     normalize_asset_cdn_origin(attr.as_deref())
 }
 
-/// Canonicalize federated mirror URLs carrying `/intenteco/`, `/qualia-poiesis/`,
-/// `/poiesis/`, or `/humancentrichealth/` namespaces into logical `/...` paths
-/// without hardcoding third-party git hosts (`REQ-DECENT-01`).
-pub fn canonicalize_catalog_asset_path(raw: &str) -> String {
-    let norm = super::super::admission::normalize_qualia_or_http_logical_url(raw);
-    if norm.starts_with('/') {
-        return norm;
-    }
-    if let Some(after_scheme) = norm.strip_prefix("https://") {
-        if let Some((_host, path_part)) = after_scheme.split_once('/') {
-            let mut segs = path_part.splitn(4, '/');
-            let ns = segs.next().unwrap_or("");
-            let slug = segs.next().unwrap_or("");
-            let branch_or_sub = segs.next().unwrap_or("");
-            let rest = segs.next().unwrap_or("");
-            let logical_prefix = match ns {
-                "intenteco" => Some("/intenteco"),
-                "poiesis" | "qualia-poiesis" => Some("/poiesis"),
-                "humancentrichealth" => Some("/humancentrichealth"),
-                _ => None,
-            };
-            if let Some(prefix) = logical_prefix {
-                if !slug.is_empty() && !rest.is_empty() && matches!(branch_or_sub, "main" | "master") {
-                    return format!("{prefix}/{slug}/{rest}");
-                }
-                if !slug.is_empty() && !branch_or_sub.is_empty() {
-                    let tail = if rest.is_empty() {
-                        branch_or_sub.to_string()
-                    } else {
-                        format!("{branch_or_sub}/{rest}")
-                    };
-                    return format!("{prefix}/{slug}/{tail}");
-                }
-            }
-        }
-    }
-    norm
-}
+pub use super::super::dynamic_world::cdn::canonicalize_catalog_asset_path;
 
 /// Order candidate fetch URLs so an explicit `<canvas data-asset-cdn="https://assets.webizen.au">`
 /// first-party R2 HTTP/3 endpoint is queried FIRST (`priority 0`), followed by local same-origin

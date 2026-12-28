@@ -141,6 +141,25 @@ async function inspectBinaryWithWorkerWasm(magic, view, sha256) {
   };
 }
 
+function normalizeOptionalExpectedSha256(rawExpected, contextLabel) {
+  if (rawExpected === undefined || rawExpected === null) {
+    return '';
+  }
+  if (typeof rawExpected !== 'string') {
+    throw new Error(`Malformed expectedSha256 for ${contextLabel}: expected string (fail-closed)`);
+  }
+  const trimmed = rawExpected.trim().toLowerCase();
+  if (trimmed.length === 0) {
+    return '';
+  }
+  if (!/^[0-9a-f]{64}$/.test(trimmed) || /^0{64}$/.test(trimmed)) {
+    throw new Error(
+      `Malformed or all-zero expectedSha256 '${rawExpected}' for ${contextLabel} (fail-closed)`,
+    );
+  }
+  return trimmed;
+}
+
 async function handleFetchVerify(msg) {
   const { id, url, expectedSha256, maxBytes, rangeStart, rangeEnd, sabControl } = msg;
   const cap = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : 64 * 1024 * 1024;
@@ -148,9 +167,9 @@ async function handleFetchVerify(msg) {
     if (typeof url !== 'string' || url.length === 0) {
       throw new Error('Missing worker fetch URL');
     }
+    const expected = normalizeOptionalExpectedSha256(expectedSha256, url);
     const fetched = await fetchBoundedBytes(url, cap, rangeStart, rangeEnd);
     const actualSha = await sha256Hex(fetched.buf);
-    const expected = typeof expectedSha256 === 'string' ? expectedSha256.trim().toLowerCase() : '';
     if (expected.length === 64 && actualSha !== expected) {
       throw new Error(`SHA-256 digest mismatch for ${url} (expected ${expected}, got ${actualSha})`);
     }
@@ -158,7 +177,7 @@ async function handleFetchVerify(msg) {
     const magic = detectMagicTag(view);
     const wasmResult = fetched.ranged
       ? { wasmWorkerActive: false, workerWasmSha256: null, workerWasmBytes: null, inspection: null }
-      : await inspectBinaryWithWorkerWasm(magic, view, expected.length === 64 ? expected : actualSha);
+      : await inspectBinaryWithWorkerWasm(magic, view, expected || actualSha);
 
     const usedSab = Boolean(self.crossOriginIsolated && sabControl && writeSabPacket(sabControl, view));
     const reply = {
@@ -200,11 +219,14 @@ async function handleFetchVerify(msg) {
 async function handleInspectBinary(msg) {
   const { id, buffer, expectedSha256 } = msg;
   try {
+    const expected = normalizeOptionalExpectedSha256(expectedSha256, 'inspect-binary');
     const view = new Uint8Array(buffer);
     const actualSha = await sha256Hex(buffer);
-    const expected = typeof expectedSha256 === 'string' ? expectedSha256.trim().toLowerCase() : '';
+    if (expected.length === 64 && actualSha !== expected) {
+      throw new Error(`SHA-256 digest mismatch for inspect-binary (expected ${expected}, got ${actualSha})`);
+    }
     const magic = detectMagicTag(view);
-    const wasmResult = await inspectBinaryWithWorkerWasm(magic, view, expected.length === 64 ? expected : actualSha);
+    const wasmResult = await inspectBinaryWithWorkerWasm(magic, view, expected || actualSha);
     self.postMessage({
       kind: 'inspect-ok',
       id,

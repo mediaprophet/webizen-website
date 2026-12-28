@@ -221,6 +221,12 @@ fn inspects_valid_cog_geotiff_and_rejects_out_of_bounds_tiles() {
     write_entry(&mut bad, 7, 325, 4, 1, 9999);
     assert!(inspect_cog_geotiff_impl(&bad).is_err());
 
+    // Malformed count == 0 scalar TIFF IFD tag MUST fail closed without trapping
+    let mut zero_count = tif.clone();
+    write_entry(&mut zero_count, 0, 256, 4, 0, 0);
+    let err_zero = inspect_cog_geotiff_impl(&zero_count).unwrap_err();
+    assert!(err_zero.contains("empty TIFF IFD tag array"), "unexpected: {err_zero}");
+
     // Non-TIFF header MUST fail closed
     assert!(inspect_cog_geotiff_impl(b"NOT_A_TIFF").is_err());
 }

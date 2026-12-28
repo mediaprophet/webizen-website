@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for DynamicWorld container verification, QECP social contributions, and CDN resolution.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::*;
 use crate::qecp_signatures::{QecpSignatureAlg, QecpSigningKeypair};
@@ -274,7 +273,7 @@ fn paraconsistent_lens_and_permissive_commons_invariants_hold() {
 }
 
 #[test]
-fn dynamic_asset_candidates_prioritize_r2_cdn_override_then_github_raw_fallback() {
+fn dynamic_asset_candidates_prioritize_r2_cdn_override_and_signed_mirrors_without_github_rewrites() {
     let poiesis_path = "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc";
     let with_r2 = expand_dynamic_asset_candidates(
         poiesis_path,
@@ -285,17 +284,19 @@ fn dynamic_asset_candidates_prioritize_r2_cdn_override_then_github_raw_fallback(
         with_r2,
         vec![
             "https://assets.webizen.au/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc",
-            "https://raw.githubusercontent.com/qualia-poiesis/station-wagon-field-car/main/dist/station-wagon-field-car.hmc",
             "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc",
         ]
     );
+    assert!(with_r2.iter().all(|u| !u.contains("raw.githubusercontent.com")));
 
     let intenteco_path = "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc";
     let without_r2 = expand_dynamic_asset_candidates(intenteco_path, None, false);
-    assert_eq!(
-        without_r2[0],
-        "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/acacia-pycnantha.hmc"
-    );
+    assert_eq!(without_r2[0], intenteco_path);
+    assert!(without_r2.iter().any(|u| u == "https://assets.webizen.au/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc"));
+    assert!(without_r2.iter().all(|u| !u.contains("raw.githubusercontent.com")));
+
+    let local_only = expand_dynamic_asset_candidates(intenteco_path, None, true);
+    assert_eq!(local_only, vec![intenteco_path.to_string()]);
     assert!(normalize_dynamic_cdn_origin(Some("http://assets.webizen.au")).is_none());
     assert!(normalize_dynamic_cdn_origin(Some("https://assets.webizen.au/../bad")).is_none());
 }

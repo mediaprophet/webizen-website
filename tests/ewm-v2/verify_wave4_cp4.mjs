@@ -240,6 +240,10 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
     assert.ok(sota09Live.camera, `[${backend}] missing window.__webizenCameraTelemetry`);
     assert.ok(Number(sota09Live.camera.cockpit_lag_m || 0) <= 1e-4, `[${backend}] cockpit lag must be 0 m, got ${sota09Live.camera.cockpit_lag_m}`);
+    assert.equal(typeof sota09Live.camera.reverse_z_infinite, "boolean", `[${backend}] reverse_z_infinite must be boolean`);
+    if (backend === "webgpu") {
+      assert.equal(sota09Live.camera.reverse_z_infinite, true, `[${backend}] WebGPU must report reverse_z_infinite === true`);
+    }
     bump();
 
     // Dismount vehicle -> assert vehicle_exit_seq >= 1, Explorer 13/13 IK, explorer_vehicle_exit_resets >= 1 & clean head reset
@@ -337,6 +341,7 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
 
     // 4. Real Rhizosphere X-Ray: BOTH negative missing-asset fail-visible AND positive VerifiedSha256 mount
+    const preCutawayBuf = await page.screenshot({ fullPage: false });
     const rhizoNeg = await page.evaluate(() => window.__webizenSetRhizosphereXray(true, "nonexistent-missing-taxon"));
     await waitForFrames(page, 2, 15000);
     assert.equal(rhizoNeg.soil_translucency_active, true, `[${backend}] soil translucency not active`);
@@ -369,7 +374,8 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
     await waitForFrames(page, 3, 15000);
     const rhizoPath = path.join(OUT_DIR, `${backend}-rhizosphere-xray.png`);
-    await page.screenshot({ path: rhizoPath, fullPage: false });
+    const rhizoBuf = await page.screenshot({ path: rhizoPath, fullPage: false });
+    const rhizoDiff = pixelDiffRatio(preCutawayBuf, rhizoBuf);
     const rhizoOff = await page.evaluate(() => window.__webizenSetRhizosphereXray(false, "cotter-root-probe"));
     assert.equal(rhizoOff.status, "inactive", `[${backend}] rhizosphere toggle-off did not deactivate`);
     bump();
@@ -389,7 +395,13 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
     await waitForFrames(page, 2, 15000);
     const anatPath = path.join(OUT_DIR, `${backend}-anatomy-peel.png`);
-    await page.screenshot({ path: anatPath, fullPage: false });
+    const anatBuf = await page.screenshot({ path: anatPath, fullPage: false });
+    const anatDiff = pixelDiffRatio(preCutawayBuf, anatBuf);
+    assert.ok(
+      Math.max(rhizoDiff, anatDiff) > 0.0005,
+      `[${backend}] rhizosphere cutaway / anatomy peel produced zero visual change (rhizoDiff=${rhizoDiff.toFixed(5)}, anatDiff=${anatDiff.toFixed(5)})`
+    );
+    bump();
     await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 1.0, false));
 
     assert.equal(httpErrors.length, 0, `[${backend}] HTTP errors: ${JSON.stringify(httpErrors)}`);
@@ -400,6 +412,7 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     console.log(
       `[${backend}] PASS: actors=${crowdTel.active_skl2_actors} joints=${crowdTel.active_skl2_joints}/${crowdTel.palette_joint_capacity} ` +
         `fps=${crowdFps.fps_avg} crowdDiff=${crowdDiff.toFixed(4)} driveDiff=${driveDiff.toFixed(4)} ` +
+        `rhizoDiff=${rhizoDiff.toFixed(4)} anatDiff=${anatDiff.toFixed(4)} ` +
         `ethTicks=${eth0.rational_60hz_ticks}->${eth1.rational_60hz_ticks} rhizo=${rhizoPos.status}(${rhizoPos.root_triangles}t/${rhizoPos.emf_cells}c) assertions=${assertions}`
     );
 
@@ -410,6 +423,8 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
       hudOverlapPx2,
       driveDiff: Number(driveDiff.toFixed(4)),
       crowdDiff: Number(crowdDiff.toFixed(4)),
+      rhizoDiff: Number(rhizoDiff.toFixed(4)),
+      anatDiff: Number(anatDiff.toFixed(4)),
       crowdFps,
       sota09Live,
       sota09PostExit,

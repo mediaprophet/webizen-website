@@ -52,6 +52,7 @@ pub(super) async fn load_and_verify_runtime_identity() -> Result<Value, JsValue>
             .map_err(err)?;
         verify_wasm_digest_match(&chunk_sha, &wasm_bytes).map_err(err)?
     };
+    super::super::chunk_loader::record_core_chunk_verified(&verified_sha, &core_entry.js_sha256);
     runtime_identity["wasm"]["verified_sha256"] = json!(verified_sha);
     runtime_identity["wasm"]["chunks_admitted"] = json!(["core", "gis", "worker"]);
     Ok(runtime_identity)
