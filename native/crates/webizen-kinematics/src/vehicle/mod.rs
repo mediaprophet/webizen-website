@@ -38,9 +38,9 @@ mod tests_multi_rig;
 
 pub use constants::*;
 pub use corridor::{
-    catchment_height_at, corridor_height_at, corridor_river_x, corridor_road_centreline_z,
-    corridor_zone_at, default_corridor_obstacles, forward_xz, paddys_river_road_x, right_xz,
-    surface_type_at, wrap_angle, CircleObstacle,
+    corridor_height_at, corridor_river_x, corridor_road_centreline_z, corridor_zone_at,
+    default_corridor_obstacles, forward_xz, paddys_river_road_x, right_xz, surface_type_at,
+    wrap_angle, CircleObstacle,
 };
 pub use descriptor::{
     CameraSpec, DeployFeature, Drivetrain, EconomicsAudSpec, LivingFitoutSpec, RigClass,

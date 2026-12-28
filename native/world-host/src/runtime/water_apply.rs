@@ -3,6 +3,65 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::*;
+use super::water::{
+    DemHydrologyConfig, DemHydrologyGrid, WaterOpticsProfile, apply_dem_water_optics_to_portal,
+    evaluate_water_optical_envelope,
+};
+
+/// Compute the XZ bounding box of a water mesh position buffer (`[x, y, z, ...]`).
+fn water_mesh_bounds_xz(positions: &[f32]) -> Option<([f64; 2], [f64; 2], f32)> {
+    let mut min_x = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY;
+    let mut min_z = f64::INFINITY;
+    let mut max_z = f64::NEG_INFINITY;
+    let mut sum_y = 0.0f64;
+    let mut count = 0usize;
+    for chunk in positions.chunks_exact(3) {
+        let (x, y, z) = (chunk[0] as f64, chunk[1] as f64, chunk[2] as f64);
+        if x.is_finite() && y.is_finite() && z.is_finite() {
+            min_x = min_x.min(x);
+            max_x = max_x.max(x);
+            min_z = min_z.min(z);
+            max_z = max_z.max(z);
+            sum_y += y;
+            count += 1;
+        }
+    }
+    if count == 0 || !min_x.is_finite() {
+        return None;
+    }
+    Some(([min_x, min_z], [max_x, max_z], (sum_y / count as f64) as f32))
+}
+
+/// Solve DEM-conformed hydrology over the active heightfield across the water mesh span.
+pub(super) fn solve_scene_dem_hydrology(water: &Water) -> Option<(DemHydrologyGrid, f32, f32)> {
+    let (min_xz, max_xz, mean_y) = water_mesh_bounds_xz(&water.positions)?;
+    let span_x = (max_xz[0] - min_xz[0]).abs().max(24.0);
+    let span_z = (max_xz[1] - min_xz[1]).abs().max(24.0);
+    let dim = 33usize;
+    let cell_size_m = (span_x.max(span_z) / (dim - 1) as f64).clamp(1.0, 24.0);
+    let cfg = DemHydrologyConfig {
+        water_floor_m: mean_y,
+        ..DemHydrologyConfig::default()
+    };
+    let grid = DemHydrologyGrid::from_active_terrain(min_xz, dim, dim, cell_size_m, cfg).ok()?;
+    let mut depth_sum = 0.0f32;
+    let mut speed_sum = 0.0f32;
+    let mut wet_n = 0usize;
+    for i in 0..grid.depth_m.len() {
+        let d = grid.depth_m[i];
+        if d > 0.01 {
+            depth_sum += d;
+            speed_sum += grid.flow_velocity_xz[i][0].hypot(grid.flow_velocity_xz[i][1]);
+            wet_n += 1;
+        }
+    }
+    let mean_depth = if wet_n > 0 { depth_sum / wet_n as f32 } else { 0.85 };
+    let mean_speed = if wet_n > 0 { speed_sum / wet_n as f32 } else { 0.42 };
+    super::hmc_physics::set_active_dem_hydrology(Some(std::sync::Arc::new(grid.clone())));
+    let _wet_fraction = grid.wet_cell_fraction();
+    Some((grid, mean_depth, mean_speed))
+}
 
 pub(super) fn apply_scene_water(
     portal: &mut QualiaPortal,
@@ -10,16 +69,17 @@ pub(super) fn apply_scene_water(
     settings: &Value,
 ) -> Result<bool, JsValue> {
     if let Some(ref hyd) = water.hydrology {
+        let safe_alpha = hyd.colour_rgba[3].clamp(0.32, 0.84);
         portal.set_water_regime_named(&hyd.regime, hyd.flow_angle_rad)?;
         portal.set_water_profile(&hyd.profile)?;
         portal.set_water_surface(
             hyd.colour_rgba[0],
             hyd.colour_rgba[1],
             hyd.colour_rgba[2],
-            hyd.colour_rgba[3],
-            hyd.wave_amplitude,
-            hyd.wave_frequency,
-            hyd.quality_tier,
+            safe_alpha,
+            hyd.wave_amplitude.max(0.032),
+            hyd.wave_frequency.max(1.65),
+            hyd.quality_tier.max(2),
         );
         portal.set_water_emf_band(
             hyd.emf_band_id,
@@ -41,20 +101,31 @@ pub(super) fn apply_scene_water(
         }
     }
     let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
-    if admitted && water.hydrology.is_none() {
-        let cfg = &settings["water"];
-        let _rgba: [f32; 4] = serde_json::from_value(cfg["colour"].clone()).map_err(err)?;
-        portal.set_water_regime_named("river", Some(1.111))?;
-        portal.set_water_profile("eucalyptus_blackwater")?;
-        portal.set_water_surface(
-            0.11_f32,
-            0.16_f32,
-            0.09_f32,
-            0.66_f32,
-            cfg["amplitude"].as_f64().unwrap_or(0.025).max(0.048) as f32,
-            cfg["frequency"].as_f64().unwrap_or(1.0).max(2.15) as f32,
-            cfg["quality"].as_u64().unwrap_or(1).max(2) as u32,
-        );
+    if admitted {
+        let dem_solved = solve_scene_dem_hydrology(water);
+        if water.hydrology.is_none() {
+            let cfg = &settings["water"];
+            let quality = cfg["quality"].as_u64().unwrap_or(2).max(2) as u32;
+            let profile = WaterOpticsProfile::eucalyptus_blackwater();
+            let (flow_angle, mean_depth, mean_speed) = match dem_solved {
+                Some((grid, depth, speed)) => (grid.dominant_flow_angle_rad(), depth, speed),
+                None => (1.111, 1.15, 0.42),
+            };
+            let env = evaluate_water_optical_envelope(
+                profile,
+                mean_depth,
+                profile.shore_blend_width_m.atan().clamp(0.4, 1.2),
+                mean_speed,
+            );
+            let regime = if mean_speed > 1.35 {
+                "rapids"
+            } else if mean_speed > 0.65 {
+                "running_water"
+            } else {
+                "river"
+            };
+            apply_dem_water_optics_to_portal(portal, &env, regime, flow_angle, quality)?;
+        }
     }
     Ok(admitted)
 }

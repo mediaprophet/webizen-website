@@ -1,6 +1,5 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Cartridge-backed catchment terrain descriptors, legacy-replacement filters,
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Cartridge-backed catchment terrain & road descriptors, legacy-replacement filters,
 //! species LOD selection, and multi-ring distance partitioning.
 
 use super::super::catalog::{SpeciesCatalogEntry, SpeciesLodAsset};
@@ -22,12 +21,11 @@ pub(super) const DEFAULT_TERRAIN_LOD1_URL: &str =
 pub(super) const DEFAULT_TERRAIN_LOD1_BYTES: u64 = 1_861_184;
 pub(super) const DEFAULT_TERRAIN_LOD1_TRIS: u64 = 28_800;
 
-#[allow(dead_code)]
 pub(super) const DEFAULT_ROADS_URL: &str =
     "/intenteco/cotter-bend-terrain/dist/variants/cotter-bend-roads.10d";
-#[allow(dead_code)]
+pub(super) const DEFAULT_ROADS_SHA256: &str =
+    "627ad8f6a20b3e4661bbdda76530df081df02fc42a22880ab019323a15d03d1f";
 pub(super) const DEFAULT_ROADS_BYTES: u64 = 208_640;
-#[allow(dead_code)]
 pub(super) const DEFAULT_ROADS_TRIS: u64 = 8_400;
 
 pub(super) const DEFAULT_WATER_URL: &str =
@@ -37,9 +35,9 @@ pub(super) const DEFAULT_WATER_TRIS: u64 = 4_640;
 
 pub(super) const CARTRIDGE_TERRAIN_LOD0_ID: &str = "cotter-terrain-lod0";
 pub(super) const CARTRIDGE_TERRAIN_LOD1_ID: &str = "cotter-terrain-lod1";
-#[allow(dead_code)]
 pub(super) const CARTRIDGE_ROADS_ID: &str = "cotter-roads";
 pub(super) const CARTRIDGE_WATER_ID: &str = "cotter-water";
+pub const CATCHMENT_ROADS_ID: &str = "cotter-bend-roads";
 
 pub(super) fn resolve_cartridge_terrain_asset(
     cartridge_id: &str,
@@ -51,29 +49,12 @@ pub(super) fn resolve_cartridge_terrain_asset(
     if let Some(asset) = crate::runtime::cartridge_asset(cartridge_id)
         .or_else(|| crate::runtime::cartridge_asset(legacy_id))
     {
-        let url = if asset.url.trim().is_empty() {
-            default_url.to_string()
-        } else {
-            asset.url
-        };
-        let bytes = if asset.bytes > 0 {
-            asset.bytes
-        } else {
-            default_bytes
-        };
-        let tris = if asset.triangles > 0 {
-            asset.triangles
-        } else {
-            default_tris
-        };
+        let url = if asset.url.trim().is_empty() { default_url.to_string() } else { asset.url };
+        let bytes = if asset.bytes > 0 { asset.bytes } else { default_bytes };
+        let tris = if asset.triangles > 0 { asset.triangles } else { default_tris };
         (url, asset.sha256, bytes, tris)
     } else {
-        (
-            default_url.to_string(),
-            String::new(),
-            default_bytes,
-            default_tris,
-        )
+        (default_url.to_string(), String::new(), default_bytes, default_tris)
     }
 }
 
@@ -87,6 +68,10 @@ pub struct CatchmentTerrainSpec {
     pub lod1_sha256: String,
     pub lod1_bytes: u64,
     pub lod1_triangles: u64,
+    pub roads_url: String,
+    pub roads_sha256: String,
+    pub roads_bytes: u64,
+    pub roads_triangles: u64,
     pub water_url: String,
     pub water_sha256: String,
 }
@@ -94,40 +79,54 @@ pub struct CatchmentTerrainSpec {
 impl Default for CatchmentTerrainSpec {
     fn default() -> Self {
         let (lod0_url, lod0_sha256, lod0_bytes, lod0_triangles) = resolve_cartridge_terrain_asset(
-            CARTRIDGE_TERRAIN_LOD0_ID,
-            CATCHMENT_TERRAIN_LOD0_ID,
-            DEFAULT_TERRAIN_LOD0_URL,
-            DEFAULT_TERRAIN_LOD0_BYTES,
-            DEFAULT_TERRAIN_LOD0_TRIS,
+            CARTRIDGE_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD0_ID,
+            DEFAULT_TERRAIN_LOD0_URL, DEFAULT_TERRAIN_LOD0_BYTES, DEFAULT_TERRAIN_LOD0_TRIS,
         );
         let (lod1_url, lod1_sha256, lod1_bytes, lod1_triangles) = resolve_cartridge_terrain_asset(
-            CARTRIDGE_TERRAIN_LOD1_ID,
-            CATCHMENT_TERRAIN_LOD1_ID,
-            DEFAULT_TERRAIN_LOD1_URL,
-            DEFAULT_TERRAIN_LOD1_BYTES,
-            DEFAULT_TERRAIN_LOD1_TRIS,
+            CARTRIDGE_TERRAIN_LOD1_ID, CATCHMENT_TERRAIN_LOD1_ID,
+            DEFAULT_TERRAIN_LOD1_URL, DEFAULT_TERRAIN_LOD1_BYTES, DEFAULT_TERRAIN_LOD1_TRIS,
         );
-        let (water_url, water_sha256, _water_bytes, _water_triangles) =
-            resolve_cartridge_terrain_asset(
-                CARTRIDGE_WATER_ID,
-                CATCHMENT_WATER_ID,
-                DEFAULT_WATER_URL,
-                DEFAULT_WATER_BYTES,
-                DEFAULT_WATER_TRIS,
-            );
+        let (roads_url, roads_sha_raw, roads_bytes, roads_triangles) = resolve_cartridge_terrain_asset(
+            CARTRIDGE_ROADS_ID, CATCHMENT_ROADS_ID,
+            DEFAULT_ROADS_URL, DEFAULT_ROADS_BYTES, DEFAULT_ROADS_TRIS,
+        );
+        let roads_sha256 = if roads_sha_raw.trim().is_empty() {
+            DEFAULT_ROADS_SHA256.to_string()
+        } else {
+            roads_sha_raw
+        };
+        let (water_url, water_sha256, _, _) = resolve_cartridge_terrain_asset(
+            CARTRIDGE_WATER_ID, CATCHMENT_WATER_ID,
+            DEFAULT_WATER_URL, DEFAULT_WATER_BYTES, DEFAULT_WATER_TRIS,
+        );
         Self {
-            lod0_url,
-            lod0_sha256,
-            lod0_bytes,
-            lod0_triangles,
-            lod1_url,
-            lod1_sha256,
-            lod1_bytes,
-            lod1_triangles,
-            water_url,
-            water_sha256,
+            lod0_url, lod0_sha256, lod0_bytes, lod0_triangles,
+            lod1_url, lod1_sha256, lod1_bytes, lod1_triangles,
+            roads_url, roads_sha256, roads_bytes, roads_triangles,
+            water_url, water_sha256,
         }
     }
+}
+
+/// Return `(slot_id, url, sha256, bytes, triangles)` when `cotter-bend-roads.10d` is configured
+/// with a non-empty URL and verified SHA-256 digest so `catchment_plan` schedules & mounts it.
+pub fn select_catchment_roads_for_spec(
+    spec: &CatchmentTerrainSpec,
+) -> Option<(&'static str, &str, &str, u64, u64)> {
+    let url = spec.roads_url.trim();
+    let sha = spec.roads_sha256.trim();
+    if url.is_empty() || sha.is_empty() {
+        return None;
+    }
+    Some((CATCHMENT_ROADS_ID, url, sha, spec.roads_bytes, spec.roads_triangles))
+}
+
+/// Re-ground a placement onto the active rendered DEM elevation so vertical gap stays `<= 0.02 m`.
+pub fn reground_placement_to_dem(mut placement: Placement, dem_height_m: f64) -> Placement {
+    if dem_height_m.is_finite() && (placement.translation[1] - dem_height_m).abs() > 0.02 {
+        placement.translation[1] = dem_height_m;
+    }
+    placement
 }
 
 /// Use full 115,200-triangle GIS DEM (`lod0`) strictly on discrete desktop/workstation WebGPU

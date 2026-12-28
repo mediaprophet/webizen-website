@@ -98,7 +98,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/corridor.rs",
-      "sha256": "35201bd3b5d55e507a8b31fa8b1655f036d4a9b70b7fdb3f0065a79b41483a52"
+      "sha256": "f5897b6e8912d5a7bad86f0ce41cb404f293fa40cd1ecf65cbb57fc0f2740b26"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/descriptor.rs",
@@ -110,7 +110,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/mod.rs",
-      "sha256": "a2397dd27702802a540014b2f4378ca6b518a45d4aa34a079e4d528a2fc59585"
+      "sha256": "fd93e4dcbf86725db9d245356372d3437cf01e2f9685b5b7506c2294c17b6aa5"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/rig_step.rs",
@@ -118,7 +118,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/spawn.rs",
-      "sha256": "92b6ae5b6b9e53fe6614fb0a3e97bc965d562bf61e27e472fca91c0136d866ba"
+      "sha256": "a885456b1fdac0e0462ec9333c2eada87f629125edb2ff202bdb6e4e1a5ca0c6"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/surface.rs",
@@ -134,11 +134,11 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/tests.rs",
-      "sha256": "23105beabf0feb0e620b900ee638176dd3abf42e68d423a43ddf9091f2598563"
+      "sha256": "16f0bc12272440f10c987b86581e4c54d613df21cab6b8890b7eb9b182ce7aaf"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/tests_corridor.rs",
-      "sha256": "838078ff575d4063b6ae543475aec97c9990e1ff1414bbb36f79ebb64a081c4e"
+      "sha256": "f3e3af472b9493c211e3f4291c7b609d4e4a276ea25aa7499d1052456d98c85f"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/tests_multi_rig.rs",
@@ -246,11 +246,15 @@
     },
     {
       "path": "native/data-pack-builder/main.rs",
-      "sha256": "1c500d655be3ad604cb3b8e6b7c621e98dbc6fbe05317b35cff8602e82c1dca1"
+      "sha256": "0d7fee99645e9b1ab08a619d246d53cb6d2172de7e357c5021844b6e08d79765"
     },
     {
       "path": "native/data-pack-builder/native_adapter_support.rs",
       "sha256": "588efedfad0349f89a61b1484c51d0948fbd389b8ffb564959c2a9fb4d4592f4"
+    },
+    {
+      "path": "native/data-pack-builder/regional_pack.rs",
+      "sha256": "05564373a636191b4d8f2631fb79b2bf19227743ab73e25443e00035de7396c9"
     },
     {
       "path": "native/data-pack-builder/terrain_admit.rs",
@@ -302,7 +306,7 @@
     },
     {
       "path": "native/world-host/src/lib.rs",
-      "sha256": "d15c614db77e15cfe0b525c01b074ac7c0802031b806a249e341b610b4fb75b5"
+      "sha256": "3461c756c805116811a4fa5ee5c24543bc94c45cbe1fd71c79091090597f0f19"
     },
     {
       "path": "native/world-host/src/native_accelerator.rs",
@@ -470,7 +474,7 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map/controls.rs",
-      "sha256": "4b93285bfaab041a55cc2623d4f85adb73538feee5809fd46c64c45c1893e2d2"
+      "sha256": "aaa880ede63188af967c954767bca05ce22006e04aa14b9fa417ca9f0c651c2d"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/features.rs",
@@ -478,11 +482,11 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map/features_data.rs",
-      "sha256": "48a22c285c465b5124539ebb087d25397670b3c3cd3cbcc7ad5bf9cb56e6254b"
+      "sha256": "ae660136cffc9c35ab81b55f7989fb7b0b60b9bf23652909b7a1f2b236e4be32"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/inspector_dom.rs",
-      "sha256": "d09a5f53900488f5563235a7a8468859cf6aa6ff119639fe917a83d4d2b577a7"
+      "sha256": "ec643a405b816dd11e75397829759f6134b549a8d0043946114e41605faf7e43"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/interactions.rs",
@@ -510,7 +514,7 @@
     },
     {
       "path": "native/world-host/src/runtime/australia_map/types.rs",
-      "sha256": "16e7206c27dc2b6f7b9a40ef8f043007d824f76485e85191c5d3d6aff52b95c8"
+      "sha256": "4455e549b09db83040fa8a7326f440aed7dd33a63db1b70e2e2c726efaa039f4"
     },
     {
       "path": "native/world-host/src/runtime/boot/cartridge_boot.rs",
@@ -522,7 +526,7 @@
     },
     {
       "path": "native/world-host/src/runtime/boot/portal_init.rs",
-      "sha256": "59300047690235d9206234fe0581a96f27e717dd6fbe848cbac549332ad120eb"
+      "sha256": "21d11a0c42b4cf3cb312800d637dbcdbfba612adad0ebf4f527955d879a8fbcd"
     },
     {
       "path": "native/world-host/src/runtime/boot/q42_admit.rs",
@@ -674,7 +678,7 @@
     },
     {
       "path": "native/world-host/src/runtime/drive_region.rs",
-      "sha256": "5bf155e234c2b4656961a3ee2b7c3c15a57ce3a98fcee54d2ccacf9ac0bd82ce"
+      "sha256": "534786a4e4fcf74dd7b5d200c2162498c1a856a8c6c9b6abd3487dd43553b2f3"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/cdn.rs",
@@ -774,7 +778,7 @@
     },
     {
       "path": "native/world-host/src/runtime/gis_ingest.rs",
-      "sha256": "9ad41826307d19f68e87841a876b48f513a35160cb78faa913b7f51af770b21f"
+      "sha256": "b99b95dce2dc12fb403364aa5d750254d61319d4b1221004e723c66269de7a27"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/corridor.rs",
@@ -882,15 +886,15 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/live_runtime.rs",
-      "sha256": "beddd4e0bb402bba374ad4547bd9a5549ba60dd3576495b95a3890a8cdc26f02"
+      "sha256": "6ce8141e3cac14fae0fa0a835adf6fb2f84b65034aef6542e8993e965e8bd4b7"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/live_seed.rs",
-      "sha256": "29ddad838aeacc8aaaa6b0ddd58808b1235f69fce85389c8d2ae4ac95a988668"
+      "sha256": "e13a151ef8ca0b2daff6339e11bf3a5c80b772070af0ab63cedaf809f233d82f"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/mod.rs",
-      "sha256": "4cebaf8f1dd940e1f8cf47888b61848f7b96b6163838a87818048a46dd1db0bd"
+      "sha256": "2b13c47989d2984a10008277ff04f0444b5f0916f3399c50ea217d9cdeb8254f"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/rdf_parse.rs",
@@ -910,7 +914,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/tests_vibe_live.rs",
-      "sha256": "ed8d3a672ad068992f74b78392334c1c6b3ea4e2d83c5b49b86da2a1c73e43bd"
+      "sha256": "beddc227024f13c2bdcdaa321767d2af5829dc1d59cc2af8a265d2cfd817ca2a"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/tests_world.rs",
@@ -922,7 +926,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/water_field.rs",
-      "sha256": "89edc12fbb5c94090257d501801165586fdec64198c4349cb3588f37ef0763fa"
+      "sha256": "b14f49a4ca9658b91b818d344cb8a107704698c0d7b3ab86c5e484e50e0fcf86"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/world.rs",
@@ -978,7 +982,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/zone_streamer.rs",
-      "sha256": "e51d196ec52db178b453e9271d714cf0e3142880d2eb04bc448197aad6a001d4"
+      "sha256": "f1648ff0947b501bbd719c1615435eb4167e80f2fe6519dc5c4279bd5592e829"
     },
     {
       "path": "native/world-host/src/runtime/http_fetch.rs",
@@ -1154,7 +1158,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/field_guide_wasm.rs",
-      "sha256": "05288b315a286f5e686f30c2479038880634f72fb3d0383b7650ffe63a8f3962"
+      "sha256": "3987c96ed3ba81fccd47b144d58c72e1fa47db6411e9706f3dafae7db3c3947e"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/flora_kinematics.rs",
@@ -1170,7 +1174,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/mod.rs",
-      "sha256": "3a802b565e0c9e301ce77befe546460fb47a407995e7d550c8beb0643e56a030"
+      "sha256": "8e147bd0cebb7ee64f1a684b677874e9d39c61e7bbedaa0774221e30e8fa6668"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/q42_index.rs",
@@ -1198,7 +1202,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/tour_atmosphere.rs",
-      "sha256": "86f846f8ac7a0ecef40472a50e58c4472f29a16c2cd3e47c8cfc6e1cd1404631"
+      "sha256": "f889d08008fa022a4c996db3f84a68b0dbfedbdb0b19d0883f1eedfa7c8c3ced"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/vocalization.rs",
@@ -1262,7 +1266,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/core.rs",
-      "sha256": "1d57998857f8d6f9d5703d69be75e575227514084bb8501f8eeddd03b5888106"
+      "sha256": "ebcd116a70d062452e78c739e964759e7d2195099aa9b76365b2875ac9f45f81"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/core_step.rs",
@@ -1282,7 +1286,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/mod.rs",
-      "sha256": "5de053696a6bcde5833cf264c2feb30f587b5aa041ec6c54888605321693fddc"
+      "sha256": "5c9cbfa9d70d8b621a23402f90bf0ca69473f752527e0873c3cc3dc04a70be00"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/state.rs",
@@ -1290,15 +1294,15 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/terrain.rs",
-      "sha256": "c94296afd8ab00325670adbbe14f9f10019fe071d9a711b306d7c315253d4561"
+      "sha256": "62f1d5683d7e5a0f9597353cb8374787506168c17a18f012533bdfc0c08e6cc3"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_core.rs",
-      "sha256": "02cb466fecec8155129d211bf8e8016eb77a32903fa63e22eab65cf1d43096cf"
+      "sha256": "9762a75c712ce080fb4e68c75d2f9891fdaf8b15c64a71ad1d0b4fb0bef7a2eb"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_terrain.rs",
-      "sha256": "353ff3dc2a8c9b9431db5b932ea1bf6ec9fbce19fb7a46fe402488a651661d57"
+      "sha256": "eaca1dbbce148fa52dc7bccfeb046eb51796be1d144dd37346cd8e614b69f1d7"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tick.rs",
@@ -1342,11 +1346,11 @@
     },
     {
       "path": "native/world-host/src/runtime/macros/types.rs",
-      "sha256": "4febdf7a07f9422da00ad6068e424121478b5eb238a7f6afa0e4c8b2e250d775"
+      "sha256": "4436105149d6d27dc83c54f7d7d84b4385a29ba262fa88054efbc422dab1c230"
     },
     {
       "path": "native/world-host/src/runtime/mod.rs",
-      "sha256": "2b6e6f462633d6155df5ac2edeafaa4caf6f1f94ee30a30f01f695540c903d43"
+      "sha256": "f67186363307dbdb51bd5124b6ba8210f2c2a2a8b2e614aa05ff83e336752e29"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/colocated.rs",
@@ -1358,11 +1362,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/mod.rs",
-      "sha256": "f485eaa909ae5b296e49bfbe7cd1584ae1b5f59978fbfbc18e467fc1f6da6af9"
+      "sha256": "5ac13c7eaf3c01421ed07a321ad71ba77f459cc6118b3375551e1944fd0fabd7"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/origin.rs",
-      "sha256": "d4831fdf5cdc165be4d1a7609cc264c1ad302ed5d5341107401d6eacff330e82"
+      "sha256": "05fc7b0ad29d6bbdec624cb761c5bc5d538826c76f38e8e33bcb85128c2e12ac"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tests_compass.rs",
@@ -1370,11 +1374,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tests_core.rs",
-      "sha256": "755f7ff464fe453693ca86f83ed02f4e6508966ab1a25551c9cd2a4efb4e3ba1"
+      "sha256": "c4dc9b366a2b0ec0b678930d39df3919ee7b1cf1ae2270603a986ac845dda300"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tree.rs",
-      "sha256": "e5e9ba8e6a38f00e22f64540b331c6da36c61176a8a73d3cfd243c6199a1a782"
+      "sha256": "93d6b2c1baac88f2de3a1d38fac30f03cbc520e41679ca3cc9520caed0201d72"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tree_q42.rs",
@@ -1398,7 +1402,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/bridge.rs",
-      "sha256": "fb4382384dcf488eb6f4a95e7c8fcafd184acfe281bdbc1f83c3f5432170c448"
+      "sha256": "f0eb432a26785549c14bcf0a0fc90d9528a95d8c70216523b970a502c630e193"
     },
     {
       "path": "native/world-host/src/runtime/play/cabin_hud.rs",
@@ -1430,7 +1434,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/dynamic_packs.rs",
-      "sha256": "44a65113337eae70e0a0352e74046bfd81f5dcaa3f398b2f226c01f6f7279595"
+      "sha256": "0d6e85b166e473804447b5b094e5cf2665740501ee2647a6a2994adddcd32829"
     },
     {
       "path": "native/world-host/src/runtime/play/era_vehicles.rs",
@@ -1438,7 +1442,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/ewm_tick.rs",
-      "sha256": "3ee453394786586278ca6cfd78f09c270178ee238b938fec4b09fb3f187f2327"
+      "sha256": "551eb0fca9036fc12ec4b4157af842237b1e35c81b268817677cbfc691d1b5a5"
     },
     {
       "path": "native/world-host/src/runtime/play/ewm_tick_publish.rs",
@@ -1446,7 +1450,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/geometry_obstacles.rs",
-      "sha256": "6b98b037dc4ef6c49d7d142e58d2372dff4b97b531bd4694317d67295914d1c0"
+      "sha256": "4b87a7f4768a56596a2b98a632af06f91f68464de6ea9b408eb3a6402f91db93"
     },
     {
       "path": "native/world-host/src/runtime/play/interaction_camera.rs",
@@ -1458,11 +1462,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/lights_sync.rs",
-      "sha256": "61ffda0a8bda65f87b1be6b17589fd77bc6be41e71592fd9012d874dbc22d5ec"
+      "sha256": "97e6889e17db782f8528aa0d87dee0fdac347d8185f319d2a67834298d4db11b"
     },
     {
       "path": "native/world-host/src/runtime/play/local_asset_streams.rs",
-      "sha256": "1053b67029c5cd65bc86688051cde3556fe3164eebeff9b4d1b7fe1e188d3f48"
+      "sha256": "0d0dd731529aec79033ca7911c3e88a7cbcca7123b7cebad482f751814141a79"
     },
     {
       "path": "native/world-host/src/runtime/play/mod.rs",
@@ -1482,7 +1486,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/place_relocation.rs",
-      "sha256": "854b0ed3ac0cfaf86aa9becd5c0495fe6511e0b7db73413598757ef4a8dcb6bc"
+      "sha256": "9979491e9ceb9e3ea5c2f93826b81e9af5d312020c4d58079a27ea4941002f75"
     },
     {
       "path": "native/world-host/src/runtime/play/play_mode_ui.rs",
@@ -1530,7 +1534,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicle_placements.rs",
-      "sha256": "9d70fbf9367cf583e6bd876f97e81f014b5eb7749782ca7122ad0bd0fc6fc5e4"
+      "sha256": "5df9c764e7f576cf0d1415f3a5921cb403ca1c64b7925ac6dcf9fbe991d1fdce"
     },
     {
       "path": "native/world-host/src/runtime/play/wildlife_habitat.rs",
@@ -1542,7 +1546,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/world_events.rs",
-      "sha256": "331136ad6748c2b3dcd72203f3851b0c1bc1aeb17fd387e48381988592bca6e7"
+      "sha256": "d1fa10fb7d6ee0ec1baa10b1fe73db3e6d3e7aa0ae85c2b08b4ddfae19a899a7"
     },
     {
       "path": "native/world-host/src/runtime/plenum_actor.rs",
@@ -1582,7 +1586,7 @@
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/floating_origin.rs",
-      "sha256": "ab60e9ecd11580c63008ed3e4c5e0c9ee50c37dd8e7c0eec7da22e4d8c65993e"
+      "sha256": "867a779b6878e1a76a22d434ca5e89d15f81cf6c814906f3cb0a2388f0695457"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/live_singleton.rs",
@@ -1598,15 +1602,15 @@
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/mod.rs",
-      "sha256": "c1aa9fbc4647137fb4ba7cf721f129a78d8cd32841b9c3bd6eafac61f475c415"
+      "sha256": "67b17d042c085c5dbde5978b7e4d7110d8153754a0c2cd166e7737382e7c9e82"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/tests.rs",
-      "sha256": "218550adf399f2c24c691274e0d536c0a67e88928103edfad3bdfcef01be2fdf"
+      "sha256": "5fe34b51abfe85b3ff5db0538b524b0977acae7e8a0721456101d9f9b97150a1"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/world.rs",
-      "sha256": "a45620c026e15f4a234266f5d493e9cad5fa90f149c683a43c381861f7d3fd9c"
+      "sha256": "0165cd03ab04d7783c3d0096358ca20fe907d51008a433b5e9531b094c9a789b"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/zones.rs",
@@ -1686,15 +1690,15 @@
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/session.rs",
-      "sha256": "01ade1449aec6efed8a85b1b560b655068b815b6ba16ad6d971b4fb4bb53b449"
+      "sha256": "934e44b2d31345c0ed12431409352db4ea77b5893b99f118ec29c70f721d3dc1"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/tests.rs",
-      "sha256": "3735f576f8e21a47c0be9985ea5dd1c6104ae9ef8a563821332ea7bcbbfbb633"
+      "sha256": "d959a259480948576073a70b2f157236613c0c386669361aedc61029215d30b5"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/world_bridge.rs",
-      "sha256": "f925a90f12b42daca329df2fc41d3a62ec44c2419a2efb69b271dd29ad850e60"
+      "sha256": "6f319d6836c7cb81b90bf38d208f3d81d2b9918060f49b55efa071b6359dce48"
     },
     {
       "path": "native/world-host/src/runtime/stream/admit_fetch.rs",
@@ -1706,19 +1710,19 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_catalog.rs",
-      "sha256": "abcf9cc8cf770b3b65dcd53d8dbfccc2446f2315ec71d6238ebd362fb9cbf855"
+      "sha256": "ebfdbe77905324755a9666fc5ff02cb6116860440ba220272b3d86e65a69044a"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_fetch.rs",
-      "sha256": "1118b822918b59243b76e8a6f4ee32cb809443e93b9dbc6d844e04774412ff31"
+      "sha256": "6444641cafeff8de47017a54c0a9e019ce160412c37cfc51841cf4d1d37bee85"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_loop.rs",
-      "sha256": "1bd8b272d6faff92ea3f8008733eab274f9f278d48700edfeb0c48332b6372be"
+      "sha256": "e0fbc374d8781c9a6c5e22ac43e19b7cb906640db62e8f99ca716602f750cdb4"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_plan.rs",
-      "sha256": "f4b8537ab3571f2850f825e0f895d5de7cbf9ca9d7755a09255190e08c333818"
+      "sha256": "b72e25f5242950f26e15df2763bba6c660e015f7af50409a8d6c1f6f51d48a20"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_rhizo.rs",
@@ -1734,7 +1738,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_upload.rs",
-      "sha256": "40663f6822ce1f77d9f2a90924ee79083a70dad1cde2ef7c2b4e55f461048695"
+      "sha256": "a03ed2eaa0c38edffe3cc7d31de831e893956855486b710c9eb5c18d89f4ecc1"
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint.rs",
@@ -1778,11 +1782,11 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/slot_sync.rs",
-      "sha256": "e2f1a14fc2ac119faf47a0b008861ba451885add5aa179bd99662618fdfe2257"
+      "sha256": "5f460c178dfb2b51f1d6b5622e6f94c7d9a0fad5291348a0e314ec8fbb76095e"
     },
     {
       "path": "native/world-host/src/runtime/stream/species_lod.rs",
-      "sha256": "179b2373c9e4de0c118643e94991d532b2ca16758869720e9c6337ae6c3d9af8"
+      "sha256": "00d381b1939ba254195f04a9041ab2097616fc516b1e3199af64f34282cdc727"
     },
     {
       "path": "native/world-host/src/runtime/stream/tests.rs",
@@ -1822,7 +1826,23 @@
     },
     {
       "path": "native/world-host/src/runtime/terrain_grid.rs",
-      "sha256": "d6497d9201089c2d98f64ddef03d3ab471c04f48a50766e97b3329e083cdeeec"
+      "sha256": "1272e2b180cf7dc81a1c67de81a01b1e9e392cb462cba714b4dbc5f6789bb0b7"
+    },
+    {
+      "path": "native/world-host/src/runtime/terrain_splats/foliage_scatter.rs",
+      "sha256": "e75ca9e6ed7f7b1e05b3f39f42d02b2a63e8e4ede688296cca9809808c6804a0"
+    },
+    {
+      "path": "native/world-host/src/runtime/terrain_splats/layers.rs",
+      "sha256": "12ef58e0fa1f4ab76768ea09536c84aa92bec4131fb2996340eea830566457a4"
+    },
+    {
+      "path": "native/world-host/src/runtime/terrain_splats/mod.rs",
+      "sha256": "cb015add20cc279ee7a0dafbd04df77acc2f1b8b7fa6126b688bfc3959c6bb7b"
+    },
+    {
+      "path": "native/world-host/src/runtime/terrain_splats/tests.rs",
+      "sha256": "4807c56cab4f9083fc845b7736602f31d36c721dac93432500e4e192dc1ccb94"
     },
     {
       "path": "native/world-host/src/runtime/textures/fetch.rs",
@@ -1906,7 +1926,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/events_sky.rs",
-      "sha256": "12cccc08466235661a57cf80750951a8bcfda89c0075282f141e736957a8d6c2"
+      "sha256": "6ddfbfcfc4320ff6d9964abca505719d4ab83680a7aca8f7e586346743165775"
     },
     {
       "path": "native/world-host/src/runtime/ui/explore_hud.rs",
@@ -1922,7 +1942,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_listeners.rs",
-      "sha256": "f479ef7ee4c9f33d3affe3516eb66baff8dbb40466d7d32108ffd460252f173b"
+      "sha256": "20c1374977735c2211813b6ba88ec8bd0adae3322319f0fbce906ef990583883"
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_styles.rs",
@@ -1938,7 +1958,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/mod.rs",
-      "sha256": "42c00b7fa4a486098d81f28829b1cb32fcbc9d7094d7e9a0beb6148da5b45b1e"
+      "sha256": "18c3ec3fe81bc0f03b6036031333df124564cb3a59a942e6c04e96d4f3cd8b27"
     },
     {
       "path": "native/world-host/src/runtime/ui/mode_bar.rs",
@@ -1974,7 +1994,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/tour_controls.rs",
-      "sha256": "0489e4dd962aa31051c4af76a36d37c3798d8800204859b8beaab45f5cadee0c"
+      "sha256": "b62c7add2b3d22d2e680b5f825e81a0340f4e6b9d1424098ecf65f37020d4b8c"
     },
     {
       "path": "native/world-host/src/runtime/ui/vehicle_hud.rs",
@@ -1997,12 +2017,36 @@
       "sha256": "9ac43abb4760271bd6677b61977d469051fe55e7abc1455a1660fca99eaa557a"
     },
     {
+      "path": "native/world-host/src/runtime/water/mod.rs",
+      "sha256": "f5d929db08fa993748d8213988f5405c320e26eebf9b46c1ae124af848811503"
+    },
+    {
+      "path": "native/world-host/src/runtime/water/optics.rs",
+      "sha256": "d936030d73c0de778657bef9ee2b42203484fc7e980ad9d7434216b29bb75ed1"
+    },
+    {
+      "path": "native/world-host/src/runtime/water/routing.rs",
+      "sha256": "17141dbacbbc2373f6da6c4a7d213192dcd2ef0ebb2c30b6ee444a9e899551f6"
+    },
+    {
+      "path": "native/world-host/src/runtime/water/tests.rs",
+      "sha256": "97401296180ba4fdc7ebc720ce37a507f41cc211fb0c971f005ffcd732a5027f"
+    },
+    {
       "path": "native/world-host/src/runtime/water_apply.rs",
-      "sha256": "65c2fa3453f54929c7b7e536bf43994f084554a93316c5cdfd2d0eb025d57d69"
+      "sha256": "fcaf287b4984399bd65cc74dadbb8e36c78cb9c3e352f38053d799f6ff9e3771"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/clipmap.rs",
-      "sha256": "137403a92e57ff3d50b6dcdb25fc87cf724325eba0b272b7ab8913cb51240ee4"
+      "sha256": "f7970537a646e7aaf475cbc5a87c387ea49bff2524f2dc4e681df4ca7f2c9771"
+    },
+    {
+      "path": "native/world-host/src/runtime/world_grid/geo_cdlod.rs",
+      "sha256": "8593a8be6bcc7b925a06d64bb1719c4e62e76cc980887d3e3f0d713a0fce68a6"
+    },
+    {
+      "path": "native/world-host/src/runtime/world_grid/geo_vectors.rs",
+      "sha256": "42a4b6f639938243c899c7a174dd2036f28d61aeba44746ce76797358d3aca0f"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/gpu_types.rs",
@@ -2010,22 +2054,34 @@
     },
     {
       "path": "native/world-host/src/runtime/world_grid/mod.rs",
-      "sha256": "787627c8feb146139d9751a3aa3699cd7e93ef662f0243fdadcadd238c3df6c3"
+      "sha256": "62ff4ebd92bdced6fce8be7729eb04fe76e38d68dc481d4c792600549f4c87ad"
+    },
+    {
+      "path": "native/world-host/src/runtime/world_grid/regional_mesh.rs",
+      "sha256": "5023440804cb0767d9391f037018264dba30b8cebb867d598d2cc3f9a7a4a1ce"
+    },
+    {
+      "path": "native/world-host/src/runtime/world_grid/regional_render.rs",
+      "sha256": "ab97f22f8e52ef5945b34dc1d70b0640ce631f88fbcf3bb8e406cc3ed00e1526"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/tests.rs",
-      "sha256": "9b4654695abba3762e96a7f313ce4d2e891d41de5b8cbf2630cebd09fd7216ac"
+      "sha256": "2874b8ae23ed2bc0a0f2ad30c1723b62298cff0296d5a02fcd7d03b461becf7d"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/wasm_stream.rs",
-      "sha256": "a750cdb78532f0c3aea217145d91d95f71f0673c46e87bd10028ef68a566839f"
+      "sha256": "eb850bd8e9606b48001894130dc003439e1ad38f0e820d3322baa4c82198dcdf"
+    },
+    {
+      "path": "native/world-host/src/runtime/world_grid/zone_routing.rs",
+      "sha256": "ca381926cb83e394e380549bc346b28c69f9fd65e06e03ef40a49d69e770504c"
     },
     {
       "path": "native/world-host/src/terrain_grid.rs",
-      "sha256": "08e79e3bfc0dd03f72116083c70db504629daf88312e967e603826aa0c62f6dc"
+      "sha256": "3b0d936c2f94bd2bfc7070cd66bc18ce5cb0f3c31816b3b932e24d028e3f2600"
     }
   ],
-  "cargo_lock_sha256": "68d2dfdc9cf6bed19dd97cbb8c1cdf806801a2ff07c2f61312f3d188715a12bc",
+  "cargo_lock_sha256": "19a9c56346063d6edd855b3fdf4f863e6f48b5f3391211bb4832e30297925706",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
   "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -2034,23 +2090,23 @@
   "outputs": [
     {
       "path": "site/pkg/native-world/webizen_world.js",
-      "bytes": 328557,
-      "sha256": "55201a6ff408ffd2190234c0986c0c90e3506cb08f9087facb59b8191f732efa"
+      "bytes": 329155,
+      "sha256": "f8c29fd7ff03b15946352b227607c5e73a0cfa87674c8e43178dbc93fe3a35da"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16928894,
-      "sha256": "04c251a4887a6fe4075266e1f03ce119aaef1ee004c2b85dca236f5487b52f8f"
+      "bytes": 17162992,
+      "sha256": "000e54cd4fdc556bd8496181fa3609b8780423990022b138d0736d8b099fd674"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
-      "bytes": 84123,
-      "sha256": "59a1b7d3a4c4430866cff041abdb1630171832af7d0a69a361176f27cdd4ad7c"
+      "bytes": 84307,
+      "sha256": "94285228da6b8ce84ca4ca322a8fdba1e87d758c45b6b43abdc6987a2004cdf7"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
-      "bytes": 29373,
-      "sha256": "e5883526e795c3b1bfb227b686c3c2003a32766bc194bdd7798b3371a73431b3"
+      "bytes": 29557,
+      "sha256": "d812a743375157911c8530c214308d814a35bf665fcf11c3cdd6cf8bab4dde56"
     }
   ],
   "runtime_visual_acceptance": "pending browser QA",
@@ -2073,12 +2129,12 @@
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 16928894,
-      "sha256": "04c251a4887a6fe4075266e1f03ce119aaef1ee004c2b85dca236f5487b52f8f"
+      "bytes": 17162992,
+      "sha256": "000e54cd4fdc556bd8496181fa3609b8780423990022b138d0736d8b099fd674"
     },
-    "generated_loader_sha256": "55201a6ff408ffd2190234c0986c0c90e3506cb08f9087facb59b8191f732efa",
-    "host_source_fingerprint": "91421ee9afef494d1e5597c51d00fe22c8ffc043e33a0e0ad626836be5b5912a",
-    "cargo_lock_sha256": "68d2dfdc9cf6bed19dd97cbb8c1cdf806801a2ff07c2f61312f3d188715a12bc",
+    "generated_loader_sha256": "f8c29fd7ff03b15946352b227607c5e73a0cfa87674c8e43178dbc93fe3a35da",
+    "host_source_fingerprint": "17c0b4c22f3661c8139fa847812a2dddf760f3c123c6f127b00952a505c57df5",
+    "cargo_lock_sha256": "19a9c56346063d6edd855b3fdf4f863e6f48b5f3391211bb4832e30297925706",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
       "revision": "9bd1fecc0d46fa023429d821d757bc33cedde693",
@@ -2236,18 +2292,18 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "3711fad77d7e154bad8740ea433d0d112274bb1e",
+      "revision": "0aa167d85b874eca04b0f83aa95a9fa670b12598",
       "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "ab1718595fcd53b7fca9356cc91f6fbe4ecd840918b1199a09d86484b99dedbd",
-      "source_file_count": 4134
+      "source_fingerprint": "70952d5ba13cef0976208bb0dd06d347627a1f2fb68197f6e8e17fbcf633c404",
+      "source_file_count": 4135
     },
     "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
     "qecp_signature": {
       "signer_identifier": "did:webizen:build:runtime-identity-v1",
       "signature_alg": "ed25519+ml-dsa-87",
       "public_key_hex": "4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe48308251e1b1c84ff6cf2c39cf592553238b3488cfdca42a536cc4127f2cf7462e004585d45d27120ddc6becd20d29caf0a082e24ef9e7c2dc078da98f92595ef6dc2a5620f6e640badb2af2f5809676702fe5a803c65b0f71df5ed0d1d82222f1b7f81a1320a26082d6009547ef66c22151b6470bbdc555b8ae6f453d976091021d3b5c6ea831297e9c7b92ef9278a5e9cae8fe0db25f0e8ea44362738bcdf893dfdaeda99c12d12b0ef925bc6e1f7dd7e49b75c57ea2d8e6f92ecaf06c456fc5923e36bbaba94ceabfc8de82e0a1c05f80e0218652d524bcc27b7de64138e159ede6ec81e76627717c9b2900eb0cf8590efa2749abb13c003d8ff3fcbede177cf85fc83bdc872ec444ddfe9c7cfa796638981427ba0f439fa63eacdf0c07b35e63b9b2557d3e2c69b8703e0259a7fdea8b8c5daa0c69981ea122b32de812d582c4f75e6ebd32dd7d6e93bf5c0f917c51e7b05e7dfa6a7e01db945f86040723b7edf169ea556c3a05a166f479bb188ada550601ef8584081220ff36d26e56858fa13883b8b72410d53c05d621405b52ed3e7ac2cd8043b7bf4fecb505bb9b95c6d54b7c73192aef5a849f91d80630d8034ca707bc1bfb0bb36ec2c20cadac2767bb06be7365d1fc06972899e6178990fe1f3bf7194c907c876708aebc33a8eefc6218a9e28bc9bea3ee0123c0b655c14ea71b17ca7c7daa96151bffd1793c086bf7ca2265c27b5378aa583699f587d619022fdb0cb595c9b6fe4bc0a37125d016c898cffde2826d4f78ca1fee39921f818ca59f7167f0e1d7c66ddc8261ae51098152d886b63e5020d6b1acf83216dede049cc84c2e150c751636441d386102eba9000eabc3c02a96d765198f3fc1b4486faecc6198da557bb4bd6b7e1adebff60999abf29ae121962bdbe88c4154f96b67f97dbfc29015c6a3d387a24dc67400fcd628121d3e17d2f62d9630c436c5217f69c187b6ad0f66c3552a7cd73c7e50a7318efd1d44721c6acd69bb987d894ba2aa2cf300fa86a46e3c9b64d3aef7342199bf4c00db3d4321b85eeb1c1cb00be10d3cf5c236c101303b45f32ecf8b671547cc6a6a34844fd1e3a859b1459e3eb6d0b220f31fdebefe2331c0d04987a12c42420e2fb7ee144344b8e3bde0ce4cf701b5829029f87443c59d80a84f434613f33cf6c2d0dc82ab9f42948759be15c3d84dd177868e385bf74b8faecdb4e66144b0d585e70056488e11c93a7955b5a81f4275dfed605d0e015e5759add07778f1eaeaa8a5401b1853e6f0811922845ca5906cac6870eb4d78a38ddb9d0bf32c634e56db738e52637cb80a3856aec469240bb83c0e4a03ff6d16725fba5cb41832edd25a2da28c3802643c904cc14a35522b189f8914f98f1123ed8ad81ac8f15e420e0c56a164d976d4d5ce892affccfa9f2022900171e019540ffd0b0f252ae3a95b0e820d1f8ff0bef635f997d572ef966d62d55db97982245fe11e803b8943656aa488de2b692d904e469408c98563280b9493807273f86366618025dcbab1705b1e896e940e93f248962747da173bde5c8a44fed80b57aa5ce2c32dc38bcc8f0ecb60a1eb68b74544dc7b866ffeee47748a3fb26af7f5f4c3a213042e9d26b39af9d8e021c775d0170fdd61d9925af38d2b489ec4baca5dd7aaf78f225f652e2efb30331546ac7b572c26e306d72890103c69ca04771267b82e146910705a927d13af261b7c0a607819b47470d7d7e2059c504eb81d3bb05e9fc548e3d86bd065af0a4a9d49f6fd0ea78bd16827dc93c36899183cb75d53733d2c084b9cfcbdc0d0e2f2552812972f3a1ee82bd70cbe9f2893004f4e68ef7ea751c445f22473db9dceac824093503b86eba280bb798f55f5ff8d77d265dcad028598c226841a5b9165478de6055e578bcd93944b2b8beeb25dba32799315368a9cecc79fe0d755606ed92cd250bc40514709c9d09a78618ab1d203902f706faeb559814b57a28be3242c12a3aa793a20e86461a686f4d205d7442cc8c1ee6a14504e479600b5db86257e9d1afd05de82eb736e88cefec9feda8d2b135658d4b655f1ce15c33d333de2efe94abc79a301790416072dc4ffff491d5e14fe84b1709f62674572898d9534743a331f4ac60ffe62c73cdb195ecaeb050799d63d62d8f93edae77d81bd3baac22f9f0e65fb489697ff7d3e7ab64fc82dffa2e872d9d887bf113a95407f8599f43939aa198b94393a061fbba053d08b1307134faa75d1b820327070e3ab43baaee95577f2292d06e4349bc1ccc1f72b245c2eb2d3b332c987e54bdaa778b800da1e5177b65a8057b6c68cdf07a5babe8b77abc8c0c5aac4b859eac9db28a641f3367f64e5d0858b368726078ee7900935bbffcd0592e1898c709b34af3118cbaf30d9f4984791bcb43216f62a56e4558311135f713638ae8e287d6002b77ac980d52444344de9a7ad3a358aca16c35f679971ed9a6a83e30190bd5d10efd3ccfc2ac48cc0fd0b2449609ea4934ecf750f79100d133bd0c0c67a6de7bebf2734b34285501f37577054484b565bac6d5e19a529f08d21c1f882ed9b4dde54fba12439a2e816b8c1210d53146f977694398bc9f48eb20da17cc544a198e667adcfdaf244f93dae38700da3ef0691a6a5d9d4f6553d6810a6b992dde11789a84ce3479fde1428e6582587cb56ea90b7dac0a8b60181980705f5bd0d927908fc8942985ef57465f4c3c10fee1bc1815fd4bad883a4c2f639bbc13d428115229fa0b7f34010589478a34196c9df8acdb9add204e259a3b9ae6ce5c9147206183324a77725d07e11e567b052a2e39f91f0028c753edc8019c350ed304fef66eb85aea8aa82806f77f1acd7b4a152dd557edf452e7e2ad09cb43ff687ff123e138d475af864782d7e1399d85ed89abd8696522642ffcbd33a58c008a85a4dca6f388d00e0ffdc5e447a4d23eaa76a600ae8e11fa50ab0209abe01a7eddd398e44d6b56e1bf11058d5b747a8ec187908cf807b4d44c858665a3c63bb2192afbde4b1c4a408ce2f96990d6ce126e45a38dd14348d302b5ef38316a5a40e2714e82afc10860fc04fac150f1ca4d1f7e94ed265863684ef6a0f49d1f7fc46dfc5bc65cbbe62228d4dfd546c7d6ad7ac6f741fb40b4a9d583b8ae975b11519bb601f5930967382f254502330d82e5cf67826fe36a0a345db3a01a5819dbb70eb9064a7676924d78c980260e2676f4b694af7b338d2a56d7008c8066245281691e0370ef81e846a90491d2d9c0c137f5f89e2b855b33537357aac5cf8beb903b43b77d81e2125b57a5fbb7b7df588a76b404f78dfbe20caf957ea7ac56064a7e7d4ff065becf32c27d26f10d6721fc060475cb56a752acdf8a76eb55985601b0b14725880f44feaf5ee19fa14d2914e4323bd61d6edca74b5addd3f8d9ddfbf4309652868c9e638ac56b2f83d6bfacbccd2205f4a5433e45fe24212d3ccffb8b7650a40a273ecca77ffa1c9f248b273d9a627aa8e0b368755f1f966808aee2eb52ef2e81a1c24f66aaa6fa44e026ee7f3cbd03f63919fb8b3388d7790a7b7d8468d7de1b5d0d786449031cc99dc59fab58c181002c2d8d3350e60db7069cba57ddc952ea2080459c9832048cc2789a74655760be62086ad074eae4b0863da25fb1",
-      "signature_hex": "fabb4ec869ce15e8cac0bbaa0752cdc8b722f902cf53fa74e8cbb515ac713cdceaa1f85bbd834ccbd9b0d39429d79baba516aa0f6b927dea7d328ac1d7033f058a8a90684ff0205f0482f988e3ae189bd100692d5b3dbfe0b7570ca6129b5c4d3adaa4d2151f6ba176e381605eab348aeedfd5c9e35f22871fda9348dfd12053a993a4f60934120136ad7ece5e39589fdf5ff750e43212de2e61c0e104dd92ef7c20d32ab215a389b149a0ea863791b570b539d4527e787c29feaeb965006930be954d297a8cf31c9f536d5eb9aa37174c8963a195f111f0497d27faa477b084ad132cd940fde6aac12e702379890dd13dd90b7122ef9f4efb6b2ec3ed3302a7d956e3b87a9e1b50a12f342869aa1c9489bdb3046218e0d415239cbf9edcade431fb443d0d2bf77605749bb4e3d5b6d438cf299d25b572ea5cd00fba0ed565601623e1be74e3446fdfa1a28a8c8e703702f604af5ef629f004f892c3bcddc8f1d09be54a47255080f044039ab6ad5db826fea66e1194dee74e2af57718ab4dcee05b51cec83f4b6b73d3c17c7c118551a5b1ef47dfb5a22a158e1971c167fc5eabf4c2ae586f8f284b5dda4e36852734711be1660fa8f7fed8659294493bbcb6fe9054d89a4f519e0c5eb659825a9f3e6a6b642456aedb419ce09f3761e5ee90a09e7a07c393de40afbfad94f2bc7d4b8fd82bf3c214e079c3a3c6b53551e435b9feac595364c3a9f06c05d7ca43f1529492825c9c6c746f629a6d57f9208b412e7e837e682898b66d1f3027ce5a5d76bcdeba61bd9db9527a9007b6da10381442eef85a585d126cc85e47398a196034b9c01f2cb39e2909c00a7b28ee61475298544c26aa13eee52f7948df22bf420dfd5b91469306de98a1ecd400b6a97c63e67b41912052d2620cf148cda35c4d0b6765090d994515feccdd26d63776aa6a0656fea7689fd95c0e4b44978d561112a82bd9a807252d09ef5dd025facccefe2d6899c163f6cca32b7179e57861c304db52f7869b58845d4aa526bfbb839eef0e40948826c0762a61420c26b6b0ea8f42bbfa4859098219e06f360b77e972ce901d431172187a99847bbdbfa6e8927842d322dba975b7349f151df9d9f069b924ca3388c37b70214f8caa941fe892a64bb8509eec94fc5bfe27c3506d7c5f8ed3d1f63b1ee791c893fa7e269bbbe4bececde2e8a4b01854ab0badb109d9b510d5303531f0d4cedc0ea6a4dbbd389a77f5b1347040c09ebdeb317e03eda3ff712672a5010033bd78d76ba35bc719a285803fea7fa7cbef3ee1125621d0b177e96d88c0e4762581ad824d4c1ab367416a0415eb76d0bdd5d1a1402d09ca3341a223a5b6f5acc922ce2bcb07043ee17b933fa2e3430a3fa5ba82eea50eb782babdf4c6108c4baa470ae5b43bc607279935f579e0c9040b9f59f10d38e4ac86dbbd7339ef9e985c44a9a6d10c64a02d635f6f8c3bd08b535b6e3fe856250006ba39c8b3cb5747427eee7870b5ed3e345c3e6d94c32377447e4ff94fda1f9092d8b2a73db248f31d114a13730395eeff7ea041bf2bb9265087928e0cf759977150fe5ae4a4adbaca45ca57c7bcb44915d4cbb675f5f25921c662b4246c78a6c5053559c4f6904eb577ec310456c57bb24dd63e50b725b9a86a82d5e884e304f9c5ab727208db8e28ec758a2207b2d3b7a46b6bd3c236ffd4560deeb8c2306f0d251978211f25a1b4fc9353892ac68c063f8e610e81854d67f738da3181227dc8319a50abe9974a9c965bed4880f08fbe714a067988cc536c299857d398238eafef148898b6cc38eab8571a121971c67e477647a6a0a1bb2ee7a2194f735617108ef5638727d8c491f2212b71bc5a207de284344051e7118c79241918df2e0bbad5f0a0c50a0676594678ef6e7b8c227a6178792294f7af5a7f542c322ffc3c734c28c68d69dca74648405bf70b258c8d64784ba60a09cad8143c3b913cd5f815242ed4961aca36bbd672172af6db91cd86ee23013ef81433186d900d1e8fc5e51b54541ee45ff385e5b7985b3d116bb286ac6cea3b888ec06734813b6121da9d90091129a5354d0cbb97babc9086acfa757f6e134ec8a7c281ea1b944ed6f393ad3f8e1766f51dd5dc815d0b526e1355eb9cf566c8ff1f135c41ca230d3347699b36619145ef515685a0a1d6222372434577fadca75910b89393a01ecfc0eb6878f80f44f335f45936bdca15d592b576b93ade58c79c1d84d40c61fff4763da88f54d19f2a38212c6ec9974a15805adf84c1eab03865367f9a4fb4e193414da645fa1e772823d51cc941a7960f046f266915db827f9bd88a0c66bd85ada70840d3336bc3a5ff3dbd0f29f79f4ce6b9b7d538b342383bfc4727acb3b9ef603681e780ba70f8ddbb53d7bb2d2e6c476ee0c1a1865dc039fb19840137486c1d864c722ac65b94d8349446d864c0f90e025fd505d4284a51e07ba02cb5457abdd556bd59642ff81b5227e6179716bec25e9e3ae11587294673bbccf98930dda74ff5991ce7e54e40b22d90f8b32c8ba1477c9b450afbe323a5fb8adcb2c2af093aea3814a0c37c1de95d6c15482b830e76b72e8c82d521f87a48f733383522fca745ee80eb73f2d53946c4fe43a312e266d4c48b5f99f86d208e059944be2a210f83447edb0dfdba30b25395b517de6c0190caaa3d68f748954cd176ed968d3e531db95b736bf643700067069c231d9deaee5c702aa0cbf79fa0eaf42af00e7fe23cd914888eda100de344eed76c4bcb0632c861e4d156b4793e8a4ec48f088fdd98c845684a80c52e4154820a214f0d24912841e0f81b86cbd5e012431ea2b9e973da459a7c7716d78ebf5bafb8c64bf3c0ec8e8dc156ca2cc30cebbdc52144056680de96d44dd4355e146f3624d7f5b06879e112316a2de1817a9b177b52e1042c5f1df3a2e83bf9cb814b3c0561afab146181a88d4e77ef077f5b9e5587be7a8085e3ac7a12fd23feed4d5efa415e6dd26afd66c6bca8cf560fbf8914096b646766436e3c4d3261655db02d590ddfde1fc519c930868eece1e707da0ce3fe9aa402f5e9d7529e2a9751ab88e86ac68e23cac5086399d4dd9854a93c94ac006ecd4d2814cd3c3f3994e2a367aef6898215c6e74ad5ae5d73da755b23bf2e006957bb7f3029931f6b61938bcebc19c2baaf9fc6aa7ece68329a39faf7eb5cb6177d8284c01897fce8cebbe52db5ebaf541990cbf9d80cf1fdb8f1337452219726057712150366b4f32e202aba2d32e91807664692081316f62051a7726dcc7de6c5898c67e2385d6d7ffde621e360737d87287d24cc5a1ad5f8594d2df58dc8b942a61ca92bdcd8162ebb66c62d56e51fa5440128ba555689893320040e23fb160b79ffdfb52e713087f7150293acc3ce289da21bcac79dc169bab0da22f86311abd344dafd630ba75e5abe96fea129bb74e99da472198f1516932765ee740b6cca25c6bc1a3fd0ebee729bbfb06dcb042a7c8e291c33eb8c5841a56fa4507ed6df3b1f778d8fd7511ce8b31e9df42b003ef148f611c44a5cf189a40c1e16d4852033d413158da2b64ce71cfe9f5a4d7451e8bdf8eddf90bcc85e90633822c85f0ce00e7c5b3308397419eefe5715babacfaa6dbe1b53f65841951b6eb751610ce676f4a9587ddb4de0096f6b1c2e11945acbdcf69a4e19ec97d6e1b695f631fe405e68ae925a90dd542278bfa28a8c30f7205d7cc0ea6f74203a4352bf98f271732e2cf0bb45ef027c42d504ecff6816640111e97cdfb4fc17fad57b9db2d46cd897cbcd6a1107db9d31d4865eba0f86ddadeff921e153d256b2495126e464084511a52372a9ae84ba91a8547f40058fed5a05dd0e226ec2151ffdb055aac9a26de97db91c03960dc439b7dfb1aba78f1484fb1c6bee0af496858e679e27236156682c144fd6337c6f80d62b363126c27ad4a8e5c2177217a5160dc6a3de806b4d81169c2975cbb706134ac5d7135aa875116ece12201df38b3a3f5b6b75e99f03864c06cf681c6e527b5eb0525cca0ccc6b2fa94278e310a2da159e3d3c55eef095e5af38c763439ae978659f452d0cdc68cd61cb2482f86c2ba15900de46bf8938a44c7dc0d081f7d5c0de9d609a46f7cf517661dacde4f80ba4a6b1a7361e32bf91d385349739297755282106ecb6652154277f2cc2b0e71157dbab6ae58f03a8c9c96f8ec80d86bafec1e17907598282494d2ddff8de80ad90ac36d2f9a042a520011eed3737b4e9bf676f35ff093f6adb36415b65ecddf97298b68561ee5ff1085ebd433723822455ada12153e0995ba1262e13bd72bc32254676445736e4bdc7c8466fe389f3b374f0d021e42ee1c790eca7fff4a2f4e0ac6980c97f2d892e394a6529d357faebeb3f6355cefaeae901be66f9e84bcd444c8142b1ff68493205919731497be72cd1feaf571d6c392559d12fdf34b4ec84bdaa49cee50544ce04eade39b77e70e6100b696bc7e3aa80efc5f357086b1f6a89a5210029cdced9ee4903ad90e0966bf16c714c9efaa1b3340314ed3662715537e795ad2c80785d9472890ed93f820b5319ce6f4deeda20cb0b1ab2142d2102c1b060cc4b8acda20f3d1a9eba04ecec37e0b7116a27ff0858bd24d55234e46c9b9edcd41c221512161bf2cc80de098d336ef3981cb8cd0aad3170fa83312333cf8a7d0a0672292d38147ecd2d69811ae31bce9ded7a7c0356158d6d03ffeb657a85a493b7026aff8210e1b1800632369e8551fdbc93e9fd4ded492716887ca0685da3496326d53ee022e6204253fddb6fa68a305ab3f7c8889b019790bcd8e8c66d23cd3b8a5baebf556ada24b532ca3286cad95f4fe49222c8e634c6d63f877947f3081e0a01cde7fcf1497a5ff606c959ed78510b02e4787d842eb85f30b2357cce66a9d93c05b53a9a8d0b43fb4fb8a11b92b643a24a9128d311e55ab38c142f9797c79f1323269239e9f6639371cfb060b5049f1250cbe1809ea4f1b10a8a21bb197211d2235f4ed669fb96f7743dea165be14356d7dd05c60ac78d564347223c974848505b814bde9b3fbf0508baba165e4a3eb7633bbd87d77f068ba769224ffec3743ad0522187d6e2801393c6f1d8b2c4b73a93a49d5be20ca5a69b0a7ef26cc754affb04fcc6a348f6756ee2e6a260d9c02c3ee0c4f51f551e22a218ce54325f27d099c30bcde18f6a8743419b8b64a90c3ce16f2febed806017c682ffb0bceea2c68cf3572f1754a274017993bfb4bb01c69dfe78139dd28a701fa035696a2eaac46cb8eca0617ff4c1d412f1cadf93486fb8a33c0eaaa39c16aee3eaef1fd607864007f0dc153902cdde7f922dbbe43f4265a398580da0c5141cbf59ab34c3e9289beb49d2a53d0068293b4acf0ca6152f58dae369af3f02f6267ad7d59882f868654421efdfdf44e0c6103cf3ea5d9567fdeac5fef9d5f6e1ef0c91e4e1d4a93032fafe4c56c3b1142f7804ca753b8d27fe4f1c96520080225524bc300d0320d2a75548d979cd6d97213d80444683c94978a6420ae736191cfecf78e76e3934bcb8eb9fef6be342a6d531c7f896d90d3e487b2e5710c722c5b8fe97f8daa98d5a198148046bd16a4ba86e92b18ceaaf6021848e5f4df041e8800f66a9915be68cc8081a96c1a7af73cfe30a32f779874c34d63fd84c24a677a67bfdcc2cec86c1c379292a44c5892b1753e63e9bd91038a631fa2b9849f944e7f34fe0984e6e50726392db78c44aff6453c2d2167a53c1b534d26c205182a2469fc9efc1f56351cf831e4341262f0876269708527f23dcbbf9a98d30c3dafee9efa0313361d00c9d8d227cfeb8c14df74ab2de8d122c5eecb8d24a679856ae0a62a4708947517d6d6d5a8d4040d822bcbbaef96c01ef6546574468557d6d6fc73e76df6abefc1ed6c12313b489018dbf294363ef5d3df44db29ae1ec015c0c7cc03da94f1436d7e8895d3e673f4304a49b251c42d35f99429d56737cea4c03b5ccbffa5dd88d66094cd89735b20b0a342149db5fdfb4a77a842db9ccda764b28c6caf3cd7ae276c40cd226a43d8dfeaed2c1a6c4fd55bb974035b6a291ee118c62e345965640d29c728c5ff8ed65778fe7b6e6ac880c852a61d9102cef8c65abba1200344fe1d626d7aa75756014474843f96ed6c964fc6ea61fe164974b06e8968505d6b26917a448cb8cdec32bca185317b257b03cc6c0a962f247f050a3252f459b9ac96ce03164e1195dab40809fd914ab021ddb4c59b102fe1104f0b458eb27fc70091811d708d52411c180431189a4983fe4fe99da8c4bd960260c1c75632e8ef329c40d25a4bd14d0a5d4dd3051fdb958d12b5c686c7a7d227783507c9c84cd5489e35fdeebf219901e2fc6bb57c062fd52b4a1f5a564560fdbc960a9e3484a771dde5b801e655d7c849e8a910a030f761c20d4976d220354d011ce84ec20e3fb909d0d2458d418e3b317b7e8eb7aebb6603dea57e09b06e6d2ed6a52c412449acd25e79d491b1d5d6e92d2dff3293d7d858ea7b8cbcf53639098a1aa111660d2d7dbe507224b5dbde5002b486b7594d9dce22dc0d3fb4166bdd6e60000000000000000000000000000000000000000000811171e242d3136"
+      "signature_hex": "288f8b46b0b766c9ea8aceebdffa819c7fe0b02166ca5bac67e13600cbdd2472027879a9cb4ef3da1d3658cf12ebea21254ec432952f329004dbfadf29cad50d41397ef4b383f7fa7097d346bd5433c8ca61c433f1d31597ee0f64a0af360ed1ba4ba82fd1b5584b89099e04ba5ee39272cf3870afdcc3b139870625dae508ffe66eb164119445571ec0ccfe54589c5fd7483f666797eb31bdef9fcdd5469f5384b4b99ad91ecf163b85d030f073feb6fef9dd669405ed97bff884ba4c4e96b45e7763ef4c11a9128727500ff8d2050297b273067731e3261a709a9395628208749bdc9a2e9d7947ebed1a69b6ea3c450dc5c445dd24acff3ea402143a9fe72e7be25e9900b34903327803cc9f35b95fe8269b6943389a4f6a4bbb9486bd04d353d3d7109581368222daf74aff212b69dbcafc7ca5606b0721de4ee5e51033e46121c900208b5fa0b01516ee0befd54501fc364102a34f46e15bdb9268106f3c39bf5bc7551babb2e574f71e6374ca2eef6d5e4c55ef5cfc4cfadcffe24db408e99358e7361b31d2d99fdba7f31a00c784322e44e8c2b0291994c3de14d36f350bcf4a35a7c4cc1160256eb93605af830f172272116f1ce75b7546adad7bb321af0696418a115de404aff2669ed3d5aef65396a7ed59a772a7c69d4f808937d20365437a3eee873c1c0ff3cedd70e28b73abbd888bce859dd3fa4ec75760913a148047368cbefe2b6af9ac0ead25249fcc8d39b78558847e109b1f1484ec58e4ea29629430f881f80f6785d3d7823102829bc0397ce7ff8eb10c37ebd9c92829805dfae21907dcd367198a1f70b9b9d5609a2dcb6b1e66c69128282f0bcb05ef6c7a0cb9a9883094c99ecf8e5c19bd82c2b13da2cbd4d631baa780e4eb95ec464e7799d408b325c11c156545aaaa462843eb9ef28b308438ec0728719a8b4902020117587907c9b04eeec1521c4da138d721684f34dd45f38064767203eb11c2ed0ba788025ade28db952b73cf29d71ab158914377d2bb8345c948f0da0c26873876b6813e63c6600d8b35f9b23cddc48898d87b516f67078b0101359d7b80545d9daed76769d3f50da69b7f39bf1c84b5e1fac6db66bf641969e6a3dc41b3c676993028e4fbb0530a7a65df41dd23be2df87584d52b17549844ca73f6cb5c449db0b8c2253220a64f9db7ff747d535ba238bd2b61b644bf4302fb997e0c0e0b4240f0cb520ac392c752655350127ec1e3acb05efc47993cede2fa44630a9790eb5d45df55e2335e582f67754c6b4257790f832f983935d22300f0607eb01786c804bfc9a8a840384b5234398cd83fd4d133ea62ff8253c775b8b5a89c74b889673157ecf116c660059eda869e8b54ea828a34174aaca038edeee2cf6de327f608c2dd5586370146c0b9256f2faa8084d983ef2e67e0c3ff95e42f58c70954fb5c6a90504eadae8ffd38e01effc7003e7ddcfc9c531332e8806602fa2e76edce6d6108c26721be733bc5c620904ccfe2cf70c8d60dd7f2e6cadb0beff07cc9f644533f99c659a35d0f8ea8f40cb37e8825220f366e4aded527df405b6da18444054bffb9a63477d8aae6ff5b677846e9edb1d2699e70344daf6fe2daf2ddf95efdf8ef21283d9b03bd74869acaa38b91ed4ce48777b3909edaa61a44fe16abb64eb972d9f84c1bf32cd5c4f9103dfb0f8299f7d625d2128428c7ac4250759976ab84b775280567c15a94aa9c43c78ae92522d44be1e26c41a7c50049db6f50b4e064eb7b644bcd57855e90e053fee8591f9f78e0a06fdbeb4981e7ac23b25d417229f9d0125a3aa38750a0235a43f990c438a36f78de8737ca3a2dddfc268a79e0299c6d4b5af43146085712b3935f821271881df0344f2b82d7c7c36666aa3ba4fa607b54fab5dc55095489915ac913e6dd49a2dcec2c1388417d109b9bf9bd0fe58aebee0f5132cdd0c2966b4683df6caae799068e69122d69c248579910b8f24b5385b3e6c218a2756e1836fd85c3c1e6200c49f4f4c3d3558381cf025481c79fcd334803b6e9b95b45452c52748c1bb3b48aaede9a0bcb590e2086ba0a4a8c1693bf86473fc7d319972dfd3b304f044d1f4abd6ea8777ec014167d5946d73fb77aac6d565be8693ba575670d2e28a4654dcf72af6131e677faf5aba269d9ac7ec256bf7ee7b5f38fce66c9d9527cec38b4355df167afca760ef293b15fda944255236d7eda9ac1ab37f734d0ec3bd5311324afac6da56b6f6dab951c6c3c5db88738698c68b03b7c5340f67a7c4826b1722249cb1360ad041833db3980462d28e1ec33ce7718951d7872bdcac7f1434652c908c130e0a0ee8795218fe979e0d04f7315640f7fdd5526ab43e58e1e5e1b32e202fb3e05631dcdf67fb0c2f9a5dd3d257debcf355b874b1f09ef9ad02a7e471b0421fc668775b5fafe724783a1c5568c03e852e444dbf8293c0b4cbe442c36f5283e67b2161cf601050c3aa4f88f3b4947e3871cdbd570490c0c5da0a36622111d6f9385309d207586aeeb3da4ada3696a9d50878b4a594e23b3043305686d776827ad5ab030881294dcea55d63859c39f7350b06caa39a782ed89e5636fe6a0ae7eef7544cd29e49427685fb1816bb3bc7afd9b25a846fbbef8b257f7ba2d13e61238a056a7ae9b332cd246690c6f1afdee482c18adca1f636e24a44e9dc2ecf8e0d858d9f37f78025d077464e5d0556f886f21ca08240c836cf534a20c2085cc527a43cdd69e7fc8f11b654a4497049ab45c2898a56c421f6d776c8c7ba871c54d13336e6dc332ee277883d8f9b40123671ada8e382a833377923ae335bbb1cfa8b7291b9862efdaab364326550fd05cbc310a46880bac146d331107285f227116f24331fac42741038384e8a6f9a886bb5093b167b0f052ad3af104b77e8821f4f24d8485d241eddc41af6329889325e5c689346a6b368a5ab16256b86df4e0c67303c1363d924835b318b1056647ac13a02e780091bd5bcfb47c56047fa77c7daf2a433075e4444053fd1e3e8cb89ef5fbc9c472dcd33b550f6853c94a0c886a38aa02a72af876a483369c5bb320ad657b31b9aed66e3732226b753ac061e8538c5f83dacf57a112e64ce022e66e79b9fedaf1a38bc274ff1f8a1194d774dd300a9f186ec3e8aae121d2332d03292b92713fd80118a23df966f6446be6922877885f64fb0bd79dd4b4b68978d06a4682dece79c09596dbb782a8b9e2e4ea3c7b7e238297fa7f77faf2d1429d44e3702a2d75280653b349f63f64731157cde98553214379bf7d311ea669552e8e8482efacd0a255a305c5a8755dccaa7507285a511600868cb51105281ddce4c15342545341e4c27e0ac1000feef140f6fa994398eaa2948e62f6e127203b1e9275b71ee9274f27266ff862e169f654f31b0331e97165d7824bc7b872d0f9290b4fe258ac3140cfa83c7f988472317fad216ef3628049b676ecbe06f327e72a515bc0d3a185309589f37157ce75d7dd3c20f4c9a03e4ded1a8d5b05cbe8b440359922bd2e7fa3e6302e2167b16e3b5cd51ee02faf4d94912265ecb2782eff7d69a5b7cdcabb2695dfce5418a0f02fab3d621b6120189a12ad640bf7de7d9bb36c6a1b2fe6f55a771925dbe2f89a452539e14e91999881c08b3ebe8f4e2b931bbdeab231f3b4c9800630891b9bbdf424fcdc704a2248887591af428d7ef0b2de7dd5d620fc6d1b6624addcbbea101aa2c525b719571df637c83a6234b1bb52eda3560df54adf01f05ba82e66da75090ad7c3a8cab976d20c5f6290412f0afba3d8ae042544a133c2b5463858f8ab637a02f808a10206433bc17914d67ee77d9cc77fa52d36089a774514262ea69250561ed741c45a7273de1973031814f42f3dd136d6a3aa38f099b4338ad0bb5aad489aef8e63908892f159af3db01ad1b59ee1deee6c0d4f1886b788c1190f4dca62e340f7aaae2017cf56203ed0b50a9711488cc428c15dc9cb9f1e1aa9118c0ba17aca76a7d51732c31954ceb99f7953513fcd84550606ca6055908442764f2d4756d5c2727552b62c640046352a32076d3cadd38dbedf8d2b93134f7f16d31723c4ca7f7493f6639a0dac237dee9d832c7c99572e1161f763dbd1acc8b3702d7a24de48abb8bd70af5f105bdacc80bb1e8ebf83458d2f5f761450e7662f26093feb6d5bb3551568971d7b8a84f3fba1570ffedb98cc05eb0012ed9d7cef4b3d19d9769c0fa6888b7127c9f20a27a3ecdb5d79fe4ff0df3f7886cb13609097b6985b68a4c7039c2ed38dd73cbd9282654b9a9ef0c60fd7ce1b7370a3fdad2341544aad403cf2ba618975ac940619d2d9ae2d7a2afeba322b372455a2ebbec0b2cb1604104c65933541a1c3d391caccfee1eba8dbf96b49c2dc373736188e1a62d69713ce43978c91754131202961d15aa569eebbf950a8038009eea316b0d993d422722eabb498cb837aeae4c45deaba680649c2f56b14f9e7d26157e5fa3d09e632c44ac9f6070fa93d62a1a497eb1f00cb79ab7594177a90618adae8132a305e09184f9c394a87e8a98ba14533ae512ace1926692bef73d3d24961a21dcb78909b24b38914d13ad698c2718993024cc45f4f3cf01eeb2821f455109d9310a65dd132f156f1de6db4cd8c6d4d69b853be20405a4bf6adffc8023af05fd821cb0ae98dd8135b34340061073f50f9567bccff8b9d2d189c18db2ba3e0f388c5607c625204e911dbeb3b3f6cbc62ac5cc2f76e9eab70493f255581616ee4d0177a5c252bf2db1e326081792a97e06c6d7654d1af662976e978b34ce5528cfe1c2672d5212195e39145165fd06a23b7272409576f9d09cad39ebba9fd315854f8ab5e371c3f77d53765f1fbd34f54d7f5f9a8c24305c14af9a3ff6114b5e28ac628f755f934bb32abe3d1c3b92467f76de5cb42803313f370eaa91586b23aa3220f7ee127714b2c871da461fd6561518742d5883416427a66bd6697a6baccdaea8f335d9cf288534592cd1e4b089f637db6b3b51af395900f04b88e7d24974b01830a8be357016c54de7e057aadc5c1f3caadf385e2d953f3117ad7905a2c6c05499248329c3433352f817862efcbb51566d47d0614a4704d30ab7b9ec2de7ac00d3b9d88d53faf32152844f3ca5a8c17be0b02df61db9e692be28fec37889993f535d3fd53275f0aea4c4cd174a003d8794765459e63ac83e48a5f0013e20c6d4a5c7306c1c26c1bc06a4c1f3450ad0c807871b85b309eae2c7d6f3b31eb8d9307d9e2ca9f3da770c54df6d273f06288ca633672710f0953a7817f2d748589b251ddda44c0625eacbe931c3ee4c7137d4b69c2eec426a76cb8d0fe03616e31f9082738a4b7995701a660f95f711b278da4e6ab7fe0cacf154ca9b90530fc4d1c7c7078982abc7fba5f51e6542ac505f89524b65525e114deec6a0b4e4720486ef466104b35f9230b45c7ea82f6f842a1aa9f4e874a4366c35af3d8e126895ff2e35516880c5a3dfa63ecf70a091fcbcacc68f1f81d50f1d2793aa05bf9e438d4efbb1fbf7e4530db7d4df0fbd327bf8ef72d2e65a031a62e3e150218cef58bd9444d06f3357b902b42fbee997995864536f1560a88b318fbc23c6e3ce38ea967304273a6e42d1bf71c1207cdf288bd1eb4dcc3238bffd2e577cad9249f91e2db5b91a8fe610f65087fb6f5646ea4f5d539545cbcaa4487b5448b00594423cb645551fa83990b0e35cf76a55b687a34984a0668ad62029522a886b34f128090c6e9397f7eaca5931f817e309b205e12f5902512cf7933aff147c903f320ea0bcc4290ff473c027f3a267a9bb899a2063c826abbadc4face43c4e489a0afb01e506a45dea35d1eb87fc29d5cf1787d5ddb46bc586126c8361ef1e6ee45663cfb2646a97577735a3218a8ecaf7c758e79247e6ba477fcf65f7fd5664259669cea6a1c973ca0275d76c869263641c234dcc1976bf3702d21d553bf7a0612c6958ac46b6eeea6ed26f33b9743a0c0cec79685994101198b6610ed0fe84c4b193962a074af3521922a6d6b63d2aacba5cf3fbd7da2fa0e2fb7aa450b3302b3f8c1e5c29eadff45ec213d06086986a37149f6c327b03625ad459f3655e1a6dbc1080879e56cd5b0a811d306a24c2988894a728afc1b202bcb965e497e3ec674cfb2132f01451cbd9ac679c35194dd0af6f013e2ea89cf59dd1bf4c4ad4a845d0e6bc39bb3142328a8568ee3f6d1736f9557d19d69145b1a2d6b51547c3af396d5ea4b91a6e86f6101084d0d89245b3835bc0d2877b200b4e7661a3db737700bbe55a34bd10942c47c434c9ffc3404d39bedf6c39328885d03203da77de9768bc268645053174b7624b20e7b9d472c1619dae00196637d903f18597a58edf5c751ce6c1410cef4bdb099455c3aa55f3d39974583f5f780892d0b99e92d2172db6d1313fc0b827b540aa2851aedc579c0503c059900b5bcc029f8ba3bd1f861c2f78d54cdd69f158ec1c9c12409614029cd920e1b15192f7ca0b5cad2f5f9435365a4d9dcf30b0d0e73fafd40494e55ad1b1d58696ae835568db2c1ccf7252e5e8aacb80a0e2c405d82cdfc00000000000000000000000000000000000000000a11171c22292f37"
     }
   },
   "qualified_bundle": null

@@ -6,9 +6,7 @@ use super::constants::{
     CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_YAW_RAD, CAMPSITE_SPAWN_Z, GRAVITY_MPS2, JAYCO_DRAWBAR_LEN_M,
     JAYCO_WHEEL_RADIUS_M,
 };
-use super::corridor::{
-    catchment_height_at, corridor_zone_at, forward_xz, surface_type_at, wrap_angle,
-};
+use super::corridor::{corridor_zone_at, forward_xz, surface_type_at, wrap_angle};
 use super::descriptor::VehicleDescriptor;
 use super::drivetrain::ThermalState;
 use super::surface::{DriveCameraMode, Gear};
@@ -18,17 +16,23 @@ use super::VehicleRig;
 
 impl VehicleRig {
     /// Spawn the gold VW Passat B7 Wagon at the Forest Campsite (`x = -22.0, z = 28.0`)
-    /// facing east along the corridor, with the 1980s Jayco Wind-Up Camper positioned
-    /// directly behind the rear hitch ball ready to hitch and drive.
-    pub fn spawn_campsite() -> Self {
-        // Visual camp soil is the spatial field catchment (~4.49 m), not the
-        // 2.85 m corridor pad. Wheels use the same datum as walkers and the taxi.
+    /// facing east along the corridor on an explicit DEM/terrain sampler `ground_at`,
+    /// with the 1980s Jayco Wind-Up Camper positioned directly behind the rear hitch ball.
+    pub fn spawn_campsite_with_ground<F>(ground_at: F) -> Self
+    where
+        F: Fn(f64, f64) -> f64,
+    {
         Self::spawn_at(
             CAMPSITE_SPAWN_X,
             CAMPSITE_SPAWN_Z,
             CAMPSITE_SPAWN_YAW_RAD,
-            catchment_height_at,
+            ground_at,
         )
+    }
+
+    /// Spawn at the Forest Campsite on a flat `0.0 m` reference datum when no DEM sampler is supplied.
+    pub fn spawn_campsite() -> Self {
+        Self::spawn_campsite_with_ground(|_, _| 0.0)
     }
 
     /// Spawn at an arbitrary `(x, z, yaw)` resting in static suspension equilibrium on `height_at`.

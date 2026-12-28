@@ -103,6 +103,17 @@ impl DemHeightfieldGrid {
         let h1 = h01 + (h11 - h01) * tx;
         Some(h0 + (h1 - h0) * tz)
     }
+
+    /// Shift local ENU grid bounds by `(-dx, -dz)` after a floating-origin rebase.
+    pub fn shift_origin(&mut self, dx: f64, dz: f64) {
+        if !dx.is_finite() || !dz.is_finite() {
+            return;
+        }
+        self.min_x -= dx;
+        self.max_x -= dx;
+        self.min_z -= dz;
+        self.max_z -= dz;
+    }
 }
 
 thread_local! {
@@ -147,6 +158,19 @@ pub fn register_dem_heightfield_from_f32_bytes(
 pub fn clear_dem_heightfield() {
     ACTIVE_DEM_GRID.with(|slot| {
         *slot.borrow_mut() = None;
+    });
+}
+
+/// Shift the active mounted `.f32` DEM heightfield bounds by `(-dx, -dz)` to stay synchronized
+/// with the rebased local ENU floating-origin frame.
+pub fn shift_active_dem_origin(dx: f64, dz: f64) {
+    if !dx.is_finite() || !dz.is_finite() {
+        return;
+    }
+    ACTIVE_DEM_GRID.with(|slot| {
+        if let Some(grid) = slot.borrow_mut().as_mut() {
+            grid.shift_origin(dx, dz);
+        }
     });
 }
 
@@ -243,17 +267,47 @@ pub(super) fn natural_height(x: f64, z: f64) -> f64 {
     c + (o - c) * s_outer
 }
 
+/// Public alias for the inner Cotter catchment relief (`[-295..+295]`).
+pub fn cotter_natural_height(x: f64, z: f64) -> f64 {
+    natural_height(x, z)
+}
+
+/// Blend an outer Cotter `.f32` DEM elevation seamlessly into the inner catchment surface
+/// so `ACTIVE_DEM_GRID` and the outer splatted mesh agree everywhere without a `-1.25 m` pit
+/// or floating vegetation in `80..300 m`.
+pub fn cotter_blended_dem_height(
+    x: f64,
+    z: f64,
+    shifted_dem_y: f32,
+    outer_mesh_underbias: bool,
+) -> f32 {
+    let d_edge = x.abs().max(z.abs());
+    let inner_y = crate::runtime::sample_active_terrain_height(x, z)
+        .unwrap_or_else(|| natural_height(x, z)) as f32;
+    if d_edge <= 295.0 {
+        if outer_mesh_underbias {
+            return inner_y - 4.5 * (1.0 - smoothstep(250.0, 295.0, d_edge) as f32);
+        }
+        return inner_y;
+    }
+    if d_edge < 460.0 {
+        let s = smoothstep(295.0, 460.0, d_edge) as f32;
+        return inner_y * (1.0 - s) + shifted_dem_y * s;
+    }
+    shifted_dem_y
+}
+
 /// Active DEM/heightfield terrain elevation sampler at `(x, z)` in metres:
 /// prefers mounted `.f32` DEM grid -> mounted `.10d` `TerrainTriMesh` -> mounted `.m64` strata grid
 /// -> continuous analytical relief fallback (zero hardcoded camp tables or bounding-box clamps).
 pub fn terrain_height_at(x: f64, z: f64) -> f64 {
-    if let Some(h) = sample_active_dem_height(x, z) {
-        return h;
-    }
     if let Some(h) = crate::runtime::sample_active_terrain_height(x, z) {
         if h.is_finite() {
             return h;
         }
+    }
+    if let Some(h) = sample_active_dem_height(x, z) {
+        return h;
     }
     #[cfg(all(target_arch = "wasm32", not(test)))]
     if let Some(sample) = super::super::plenum_world::sample_live_plenum_ground(x, z) {

@@ -1,6 +1,5 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Catchment Q42 placement/instrument extraction and `w.scene.assets` population.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Catchment Q42 placement/instrument extraction, road activation, and DEM re-grounding.
 
 use super::super::catalog::SpeciesCatalogEntry;
 use super::super::instances::{
@@ -14,7 +13,9 @@ use super::super::*;
 use super::rdf::{
     qindex_number, qindex_pred_text, qindex_rel, qindex_text, qindex_u64, strip_angle_brackets,
 };
-use super::species_lod::{species_tint, CatchmentTerrainSpec};
+use super::species_lod::{
+    reground_placement_to_dem, species_tint, CatchmentTerrainSpec, CATCHMENT_ROADS_ID,
+};
 use super::{CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID, CATCHMENT_WATER_ID};
 use std::collections::BTreeMap;
 
@@ -156,6 +157,15 @@ pub(super) fn populate_scene_assets(
         sha256: terrain_spec.lod1_sha256.clone(),
         placements: Vec::new(),
     });
+    if !terrain_spec.roads_url.trim().is_empty() {
+        upsert_scene_asset(Asset {
+            id: CATCHMENT_ROADS_ID.into(),
+            url: terrain_spec.roads_url.clone(),
+            colour: [0.30, 0.31, 0.33, 1.0],
+            sha256: terrain_spec.roads_sha256.clone(),
+            placements: Vec::new(),
+        });
+    }
     upsert_scene_asset(Asset {
         id: CATCHMENT_WATER_ID.into(),
         url: terrain_spec.water_url.clone(),
@@ -166,23 +176,44 @@ pub(super) fn populate_scene_assets(
 
     for sp in catalog_species {
         let is_flora = sp.kingdom.eq_ignore_ascii_case("flora");
+        let mut colour = species_tint(&sp.kingdom, false);
+        if is_flora {
+            let preset = if sp.slug.contains("casuarina") {
+                super::super::terrain_splats::FoliagePresetKind::RiparianCasuarina
+            } else if sp.slug.contains("poa") || sp.slug.contains("grass") {
+                super::super::terrain_splats::FoliagePresetKind::TussockGrass
+            } else if sp.slug.contains("fern") {
+                super::super::terrain_splats::FoliagePresetKind::TreeFernFrond
+            } else if sp.slug.contains("acacia") || sp.slug.contains("bursaria") {
+                super::super::terrain_splats::FoliagePresetKind::RainforestBroadleaf
+            } else {
+                super::super::terrain_splats::FoliagePresetKind::EucalyptCanopy
+            };
+            let optical = super::super::terrain_splats::build_foliage_optical_metadata(preset, 0.14);
+            if optical.is_foliage {
+                colour[0] = (colour[0] * 0.65 + optical.prospect_d_refl_6band[3] * 1.4).clamp(0.05, 1.0);
+                colour[1] = (colour[1] * 0.65 + optical.prospect_d_refl_6band[2] * 1.4).clamp(0.05, 1.0);
+                colour[2] = (colour[2] * 0.65 + optical.prospect_d_refl_6band[1] * 1.4).clamp(0.05, 1.0);
+            }
+        }
         let placements: Vec<Placement> = placements_by_slug
             .get(&sp.slug)
             .cloned()
             .unwrap_or_default()
             .into_iter()
             .map(|p| {
+                let dem_y = terrain_height_at(p.translation[0], p.translation[2]);
                 if is_flora {
-                    snap_trunk_to_soil(&p, terrain_height_at(p.translation[0], p.translation[2]))
+                    snap_trunk_to_soil(&p, dem_y)
                 } else {
-                    p
+                    reground_placement_to_dem(p, dem_y)
                 }
             })
             .collect();
         upsert_scene_asset(Asset {
             id: sp.slug.clone(),
             url: sp.url.clone(),
-            colour: species_tint(&sp.kingdom, false),
+            colour,
             sha256: sp.sha256.clone(),
             placements: placements.clone(),
         });

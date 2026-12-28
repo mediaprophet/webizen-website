@@ -4,8 +4,8 @@
 
 use super::*;
 pub(crate) use crate::terrain_grid::{
-    live_terrain_normal_at, raycast_live_terrain, register_terrain_height_grid_from_10d,
-    sample_active_terrain_height,
+    clear_active_terrain, live_terrain_normal_at, raycast_live_terrain,
+    register_terrain_height_grid_from_10d, sample_active_terrain_height,
 };
 
 pub(super) fn live_terrain_or_catchment_ground_at(x: f64, z: f64) -> f64 {

@@ -39,7 +39,7 @@ pub(super) use drawers::{close_atlas_drawer_public, install_panel_toggle, naviga
 pub(crate) use events_sky::{
     apply_atmosphere_spec, emit_custom_event, refresh_streaming_status_pill,
 };
-pub(super) use events_sky::apply_time_of_day;
+pub(super) use events_sky::{apply_time_of_day, apply_time_of_day_utc, parse_utc_query_param};
 pub(super) use mode_bar::sync_mode_ui;
 pub(super) use state::{
     button, is_clean_view, set_text_if_present, toggle_clean_view,

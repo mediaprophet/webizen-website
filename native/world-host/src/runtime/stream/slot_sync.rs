@@ -79,6 +79,63 @@ thread_local! {
         RefCell::new(SlotResidencyTracker::default());
 }
 
+/// Select the botanical PROSPECT-D preset matching a flora slot slug.
+fn foliage_preset_for_slot(slot_id: &str) -> super::super::terrain_splats::FoliagePresetKind {
+    use super::super::terrain_splats::FoliagePresetKind;
+    let l = slot_id.to_ascii_lowercase();
+    if l.contains("casuarina") || l.contains("river-oak") {
+        FoliagePresetKind::RiparianCasuarina
+    } else if l.contains("pauciflora") || l.contains("snow-gum") {
+        FoliagePresetKind::SubalpineSnowGum
+    } else if l.contains("fern") || l.contains("dicksonia") {
+        FoliagePresetKind::TreeFernFrond
+    } else if l.contains("lomandra") || l.contains("themeda") || l.contains("poa") || l.contains("grass") {
+        FoliagePresetKind::TussockGrass
+    } else {
+        FoliagePresetKind::EucalyptCanopy
+    }
+}
+
+/// Apply `SHD-11` PROSPECT-D + SGGX foliage flags directly onto decoded GPU `MaterialRecord`s
+/// so `mesh.wgsl:1333` (`coverage.x == 1u || (flags.z & 5u) != 0u`) genuinely executes the
+/// wind-animated, double-sided, translucent foliar shading path on botanical slots.
+pub(in crate::runtime) fn apply_shd11_foliage_materials(
+    materials: &mut [qualia_core_db::container_10d::MaterialRecord],
+    slot_id: &str,
+) {
+    use super::super::terrain_splats::{
+        build_foliage_optical_metadata, foliage_scatter::FOLIAGE_COVERAGE_MASK_MODE,
+    };
+    use qualia_core_db::container_10d::OpacityMode;
+
+    let opt = build_foliage_optical_metadata(foliage_preset_for_slot(slot_id), 0.18);
+    if !opt.is_foliage {
+        return;
+    }
+    for mat in materials.iter_mut() {
+        mat.wind_animated = opt.wind_sway_enabled;
+        mat.double_sided = true;
+        if opt.coverage_mode == FOLIAGE_COVERAGE_MASK_MODE && mat.opacity_mode == OpacityMode::Opaque {
+            mat.opacity_mode = OpacityMode::Mask;
+            if mat.alpha_cutoff <= 0.01 {
+                mat.alpha_cutoff = opt.alpha_cutoff;
+            }
+        }
+        mat.subsurface_weight = mat.subsurface_weight.max(opt.translucency_gain);
+        mat.subsurface_radius_rgb = [
+            opt.prospect_d_trans_6band[2].max(0.14),
+            opt.prospect_d_trans_6band[1].max(0.32),
+            opt.prospect_d_trans_6band[0].max(0.08),
+        ];
+        mat.sheen_color = [
+            opt.prospect_d_refl_6band[2].clamp(0.08, 0.35),
+            opt.prospect_d_refl_6band[1].clamp(0.12, 0.42),
+            opt.prospect_d_refl_6band[0].clamp(0.06, 0.28),
+        ];
+        mat.sheen_roughness = opt.sggx_sigma_roughness[1].clamp(0.35, 0.78);
+    }
+}
+
 impl SlotResidencyTracker {
     pub(in crate::runtime) fn get(&self, id: &str) -> Option<&TrackedSlot> {
         self.slots.get(id)
@@ -112,10 +169,7 @@ impl SlotResidencyTracker {
     }
 
     pub(in crate::runtime) fn slot_ids_and_lods(&self) -> BTreeMap<String, u8> {
-        self.slots
-            .iter()
-            .map(|(id, t)| (id.clone(), t.lod_level))
-            .collect()
+        self.slots.iter().map(|(id, t)| (id.clone(), t.lod_level)).collect()
     }
 
     pub(in crate::runtime) fn upsert_slot(
@@ -128,12 +182,34 @@ impl SlotResidencyTracker {
         lod_level: u8,
         placements: &[Placement],
     ) -> Result<(SlotDeltaOp, AssetSlotHandle), String> {
-        let existing_key = self
-            .slots
-            .get(slot_id)
-            .map(|t| (t.sha256.as_str(), t.lod_level));
+        self.upsert_slot_with_foliage(portal, slot_id, encoded_10d, sha256, rgba, lod_level, placements, false)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::runtime) fn upsert_slot_with_foliage(
+        &mut self,
+        portal: &mut QualiaPortal,
+        slot_id: &str,
+        encoded_10d: &[u8],
+        sha256: &str,
+        rgba: [f32; 4],
+        lod_level: u8,
+        placements: &[Placement],
+        is_flora: bool,
+    ) -> Result<(SlotDeltaOp, AssetSlotHandle), String> {
+        let existing_key = self.slots.get(slot_id).map(|t| (t.sha256.as_str(), t.lod_level));
         let op = classify_slot_op(existing_key, sha256, lod_level);
         let handle = match op {
+            SlotDeltaOp::KeepUnchanged => self.slots[slot_id].handle.clone(),
+            SlotDeltaOp::Add | SlotDeltaOp::SwapLod if is_flora => {
+                let mut raw = encoded_10d.to_vec();
+                let mut mesh = qualia_core_db::render::portal::slot_residency::decode_10d_to_slot_mesh(
+                    &mut raw, rgba, lod_level,
+                )
+                .map_err(|e| e.to_string())?;
+                apply_shd11_foliage_materials(&mut mesh.materials, slot_id);
+                portal.add_mesh_slot(slot_id, mesh).map_err(|e| e.to_string())?
+            }
             SlotDeltaOp::Add => portal
                 .add_asset_slot(slot_id, encoded_10d, rgba, lod_level)
                 .map_err(|e| e.to_string())?,
@@ -162,14 +238,11 @@ impl SlotResidencyTracker {
                         lod_level,
                     })
             }
-            SlotDeltaOp::KeepUnchanged => self.slots[slot_id].handle.clone(),
         };
         let transforms = placements_to_slot_transforms(placements);
         let inst_len = transforms.len();
         if op != SlotDeltaOp::KeepUnchanged || self.slots.get(slot_id).map(|t| t.instance_count) != Some(inst_len) {
-            portal
-                .set_slot_instances(slot_id, transforms)
-                .map_err(|e| e.to_string())?;
+            portal.set_slot_instances(slot_id, transforms).map_err(|e| e.to_string())?;
         }
         self.slots.insert(
             slot_id.to_string(),
@@ -264,6 +337,14 @@ impl SlotResidencyTracker {
             },
         })
     }
+
+    /// Remove all tracked slot IDs from the residency tracker and return them for GPU removal.
+    #[cfg(target_arch = "wasm32")]
+    pub(in crate::runtime) fn drain_all_slot_ids(&mut self) -> Vec<String> {
+        let ids: Vec<String> = self.slots.keys().cloned().collect();
+        self.slots.clear();
+        ids
+    }
 }
 
 /// Access the shared thread-local slot tracker for incremental `QualiaPortal` residency.
@@ -308,7 +389,7 @@ pub(super) fn sync_batch_slots(
                 .find(|a| a.id == item.id)
                 .map(|a| a.placements.as_slice())
                 .unwrap_or(&[]);
-            match tracker.upsert_slot(
+            match tracker.upsert_slot_with_foliage(
                 portal,
                 &item.id,
                 &item.bytes,
@@ -316,6 +397,7 @@ pub(super) fn sync_batch_slots(
                 item.colour,
                 item.lod_level,
                 placements,
+                item.is_flora,
             ) {
                 Ok(_) => mounted_count += 1,
                 Err(msg) => {

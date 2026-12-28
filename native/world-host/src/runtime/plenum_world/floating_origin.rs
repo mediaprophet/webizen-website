@@ -71,3 +71,61 @@ pub fn rebase_instance_matrices_from_world_f64(
 ) {
     origin.rebase_instance_matrices_from_world_f64(world_origins_m, col_major_matrices);
 }
+
+impl RebaseSceneFrame<'_> {
+    /// Atomically evaluate quantized floating-origin rebasing across all locomotion modes
+    /// (`WalkExplore`, `FlyGlide`, `ObserveOrbit`, `Drive`) via [`recenter_quantized_and_apply_scene`]
+    /// and shift camera target, goal target, vehicle + trailer poses, walker pose, `ACTIVE_DEM_GRID`,
+    /// and any caller-owned scene placements / cached homes in lockstep.
+    #[allow(clippy::too_many_arguments)]
+    pub fn recenter_quantized_live_world<F>(
+        origin: &mut FloatingOrigin,
+        observer_local_m: [f64; 3],
+        camera_target_f32: &mut [f32; 3],
+        goal_target_f32: &mut [f32; 3],
+        vehicle_xz: &mut [f64; 2],
+        trailer_xz: Option<&mut [f64; 2]>,
+        walker_pos_f64: &mut [f64; 3],
+        shift_scene_and_extras: F,
+    ) -> Option<RebaseDelta>
+    where
+        F: FnOnce(f64, f64),
+    {
+        if !observer_local_m[0].is_finite() || !observer_local_m[2].is_finite() {
+            return None;
+        }
+        let observer_world_m = [
+            origin.anchor_enu[0] + observer_local_m[0],
+            observer_local_m[1],
+            origin.anchor_enu[1] + observer_local_m[2],
+        ];
+        let mut empty_tiles: [[f32; 3]; 0] = [];
+        let mut empty_vehicles: [[f32; 3]; 0] = [];
+        let mut empty_mats: [[[f32; 4]; 4]; 0] = [];
+        let delta = recenter_quantized_and_apply_scene(
+            origin,
+            observer_world_m,
+            RebaseSceneFrame {
+                camera_target_f32,
+                terrain_tile_origins_f32: &mut empty_tiles,
+                vehicle_origins_f32: &mut empty_vehicles,
+                actor_origins_f32: core::slice::from_mut(goal_target_f32),
+                instance_world_origins_f64: &[],
+                instance_matrices_f32: &mut empty_mats,
+            },
+        )?;
+        let dx = delta.shift[0];
+        let dz = delta.shift[2];
+        vehicle_xz[0] -= dx;
+        vehicle_xz[1] -= dz;
+        if let Some(tr) = trailer_xz {
+            tr[0] -= dx;
+            tr[1] -= dz;
+        }
+        walker_pos_f64[0] -= dx;
+        walker_pos_f64[2] -= dz;
+        super::super::locomotion::shift_active_dem_origin(dx, dz);
+        shift_scene_and_extras(dx, dz);
+        Some(delta)
+    }
+}

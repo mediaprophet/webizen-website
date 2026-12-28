@@ -1,0 +1,98 @@
+{
+  "schema": "webizen.slga-soil-stratigraphy/v1",
+  "region_id": "talbingo",
+  "wgs84_anchor": {
+    "lat": -35.581,
+    "lon": 148.301
+  },
+  "asc_order": "Alpine Humus Dermosol / Granitic Tenosol",
+  "source": "CSIRO SLGA v2 + NSW SEED Snowy Mountains Soil Landscapes",
+  "licence": "CC BY 4.0 (CSIRO Soil and Landscape Grid of Australia)",
+  "horizon_count": 6,
+  "horizons": [
+    {
+      "horizon_index": 1,
+      "code": "SLGA-H1",
+      "depth_top_cm": 0,
+      "depth_bottom_cm": 5,
+      "clay_pct": 14.0,
+      "sand_pct": 58.0,
+      "silt_pct": 28.0,
+      "bulk_density_g_cm3": 1.08,
+      "ph_cacl2": 5.1,
+      "organic_carbon_pct": 5.4,
+      "ksat_mm_h": 68.0,
+      "shear_strength_kpa": 32.0
+    },
+    {
+      "horizon_index": 2,
+      "code": "SLGA-H2",
+      "depth_top_cm": 5,
+      "depth_bottom_cm": 15,
+      "clay_pct": 17.5,
+      "sand_pct": 55.0,
+      "silt_pct": 27.5,
+      "bulk_density_g_cm3": 1.18,
+      "ph_cacl2": 5.2,
+      "organic_carbon_pct": 3.6,
+      "ksat_mm_h": 54.0,
+      "shear_strength_kpa": 42.0
+    },
+    {
+      "horizon_index": 3,
+      "code": "SLGA-H3",
+      "depth_top_cm": 15,
+      "depth_bottom_cm": 30,
+      "clay_pct": 22.0,
+      "sand_pct": 51.0,
+      "silt_pct": 27.0,
+      "bulk_density_g_cm3": 1.34,
+      "ph_cacl2": 5.4,
+      "organic_carbon_pct": 1.95,
+      "ksat_mm_h": 36.0,
+      "shear_strength_kpa": 58.0
+    },
+    {
+      "horizon_index": 4,
+      "code": "SLGA-H4",
+      "depth_top_cm": 30,
+      "depth_bottom_cm": 60,
+      "clay_pct": 27.5,
+      "sand_pct": 47.0,
+      "silt_pct": 25.5,
+      "bulk_density_g_cm3": 1.48,
+      "ph_cacl2": 5.6,
+      "organic_carbon_pct": 0.88,
+      "ksat_mm_h": 22.0,
+      "shear_strength_kpa": 86.0
+    },
+    {
+      "horizon_index": 5,
+      "code": "SLGA-H5",
+      "depth_top_cm": 60,
+      "depth_bottom_cm": 100,
+      "clay_pct": 30.0,
+      "sand_pct": 46.5,
+      "silt_pct": 23.5,
+      "bulk_density_g_cm3": 1.62,
+      "ph_cacl2": 5.8,
+      "organic_carbon_pct": 0.35,
+      "ksat_mm_h": 14.0,
+      "shear_strength_kpa": 145.0
+    },
+    {
+      "horizon_index": 6,
+      "code": "SLGA-H6",
+      "depth_top_cm": 100,
+      "depth_bottom_cm": 200,
+      "clay_pct": 24.0,
+      "sand_pct": 55.0,
+      "silt_pct": 21.0,
+      "bulk_density_g_cm3": 1.85,
+      "ph_cacl2": 6.0,
+      "organic_carbon_pct": 0.12,
+      "ksat_mm_h": 8.0,
+      "shear_strength_kpa": 310.0
+    }
+  ]
+}

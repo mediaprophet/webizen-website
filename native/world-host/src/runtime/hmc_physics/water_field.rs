@@ -1,10 +1,37 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::super::locomotion::{terrain_height_at, catchment_river_x};
+use super::super::locomotion::{catchment_river_x, terrain_height_at};
+use super::super::water::{
+    DemHydrologyGrid, WaterOpticsProfile, evaluate_water_optical_envelope,
+};
 use super::types::{
     ArtefactPhysicsSpec, COTTER_RIVER_WATERLINE_Y_M, WATER_SWIM_MIN_DEPTH_M, WATER_WADE_MIN_DEPTH_M,
 };
 use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
+use std::sync::Arc;
+
+thread_local! {
+    static ACTIVE_DEM_HYDROLOGY: RefCell<Option<Arc<DemHydrologyGrid>>> = const { RefCell::new(None) };
+}
+
+/// Mount a solved DEM-conformed hydrology grid as the active runtime water routing source.
+pub fn set_active_dem_hydrology(grid: Option<Arc<DemHydrologyGrid>>) {
+    ACTIVE_DEM_HYDROLOGY.with(|slot| {
+        *slot.borrow_mut() = grid;
+    });
+}
+
+/// Sample the active mounted DEM-conformed hydrology grid at `(x, z)` when present and in bounds.
+pub fn sample_active_dem_hydrology(
+    x: f64,
+    z: f64,
+) -> Option<super::super::water::HydrologyCellSample> {
+    ACTIVE_DEM_HYDROLOGY.with(|slot| {
+        let s = slot.borrow().as_ref()?.sample(x, z);
+        if s.in_bounds { Some(s) } else { None }
+    })
+}
 
 // ---------------------------------------------------------------------------
 // Water Field & Buoyancy (`ZoneWaterField`)
@@ -43,6 +70,18 @@ pub struct WaterSample {
     pub wave_roll_rad: f64,
 }
 
+/// Extended hydrological sample exposing shoreline blend, unit flow vector,
+/// Froude rapids metric, whitewater aeration, and 550 nm complex permittivity.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct WaterHydrologySample {
+    pub sample: WaterSample,
+    pub shore_mask: f32,
+    pub unit_flow_xz: [f32; 2],
+    pub froude_number: f32,
+    pub whitewater_foam: f32,
+    pub complex_permittivity_550nm: [f32; 2],
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum PlayerWaterState {
     Dry,
@@ -64,6 +103,10 @@ pub struct ZoneWaterField {
 impl ZoneWaterField {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn set_dem_hydrology(&mut self, grid: Arc<DemHydrologyGrid>) {
+        set_active_dem_hydrology(Some(grid));
     }
 
     pub fn register_basin(&mut self, basin: WaterBasin) {
@@ -165,7 +208,24 @@ impl ZoneWaterField {
             }
         }
 
-        // 3. Analytical Cotter River channel fallback (`terrain-v2/build_terrain_v2.py` parity).
+        // 3. DEM-conformed priority-flood / D8 hydrology grid (active heightfield routing).
+        if let Some(dem_h) = sample_active_dem_hydrology(x, z) {
+            if dem_h.has_water && dem_h.depth_m > 0.01 {
+                let amp = (0.016 + 0.024 * dem_h.whitewater_foam as f64).clamp(0.012, 0.048);
+                let (heave, pitch, roll) = evaluate_wave_kinematics(x, z, t, amp);
+                return WaterSample {
+                    has_water: true,
+                    waterline_y: dem_h.water_surface_y_m as f64,
+                    depth_m: dem_h.depth_m as f64,
+                    flow_xz: [dem_h.flow_velocity_xz[0] as f64, dem_h.flow_velocity_xz[1] as f64],
+                    wave_heave_m: heave,
+                    wave_pitch_rad: pitch,
+                    wave_roll_rad: roll,
+                };
+            }
+        }
+
+        // 4. Analytical Cotter River channel fallback (`terrain-v2/build_terrain_v2.py` parity).
         if z.abs() <= 295.0 {
             let rx = catchment_river_x(z);
             let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);
@@ -201,6 +261,60 @@ impl ZoneWaterField {
         }
 
         WaterSample::default()
+    }
+
+    /// Sample water state together with shoreline blend mask, normalized flow direction,
+    /// Froude rapids metric, whitewater foam, and 550 nm `.emf` complex permittivity.
+    #[allow(dead_code)]
+    pub fn sample_water_hydrology(
+        &self,
+        x: f64,
+        z: f64,
+        terrain_y: f64,
+        time_s: f64,
+    ) -> WaterHydrologySample {
+        let sample = self.sample_water(x, z, terrain_y, time_s);
+        if !sample.has_water {
+            return WaterHydrologySample {
+                sample,
+                ..WaterHydrologySample::default()
+            };
+        }
+        let speed = sample.flow_xz[0].hypot(sample.flow_xz[1]) as f32;
+        let (shore_mask, unit_flow_xz, froude_number, whitewater_foam) =
+            if let Some(dem_h) = sample_active_dem_hydrology(x, z).filter(|s| s.has_water) {
+                (
+                    dem_h.shore_mask,
+                    dem_h.unit_flow_xz,
+                    dem_h.froude_number,
+                    dem_h.whitewater_foam,
+                )
+            } else {
+                let len = sample.flow_xz[0].hypot(sample.flow_xz[1]).max(1e-6);
+                let shore = (1.0 - (sample.depth_m as f32 / 0.35)).clamp(0.0, 1.0);
+                let fr = speed / (9.80665f32 * (sample.depth_m as f32).max(0.05)).sqrt();
+                let foam = ((fr - 0.65).max(0.0) * 0.55).clamp(0.0, 1.0);
+                (
+                    shore,
+                    [(sample.flow_xz[0] / len) as f32, (sample.flow_xz[1] / len) as f32],
+                    fr,
+                    foam,
+                )
+            };
+        let env = evaluate_water_optical_envelope(
+            WaterOpticsProfile::eucalyptus_blackwater(),
+            sample.depth_m as f32,
+            1.334f32.atan(),
+            speed,
+        );
+        WaterHydrologySample {
+            sample,
+            shore_mask,
+            unit_flow_xz,
+            froude_number,
+            whitewater_foam,
+            complex_permittivity_550nm: env.complex_permittivity_re_im[2],
+        }
     }
 }
 

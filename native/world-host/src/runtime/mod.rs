@@ -59,6 +59,7 @@ mod hyg_star_dome;
 mod space_paths;
 mod space_taxi;
 mod stream;
+pub mod terrain_splats;
 pub(crate) mod vibe_theme;
 mod terrain_grid;
 mod textures;
@@ -67,6 +68,7 @@ mod ui;
 pub use webizen_kinematics::vehicle;
 pub use webizen_kinematics::vehicle_camera;
 pub mod verified_digest;
+pub mod water;
 mod water_apply;
 pub use webizen_kinematics::wildlife_yield;
 pub mod world_grid;
@@ -76,7 +78,8 @@ pub(crate) use camera_ctrl::wrap_angle_pi_f32;
 pub(crate) use cartridge_mount::mount_cartridge_bytes_into_world;
 pub(crate) use http_fetch::{is_local_dev_host, resolve_fetch_url};
 pub(crate) use terrain_grid::{
-    live_terrain_normal_at, register_terrain_height_grid_from_10d, sample_active_terrain_height,
+    clear_active_terrain, live_terrain_normal_at, register_terrain_height_grid_from_10d,
+    sample_active_terrain_height,
 };
 
 pub use boot::boot;

@@ -1,34 +1,36 @@
-//! Zero-JSON 30 cm Computational World Grid, Neutral Base-Tile Library, Soil/Hydrology/Coastal
-//! Ontology (`.q42`) & VibeScript (`PoetSnapshot`) Runtime Module (`v1.1`).
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Zero-JSON 30 cm Computational World Grid, GPU CDLOD Terrain (`webizen-render::geo_viewport`),
+//! 8-Tile Cotter DEM Mosaic, Multi-Region Offline Packs & 150-Zone WGS84 Routing (`SOTA-07`).
 //!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Coordinate Frame: Cotter / Webizen Local ENU (`+X = East`, `+Y = Up`, `+Z = South / -Z = North`).
-//!
-//! Architecture:
-//!   1. Loads `/data/ewm/ontologies/world-grid-suite.q42` natively via `WasmSliceQ42Reader`
-//!      and admits it into `PoetSnapshot` (zero JSON).
-//!   2. Loads `/data/ewm/ontologies/environment-resolver.vibe` and executes live pure
-//!      functions inside `PoetSnapshot` covering 2x LoD + toroidal clipmap, rivers, lakes,
-//!      bays, coastlines, soil horizons, and fail-closed social/burrow gates.
-//!   3. Verifies on-demand neutral grey 30 cm `.10d` base-tile prototypes under
-//!      `/intenteco/cotter-bend-terrain/dist/base-tiles/neutral/*.10d` (Holographic 10D v2),
-//!      with [`synthesize_cold_boot_grid_cell_mesh`] providing mathematical 30 cm fallback cells
-//!      before any `.10d` prototypes stream.
-//!   4. Defines exact 64-byte WebGPU + WebGL2 uniform `SoilSpectralProfileGpu` (16 profiles)
-//!      and `M64StrataCell` reserved-bytes hydro-geomechanical accessors.
+//! Coordinate Frame: Local ENU (`+X = East`, `+Y = Up`, `+Z = South / -Z = North`).
+//! - Rings 1–4 are driven by the GPU CDLOD quadtree (`geo_cdlod.rs`), retiring CPU-only clipmap rings.
+//! - Ring 0 retains interactive `30 cm` local micro-morphology (calibrated spectral profiles, zero grey stubs).
 
 #![allow(dead_code)]
 
 mod clipmap;
+pub mod geo_cdlod;
+pub mod geo_vectors;
 mod gpu_types;
 #[cfg(target_arch = "wasm32")]
+mod regional_mesh;
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod regional_render;
+#[cfg(target_arch = "wasm32")]
 mod wasm_stream;
+pub mod zone_routing;
 
 #[cfg(test)]
 mod tests;
 
 #[cfg(target_arch = "wasm32")]
+pub(crate) use regional_render::{
+    active_region_lat_lon, is_cotter_region_active, parse_region_query_params,
+    set_active_region_early,
+};
+#[cfg(target_arch = "wasm32")]
 pub(crate) use wasm_stream::boot_world_grid_runtime;
+#[cfg(target_arch = "wasm32")]
+pub(crate) use wasm_stream::stream_regional_pack_for_zone;
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(crate) use wasm_stream::tick_world_grid_with_live_plenum_in_world;

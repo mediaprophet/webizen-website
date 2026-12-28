@@ -48,7 +48,8 @@ pub mod pack_host {
     #[cfg(feature = "qualia-runtime")]
     #[allow(unused_imports)]
     pub(crate) use crate::terrain_grid::{
-        live_terrain_normal_at, register_terrain_height_grid_from_10d, sample_active_terrain_height,
+        clear_active_terrain, live_terrain_normal_at, register_terrain_height_grid_from_10d,
+        sample_active_terrain_height,
     };
     pub mod activity;
     pub mod admission;
@@ -89,8 +90,15 @@ pub mod pack_host {
     pub mod rdf_diagnostics;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod space_taxi;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod terrain_splats;
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    #[path = "instruments/species/tour_atmosphere.rs"]
+    pub mod tour_atmosphere_tests;
     pub use webizen_kinematics::vehicle;
     pub mod verified_digest;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod water;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod world_grid;
 

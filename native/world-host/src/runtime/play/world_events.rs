@@ -1,6 +1,5 @@
-//! CustomEvent listeners for character config/actions, time-of-day, space paths, weather, era vehicles, hash nav, and zone jumps.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! CustomEvent listeners for character config/actions, time-of-day, space paths, weather, era vehicles, hash nav, and 150-zone WGS84 jumps.
 
 #![allow(unused_imports)]
 
@@ -310,6 +309,22 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
 
         match zone_key.as_str() {
             "field-studio" | "cotter-field-studio" | "campsite" | "campsite-clearing" => {
+                #[cfg(target_arch = "wasm32")]
+                if !super::super::world_grid::is_cotter_region_active() {
+                    let la = super::super::world_grid::zone_routing::COTTER_DATUM_LAT;
+                    let lo = super::super::world_grid::zone_routing::COTTER_DATUM_LON;
+                    let alt = super::super::world_grid::zone_routing::COTTER_DATUM_ALT_M;
+                    super::super::world_grid::set_active_region_early("cotter", la, lo);
+                    let route = super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
+                        "field-studio",
+                        "Field Studio & Camp",
+                        la,
+                        lo,
+                        alt,
+                    );
+                    super::super::world_grid::stream_regional_pack_for_zone(&s_zone, route);
+                    super::super::stream::request_coalesced_force_tick();
+                }
                 relocate_to_place(
                     &s_zone,
                     CAMPSITE_SPAWN_X,
@@ -322,6 +337,22 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
             }
             "cotter-campground" | "community-grounds" | "cotter-bend" | "cotter-bend-campground"
             | "community" => {
+                #[cfg(target_arch = "wasm32")]
+                if !super::super::world_grid::is_cotter_region_active() {
+                    let la = super::super::world_grid::zone_routing::COTTER_DATUM_LAT;
+                    let lo = super::super::world_grid::zone_routing::COTTER_DATUM_LON;
+                    let alt = super::super::world_grid::zone_routing::COTTER_DATUM_ALT_M;
+                    super::super::world_grid::set_active_region_early("cotter", la, lo);
+                    let route = super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
+                        "community-grounds",
+                        "Cotter Campground & Community Grounds",
+                        la,
+                        lo,
+                        alt,
+                    );
+                    super::super::world_grid::stream_regional_pack_for_zone(&s_zone, route);
+                    super::super::stream::request_coalesced_force_tick();
+                }
                 relocate_to_place(
                     &s_zone,
                     52.0,
@@ -333,18 +364,32 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
                 );
             }
             "talbingo-jounama" | "talbingo" | "jounama" | "jounama-pondage" => {
+                let la = lat.unwrap_or(-35.581);
+                let lo = lon.unwrap_or(148.301);
+                let route = super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
+                    "talbingo-jounama",
+                    "Talbingo & Jounama Pondage",
+                    la,
+                    lo,
+                    545.0,
+                );
+                #[cfg(target_arch = "wasm32")]
+                super::super::world_grid::stream_regional_pack_for_zone(&s_zone, route.clone());
                 relocate_to_place(
                     &s_zone,
-                    18.5,
-                    22.0,
-                    0.72,
-                    "Talbingo / Jounama Pondage",
-                    Some("talbingo-jounama"),
+                    route.local_enu_xz[0],
+                    route.local_enu_xz[1],
+                    0.0,
+                    &route.label,
+                    Some(&route.regional_pack_id),
                     true,
                 );
                 text(
                     "native-world-status",
-                    "Talbingo / Jounama Pondage (-35.5850°, 148.3000°) — streaming coordinate bookmark",
+                    &format!(
+                        "{} (WGS84 {:.4}°, {:.4}° · pack: {}) — streaming regional DEM & PMTiles v3",
+                        route.label, route.target_wgs84[0], route.target_wgs84[1], route.regional_pack_id
+                    ),
                 );
             }
             "earth-solar-orbit" | "space" | "orbit" | "solar-orbit" => {
@@ -358,26 +403,65 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
                 text("native-world-status", "Switching to Earth & Solar Orbit.");
             }
             _ => {
-                let (vx, vz, vyaw, vlabel) = resolve_place_coords(&zone_key)
-                    .map(|(x, z, y, l)| (x, z, y, l.to_string()))
-                    .unwrap_or_else(|| (16.8, 18.3, 0.45, label.clone()));
+                let (default_la, default_lo, default_alt) = match zone_key.as_str() {
+                    "omeo-1834" | "omeo" | "hist-lake-omeo-kariwon-1835" => (-37.100, 147.596, 685.0),
+                    "sydney" | "sydney-cbd" | "port-jackson" => (-33.868, 151.209, 18.0),
+                    _ => (
+                        super::super::world_grid::zone_routing::COTTER_DATUM_LAT,
+                        super::super::world_grid::zone_routing::COTTER_DATUM_LON,
+                        super::super::world_grid::zone_routing::COTTER_DATUM_ALT_M,
+                    ),
+                };
+                let la = lat.unwrap_or(default_la);
+                let lo = lon.unwrap_or(default_lo);
+                let route = super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
+                    if zone_key.is_empty() { "plenum-zone" } else { &zone_key },
+                    &label,
+                    la,
+                    lo,
+                    default_alt,
+                );
+                #[cfg(target_arch = "wasm32")]
+                super::super::world_grid::stream_regional_pack_for_zone(&s_zone, route.clone());
+                let (vx, vz, vyaw, vlabel) = if route.uses_cotter_local_mosaic {
+                    resolve_place_coords(&zone_key)
+                        .map(|(x, z, y, l)| (x, z, y, l.to_string()))
+                        .unwrap_or((route.local_enu_xz[0], route.local_enu_xz[1], 0.0, route.label.clone()))
+                } else {
+                    (route.local_enu_xz[0], route.local_enu_xz[1], 0.0, route.label.clone())
+                };
                 relocate_to_place(
                     &s_zone,
                     vx,
                     vz,
                     vyaw,
                     &vlabel,
-                    if zone_key.is_empty() { None } else { Some(&zone_key) },
+                    Some(&route.regional_pack_id),
                     true,
                 );
-                let toast = match (lat, lon) {
-                    (Some(la), Some(lo)) => {
-                        format!("{label} ({la:.4}°, {lo:.4}°) — streaming coordinate bookmark")
-                    }
-                    _ => format!("{label} — streaming coordinate bookmark"),
-                };
-                text("native-world-status", &toast);
+                text(
+                    "native-world-status",
+                    &format!(
+                        "{} (WGS84 {:.4}°, {:.4}° · pack: {}) — streaming regional DEM & PMTiles v3",
+                        route.label, route.target_wgs84[0], route.target_wgs84[1], route.regional_pack_id
+                    ),
+                );
             }
+        }
+    })?;
+
+    let s_utc = state.clone();
+    event(win.unchecked_ref(), "webizen:set-time-utc", move |e| {
+        let Some(detail) = event_detail(&e) else {
+            return;
+        };
+        let Some(utc_s) = detail_f64(&detail, "utc_unix_s").filter(|v| v.is_finite()) else {
+            return;
+        };
+        let cloud = detail_f64(&detail, "cloud_cover").unwrap_or(0.15) as f32;
+        let (lat, lon) = super::super::world_grid::active_region_lat_lon();
+        if let Ok(mut w) = s_utc.try_borrow_mut() {
+            super::super::ui::apply_time_of_day_utc(&mut w, lat, lon, utc_s, cloud);
         }
     })?;
     Ok(())

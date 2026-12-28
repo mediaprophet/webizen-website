@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Seeded core Australian map features, bioregions, coastlines, rivers, highways, and custodial labels.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::types::{MapFeature, MarkerAction, RawBiome, RawWgs84};
 
@@ -59,15 +58,15 @@ pub(super) fn seed_core_features() -> Vec<MapFeature> {
             title: "Talbingo & Jounama Alpine Catchment Waypoint".into(),
             category: "core_3d_catchment".into(),
             region: "NSW · Snowy Mountains".into(),
-            lat: -35.5850,
-            lon: 148.3000,
+            lat: -35.5810,
+            lon: 148.3010,
             alt_m: 545.0,
             bounds: None,
             osm_elements: Some(640),
             repo_url: Some("https://github.com/intenteco/snowy-high-country-terrain".into()),
             epochs: vec!["Pre-2013".into(), "2013-2026".into(), "2027+".into()],
             note: "Snowy Mountains western escarpment & Tumut/Jounama valley corridor".into(),
-            action: MarkerAction::Cotter3d("talbingo-jounama"),
+            action: MarkerAction::PlenumZone,
             priority: 88,
         },
         MapFeature {

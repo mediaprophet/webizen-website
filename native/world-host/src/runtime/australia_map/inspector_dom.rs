@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Sidebar zone list and selected-feature inspector DOM synchronization.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::canvas_painter::schedule_redraw;
 use super::features::feature_matches_filters;
@@ -143,23 +142,22 @@ pub(super) fn refresh_selected_card_dom() {
                     });
                 }
                 MarkerAction::HistoryAlps1834 => {
-                    go_btn.set_text_content(Some("Open 1834–1866 Alps & Omeo 3D Terrain →"));
-                    let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
-                        if let Some(w) = web_sys::window() {
-                            let url = super::super::resolve_fetch_url(
-                                "/history-beyond-the-limits.html",
-                            );
-                            let _ = w.location().set_href(&url);
-                        }
-                    });
-                }
-                MarkerAction::PlenumZone => {
-                    go_btn.set_text_content(Some("View WGS84 Earth Globe →"));
+                    go_btn.set_text_content(Some("Enter 1834–1866 Alps & Omeo 3D Terrain →"));
                     let lbl = f.title.clone();
                     let la = f.lat;
                     let lo = f.lon;
                     let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
-                        super::super::ui::navigate_world_zone("earth-solar-orbit", &lbl, la, lo);
+                        super::super::ui::navigate_world_zone("omeo-1834", &lbl, la, lo);
+                    });
+                }
+                MarkerAction::PlenumZone => {
+                    go_btn.set_text_content(Some("Enter Regional 3D Terrain →"));
+                    let zid = f.id.clone();
+                    let lbl = f.title.clone();
+                    let la = f.lat;
+                    let lo = f.lon;
+                    let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
+                        super::super::ui::navigate_world_zone(&zid, &lbl, la, lo);
                     });
                 }
             }

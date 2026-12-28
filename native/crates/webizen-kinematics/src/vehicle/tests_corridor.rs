@@ -7,7 +7,7 @@ use std::f64::consts::FRAC_PI_2;
 
 #[test]
 fn full_corridor_drive_forest_campsite_to_community_grounds_zero_nan() {
-    let mut rig = VehicleRig::spawn_campsite();
+    let mut rig = VehicleRig::spawn_campsite_with_ground(corridor_height_at);
     rig.enter();
     assert!(rig.toggle_hitch(), "hitch Jayco camper at campsite");
     assert_eq!(rig.corridor_zone, CorridorZone::ForestCampsite);
@@ -71,7 +71,7 @@ fn full_corridor_drive_forest_campsite_to_community_grounds_zero_nan() {
 
 #[test]
 fn drive_camera_modes_lights_and_tour_stop_teleport() {
-    let mut rig = VehicleRig::spawn_campsite();
+    let mut rig = VehicleRig::spawn_campsite_with_ground(corridor_height_at);
     assert_eq!(rig.camera_mode, DriveCameraMode::ChaseFollow);
     assert_eq!(rig.cycle_camera_mode(), DriveCameraMode::WideTowChase);
     assert_eq!(rig.cycle_camera_mode(), DriveCameraMode::BonnetHood);
@@ -134,7 +134,7 @@ fn drive_camera_modes_lights_and_tour_stop_teleport() {
 
 #[test]
 fn enter_from_rest_shifts_to_d1_and_accelerates_above_10_kmh() {
-    let mut rig = VehicleRig::spawn_campsite();
+    let mut rig = VehicleRig::spawn_campsite_with_ground(corridor_height_at);
     assert_eq!(rig.gear, Gear::Park);
     rig.enter();
     assert!(rig.active);
@@ -170,7 +170,7 @@ fn enter_from_rest_shifts_to_d1_and_accelerates_above_10_kmh() {
     );
 
     // From rest, holding brake engages Reverse
-    let mut rev = VehicleRig::spawn_campsite();
+    let mut rev = VehicleRig::spawn_campsite_with_ground(corridor_height_at);
     rev.enter();
     for _ in 0..30 {
         rev.step_corridor(VehicleInput { brake: 1.0, ..Default::default() }, 1.0 / 60.0);

@@ -1,6 +1,5 @@
-//! Era vehicle mesh streaming and named-place relocation.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Era vehicle mesh streaming and named-place / regional-pack WGS84 relocation.
 
 #![allow(unused_imports)]
 
@@ -152,7 +151,19 @@ pub(super) fn relocate_to_place(
     if is_community_grounds {
         text(
             "native-world-status",
-            "Cotter Campground & Community Grounds (-35.3250°, 148.9516°) — BBQ shelter, dome tent & river access streaming",
+            &format!(
+                "Cotter Campground & Community Grounds (WGS84 {:.4}°, {:.4}°, GDA2020/AHD) — BBQ shelter, dome tent & river access streaming",
+                super::super::ocs_frames::COTTER_DATUM_LAT_DEG,
+                super::super::ocs_frames::COTTER_DATUM_LON_DEG,
+            ),
+        );
+    } else if let Some(pack) = place_slug.and_then(super::super::world_grid::zone_routing::regional_pack_by_id) {
+        text(
+            "native-world-status",
+            &format!(
+                "Arrived at {label} (WGS84 {:.4}°, {:.4}° · {:.0} m AHD · pack: {}).",
+                pack.anchor_lat, pack.anchor_lon, pack.anchor_alt_m, pack.pack_id
+            ),
         );
     } else {
         text("native-world-status", &format!("Arrived at {label}."));

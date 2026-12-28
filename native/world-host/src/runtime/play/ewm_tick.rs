@@ -1,6 +1,6 @@
-//! Single-scheduler EWM, vehicle physics, wildlife fleet, and proximity tick (LOOP-01).
-//!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//!
+//! Single-scheduler EWM, vehicle physics, wildlife fleet, and proximity tick (LOOP-01).
 
 #![allow(unused_imports)]
 
@@ -20,56 +20,75 @@ pub(crate) fn tick_ewm_and_vehicles(
     }
     let mode = current_mode();
     let rhizo = rhizosphere_xray_active();
-    let (w_pos_pre, _w_yaw_pre, w_spd_pre, _w_spr_pre, _w_gnd_pre, _w_post_pre, w_dir_pre) =
+    let (mut w_pos_pre, _w_yaw_pre, w_spd_pre, _w_spr_pre, _w_gnd_pre, _w_post_pre, w_dir_pre) =
         super::super::locomotion::walker_full_state();
 
-    // Step vehicle dynamics & wildlife yield fleet at exact frame rate (`dt_ms`).
-    let (vehicle_snapshot, vehicle_active, wall_dt_s, sim_dt_s, rebase_shift) = PLAY_BRIDGE.with(|b| {
-        let mut br = b.borrow_mut();
-        let mut rebase_shift: Option<crate::runtime::plenum_world::RebaseDelta> = None;
-        let raw_dt = if br.last_vehicle_stamp_ms > 0.0 {
-            ((stamp - br.last_vehicle_stamp_ms) * 0.001).clamp(0.0, 3.0)
-        } else {
-            (dt_ms as f64 * 0.001).clamp(0.0, 0.05)
-        };
-        let dt_s = if dt_ms.is_finite() && dt_ms > 0.0 {
-            (dt_ms as f64 * 0.001).clamp(0.001, 0.05)
-        } else {
-            raw_dt.min(0.05)
-        };
-        br.last_vehicle_stamp_ms = stamp;
-        if in_local_enu {
-            br.wildlife_clock_s += raw_dt.min(0.35);
-            if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
-                let input = if br.vehicle.active {
-                    combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
-                } else {
-                    VehicleInput {
-                        handbrake: true,
-                        ..VehicleInput::default()
+    // Step vehicle dynamics, atomic multi-mode floating-origin rebase, and wildlife fleet (`dt_ms`).
+    let (vehicle_snapshot, vehicle_active, wall_dt_s, sim_dt_s, rebase_shift, budget_max_triangles) =
+        PLAY_BRIDGE.with(|b| {
+            let mut br_guard = b.borrow_mut();
+            let br: &mut LivePlayBridge = &mut *br_guard;
+            let mut rebase_shift: Option<crate::runtime::plenum_world::RebaseDelta> = None;
+            let raw_dt = if br.last_vehicle_stamp_ms > 0.0 {
+                ((stamp - br.last_vehicle_stamp_ms) * 0.001).clamp(0.0, 3.0)
+            } else {
+                (dt_ms as f64 * 0.001).clamp(0.0, 0.05)
+            };
+            let dt_s = if dt_ms.is_finite() && dt_ms > 0.0 {
+                (dt_ms as f64 * 0.001).clamp(0.001, 0.05)
+            } else {
+                raw_dt.min(0.05)
+            };
+            br.last_vehicle_stamp_ms = stamp;
+            if in_local_enu {
+                br.wildlife_clock_s += raw_dt.min(0.35);
+                if dt_s > 0.0 && (br.vehicle.active || br.vehicle.speed_mps.abs() > 0.02) {
+                    let input = if br.vehicle.active {
+                        combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal)
+                    } else {
+                        VehicleInput {
+                            handbrake: true,
+                            ..VehicleInput::default()
+                        }
+                    };
+                    let obstacles = br.vehicle_obstacles.clone();
+                    let mut out_of_region_restore: Option<(f64, f64, Rc<super::super::drive_region::DriveRegion>)> = None;
+                    if let Some(region) = br.drive_region.clone() {
+                        let (x, z) = (br.vehicle.x, br.vehicle.z);
+                        let surface = region.surface(x, z);
+                        let mut input = input;
+                        if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
+                            input.throttle = 0.;
+                            input.handbrake = true;
+                        } else if br.vehicle.speed_mps.abs() < 0.18
+                            && input.throttle < 0.02
+                            && input.brake < 0.02
+                        {
+                            input.handbrake = true;
+                        }
+                        br.vehicle.step_with_terrain(
+                            input,
+                            dt_s,
+                            |x, z| region.height(x, z),
+                            Some(surface),
+                            &obstacles,
+                        );
+                        out_of_region_restore = Some((x, z, region));
+                    } else {
+                        let ground_y = live_ground_at(br.vehicle.x, br.vehicle.z, None);
+                        let live_surface = crate::runtime::vehicle::surface_type_at(
+                            br.vehicle.x,
+                            br.vehicle.z,
+                            ground_y,
+                        );
+                        br.vehicle.step_with_terrain(
+                            input,
+                            dt_s,
+                            |x, z| live_ground_at(x, z, None),
+                            Some(live_surface),
+                            &obstacles,
+                        );
                     }
-                };
-                let obstacles = br.vehicle_obstacles.clone();
-                if let Some(region) = br.drive_region.clone() {
-                    let (x, z) = (br.vehicle.x, br.vehicle.z);
-                    let surface = region.surface(x, z);
-                    let mut input = input;
-                    if br.vehicle.speed_mps < -0.15 && input.throttle >= 0.05 {
-                        input.throttle = 0.;
-                        input.handbrake = true;
-                    } else if br.vehicle.speed_mps.abs() < 0.18
-                        && input.throttle < 0.02
-                        && input.brake < 0.02
-                    {
-                        input.handbrake = true;
-                    }
-                    br.vehicle.step_with_terrain(
-                        input,
-                        dt_s,
-                        |x, z| region.height(x, z),
-                        Some(surface),
-                        &obstacles,
-                    );
                     let rig_for_clamp = br.vehicle.clone();
                     let slide = slide_outside_dynamic_obstacles(
                         br.vehicle.x,
@@ -93,93 +112,122 @@ pub(crate) fn tick_ewm_and_vehicles(
                         let (fx, fz) = (-br.vehicle.yaw.sin(), -br.vehicle.yaw.cos());
                         br.vehicle.speed_mps = slide.vx * fx + slide.vz * fz;
                     }
-                    if !region.contains(br.vehicle.x, br.vehicle.z) {
-                        let yaw = br.vehicle.yaw;
-                        br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
-                        br.vehicle.enter();
+                    if let Some((x, z, region)) = out_of_region_restore {
+                        if !region.contains(br.vehicle.x, br.vehicle.z) {
+                            let yaw = br.vehicle.yaw;
+                            br.vehicle.teleport_to(x, z, yaw, |x, z| region.height(x, z));
+                            br.vehicle.enter();
+                        }
                     }
-                } else {
-                    let ground_y = live_ground_at(br.vehicle.x, br.vehicle.z, None);
-                    let live_surface = crate::runtime::vehicle::surface_type_at(
-                        br.vehicle.x,
-                        br.vehicle.z,
-                        ground_y,
-                    );
-                    br.vehicle.step_with_terrain(
-                        input,
-                        dt_s,
-                        |x, z| live_ground_at(x, z, None),
-                        Some(live_surface),
-                        &obstacles,
-                    );
-                    let rig_for_clamp = br.vehicle.clone();
-                    let slide = slide_outside_dynamic_obstacles(
-                        br.vehicle.x,
-                        br.vehicle.y,
-                        br.vehicle.z,
-                        br.vehicle.vx,
-                        br.vehicle.vz,
-                        1.25,
-                        1.6,
-                        &rig_for_clamp,
-                        &[],
-                        false,
-                        !br.vehicle.trailer.hitch_attached,
-                        0.0,
-                    );
-                    if slide.hit_count > 0 {
-                        br.vehicle.x = slide.x;
-                        br.vehicle.z = slide.z;
-                        br.vehicle.vx = slide.vx;
-                        br.vehicle.vz = slide.vz;
-                        let (fx, fz) = (-br.vehicle.yaw.sin(), -br.vehicle.yaw.cos());
-                        br.vehicle.speed_mps = slide.vx * fx + slide.vz * fz;
-                    }
+                    let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
+                    br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
                 }
-                let grade_pct = (br.vehicle.pitch_rad.tan() * 100.0).clamp(-30.0, 30.0);
-                br.vehicle.step_thermal(dt_s, grade_pct, input.throttle, 22.0);
-                let pos_enu = [br.vehicle.x, br.vehicle.z];
+
+                // Atomic quantized floating-origin rebase across ALL locomotion modes
+                // (`Drive`, `WalkExplore`, `FlyGlide`, and `ObserveOrbit`).
                 br.plenum.frame_counter = br.plenum.frame_counter.wrapping_add(1);
-                if let Some(delta) = br.floating_origin.recenter_quantized_if_needed(pos_enu) {
+                let observer_local_m = if br.vehicle.active {
+                    [br.vehicle.x, br.vehicle.y, br.vehicle.z]
+                } else if matches!(mode, MovementMode::WalkExplore | MovementMode::FlyGlide) {
+                    w_pos_pre
+                } else {
+                    [
+                        w.camera.target[0] as f64,
+                        w.camera.target[1] as f64,
+                        w.camera.target[2] as f64,
+                    ]
+                };
+                let mut vehicle_xz = [br.vehicle.x, br.vehicle.z];
+                let mut trailer_xz = [br.vehicle.trailer.x, br.vehicle.trailer.z];
+                let floating_origin = &mut br.floating_origin;
+                let camp_gear_homes = &mut br.camp_gear_homes;
+                let wildlife_homes = &mut br.wildlife_homes;
+                let placements = &mut br.placements;
+                let vehicle_obstacles = &mut br.vehicle_obstacles;
+                let last_macro_focus = &mut br.last_macro_focus;
+                let camera_target = &mut w.camera.target;
+                let goal_target = &mut w.goal.target;
+                let scene_assets = &mut w.scene.assets;
+                let play_observer = &mut w.play_observer;
+                if let Some(delta) =
+                    super::super::plenum_world::RebaseSceneFrame::recenter_quantized_live_world(
+                        floating_origin,
+                        observer_local_m,
+                        camera_target,
+                        goal_target,
+                        &mut vehicle_xz,
+                        Some(&mut trailer_xz),
+                        &mut w_pos_pre,
+                        |dx, dz| {
+                            super::bridge::shift_rebase_caches(
+                                scene_assets,
+                                play_observer,
+                                camp_gear_homes,
+                                wildlife_homes,
+                                placements,
+                                vehicle_obstacles,
+                                last_macro_focus,
+                                dx,
+                                dz,
+                            );
+                        },
+                    )
+                {
+                    br.vehicle.x = vehicle_xz[0];
+                    br.vehicle.z = vehicle_xz[1];
+                    br.vehicle.trailer.x = trailer_xz[0];
+                    br.vehicle.trailer.z = trailer_xz[1];
+                    br.vehicle.floating_origin_enu = br.floating_origin.anchor_enu;
+                    br.vehicle_camera.snap_to_rig(&br.vehicle);
                     br.plenum.rebase_count = br.plenum.rebase_count.saturating_add(1);
                     br.plenum.last_rebase_delta = Some(delta);
                     rebase_shift = Some(delta);
                 }
-            }
-            // Step ambient peaceful wildlife Catmull-Rom splines & yield corridor continuously (`WP-28`).
-            if dt_s > 0.0 {
-                let (yield_pos, yield_vel, safety_r) = if br.vehicle.active
-                    || br.vehicle.speed_mps.abs() > 0.02
-                {
-                    let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
-                    let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
-                    ([br.vehicle.x, br.vehicle.z], [vx, vz], 2.4)
-                } else if mode == MovementMode::WalkExplore {
-                    (
-                        [w_pos_pre[0], w_pos_pre[2]],
-                        [w_dir_pre[0] * w_spd_pre, w_dir_pre[1] * w_spd_pre],
-                        1.4,
-                    )
-                } else {
-                    ([br.vehicle.x, br.vehicle.z], [0.0, 0.0], 2.0)
-                };
-                let _ = br.wildlife.step(dt_s, yield_pos, yield_vel, safety_r);
-            }
-        }
-        (br.vehicle.clone(), br.vehicle.active, raw_dt, dt_s, rebase_shift)
-    });
 
-    let rebase_moved = if let Some(delta) = rebase_shift {
-        let ocs_delta = delta.to_ocs_delta();
-        super::super::plenum_world::apply_rebase_delta_to_positions(
-            std::slice::from_mut(&mut w.camera.target),
-            &ocs_delta,
-        );
-        for asset in &mut w.scene.assets {
-            for placement in &mut asset.placements {
-                placement.translation[0] -= delta.shift[0];
-                placement.translation[1] -= delta.shift[1];
-                placement.translation[2] -= delta.shift[2];
+                // Step ambient peaceful wildlife Catmull-Rom splines & yield corridor continuously (`WP-28`).
+                if dt_s > 0.0 {
+                    let (yield_pos, yield_vel, safety_r) = if br.vehicle.active
+                        || br.vehicle.speed_mps.abs() > 0.02
+                    {
+                        let vx = -br.vehicle.yaw.sin() * br.vehicle.speed_mps;
+                        let vz = -br.vehicle.yaw.cos() * br.vehicle.speed_mps;
+                        ([br.vehicle.x, br.vehicle.z], [vx, vz], 2.4)
+                    } else if mode == MovementMode::WalkExplore {
+                        (
+                            [w_pos_pre[0], w_pos_pre[2]],
+                            [w_dir_pre[0] * w_spd_pre, w_dir_pre[1] * w_spd_pre],
+                            1.4,
+                        )
+                    } else {
+                        ([br.vehicle.x, br.vehicle.z], [0.0, 0.0], 2.0)
+                    };
+                    let _ = br.wildlife.step(dt_s, yield_pos, yield_vel, safety_r);
+                }
+            }
+            (
+                br.vehicle.clone(),
+                br.vehicle.active,
+                raw_dt,
+                dt_s,
+                rebase_shift,
+                br.telemetry.budget_max_triangles,
+            )
+        });
+
+    let rebase_moved = if rebase_shift.is_some() {
+        let _ = super::super::set_camera(w);
+        if !w.upload.is_null() {
+            if super::super::instances::bind_budgeted_resident(
+                &mut w.portal,
+                &w.scene,
+                &w.upload,
+                w.macros.as_ref(),
+                w.camera.target,
+                budget_max_triangles.max(650_000),
+            )
+            .is_err()
+            {
+                flush_resident_instances(w);
             }
         }
         true

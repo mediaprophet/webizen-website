@@ -119,12 +119,12 @@ tiles:
       - 148.9389995
       - -35.3169869
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_m1.f32"
-      sha256: "894a16358fa99cd42f653810c400fc577dd1969482abacb515a094cecff8237a"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_m1.f32"
+      sha256: "1dc6733ddbabd26b4f7affb280dabc223b08b75db922b1a9ca5fd0b40233070a"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 44.9675
-      max_elev_m: 167.0906
+      min_elev_m: 29.673
+      max_elev_m: 152.2614
     roads: []
     scenery:
       - id: "cotter-river"
@@ -159,12 +159,12 @@ tiles:
       - 148.95
       - -35.3169869
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_m1.f32"
-      sha256: "ac74de0e2529b7e68e8c09d4e97c739d5151bccdbab37bb7df4d400142ef2f6e"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_m1.f32"
+      sha256: "ecd5fa295bb8243922c655cdb2e3de75f127498b207f282f23f0c15b80016802"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 23.7315
-      max_elev_m: 201.6783
+      min_elev_m: 9.0801
+      max_elev_m: 186.0625
     roads:
       - id: "tile_m1_m1-cotter-road-seg0"
         name: "Cotter Road"
@@ -1660,12 +1660,12 @@ tiles:
       - 148.9610005
       - -35.3169869
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_m1.f32"
-      sha256: "1947a40debf1618a5628cbc3247095a9be50b11f74e2a74faae35795e5ce375f"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_m1.f32"
+      sha256: "846c66399bbc6cba40e6f3e3a1b95038b14305987e4189ac9aff112dcfa75b86"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 20.3822
-      max_elev_m: 123.2503
+      min_elev_m: 6.4759
+      max_elev_m: 107.2543
     roads:
       - id: "tile_0_m1-cotter-road"
         name: "Cotter Road"
@@ -3458,12 +3458,12 @@ tiles:
       - 148.972001
       - -35.3169869
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_m1.f32"
-      sha256: "98f2e3eb2b370a38628dfe747809eb3ccbac90d84a8a7b6f6020da81610caa38"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_m1.f32"
+      sha256: "7410917dfa900ae61044e366b6da6c0b88ece1d1870e6b3e471bb9fb84d51dea"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 21.9031
-      max_elev_m: 157.9672
+      min_elev_m: 8.0978
+      max_elev_m: 143.0
     roads: []
     scenery: []
     neighbors:
@@ -3489,12 +3489,12 @@ tiles:
       - 148.9389995
       - -35.326
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_0.f32"
-      sha256: "82a30fcbca8da2b817d0b789f9c98232e8f0ec786f89e9d2975210a713ce26fa"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_0.f32"
+      sha256: "b74646323649e05d2d079b910cfe53d7537a53087b9a1f30595e8f9e78b2e3f3"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 33.1753
-      max_elev_m: 166.6426
+      min_elev_m: 19.2888
+      max_elev_m: 185.1812
     roads:
       - id: "tile_m2_0-cotter-bend-access"
         name: "Cotter Bend Picnic Access"
@@ -3611,12 +3611,12 @@ tiles:
       - 148.95
       - -35.326
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_0.f32"
-      sha256: "416067bd4ca414d8ee4cee40b4f20e5d7db7e252a09493e7134f1bc0fee2a098"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_0.f32"
+      sha256: "25bdc57f92954438448716f2af1475a9a5adb2186e30891eca49800d8ee63955"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 27.2664
-      max_elev_m: 222.1336
+      min_elev_m: 12.5114
+      max_elev_m: 208.305
     roads:
       - id: "tile_m1_0-cotter-road-seg0"
         name: "Cotter Road"
@@ -4339,12 +4339,12 @@ tiles:
       - 148.9610005
       - -35.326
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_0.f32"
-      sha256: "f2bcb165c1708f8c579092457cf065b35c5084783c28761c89506353b782c134"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_0.f32"
+      sha256: "9357aa07b0627f66d6c8bf700df18eb779c8405f527d90c68513ad073ee73d4a"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 25.1102
-      max_elev_m: 227.7543
+      min_elev_m: 10.4125
+      max_elev_m: 212.8556
     roads:
       - id: "tile_0_0-cotter-road"
         name: "Cotter Road"
@@ -5504,12 +5504,12 @@ tiles:
       - 148.972001
       - -35.326
     heightfield:
-      url: "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_0.f32"
-      sha256: "43213d8ee0a8d01cb2d7d2a4e49901c302aa0f2416657e3a8f7426511e154457"
+      url: "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_0.f32"
+      sha256: "db154a87177da4184be4c70768b450b5999d5618e57fffbf60e41807de659670"
       bytes: 252004
       encoding: "f32le"
-      min_elev_m: 87.9819
-      max_elev_m: 177.6485
+      min_elev_m: 73.0
+      max_elev_m: 163.1429
     roads:
       - id: "tile_1_0-cotter-field-studio-turnout"
         name: "Cotter Field Studio Turnout"

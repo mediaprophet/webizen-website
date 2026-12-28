@@ -129,11 +129,17 @@ pub(crate) fn register_terrain_height_grid_from_10d(raw: &[u8]) {
     });
 }
 
-#[cfg(test)]
-pub(crate) fn clear_active_terrain_for_test() {
+#[cfg(any(target_arch = "wasm32", test))]
+#[allow(dead_code)]
+pub(crate) fn clear_active_terrain() {
     ACTIVE_TERRAIN.with(|slot| {
         *slot.borrow_mut() = None;
     });
+}
+
+#[cfg(test)]
+pub(crate) fn clear_active_terrain_for_test() {
+    clear_active_terrain();
 }
 
 #[cfg(test)]

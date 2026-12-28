@@ -62,8 +62,10 @@ pub use flora_kinematics::evaluate_flora_wind_sway;
 pub(super) use instrument_panel::{controls, install};
 pub use rhizosphere_lens::RhizosphereLensState;
 pub use tour_atmosphere::{
-    find_tour_stop, format_streaming_status_pill, resolve_atmosphere_for_altitude,
-    AtmosphereLightingSpec, EcologicalTourStop, TimeOfDayPreset, ECOLOGICAL_TOUR_STOPS,
+    evaluate_ephemeris_atmosphere, find_tour_stop, format_streaming_status_pill,
+    resolve_atmosphere_for_altitude, AtmosphereLightingSpec, BitemporalStrataClock,
+    EcologicalTourStop, TimeOfDayPreset, COTTER_DEFAULT_LAT_DEG, COTTER_DEFAULT_LON_DEG,
+    ECOLOGICAL_TOUR_STOPS,
 };
 pub use vocalization::{
     is_audio_opt_in_granted,

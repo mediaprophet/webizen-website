@@ -1,0 +1,167 @@
+{
+  "schema": "webizen.regional-gis-pack/v1",
+  "region_id": "cotter",
+  "title": "Cotter Reserve & Woodland Field Studio (ACT)",
+  "wgs84_anchor": {
+    "lat": -35.325045,
+    "lon": 148.951647
+  },
+  "bbox_wsen": [
+    148.946142,
+    -35.329544,
+    148.957152,
+    -35.320546
+  ],
+  "dem": {
+    "url": "/data/ewm/datasets/regional-packs/cotter/dem_1km.f32",
+    "grid_size": [
+      128,
+      128
+    ],
+    "encoding": "f32le",
+    "datum": "AHD-EPSG5711",
+    "bytes": 65536,
+    "sha256": "0beeb72da53cc88f4a4943a0ced3477b44238cca3e4dfabb01c224b018addebf",
+    "min_elev_ahd_m": 464.11,
+    "max_elev_ahd_m": 555.3,
+    "mean_elev_ahd_m": 496.5,
+    "source": "Mapzen Terrarium z14 / Geoscience Australia DEM (data/ewm/datasets/cotter-gis/terrarium_z14)",
+    "licence": "CC BY 4.0 / Mapzen Joerd Attribution"
+  },
+  "pmtiles": {
+    "url": "/data/ewm/datasets/regional-packs/cotter/vectors.pmtiles",
+    "spec": "PMTiles v3 (127 B header + Gzip columnar SoA + MVT 2.1)",
+    "bytes": 29439,
+    "sha256": "5fec952700f4d69b21661e4fc5108e8e524d549466d019340268b4fc706b0bdf",
+    "tile_count": 2,
+    "attribution": "ACT Government ACTmapi Roads, Hydrology & Public Reserve Facilities (CC BY 4.0)"
+  },
+  "landxml": {
+    "url": "/data/ewm/datasets/regional-packs/cotter/contours.landxml",
+    "bytes": 26641,
+    "sha256": "b4e396fd551f3fbdfb66154ceb7c088b934f292b8c5b8ceb32bce76098048d50"
+  },
+  "slga_soil": {
+    "json_url": "/data/ewm/datasets/regional-packs/cotter/slga_soil_horizons.json",
+    "cbor_url": "/data/ewm/datasets/regional-packs/cotter/slga_soil_horizons.cbor",
+    "json_sha256": "e45bd0913774d0304278133291f181cb1bd43eea3bb318087989852fdd0fe3a9",
+    "cbor_sha256": "14351d1848c21697bd2e913f763c7533cd4ebc4709e4dfa31859c779f49c7fd8",
+    "horizon_count": 6,
+    "asc_order": "Red-Brown Kandosol / Alluvial Stratic Rudosol"
+  },
+  "total_pack_bytes": 125800,
+  "world_tiles_8x1km": [
+    {
+      "tile_id": "tile_m2_m1",
+      "grid": [
+        -2,
+        -1
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_m1.f32",
+      "sha256": "1dc6733ddbabd26b4f7affb280dabc223b08b75db922b1a9ca5fd0b40233070a",
+      "bytes": 252004,
+      "min_elev_enu_m": 29.673,
+      "max_elev_enu_m": 152.2614,
+      "min_elev_ahd_m": 484.67,
+      "max_elev_ahd_m": 607.26
+    },
+    {
+      "tile_id": "tile_m1_m1",
+      "grid": [
+        -1,
+        -1
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_m1.f32",
+      "sha256": "ecd5fa295bb8243922c655cdb2e3de75f127498b207f282f23f0c15b80016802",
+      "bytes": 252004,
+      "min_elev_enu_m": 9.0801,
+      "max_elev_enu_m": 186.0625,
+      "min_elev_ahd_m": 464.08,
+      "max_elev_ahd_m": 641.06
+    },
+    {
+      "tile_id": "tile_0_m1",
+      "grid": [
+        0,
+        -1
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_m1.f32",
+      "sha256": "846c66399bbc6cba40e6f3e3a1b95038b14305987e4189ac9aff112dcfa75b86",
+      "bytes": 252004,
+      "min_elev_enu_m": 6.4759,
+      "max_elev_enu_m": 107.2543,
+      "min_elev_ahd_m": 461.48,
+      "max_elev_ahd_m": 562.25
+    },
+    {
+      "tile_id": "tile_1_m1",
+      "grid": [
+        1,
+        -1
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_m1.f32",
+      "sha256": "7410917dfa900ae61044e366b6da6c0b88ece1d1870e6b3e471bb9fb84d51dea",
+      "bytes": 252004,
+      "min_elev_enu_m": 8.0978,
+      "max_elev_enu_m": 143.0,
+      "min_elev_ahd_m": 463.1,
+      "max_elev_ahd_m": 598.0
+    },
+    {
+      "tile_id": "tile_m2_0",
+      "grid": [
+        -2,
+        0
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_0.f32",
+      "sha256": "b74646323649e05d2d079b910cfe53d7537a53087b9a1f30595e8f9e78b2e3f3",
+      "bytes": 252004,
+      "min_elev_enu_m": 19.2888,
+      "max_elev_enu_m": 185.1812,
+      "min_elev_ahd_m": 474.29,
+      "max_elev_ahd_m": 640.18
+    },
+    {
+      "tile_id": "tile_m1_0",
+      "grid": [
+        -1,
+        0
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_0.f32",
+      "sha256": "25bdc57f92954438448716f2af1475a9a5adb2186e30891eca49800d8ee63955",
+      "bytes": 252004,
+      "min_elev_enu_m": 12.5114,
+      "max_elev_enu_m": 208.305,
+      "min_elev_ahd_m": 467.51,
+      "max_elev_ahd_m": 663.31
+    },
+    {
+      "tile_id": "tile_0_0",
+      "grid": [
+        0,
+        0
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_0.f32",
+      "sha256": "9357aa07b0627f66d6c8bf700df18eb779c8405f527d90c68513ad073ee73d4a",
+      "bytes": 252004,
+      "min_elev_enu_m": 10.4125,
+      "max_elev_enu_m": 212.8556,
+      "min_elev_ahd_m": 465.41,
+      "max_elev_ahd_m": 667.86
+    },
+    {
+      "tile_id": "tile_1_0",
+      "grid": [
+        1,
+        0
+      ],
+      "url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_0.f32",
+      "sha256": "db154a87177da4184be4c70768b450b5999d5618e57fffbf60e41807de659670",
+      "bytes": 252004,
+      "min_elev_enu_m": 73.0,
+      "max_elev_enu_m": 163.1429,
+      "min_elev_ahd_m": 528.0,
+      "max_elev_ahd_m": 618.14
+    }
+  ]
+}

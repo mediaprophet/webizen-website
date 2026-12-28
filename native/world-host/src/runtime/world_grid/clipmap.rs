@@ -1,25 +1,23 @@
-//! 5-Ring Toroidal Clipmap State Tracker & Lazy 30 cm Morphology Demand Queue (`WP-20`, `WP-22`).
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Ring-0 `30 cm` Local Morphology Demand Queue & GPU-CDLOD-Delegated Clipmap Tracker (`SOTA-07`).
 //!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Rings 1–4 are superseded by `geo_cdlod` (`webizen-render::geo_viewport` GPU CDLOD quadtree);
+//! Ring 0 remains active for interactive `30 cm` local micro-morphology (`altitude_m <= 96 m`).
 
 use super::super::epistemic_grid::{evaluate_cell_epistemic_confidence, EpistemicConfidence};
 use super::super::plenum_world::PlenumWorld;
+use super::geo_cdlod::update_active_geo_cdlod;
 use super::gpu_types::{
     pack_emf_center_contracts, pack_emf_neighbors_nesw, TileInstance64, ATOMIC_CELL_SIZE_M,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// Number of concentric toroidal clipmap rings (`0.30 m` morphology -> `76.80 m` regional horizon).
+/// Number of concentric clipmap slots (Ring 0 = local `30 cm` morphology; Rings 1–4 delegated to GPU CDLOD).
 pub const CLIPMAP_RING_COUNT: usize = 5;
-/// Vertices per side of each toroidal clipmap ring (`128 x 128`).
+/// Vertices per side of Ring 0's local grid (`128 x 128`).
 pub const CLIPMAP_RING_GRID_DIM: u32 = 128;
-/// Cell edge lengths (`m`) for Rings `0..5`:
-/// - Ring 0: `0.30 m` (`38.4 m` span — active local `30 cm` morphology ring when `altitude_m <= 96.0`)
-/// - Ring 1: `1.20 m` (`153.6 m` span — near-field ground clipmap)
-/// - Ring 2: `4.80 m` (`614.4 m` span — valley catchment clipmap)
-/// - Ring 3: `19.20 m` (`2,457.6 m` span — district clipmap)
-/// - Ring 4: `76.80 m` (`9,830.4 m` span — regional horizon clipmap)
+/// Cell edge lengths (`m`) for Ring 0 (`0.30 m`) and legacy reference strides for GPU-CDLOD-delegated Rings 1–4.
 pub const CLIPMAP_RING_CELL_SIZES_M: [f32; CLIPMAP_RING_COUNT] = [0.30, 1.20, 4.80, 19.20, 76.80];
 /// Maximum camera altitude (`m` AGL/ENU) at which Ring 0 (`30 cm` morphology instancing) stays active.
 pub const MORPHOLOGY_RING0_MAX_ALTITUDE_M: f64 = 96.0;
@@ -31,6 +29,8 @@ pub struct ClipmapRingState {
     pub cell_size_m: f32,
     pub grid_dim: u32,
     pub active: bool,
+    /// True for Rings 1–4 where `webizen-render::geo_viewport` GPU CDLOD supersedes CPU clipmaps.
+    pub gpu_cdlod_delegated: bool,
     /// World XZ origin snapped strictly to `2.0 * cell_size_m` to prevent T-junction seam cracks.
     pub snapped_origin_xz: [f64; 2],
     /// Toroidal ring-buffer `(u, v)` wrap indices in `[0, grid_dim)`.
@@ -49,9 +49,24 @@ pub struct ClipmapUpdateSummary {
     pub active_ring_mask: u8,
     pub rings_shifted_mask: u8,
     pub ring0_morphology_active: bool,
+    pub cdlod_nodes_selected: usize,
+    pub cdlod_mesh_triangles: usize,
+    pub active_terrain_pipeline: String,
     pub active_morphology_instances: usize,
     pub dominant_epistemic_confidence: Option<EpistemicConfidence>,
     pub newly_queued_archetypes: Vec<String>,
+}
+
+fn live_sun_dir_for_cdlod() -> [f32; 3] {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let s = super::super::instruments::species::current_time_of_day().spec().sun;
+        let len = (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]).sqrt();
+        if len.is_finite() && len > 1e-4 {
+            return [s[0] / len, s[1] / len, s[2] / len];
+        }
+    }
+    super::geo_cdlod::last_active_sun_dir()
 }
 
 /// Real 5-ring Toroidal Clipmap tracker coupled to [`PlenumWorld`] and [`EpistemicConfidence`].
@@ -85,6 +100,7 @@ impl ToroidalClipmapState {
             cell_size_m: CLIPMAP_RING_CELL_SIZES_M[idx],
             grid_dim: CLIPMAP_RING_GRID_DIM,
             active: true,
+            gpu_cdlod_delegated: idx > 0,
             snapped_origin_xz: [0.0, 0.0],
             toroidal_offset_uv: [0, 0],
             morph_start_fraction: 0.85,
@@ -101,8 +117,8 @@ impl ToroidalClipmapState {
         }
     }
 
-    /// Update all 5 toroidal clipmap rings for `(cam_x, cam_z, altitude_m)` without downloading
-    /// any assets. Snaps each ring strictly to `2 * cell_size_m` boundaries.
+    /// Update Ring 0 toroidal snapping and advance the CDLOD quadtree (`webizen-render::geo_viewport`)
+    /// using the live ephemeris sun direction.
     pub fn update_camera_origin(
         &mut self,
         cam_x: f64,
@@ -117,11 +133,13 @@ impl ToroidalClipmapState {
             0.0
         };
 
+        let sun_dir = live_sun_dir_for_cdlod();
+        let cdlod_sum = update_active_geo_cdlod([cx, alt, cz], alt, sun_dir);
+
         let mut active_mask = 0u8;
         let mut shifted_mask = 0u8;
 
         for (idx, ring) in self.rings.iter_mut().enumerate() {
-            // Deactivate finer inner rings smoothly as the camera climbs to high altitude.
             let max_alt = match idx {
                 0 => MORPHOLOGY_RING0_MAX_ALTITUDE_M,
                 1 => 450.0,
@@ -129,6 +147,7 @@ impl ToroidalClipmapState {
                 3 => 12_000.0,
                 _ => 60_000.0,
             };
+            ring.gpu_cdlod_delegated = idx > 0;
             ring.active = alt <= max_alt;
             if ring.active {
                 active_mask |= 1u8 << idx;
@@ -168,6 +187,9 @@ impl ToroidalClipmapState {
             active_ring_mask: active_mask,
             rings_shifted_mask: shifted_mask,
             ring0_morphology_active: self.rings[0].active,
+            cdlod_nodes_selected: cdlod_sum.cdlod_nodes_selected,
+            cdlod_mesh_triangles: cdlod_sum.cdlod_mesh_triangles,
+            active_terrain_pipeline: cdlod_sum.active_terrain_pipeline,
             active_morphology_instances: self.morphology_instances.len(),
             dominant_epistemic_confidence: None,
             newly_queued_archetypes: Vec::new(),

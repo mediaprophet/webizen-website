@@ -446,3 +446,52 @@ fn live_plenum_singleton_fallback_and_mounted_m64_rewind_earthworks() {
         "mounted m64 overrides fallback"
     );
 }
+
+#[test]
+fn multi_mode_live_rebase_shifts_camera_goal_vehicle_trailer_walker_placements_and_dem_atomically() {
+    use crate::runtime::locomotion::{clear_dem_heightfield, register_dem_heightfield_f32, sample_active_dem_height};
+    let plane_h = |wx: f64, wz: f64| 12.0 + 0.02 * wx + 0.015 * wz;
+    let (n, lo, hi) = (33usize, -200.0_f64, 2200.0_f64);
+    let grid: Vec<f32> = (0..n * n)
+        .map(|k| plane_h(lo + (hi - lo) * ((k % n) as f64 / (n - 1) as f64), lo + (hi - lo) * ((k / n) as f64 / (n - 1) as f64)) as f32)
+        .collect();
+    register_dem_heightfield_f32(lo, hi, lo, hi, n, n, grid).expect("mount DEM");
+    let mut fo = FloatingOrigin::for_enu([0.0, 0.0], ENU_REBASE_THRESHOLD_M);
+    let (mut cam, mut goal) = ([0.0_f32, 14.0, 0.0], [1.25_f32, 14.0, -0.75]);
+    let (mut veh, mut trailer, mut walker) = ([10.0_f64, 5.0], [5.5_f64, 5.0], [12.0_f64, 12.2, 6.0]);
+    let mut placements = [[100.25_f64, 15.0, 80.5], [1400.75, 42.0, 1200.25]];
+    let (mut w_cam, mut w_goal, mut w_veh, mut w_tr, mut w_walk, w_places) = ([0.0, 14.0, 0.0], [1.25, 14.0, -0.75], veh, trailer, walker, placements);
+    let mut mode_rebases = [0u32; 3]; // [Drive, WalkExplore, FlyGlide]
+    for (m, (sdx, sdz)) in [(180.0, 90.0), (160.0, 110.0), (190.0, 120.0)].into_iter().enumerate() {
+        if m == 1 { walker[0] = veh[0]; walker[2] = veh[1]; w_walk[0] = w_veh[0]; w_walk[2] = w_veh[1]; }
+        for _ in 0..4 {
+            cam[0] += sdx as f32; cam[2] += sdz as f32; goal[0] += sdx as f32; goal[2] += sdz as f32;
+            w_cam[0] += sdx; w_cam[2] += sdz; w_goal[0] += sdx; w_goal[2] += sdz;
+            if m == 0 {
+                veh[0] += sdx; veh[1] += sdz; w_veh[0] += sdx; w_veh[1] += sdz;
+                trailer[0] += sdx; trailer[1] += sdz; w_tr[0] += sdx; w_tr[1] += sdz;
+            } else {
+                walker[0] += sdx; walker[2] += sdz; w_walk[0] += sdx; w_walk[2] += sdz;
+            }
+            let obs = match m { 0 => [veh[0], 14.0, veh[1]], 1 => walker, _ => [cam[0] as f64, cam[1] as f64, cam[2] as f64] };
+            if RebaseSceneFrame::recenter_quantized_live_world(&mut fo, obs, &mut cam, &mut goal, &mut veh, Some(&mut trailer), &mut walker, |dx, dz| {
+                for p in &mut placements { p[0] -= dx; p[2] -= dz; }
+            }).is_some() {
+                mode_rebases[m] += 1;
+            }
+            let [ax, az] = fo.anchor_enu;
+            assert!((ax + cam[0] as f64 - w_cam[0]).abs() < 1e-3 && (az + cam[2] as f64 - w_cam[2]).abs() < 1e-3);
+            assert!((ax + goal[0] as f64 - w_goal[0]).abs() < 1e-3 && (az + goal[2] as f64 - w_goal[2]).abs() < 1e-3);
+            assert!((ax + veh[0] - w_veh[0]).abs() < 1e-3 && (az + veh[1] - w_veh[1]).abs() < 1e-3);
+            assert!((ax + trailer[0] - w_tr[0]).abs() < 1e-3 && (az + trailer[1] - w_tr[1]).abs() < 1e-3);
+            assert!((ax + walker[0] - w_walk[0]).abs() < 1e-3 && (az + walker[2] - w_walk[2]).abs() < 1e-3);
+            for (p, wp) in placements.iter().zip(w_places.iter()) {
+                assert!((ax + p[0] - wp[0]).abs() < 1e-3 && (az + p[2] - wp[2]).abs() < 1e-3);
+            }
+            assert!((sample_active_dem_height(veh[0], veh[1]).expect("veh DEM") - plane_h(w_veh[0], w_veh[1])).abs() < 1e-3);
+            assert!((sample_active_dem_height(walker[0], walker[2]).expect("walk DEM") - plane_h(w_walk[0], w_walk[2])).abs() < 1e-3);
+        }
+    }
+    clear_dem_heightfield();
+    assert!(mode_rebases.iter().all(|&c| c >= 1), "expected >=1 rebase per mode: {mode_rebases:?}");
+}

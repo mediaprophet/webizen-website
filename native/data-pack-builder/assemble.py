@@ -1,9 +1,21 @@
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 from pathlib import Path
 import json,hashlib,shutil,subprocess,datetime
-ROOT=Path(__file__).resolve().parents[2];PUB=ROOT/'data/publications/aaa';CAT=ROOT/'data/catalogue/aaa';EV=ROOT/'evidence/aaa-data';EXE=ROOT/'native/data-pack-builder/data-pack.exe'
+import argparse,os
+ROOT=Path(__file__).resolve().parents[2];PUB=ROOT/'data/publications/aaa';CAT=ROOT/'data/catalogue/aaa';EV=ROOT/'evidence/aaa-data'
+WORKSPACE=Path(os.environ.get('WEBIZEN_WORKSPACE_ROOT',str(ROOT.parent)))
+QUALIADB_DOCS=Path(os.environ.get('QUALIADB_DOCS_DIR',str(WORKSPACE/'qualiaDB'/'docs')))
+BIN_EXT='.exe' if os.name=='nt' else ''
+EXE=Path(os.environ.get('WEBIZEN_DATA_PACK_BIN',str(ROOT/'native/data-pack-builder/target/debug'/('data-pack'+BIN_EXT))))
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def save(p,v):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,indent=2,ensure_ascii=False),encoding='utf-8')
 def native(*args):return json.loads(subprocess.run([str(EXE),*map(str,args)],check=True,capture_output=True).stdout)
+ap=argparse.ArgumentParser(description='Assemble portable data publication pack')
+ap.add_argument('--dem-dir',default=os.environ.get('WEBIZEN_DEM_DIR',str(ROOT/'data/ewm/datasets/regional-packs/cotter')))
+ap.add_argument('--region',default=os.environ.get('WEBIZEN_REGION','cotter'))
+ap.add_argument('--qualia-docs',default=str(QUALIADB_DOCS))
+CLI_ARGS,_=ap.parse_known_args()
+QUALIADB_DOCS=Path(CLI_ARGS.qualia_docs)
 catalogue=json.loads((PUB/'catalogue.json').read_text(encoding='utf-8'));catalogue['datasets']=catalogue['datasets'][:1]
 catalogue['datasets'][0]['source'].update({'licence':'CC BY-SA3.0','licence_url':'https://schema.org/docs/terms.html','credit':'Schema.org sponsors and contributors; source dataset release30.0. Native Q42 representation retained from QualiaDB.','verified_lexicon_max_page_bytes':290510})
 rights=json.loads((CAT/'rights-fixtures.json').read_text());receipt=native('rights',CAT/'rights-fixtures.json');save(EV/'rights-native-results.json',receipt);save(PUB/'rights-fixtures.json',rights)
@@ -13,12 +25,13 @@ for rec in space['records']:
  raw=ROOT/'data/acquisition/aaa/jpl-horizons'/(rec['body']+'.response.json');dst=PUB/'space'/(rec['body']+'.response.json');dst.parent.mkdir(exist_ok=True);shutil.copy2(raw,dst);rec['raw_url']='/data/publications/aaa/space/'+dst.name
 save(PUB/'space/vectors.json',space)
 catalogue['space']={'schema':space['schema'],'id':'jpl-reference-vectors','url':'/data/publications/aaa/space/vectors.json','sha256':sha(PUB/'space/vectors.json'),'records':space['records'],'licence_url':space['licence_url'],'rights':space['rights'],'qualification':'Actual JPL vector records, not yet a numerical comparison against local solar/lunar approximations; different target/frame/time inputs require explicit conversion before tolerance claims.'}
-dem=ROOT/'data/acquisition/aaa/canberra-reference-corrected';terr=PUB/'terrain';terr.mkdir(exist_ok=True)
-for name in ['reference-terrain.10d','heightfield.json','source-tiles.qdem','native-receipt.json','requests.json']:shutil.copy2(dem/name,terr/name)
-receipt=json.loads((dem/'native-receipt.json').read_text());hf=json.loads((dem/'heightfield.json').read_text());catalogue['earth']={'schema':'webizen.native-dem/v1','id':'canberra-public-reference','title':'Canberra public reference landscape','not_personal_campsite':True,'native_url':'/data/publications/aaa/terrain/reference-terrain.10d','native_sha256':sha(terr/'reference-terrain.10d'),'heightfield_url':'/data/publications/aaa/terrain/heightfield.json','heightfield_sha256':sha(terr/'heightfield.json'),'source_bundle_url':'/data/publications/aaa/terrain/source-tiles.qdem','source_bundle_sha256':sha(terr/'source-tiles.qdem'),'source_url':'https://registry.opendata.aws/terrain-tiles/','licence_url':'https://github.com/tilezen/joerd/blob/master/docs/attribution.md','australia_licence':'CC BY4.0 for Australian LiDAR DEM perTilezen providerregister','attribution':'Australia terrain data © Commonwealth of Australia (Geoscience Australia)2017; Mapzen Terrain Tiles','frame':hf['native_mesh_frame'],'bbox_wsen':hf['bbox_wsen'],'native_receipt':receipt,'bounds_interpretation':'Requested bbox; grid samples quantised to global pixels; cellsize is centre-latitude ground approximation, not survey accuracy.','use':'Inspect native source and actual raster. Source remains Z-up; display model records explicit native transformation.'}
+dem=Path(CLI_ARGS.dem_dir);terr=PUB/'terrain';terr.mkdir(exist_ok=True)
+for name in ['reference-terrain.10d','heightfield.json','source-tiles.qdem','native-receipt.json','requests.json']:
+ if (dem/name).exists():shutil.copy2(dem/name,terr/name)
+receipt=json.loads((dem/'native-receipt.json').read_text());hf=json.loads((dem/'heightfield.json').read_text());catalogue['earth']={'schema':'webizen.native-dem/v1','id':f"{CLI_ARGS.region}-public-reference",'title':f"{CLI_ARGS.region} public reference landscape",'not_personal_campsite':True,'native_url':'/data/publications/aaa/terrain/reference-terrain.10d','native_sha256':sha(terr/'reference-terrain.10d'),'heightfield_url':'/data/publications/aaa/terrain/heightfield.json','heightfield_sha256':sha(terr/'heightfield.json'),'source_bundle_url':'/data/publications/aaa/terrain/source-tiles.qdem','source_bundle_sha256':sha(terr/'source-tiles.qdem'),'source_url':'https://registry.opendata.aws/terrain-tiles/','licence_url':'https://github.com/tilezen/joerd/blob/master/docs/attribution.md','australia_licence':'CC BY 4.0 for Australian LiDAR DEM per Tilezen provider register','attribution':'Australia terrain data (c) Commonwealth of Australia (Geoscience Australia); Mapzen Terrain Tiles','frame':hf['native_mesh_frame'],'bbox_wsen':hf['bbox_wsen'],'native_receipt':receipt,'bounds_interpretation':'Requested bbox; grid samples quantised to global pixels; cellsize is centre-latitude ground approximation, not survey accuracy.','use':'Inspect native source and actual raster. Source remains Z-up; display model records explicit native transformation.'}
 bench=json.loads((ROOT/'migration/baseline/benchmarks.json').read_text());hist=[]
 for item in bench['artifacts']:
- src=Path('C:/github/qualiaDB/docs')/item['source_route'];assert sha(src)==item['source_sha256'];dst=PUB/'benchmarks'/src.name;dst.parent.mkdir(exist_ok=True);shutil.copy2(src,dst)
+ src=QUALIADB_DOCS/item['source_route'];assert sha(src)==item['source_sha256'];dst=PUB/'benchmarks'/src.name;dst.parent.mkdir(exist_ok=True);shutil.copy2(src,dst)
  hist.append({**item,'url':'/data/publications/aaa/benchmarks/'+src.name,'sha256':sha(dst),'classification':'Historical raw benchmark result; not a new run, no unit/engine/source fields modified'})
 catalogue['benchmarks']={'schema':'webizen.preserved-benchmarks/v1','records':hist,'measurement_contract':{'source_units':'Retain each original metric unit; never infer fromlabel','live_run':'Native engine/actual source data, warmup excluded,30 rawsamples and10 warmup policy inherited; cancellation and correctness gate required','comparison':'Historical engine labels and execution paths retained; do not imply allengines ran in newnativehost'}}
 triples=[]

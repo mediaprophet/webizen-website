@@ -43,9 +43,9 @@ pub use state::{
 };
 pub use terrain::{
     catchment_normal_at, catchment_river_x, catchment_slope_rad_at, clear_dem_heightfield,
-    register_dem_heightfield_f32, register_dem_heightfield_from_f32_bytes,
-    safe_walk_ground_height, sample_active_dem_height, sample_contact_plane, terrain_datum_at,
-    terrain_height_at,
+    cotter_blended_dem_height, cotter_natural_height, register_dem_heightfield_f32,
+    register_dem_heightfield_from_f32_bytes, safe_walk_ground_height, sample_active_dem_height,
+    sample_contact_plane, shift_active_dem_origin, terrain_datum_at, terrain_height_at,
 };
 #[cfg(target_arch = "wasm32")]
 pub use tick::tick;

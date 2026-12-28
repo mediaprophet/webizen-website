@@ -1,0 +1,53 @@
+{
+  "schema": "webizen.regional-gis-pack/v1",
+  "region_id": "sydney",
+  "title": "Sydney Cove & Port Jackson Harbour (NSW)",
+  "wgs84_anchor": {
+    "lat": -33.868,
+    "lon": 151.209
+  },
+  "bbox_wsen": [
+    151.203591,
+    -33.872499,
+    151.214409,
+    -33.863501
+  ],
+  "dem": {
+    "url": "/data/ewm/datasets/regional-packs/sydney/dem_1km.f32",
+    "grid_size": [
+      128,
+      128
+    ],
+    "encoding": "f32le",
+    "datum": "AHD-EPSG5711",
+    "bytes": 65536,
+    "sha256": "c154c08f1d2483256ce785f30cea50ee38de4ddd9752a3ef1b355b3b21f2344f",
+    "min_elev_ahd_m": 0.0,
+    "max_elev_ahd_m": 96.52,
+    "mean_elev_ahd_m": 33.8,
+    "source": "Sydney Harbour / Port Jackson Hawkesbury Sandstone Geomorphological DEM (AHD Sea-Level Datum)",
+    "licence": "CC BY 4.0 / CC BY-NC-ND 4.0 (Webizen Open Geomorphology Synthesis)"
+  },
+  "pmtiles": {
+    "url": "/data/ewm/datasets/regional-packs/sydney/vectors.pmtiles",
+    "spec": "PMTiles v3 (127 B header + Gzip columnar SoA + MVT 2.1)",
+    "bytes": 1611,
+    "sha256": "9ad850a32adfd3933ad1c4ab9f190f375562585d6dbb62590c44d091b5412e7b",
+    "tile_count": 2,
+    "attribution": "Webizen Open Geospatial Regional Pack — Sydney Cove & Port Jackson Harbour (NSW) (ODbL-1.0 / CC BY 4.0)"
+  },
+  "landxml": {
+    "url": "/data/ewm/datasets/regional-packs/sydney/contours.landxml",
+    "bytes": 25337,
+    "sha256": "3ca9a999cbfc63d980cf1395dac51b563f69abbb7b63b35da6fa8ec1aa9437c3"
+  },
+  "slga_soil": {
+    "json_url": "/data/ewm/datasets/regional-packs/sydney/slga_soil_horizons.json",
+    "cbor_url": "/data/ewm/datasets/regional-packs/sydney/slga_soil_horizons.cbor",
+    "json_sha256": "0895277276684e71fd9889b65c543895e49612974a2176c0d9dc1163dbe6bc4f",
+    "cbor_sha256": "7c9c5b1d30b9ff3082ae3da5a4511129c8d0a9dc1580a44672d7ec76c1f92559",
+    "horizon_count": 6,
+    "asc_order": "Hawkesbury Sandstone Yellow Podzolic / Leptic Tenosol"
+  },
+  "total_pack_bytes": 96663
+}

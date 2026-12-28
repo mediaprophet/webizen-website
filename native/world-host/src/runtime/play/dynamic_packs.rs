@@ -10,14 +10,58 @@ use super::*;
 
 pub(super) fn install_dynamic_pack_listeners(state: &Shared, win: &web_sys::Window) -> Result<(), JsValue> {
     // Dynamic WASM World-Pack (.q42 + .vibe) auto-boot + zero-JSON 30 cm World Grid runtime (v1.1)
+    // plus deterministic ephemeris hook (`__webizenSetTimeUtc`) & `?region=` routing (`SOTA-07`/`08`).
     let dw_boot = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
     {
+        let query_region = super::super::world_grid::parse_region_query_params();
+        let query_utc = super::super::ui::parse_utc_query_param()
+            .unwrap_or(1_792_031_400.0);
+        let init_route = query_region.as_ref().map(|(slug, la, lo)| {
+            let (def_la, def_lo, def_alt) = match slug.as_str() {
+                "talbingo" | "talbingo-jounama" => (-35.581, 148.301, 545.0),
+                "omeo-1834" | "omeo" => (-37.100, 147.596, 685.0),
+                "sydney" | "sydney-cbd" => (-33.868, 151.209, 18.0),
+                _ => (
+                    super::super::world_grid::zone_routing::COTTER_DATUM_LAT,
+                    super::super::world_grid::zone_routing::COTTER_DATUM_LON,
+                    super::super::world_grid::zone_routing::COTTER_DATUM_ALT_M,
+                ),
+            };
+            super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
+                slug, slug, la.unwrap_or(def_la), lo.unwrap_or(def_lo), def_alt,
+            )
+        });
+        if let Some(ref route) = init_route {
+            super::super::world_grid::set_active_region_early(
+                &route.regional_pack_id,
+                route.target_wgs84[0],
+                route.target_wgs84[1],
+            );
+        }
+        if let Ok(mut w) = state.try_borrow_mut() {
+            let (la, lo) = init_route
+                .as_ref()
+                .map(|r| (r.target_wgs84[0], r.target_wgs84[1]))
+                .unwrap_or((
+                    super::super::world_grid::zone_routing::COTTER_DATUM_LAT,
+                    super::super::world_grid::zone_routing::COTTER_DATUM_LON,
+                ));
+            super::super::ui::apply_time_of_day_utc(&mut w, la, lo, query_utc, 0.15);
+        }
         let s_boot = state.clone();
         let dw_init = dw_boot.clone();
         spawn_local(async move {
             match fetch_and_mount_pack("/data/ewm/packs/civics-welfare/pack.q42.yaml", &s_boot, &dw_init).await {
                 Ok(receipt) => publish_dynamic_world_receipt(&receipt),
                 Err(e) => web_sys::console::warn_2(&"dynamic_world boot pack load failed:".into(), &e),
+            }
+            if let Some(ref route) = init_route {
+                if !route.uses_cotter_local_mosaic {
+                    super::super::world_grid::regional_render::apply_regional_pack_to_world(
+                        &s_boot, route.clone(),
+                    ).await;
+                    return;
+                }
             }
             if let Err(e) = super::super::world_grid::boot_world_grid_runtime(&s_boot).await {
                 web_sys::console::warn_2(&"world_grid v1.1 boot failed:".into(), &e);

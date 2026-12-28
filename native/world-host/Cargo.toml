@@ -38,7 +38,7 @@ qualia-p64-runtime = { path = "../../../qualiaDB/crates/qualia-p64-runtime", fea
 qualia-audio = { path = "../../../qualiaDB/crates/qualia-audio", default-features = false, features = ["cpu-reference"] }
 qualia-qdnf = { path = "../../../qualiaDB/crates/qualia-qdnf", default-features = false, features = ["std"] }
 qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial", default-features = false }
-locus-geospatial-codecs = { path = "../../../hypermedia-production/crates/locus-geospatial-codecs" }
+locus-geospatial-codecs = { path = "../../../hypermedia-production/crates/locus-geospatial-codecs", default-features = false }
 terrain-erosion-solvers = { path = "../../../hypermedia-production/crates/terrain-erosion-solvers", features = ["serde"] }
 biosphere-authoring-forge = { path = "../../../hypermedia-production/crates/biosphere-authoring-forge" }
 serde = { version = "1", features = ["derive"] }
@@ -124,6 +124,21 @@ opt-level = "z"
 opt-level = "s"
 
 [profile.release.package.etalon-render]
+opt-level = "z"
+
+[profile.release.package.locus-geospatial-codecs]
+opt-level = "z"
+
+[profile.release.package.terrain-erosion-solvers]
+opt-level = "z"
+
+[profile.release.package.biosphere-authoring-forge]
+opt-level = "z"
+
+[profile.release.package.qualia-geospatial]
+opt-level = "z"
+
+[profile.release.package.webizen-render]
 opt-level = "z"
 
 [profile.release.package.webizen-world-host]

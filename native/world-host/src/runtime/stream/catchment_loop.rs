@@ -46,6 +46,9 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
         };
         publish_stream_stats(&stats);
 
+        while !super::super::world_grid::is_cotter_region_active() {
+            sleep_ms(300).await;
+        }
         prefetch_stage0_terrain(&worker_pool, &tier_id);
         wait_for_first_paint_ready(&state).await;
 
@@ -69,6 +72,9 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
                 240
             })
             .await;
+            if !super::super::world_grid::is_cotter_region_active() {
+                continue;
+            }
             rt.stream_frame = rt.stream_frame.saturating_add(1);
             let (mut force_tick, evict_lru_pending) = take_pending_stream_commands();
             if super::hooks::take_graphics_recovered_rehydrate() {

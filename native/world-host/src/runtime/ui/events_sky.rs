@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! CustomEvent dispatch, Chora dataset inspection events, atmosphere/celestial sky overlay, and streaming status pill.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::state::{read_js_bool, read_js_string, read_js_usize, CELESTIAL_SKY};
@@ -116,7 +115,18 @@ pub(super) fn overlay_celestial_sky(w: &mut World) {
     let regime = super::super::locomotion::current_regime();
     let altitude_m = current_altitude_m(w);
     let preset = super::super::instruments::species::current_time_of_day();
-    let ground_spec = preset.spec();
+    let (lat_deg, lon_deg) = super::super::world_grid::active_region_lat_lon();
+    #[cfg(feature = "qualia-runtime")]
+    let (utc_s, cloud) = (
+        SKY_UTC_OVERRIDE_S.with(|c| c.get()).unwrap_or_else(|| preset.reference_utc_s()),
+        SKY_CLOUD_COVER.with(|c| c.get()),
+    );
+    #[cfg(not(feature = "qualia-runtime"))]
+    let (utc_s, cloud) = (preset.reference_utc_s(), 0.18_f32);
+    let ground_spec = super::super::instruments::species::evaluate_ephemeris_atmosphere(
+        lat_deg, lon_deg, utc_s, altitude_m, cloud,
+    )
+    .lighting;
     let input = SkyTickInput {
         boarded,
         regime,
@@ -233,6 +243,9 @@ thread_local! {
     static TOD_VIBE_SRC: RefCell<Option<String>> = const { RefCell::new(None) };
     static TOD_VIBE_LOADING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static TOD_VIBE_HOST: RefCell<PoetSnapshot> = RefCell::new(PoetSnapshot::default());
+    static SKY_UTC_OVERRIDE_S: std::cell::Cell<Option<f64>> = const { std::cell::Cell::new(None) };
+    static SKY_CLOUD_COVER: std::cell::Cell<f32> = const { std::cell::Cell::new(0.18) };
+    static SKY_HOOK_INSTALLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 fn ensure_time_of_day_vibe_loaded() {
@@ -254,7 +267,25 @@ fn ensure_time_of_day_vibe_loaded() {
     }
 }
 
-fn eval_time_of_day_vibe(preset_id: &str) -> Option<Value> {
+pub(in super::super) fn parse_utc_query_param() -> Option<f64> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let search = web_sys::window()?.location().search().ok()?;
+        let trimmed = search.trim_start_matches('?');
+        for pair in trimmed.split('&') {
+            if let Some(raw) = pair.strip_prefix("utc=") {
+                if let Ok(v) = raw.parse::<f64>() {
+                    if v.is_finite() {
+                        return Some(v);
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn eval_ephemeris_vibe(lat_deg: f64, lon_deg: f64, utc_unix_s: f64, cloud_cover: f32) -> Option<Value> {
     #[cfg(feature = "qualia-runtime")]
     {
         let src = TOD_VIBE_SRC.with(|c| c.borrow().clone())?;
@@ -262,80 +293,197 @@ fn eval_time_of_day_vibe(preset_id: &str) -> Option<Value> {
             crate::policy::evaluate(
                 &mut h.borrow_mut(),
                 &src,
-                "atmosphere_preset",
-                &[json!(preset_id)],
+                "ephemeris_atmosphere",
+                &[json!(lat_deg), json!(lon_deg), json!(utc_unix_s), json!(cloud_cover as f64)],
             )
             .ok()
         });
     }
     #[cfg(not(feature = "qualia-runtime"))]
     {
-        let _ = preset_id;
+        let _ = (lat_deg, lon_deg, utc_unix_s, cloud_cover);
         None
     }
+}
+
+fn eval_bitemporal_strata_vibe(valid_time_tai_s: i64, tx_time_s: i64, branch_q: u16) -> Option<Value> {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        let src = TOD_VIBE_SRC.with(|c| c.borrow().clone())?;
+        return TOD_VIBE_HOST.with(|h| {
+            crate::policy::evaluate(
+                &mut h.borrow_mut(),
+                &src,
+                "bitemporal_strata_policy",
+                &[json!(valid_time_tai_s as f64), json!(tx_time_s as f64), json!(branch_q as f64)],
+            )
+            .ok()
+        });
+    }
+    #[cfg(not(feature = "qualia-runtime"))]
+    {
+        let _ = (valid_time_tai_s, tx_time_s, branch_q);
+        None
+    }
+}
+
+fn install_utc_time_hook(w_state_utc_s: f64) {
+    #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+    {
+        let already = SKY_HOOK_INSTALLED.with(|f| f.replace(true));
+        if already {
+            return;
+        }
+        if SKY_UTC_OVERRIDE_S.with(|c| c.get()).is_none() {
+            SKY_UTC_OVERRIDE_S.with(|c| c.set(parse_utc_query_param().or(Some(w_state_utc_s))));
+        }
+        if let Some(win) = web_sys::window() {
+            let cb = Closure::<dyn FnMut(f64, JsValue)>::new(move |utc_s: f64, cloud_js: JsValue| {
+                if utc_s.is_finite() {
+                    SKY_UTC_OVERRIDE_S.with(|c| c.set(Some(utc_s)));
+                }
+                if let Some(cl) = cloud_js.as_f64().filter(|v| v.is_finite()) {
+                    SKY_CLOUD_COVER.with(|c| c.set((cl as f32).clamp(0.0, 1.0)));
+                }
+                ensure_time_of_day_vibe_loaded();
+                let ev_detail = json!({
+                    "utc_unix_s": utc_s,
+                    "cloud_cover": SKY_CLOUD_COVER.with(|c| c.get()),
+                });
+                emit_custom_event("webizen:set-time-utc", &ev_detail);
+            });
+            let _ = js_sys::Reflect::set(&win, &"__webizenSetTimeUtc".into(), cb.as_ref());
+            cb.forget();
+        }
+    }
+    #[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
+    let _ = w_state_utc_s;
+}
+
+pub(in super::super) fn apply_time_of_day_utc(
+    w: &mut World,
+    lat_deg: f64,
+    lon_deg: f64,
+    utc_unix_s: f64,
+    cloud_cover_01: f32,
+) {
+    use super::super::instruments::species::{
+        BitemporalStrataClock, evaluate_ephemeris_atmosphere,
+    };
+    use super::super::plenum_world::{BitemporalEarthClock, with_live_plenum_world};
+
+    ensure_time_of_day_vibe_loaded();
+    install_utc_time_hook(utc_unix_s);
+    let base_cloud = cloud_cover_01.clamp(0.0, 1.0);
+    SKY_UTC_OVERRIDE_S.with(|c| c.set(Some(utc_unix_s)));
+    SKY_CLOUD_COVER.with(|c| c.set(base_cloud));
+
+    let alt_m = current_altitude_m(w);
+    let mut vibe_evaluated = false;
+    let mut eff_cloud = base_cloud;
+    let mut vibe_warmth_bias = 0.0_f32;
+    let mut vibe_exposure_ev: Option<f32> = None;
+    let mut vibe_desc: Option<String> = None;
+
+    if alt_m < 10_000.0 {
+        if let Some(rec) = eval_ephemeris_vibe(lat_deg, lon_deg, utc_unix_s, base_cloud) {
+            vibe_evaluated = true;
+            if let Some(turb) = rec["turbidity"].as_f64().filter(|v| v.is_finite()) {
+                eff_cloud = (((turb as f32) - 1.55) / 4.8).clamp(base_cloud * 0.5, 1.0);
+            }
+            if let Some(wb) = rec["warmth_bias"].as_f64().filter(|v| v.is_finite()) {
+                vibe_warmth_bias = (wb as f32).clamp(-0.12, 0.16);
+            }
+            if let Some(ev) = rec["exposure_ev"].as_f64().filter(|v| v.is_finite()) {
+                vibe_exposure_ev = Some((ev as f32).clamp(-1.5, 1.5));
+            }
+            if let Some(d) = rec["description_en_au"].as_str().filter(|s| !s.is_empty()) {
+                vibe_desc = Some(d.to_string());
+            }
+            w.receipt["atmosphere_vibe"] = rec;
+        }
+    }
+
+    let state = evaluate_ephemeris_atmosphere(lat_deg, lon_deg, utc_unix_s, alt_m, eff_cloud);
+    let mut spec = state.lighting;
+    if alt_m < 10_000.0 {
+        if state.ephemeris.solar_elevation_deg >= -6.0 && vibe_warmth_bias.abs() > 1e-4 {
+            spec.clear_color[0] = (spec.clear_color[0] + vibe_warmth_bias as f64 * 0.45).clamp(0.02, 1.0);
+            spec.clear_color[2] = (spec.clear_color[2] - vibe_warmth_bias as f64 * 0.30).clamp(0.05, 1.0);
+        }
+        if let Some(ev) = vibe_exposure_ev {
+            spec.exposure_ev = ev;
+        }
+    }
+    let desc = vibe_desc.unwrap_or_else(|| spec.description_en_au.to_string());
+    let live_r_over_b = (spec.clear_color[0] / spec.clear_color[2].max(1.0e-4)) as f32;
+
+    let mut earth_clock = with_live_plenum_world(|p| p.clock);
+    earth_clock.transaction_unix_s = utc_unix_s.round() as i64;
+    if super::super::world_grid::regional_render::active_region_id() == "omeo-1834" {
+        earth_clock = BitemporalEarthClock::new(1834.0, earth_clock.transaction_unix_s, earth_clock.scenario_branch);
+    }
+    let strata = BitemporalStrataClock::from_earth_clock(earth_clock);
+    let strata_vibe = eval_bitemporal_strata_vibe(strata.valid_time_tai_s, strata.tx_time_s, strata.branch_q);
+
+    apply_atmosphere_spec(w, spec);
+    let sky_state = json!({
+        "utc_unix_s": utc_unix_s,
+        "lat_deg": lat_deg,
+        "lon_deg": lon_deg,
+        "solar_elevation_deg": state.ephemeris.solar_elevation_deg,
+        "solar_azimuth_deg": state.ephemeris.solar_azimuth_deg,
+        "lunar_phase_rad": state.ephemeris.lunar_phase_rad,
+        "lunar_zenith_rad": state.ephemeris.lunar_zenith_rad,
+        "lunar_dir_enu": state.ephemeris.lunar_dir_enu,
+        "spectral_bands_w_m2_sr": state.spectral_bands_w_m2_sr,
+        "par_umol_m2_s": state.par_umol_m2_s,
+        "dolp": state.degree_of_linear_polarization,
+        "cloud_cover_01": eff_cloud,
+        "zenith_sky_mag": state.zenith_sky_mag,
+        "r_over_b_ratio": live_r_over_b,
+        "clear_color": spec.clear_color,
+        "sun": spec.sun,
+        "starfield_active": spec.starfield_active,
+        "vibe_evaluated": vibe_evaluated,
+        "bitemporal_strata": {
+            "valid_year": strata.valid_year,
+            "valid_time_tai_s": strata.valid_time_tai_s,
+            "tx_time_s": strata.tx_time_s,
+            "branch_q": strata.branch_q,
+            "stratum0_geology_active": strata.stratum0_geology_active,
+            "stratum1_fluvial_climate_factor": strata.stratum1_fluvial_climate_factor,
+            "stratum2_biosphere_ontogeny_01": strata.stratum2_biosphere_ontogeny_01,
+            "stratum3_earthworks_mode03_weight_01": strata.stratum3_earthworks_mode03_weight_01,
+            "coherent": strata.is_coherent(),
+            "vibe": strata_vibe,
+        },
+    });
+    w.receipt["sky_ephemeris"] = sky_state.clone();
+    #[cfg(target_arch = "wasm32")]
+    if let (Some(win), Ok(js_val)) = (web_sys::window(), js_sys::JSON::parse(&sky_state.to_string())) {
+        let _ = js_sys::Reflect::set(&win, &"__webizenSkyState".into(), &js_val);
+    }
+
+    text("native-world-status", &desc);
+    emit_custom_event("webizen:time-of-day", &sky_state);
 }
 
 pub(in super::super) fn apply_time_of_day(
     w: &mut World,
     preset: super::super::instruments::species::TimeOfDayPreset,
 ) {
-    use super::super::instruments::species::{
-        resolve_atmosphere_for_altitude, set_current_time_of_day, TimeOfDayPreset,
-    };
-
-    ensure_time_of_day_vibe_loaded();
+    use super::super::instruments::species::{set_current_time_of_day, TimeOfDayPreset};
     set_current_time_of_day(preset);
-    let alt_m = current_altitude_m(w);
-    let mut spec = resolve_atmosphere_for_altitude(preset, alt_m);
-    let mut vibe_evaluated = false;
-    let mut desc = spec.description_en_au.to_string();
-    if alt_m < 10_000.0 {
-        if let Some(rec) = eval_time_of_day_vibe(preset.as_str()) {
-            vibe_evaluated = true;
-            if let Some(p) = rec["sky_preset"].as_u64() {
-                spec.sky_preset = p as u32;
-            }
-            if let Some(sun) = rec["sun"].as_array().filter(|a| a.len() >= 5) {
-                for i in 0..5 {
-                    if let Some(v) = sun[i].as_f64().filter(|v| v.is_finite()) {
-                        spec.sun[i] = v as f32;
-                    }
-                }
-            }
-            if let Some(ev) = rec["exposure_ev"].as_f64().filter(|v| v.is_finite()) {
-                spec.exposure_ev = (ev as f32).clamp(-8.0, 8.0);
-            }
-            if let Some(sf) = rec["starfield_active"].as_bool() {
-                spec.starfield_active = sf;
-            }
-            if let Some(d) = rec["description_en_au"].as_str().filter(|s| !s.is_empty()) {
-                desc = d.to_string();
-            }
-            w.receipt["atmosphere_vibe"] = rec;
-        }
-    }
-    apply_atmosphere_spec(w, spec);
-
+    let cloud = SKY_CLOUD_COVER.with(|c| c.get());
+    let (lat_deg, lon_deg) = super::super::world_grid::active_region_lat_lon();
+    apply_time_of_day_utc(w, lat_deg, lon_deg, preset.reference_utc_s(), cloud);
     for p in TimeOfDayPreset::all() {
         let btn_id = format!("native-time-{}", p.as_str());
         if let Some(btn) = doc().get_element_by_id(&btn_id) {
             let _ = btn.set_attribute("aria-pressed", if *p == preset { "true" } else { "false" });
         }
     }
-
-    text("native-world-status", &desc);
     #[cfg(target_arch = "wasm32")]
     super::super::explorer_ui::sync_time_preset(preset.as_str());
-    emit_custom_event(
-        "webizen:time-of-day",
-        &json!({
-            "id": spec.id,
-            "label": spec.label,
-            "sky_preset": spec.sky_preset,
-            "sun": spec.sun,
-            "clear_color": spec.clear_color,
-            "starfield": spec.starfield_active,
-            "vibe_evaluated": vibe_evaluated,
-        }),
-    );
 }

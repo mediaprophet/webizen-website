@@ -1,6 +1,5 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Per-tick species LOD ranking, multi-ring partitioning, and incremental residency planning.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Per-tick species LOD ranking, catchment road scheduling, multi-ring partitioning, and incremental residency planning.
 
 use super::super::catalog::SpeciesCatalogEntry;
 use super::super::instances::Placement;
@@ -13,7 +12,7 @@ use super::catchment_snapshot::{
 };
 use super::selection;
 use super::species_lod::{
-    min_distance_to_placements, partition_species_distance_rings,
+    min_distance_to_placements, partition_species_distance_rings, select_catchment_roads_for_spec,
     select_catchment_terrain_for_tier, select_species_effective_lod, select_species_lod_asset,
     select_species_lod_asset_excluding, species_tint, species_visual_rank_bonus_m,
 };
@@ -93,6 +92,27 @@ pub(super) async fn build_tick_plan(
             triangles: terrain_tris,
         },
     );
+
+    if let Some((roads_id, roads_url, roads_sha, roads_bytes, roads_tris)) =
+        select_catchment_roads_for_spec(&rt.terrain_spec)
+    {
+        desired.push(selection::DesiredAsset {
+            id: roads_id.to_string(),
+            lod_level: selection::LodLevel::Lod0,
+            bytes: roads_bytes,
+            triangles: roads_tris,
+            pinned: true,
+        });
+        meta_map.insert(
+            roads_id.to_string(),
+            StreamAssetMeta {
+                url: roads_url.to_string(),
+                sha256: roads_sha.to_string(),
+                colour: [0.30, 0.31, 0.33, 1.0],
+                triangles: roads_tris,
+            },
+        );
+    }
 
     rt.deferred_fetch_remaining = false;
     let optional_exhibits =

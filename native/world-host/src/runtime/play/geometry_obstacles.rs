@@ -1,6 +1,6 @@
-//! Drive region install, quaternion math, live ground sampling, camp obstacle clamping, and weather parsing.
-//!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//!
+//! Drive region install, quaternion math, live ground sampling, camp obstacle clamping, and weather parsing.
 
 #![allow(unused_imports)]
 
@@ -122,13 +122,8 @@ pub(crate) fn live_ground_at(
     if let Some(s) = super::super::plenum_world::sample_live_plenum_ground(x, z) {
         return super::super::locomotion::safe_walk_ground_height(x, z, s.effective_elevation_m);
     }
-    let fallback_h = if let Some(h) = super::super::sample_active_terrain_height(x, z) {
-        h
-    } else if x.abs() <= 300.0 && z.abs() <= 300.0 {
-        super::super::locomotion::terrain_height_at(x, z)
-    } else {
-        corridor_height_at(x, z)
-    };
+    let fallback_h = super::super::sample_active_terrain_height(x, z)
+        .unwrap_or_else(|| crate::runtime::locomotion::terrain_height_at(x, z));
     let s = super::super::plenum_world::sample_live_plenum_with_fallback(x, z, fallback_h);
     super::super::locomotion::safe_walk_ground_height(x, z, s.effective_elevation_m)
 }

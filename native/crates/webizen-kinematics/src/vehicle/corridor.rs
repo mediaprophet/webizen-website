@@ -1,6 +1,6 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
-//! Deterministic corridor geometry, terrain heightfield, catchment camp soil datum, and obstacles.
+//! Deterministic corridor geometry, corridor heightfield, surface classification, and obstacles.
 
 use super::constants::CG_TERRACE_ANCHOR_XZ;
 use super::surface::{CorridorZone, SurfaceType};
@@ -86,94 +86,6 @@ pub fn corridor_river_x(z: f64) -> f64 {
     (z * 0.044).sin() * 10.0
         + (z * 0.095).sin() * 3.0
         + oz * ((z * 0.0175).sin() * 26.0 + (z * 0.0085 + 0.7).sin() * 14.0)
-}
-
-fn core_noise(x: f64, z: f64) -> f64 {
-    (x * 0.11 + z * 0.07).sin() * 0.5
-        + (x * 0.28 - z * 0.16).sin() * 0.22
-        + (z * 0.39 + x * 0.2).cos() * 0.12
-        + (x * 0.73 + z * 0.61).sin() * 0.05
-}
-
-fn core_height(x: f64, z: f64) -> f64 {
-    let d = (x - corridor_river_x(z)).abs();
-    let bank = 1.0 - (-(d / 9.0).powi(2)).exp();
-    let bank_ch = 1.0 - (-(d / 6.5).powi(2)).exp();
-    let valley = 0.35 + bank * (2.4 + (x.abs() - 15.0).max(0.0) * 0.22);
-    let mountain = ((-z - 25.0) / 65.0).max(0.0).powf(1.4)
-        * (7.0 + 12.0 * (x * 0.055 + 1.2).sin().powi(2));
-    let channel_gap = 1.0 - smoothstep(-34.0, -48.0, z) * (1.0 - bank_ch);
-    let m_masked = mountain * channel_gap;
-    valley + m_masked + core_noise(x, z) * bank * (1.4 + m_masked * 0.17)
-        - (-d * d / 16.0).exp() * 1.4
-}
-
-fn outer_height(x: f64, z: f64) -> f64 {
-    let rx = corridor_river_x(z);
-    let dx = x - rx;
-    let d = dx.abs();
-    let bend = -(z * 0.044).sin() * 0.45 - (z * 0.0175).sin() * 0.55;
-    let bend_mag = bend.abs().clamp(0.0, 1.0);
-    let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);
-    let cut_side = (dx * (-bend)) / (dx.abs() + 3.0);
-    let bank_scale = w_ch + 3.2 - 1.6 * cut_side;
-    let channel_t = smoothstep(2.0, bank_scale + 4.8, d);
-    let bed_y = -0.50 - 0.95 * bend_mag + 0.12 * (z * 0.19).sin();
-    let point_bar =
-        (-cut_side).max(0.0) * (-((d - (w_ch + 1.8)) / 3.4).powi(2)).exp() * 0.95;
-
-    let t1 = 1.95 + 0.55 * smoothstep(w_ch + 2.0, w_ch + 9.0, d);
-    let t2 = t1 + 2.15 * smoothstep(24.0, 35.0, d);
-    let flood_micro = 0.20 * (x * 0.07 + z * 0.05).sin() + 0.10 * (x * 0.15 - z * 0.11).cos();
-    let floodplain_y = t2 + flood_micro;
-
-    let slope_d = ((d - 46.0) / 220.0).clamp(0.0, 1.25);
-    let woodland_base = 21.0 * slope_d.powf(1.15);
-    let woodland_undulation = (2.5 * (x * 0.021 + 0.4).sin() * (z * 0.019 - 0.3).cos()
-        + 1.3 * (x * 0.047 - z * 0.039).sin()
-        + 0.55 * core_noise(x * 0.55, z * 0.55))
-        * smoothstep(32.0, 75.0, d);
-
-    let n_rise = smoothstep(-95.0, -280.0, z);
-    let n_ridge_profile = 40.0
-        * n_rise.powf(1.22)
-        * (0.78 + 0.22 * (x * 0.018 + 1.1).sin() * (x * 0.009).cos());
-    let n_terrace = n_ridge_profile
-        + 1.9 * (n_ridge_profile * 0.55).sin() * n_rise * smoothstep(45.0, 90.0, d);
-
-    let e_headland_x = smoothstep(115.0, 275.0, x);
-    let e_headland_z = smoothstep(-140.0, 40.0, z) * (1.0 - 0.35 * smoothstep(200.0, 300.0, z));
-    let e_headland = 30.0 * e_headland_x * e_headland_z * (0.82 + 0.18 * (z * 0.025 - 0.5).cos());
-    let e_bench = e_headland + 1.5 * (e_headland * 0.6).sin() * e_headland_x;
-
-    let g_z_line = -55.0 + (x + 75.0) * 0.72;
-    let g_dist = (z - g_z_line).abs();
-    let g_along = smoothstep(-68.0, -120.0, x) * (1.0 - smoothstep(-245.0, -295.0, x));
-    let g_carve = 10.5 * g_along * (-(g_dist / 26.0).powi(2)).exp();
-    let g_flank = 5.0 * g_along * (-((g_dist - 42.0) / 18.0).powi(2)).exp();
-
-    let slope_y = woodland_base + woodland_undulation + n_terrace + e_bench - g_carve + g_flank;
-    let land_y = floodplain_y + slope_y.max(0.0) * smoothstep(38.0, 72.0, d);
-    bed_y + point_bar + (land_y - bed_y - point_bar) * channel_t
-}
-
-fn natural_height(x: f64, z: f64) -> f64 {
-    let r = (x * x + z * z).sqrt();
-    let s_outer = smoothstep(68.0, 112.0, r);
-    let c = core_height(x, z);
-    if s_outer <= 0.0 {
-        return c;
-    }
-    let o = outer_height(x, z);
-    c + (o - c) * s_outer
-}
-
-/// Deterministic `600 m x 600 m` catchment heightfield matching `site/world/field-study.vibe`.
-pub fn catchment_height_at(x: f64, z: f64) -> f64 {
-    let d = ((x + 22.0) * (x + 22.0) + (z - 28.0) * (z - 28.0)).sqrt();
-    let level = natural_height(-22.0, 28.0);
-    let t = ((d - 8.0) / 5.0).clamp(0.0, 1.0);
-    level + (natural_height(x, z) - level) * t * t * (3.0 - 2.0 * t)
 }
 
 /// Deterministic corridor heightfield covering Forest Campsite `(-22, 28)` through

@@ -46,3 +46,6 @@ pub use types::{
     ArtefactPhysicsSpec, CollisionResponse, MountKind, SubstrateKind,
     WaterRelation,
 };
+pub use water_field::{
+    sample_active_dem_hydrology, set_active_dem_hydrology, WaterHydrologySample,
+};

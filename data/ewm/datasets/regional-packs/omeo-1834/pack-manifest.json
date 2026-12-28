@@ -1,0 +1,53 @@
+{
+  "schema": "webizen.regional-gis-pack/v1",
+  "region_id": "omeo-1834",
+  "title": "Omeo & Livingstone Creek High Country (1834-1866 VIC)",
+  "wgs84_anchor": {
+    "lat": -37.1,
+    "lon": 147.596
+  },
+  "bbox_wsen": [
+    147.590369,
+    -37.104499,
+    147.601631,
+    -37.095501
+  ],
+  "dem": {
+    "url": "/data/ewm/datasets/regional-packs/omeo-1834/dem_1km.f32",
+    "grid_size": [
+      128,
+      128
+    ],
+    "encoding": "f32le",
+    "datum": "AHD-EPSG5711",
+    "bytes": 65536,
+    "sha256": "9a8ddfa2c1cdf4a83f7f51dac09e64d6cde834f2d1a4adc061a86e4f4ead77b2",
+    "min_elev_ahd_m": 680.94,
+    "max_elev_ahd_m": 1294.75,
+    "mean_elev_ahd_m": 961.97,
+    "source": "Victorian Alps / Omeo Livingstone Creek Geomorphological DEM (Thermal-Relaxed Alpine Catchment)",
+    "licence": "CC BY 4.0 / CC BY-NC-ND 4.0 (Webizen Open Geomorphology Synthesis)"
+  },
+  "pmtiles": {
+    "url": "/data/ewm/datasets/regional-packs/omeo-1834/vectors.pmtiles",
+    "spec": "PMTiles v3 (127 B header + Gzip columnar SoA + MVT 2.1)",
+    "bytes": 1708,
+    "sha256": "c5cba1bbfbe2072ba9984cbc65f8cff5db1995758a5e06565a73ef22862cba7b",
+    "tile_count": 2,
+    "attribution": "Webizen Open Geospatial Regional Pack — Omeo & Livingstone Creek High Country (1834-1866 VIC) (ODbL-1.0 / CC BY 4.0)"
+  },
+  "landxml": {
+    "url": "/data/ewm/datasets/regional-packs/omeo-1834/contours.landxml",
+    "bytes": 26053,
+    "sha256": "25eca48ee6a475b2f5a24eeecf9d3a6945fd9e9df0743fbbd70e96062015c0d0"
+  },
+  "slga_soil": {
+    "json_url": "/data/ewm/datasets/regional-packs/omeo-1834/slga_soil_horizons.json",
+    "cbor_url": "/data/ewm/datasets/regional-packs/omeo-1834/slga_soil_horizons.cbor",
+    "json_sha256": "0606bb50272d57e93ea07880b076aaeedc450c495605848cf3a2b36b3a55cc2e",
+    "cbor_sha256": "5eb787e8e5447202647857ff7f90fab44bbe7b536f0426f279209395564a405c",
+    "horizon_count": 6,
+    "asc_order": "Sub-Alpine Mottled Chromosol / Metamorphic Schist Tenosol"
+  },
+  "total_pack_bytes": 97474
+}

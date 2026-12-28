@@ -1,0 +1,53 @@
+{
+  "schema": "webizen.regional-gis-pack/v1",
+  "region_id": "talbingo",
+  "title": "Talbingo & Jounama Pondage (Snowy Mountains NSW)",
+  "wgs84_anchor": {
+    "lat": -35.581,
+    "lon": 148.301
+  },
+  "bbox_wsen": [
+    148.295477,
+    -35.585499,
+    148.306523,
+    -35.576501
+  ],
+  "dem": {
+    "url": "/data/ewm/datasets/regional-packs/talbingo/dem_1km.f32",
+    "grid_size": [
+      128,
+      128
+    ],
+    "encoding": "f32le",
+    "datum": "AHD-EPSG5711",
+    "bytes": 65536,
+    "sha256": "a9a32c09b50bd8f1a0dff653e32db49b0d76e7c230ef042977130b57c589810b",
+    "min_elev_ahd_m": 385.0,
+    "max_elev_ahd_m": 1180.0,
+    "mean_elev_ahd_m": 816.97,
+    "source": "Geoscience Australia ELVIS / Snowy Mountains Tumut-Talbingo 128x128 AHD DEM",
+    "licence": "CC BY 4.0 (Commonwealth of Australia — Geoscience Australia)"
+  },
+  "pmtiles": {
+    "url": "/data/ewm/datasets/regional-packs/talbingo/vectors.pmtiles",
+    "spec": "PMTiles v3 (127 B header + Gzip columnar SoA + MVT 2.1)",
+    "bytes": 1706,
+    "sha256": "62146fbf6ef1115903a331890db724c2f6a803af815d31ea1d360d17cf3dbb69",
+    "tile_count": 2,
+    "attribution": "Webizen Open Geospatial Regional Pack — Talbingo & Jounama Pondage (Snowy Mountains NSW) (ODbL-1.0 / CC BY 4.0)"
+  },
+  "landxml": {
+    "url": "/data/ewm/datasets/regional-packs/talbingo/contours.landxml",
+    "bytes": 25985,
+    "sha256": "039fd60be06e11596b7bf4ded9f0544215993e6788761f0d6e3c5023bab32bb5"
+  },
+  "slga_soil": {
+    "json_url": "/data/ewm/datasets/regional-packs/talbingo/slga_soil_horizons.json",
+    "cbor_url": "/data/ewm/datasets/regional-packs/talbingo/slga_soil_horizons.cbor",
+    "json_sha256": "0e7a2b708fb1e51c25b8ebdb79c520a6396be154734cb4dd1fba33d207e2b722",
+    "cbor_sha256": "0eaa7fd1ddb85fc2a812d61331dd0a3eba5bba78ddda926eae99901df49ecc2c",
+    "horizon_count": 6,
+    "asc_order": "Alpine Humus Dermosol / Granitic Tenosol"
+  },
+  "total_pack_bytes": 97378
+}

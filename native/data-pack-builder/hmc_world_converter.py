@@ -12,6 +12,7 @@ Emits 100% JS-free native outputs compliant with webizen-website/native/world-ho
   - Fail-closed No-JS Audit Gate (audit_no_js.py)
 """
 import argparse
+import os
 import hashlib
 import json
 import math
@@ -21,7 +22,12 @@ from pathlib import Path
 
 from audit_no_js import audit_tree
 
-TERRAIN_GRID_PATH = Path(r"C:\github\australian-history\05_plenum_3d_prep\real_dem_terrain_v2\terrain_height_grid.json")
+WORKSPACE_ROOT = Path(os.environ.get("WEBIZEN_WORKSPACE_ROOT", str(Path(__file__).resolve().parents[3])))
+
+def ws_path(rel: str) -> str:
+    return str(WORKSPACE_ROOT / rel)
+
+TERRAIN_GRID_PATH = WORKSPACE_ROOT / "australian-history/05_plenum_3d_prep/real_dem_terrain_v2/terrain_height_grid.json"
 
 
 class DemSampler:
@@ -221,21 +227,21 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
     return [
         {
             "id": "exhibit-01-terrain",
-            "src": r"C:\github\australian-history\05_plenum_3d_prep\real_dem_terrain_v2\sealed_10d_4k_nrm2\exhibit_01_copernicus_dem_v2-archetype.10d",
+            "src": ws_path("australian-history/05_plenum_3d_prep/real_dem_terrain_v2/sealed_10d_4k_nrm2/exhibit_01_copernicus_dem_v2-archetype.10d"),
             "placements": [
                 {"id": "copernicus-dem-terrain-0", "tx": 0.0, "ty": 0.0, "tz": 0.0, "yaw": 0.0, "scale": 1.0, "from_year": -10000, "to_year": 9999}
             ],
         },
         {
             "id": "lhotsky-1834-cart",
-            "src": r"C:\github\poiesis\lhotsky-1834-cart\colab_v1\sealed_pbr_v2_10d\lhotsky_1834_cart_pbr_v1-archetype.10d",
+            "src": ws_path("poiesis/lhotsky-1834-cart/colab_v1/sealed_pbr_v2_10d/lhotsky_1834_cart_pbr_v1-archetype.10d"),
             "placements": [
                 {"id": "kariwon-cart-1834", "tx": 20.0, "ty": g(20.0, 17.5, 1.21), "tz": 17.5, "yaw": -0.85, "scale": 1.9, "from_year": 1834, "to_year": 1835}
             ],
         },
         {
             "id": "monaro-slab-hut-1834",
-            "src": r"C:\github\poiesis\monaro-slab-hut-1834\colab_v1\sealed_pbr_v2_10d\monaro_slab_hut_pbr_v1-archetype.10d",
+            "src": ws_path("poiesis/monaro-slab-hut-1834/colab_v1/sealed_pbr_v2_10d/monaro_slab_hut_pbr_v1-archetype.10d"),
             "placements": [
                 {"id": "kariwon-hut-1836", "tx": 28.0, "ty": g(28.0, 13.0, 1.46), "tz": 13.0, "yaw": 0.55, "scale": 3.0, "from_year": 1836, "to_year": 1890},
                 {"id": "omeo-mcfarlane-hut-1836", "tx": -24.0, "ty": g(-24.0, 15.0, 1.46), "tz": 15.0, "yaw": -0.4, "scale": 3.0, "from_year": 1836, "to_year": 1890},
@@ -243,48 +249,48 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "bilgalera-whaling-cottage-1842",
-            "src": r"C:\github\poiesis\bilgalera-whaling-cottage-1842\colab_v1\sealed_pbr_v2_10d\bilgalera_whaling_cottage_1842_pbr_v1-archetype.10d",
+            "src": ws_path("poiesis/bilgalera-whaling-cottage-1842/colab_v1/sealed_pbr_v2_10d/bilgalera_whaling_cottage_1842_pbr_v1-archetype.10d"),
             "placements": [
                 {"id": "bilgalera-cottage-1842", "tx": 56.0, "ty": g(56.0, 40.0, 1.58), "tz": 40.0, "yaw": -0.5, "scale": 3.2, "from_year": 1842, "to_year": 1890}
             ],
         },
         {
             "id": "omeo-log-gaol-1858",
-            "src": r"C:\github\poiesis\omeo-log-gaol-1858\colab_v1\sealed_pbr_v2_10d\omeo_log_gaol_1858_pbr_v1-archetype.10d",
+            "src": ws_path("poiesis/omeo-log-gaol-1858/colab_v1/sealed_pbr_v2_10d/omeo_log_gaol_1858_pbr_v1-archetype.10d"),
             "placements": [
                 {"id": "omeo-gaol-1858", "tx": -33.0, "ty": g(-33.0, 11.0, 2.85), "tz": 11.0, "yaw": 0.85, "scale": 3.0, "from_year": 1858, "to_year": 2026}
             ],
         },
         {
             "id": "lhotsky-brass-pocket-watch-1834",
-            "src": r"C:\github\poiesis\lhotsky-brass-pocket-watch-1834\colab_v1\sealed_pbr_v2_10d\lhotsky_brass_pocket_watch_1834_pbr_v1-archetype.10d",
+            "src": ws_path("poiesis/lhotsky-brass-pocket-watch-1834/colab_v1/sealed_pbr_v2_10d/lhotsky_brass_pocket_watch_1834_pbr_v1-archetype.10d"),
             "placements": [
                 {"id": "pass-britannia-watch-1834", "tx": 21.3, "ty": g(21.3, 16.9, 0.16), "tz": 16.9, "yaw": 0.5, "scale": 0.25, "from_year": 1834, "to_year": 1866}
             ],
         },
         {
             "id": "eucalyptus-pulvigera",
-            "src": r"C:\github\eco-intent\eucalyptus-pulvigera\colab_v1\sealed_pbr_v2_10d\eucalyptus_pulvigera_pbr_v1-archetype.10d",
+            "src": ws_path("eco-intent/eucalyptus-pulvigera/colab_v1/sealed_pbr_v2_10d/eucalyptus_pulvigera_pbr_v1-archetype.10d"),
             "placements": pulvigera_placements,
         },
         {
             "id": "eucalyptus-pauciflora-lod2",
-            "src": r"C:\github\eco-intent\eucalyptus-pauciflora\colab_v1\sealed_pbr_lod2_10d\eucalyptus_pauciflora_lod2_pbr-archetype.10d",
+            "src": ws_path("eco-intent/eucalyptus-pauciflora/colab_v1/sealed_pbr_lod2_10d/eucalyptus_pauciflora_lod2_pbr-archetype.10d"),
             "placements": pauciflora_placements,
         },
         {
             "id": "lachlan-granite-boulders",
-            "src": r"C:\github\australian-history\05_plenum_3d_prep\river_and_tor_geology_v1\colab_v1\sealed_1k_10d\kosciuszko_granite_tor_1k-archetype.10d",
+            "src": ws_path("australian-history/05_plenum_3d_prep/river_and_tor_geology_v1/colab_v1/sealed_1k_10d/kosciuszko_granite_tor_1k-archetype.10d"),
             "placements": boulder_placements,
         },
         {
             "id": "snowy-river-cobble-bar",
-            "src": r"C:\github\australian-history\05_plenum_3d_prep\river_and_tor_geology_v1\sealed_cobble_10d\snowy_river_cobble_bar_v1-archetype.10d",
+            "src": ws_path("australian-history/05_plenum_3d_prep/river_and_tor_geology_v1/sealed_cobble_10d/snowy_river_cobble_bar_v1-archetype.10d"),
             "placements": cobble_placements,
         },
         {
             "id": "macropus-giganteus-skl2",
-            "src": r"C:\github\eco-intent\macropus-giganteus\dist\macropus-giganteus-skinned.10d",
+            "src": ws_path("eco-intent/macropus-giganteus/dist/macropus-giganteus-skinned.10d"),
             "placements": [
                 {"id": "monaro-kangaroo-01", "tx": 15.5, "ty": g(15.5, 24.0, 0.0), "tz": 24.0, "yaw": 0.7, "scale": 1.0, "from_year": -10000, "to_year": 9999},
                 {"id": "monaro-kangaroo-02", "tx": 17.8, "ty": g(17.8, 25.6, 0.0), "tz": 25.6, "yaw": 2.4, "scale": 0.92, "from_year": -10000, "to_year": 9999},
@@ -293,28 +299,28 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "lhotsky-1834-route-track",
-            "src": r"C:\github\australian-history\05_plenum_3d_prep\expedition_routes_v1\sealed_lhotsky_1834_v2\lhotsky_1834_route_track-archetype.10d",
+            "src": ws_path("australian-history/05_plenum_3d_prep/expedition_routes_v1/sealed_lhotsky_1834_v2/lhotsky_1834_route_track-archetype.10d"),
             "placements": [
                 {"id": "route-lhotsky-1834-alps", "tx": 0.0, "ty": 0.0, "tz": 0.0, "yaw": 0.0, "scale": 1.0, "from_year": 1834, "to_year": 1866},
             ],
         },
         {
             "id": "mcfarlane-1836-omeo-track",
-            "src": r"C:\github\australian-history\05_plenum_3d_prep\expedition_routes_v1\sealed_mcfarlane_1836_v2\mcfarlane_1836_omeo_track-archetype.10d",
+            "src": ws_path("australian-history/05_plenum_3d_prep/expedition_routes_v1/sealed_mcfarlane_1836_v2/mcfarlane_1836_omeo_track-archetype.10d"),
             "placements": [
                 {"id": "route-mcfarlane-1836-strzelecki-1840", "tx": 0.0, "ty": 0.0, "tz": 0.0, "yaw": 0.0, "scale": 1.0, "from_year": 1836, "to_year": 1866},
             ],
         },
         {
             "id": "bundian-twofold-track",
-            "src": r"C:\github\australian-history\05_plenum_3d_prep\expedition_routes_v1\sealed_bundian_twofold\bundian_twofold_track-archetype.10d",
+            "src": ws_path("australian-history/05_plenum_3d_prep/expedition_routes_v1/sealed_bundian_twofold/bundian_twofold_track-archetype.10d"),
             "placements": [
                 {"id": "route-bundian-way-twofold", "tx": 0.0, "ty": 0.0, "tz": 0.0, "yaw": 0.0, "scale": 1.0, "from_year": 1834, "to_year": 1866},
             ],
         },
         {
             "id": "dr-john-lhotsky-1834",
-            "src": r"C:\github\poiesis\dr-john-lhotsky-1834\colab_v1\sealed_1k_10d\dr_john_lhotsky_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/dr-john-lhotsky-1834/colab_v1/sealed_1k_10d/dr_john_lhotsky_1834_1k-archetype.10d"),
             "placements": [
                 # Dr. John Lhotsky (1834) beside his expedition cart & ridge tent at Kariwon / Plato's Plains
                 {"id": "dr-john-lhotsky-1834", "tx": 22.4, "ty": g(22.4, 16.4, 0.893), "tz": 16.4, "yaw": -0.75, "scale": 0.895, "from_year": 1834, "to_year": 1835},
@@ -322,7 +328,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "james-macfarlane-1836",
-            "src": r"C:\github\poiesis\james-macfarlane-1836\colab_v1\sealed_1k_10d\james_macfarlane_1836_1k-archetype.10d",
+            "src": ws_path("poiesis/james-macfarlane-1836/colab_v1/sealed_1k_10d/james_macfarlane_1836_1k-archetype.10d"),
             "placements": [
                 # James Macfarlane (1836-1860) beside his Omeo vertical-slab hut
                 {"id": "james-macfarlane-1836", "tx": -21.2, "ty": g(-21.2, 18.2, 0.903), "tz": 18.2, "yaw": 0.65, "scale": 0.905, "from_year": 1836, "to_year": 1860},
@@ -332,7 +338,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "scottish-settler-1834",
-            "src": r"C:\github\poiesis\scottish-settler-1834\colab_v1\sealed_1k_10d\scottish_settler_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/scottish-settler-1834/colab_v1/sealed_1k_10d/scottish_settler_1834_1k-archetype.10d"),
             "placements": [
                 # Scottish Highland pastoral settlers at Kariwon & Omeo stations (1836-1866)
                 {"id": "monaro-scottish-settler-1836", "tx": 26.2, "ty": g(26.2, 15.6, 0.900), "tz": 15.6, "yaw": -1.3, "scale": 0.900, "from_year": 1836, "to_year": 1866},
@@ -341,7 +347,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "ngarigu-guide-1834",
-            "src": r"C:\github\poiesis\ngarigu-guide-1834\colab_v1\sealed_1k_10d\ngarigu_guide_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/ngarigu-guide-1834/colab_v1/sealed_1k_10d/ngarigu_guide_1834_1k-archetype.10d"),
             "placements": [
                 # Ngarigu high-country guide / tracker along the Bundian Way & Kariwon camp (everyday possum-skin cloak, fail-closed ICIP)
                 {"id": "ngarigu-tracker-kariwon-1834", "tx": 25.0, "ty": g(25.0, 17.8, 0.894), "tz": 17.8, "yaw": -1.05, "scale": 0.895, "from_year": -10000, "to_year": 9999},
@@ -350,7 +356,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "ngarigu-family-woman-1834",
-            "src": r"C:\github\poiesis\ngarigu-family-woman-1834\colab_v1\sealed_1k_10d\ngarigu_woman_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/ngarigu-family-woman-1834/colab_v1/sealed_1k_10d/ngarigu_woman_1834_1k-archetype.10d"),
             "placements": [
                 # Ngarigu family group along the Bundian Way eastern terrace (everyday cold-climate possum-skin cloaks, zero ceremonial regalia)
                 {"id": "ngarigu-family-mother-bundian", "tx": 40.2, "ty": g(40.2, 30.8, 0.846), "tz": 30.8, "yaw": -0.65, "scale": 0.845, "from_year": -10000, "to_year": 9999},
@@ -359,7 +365,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "colonial-soldier-1834",
-            "src": r"C:\github\poiesis\colonial-soldier-1834\colab_v1\sealed_1k_10d\colonial_soldier_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/colonial-soldier-1834/colab_v1/sealed_1k_10d/colonial_soldier_1834_1k-archetype.10d"),
             "placements": [
                 # 1834 British colonial garrison redcoat escort & Omeo/Twofold Bay patrol
                 {"id": "colonial-redcoat-omeo-1858", "tx": -30.5, "ty": g(-30.5, 13.8, 0.935), "tz": 13.8, "yaw": 0.55, "scale": 0.935, "from_year": 1834, "to_year": 1866},
@@ -368,7 +374,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "colonial-mounted-police-1838",
-            "src": r"C:\github\poiesis\colonial-mounted-police-1838\colab_v1\sealed_1k_10d\colonial_mounted_police_1838_1k-archetype.10d",
+            "src": ws_path("poiesis/colonial-mounted-police-1838/colab_v1/sealed_1k_10d/colonial_mounted_police_1838_1k-archetype.10d"),
             "placements": [
                 # 1838 NSW Mounted Police Trooper patrolling the Omeo log gaol & high-country tracks
                 {"id": "mounted-police-omeo-1858", "tx": -35.8, "ty": g(-35.8, 13.4, 0.916), "tz": 13.4, "yaw": 1.05, "scale": 0.915, "from_year": 1838, "to_year": 1866},
@@ -376,7 +382,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "colonial-expedition-tent-1834",
-            "src": r"C:\github\poiesis\colonial-expedition-tent-1834\colab_v1\sealed_1k_10d\colonial_expedition_tent_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/colonial-expedition-tent-1834/colab_v1/sealed_1k_10d/colonial_expedition_tent_1834_1k-archetype.10d"),
             "placements": [
                 # Dr. John Lhotsky's 1834 canvas ridge tent & camp gear at Kariwon
                 {"id": "kariwon-expedition-tent-1834", "tx": 23.6, "ty": g(23.6, 20.2, 1.093), "tz": 20.2, "yaw": -0.55, "scale": 2.15, "from_year": 1834, "to_year": 1836},
@@ -384,7 +390,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "colonial-barque-ship-1834",
-            "src": r"C:\github\poiesis\colonial-barque-ship-1834\colab_v1\sealed_1k_10d\colonial_barque_ship_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/colonial-barque-ship-1834/colab_v1/sealed_1k_10d/colonial_barque_ship_1834_1k-archetype.10d"),
             "placements": [
                 # 1834 British three-masted emigrant/merchant barque anchored in the southern Twofold Bay estuary approach
                 {"id": "twofold-bay-barque-1834", "tx": round(river_center_x(118.0), 2), "ty": 7.66, "tz": 118.0, "yaw": 0.35, "scale": 12.0, "from_year": 1834, "to_year": 1866},
@@ -392,7 +398,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "colonial-whaling-rowboat-1834",
-            "src": r"C:\github\poiesis\colonial-whaling-rowboat-1834\colab_v1\sealed_1k_10d\colonial_whaling_rowboat_1834_1k-archetype.10d",
+            "src": ws_path("poiesis/colonial-whaling-rowboat-1834/colab_v1/sealed_1k_10d/colonial_whaling_rowboat_1834_1k-archetype.10d"),
             "placements": [
                 # 1834 clinker ship's longboat / whaling rowboat pulled up near Bilgalera cottage & river landing
                 {"id": "bilgalera-whaling-rowboat-1842", "tx": 51.5, "ty": g(51.5, 42.5, 0.697), "tz": 42.5, "yaw": -0.9, "scale": 2.6, "from_year": 1834, "to_year": 1866},
@@ -401,7 +407,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "equus-caballus-colonial-1834",
-            "src": r"C:\github\eco-intent\equus-caballus-colonial-1834\colab_v1\sealed_1k_10d\equus_caballus_colonial_1834_1k-archetype.10d",
+            "src": ws_path("eco-intent/equus-caballus-colonial-1834/colab_v1/sealed_1k_10d/equus_caballus_colonial_1834_1k-archetype.10d"),
             "placements": [
                 # Lhotsky's 1834 cart & riding horses tethered near Kariwon camp
                 {"id": "lhotsky-cart-horse-1834", "tx": 17.5, "ty": g(17.5, 16.0, 0.822), "tz": 16.0, "yaw": 0.55, "scale": 1.12, "from_year": 1834, "to_year": 1866},
@@ -413,7 +419,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "bos-taurus-colonial-1834",
-            "src": r"C:\github\eco-intent\bos-taurus-colonial-1834\colab_v1\sealed_1k_10d\bos_taurus_colonial_1834_1k-archetype.10d",
+            "src": ws_path("eco-intent/bos-taurus-colonial-1834/colab_v1/sealed_1k_10d/bos_taurus_colonial_1834_1k-archetype.10d"),
             "placements": [
                 # Attests Lhotsky's 1834 30-station Monaro census (22,950 cattle) & Omeo pastoral herds
                 {"id": "monaro-cattle-01", "tx": 34.5, "ty": g(34.5, 12.0, 0.709), "tz": 12.0, "yaw": 0.5, "scale": 1.06, "from_year": 1834, "to_year": 1866},
@@ -425,7 +431,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "colonial-working-dog-skl2",
-            "src": r"C:\github\eco-intent\canis-lupus-familiaris-border-collie\dist\lods\lod1.10d",
+            "src": ws_path("eco-intent/canis-lupus-familiaris-border-collie/dist/lods/lod1.10d"),
             "placements": [
                 {"id": "kariwon-camp-dog-1834", "tx": 23.2, "ty": g(23.2, 17.8, 0.0), "tz": 17.8, "yaw": -0.4, "scale": 1.0, "from_year": 1834, "to_year": 1866},
                 {"id": "omeo-droving-dog-1836", "tx": -20.2, "ty": g(-20.2, 19.2, 0.0), "tz": 19.2, "yaw": 0.9, "scale": 1.0, "from_year": 1836, "to_year": 1866},
@@ -433,7 +439,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "monaro-merino-sheep-skl2",
-            "src": r"C:\github\eco-intent\ovis-aries\dist\ovis-aries-skinned.10d",
+            "src": ws_path("eco-intent/ovis-aries/dist/ovis-aries-skinned.10d"),
             "placements": [
                 # Attests Lhotsky's 1834 30-station Monaro census (39,800 sheep; 1,200 at Kariwon)
                 {"id": "monaro-sheep-01", "tx": 31.0, "ty": g(31.0, 21.0, 0.0), "tz": 21.0, "yaw": 0.4, "scale": 1.0, "from_year": 1834, "to_year": 1866},
@@ -446,7 +452,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "vombatus-ursinus-skl2",
-            "src": r"C:\github\eco-intent\vombatus-ursinus\dist\vombatus-ursinus-skinned.10d",
+            "src": ws_path("eco-intent/vombatus-ursinus/dist/vombatus-ursinus-skinned.10d"),
             "placements": [
                 {"id": "snowy-bank-wombat-01", "tx": 11.5, "ty": g(11.5, 29.0, 0.0), "tz": 29.0, "yaw": 1.2, "scale": 1.0, "from_year": -10000, "to_year": 9999},
                 {"id": "omeo-slope-wombat-02", "tx": -15.5, "ty": g(-15.5, -14.0, 0.0), "tz": -14.0, "yaw": -0.8, "scale": 0.95, "from_year": -10000, "to_year": 9999},
@@ -454,7 +460,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "gymnorhina-tibicen-native",
-            "src": r"C:\github\eco-intent\gymnorhina-tibicen\dist\gymnorhina-tibicen.10d",
+            "src": ws_path("eco-intent/gymnorhina-tibicen/dist/gymnorhina-tibicen.10d"),
             "placements": [
                 {"id": "kariwon-magpie-01", "tx": 25.0, "ty": g(25.0, 12.2, 0.0), "tz": 12.2, "yaw": 0.6, "scale": 1.0, "from_year": -10000, "to_year": 9999},
                 {"id": "omeo-magpie-02", "tx": -22.5, "ty": g(-22.5, 12.0, 0.0), "tz": 12.0, "yaw": 2.1, "scale": 1.0, "from_year": -10000, "to_year": 9999},
@@ -462,7 +468,7 @@ def build_commons_assets(dem: DemSampler) -> list[dict]:
         },
         {
             "id": "alpine-boulder-river-native",
-            "src": r"C:\github\eco-intent\alpine-boulder-river\dist\alpine-boulder-river-pbr.10d",
+            "src": ws_path("eco-intent/alpine-boulder-river/dist/alpine-boulder-river-pbr.10d"),
             "placements": [
                 # Emergent alpine river boulders paired with the 8 Snowy River rapids obstacles
                 {"id": "snowy-rapids-boulder-01", "tx": round(river_center_x(-40.0) - 2.2, 2), "ty": 0.55, "tz": -40.0, "yaw": 0.4, "scale": 0.72, "from_year": -10000, "to_year": 9999},
@@ -711,7 +717,7 @@ def emit_native_world_v1_n3(out_dir: Path, site_assets_dir: Path, url_prefix: st
 
     # Canonical Snowy River / Livingstone Creek QBDL .hmc hydrology bundle
     # (exact carved river .10d + 32-brick Q42EMF64 spectral optics + 8 shader rapids boulder obstacles for water.wgsl)
-    water_src = Path(r"C:\github\australian-history\05_plenum_3d_prep\real_dem_terrain_v2\water_hmc\snowy_river_hydrology_v1.hmc")
+    water_src = Path(ws_path("australian-history/05_plenum_3d_prep/real_dem_terrain_v2/water_hmc/snowy_river_hydrology_v1.hmc"))
     water_sha = sha256_file(water_src)
     water_name = f"snowy_river_hydrology_v1-{water_sha[:12]}.hmc"
     shutil.copy2(water_src, site_assets_dir / water_name)

@@ -106,7 +106,7 @@ fi
 
 (
   cd "$CRATE_DIR"
-  cargo build --target wasm32-unknown-unknown "${PROFILE_ARGS[@]}" "${CARGO_LOCK_ARGS[@]}"
+  cargo build --lib --target wasm32-unknown-unknown "${PROFILE_ARGS[@]}" "${CARGO_LOCK_ARGS[@]}"
 )
 
 WASM_ARTIFACT="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/webizen_world_host.wasm"
@@ -118,7 +118,7 @@ WASM_ARTIFACT="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/webizen_world_hos
   --remove-producers-section
 
 WASM_OPT_BIN="${WASM_OPT_BIN:-$(PATH="$HOME/.local/bin:$PATH" command -v wasm-opt || true)}"
-if [[ "$FAST_DEV" -eq 0 && -n "$WASM_OPT_BIN" && -x "$WASM_OPT_BIN" ]]; then
+if [[ "$FAST_DEV" -eq 0 && "${WEBIZEN_ENABLE_WASM_OPT:-0}" == "1" && -n "$WASM_OPT_BIN" && -x "$WASM_OPT_BIN" ]]; then
   WASM_OUT="$OUTPUT_DIR/webizen_world_bg.wasm"
   "$WASM_OPT_BIN" -Oz \
     --enable-simd \
@@ -129,11 +129,17 @@ if [[ "$FAST_DEV" -eq 0 && -n "$WASM_OPT_BIN" && -x "$WASM_OPT_BIN" ]]; then
     --enable-nontrapping-float-to-int \
     --enable-multivalue \
     "$WASM_OUT" -o "$WASM_OUT.opt"
-  PRE_SZ=$(wc -c < "$WASM_OUT")
-  OPT_SZ=$(wc -c < "$WASM_OUT.opt")
+  if command -v brotli >/dev/null 2>&1; then
+    PRE_SZ=$(brotli -c -q 11 "$WASM_OUT" | wc -c)
+    OPT_SZ=$(brotli -c -q 11 "$WASM_OUT.opt" | wc -c)
+  else
+    PRE_SZ=$(wc -c < "$WASM_OUT")
+    OPT_SZ=$(wc -c < "$WASM_OUT.opt")
+  fi
   if [[ "$OPT_SZ" -le "$PRE_SZ" ]]; then
     mv "$WASM_OUT.opt" "$WASM_OUT"
   else
+    echo "Keeping pre-wasm-opt WASM (brotli/raw $PRE_SZ <= $OPT_SZ bytes)."
     rm -f "$WASM_OUT.opt"
   fi
 fi
@@ -142,4 +148,5 @@ RECEIPT_ARGS=(--output "$OUTPUT_DIR" --bindgen "$BINDGEN_BIN")
 if [[ "$LOCAL_PREVIEW" -eq 1 ]]; then
   RECEIPT_ARGS+=(--local-preview)
 fi
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
 "$PYTHON_BIN" "$SCRIPT_DIR/receipt.py" "${RECEIPT_ARGS[@]}"

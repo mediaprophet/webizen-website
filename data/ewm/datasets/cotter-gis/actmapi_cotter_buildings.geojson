@@ -1,1 +1,481 @@
-{"type":"FeatureCollection","crs":{"type":"name","properties":{"name":"EPSG:4326"}},"features":[]}
+{
+  "type": "FeatureCollection",
+  "name": "actmapi_cotter_buildings",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:4326"
+    }
+  },
+  "attribution": "ACT Government ACTmapi / Cotter Reserve Public Facilities (CC BY 4.0)",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1,
+      "properties": {
+        "OBJECTID": 1,
+        "BUILDING_ID": "COTTER-BLDG-01",
+        "NAME": "Cotter Pumping Station (Historic 1918)",
+        "CATEGORY": "civic_heritage",
+        "HEIGHT_M": 7.8,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9440817,
+              -35.3249076
+            ],
+            [
+              148.9443225,
+              -35.3248436
+            ],
+            [
+              148.9442783,
+              -35.3247324
+            ],
+            [
+              148.9440375,
+              -35.3247964
+            ],
+            [
+              148.9440817,
+              -35.3249076
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 2,
+      "properties": {
+        "OBJECTID": 2,
+        "BUILDING_ID": "COTTER-BLDG-02",
+        "NAME": "Cotter Campground West BBQ Shelter",
+        "CATEGORY": "public_shelter",
+        "HEIGHT_M": 3.4,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9445722,
+              -35.3240814
+            ],
+            [
+              148.9446842,
+              -35.324062
+            ],
+            [
+              148.9446678,
+              -35.3239986
+            ],
+            [
+              148.9445558,
+              -35.324018
+            ],
+            [
+              148.9445722,
+              -35.3240814
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 3,
+      "properties": {
+        "OBJECTID": 3,
+        "BUILDING_ID": "COTTER-BLDG-03",
+        "NAME": "Cotter Campground East BBQ Shelter",
+        "CATEGORY": "public_shelter",
+        "HEIGHT_M": 3.4,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.946054,
+              -35.3237382
+            ],
+            [
+              148.9461641,
+              -35.323764
+            ],
+            [
+              148.946186,
+              -35.3237018
+            ],
+            [
+              148.9460759,
+              -35.323676
+            ],
+            [
+              148.946054,
+              -35.3237382
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 4,
+      "properties": {
+        "OBJECTID": 4,
+        "BUILDING_ID": "COTTER-BLDG-04",
+        "NAME": "Cotter Campground Amenities Block",
+        "CATEGORY": "public_amenities",
+        "HEIGHT_M": 3.6,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9453056,
+              -35.3234558
+            ],
+            [
+              148.945467,
+              -35.3234373
+            ],
+            [
+              148.9454544,
+              -35.3233642
+            ],
+            [
+              148.945293,
+              -35.3233827
+            ],
+            [
+              148.9453056,
+              -35.3234558
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5,
+      "properties": {
+        "OBJECTID": 5,
+        "BUILDING_ID": "COTTER-BLDG-05",
+        "NAME": "Cotter Avenue Picnic Pavilion North",
+        "CATEGORY": "public_shelter",
+        "HEIGHT_M": 3.8,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9477714,
+              -35.3246248
+            ],
+            [
+              148.9478939,
+              -35.3246653
+            ],
+            [
+              148.9479286,
+              -35.3245952
+            ],
+            [
+              148.9478061,
+              -35.3245547
+            ],
+            [
+              148.9477714,
+              -35.3246248
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 6,
+      "properties": {
+        "OBJECTID": 6,
+        "BUILDING_ID": "COTTER-BLDG-06",
+        "NAME": "Cotter Avenue Picnic Pavilion South",
+        "CATEGORY": "public_shelter",
+        "HEIGHT_M": 3.8,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9488429,
+              -35.3251393
+            ],
+            [
+              148.9489685,
+              -35.3251726
+            ],
+            [
+              148.9489971,
+              -35.3251007
+            ],
+            [
+              148.9488715,
+              -35.3250674
+            ],
+            [
+              148.9488429,
+              -35.3251393
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 7,
+      "properties": {
+        "OBJECTID": 7,
+        "BUILDING_ID": "COTTER-BLDG-07",
+        "NAME": "Cotter Reserve Discovery Trail Information Hut",
+        "CATEGORY": "public_civic",
+        "HEIGHT_M": 3.5,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9498007,
+              -35.3257151
+            ],
+            [
+              148.949906,
+              -35.3257076
+            ],
+            [
+              148.9498993,
+              -35.3256449
+            ],
+            [
+              148.949794,
+              -35.3256524
+            ],
+            [
+              148.9498007,
+              -35.3257151
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 8,
+      "properties": {
+        "OBJECTID": 8,
+        "BUILDING_ID": "COTTER-BLDG-08",
+        "NAME": "Cotter Dam Valve & Intake Control House",
+        "CATEGORY": "water_infrastructure",
+        "HEIGHT_M": 8.4,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9388981,
+              -35.3239649
+            ],
+            [
+              148.9390661,
+              -35.3238791
+            ],
+            [
+              148.9390019,
+              -35.3237951
+            ],
+            [
+              148.9388339,
+              -35.3238809
+            ],
+            [
+              148.9388981,
+              -35.3239649
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 9,
+      "properties": {
+        "OBJECTID": 9,
+        "BUILDING_ID": "COTTER-BLDG-09",
+        "NAME": "Cotter Bend Picnic Shelter",
+        "CATEGORY": "public_shelter",
+        "HEIGHT_M": 3.5,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9366811,
+              -35.3231412
+            ],
+            [
+              148.9367986,
+              -35.3231652
+            ],
+            [
+              148.9368189,
+              -35.3230988
+            ],
+            [
+              148.9367014,
+              -35.3230748
+            ],
+            [
+              148.9366811,
+              -35.3231412
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 10,
+      "properties": {
+        "OBJECTID": 10,
+        "BUILDING_ID": "COTTER-BLDG-10",
+        "NAME": "Woodland Field Studio Pavilion",
+        "CATEGORY": "field_studio",
+        "HEIGHT_M": 4.2,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.951589,
+              -35.325099
+            ],
+            [
+              148.9517278,
+              -35.325079
+            ],
+            [
+              148.951711,
+              -35.325001
+            ],
+            [
+              148.9515722,
+              -35.325021
+            ],
+            [
+              148.951589,
+              -35.325099
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 11,
+      "properties": {
+        "OBJECTID": 11,
+        "BUILDING_ID": "COTTER-BLDG-11",
+        "NAME": "Community Grounds Commons Shelter",
+        "CATEGORY": "public_civic",
+        "HEIGHT_M": 4.4,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9551628,
+              -35.3245813
+            ],
+            [
+              148.9553189,
+              -35.3246038
+            ],
+            [
+              148.9553372,
+              -35.3245187
+            ],
+            [
+              148.9551811,
+              -35.3244962
+            ],
+            [
+              148.9551628,
+              -35.3245813
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 12,
+      "properties": {
+        "OBJECTID": 12,
+        "BUILDING_ID": "COTTER-BLDG-12",
+        "NAME": "Stromlo Gateway Ranger Depot",
+        "CATEGORY": "public_civic",
+        "HEIGHT_M": 4.8,
+        "SOURCE": "ACTmapi Public Reserve Facilities & Cotter Valley Survey (CC BY 4.0)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              148.9682661,
+              -35.3211243
+            ],
+            [
+              148.9684681,
+              -35.32108
+            ],
+            [
+              148.9684339,
+              -35.3209757
+            ],
+            [
+              148.9682319,
+              -35.32102
+            ],
+            [
+              148.9682661,
+              -35.3211243
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

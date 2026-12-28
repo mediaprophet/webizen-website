@@ -1,6 +1,6 @@
-//! LivePlayBridge implementation, OCS frame resolution, and EWM bridge initialization.
-//!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//!
+//! LivePlayBridge implementation, OCS frame resolution, and EWM bridge initialization.
 
 #![allow(unused_imports)]
 
@@ -11,13 +11,15 @@ use super::*;
 impl LivePlayBridge {
     pub(super) fn new() -> Self {
         let ocs_tree = Rc::new(OcsFrameTree::default_webizen_cosmos());
+        let camp_y = crate::runtime::locomotion::terrain_height_at(-22.0, 28.0);
         let origin_ecef = enu_to_ecef(
-            [-22.0, 28.0, 4.49],
+            [-22.0, 28.0, camp_y],
             catchment_origin_wgs84().0,
             catchment_origin_wgs84().1,
             catchment_origin_wgs84().2,
         );
-        let mut vehicle = VehicleRig::spawn_campsite();
+        let mut vehicle =
+            VehicleRig::spawn_campsite_with_ground(crate::runtime::locomotion::terrain_height_at);
         vehicle.camp_deployed = true;
         ensure_parked_trailer_clearance(&mut vehicle);
         let initial_camp_deployed = vehicle.camp_deployed;
@@ -231,6 +233,72 @@ pub(crate) fn current_rhizosphere_lens() -> RhizosphereLensState {
 #[allow(dead_code)]
 pub(crate) fn current_ocs_frame_id() -> String {
     PLAY_BRIDGE.with(|b| b.borrow().active_ocs_frame.clone())
+}
+
+/// Shift bridge-cached local ENU poses, obstacles, scene placements, observer backups,
+/// and `LocomotionCore` state in lockstep with a floating-origin rebase `(dx, dz)`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn shift_rebase_caches(
+    scene_assets: &mut [Asset],
+    play_observer: &mut Option<Camera>,
+    camp_gear_homes: &mut BTreeMap<String, Vec<super::super::instances::Placement>>,
+    wildlife_homes: &mut BTreeMap<String, Vec<([f64; 3], [f64; 4], [f64; 3], f64)>>,
+    placements: &mut [CatchmentPlacementRef],
+    vehicle_obstacles: &mut [CircleObstacle],
+    last_macro_focus: &mut Option<[f32; 3]>,
+    dx: f64,
+    dz: f64,
+) {
+    for asset in scene_assets.iter_mut() {
+        for p in &mut asset.placements {
+            p.translation[0] -= dx;
+            p.translation[2] -= dz;
+        }
+    }
+    if let Some(obs) = play_observer.as_mut() {
+        obs.target[0] -= dx as f32;
+        obs.target[2] -= dz as f32;
+    }
+    for gear in camp_gear_homes.values_mut() {
+        for p in gear.iter_mut() {
+            p.translation[0] -= dx;
+            p.translation[2] -= dz;
+        }
+    }
+    for homes in wildlife_homes.values_mut() {
+        for h in homes.iter_mut() {
+            h.0[0] -= dx;
+            h.0[2] -= dz;
+        }
+    }
+    for p in placements.iter_mut() {
+        p.pos[0] -= dx as f32;
+        p.pos[2] -= dz as f32;
+    }
+    for o in vehicle_obstacles.iter_mut() {
+        o.x -= dx;
+        o.z -= dz;
+    }
+    if let Some(focus) = last_macro_focus.as_mut() {
+        focus[0] -= dx as f32;
+        focus[2] -= dz as f32;
+    }
+    super::super::locomotion::with_core_mut(|c| {
+        c.pos[0] -= dx;
+        c.pos[2] -= dz;
+        c.last_camera_target[0] -= dx as f32;
+        c.last_camera_target[2] -= dz as f32;
+        c.smoothed_cam_target[0] -= dx;
+        c.smoothed_cam_target[2] -= dz;
+        if let Some(ref mut g) = c.walk_goal {
+            g[0] -= dx;
+            g[1] -= dz;
+        }
+        if let Some(ref mut saved) = c.observer_saved {
+            saved[3] -= dx as f32;
+            saved[5] -= dz as f32;
+        }
+    });
 }
 
 

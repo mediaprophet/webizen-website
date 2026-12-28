@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Single-copy WASM `.10d` staging, parallel asset fetching, JS payload assembly,
 //! and time-sliced multi-kingdom PBR texture upload (`WP-09`).
 
@@ -10,6 +9,7 @@ use super::catchment_plan::PlannedTick;
 use super::catchment_setup::CatchmentRuntimeState;
 use super::catchment_snapshot::TickSnapshot;
 use super::hooks::publish_stream_stats;
+use super::species_lod::CATCHMENT_ROADS_ID;
 use super::{sleep_ms, CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID, CATCHMENT_WATER_ID};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -19,6 +19,7 @@ pub(super) struct SlotBatchItem {
     pub bytes: Vec<u8>,
     pub colour: [f32; 4],
     pub lod_level: u8,
+    pub is_flora: bool,
 }
 
 pub(super) struct PreparedCatchmentBatch {
@@ -30,6 +31,7 @@ pub(super) struct PreparedCatchmentBatch {
     pub actual_triangles: u64,
     pub tick_asset_textures: BTreeMap<String, Vec<String>>,
     pub tick_admitted_lens: Vec<(String, usize)>,
+    pub terrain_registered_this_tick: bool,
 }
 
 pub(super) async fn fetch_and_prepare_batch(
@@ -171,6 +173,7 @@ pub(super) async fn fetch_and_prepare_batch(
     let mut actual_bytes: u64 = 0;
     let mut actual_triangles: u64 = 0;
     let mut tick_has_terrain = snap.has_catchment;
+    let mut terrain_registered_this_tick = false;
     let species_slug_set: BTreeSet<&str> =
         snap.catalog_species.iter().map(|s| s.slug.as_str()).collect();
     let species_kingdoms: BTreeMap<String, String> = snap
@@ -219,9 +222,11 @@ pub(super) async fn fetch_and_prepare_batch(
         if id == CATCHMENT_TERRAIN_LOD0_ID || id == CATCHMENT_TERRAIN_LOD1_ID {
             super::super::register_terrain_height_grid_from_10d(&normalized);
             tick_has_terrain = true;
+            terrain_registered_this_tick = true;
         }
         if id == CATCHMENT_TERRAIN_LOD0_ID
             || id == CATCHMENT_TERRAIN_LOD1_ID
+            || id == CATCHMENT_ROADS_ID
             || id == CATCHMENT_WATER_ID
             || species_slug_set.contains(base_id)
         {
@@ -255,12 +260,17 @@ pub(super) async fn fetch_and_prepare_batch(
             None if id.ends_with("#lod2") => 2u8,
             None => 0u8,
         };
+        let is_flora = !id.ends_with("-rhizosphere")
+            && species_kingdoms
+                .get(&base_id.to_ascii_lowercase())
+                .is_some_and(|k| k.eq_ignore_ascii_case("flora"));
         slot_payloads.push(SlotBatchItem {
             id: id.clone(),
             sha256: sha_norm.clone(),
             bytes: normalized,
             colour: meta.colour,
             lod_level,
+            is_flora,
         });
         let _ = js_sys::Reflect::set(&obj, &"id".into(), &id.clone().into());
         for (name, value) in ["r", "g", "b", "a"].iter().zip(meta.colour) {
@@ -374,5 +384,6 @@ pub(super) async fn fetch_and_prepare_batch(
         actual_triangles,
         tick_asset_textures,
         tick_admitted_lens,
+        terrain_registered_this_tick,
     })
 }

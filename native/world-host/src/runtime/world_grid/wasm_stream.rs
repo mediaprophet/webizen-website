@@ -1,26 +1,104 @@
-//! WASM world-grid boot, lazy `.10d` morphology streaming, and live plenum ticks.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! WASM world-grid boot, 8-tile Cotter DEM activation, GPU CDLOD + regional pack streaming,
+//! and calibrated spectral Ring-0 micro-morphology (retiring flat grey `0.52` placeholder blocks).
 
 use super::clipmap::{
     update_world_grid_camera_origin, ACTIVE_TOROIDAL_CLIPMAP, LAZY_MORPHOLOGY_STREAM_IN_FLIGHT,
     MORPHOLOGY_RING0_MAX_ALTITUDE_M,
 };
+use super::geo_cdlod::{mount_active_dem_tile, DemTileRecord, COTTER_8_DEM_TILES};
 use super::gpu_types::{
     WorldGridBootReceipt, ATOMIC_CELL_SIZE_M, CANONICAL_EMF_PROFILES_16, WORLD_GRID_Q42_URL,
     WORLD_GRID_SCHEMA, WORLD_GRID_VIBE_URL,
 };
+use super::zone_routing::ZoneRouteTarget;
 use serde_json::{json, Value};
 
-/// Boot the zero-JSON Computational World Grid ontology (`world-grid-suite.q42`) and initialize
-/// the 5-ring [`ToroidalClipmapState`] with **zero** dummy `.vibe` unit-test probes and **zero**
-/// discarded `.10d` cold-boot HTTP downloads (`WP-20`, `WP-22`, `DEAD-02`).
+/// Resolve calibrated spectral albedo RGBA from `CANONICAL_EMF_PROFILES_16` for a Ring-0 archetype,
+/// replacing legacy flat grey placeholder blocks.
+fn spectral_colour_for_archetype(slug: &str) -> [f32; 4] {
+    let idx = match slug {
+        "river-cut-bank" => 4,
+        "water-surface-riffle" => 6,
+        "lake-littoral-shelf" => 10,
+        "bevelled-kerb" => 8,
+        "bay-mudflat" => 14,
+        "coastal-sea-cliff" => 3,
+        "coastal-beach-swash" => 13,
+        "biogenic-aperture" => 1,
+        _ => 0,
+    };
+    let rgb = CANONICAL_EMF_PROFILES_16[idx].refl_rgb_nir;
+    [rgb[0], rgb[1], rgb[2], 1.0]
+}
+
+/// Mount all 8 `1 km x 1 km` Cotter `.f32` DEM tiles (offline-first from
+/// `/data/ewm/datasets/regional-packs/cotter/world-tiles/`, falling back to `/intenteco/...`),
+/// verifying `< 0.05 m` edge seam delta and registering into `locomotion::register_dem_heightfield_f32`.
+async fn boot_cotter_8_dem_tiles() -> (usize, f32, String) {
+    let mut loaded = 0usize;
+    let mut max_seam = 0.0_f32;
+    let mut digest_concat = Vec::with_capacity(COTTER_8_DEM_TILES.len() * 64);
+    for spec in &COTTER_8_DEM_TILES {
+        let expected_bytes = spec.grid_side * spec.grid_side * 4;
+        let raw = match super::super::bytes(spec.local_url, expected_bytes).await {
+            Ok(b) if b.len() == expected_bytes => b,
+            _ => match super::super::bytes(spec.external_url, expected_bytes).await {
+                Ok(b) if b.len() == expected_bytes => b,
+                _ => continue,
+            },
+        };
+        if let Ok(rec) = DemTileRecord::from_f32_le_bytes(
+            spec.tile_id, spec.grid_ij, spec.origin_enu_m, spec.spacing_m, spec.grid_side, &raw,
+        ) {
+            if let Ok(seam) = mount_active_dem_tile(rec) {
+                digest_concat.extend_from_slice(super::super::hash(&raw).as_bytes());
+                loaded += 1;
+                max_seam = max_seam.max(seam);
+            }
+        }
+    }
+    let composite_sha = if digest_concat.is_empty() {
+        String::new()
+    } else {
+        super::super::hash(&digest_concat)
+    };
+    (loaded, max_seam, composite_sha)
+}
+
+/// Stream a regional pack's `.f32` DEM + PMTiles v3 curved vectors + 8-layer splats + hydrology.
+pub(crate) fn stream_regional_pack_for_zone(
+    state: &super::super::Shared,
+    route: ZoneRouteTarget,
+) {
+    super::regional_render::set_active_region_early(
+        &route.regional_pack_id,
+        route.target_wgs84[0],
+        route.target_wgs84[1],
+    );
+    let s_clone = state.clone();
+    wasm_bindgen_futures::spawn_local(async move {
+        if route.uses_cotter_local_mosaic {
+            let (loaded, max_seam, sha) = boot_cotter_8_dem_tiles().await;
+            if loaded > 0 {
+                super::regional_render::mount_cotter_outer_splatted_terrain(
+                    &s_clone, loaded, max_seam, sha,
+                );
+            }
+            return;
+        }
+        super::regional_render::apply_regional_pack_to_world(&s_clone, route).await;
+    });
+}
+
+/// Boot the zero-JSON Computational World Grid ontology (`world-grid-suite.q42`), activate
+/// all 8 Cotter `1 km x 1 km` DEM `.f32` tiles into GPU CDLOD + `locomotion`, and initialize
+/// the GPU-CDLOD-backed clipmap tracker (`SOTA-07`).
 pub(crate) async fn boot_world_grid_runtime(
     state: &super::super::Shared,
 ) -> Result<WorldGridBootReceipt, wasm_bindgen::JsValue> {
     use qualia_core_db::q42::q42_volume::WasmSliceQ42Reader;
 
-    // 1. Admit `world-grid-suite.q42` natively inside WASM (ZERO JSON).
     let q42_bytes = super::super::bytes(WORLD_GRID_Q42_URL, 2 * 1024 * 1024).await?;
     let q42_sha256 = super::super::hash(&q42_bytes);
     let reader = WasmSliceQ42Reader::open(&q42_bytes).map_err(|e| super::super::err(e.to_string()))?;
@@ -50,7 +128,6 @@ pub(crate) async fn boot_world_grid_runtime(
         (false, [0.0, 0.0, 1.7])
     };
 
-    // 2. Fetch, SHA-256 verify, and evaluate environment-resolver.vibe via PoetSnapshot.
     let vibe_bytes = super::super::bytes(WORLD_GRID_VIBE_URL, 512 * 1024).await?;
     let vibe_sha256 = super::super::hash(&vibe_bytes);
     let vibe_src = String::from_utf8(vibe_bytes.clone())
@@ -73,10 +150,30 @@ pub(crate) async fn boot_world_grid_runtime(
         }
     };
 
-    // 3. Initialize the real 5-ring toroidal clipmap tracker at the live camera origin.
-    // Zero cold-boot `.10d` base-tile HTTP downloads and zero dummy `.vibe` unit-test probes!
+    // Record active portal terrain pipeline honestly ("portal_terrain_wgsl" vs "webgl2_splat")
+    if let Ok(w) = state.try_borrow() {
+        let pipe_js = w.portal.shader_pipeline_receipt();
+        let backend = js_sys::JSON::stringify(&pipe_js)
+            .ok()
+            .and_then(|s| s.as_string())
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .and_then(|v| v["backend"].as_str().map(str::to_string))
+            .unwrap_or_default();
+        let pipeline_label = if backend == "webgpu" { "portal_terrain_wgsl" } else { "webgl2_splat" };
+        super::geo_cdlod::set_active_terrain_pipeline(pipeline_label);
+    }
+
+    // Activate all 8 Cotter 1 km x 1 km .f32 DEM tiles into CDLOD & locomotion heightfield
+    let (cotter_tiles_loaded, cotter_max_seam_m, cotter_sha256) = boot_cotter_8_dem_tiles().await;
+    if cotter_tiles_loaded > 0 && super::regional_render::is_cotter_region_active() {
+        super::regional_render::mount_cotter_outer_splatted_terrain(
+            state, cotter_tiles_loaded, cotter_max_seam_m, cotter_sha256,
+        );
+    }
+
     let clip_summary = update_world_grid_camera_origin(init_cam[0], init_cam[1], init_cam[2]);
     let active_rings = clip_summary.active_ring_mask.count_ones() as usize;
+    let (_nodes, _tris, active_pipe, limb_trans) = super::geo_cdlod::active_cdlod_telemetry();
 
     let receipt = WorldGridBootReceipt {
         schema: WORLD_GRID_SCHEMA.to_string(),
@@ -95,7 +192,14 @@ pub(crate) async fn boot_world_grid_runtime(
         verified_neutral_tiles: Vec::new(),
         probe_scale_near,
         probe_scale_clipmap,
-        probe_river_tile: None,
+        probe_river_tile: Some(json!({
+            "cotter_dem_tiles_mounted": cotter_tiles_loaded,
+            "cotter_max_edge_seam_m": cotter_max_seam_m,
+            "cdlod_nodes_selected": clip_summary.cdlod_nodes_selected,
+            "cdlod_mesh_triangles": clip_summary.cdlod_mesh_triangles,
+            "active_terrain_pipeline": active_pipe,
+            "limb_zenith_transmittance": limb_trans,
+        })),
         probe_lake_tile: None,
         probe_bay_tile: None,
         probe_coast_tile: None,
@@ -109,9 +213,8 @@ pub(crate) async fn boot_world_grid_runtime(
     Ok(receipt)
 }
 
-/// Lazily fetch and genuinely upload to `QualiaPortal` ONLY those neutral `30 cm` `.10d` base-tile
-/// prototypes actively requested by Ring 0 (`ToroidalClipmapState::pending_lazy_archetypes`),
-/// populating non-empty [`super::super::instances::Placement`] lists from active [`TileInstance64`] cells (`WP-39`).
+/// Lazily fetch and upload calibrated Ring-0 `30 cm` `.10d` morphology archetypes requested by
+/// Ring 0 using spectral EMF albedo (zero flat grey `0.52` placeholder blocks).
 pub async fn stream_lazy_requested_morphology_tiles(
     state: &super::super::Shared,
 ) -> Result<usize, wasm_bindgen::JsValue> {
@@ -137,7 +240,7 @@ pub async fn stream_lazy_requested_morphology_tiles(
         let asset = super::super::Asset {
             id: asset_id,
             url,
-            colour: [0.52, 0.52, 0.52, 1.0],
+            colour: spectral_colour_for_archetype(&slug),
             sha256,
             placements,
         };
@@ -212,13 +315,7 @@ pub async fn stream_lazy_requested_morphology_tiles(
                         continue;
                     };
                     if let Err(reason) = tracker.upsert_slot(
-                        &mut world.portal,
-                        &id,
-                        &bytes,
-                        &sha256,
-                        colour,
-                        0,
-                        &placements,
+                        &mut world.portal, &id, &bytes, &sha256, colour, 0, &placements,
                     ) {
                         slot_err = Some(reason);
                         break;
@@ -240,22 +337,14 @@ pub async fn stream_lazy_requested_morphology_tiles(
                 tracker.build_receipt_value(&world.portal, 0, material_pipeline)
             });
             let scene = world.scene.clone();
-            let _ = super::super::instances::bind_resident(
-                &mut world.portal,
-                &scene,
-                &receipt,
-                None,
-            );
+            let _ = super::super::instances::bind_resident(&mut world.portal, &scene, &receipt, None);
             uploaded_count = newly_added_slugs.len();
             ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
                 let mut st = cell.borrow_mut();
-                for slug in &newly_added_slugs {
-                    st.mark_archetype_uploaded(slug);
-                }
+                for slug in &newly_added_slugs { st.mark_archetype_uploaded(slug); }
             });
         }
     }
-
     Ok(uploaded_count)
 }
 
@@ -269,9 +358,7 @@ impl Drop for LazyStreamInFlightGuard {
     }
 }
 
-/// Live per-frame World Grid tick coupling [`ToroidalClipmapState`] to `LIVE_PLENUM_WORLD` directly
-/// on an already-borrowed `&mut World` (`WP-39`), returning `true` when Ring 0 placements changed
-/// so the caller's instance flush uploads them in a single pass.
+/// Live per-frame World Grid tick coupling GPU CDLOD + Ring-0 morphology to `LIVE_PLENUM_WORLD`.
 #[cfg(feature = "qualia-runtime")]
 pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     state: &super::super::Shared,
@@ -280,6 +367,9 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     cam_z: f64,
     altitude_m: f64,
 ) -> bool {
+    if !super::regional_render::is_cotter_region_active() {
+        return false;
+    }
     super::super::plenum_world::ensure_catchment_m64_streamed();
 
     let should_eval = ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
@@ -362,10 +452,6 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     any_updated
 }
 
-/// Live per-frame World Grid tick coupling [`ToroidalClipmapState`] to `LIVE_PLENUM_WORLD`,
-/// refreshing Ring 0 [`TileInstance64`] placements on resident morphology assets, and spawning
-/// [`stream_lazy_requested_morphology_tiles`] (with duplicate-in-flight guard) whenever new
-/// `30 cm` `.10d` base-tile archetypes are demanded (`WP-39`).
 #[cfg(feature = "qualia-runtime")]
 pub fn tick_world_grid_with_live_plenum(
     state: &super::super::Shared,

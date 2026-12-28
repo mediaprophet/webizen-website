@@ -274,34 +274,35 @@ fn tree_and_campsite_obstacle_collision_clamping() {
 }
 
 #[test]
-fn campsite_wheels_sit_on_catchment_soil_not_corridor_pad() {
-    let rig = VehicleRig::spawn_campsite();
-    let gy = super::corridor::catchment_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
+fn campsite_wheels_sit_on_supplied_dem_ground_not_corridor_pad() {
+    let dem_ground = |x: f64, z: f64| 4.5 + 0.01 * (x - CAMPSITE_SPAWN_X) - 0.005 * (z - CAMPSITE_SPAWN_Z);
+    let rig = VehicleRig::spawn_campsite_with_ground(dem_ground);
+    let gy = dem_ground(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
     let corridor = corridor_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
     assert!(
-        (gy - 4.4909216892549235).abs() < 1e-6,
-        "catchment camp soil {gy}"
-    );
-    assert!(
         (corridor - gy).abs() > 1.0,
-        "corridor pad {corridor} must not be the camp soil datum"
+        "corridor pad {corridor} must not override supplied DEM ground {gy}"
     );
     for cy in rig.wheels.contact_y {
         assert!(
             (cy - gy).abs() < 1e-6,
-            "wheel contact {cy} must match catchment soil {gy}"
+            "wheel contact {cy} must match supplied DEM ground {gy}"
         );
     }
     assert!(
         rig.y > gy,
-        "chassis {rig_y} must sit above soil {gy}",
+        "chassis {rig_y} must sit above ground {gy}",
         rig_y = rig.y
     );
-    let trailer_soil = super::corridor::catchment_height_at(rig.trailer.x, rig.trailer.z);
+    let trailer_soil = dem_ground(rig.trailer.x, rig.trailer.z);
     assert!(
         rig.trailer.y >= trailer_soil + JAYCO_WHEEL_RADIUS_M - 0.02,
-        "Jayco axle {} must sit on soil {} + wheel radius",
+        "Jayco axle {} must sit on DEM ground {} + wheel radius",
         rig.trailer.y,
         trailer_soil
     );
+    let flat_rig = VehicleRig::spawn_campsite();
+    for cy in flat_rig.wheels.contact_y {
+        assert!(cy.abs() < 1e-6, "default spawn_campsite rests on 0.0 m datum, got {cy}");
+    }
 }

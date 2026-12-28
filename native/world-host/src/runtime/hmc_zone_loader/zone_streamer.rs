@@ -146,6 +146,10 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                     1600,
                 ));
 
+            if !super::super::world_grid::is_cotter_region_active() {
+                sleep_zone_ms(480).await;
+                continue;
+            }
             if !first_paint_ready {
                 sleep_zone_ms(180).await;
                 continue;

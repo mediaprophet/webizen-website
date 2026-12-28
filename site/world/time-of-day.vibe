@@ -1,11 +1,9 @@
-// Webizen Open-World — Dynamic Time-of-Day Atmosphere & Thermal Telemetry (`OW-09`)
+// Webizen Open-World — Dynamic Ephemeris Atmosphere, Weather & Bitemporal Strata Policy (`SOTA-08`)
 // Copyright (c) 2026 Timothy Charles Holborn
 // License: Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)
 //
-// Pure VibeScript atmosphere presets for Dawn, Morning, Midday, Golden Hour, Dusk, and Night.
-// Outputs sun elevation/azimuth, directional sun vector, sky tint, exposure EV,
-// ambient air temperature (`ambient_c`) for vehicle thermal telemetry, and
-// automatic headlight / camp-lantern activation flags at Dusk & Night.
+// Pure VibeScript J2000 solar ephemeris, atmospheric turbidity/ozone/exposure tuning policy,
+// dynamic cloud cover, and unified bitemporal Strata 0-3 coherence policy.
 
 module <https://webizen.au/world/time_of_day>;
 import "vibe:0.1/math" as math;
@@ -20,6 +18,20 @@ pure fn lerp(a: f64, b: f64, t: f64) -> f64 {
 
 pure fn deg_to_rad(deg: f64) -> f64 {
     return deg * 0.017453292519943295;
+}
+
+pure fn rad_to_deg(rad: f64) -> f64 {
+    return rad * 57.29577951308232;
+}
+
+pure fn wrap_deg_360(deg: f64) -> f64 {
+    let turns = math.floor(deg / 360.0);
+    return deg - turns * 360.0;
+}
+
+pure fn asin_safe(x: f64) -> f64 {
+    let c = clamp(x, -1.0, 1.0);
+    return math.atan2(c, math.sqrt(math.max(0.0, 1.0 - c * c)));
 }
 
 pure fn preset_order() -> List {
@@ -41,7 +53,7 @@ pure fn normalize_preset(raw: String) -> String {
     if raw == "night" || raw == "Night" {
         return "night";
     }
-    return "morning";
+    return "midday";
 }
 
 pure fn next_preset(current: String) -> String {
@@ -52,6 +64,17 @@ pure fn next_preset(current: String) -> String {
     if p == "golden" { return "dusk"; }
     if p == "dusk" { return "night"; }
     return "dawn";
+}
+
+// Reference AEST (UTC+10) 2026-10-15 timestamps at Cotter Bend (-35.325045, 148.951647).
+pure fn preset_reference_utc_s(raw: String) -> f64 {
+    let p = normalize_preset(raw);
+    if p == "dawn" { return 1792008900.0; }     // 2026-10-14T20:15:00Z = 06:15 AEST (el ~+9.89 deg, E)
+    if p == "morning" { return 1792019700.0; }  // 2026-10-14T23:15:00Z = 09:15 AEST (el ~+45.56 deg)
+    if p == "midday" { return 1792031400.0; }   // 2026-10-15T02:30:00Z = 12:30 AEST (el ~+61.64 deg)
+    if p == "golden" { return 1792050300.0; }   // 2026-10-15T07:45:00Z = 17:45 AEST (el ~+5.95 deg, W)
+    if p == "dusk" { return 1792053000.0; }     // 2026-10-15T08:30:00Z = 18:30 AEST (el ~-3.09 deg, civil twilight)
+    return 1792067400.0;                        // 2026-10-15T12:30:00Z = 22:30 AEST (el ~-42.17 deg, deep night)
 }
 
 // Converts solar elevation & azimuth (degrees, 0 = North, 90 = East) into ENU sun direction [x, y, z].
@@ -65,158 +88,152 @@ pure fn sun_direction_enu(elevation_deg: f64, azimuth_deg: f64) -> List {
     return [sx, sy, sz];
 }
 
+// Deterministic J2000 solar ephemeris + physical Rayleigh/Mie/Ozone tuning policy.
+// Supplies turbidity, ozone_du, haze_strength, warmth_bias, and exposure_ev to modulate
+// the 6-band physical scattering model rather than overwriting RGB with constant-channel lerps.
+pure fn ephemeris_atmosphere(lat_deg: f64, lon_deg: f64, utc_unix_s: f64, cloud_cover: f64) -> Record {
+    let lat = clamp(lat_deg, -89.5, 89.5);
+    let lon = clamp(lon_deg, -180.0, 180.0);
+    let cloud = clamp(cloud_cover, 0.0, 1.0);
+    let days_j2000 = (utc_unix_s / 86400.0) - 10957.5;
+
+    let mean_lon = wrap_deg_360(280.460 + 0.9856474 * days_j2000);
+    let mean_anom = wrap_deg_360(357.528 + 0.9856003 * days_j2000);
+    let m_rad = deg_to_rad(mean_anom);
+    let eclip_lon = mean_lon + 1.915 * math.sin(m_rad) + 0.020 * math.sin(2.0 * m_rad);
+    let obliq_rad = deg_to_rad(23.439 - 0.0000004 * days_j2000);
+    let lam_rad = deg_to_rad(eclip_lon);
+
+    let decl_rad = asin_safe(math.sin(obliq_rad) * math.sin(lam_rad));
+    let ra_rad = math.atan2(math.cos(obliq_rad) * math.sin(lam_rad), math.cos(lam_rad));
+    let gmst_deg = wrap_deg_360(280.46061837 + 360.98564736629 * days_j2000);
+    let lst_rad = deg_to_rad(wrap_deg_360(gmst_deg + lon));
+    let ha_rad = lst_rad - ra_rad;
+
+    let lat_rad = deg_to_rad(lat);
+    let sin_el = clamp(
+        math.sin(lat_rad) * math.sin(decl_rad) + math.cos(lat_rad) * math.cos(decl_rad) * math.cos(ha_rad),
+        -1.0,
+        1.0
+    );
+    let el_rad = asin_safe(sin_el);
+    let el_deg = rad_to_deg(el_rad);
+    let az_y = -math.sin(ha_rad) * math.cos(decl_rad);
+    let az_x = math.cos(lat_rad) * math.sin(decl_rad) - math.sin(lat_rad) * math.cos(decl_rad) * math.cos(ha_rad);
+    let az_deg = wrap_deg_360(rad_to_deg(math.atan2(az_y, az_x)));
+    let dir = sun_direction_enu(el_deg, az_deg);
+
+    let local_solar_hour = wrap_deg_360(rad_to_deg(ha_rad) + 180.0) / 15.0;
+    let amb_c = ambient_temp_c(local_solar_hour);
+    let is_evening = az_deg > 180.0;
+
+    let preset = if el_deg < -6.0 {
+        "night"
+    } else {
+        if el_deg < 0.0 {
+            if !is_evening { "dawn" } else { "dusk" }
+        } else {
+            if el_deg < 19.0 {
+                if !is_evening { "dawn" } else { "golden-hour" }
+            } else {
+                "midday"
+            }
+        }
+    };
+    let label = if preset == "night" {
+        "Night"
+    } else {
+        if preset == "dusk" {
+            "Dusk"
+        } else {
+            if preset == "dawn" {
+                "Dawn"
+            } else {
+                if preset == "golden-hour" { "Golden Hour" } else { "Midday" }
+            }
+        }
+    };
+    let sky_preset = if el_deg < -6.0 { 3 } else { if el_deg < 19.0 { 2 } else { 1 } };
+
+    // Kasten-Young optical airmass -> physical per-channel Beer-Lambert preview & atmospheric tuning.
+    let airmass = clamp(1.0 / (math.max(sin_el, 0.03) + 0.15 * math.pow(math.max(el_deg, 0.0) + 3.885, -1.253)), 1.0, 26.0);
+    let turbidity = clamp(1.55 + 4.4 * cloud + (if preset == "golden-hour" { 0.55 } else { if preset == "dawn" { 0.35 } else { 0.0 } }), 1.2, 9.5);
+    let ozone_du = 295.0 + 18.0 * math.abs(math.sin(lat_rad));
+    let haze_strength = clamp(0.18 + 0.55 * cloud + 0.025 * math.min(airmass, 12.0), 0.12, 0.92);
+    let warmth_bias = if preset == "golden-hour" {
+        0.16
+    } else {
+        if preset == "dawn" { 0.06 } else { if preset == "dusk" { -0.05 } else { 0.0 } }
+    };
+    let exposure_ev = if el_deg < -6.0 {
+        -0.55
+    } else {
+        if el_deg < 0.0 { -0.22 } else { lerp(0.02, 0.12, clamp(1.0 - el_deg / 30.0, 0.0, 1.0)) }
+    };
+
+    // Physically attenuated 3-channel preview (distinct R, G, B curves across all solar angles).
+    let night_t = clamp((-el_deg - 1.5) / 10.0, 0.0, 1.0);
+    let tr_r = math.exp(-(0.052 + 0.032 * turbidity) * math.min(airmass, 14.0));
+    let tr_g = math.exp(-(0.105 + 0.044 * turbidity) * math.min(airmass, 14.0));
+    let tr_b = math.exp(-(0.235 + 0.062 * turbidity) * math.min(airmass, 14.0));
+    let preview_r = clamp(lerp(0.24 + 0.66 * (1.0 - tr_b) * (0.45 + 0.55 * tr_r) + warmth_bias, 0.035, night_t), 0.02, 0.96);
+    let preview_g = clamp(lerp(0.38 + 0.24 * tr_g + 0.10 * (1.0 - tr_b) - 0.08 * cloud, 0.055, night_t), 0.03, 0.94);
+    let preview_b = clamp(lerp(0.18 + 0.72 * tr_b - warmth_bias * 0.55 + 0.12 * cloud, 0.135, night_t), 0.05, 0.96);
+
+    let starfield_active = el_deg < -6.0;
+    let desc = if preset == "night" {
+        "Krisciunas-Schaefer moonlit sky with southern airglow and starfield."
+    } else {
+        if preset == "golden-hour" {
+            "Warm low-angle solar Rayleigh/Mie scattering across the valley."
+        } else {
+            if preset == "dawn" {
+                "Cool low-elevation eastern sunlight and valley mist scattering."
+            } else {
+                if preset == "dusk" {
+                    "Chappuis ozone civil twilight descending; camp lanterns activate."
+                } else {
+                    "Clear southern midday 6-band Rayleigh sky dome and solar insolation."
+                }
+            }
+        }
+    };
+
+    return {
+        preset: preset,
+        label: label,
+        utc_unix_s: utc_unix_s,
+        hour: local_solar_hour,
+        sky_preset: sky_preset,
+        sun_elevation_deg: el_deg,
+        sun_azimuth_deg: az_deg,
+        sun_dir: dir,
+        airmass: airmass,
+        turbidity: turbidity,
+        ozone_du: ozone_du,
+        cloud_cover: cloud,
+        haze_strength: haze_strength,
+        warmth_bias: warmth_bias,
+        sky_tint: [preview_r, preview_g, preview_b, 1.0],
+        exposure_ev: exposure_ev,
+        ambient_c: amb_c,
+        auto_headlights: el_deg <= 4.5,
+        auto_camp_lanterns: el_deg <= 6.0,
+        starfield_active: starfield_active,
+        description_en_au: desc
+    };
+}
+
 // Smooth SE Australian tablelands diurnal temperature curve (deg C) across [0.0, 24.0).
-// Coolest near 05:30 (~7.5 C), warmest near 14:30 (~24.0 C).
 pure fn ambient_temp_c(hour: f64) -> f64 {
     let h = clamp(hour, 0.0, 24.0);
-    let phase = (h - 14.5) * 0.2617993877991494; // 2*pi / 24
+    let phase = (h - 14.5) * 0.2617993877991494;
     return 15.75 + 8.25 * math.cos(phase);
 }
 
-pure fn should_activate_headlights(preset: String, sun_elevation_deg: f64) -> bool {
-    let p = normalize_preset(preset);
-    if p == "dusk" || p == "night" { return true; }
-    return sun_elevation_deg <= 4.5;
-}
-
-pure fn should_activate_camp_lanterns(preset: String, sun_elevation_deg: f64) -> bool {
-    let p = normalize_preset(preset);
-    if p == "dusk" || p == "night" { return true; }
-    return sun_elevation_deg <= 6.0;
-}
-
 pure fn atmosphere_preset(raw: String) -> Record {
-    let p = normalize_preset(raw);
-
-    if p == "dawn" {
-        let dir = sun_direction_enu(8.0, 74.0);
-        return {
-            preset: "dawn",
-            label: "Dawn",
-            hour: 6.0,
-            sky_preset: 2,
-            sun_elevation_deg: 8.0,
-            sun_azimuth_deg: 74.0,
-            sun_dir: dir,
-            sun: [dir[0], dir[1], dir[2], 1.35, 0.34],
-            sky_tint: [0.68, 0.56, 0.58, 1.0],
-            fog_tint: [0.76, 0.68, 0.67, 1.0],
-            exposure_ev: -0.05,
-            ambient_c: 8.4,
-            auto_headlights: false,
-            auto_camp_lanterns: false,
-            starfield_active: false,
-            description_en_au: "Cool eucalyptus-mist dawn over Cotter Valley with low eastern sun."
-        };
-    }
-
-    if p == "morning" {
-        let dir = sun_direction_enu(32.0, 56.0);
-        return {
-            preset: "morning",
-            label: "Morning",
-            hour: 9.25,
-            sky_preset: 1,
-            sun_elevation_deg: 32.0,
-            sun_azimuth_deg: 56.0,
-            sun_dir: dir,
-            sun: [dir[0], dir[1], dir[2], 1.72, 0.31],
-            sky_tint: [0.46, 0.67, 0.88, 1.0],
-            fog_tint: [0.74, 0.83, 0.90, 1.0],
-            exposure_ev: 0.15,
-            ambient_c: 15.2,
-            auto_headlights: false,
-            auto_camp_lanterns: false,
-            starfield_active: false,
-            description_en_au: "Crisp tablelands morning with clear light along the creek and woodland."
-        };
-    }
-
-    if p == "midday" {
-        let dir = sun_direction_enu(64.0, 355.0);
-        return {
-            preset: "midday",
-            label: "Midday",
-            hour: 13.0,
-            sky_preset: 1,
-            sun_elevation_deg: 64.0,
-            sun_azimuth_deg: 355.0,
-            sun_dir: dir,
-            sun: [dir[0], dir[1], dir[2], 1.92, 0.28],
-            sky_tint: [0.36, 0.58, 0.86, 1.0],
-            fog_tint: [0.70, 0.80, 0.90, 1.0],
-            exposure_ev: 0.05,
-            ambient_c: 23.4,
-            auto_headlights: false,
-            auto_camp_lanterns: false,
-            starfield_active: false,
-            description_en_au: "Bright southern tablelands midday sun high across open grass and gums."
-        };
-    }
-
-    if p == "golden" {
-        let dir = sun_direction_enu(14.0, 290.0);
-        return {
-            preset: "golden",
-            label: "Golden Hour",
-            hour: 17.5,
-            sky_preset: 2,
-            sun_elevation_deg: 14.0,
-            sun_azimuth_deg: 290.0,
-            sun_dir: dir,
-            sun: [dir[0], dir[1], dir[2], 1.48, 0.34],
-            sky_tint: [0.90, 0.58, 0.34, 1.0],
-            fog_tint: [0.89, 0.71, 0.50, 1.0],
-            exposure_ev: 0.12,
-            ambient_c: 20.6,
-            auto_headlights: false,
-            auto_camp_lanterns: false,
-            starfield_active: false,
-            description_en_au: "Warm ochre-amber late afternoon raking across River Red Gums."
-        };
-    }
-
-    if p == "dusk" {
-        let dir = sun_direction_enu(2.5, 274.0);
-        return {
-            preset: "dusk",
-            label: "Dusk",
-            hour: 19.25,
-            sky_preset: 3,
-            sun_elevation_deg: 2.5,
-            sun_azimuth_deg: 274.0,
-            sun_dir: dir,
-            sun: [dir[0], dir[1], dir[2], 0.64, 0.20],
-            sky_tint: [0.16, 0.20, 0.34, 1.0],
-            fog_tint: [0.22, 0.24, 0.36, 1.0],
-            exposure_ev: -0.18,
-            ambient_c: 14.4,
-            auto_headlights: true,
-            auto_camp_lanterns: true,
-            starfield_active: false,
-            description_en_au: "Quiet twilight descending; vehicle headlights and camp lanterns activate."
-        };
-    }
-
-    let dir = sun_direction_enu(-18.0, 235.0);
-    return {
-        preset: "night",
-        label: "Night",
-        hour: 22.0,
-        sky_preset: 3,
-        sun_elevation_deg: -18.0,
-        sun_azimuth_deg: 235.0,
-        sun_dir: dir,
-        sun: [-0.28, 0.68, -0.56, 0.26, 0.14],
-        sky_tint: [0.03, 0.06, 0.14, 1.0],
-        fog_tint: [0.05, 0.08, 0.15, 1.0],
-        exposure_ev: -0.45,
-        ambient_c: 9.2,
-        auto_headlights: true,
-        auto_camp_lanterns: true,
-        starfield_active: true,
-        description_en_au: "Clear southern night sky with warm camp lanterns and low-beam headlights."
-    };
+    let utc = preset_reference_utc_s(raw);
+    return ephemeris_atmosphere(-35.325045, 148.951647, utc, 0.18);
 }
 
 pure fn all_presets() -> List {
@@ -230,49 +247,33 @@ pure fn all_presets() -> List {
     ];
 }
 
-// Maps continuous 24h clock [0.0, 24.0) to the nearest atmospheric band with continuous ambient_c.
 pure fn atmosphere_for_hour(hour_raw: f64) -> Record {
     let h = clamp(hour_raw, 0.0, 23.999);
-    let band = if h >= 5.0 && h < 7.5 {
-        "dawn"
+    // Anchor on 2026-10-15 00:00 AEST = 2026-10-14 14:00 UTC (1791986400).
+    let utc = 1791986400.0 + h * 3600.0;
+    return ephemeris_atmosphere(-35.325045, 148.951647, utc, 0.18);
+}
+
+// Unified bitemporal Strata 0-3 coherence policy (valid_time_tai_s, tx_time_s, branch_q).
+pure fn bitemporal_strata_policy(valid_time_tai_s: f64, tx_time_s: f64, branch_q: f64) -> Record {
+    let valid_year = 1970.0 + ((valid_time_tai_s - 37.0) / 31556925.2);
+    let fluvial_factor = if branch_q == 2.0 {
+        0.58
     } else {
-        if h >= 7.5 && h < 11.0 {
-            "morning"
-        } else {
-            if h >= 11.0 && h < 16.0 {
-                "midday"
-            } else {
-                if h >= 16.0 && h < 18.5 {
-                    "golden"
-                } else {
-                    if h >= 18.5 && h < 20.5 {
-                        "dusk"
-                    } else {
-                        "night"
-                    }
-                }
-            }
-        }
+        if branch_q == 3.0 { 1.48 } else { 1.0 }
     };
-    let base = atmosphere_preset(band);
-    let temp = ambient_temp_c(h);
+    let biosphere_ontogeny = clamp((valid_year - 1788.0) / 262.0, 0.0, 1.0);
+    let earthworks_weight = clamp((valid_year - 1913.0) / 113.0, 0.0, 1.0);
     return {
-        preset: base.preset,
-        label: base.label,
-        hour: h,
-        sky_preset: base.sky_preset,
-        sun_elevation_deg: base.sun_elevation_deg,
-        sun_azimuth_deg: base.sun_azimuth_deg,
-        sun_dir: base.sun_dir,
-        sun: base.sun,
-        sky_tint: base.sky_tint,
-        fog_tint: base.fog_tint,
-        exposure_ev: base.exposure_ev,
-        ambient_c: temp,
-        auto_headlights: base.auto_headlights,
-        auto_camp_lanterns: base.auto_camp_lanterns,
-        starfield_active: base.starfield_active,
-        description_en_au: base.description_en_au
+        valid_time_tai_s: valid_time_tai_s,
+        tx_time_s: tx_time_s,
+        branch_q: branch_q,
+        valid_year: valid_year,
+        stratum0_geology_active: true,
+        stratum1_fluvial_climate_factor: fluvial_factor,
+        stratum2_biosphere_ontogeny_01: biosphere_ontogeny,
+        stratum3_earthworks_mode03_weight_01: earthworks_weight,
+        coherent: valid_time_tai_s >= 0.0 || valid_year >= 1788.0
     };
 }
 

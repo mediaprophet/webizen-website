@@ -22,6 +22,7 @@ pub(super) async fn upload_catchment_batch(
     plan: PlannedTick,
     batch: PreparedCatchmentBatch,
 ) {
+    let mut plan = plan;
     rt.stats.streaming_phase = "uploading".into();
     rt.stats.last_stream_note = format!(
         "uploading:{}:species={}",
@@ -49,6 +50,18 @@ pub(super) async fn upload_catchment_batch(
                 if ewm.busy.load(std::sync::atomic::Ordering::SeqCst) {
                     break;
                 }
+            }
+            if (batch.terrain_registered_this_tick || !rt.initial_uploaded)
+                && super::super::world_grid::is_cotter_region_active()
+            {
+                super::super::world_grid::regional_render::reground_cotter_world_and_caches(
+                    &mut w,
+                    Some(&mut rt.species_placements),
+                    Some(&mut plan.tick_ring_partitions),
+                );
+                super::super::world_grid::regional_render::remount_cotter_outer_splatted_on_world(
+                    &mut w,
+                );
             }
             let slot_upload_result = {
                 let w_ref = &mut *w;
@@ -431,6 +444,9 @@ pub(super) async fn upload_catchment_batch(
                                         &gpu_tris.to_string(),
                                     );
                                     w.receipt["catchment_stream_note"] = json!(phase_note);
+                                    if super::super::world_grid::is_cotter_region_active() {
+                                        super::super::world_grid::regional_render::refresh_cotter_ground_gap(&mut w);
+                                    }
                                     super::super::play::update_ewm_stream_telemetry(
                                         &mut w, telemetry,
                                     );

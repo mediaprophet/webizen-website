@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 """
 WEB-WP-15B: Reproducible NSW / Australian Ecological & GIS Corridor Acquisition Script
 =====================================================================================
@@ -12,7 +13,7 @@ Sources:
   2. Atlas of Living Australia (ALA) Biocache REST API (georeferenced flora & fauna occurrences)
   3. NSW SEED CKAN API (SVTM Plant Community Type metadata)
   4. BoM Geofabric / CSIRO SLGA / Geoscience Australia ELVIS provenance metadata
-  5. Local EcoPunk geospatial receipts (C:\\github\\ecopunk\\data\\geospatial\\sectors_terrain.json
+  5. Local EcoPunk geospatial receipts ($WEBIZEN_WORKSPACE_ROOT/ecopunk/data/geospatial/sectors_terrain.json
      and talbingo_64x64_elev_mm.bin) — verified by SHA-256 without copying binary blobs.
 
 Outputs:
@@ -483,8 +484,9 @@ def main() -> None:
     receipts.append(r_act_species)
 
     # 10. Local EcoPunk geospatial provenance files (SHA-256 verified, not duplicated)
-    ecopunk_sectors = pathlib.Path(r"C:\github\ecopunk\data\geospatial\sectors_terrain.json")
-    ecopunk_dem = pathlib.Path(r"C:\github\ecopunk\data\geospatial\talbingo_64x64_elev_mm.bin")
+    workspace_root = pathlib.Path(os.environ.get("WEBIZEN_WORKSPACE_ROOT", str(REPO_ROOT.parent)))
+    ecopunk_sectors = workspace_root / "ecopunk" / "data" / "geospatial" / "sectors_terrain.json"
+    ecopunk_dem = workspace_root / "ecopunk" / "data" / "geospatial" / "talbingo_64x64_elev_mm.bin"
     receipts.append(
         inspect_local_file(
             "ecopunk-local-sectors-terrain",
