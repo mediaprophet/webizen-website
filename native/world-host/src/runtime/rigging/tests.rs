@@ -1,0 +1,222 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Unit tests for `runtime::rigging` (`SKL2` GPU skinning palette >= 2,048 joints across WebGPU
+//! SSBO & WebGL2 `RGBA32F`, 13/13 Explorer IK on sloped `quad_bvh64`, and vehicle-exit `head` reset).
+
+use super::*;
+use etalon_sim::physics3d::xpbd_solver::OwnedStaticTriMeshBvh;
+use qualia_core_db::render::skeletal::Motor;
+use std::collections::BTreeSet;
+use webizen_kinematics::character::{joint, CharacterPoseState};
+
+#[test]
+fn skl2_palette_skins_64_actors_over_1792_joints_on_webgpu_and_webgl2_without_cpu_fallback() {
+    // 1. WebGPU SSBO backing (>= 2,048 joint capacity, 64 actors x 28 joints = 1,792 active joints)
+    let webgpu_plan = Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 1 << 24, 4_096)
+        .expect("WebGPU SSBO plan");
+    assert_eq!(webgpu_plan.backend, Skl2PaletteBackend::WebGpuStorageBuffer);
+    assert!(webgpu_plan.joint_capacity >= 2_048);
+
+    let mut reg = Skl2GpuPaletteRegistry::new(webgpu_plan);
+    for i in 0..64usize {
+        let payload = build_canonical_skl2_payload(&format!("mob-roo-{i}"), 28);
+        let offset = reg
+            .register_actor(format!("roo-{i}"), "macropus-giganteus", payload)
+            .expect("register SKL2 actor");
+        assert_eq!(offset as usize, i * 28);
+    }
+    assert_eq!(reg.actor_count(), 64);
+    assert_eq!(reg.active_joint_count(), 64 * 28);
+
+    let updated = reg.step_all(1.0 / 60.0);
+    assert_eq!(updated, 64 * 28);
+    let _ = reg.step_all(0.25);
+    let non_identity = reg
+        .motors()
+        .iter()
+        .take(64 * 28)
+        .filter(|m| (m.r[0] - 1.0).abs() > 1e-4 || m.d.iter().any(|v| v.abs() > 1e-4))
+        .count();
+    assert!(
+        non_identity >= 64 * 20,
+        "expected live non-identity PGA motors across all 64 SKL2 actors, got {non_identity}"
+    );
+    let tel = reg.telemetry_snapshot();
+    assert!(tel.gpu_skinning_active);
+    assert!(!tel.cpu_skinning_fallback);
+    assert_eq!(tel.active_skl2_actors, 64);
+    assert_eq!(tel.active_skl2_joints, 1_792);
+    assert_eq!(tel.cpu_uploaded_vertices, 0);
+
+    // 2. WebGL2 RGBA32F 256x32 texture backing (4,096 joints capacity, zero CPU fallback!)
+    let webgl2_plan =
+        Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 0, 2_048).expect("WebGL2 RGBA32F plan");
+    assert_eq!(webgl2_plan.backend, Skl2PaletteBackend::WebGl2Rgba32fTexture);
+    assert_eq!(webgl2_plan.joint_capacity, 4_096);
+    assert_eq!((webgl2_plan.tex_width, webgl2_plan.tex_height), (256, 32));
+
+    let texels = reg.pack_webgl2_rgba32f().expect("pack RGBA32F bone palette");
+    assert_eq!(texels.len(), (BONE_PALETTE_TEX_WIDTH * BONE_PALETTE_TEX_HEIGHT) as usize);
+    // Verify joint 1,791 (last joint of actor 63) round-trips through exact texel indexing.
+    let (c0, c1) = bone_palette_texel_coords(1_791, BONE_PALETTE_TEX_WIDTH);
+    let r_tex = texels[(c0[1] * BONE_PALETTE_TEX_WIDTH + c0[0]) as usize];
+    let d_tex = texels[(c1[1] * BONE_PALETTE_TEX_WIDTH + c1[0]) as usize];
+    assert_eq!(r_tex, reg.motors()[1_791].r);
+    assert_eq!(d_tex, reg.motors()[1_791].d);
+
+    // 3. Fail-closed refusal on undersized buffers / overflow beyond 4,096 joints
+    let undersized = Skl2PalettePlan::for_limits(2_048, 4_096, 2_048);
+    assert!(undersized
+        .unwrap_err()
+        .contains("refusing silent CPU skinning fallback"));
+    assert!(Skl2PalettePlan::for_limits(4_097, 1 << 24, 4_096).is_err());
+}
+
+#[test]
+fn explorer_ik_binds_13_of_13_joints_with_quad_bvh64_foot_raycasts_and_pelvis_drop_on_slope() {
+    // Construct a real 20-degree sloped ground quad mesh indexed by `etalon-sim::OwnedStaticTriMeshBvh`.
+    let slope_tan = 20.0_f32.to_radians().tan();
+    let positions = vec![
+        [-4.0, -4.0 * slope_tan, -4.0],
+        [4.0, 4.0 * slope_tan, -4.0],
+        [4.0, 4.0 * slope_tan, 4.0],
+        [-4.0, -4.0 * slope_tan, 4.0],
+    ];
+    let triangles = vec![[0, 2, 1], [0, 3, 2]];
+    let bvh = OwnedStaticTriMeshBvh::from_mesh(&positions, &triangles, 0.05);
+    let view = bvh.as_view();
+
+    // Facing +Z (yaw = 0): right foot is at -X (lower), left foot is at +X (higher).
+    let contacts = raycast_feet_on_bvh([0.0, 0.0, 0.0], 0.0, Some(&view), |_, _| (0.0, [0.0, 1.0, 0.0]));
+    assert!(contacts.used_quad_bvh64, "foot raycasts must hit real quad_bvh64 trimesh");
+    assert!(
+        (contacts.left.heel_y_m - contacts.right.heel_y_m).abs() > 0.06,
+        "20 deg lateral slope must produce distinct left/right foot elevations: {contacts:?}"
+    );
+
+    let sol = solve_explorer_13_joint_ik(
+        CharacterPoseState::Walking,
+        contacts,
+        1.0 / 60.0,
+        false,
+        0.5,
+        0.2,
+        1.0,
+    );
+    assert_eq!(sol.joints.len(), 13);
+    assert!(sol.used_quad_bvh64);
+    assert!(
+        sol.pelvis_drop_m < -0.01,
+        "pelvis_root must drop on 20 deg slope to prevent leg over-extension, got {}",
+        sol.pelvis_drop_m
+    );
+
+    let names: BTreeSet<&str> = sol.joints.iter().map(|j| j.joint_name).collect();
+    for expected in [
+        "pelvis_root",
+        "spine_lumbar",
+        "spine_thoracic",
+        "ribcage_sternum",
+        "head",
+        "hip_l",
+        "knee_l",
+        "ankle_l",
+        "toe_l",
+        "hip_r",
+        "knee_r",
+        "ankle_r",
+        "toe_r",
+    ] {
+        assert!(names.contains(expected), "missing canonical Explorer IK joint {expected}");
+    }
+    let pelvis = sol
+        .joints
+        .iter()
+        .find(|j| j.joint_index == joint::PELVIS_ROOT)
+        .expect("pelvis_root");
+    assert!(pelvis.translation_m[1] < -0.01);
+}
+
+#[test]
+fn vehicle_exit_resets_all_overridden_joints_including_head_and_pelvis_before_locomotion_blend() {
+    let mut ctrl = ExplorerIkController::default();
+
+    // 1. Enter vehicle and steer sharply right -> seated driver `head` turns into the corner!
+    let seated = ctrl.step_seated_driver(4.5, 0.04, 0.72, 1.0 / 60.0, false);
+    assert!(ctrl.seated_active);
+    assert!(!ctrl.head_reset_clean);
+    assert!(
+        ctrl.last_head_euler_rad[1].abs() > 0.08,
+        "expected non-zero seated driver head yaw while steering, got {:?}",
+        ctrl.last_head_euler_rad
+    );
+    assert!(seated.iter().any(|j| j.joint_name == "head"));
+    assert!(seated.iter().any(|j| j.joint_name == "shoulder_l"));
+    assert!(seated.iter().any(|j| j.joint_name == "pelvis_root"));
+
+    // 2. Exit vehicle -> ALL overridden joints (including `head`, `pelvis_root`, spine, arms, legs)
+    // must immediately receive `Motor::identity()`!
+    let resets = ctrl.on_vehicle_exit();
+    assert!(!ctrl.seated_active);
+    assert!(ctrl.head_reset_clean);
+    assert_eq!(ctrl.last_head_euler_rad, [0.0, 0.0, 0.0]);
+    assert_eq!(ctrl.vehicle_exit_resets, 1);
+
+    let reset_map: std::collections::BTreeMap<&str, Motor> = resets.into_iter().collect();
+    for must_reset in [
+        "pelvis_root",
+        "spine_lumbar",
+        "spine_thoracic",
+        "spine_cervical",
+        "neck",
+        "head",
+        "ribcage_sternum",
+        "shoulder_l",
+        "elbow_l",
+        "shoulder_r",
+        "elbow_r",
+        "hip_l",
+        "knee_l",
+        "ankle_l",
+        "toe_l",
+        "hip_r",
+        "knee_r",
+        "ankle_r",
+        "toe_r",
+    ] {
+        let m = reset_map
+            .get(must_reset)
+            .unwrap_or_else(|| panic!("vehicle exit failed to reset joint {must_reset}"));
+        assert_eq!(*m, Motor::identity(), "joint {must_reset} must reset to identity");
+    }
+
+    // 3. First on-foot tick starts smoothly from clean rest pose (no lingering steering head yaw!).
+    let flat = FootContactPair {
+        left: FootGroundContact {
+            heel_y_m: 4.5,
+            toe_y_m: 4.5,
+            normal: [0.0, 1.0, 0.0],
+            foot_pitch_rad: 0.0,
+            toe_roll_rad: 0.0,
+        },
+        right: FootGroundContact {
+            heel_y_m: 4.5,
+            toe_y_m: 4.5,
+            normal: [0.0, 1.0, 0.0],
+            foot_pitch_rad: 0.0,
+            toe_roll_rad: 0.0,
+        },
+        slope_rad: 0.0,
+        used_quad_bvh64: false,
+    };
+    let post = ctrl.step_on_foot(CharacterPoseState::IdleBreathing, flat, 1.0 / 60.0, false);
+    let head_after = post
+        .joints
+        .iter()
+        .find(|j| j.joint_index == joint::HEAD)
+        .expect("head joint");
+    assert!(
+        head_after.euler_rad[1].abs() < 1e-6,
+        "head yaw must remain cleanly zeroed on vehicle exit, got {:?}",
+        head_after.euler_rad
+    );
+}

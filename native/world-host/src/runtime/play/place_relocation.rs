@@ -1,8 +1,10 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Era vehicle mesh streaming and named-place / regional-pack WGS84 relocation.
 
 #![allow(unused_imports)]
 
+use super::super::federation::resolve_in_repo_manifest_digest;
+use super::super::verified_digest::VerifiedSha256;
 use super::super::*;
 use super::prelude::*;
 use super::*;
@@ -12,18 +14,21 @@ pub(super) fn request_era_vehicle_stream(_state: &Shared, _asset_id: String, _as
 
 #[cfg(target_arch = "wasm32")]
 pub(super) fn request_era_vehicle_stream(state: &Shared, asset_id: String, asset_url: String) {
-    let already_mounted = state
+    let (already_mounted, scene_sha) = state
         .try_borrow()
         .ok()
         .map(|w| {
-            let has_scene_asset = w.scene.assets.iter().any(|a| a.id == asset_id);
-            if w.resident_js_assets.is_some() {
+            let existing = w.scene.assets.iter().find(|a| a.id == asset_id);
+            let has_scene_asset = existing.is_some();
+            let sha = existing.and_then(|a| VerifiedSha256::from_hex(&a.sha256).ok());
+            let mounted = if w.resident_js_assets.is_some() {
                 has_scene_asset && super::super::dynamic_world::resident_has_id(&w, &asset_id)
             } else {
                 has_scene_asset
-            }
+            };
+            (mounted, sha)
         })
-        .unwrap_or(false);
+        .unwrap_or((false, None));
     if already_mounted {
         let rig = PLAY_BRIDGE.with(|b| b.borrow().vehicle.clone());
         if let Ok(mut w) = state.try_borrow_mut() {
@@ -31,6 +36,15 @@ pub(super) fn request_era_vehicle_stream(state: &Shared, asset_id: String, asset
         }
         return;
     }
+    let Some(verified_sha) = scene_sha
+        .or_else(|| VerifiedSha256::from_hex(&super::super::cartridge_expected_sha256(&asset_id)).ok())
+        .or_else(|| resolve_in_repo_manifest_digest(&asset_id, &asset_url))
+    else {
+        web_sys::console::warn_1(&super::super::err(format!(
+            "ENF-07 fail-closed: skipping unverified era vehicle {asset_id} ({asset_url})"
+        )));
+        return;
+    };
     let inflight = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         if br.era_vehicle_stream_inflight.contains(&asset_id) {
@@ -47,7 +61,7 @@ pub(super) fn request_era_vehicle_stream(state: &Shared, asset_id: String, asset
         id: asset_id.clone(),
         url: asset_url,
         colour: [1.0, 1.0, 1.0, 1.0],
-        sha256: String::new(),
+        sha256: verified_sha.to_hex(),
         placements: Vec::new(),
     };
     let s = state.clone();

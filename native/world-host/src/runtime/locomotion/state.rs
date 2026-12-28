@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use std::cell::RefCell;
 
@@ -7,7 +7,7 @@ use wasm_bindgen::JsValue;
 use super::super::macros::{self, DEFAULT_HITCH_RADIUS_M};
 use super::super::ocs_frames::ScaleRegime;
 use super::core::LocomotionCore;
-use super::effects::sync_locomotion_receipt;
+use super::effects::{reset_all_13_explorer_ik_joints, sync_locomotion_receipt};
 use super::terrain::safe_walk_ground_height;
 use super::types::{wrap_yaw_pi, ExplorerPosture, MovementMode, EYE_HEIGHT_M};
 
@@ -38,6 +38,7 @@ pub fn active_walk_zoom() -> f32 {
 /// Place the on-foot explorer at an exact world coordinate (e.g. beside the car door on exit).
 pub fn place_walker_at(w: &mut super::super::World, x: f64, y: f64, z: f64, yaw: f32, third_person: bool) {
     let safe_y = safe_walk_ground_height(x, z, y);
+    reset_all_13_explorer_ik_joints(&mut w.portal);
     ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         core.pos = [x, safe_y, z];
@@ -59,13 +60,14 @@ pub fn place_walker_at(w: &mut super::super::World, x: f64, y: f64, z: f64, yaw:
         w.goal = w.camera.clone();
         core.last_camera_target = w.camera.target;
     });
-    w.portal.set_camera_fov(45.0);
+    let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+    let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
+    w.portal.set_camera_fov(fov_y);
     let _ = super::super::set_camera(w);
     sync_locomotion_receipt(w);
     super::super::ui::sync_mode_ui(MovementMode::WalkExplore, rhizosphere_xray_active());
 }
 
-/// Snapshot current walker position `[x, y, z]`, camera yaw, horizontal speed (m/s), and sprinting flag.
 pub fn walker_pose() -> ([f64; 3], f32, f64, bool) {
     ENGINE.with(|e| {
         let core = e.borrow();
@@ -73,7 +75,6 @@ pub fn walker_pose() -> ([f64; 3], f32, f64, bool) {
     })
 }
 
-/// Full on-foot explorer kinematic snapshot: `(pos, camera_yaw, speed_mps, sprinting, grounded, posture, last_move_dir)`.
 pub fn walker_full_state() -> ([f64; 3], f32, f64, bool, bool, ExplorerPosture, [f64; 2]) {
     ENGINE.with(|e| {
         let core = e.borrow();
@@ -125,6 +126,8 @@ pub fn set_mode(w: &mut super::super::World, next: MovementMode) -> Result<bool,
     } else {
         None
     };
+    let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+    let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
     let changed = ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         let changed = core.set_mode(
@@ -141,7 +144,6 @@ pub fn set_mode(w: &mut super::super::World, next: MovementMode) -> Result<bool,
                 w.goal.pitch = pitch;
                 w.goal.zoom = zoom;
                 w.goal.target = target;
-                // Snap logical orbit goal directly while CameraDirector SLERPs the rendered 6-DOF pose (`WP-42`).
                 w.camera = w.goal.clone();
                 core.last_camera_target = w.goal.target;
             } else if next != MovementMode::DriveVehicle {
@@ -160,12 +162,12 @@ pub fn set_mode(w: &mut super::super::World, next: MovementMode) -> Result<bool,
             super::super::camera_director::begin_mode_transition(
                 from_eye,
                 from_quat,
-                45.0,
+                fov_y,
                 super::super::camera_director::DEFAULT_TRANSITION_DURATION_MS,
             );
         }
         if next != MovementMode::DriveVehicle {
-            w.portal.set_camera_fov(45.0);
+            w.portal.set_camera_fov(fov_y);
         }
         if matches!(
             next,
@@ -191,6 +193,8 @@ pub fn set_perspective(w: &mut super::super::World, third_person: bool) -> bool 
     } else {
         None
     };
+    let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+    let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
     let (active, zoom, target, mode) = ENGINE.with(|e| {
         let mut core = e.borrow_mut();
         let active = core.set_third_person(third_person);
@@ -204,7 +208,7 @@ pub fn set_perspective(w: &mut super::super::World, third_person: bool) -> bool 
         super::super::camera_director::begin_mode_transition(
             from_eye,
             from_quat,
-            45.0,
+            fov_y,
             super::super::camera_director::DEFAULT_TRANSITION_DURATION_MS,
         );
     }
@@ -213,7 +217,7 @@ pub fn set_perspective(w: &mut super::super::World, third_person: bool) -> bool 
         w.camera.target = target;
         w.goal.zoom = zoom;
         w.goal.target = target;
-        w.portal.set_camera_fov(45.0);
+        w.portal.set_camera_fov(fov_y);
         let _ = super::super::set_camera(w);
     }
     sync_locomotion_receipt(w);

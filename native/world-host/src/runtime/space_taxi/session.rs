@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! OCS Star Taxi constants, receipts, and `SpaceTaxiSession` board/alight state machine.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use crate::runtime::locomotion::{
     terrain_height_at, ExplorerPosture, LocomotionCore, MovementMode, EYE_HEIGHT_M,

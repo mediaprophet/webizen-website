@@ -1,12 +1,24 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Local ambient wildlife and convertible craft propulsion kit mesh streaming.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
+use super::super::federation::resolve_in_repo_manifest_digest;
+use super::super::verified_digest::VerifiedSha256;
 use super::super::*;
 use super::prelude::*;
 use super::*;
+
+#[cfg(target_arch = "wasm32")]
+fn resolve_verified_stream_sha(w: &World, slug: &str, url: &str) -> Option<VerifiedSha256> {
+    w.scene
+        .assets
+        .iter()
+        .find(|a| a.id == slug)
+        .and_then(|a| VerifiedSha256::from_hex(&a.sha256).ok())
+        .or_else(|| VerifiedSha256::from_hex(&super::super::cartridge_expected_sha256(slug)).ok())
+        .or_else(|| resolve_in_repo_manifest_digest(slug, url))
+}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn request_local_ambient_wildlife_stream(_state: &Shared, _w: &World) {}
@@ -20,16 +32,12 @@ pub(super) fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
         return;
     }
     // Skip if a primary scene SKL1/SKL2 fauna pack is already loaded in this scene
-    if w.scene
-        .assets
-        .iter()
-        .any(|a| {
-            !a.id.starts_with("ambient-")
-                && !a.id.contains("explorer")
-                && !a.url.contains("explorer-")
-                && (a.url.contains("skl1") || a.url.contains("skl2"))
-        })
-    {
+    if w.scene.assets.iter().any(|a| {
+        !a.id.starts_with("ambient-")
+            && !a.id.contains("explorer")
+            && !a.url.contains("explorer-")
+            && (a.url.contains("skl1") || a.url.contains("skl2"))
+    }) {
         return;
     }
     let snap = super::super::proximity_scheduler::current_activity_snapshot();
@@ -40,24 +48,31 @@ pub(super) fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
         (
             snap.policy.magpie_slug.clone(),
             snap.policy.magpie_url.clone(),
-            snap.policy.magpie_sha256.clone(),
+            snap.policy.magpie_sha256,
         ),
         (
             snap.policy.kangaroo_graze_slug.clone(),
             snap.policy.kangaroo_graze_url.clone(),
-            snap.policy.kangaroo_graze_sha256.clone(),
+            snap.policy.kangaroo_graze_sha256,
         ),
         (
             snap.policy.kangaroo_play_slug.clone(),
             snap.policy.kangaroo_play_url.clone(),
-            snap.policy.kangaroo_play_sha256.clone(),
+            snap.policy.kangaroo_play_sha256,
         ),
     ];
     let mut missing: Vec<Asset> = Vec::new();
-    for (slug, url, sha256) in candidates {
+    for (slug, url, sha_opt) in candidates {
         if slug.is_empty() || url.is_empty() {
             continue;
         }
+        let Some(verified_sha) = sha_opt.or_else(|| resolve_verified_stream_sha(w, &slug, &url))
+        else {
+            web_sys::console::warn_1(&super::super::err(format!(
+                "ENF-07 fail-closed: skipping unverified ambient wildlife asset {slug}"
+            )));
+            continue;
+        };
         let has_scene_asset = w.scene.assets.iter().any(|a| a.id == slug);
         let mounted = if w.resident_js_assets.is_some() {
             has_scene_asset && super::super::dynamic_world::resident_has_id(w, &slug)
@@ -69,7 +84,7 @@ pub(super) fn request_local_ambient_wildlife_stream(state: &Shared, w: &World) {
                 id: slug.clone(),
                 url,
                 colour: [1.0, 1.0, 1.0, 1.0],
-                sha256,
+                sha256: verified_sha.to_hex(),
                 placements: vec![super::super::instances::Placement {
                     id: format!("{slug}-0"),
                     translation: [0.0, -60.0, 0.0],
@@ -134,11 +149,14 @@ pub(super) fn request_local_propulsion_kit_stream(state: &Shared, w: &World) {
             has_scene_asset
         };
         if !mounted {
+            let Some(verified_sha) = resolve_verified_stream_sha(w, &slug, &url) else {
+                continue;
+            };
             missing.push(Asset {
                 id: slug,
                 url,
                 colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
+                sha256: verified_sha.to_hex(),
                 placements: Vec::new(),
             });
         }

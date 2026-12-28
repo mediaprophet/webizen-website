@@ -1,6 +1,5 @@
-//! Vehicle, trailer, hitch, and articulated wheel placement updates.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Vehicle, trailer, hitch, and articulated per-wheel hierarchical child transform placements.
 
 #![allow(unused_imports)]
 
@@ -40,6 +39,46 @@ fn declarative_vehicle_origin(vehicle_key: &str) -> ([f64; 3], f64) {
     (offset, yaw)
 }
 
+/// Drives hierarchical per-wheel child transforms (`wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`)
+/// onto `QualiaPortal::set_scene_joint_delta` every frame from live spin, steer, and suspension travel.
+fn apply_hierarchical_wheel_joint_deltas(w: &mut World, rig: &VehicleRig) {
+    super::vehicles::sync_controller_from_rig(rig);
+    let wheels = super::vehicles::with_vehicle_ctrl(|c| c.wheels);
+    let candidate_roots = [
+        q_hash(&rig.descriptor.id),
+        q_hash("car-passat-b7"),
+        q_hash("passat-b7-jayco"),
+        q_hash("vehicle_root"),
+    ];
+    for root_hash in candidate_roots {
+        let mut matched_any = false;
+        for wt in &wheels {
+            let (sy, cy) = (0.5 * (wt.steer_rad as f64)).sin_cos();
+            let (sx, cx) = (0.5 * (wt.spin_rad as f64)).sin_cos();
+            let rw = cy * cx;
+            let rx = cy * sx;
+            let ry = sy * cx;
+            let rz = -sy * sx;
+            let motor = qualia_core_db::render::skeletal::Motor::from_rotation_translation(
+                [rw, rx, ry, rz],
+                [0.0, -(wt.suspension_travel_m as f64), 0.0],
+            );
+            if let Ok(applied) = w
+                .portal
+                .set_scene_joint_delta(root_hash, q_hash(wt.joint_name), motor)
+            {
+                if applied > 0 {
+                    matched_any = true;
+                }
+            }
+        }
+        if matched_any {
+            break;
+        }
+    }
+    super::vehicles::publish_vehicle_physics_telemetry();
+}
+
 pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     let has_jayco_scene = w
         .scene
@@ -63,6 +102,9 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     if !has_vehicle_assets || w.upload.is_null() {
         return false;
     }
+
+    apply_hierarchical_wheel_joint_deltas(w, rig);
+    let wheels = super::vehicles::with_vehicle_ctrl(|c| c.wheels);
 
     let (car_origin_offset, car_origin_yaw) = declarative_vehicle_origin("passat-b7");
     let (camper_origin_offset, camper_origin_yaw) =
@@ -107,10 +149,14 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         plane_roll
     };
 
-    // Clean park offset for 1980s Vintage Jayco on dry campsite terrace (never pushed west into Cotter River).
+    // Preserve exact dismounted trailer pose wherever parked; only avoid initial river overlap at spawn.
     let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);
     if !rig.trailer.hitch_attached {
-        if (-34.0..=-14.0).contains(&rig.x) && (18.0..=38.0).contains(&rig.z) && jayco_x < -24.0 {
+        if (-34.0..=-14.0).contains(&rig.x)
+            && (18.0..=38.0).contains(&rig.z)
+            && jayco_x < -24.0
+            && super::vehicles::get_parked_vehicle_pose(&rig.descriptor.id).is_none()
+        {
             jayco_x = -14.6;
             jayco_z = 27.6;
         } else {
@@ -118,7 +164,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
             let dz = jayco_z - rig.z;
             let dist = dx.hypot(dz);
             const MIN_PARKED_CENTER_DIST: f64 = 7.6;
-            if dist < MIN_PARKED_CENTER_DIST {
+            if dist < MIN_PARKED_CENTER_DIST && rig.active {
                 let (dir_x, dir_z) = if dist > 0.05 {
                     (dx / dist, dz / dist)
                 } else {
@@ -143,7 +189,6 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     let camper_ground_y = camper_plane_y;
     let hide_car_for_cockpit = rig.camera_mode == DriveCameraMode::CockpitDriver;
     let hide_trailer = !rig.trailer_present;
-    // Retracted stabilizer jacks lift the trailer +0.04 m with a slight hitched drawbar pitch.
     let hitch_jack_lift = if rig.trailer.hitch_attached { 0.04 } else { 0.0 };
     let hitch_drawbar_pitch = if rig.trailer.hitch_attached { 0.015 } else { 0.0 };
     let camp_active = rig.camp_deployed && !rig.trailer.hitch_attached;
@@ -160,6 +205,11 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     asset.placements.clear();
                     changed = true;
                 }
+            } else if let Some(w_idx) = wheel_part_index(&asset.id) {
+                // Separate articulated wheel child part: drive exact hierarchical wheel spin/steer/compression.
+                let wt = wheels[w_idx];
+                let aid = asset.id.clone();
+                changed |= upsert_single_placement(asset, &aid, wt.world_pos, wt.world_quat_xyzw, [1.0, 1.0, 1.0]);
             } else {
                 let (t, q, sc) = baked_mesh_placement_3d(
                     car_origin_offset,
@@ -170,43 +220,18 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     car_roll,
                     [1.0, 1.0, 1.0],
                 );
-                if asset.placements.is_empty() {
-                    asset.placements.push(super::super::instances::Placement {
-                        id: format!("live-{}", asset.id),
-                        translation: t,
-                        rotation: q,
-                        scale: sc,
-                    });
-                } else {
-                    asset.placements[0].translation = t;
-                    asset.placements[0].rotation = q;
-                    asset.placements[0].scale = sc;
-                }
-                changed = true;
+                let aid = asset.id.clone();
+                changed |= upsert_single_placement(asset, &aid, t, q, sc);
             }
         } else if asset.id.starts_with("era-vehicle-") {
             let is_selected = active_era_ready
                 && active_era_asset.as_deref() == Some(asset.id.as_str())
                 && !hide_car_for_cockpit;
             if is_selected {
-                let (t, q, sc) = (
-                    [rig.x, car_ground_y, rig.z],
-                    quat_yaw_pitch_roll(rig.yaw + std::f64::consts::PI, car_pitch, car_roll),
-                    [1.0, 1.0, 1.0],
-                );
-                if asset.placements.is_empty() {
-                    asset.placements.push(super::super::instances::Placement {
-                        id: format!("live-{}", asset.id),
-                        translation: t,
-                        rotation: q,
-                        scale: sc,
-                    });
-                } else {
-                    asset.placements[0].translation = t;
-                    asset.placements[0].rotation = q;
-                    asset.placements[0].scale = sc;
-                }
-                changed = true;
+                let t = [rig.x, car_ground_y, rig.z];
+                let q = quat_yaw_pitch_roll(rig.yaw + std::f64::consts::PI, car_pitch, car_roll);
+                let aid = asset.id.clone();
+                changed |= upsert_single_placement(asset, &aid, t, q, [1.0, 1.0, 1.0]);
             } else if !asset.placements.is_empty() {
                 asset.placements.clear();
                 changed = true;
@@ -218,30 +243,14 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     changed = true;
                 }
             } else {
-                // Uniform rigid scale [1.0, 1.0, 1.0] (`WP-41`): never non-uniformly squash
-                // chassis/wheel/axle geometry into ovals!
-                let (t, q, sc) = (
-                    [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z],
-                    quat_yaw_pitch_roll(
-                        rig.trailer.yaw + std::f64::consts::PI,
-                        camper_pitch + hitch_drawbar_pitch,
-                        camper_roll,
-                    ),
-                    [1.0, 1.0, 1.0],
+                let t = [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z];
+                let q = quat_yaw_pitch_roll(
+                    rig.trailer.yaw + std::f64::consts::PI,
+                    camper_pitch + hitch_drawbar_pitch,
+                    camper_roll,
                 );
-                if asset.placements.is_empty() {
-                    asset.placements.push(super::super::instances::Placement {
-                        id: format!("live-{}", asset.id),
-                        translation: t,
-                        rotation: q,
-                        scale: sc,
-                    });
-                } else {
-                    asset.placements[0].translation = t;
-                    asset.placements[0].rotation = q;
-                    asset.placements[0].scale = sc;
-                }
-                changed = true;
+                let aid = asset.id.clone();
+                changed |= upsert_single_placement(asset, &aid, t, q, [1.0, 1.0, 1.0]);
             }
         } else if asset.id.starts_with("vintage-windup-camper--") {
             let is_camp_deployed_only = matches!(
@@ -256,8 +265,6 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     | "vintage-windup-camper--step"
             );
             let is_roof = asset.id == "vintage-windup-camper--roof";
-            // Deduplicate the redundant 11-part `vintage-windup-camper--*` cleanly (`WP-41`):
-            // omit draw instances whenever `jayco-1980s-vintage-camper` is in the scene or EWM is active.
             if has_jayco_scene
                 || has_jayco_1980s
                 || w.ewm.is_some()
@@ -269,11 +276,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     changed = true;
                 }
             } else {
-                let y_offset = if is_roof {
-                    -1.24 * (1.0 - deploy_t)
-                } else {
-                    0.0
-                };
+                let y_offset = if is_roof { -1.24 * (1.0 - deploy_t) } else { 0.0 };
                 let (t, q, sc) = baked_mesh_placement_3d(
                     camper_origin_offset,
                     camper_origin_yaw,
@@ -287,24 +290,11 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     camper_roll,
                     [1.0, 1.0, 1.0],
                 );
-                if asset.placements.is_empty() {
-                    asset.placements.push(super::super::instances::Placement {
-                        id: format!("live-{}", asset.id),
-                        translation: t,
-                        rotation: q,
-                        scale: sc,
-                    });
-                } else {
-                    asset.placements[0].translation = t;
-                    asset.placements[0].rotation = q;
-                    asset.placements[0].scale = sc;
-                }
-                changed = true;
+                let aid = asset.id.clone();
+                changed |= upsert_single_placement(asset, &aid, t, q, sc);
             }
         } else if asset.id.starts_with("starlink-mini--") {
             let aid = asset.id.clone();
-            // Mount Starlink Mini flush on the unpacked Jayco roof ONLY when camp is set up;
-            // omit draw instances when packed for towing.
             let starlink_deployed = camp_active && deploy_t >= 0.85;
             if !starlink_deployed {
                 if !asset.placements.is_empty() {
@@ -312,7 +302,6 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     changed = true;
                 }
             } else {
-                // Seat flush on the 1980s Vintage Jayco's unpacked 2.66 m fiberglass roof (zero float).
                 let (t, q, sc) = baked_mesh_placement_3d(
                     camper_origin_offset,
                     camper_origin_yaw,
@@ -341,8 +330,6 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                 }
             } else {
                 let mut target_placements = saved_homes;
-                // Route physical insulated DC solar power cables along the ground from the
-                // deployed solar panel array directly into the Jayco camper's battery compartment.
                 if asset.id == "solar-array-three--rubber" {
                     let batt_x = jayco_x;
                     let batt_z = jayco_z;
@@ -381,4 +368,18 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         }
     }
     changed
+}
+
+fn wheel_part_index(asset_id: &str) -> Option<usize> {
+    if asset_id.ends_with("--wheel-fl") || asset_id.ends_with("--wheel_fl") {
+        Some(0)
+    } else if asset_id.ends_with("--wheel-fr") || asset_id.ends_with("--wheel_fr") {
+        Some(1)
+    } else if asset_id.ends_with("--wheel-rl") || asset_id.ends_with("--wheel_rl") {
+        Some(2)
+    } else if asset_id.ends_with("--wheel-rr") || asset_id.ends_with("--wheel_rr") {
+        Some(3)
+    } else {
+        None
+    }
 }

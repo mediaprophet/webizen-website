@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 """Consolidate Webizen mini-worlds into a unified navigation-driven Construct Graph (.q42),
 relocate runtime binary leaf derivatives from `production/` into their owning standalone
 `eco-intent/*` and `poiesis/*` repositories, rewrite all `/production/...` references in
@@ -35,7 +36,6 @@ RETIRED_JSON_DIR = MIGRATION_OUT / "retired-ewm-json"
 sys.path.insert(0, str(ROOT / "tooling"))
 import add_world_content as awc  # noqa: E402
 import build_world_tiles as bwt  # noqa: E402
-import pack_civics_hmc as pch    # noqa: E402
 
 FORBIDDEN_VOCAB_RE = re.compile(("sov" + "ereign"), re.I)
 
@@ -687,21 +687,48 @@ def rebuild_community_grounds_zone(url_map: dict[str, dict[str, Any]], touched_r
     place_q42 = DATA_EWM / "civics-grounds/place.q42"
     place_res = awc.compile_n3_to_q42(place_n3, place_q42, base_iri="https://webizen.au/")
 
-    zone_vibe = DATA_EWM / "civics-grounds/zone.vibe"
-    emf_path = DATA_EWM / "civics-grounds/water-and-grade.emf"
-    hmc_bytes, _ = pch.build_qbdl_hmc(
-        [
-            ("ontology/place.q42", "q42", place_q42.read_bytes()),
-            ("ontology/community-grounds-kit.q42", "q42", kit_q42_path.read_bytes()),
-            ("logic/zone.vibe", "vibe", zone_vibe.read_bytes()),
-            ("fields/water-and-grade.emf", "emf", emf_path.read_bytes()),
-        ]
-    )
-    pch.verify_qbdl_hmc(hmc_bytes)
-
     zone_hmc_dst = POI_ROOT / "community-grounds-kit" / zone_hmc_rel
-    zone_hmc_dst.parent.mkdir(parents=True, exist_ok=True)
-    zone_hmc_dst.write_bytes(hmc_bytes)
+    if not SYNTH_EXE.is_file():
+        raise RuntimeError(
+            f"Canonical Synth CLI binary required at {SYNTH_EXE} (ad-hoc Python HMC packers are retired in SOTA-13A)"
+        )
+    kit_repo = POI_ROOT / "community-grounds-kit"
+    run_synth = subprocess.run(
+        [
+            str(SYNTH_EXE),
+            "upgrade-assets",
+            "--root",
+            str(kit_repo),
+            "--subject-domain",
+            "manufactured-property",
+            "--dry-run",
+            "false",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=300,
+    )
+    if run_synth.returncode != 0 or not zone_hmc_dst.is_file():
+        raise RuntimeError(
+            run_synth.stderr.strip()
+            or run_synth.stdout.strip()
+            or f"synth upgrade-assets failed to seal {zone_hmc_dst}"
+        )
+    verify_run = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "tooling/ci/verify_corpus_hmc.py"),
+            "--inspect-file",
+            str(zone_hmc_dst),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+    )
+    if verify_run.returncode != 0:
+        raise RuntimeError(verify_run.stderr.strip() or verify_run.stdout.strip())
     touched_repos.add(("poiesis", "community-grounds-kit"))
     zsha, zsize = sha256_file(zone_hmc_dst)
     url_map["/production/zones/community-grounds.hmc"] = {

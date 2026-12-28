@@ -347,3 +347,42 @@ fn camp_to_heliocentric_walkthrough_and_alight_executes_real_session() {
     assert_eq!(session.boarded_craft(), None);
     assert!(planar_distance(core.pos[0], core.pos[2], camp_pad[0], camp_pad[2]) < 0.05);
 }
+
+#[test]
+fn repeated_board_galactic_flight_and_alight_preserves_camp_pad_and_receipt_integrity() {
+    use crate::runtime::ocs_frames::select_regime_for_altitude_m;
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    let original_pad = core.pos;
+
+    for cycle in 0..3 {
+        let board = session.try_board(&mut core, cycle % 2 == 1).expect("board");
+        assert_eq!(board.boarded_craft, PLAYABLE_SLUG);
+        assert_eq!(board.boarded_craft_did, PLAYABLE_CRAFT_DID);
+        assert_eq!(board.camera_flourish_skipped, cycle % 2 == 1);
+        assert!(session.pending_cabin_snap());
+        let snap = session.take_cabin_snap().expect("cabin snap once");
+        assert!(!session.pending_cabin_snap());
+        assert!((snap.zoom - CHASE_ZOOM).abs() < 1e-6);
+
+        // Ascend through PlanetaryWgs84 -> HeliocentricIcrf -> GalacticCosmos.
+        core.pos = [TAXI_PARK_X, 2.0e14, TAXI_PARK_Z];
+        core.eye_y = 2.0e14;
+        core.regime = select_regime_for_altitude_m(core.pos[1]);
+        assert_eq!(core.regime, ScaleRegime::GalacticCosmos);
+        session.note_pose(&core);
+
+        let mut receipt = json!({});
+        apply_receipt_value(&mut receipt, &session, &core);
+        assert_eq!(receipt["boarded_craft"], json!(PLAYABLE_SLUG));
+        assert_eq!(receipt["ocs_regime"], json!("GalacticCosmos"));
+
+        // Alight returns cleanly to LocalEnu camp pad with avatar visible and cabin unparented.
+        let alight = session.try_alight(&mut core).expect("alight");
+        assert_eq!(alight.regime, ScaleRegime::LocalEnu);
+        assert!(!alight.walk_avatar_hidden);
+        assert!(!alight.camera_parented_to_cabin);
+        assert!(planar_distance(core.pos[0], core.pos[2], original_pad[0], original_pad[2]) < 0.05);
+    }
+}
+

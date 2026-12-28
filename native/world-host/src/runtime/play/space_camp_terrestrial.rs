@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Terrestrial (ScaleRegime::LocalEnu) branch of the space-camp tick.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
@@ -231,16 +230,36 @@ pub(super) fn tick_space_camp_local_enu(
                     w.camera.pitch,
                     roll_f,
                 );
-                w.portal.set_camera_pose_6dof(
-                    eye[0] as f32,
-                    eye[1] as f32,
-                    eye[2] as f32,
-                    quat[0],
-                    quat[1],
-                    quat[2],
-                    quat[3],
-                    52.0,
+                let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+                let (fov_y, _) =
+                    super::super::camera_director::resolve_hor_plus_fov(vw, vh, 52.0);
+                super::super::camera_director::with_director_mut(|d| {
+                    d.record_frame_telemetry(
+                        super::super::camera_director::CameraMode::Flight6Dof,
+                        [eye[0] as f32, eye[1] as f32, eye[2] as f32],
+                        quat,
+                        w.camera.yaw,
+                        w.camera.pitch,
+                        w.camera.zoom,
+                        fov_y,
+                        vw,
+                        vh,
+                        0.05,
+                        250_000.0,
+                        false,
+                        0,
+                        0.0,
+                        0.0,
+                    );
+                });
+                super::super::camera_director::apply_pose_with_transition(
+                    &mut w.portal,
+                    w.last_frame,
+                    [eye[0] as f32, eye[1] as f32, eye[2] as f32],
+                    quat,
+                    fov_y,
                     0.05,
+                    w.reduced,
                 );
             } else {
                 set_camera(w)?;

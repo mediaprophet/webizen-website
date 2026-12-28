@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use wasm_bindgen::JsValue;
 
@@ -33,19 +33,9 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
         && !w.play_mode
         && w.last_input == 0.0
     {
-        let rect = w.canvas.get_bounding_client_rect();
-        let vw = if rect.width() > 0.0 {
-            rect.width()
-        } else {
-            w.canvas.width() as f64
-        };
-        let vh = if rect.height() > 0.0 {
-            rect.height()
-        } else {
-            w.canvas.height() as f64
-        };
+        let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
         let (new_yaw, new_target) =
-            apply_portrait_observe_offset(w.goal.yaw, w.goal.target, vw, vh);
+            apply_portrait_observe_offset(w.goal.yaw, w.goal.target, vw as f64, vh as f64);
         if new_yaw != w.goal.yaw || new_target != w.goal.target {
             w.goal.yaw = new_yaw;
             w.goal.target = new_target;
@@ -55,13 +45,14 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
         }
     }
     if matches!(mode, MovementMode::WalkExplore | MovementMode::FlyGlide) {
-        let dt_s = (dt_ms as f64 / 1000.0).clamp(0.0, 0.05);
+        let dt_s = (dt_ms as f64 / 1000.0).clamp(0.0, 0.25);
         let obstacles_3d = super::super::play::active_camera_obstacles_3d();
         let mut pose_6dof_override: Option<([f32; 3], [f32; 4])> = None;
         let mut ik_pose_snapshot: Option<(CharacterPose, f64)> = None;
+        let mut cam_occluded = false;
+        let mut cam_hit_rays = 0u8;
         ENGINE.with(|e| {
             let mut core = e.borrow_mut();
-            // If an external place selection moved w.goal.target, adopt it cleanly.
             if (w.goal.target[0] - core.last_camera_target[0]).abs()
                 + (w.goal.target[1] - core.last_camera_target[1]).abs()
                 + (w.goal.target[2] - core.last_camera_target[2]).abs()
@@ -103,10 +94,7 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
             }
 
             if core.mode == MovementMode::WalkExplore && !core.third_person {
-                // 1st-Person Head Rig (`CAM-01`, `CAM-02`, `CAM-07`):
-                // True zero-offset eye pivot at `[pos.x, eye_y, pos.z]` (`1.65 m` standing,
-                // `1.05 m` crouching, `0.85 m` sitting) with full `+-1.48 rad` pitch and only
-                // a `0.12 m` safety floor (never forced to `2.0 m`!).
+                // True 0.0 m eye-pivot 1st-person pose (`1.65 m / 1.05 m / 0.85 m`, full `±88°` pitch).
                 let bob_y = if reduced {
                     0.0
                 } else {
@@ -120,9 +108,9 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
                         eye_y = floor_y;
                     }
                 }
-                let eye = [core.pos[0] as f32, eye_y as f32, core.pos[2] as f32];
-                let quat = crate::camera_boundary::pose_6dof_quat_from_yaw_pitch_roll(
-                    core.yaw, core.pitch, 0.0,
+                let eye_h = eye_y - core.pos[1];
+                let (eye, quat, _) = super::super::camera_director::evaluate_first_person_pose(
+                    core.pos, eye_h, core.yaw, core.pitch,
                 );
                 pose_6dof_override = Some((eye, quat));
 
@@ -141,8 +129,7 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
                 w.goal = w.camera.clone();
                 core.last_camera_target = w.camera.target;
             } else {
-                // 3rd-Person Over-Shoulder Walk (`+0.36 m` right, `-0.10 m` vertical, `tau = 55 ms`)
-                // or `FlyGlide` camera with 3D spring-arm distance pull-in (`CAM-06`, `CAM-07`).
+                // 3rd-person over-shoulder walk or FlyGlide with 5-ray damped spring arm (no pitch whip).
                 let desired_t = core.desired_walk_target_f64();
                 let jump_sq = (desired_t[0] - core.smoothed_cam_target[0]).powi(2)
                     + (desired_t[1] - core.smoothed_cam_target[1]).powi(2)
@@ -156,64 +143,50 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
                             (desired_t[i] - core.smoothed_cam_target[i]) * alpha;
                     }
                 }
-                let mut cam_yaw = core.yaw;
-                let mut cam_pitch = core.pitch;
+                let cam_yaw = core.yaw;
+                let cam_pitch = core.pitch;
                 let mut cam_zoom = core.active_zoom();
-                let mut cam_target = [
+                let cam_target = [
                     core.smoothed_cam_target[0] as f32,
                     core.smoothed_cam_target[1] as f32,
                     core.smoothed_cam_target[2] as f32,
                 ];
-                if core.regime == ScaleRegime::LocalEnu && !core.rhizosphere_xray {
-                    let clearance = if cam_zoom <= 0.35 {
-                        crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M
-                    } else {
-                        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M
-                    };
-                    let clamped = crate::camera_boundary::resolve_spring_arm_occlusion(
-                        core.smoothed_cam_target,
-                        cam_yaw as f64,
-                        cam_pitch as f64,
-                        cam_zoom as f64,
-                        clearance,
-                        &obstacles_3d,
-                        |gx, gz| active_walk_bounds_and_height(gx, gz).0,
-                    );
-                    if clamped.clamped {
-                        cam_pitch = clamped.pitch as f32;
-                        cam_zoom = clamped.distance as f32;
-                        cam_target = [
-                            clamped.target[0] as f32,
-                            clamped.target[1] as f32,
-                            clamped.target[2] as f32,
-                        ];
-                    }
-                    if cam_zoom > 0.45 {
-                        let t64 = [
-                            cam_target[0] as f64,
-                            cam_target[1] as f64,
-                            cam_target[2] as f64,
-                        ];
-                        let eye64 = crate::camera_boundary::orbit_eye_xyz(
-                            t64,
-                            cam_yaw as f64,
-                            cam_pitch as f64,
-                            cam_zoom as f64,
-                        );
-                        let dx = eye64[0] - t64[0];
-                        let dy = eye64[1] - t64[1];
-                        let dz = eye64[2] - t64[2];
-                        let dist = (dx * dx + dy * dy + dz * dz).sqrt();
-                        if dist > 1e-4 {
-                            let boom_dir = [dx / dist, dy / dist, dz / dist];
-                            if let Some(hit_d) = super::super::hmc_physics::raycast_camera_obb_distance(
-                                t64, boom_dir, dist,
-                            ) {
-                                cam_zoom = cam_zoom.min((hit_d - 0.18).max(0.45) as f32);
-                            }
-                        }
-                    }
-                    let _ = &mut cam_yaw;
+                if core.regime == ScaleRegime::LocalEnu && !core.rhizosphere_xray && cam_zoom > 0.35
+                {
+                    let arm = super::super::camera_director::with_director_mut(|d| {
+                        d.spring_arm.resolve(
+                            cam_target,
+                            cam_yaw,
+                            cam_pitch,
+                            cam_zoom,
+                            crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M as f32,
+                            (dt_s as f32).clamp(0.001, 0.05),
+                            reduced,
+                            &obstacles_3d,
+                            |orig, ray_dir, max_t| {
+                                let bvh_hit = super::super::play::physics::raycast_world_bvh(
+                                    orig, ray_dir, max_t,
+                                )
+                                .map(|(_, toi, _)| toi);
+                                let obb_hit = super::super::hmc_physics::raycast_camera_obb_distance(
+                                    [orig[0] as f64, orig[1] as f64, orig[2] as f64],
+                                    [ray_dir[0] as f64, ray_dir[1] as f64, ray_dir[2] as f64],
+                                    max_t as f64,
+                                )
+                                .map(|d| d as f32);
+                                match (bvh_hit, obb_hit) {
+                                    (Some(a), Some(b)) => Some(a.min(b)),
+                                    (Some(a), None) => Some(a),
+                                    (None, Some(b)) => Some(b),
+                                    (None, None) => None,
+                                }
+                            },
+                            |gx, gz| active_walk_bounds_and_height(gx, gz).0,
+                        )
+                    });
+                    cam_zoom = arm.distance_m;
+                    cam_occluded = arm.occluded;
+                    cam_hit_rays = arm.hit_ray_count;
                 }
                 w.camera.yaw = cam_yaw;
                 w.camera.pitch = cam_pitch;
@@ -226,23 +199,45 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
         if let Some((ref ik_pose, slope_deg)) = ik_pose_snapshot {
             apply_explorer_ik_joint_deltas(&mut w.portal, ik_pose, slope_deg);
         }
-        w.portal.set_camera_fov(45.0);
+        let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+        let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
+        w.portal.set_camera_fov(fov_y);
         let stamp_ms = w.last_frame.max(super::super::now());
         if let Some((eye, quat)) = pose_6dof_override {
+            super::super::camera_director::with_director_mut(|d| {
+                d.record_frame_telemetry(
+                    super::super::camera_director::CameraMode::FirstPersonWalk,
+                    eye,
+                    quat,
+                    w.camera.yaw,
+                    w.camera.pitch,
+                    0.0,
+                    fov_y,
+                    vw,
+                    vh,
+                    0.04,
+                    250_000.0,
+                    false,
+                    0,
+                    0.0,
+                    0.0,
+                );
+            });
             if super::super::camera_director::is_transition_active() {
                 super::super::camera_director::apply_pose_with_transition(
                     &mut w.portal,
                     stamp_ms,
                     eye,
                     quat,
-                    45.0,
+                    fov_y,
                     0.04,
                     reduced,
                 );
             } else {
                 w.portal.set_camera_pose_6dof(
-                    eye[0], eye[1], eye[2], quat[0], quat[1], quat[2], quat[3], 45.0, 0.04,
+                    eye[0], eye[1], eye[2], quat[0], quat[1], quat[2], quat[3], fov_y, 0.04,
                 );
+                super::super::camera_director::publish_camera_telemetry();
             }
         } else if super::super::camera_director::is_transition_active() {
             super::super::clamp_camera_to_ground_in_local_enu(&mut w.camera);
@@ -252,12 +247,31 @@ pub fn tick(w: &mut super::super::World, dt_ms: f32) -> Result<(), JsValue> {
                     c.target, c.yaw, c.pitch, c.zoom,
                 );
             let near_m = if c.zoom <= 0.35 { 0.04 } else { 0.05 };
+            super::super::camera_director::with_director_mut(|d| {
+                d.record_frame_telemetry(
+                    super::super::camera_director::CameraMode::ThirdPersonShoulder,
+                    target_eye,
+                    target_quat,
+                    c.yaw,
+                    c.pitch,
+                    c.zoom,
+                    fov_y,
+                    vw,
+                    vh,
+                    near_m,
+                    250_000.0,
+                    cam_occluded,
+                    cam_hit_rays,
+                    0.0,
+                    c.zoom,
+                );
+            });
             super::super::camera_director::apply_pose_with_transition(
                 &mut w.portal,
                 stamp_ms,
                 target_eye,
                 target_quat,
-                45.0,
+                fov_y,
                 near_m,
                 reduced,
             );

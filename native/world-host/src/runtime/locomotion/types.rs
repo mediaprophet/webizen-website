@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::macros;
 
@@ -25,6 +25,8 @@ pub const CATCHMENT_WATER_LEVEL_M: f64 = 0.88;
 pub const CREEK_WADE_FACTOR: f64 = 0.58;
 pub const SLOPE_CLAMP_DEG: f64 = 32.0;
 pub const SLOPE_STEEP_DEG: f64 = 58.0;
+/// Hard walkable slope cutoff (`> 42°` uphill cliffs blocked per `REQ-SIM-01`).
+pub const WALKABLE_CLIFF_BLOCK_DEG: f64 = 42.0;
 pub const SLOPE_MIN_FACTOR: f64 = 0.22;
 pub const JUMP_IMPULSE_MPS: f64 = 4.8;
 pub const GRAVITY_MPS2: f64 = 12.0;
@@ -32,11 +34,16 @@ pub const OPEN_CORRIDOR_HALF_SPAN_M: f64 = 24_000.0;
 pub const JOYSTICK_MAX_RADIUS_PX: f64 = 44.0;
 pub const JOYSTICK_DEADZONE: f64 = 0.12;
 pub(super) const PITCH_LIMIT_WALK: f32 = 1.35;
-pub(super) const PITCH_LIMIT_FIRST_PERSON: f32 = 1.48;
+/// Full `±88°` first-person vertical pitch limit (`1.5358897 rad`, `REQ-SIM-03`).
+pub(super) const PITCH_LIMIT_FIRST_PERSON: f32 = 1.535_889_7;
 pub(super) const LOOK_SENSITIVITY: f32 = 0.0052;
 pub(super) const KEY_LOOK_RAD_PER_S: f32 = 1.65;
 pub(super) const PORTRAIT_OBSERVE_YAW_OFFSET_RAD: f64 = 0.52;
 pub(super) const PORTRAIT_OBSERVE_TARGET_X_OFFSET_M: f64 = 0.9;
+/// Fixed 64 Hz physics substep interval (`0.015625 s`, `REQ-SIM-01`).
+pub(super) const LOCOMOTION_FIXED_DT_S: f64 = etalon_sim::FIXED_DELTA_SECONDS;
+/// Hard substep ceiling per frame (`<= 4` substeps preventing tab-switch stalls).
+pub(super) const LOCOMOTION_MAX_SUBSTEPS: usize = 4;
 
 #[inline]
 pub(super) fn wrap_yaw_pi(a: f32) -> f32 {
@@ -57,7 +64,7 @@ pub enum MovementMode {
     /// Guided chapters, accessible waypoints, orbit/pan/zoom (calm default on boot).
     #[default]
     ObserveOrbit,
-    /// Terrain-conforming 1st/3rd-person ground locomotion on the 600 m catchment.
+    /// Terrain-conforming 1st/3rd-person ground locomotion on the catchment & regional packs.
     WalkExplore,
     /// Continuous catchment-to-orbit flight across OCS LocalEnu / Planetary / Heliocentric regimes.
     FlyGlide,

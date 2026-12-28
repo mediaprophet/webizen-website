@@ -1,14 +1,13 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! WASM DOM event wiring and live synchronization for `#webizen-civics-inspector`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::epochs::InspectorTab;
 use super::renderer::render_inspector_html;
 use super::state::{
     close_inspector, current_card, current_epoch, current_inspector_tab, cycle_active_card_clip,
-    format_hmc_stream_summary, hmc_range_summary_from_world_receipt, is_inspector_open,
-    last_copied_place_pair, set_inspector_tab, trigger_copy_place_uri_and_embed,
-    LAST_DECISION_SUMMARY,
+    format_hmc_stream_summary, hmc_range_summary_from_federation,
+    hmc_range_summary_from_world_receipt, is_inspector_open, last_copied_place_pair,
+    set_inspector_tab, trigger_copy_place_uri_and_embed, LAST_DECISION_SUMMARY,
 };
 use super::{DEFAULT_UNSTREAMED_HMC_SUMMARY, EVENT_DECISION_PROPOSE, INSPECTOR_ROOT_ID};
 use std::cell::Cell;
@@ -70,6 +69,9 @@ pub(super) fn try_clipboard_write(text: &str) {
 }
 
 fn resolve_live_hmc_range_summary(slug: &str) -> String {
+    if let Some(live_fed) = hmc_range_summary_from_federation(slug) {
+        return live_fed;
+    }
     if let Some(window) = web_sys::window() {
         if let Ok(world_js) = js_sys::Reflect::get(&window, &"__webizenNativeWorld".into()) {
             if !world_js.is_undefined() && !world_js.is_null() {

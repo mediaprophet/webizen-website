@@ -1,15 +1,18 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+
+use etalon_sim::SubmersionState;
 
 use super::super::character::CharacterPoseState;
 use super::super::ocs_frames::select_regime_with_hysteresis;
-#[cfg(not(test))]
+#[cfg(target_arch = "wasm32")]
 use super::super::ocs_frames::ScaleRegime;
 use super::core::LocomotionCore;
 use super::math::fly_speed_mps;
 use super::terrain::{active_walk_bounds_and_height, creek_wade_factor, slope_speed_factor};
 use super::types::{
-    wrap_yaw_pi, ExplorerPosture, MovementMode, CROUCH_EYE_HEIGHT_M, CROUCH_SPEED_MULT,
-    EYE_HEIGHT_M, GRAVITY_MPS2, KEY_LOOK_RAD_PER_S, SIT_EYE_HEIGHT_M, WALK_BASE_MPS,
+    wrap_yaw_pi, ExplorerPosture, MovementMode, CATCHMENT_WATER_LEVEL_M, CROUCH_EYE_HEIGHT_M,
+    CROUCH_SPEED_MULT, EYE_HEIGHT_M, GRAVITY_MPS2, KEY_LOOK_RAD_PER_S, LOCOMOTION_FIXED_DT_S,
+    LOCOMOTION_MAX_SUBSTEPS, SIT_EYE_HEIGHT_M, WALKABLE_CLIFF_BLOCK_DEG, WALK_BASE_MPS,
     WALK_SPRINT_MPS,
 };
 
@@ -32,32 +35,13 @@ impl LocomotionCore {
             return false;
         }
         match key {
-            "w" | "W" | "KeyW" => {
-                self.keys_forward = true;
-                self.walk_goal = None;
-                if self.posture == ExplorerPosture::Sitting {
-                    self.posture = ExplorerPosture::Standing;
+            "w" | "W" | "KeyW" | "s" | "S" | "KeyS" | "a" | "A" | "KeyA" | "d" | "D" | "KeyD" => {
+                match key {
+                    "w" | "W" | "KeyW" => self.keys_forward = true,
+                    "s" | "S" | "KeyS" => self.keys_back = true,
+                    "a" | "A" | "KeyA" => self.keys_left = true,
+                    _ => self.keys_right = true,
                 }
-                true
-            }
-            "s" | "S" | "KeyS" => {
-                self.keys_back = true;
-                self.walk_goal = None;
-                if self.posture == ExplorerPosture::Sitting {
-                    self.posture = ExplorerPosture::Standing;
-                }
-                true
-            }
-            "a" | "A" | "KeyA" => {
-                self.keys_left = true;
-                self.walk_goal = None;
-                if self.posture == ExplorerPosture::Sitting {
-                    self.posture = ExplorerPosture::Standing;
-                }
-                true
-            }
-            "d" | "D" | "KeyD" => {
-                self.keys_right = true;
                 self.walk_goal = None;
                 if self.posture == ExplorerPosture::Sitting {
                     self.posture = ExplorerPosture::Standing;
@@ -71,15 +55,11 @@ impl LocomotionCore {
                 }
                 true
             }
-            "q" | "Q" | "KeyQ" => {
-                if self.mode == MovementMode::FlyGlide {
-                    self.keys_down = true;
-                    true
-                } else {
-                    false
-                }
+            "q" | "Q" | "KeyQ" if self.mode == MovementMode::FlyGlide => {
+                self.keys_down = true;
+                true
             }
-            "c" | "C" | "KeyC" => {
+            "c" | "C" | "KeyC" | "Control" | "ControlLeft" | "ControlRight" => {
                 if self.mode == MovementMode::FlyGlide {
                     self.keys_down = true;
                     true
@@ -90,24 +70,9 @@ impl LocomotionCore {
                     false
                 }
             }
-            "Control" | "ControlLeft" | "ControlRight" => {
-                if self.mode == MovementMode::FlyGlide {
-                    self.keys_down = true;
-                    true
-                } else if self.mode == MovementMode::WalkExplore {
-                    self.toggle_crouch();
-                    true
-                } else {
-                    false
-                }
-            }
-            "x" | "X" | "KeyX" => {
-                if self.mode == MovementMode::WalkExplore {
-                    self.toggle_sit();
-                    true
-                } else {
-                    false
-                }
+            "x" | "X" | "KeyX" if self.mode == MovementMode::WalkExplore => {
+                self.toggle_sit();
+                true
             }
             "Shift" | "ShiftLeft" | "ShiftRight" => {
                 self.keys_sprint = true;
@@ -116,107 +81,68 @@ impl LocomotionCore {
                 }
                 true
             }
-            "j" | "J" | "KeyJ" | "ArrowLeft" => {
-                self.look_left = true;
-                true
-            }
-            "l" | "L" | "KeyL" | "ArrowRight" => {
-                self.look_right = true;
-                true
-            }
-            "i" | "I" | "KeyI" | "ArrowUp" => {
-                self.look_up = true;
-                true
-            }
-            "k" | "K" | "KeyK" | "ArrowDown" => {
-                self.look_down = true;
-                true
-            }
+            "j" | "J" | "KeyJ" | "ArrowLeft" => { self.look_left = true; true }
+            "l" | "L" | "KeyL" | "ArrowRight" => { self.look_right = true; true }
+            "i" | "I" | "KeyI" | "ArrowUp" => { self.look_up = true; true }
+            "k" | "K" | "KeyK" | "ArrowDown" => { self.look_down = true; true }
             _ => false,
         }
     }
 
     pub fn keyup(&mut self, key: &str) -> bool {
-        let mut used = false;
-        match key {
-            "w" | "W" | "KeyW" => {
-                self.keys_forward = false;
-                used = true;
-            }
-            "s" | "S" | "KeyS" => {
-                self.keys_back = false;
-                used = true;
-            }
-            "a" | "A" | "KeyA" => {
-                self.keys_left = false;
-                used = true;
-            }
-            "d" | "D" | "KeyD" => {
-                self.keys_right = false;
-                used = true;
-            }
-            " " | "Space" | "Spacebar" => {
-                self.keys_up = false;
-                used = true;
-            }
-            "q" | "Q" | "KeyQ" => {
-                self.keys_down = false;
-                used = self.mode == MovementMode::FlyGlide;
-            }
+        let used = match key {
+            "w" | "W" | "KeyW" => { self.keys_forward = false; true }
+            "s" | "S" | "KeyS" => { self.keys_back = false; true }
+            "a" | "A" | "KeyA" => { self.keys_left = false; true }
+            "d" | "D" | "KeyD" => { self.keys_right = false; true }
+            " " | "Space" | "Spacebar" => { self.keys_up = false; true }
+            "q" | "Q" | "KeyQ" => { self.keys_down = false; self.mode == MovementMode::FlyGlide }
             "c" | "C" | "KeyC" | "Control" | "ControlLeft" | "ControlRight" => {
                 self.keys_down = false;
-                used = matches!(self.mode, MovementMode::FlyGlide | MovementMode::WalkExplore);
+                matches!(self.mode, MovementMode::FlyGlide | MovementMode::WalkExplore)
             }
-            "Shift" | "ShiftLeft" | "ShiftRight" => {
-                self.keys_sprint = false;
-                used = true;
-            }
-            "j" | "J" | "KeyJ" | "ArrowLeft" => {
-                self.look_left = false;
-                used = true;
-            }
-            "l" | "L" | "KeyL" | "ArrowRight" => {
-                self.look_right = false;
-                used = true;
-            }
-            "i" | "I" | "KeyI" | "ArrowUp" => {
-                self.look_up = false;
-                used = true;
-            }
-            "k" | "K" | "KeyK" | "ArrowDown" => {
-                self.look_down = false;
-                used = true;
-            }
-            _ => {}
-        }
+            "Shift" | "ShiftLeft" | "ShiftRight" => { self.keys_sprint = false; true }
+            "j" | "J" | "KeyJ" | "ArrowLeft" => { self.look_left = false; true }
+            "l" | "L" | "KeyL" | "ArrowRight" => { self.look_right = false; true }
+            "i" | "I" | "KeyI" | "ArrowUp" => { self.look_up = false; true }
+            "k" | "K" | "KeyK" | "ArrowDown" => { self.look_down = false; true }
+            _ => false,
+        };
         used && !matches!(self.mode, MovementMode::ObserveOrbit | MovementMode::DriveVehicle)
     }
 
     pub fn step(&mut self, dt_s: f64, reduced: bool) {
-        let dt = if dt_s.is_finite() {
-            dt_s.clamp(0.0, 0.05)
-        } else {
-            return;
-        };
-        if dt <= 0.0
+        if !dt_s.is_finite() || dt_s <= 0.0
             || matches!(self.mode, MovementMode::ObserveOrbit | MovementMode::DriveVehicle)
         {
             return;
         }
+        let clamped_look_dt = dt_s.clamp(0.0, 0.0625);
         let yaw_dt =
             if self.look_right { 1.0 } else { 0.0 } - if self.look_left { 1.0 } else { 0.0 };
         let pitch_dt =
             if self.look_down { 1.0 } else { 0.0 } - if self.look_up { 1.0 } else { 0.0 };
         if yaw_dt != 0.0 || pitch_dt != 0.0 {
             let lim = self.pitch_limit();
-            self.yaw = wrap_yaw_pi(self.yaw - (yaw_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32));
-            self.pitch = (self.pitch + (pitch_dt as f32) * KEY_LOOK_RAD_PER_S * (dt as f32))
+            self.yaw = wrap_yaw_pi(
+                self.yaw - (yaw_dt as f32) * KEY_LOOK_RAD_PER_S * (clamped_look_dt as f32),
+            );
+            self.pitch = (self.pitch
+                + (pitch_dt as f32) * KEY_LOOK_RAD_PER_S * (clamped_look_dt as f32))
                 .clamp(-lim, lim);
         }
 
         match self.mode {
-            MovementMode::WalkExplore => self.step_walk(dt, reduced),
-            MovementMode::FlyGlide => self.step_fly(dt),
+            MovementMode::WalkExplore => {
+                // Deterministic 64 Hz fixed-timestep accumulator clamped to <= 4 substeps/frame (`REQ-SIM-01`).
+                self.physics_accum.max_substeps = LOCOMOTION_MAX_SUBSTEPS;
+                let substeps = self.physics_accum.advance(dt_s);
+                self.last_substeps = substeps;
+                for _ in 0..substeps {
+                    self.step_walk_substep(LOCOMOTION_FIXED_DT_S, reduced);
+                }
+            }
+            MovementMode::FlyGlide => self.step_fly(clamped_look_dt),
             MovementMode::ObserveOrbit | MovementMode::DriveVehicle => {}
         }
         self.regime = select_regime_with_hysteresis(self.regime, self.altitude_m());
@@ -241,12 +167,11 @@ impl LocomotionCore {
         (strafe, fwd)
     }
 
-    fn step_walk(&mut self, dt: f64, reduced: bool) {
+    fn step_walk_substep(&mut self, dt: f64, reduced: bool) {
         let (strafe, fwd) = self.planar_input();
         let (dir_x, dir_z) = if strafe.abs() > 1e-4 || fwd.abs() > 1e-4 {
             let sin_y = (self.yaw as f64).sin();
             let cos_y = (self.yaw as f64).cos();
-            // Camera forward XZ = [-sin(yaw), -cos(yaw)], right XZ = [cos(yaw), -sin(yaw)].
             let dx = cos_y * strafe - sin_y * fwd;
             let dz = -sin_y * strafe - cos_y * fwd;
             (dx, dz)
@@ -291,29 +216,73 @@ impl LocomotionCore {
         let probe_z = (self.pos[2] + dir_z * speed * dt).clamp(min_z, max_z);
         let (h1, _, _, _, _) = active_walk_bounds_and_height(probe_x, probe_z);
         let horiz = (probe_x - self.pos[0]).hypot(probe_z - self.pos[2]);
+        let rise_m = h1 - h0;
         let slope_deg = if horiz > 1e-4 {
-            ((h1 - h0).abs() / horiz).atan().to_degrees()
+            (rise_m.abs() / horiz).atan().to_degrees()
         } else {
             0.0
         };
         self.last_slope_deg = slope_deg;
-        // Apply creek wade slowdown only on the low woodland catchment (y < 4 m), not on GIS tablelands (y > 20 m)
+
+        // Enforce > 42° cliff blocking for uphill ascent (`REQ-SIM-01`).
+        let slope_mult = if rise_m > 0.0 && slope_deg > WALKABLE_CLIFF_BLOCK_DEG {
+            0.0
+        } else {
+            slope_speed_factor(slope_deg)
+        };
+
+        // Wading & water buoyancy depth tracking (`REQ-SIM-01`).
+        let water_depth = if h0 < 4.0 {
+            (CATCHMENT_WATER_LEVEL_M - self.pos[1]).max(0.0)
+        } else {
+            0.0
+        };
+        self.water_depth_m = water_depth;
+        self.submersion = if water_depth <= 0.05 {
+            SubmersionState::Dry
+        } else if water_depth < 0.75 {
+            SubmersionState::Wading
+        } else {
+            SubmersionState::Swimming
+        };
         let wade = if h0 < 4.0 { creek_wade_factor(h0) } else { 1.0 };
-        let factor = slope_speed_factor(slope_deg) * wade;
+        let factor = slope_mult * wade;
 
         let prev_x = self.pos[0];
         let prev_z = self.pos[2];
         let cand_x = (self.pos[0] + dir_x * speed * factor * dt).clamp(min_x, max_x);
         let cand_z = (self.pos[2] + dir_z * speed * factor * dt).clamp(min_z, max_z);
-        #[cfg(not(test))]
+
+        #[cfg(target_arch = "wasm32")]
         let ([next_x, next_z], supported_deck_y) = if self.regime == ScaleRegime::LocalEnu {
-            super::super::hmc_physics::resolve_walker_obb_and_deck([cand_x, cand_z], 0.35, h0)
+            let (hmc_xz, deck) =
+                super::super::hmc_physics::resolve_walker_obb_and_deck([cand_x, cand_z], 0.35, h0);
+            let vx = (hmc_xz[0] - prev_x) / dt.max(1e-5);
+            let vz = (hmc_xz[1] - prev_z) / dt.max(1e-5);
+            let (bvh_pos, _, _, stepped) =
+                super::super::play::physics::with_world_physics_mut(|phys| {
+                    phys.resolve_body_slide_3d(
+                        [hmc_xz[0], self.pos[1], hmc_xz[1]],
+                        [vx, vz],
+                        0.36,
+                        1.76,
+                        0.36,
+                        &[],
+                    )
+                });
+            let deck_out = if stepped {
+                Some(deck.map(|d| d.max(bvh_pos[1])).unwrap_or(bvh_pos[1]))
+            } else {
+                deck
+            };
+            ([bvh_pos[0], bvh_pos[2]], deck_out)
         } else {
             ([cand_x, cand_z], None)
         };
-        #[cfg(test)]
+        #[cfg(not(target_arch = "wasm32"))]
         let ([next_x, next_z], supported_deck_y): ([f64; 2], Option<f64>) =
             ([cand_x, cand_z], None);
+
         self.pos[0] = next_x.clamp(min_x, max_x);
         self.pos[2] = next_z.clamp(min_z, max_z);
         self.last_speed_mps = if dt > 1e-5 {
@@ -336,6 +305,10 @@ impl LocomotionCore {
                 self.vel_y = 0.0;
                 self.grounded = true;
             }
+        } else if self.submersion == SubmersionState::Swimming {
+            // Archimedes buoyancy lifts smoothly in deep water without submerging the camera.
+            let float_y = (CATCHMENT_WATER_LEVEL_M - 0.95).max(ground_y);
+            self.pos[1] += (float_y - self.pos[1]) * (1.0 - (-dt * 8.0).exp());
         } else {
             self.pos[1] = ground_y;
         }
@@ -353,7 +326,6 @@ impl LocomotionCore {
             self.eye_y += (target_eye - self.eye_y) * damp;
         }
 
-        // Evaluate deterministic 28-joint `SKL2` pose & 2-bone terrain foot IK (`character.rs`).
         let right_x = (self.yaw as f64).cos();
         let right_z = -(self.yaw as f64).sin();
         let (mut gl, ..) = active_walk_bounds_and_height(
@@ -406,7 +378,7 @@ impl LocomotionCore {
         let key_vert =
             if self.keys_up { 1.0 } else { 0.0 } - if self.keys_down { 1.0 } else { 0.0 };
         let pitch_glide = -(self.pitch as f64).sin() * fwd * 0.65;
-        let mut dir_y = key_vert + pitch_glide;
+        let dir_y = key_vert + pitch_glide;
 
         let len3 = (dir_x * dir_x + dir_y * dir_y + dir_z * dir_z).sqrt();
         let (vx, vy, vz) = if len3 > 1.0 {
@@ -414,7 +386,6 @@ impl LocomotionCore {
         } else {
             (dir_x, dir_y, dir_z)
         };
-        let _ = &mut dir_y;
 
         let ground = self.ground_y();
         let alt = (self.pos[1] - ground).max(0.0);

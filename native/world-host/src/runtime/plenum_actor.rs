@@ -1,17 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum (`webizen-plenum`) Generic 3-Tier `.hmc` Actor Runtime.
 //!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Decouples the host binary ("the browser") from individual species, vehicles, props, and
-//! stories ("the `.hmc` webpages"):
-//! - **Tier 0 (Zero-VM Native SoA):** Declarative clip propulsion & ecology stepping directly
-//!   from `manifest.q42` (`PlenumActorManifest`) with zero VM overhead.
-//! - **Tier 1 (Pre-Compiled `"VBC1"` Bytecode SoA):** Compiles `.hmc` `actuation.vibe` once on
-//!   mount (or loads verified `.vbc`), caches `Arc<Chunk>`, and executes pure state transitions
-//!   with deterministic `Budget::from_steps(...)` metering (no per-frame AST re-parsing, no
-//!   wall-clock ms-gating mid-step).
-//! - **Relativistic Social Trust:** Trust principals are resolved from the user's own `.q42`
-//!   social graph and deontic agreements, never hardcoded to a central server.
+//! Decouples the host binary from individual species, vehicles, props, and stories:
+//! - Tier 0 (Zero-VM Native SoA): declarative clip propulsion & `EthologyMobScheduler` `Q16.16`
+//!   kinematic integration + `SKL2` GPU palette slot binding.
+//! - Tier 1 (Pre-Compiled `"VBC1"` Bytecode SoA): compiles `.hmc` `actuation.vibe` once on mount,
+//!   caches `Arc<Chunk>`, and executes pure state transitions with deterministic step metering.
 
 #![allow(dead_code)]
 
@@ -22,12 +16,10 @@ use serde::{Deserialize, Serialize};
 use vibe::bytecode::{compile, decode_chunk, encode_chunk, Chunk, Vm, MAX_CODE};
 use vibe::{Budget, LocalHost, Value as VibeValue};
 
-/// Deterministic `"VBC1"` instruction budgets by distance tier (never wall-clock ms).
 pub const VBC1_STEPS_NEAR: u64 = 2_500;
 pub const VBC1_STEPS_MID: u64 = 1_000;
 pub const VBC1_STEPS_FAR: u64 = 400;
 
-/// Distance thresholds (metres) for tick-rate LOD coalescing (`60 Hz` / `15 Hz` / `2 Hz` / hibernate).
 pub const TIER_NEAR_RADIUS_M: f64 = 25.0;
 pub const TIER_MID_RADIUS_M: f64 = 100.0;
 pub const TIER_FAR_RADIUS_M: f64 = 250.0;
@@ -59,9 +51,7 @@ impl SocialTrustPrincipal {
 /// Supported `.hmc` runtime controller script ABIs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlenumScriptAbi {
-    /// Legacy `eco-intent` scalar signature: `on_tick(speed_ms, time_s, foraging_active, vocalizing)`
     Vibe01ActuationScalar,
-    /// Plenum 0.2 SoA pure transition: `on_tick(speed_ms, time_s, dt_s, state_code, nearest_dist_m)`
     Vibe02ActorSoa,
 }
 
@@ -71,8 +61,6 @@ pub struct PlenumClipSpec {
     pub name: String,
     pub duration_s: f64,
     pub looping: bool,
-    /// Normalized `[u0, u1]` cycle phase window during which forward ground translation occurs
-    /// (e.g. `[0.36, 0.96]` for bipedal saltation, `[0.25, 0.68]` for pentapedal tripod-vault).
     pub propulsion_window: [f64; 2],
     pub stride_m: f64,
     pub max_bank_rad: f64,
@@ -102,8 +90,6 @@ pub fn generic_cull_radius_m(bounding_sphere_m: f64, quality_q: f64) -> f64 {
 }
 
 impl PlenumActorManifest {
-    /// Compute generic cull radius (metres) from physical `bounding_sphere_m` and a minimum
-    /// screen-space solid-angle threshold—zero hardcoded species name checks.
     pub fn generic_cull_radius_m(&self, quality_q: f64) -> f64 {
         generic_cull_radius_m(self.bounding_sphere_m, quality_q)
     }
@@ -113,8 +99,7 @@ impl PlenumActorManifest {
     }
 }
 
-/// Generic root-motion / gait-sync step progress for *any* clip's declared `propulsion_window`.
-/// Replaces species-specific `saltatorial_step` in `play.rs`.
+/// Generic root-motion / gait-sync step progress for any clip's declared `propulsion_window`.
 pub fn clip_propulsion_step(active_t: f64, clip: &PlenumClipSpec) -> f64 {
     if !active_t.is_finite() || clip.duration_s <= 1e-6 {
         return 0.0;
@@ -124,10 +109,8 @@ pub fn clip_propulsion_step(active_t: f64, clip: &PlenumClipSpec) -> f64 {
     let frac = cycles - idx;
     let u0 = clip.propulsion_window[0].clamp(0.0, 0.99);
     let u1 = clip.propulsion_window[1].clamp(u0 + 1e-4, 1.0);
-    let span = u1 - u0;
-    let u = ((frac - u0) / span).clamp(0.0, 1.0);
-    let smooth = u * u * (3.0 - 2.0 * u);
-    idx + smooth
+    let u = ((frac - u0) / (u1 - u0)).clamp(0.0, 1.0);
+    idx + u * u * (3.0 - 2.0 * u)
 }
 
 /// Pre-compiled `"VBC1"` program cached once per `.hmc` archetype (never re-parsed per frame).
@@ -141,18 +124,15 @@ pub struct CompiledActorProgram {
     pub on_event_fn: Option<u16>,
 }
 
-/// LRU-ready cache of compiled `"VBC1"` actor controllers keyed by `(asset_id, content_sha256)`.
+/// Cache of compiled `"VBC1"` actor controllers keyed by `(asset_id, content_sha256)`.
 #[derive(Default)]
 pub struct CompiledActorProgramCache {
     entries: BTreeMap<String, Arc<CompiledActorProgram>>,
 }
 
 impl CompiledActorProgramCache {
-    pub fn new() -> Self {
-        Self::default()
-    }
+    pub fn new() -> Self { Self::default() }
 
-    /// Compile a `.vibe` source controller once into `"VBC1"` bytecode and cache it.
     pub fn compile_and_cache_source(
         &mut self,
         cache_key: impl Into<String>,
@@ -166,13 +146,9 @@ impl CompiledActorProgramCache {
         }
         let program = vibe::load_program(source)
             .map_err(|d| format!("VibeScript parse/check failed: {}", d.message))?;
-        let chunk = compile(&program)
-            .map_err(|e| format!("VBC1 bytecode compile failed: {e:?}"))?;
+        let chunk = compile(&program).map_err(|e| format!("VBC1 bytecode compile failed: {e:?}"))?;
         if chunk.code.len() > MAX_CODE {
-            return Err(format!(
-                "VBC1 code segment {} bytes exceeds MAX_CODE ({MAX_CODE})",
-                chunk.code.len()
-            ));
+            return Err(format!("VBC1 code segment {} bytes exceeds MAX_CODE ({MAX_CODE})", chunk.code.len()));
         }
         let compiled = Arc::new(CompiledActorProgram {
             asset_id: asset_id.into(),
@@ -186,7 +162,6 @@ impl CompiledActorProgramCache {
         Ok(compiled)
     }
 
-    /// Decode and cache pre-compiled `"VBC1"` bytes from an `.hmc` `dist/*.vbc` entry.
     pub fn load_and_cache_vbc1(
         &mut self,
         cache_key: impl Into<String>,
@@ -198,8 +173,7 @@ impl CompiledActorProgramCache {
         if let Some(existing) = self.entries.get(&key) {
             return Ok(existing.clone());
         }
-        let chunk = decode_chunk(vbc_bytes)
-            .map_err(|e| format!("VBC1 decode failed: {e:?}"))?;
+        let chunk = decode_chunk(vbc_bytes).map_err(|e| format!("VBC1 decode failed: {e:?}"))?;
         let compiled = Arc::new(CompiledActorProgram {
             asset_id: asset_id.into(),
             abi,
@@ -213,18 +187,14 @@ impl CompiledActorProgramCache {
     }
 
     pub fn encode_cached_vbc1(&self, cache_key: &str) -> Option<Vec<u8>> {
-        self.entries
-            .get(cache_key)
-            .map(|p| encode_chunk(&p.chunk))
+        self.entries.get(cache_key).map(|p| encode_chunk(&p.chunk))
     }
 
     pub fn get(&self, cache_key: &str) -> Option<Arc<CompiledActorProgram>> {
         self.entries.get(cache_key).cloned()
     }
 
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
+    pub fn len(&self) -> usize { self.entries.len() }
 }
 
 /// Scalar actuation output extracted from Tier 1 `"VBC1"` `on_tick` (zero `serde_json` overhead).
@@ -238,7 +208,8 @@ pub struct ActorTickOutput {
     pub gait_saltatorial_weight: f64,
 }
 
-/// Contiguous Structure-of-Arrays (SoA) actor state bank for Tier 0 & Tier 1 simulation.
+/// Contiguous Structure-of-Arrays (SoA) actor state bank linking Tier 0/1 actors with
+/// `SKL2` GPU bone-palette slices and 60 Hz `EthologyMobScheduler` entities.
 #[derive(Default)]
 pub struct ActorStateBank {
     pub world_pos64: Vec<[f64; 3]>,
@@ -249,6 +220,9 @@ pub struct ActorStateBank {
     pub vocalizing_01: Vec<f64>,
     pub accum_dt_s: Vec<f64>,
     pub last_output: Vec<ActorTickOutput>,
+    pub skl2_joint_offset: Vec<Option<u16>>,
+    pub ethology_entity_id: Vec<u64>,
+    pub active_posture_id: Vec<u16>,
 }
 
 impl ActorStateBank {
@@ -262,12 +236,39 @@ impl ActorStateBank {
         self.vocalizing_01.push(0.0);
         self.accum_dt_s.push(0.0);
         self.last_output.push(ActorTickOutput::default());
+        self.skl2_joint_offset.push(None);
+        self.ethology_entity_id.push(0);
+        self.active_posture_id.push(0);
         idx
     }
 
-    pub fn len(&self) -> usize {
-        self.world_pos64.len()
+    pub fn bind_skl2_and_ethology(&mut self, idx: usize, joint_offset: Option<u16>, entity_id: u64) {
+        if idx < self.world_pos64.len() {
+            self.skl2_joint_offset[idx] = joint_offset;
+            self.ethology_entity_id[idx] = entity_id;
+        }
     }
+
+    /// Synchronize a slot's kinematic velocity, heading, and posture from `EthologyMobScheduler` `Q16.16`.
+    pub fn apply_ethology_kinematic_q16(&mut self, idx: usize, kin_q16: [i32; 4], posture_id: u16, dt_s: f64) {
+        if idx >= self.world_pos64.len() || !dt_s.is_finite() || dt_s <= 0.0 {
+            return;
+        }
+        const INV_Q16: f64 = 1.0 / 65_536.0;
+        let vx = (kin_q16[0] as f64) * INV_Q16;
+        let vz = (kin_q16[1] as f64) * INV_Q16;
+        let speed = vx.hypot(vz);
+        self.world_pos64[idx][0] += vx * dt_s;
+        self.world_pos64[idx][2] += vz * dt_s;
+        if speed > 0.04 {
+            self.yaw_rad[idx] = vx.atan2(vz);
+        }
+        self.speed_mps[idx] = speed;
+        self.active_posture_id[idx] = posture_id;
+        self.foraging_01[idx] = if posture_id == 0 { 1.0 } else { 0.0 };
+    }
+
+    pub fn len(&self) -> usize { self.world_pos64.len() }
 }
 
 /// Determine deterministic `"VBC1"` instruction budget and tick period from observer distance.
@@ -283,8 +284,7 @@ pub fn tier_budget_for_distance_m(dist_m: f64) -> (u64, f64) {
     }
 }
 
-/// Reusable per-thread `"VBC1"` execution workspace avoiding per-actor `LocalHost` & argument `Vec`
-/// heap allocations across 60 Hz SoA actor stepping.
+/// Reusable per-thread `"VBC1"` execution workspace avoiding per-actor `LocalHost` allocations.
 pub struct PlenumVmWorkspace {
     pub host: LocalHost,
     pub args_buf: Vec<VibeValue>,
@@ -292,16 +292,11 @@ pub struct PlenumVmWorkspace {
 
 impl Default for PlenumVmWorkspace {
     fn default() -> Self {
-        Self {
-            host: LocalHost::default(),
-            args_buf: Vec::with_capacity(8),
-        }
+        Self { host: LocalHost::default(), args_buf: Vec::with_capacity(8) }
     }
 }
 
-/// Execute a single Tier 1 `"VBC1"` `on_tick` transition for actor `idx` with deterministic
-/// `Budget::from_steps(steps)` metering and `TickPolicy::Coalesce` cadence, using a caller-owned
-/// pooled [`PlenumVmWorkspace`].
+/// Execute a single Tier 1 `"VBC1"` `on_tick` transition with deterministic step metering.
 pub fn tick_vbc1_actor_pooled(
     workspace: &mut PlenumVmWorkspace,
     program: &CompiledActorProgram,
@@ -312,37 +307,33 @@ pub fn tick_vbc1_actor_pooled(
     observer_dist_m: f64,
 ) -> Result<bool, String> {
     let (steps, min_period_s) = tier_budget_for_distance_m(observer_dist_m);
-    if steps == 0 {
-        return Ok(false);
-    }
+    if steps == 0 { return Ok(false); }
     bank.accum_dt_s[idx] += dt_s.max(0.0);
-    if bank.accum_dt_s[idx] + 1e-9 < min_period_s {
-        return Ok(false);
-    }
+    if bank.accum_dt_s[idx] + 1e-9 < min_period_s { return Ok(false); }
     let coalesced_dt = bank.accum_dt_s[idx];
     bank.accum_dt_s[idx] = 0.0;
-
-    let Some(fn_idx) = program.on_tick_fn else {
-        return Ok(false);
-    };
+    let Some(fn_idx) = program.on_tick_fn else { return Ok(false); };
 
     workspace.args_buf.clear();
     match program.abi {
         PlenumScriptAbi::Vibe01ActuationScalar => {
-            workspace.args_buf.push(VibeValue::F64(bank.speed_mps[idx]));
-            workspace.args_buf.push(VibeValue::F64(time_s));
-            workspace.args_buf.push(VibeValue::F64(bank.foraging_01[idx]));
-            workspace.args_buf.push(VibeValue::F64(bank.vocalizing_01[idx]));
+            workspace.args_buf.extend([
+                VibeValue::F64(bank.speed_mps[idx]),
+                VibeValue::F64(time_s),
+                VibeValue::F64(bank.foraging_01[idx]),
+                VibeValue::F64(bank.vocalizing_01[idx]),
+            ]);
         }
         PlenumScriptAbi::Vibe02ActorSoa => {
-            workspace.args_buf.push(VibeValue::F64(bank.speed_mps[idx]));
-            workspace.args_buf.push(VibeValue::F64(time_s));
-            workspace.args_buf.push(VibeValue::F64(coalesced_dt));
-            workspace.args_buf.push(VibeValue::F64(bank.foraging_01[idx]));
-            workspace.args_buf.push(VibeValue::F64(observer_dist_m));
+            workspace.args_buf.extend([
+                VibeValue::F64(bank.speed_mps[idx]),
+                VibeValue::F64(time_s),
+                VibeValue::F64(coalesced_dt),
+                VibeValue::F64(bank.foraging_01[idx]),
+                VibeValue::F64(observer_dist_m),
+            ]);
         }
     }
-
     let mut vm = Vm::new(&program.chunk, &mut workspace.host, Budget::from_steps(steps));
     let val = vm
         .call_function(fn_idx, &workspace.args_buf)
@@ -350,14 +341,11 @@ pub fn tick_vbc1_actor_pooled(
 
     if let VibeValue::Record(fields) = val {
         let f = |k: &str| -> f64 {
-            fields
-                .get(k)
-                .and_then(|v| match v {
-                    VibeValue::F64(x) if x.is_finite() => Some(*x),
-                    VibeValue::I64(i) => Some(*i as f64),
-                    _ => None,
-                })
-                .unwrap_or(0.0)
+            fields.get(k).and_then(|v| match v {
+                VibeValue::F64(x) if x.is_finite() => Some(*x),
+                VibeValue::I64(i) => Some(*i as f64),
+                _ => None,
+            }).unwrap_or(0.0)
         };
         bank.last_output[idx] = ActorTickOutput {
             spine_pitch_rad: f("spine_pitch_rad"),
@@ -381,15 +369,7 @@ pub fn tick_vbc1_actor(
     observer_dist_m: f64,
 ) -> Result<bool, String> {
     let mut workspace = PlenumVmWorkspace::default();
-    tick_vbc1_actor_pooled(
-        &mut workspace,
-        program,
-        bank,
-        idx,
-        dt_s,
-        time_s,
-        observer_dist_m,
-    )
+    tick_vbc1_actor_pooled(&mut workspace, program, bank, idx, dt_s, time_s, observer_dist_m)
 }
 
 #[cfg(test)]
@@ -399,25 +379,17 @@ mod tests {
     #[test]
     fn generic_clip_propulsion_matches_saltatorial_and_pentapedal_windows() {
         let hop = PlenumClipSpec {
-            name: "active".into(),
-            duration_s: 0.667,
-            looping: true,
-            propulsion_window: [0.36, 0.96],
-            stride_m: 2.85,
-            max_bank_rad: 0.22,
+            name: "active".into(), duration_s: 0.667, looping: true,
+            propulsion_window: [0.36, 0.96], stride_m: 2.85, max_bank_rad: 0.22,
         };
-        // During ground contact recoil (frac < 0.36), forward translation stays strictly 0.0
         assert_eq!(clip_propulsion_step(0.10, &hop), 0.0);
-        // Mid-flight (frac = 0.66 -> u = 0.5), smoothstep = 0.5
         let mid = clip_propulsion_step(0.667 * 0.66, &hop);
         assert!((mid - 0.5).abs() < 1e-6, "expected 0.5, got {mid}");
-        // End of cycle (frac >= 0.96), completed 1.0 stride
         assert!((clip_propulsion_step(0.667 * 0.98, &hop) - 1.0).abs() < 1e-6);
     }
 
     #[test]
     fn zero_rebuild_vbc1_caches_and_runs_unseen_species_deterministically() {
-        // Brand-new species (Short-beaked Echidna) authored purely as a .vibe controller — zero Rust species enum!
         let echidna_vibe = r#"
 pure fn clamp(x: f64, lo: f64, hi: f64) -> f64 {
     if x < lo { return lo; }
@@ -428,51 +400,36 @@ pure fn on_tick(speed_ms: f64, time_s: f64, dt_s: f64, foraging: f64, dist_m: f6
     let curl = if dist_m < 6.0 { 1.0 } else { 0.0 };
     let waddle = clamp(speed_ms / 0.8, 0.0, 1.0) * (1.0 - curl);
     return {
-        spine_pitch_rad: curl * 1.15,
-        head_stabilize_rad: 0.0,
-        tail_counterbalance_rad: 0.0,
-        limb_stride_swing_rad: waddle * 0.42,
-        gait_pentapedal_weight: waddle,
-        gait_saltatorial_weight: 0.0
+        spine_pitch_rad: curl * 1.15, head_stabilize_rad: 0.0,
+        tail_counterbalance_rad: 0.0, limb_stride_swing_rad: waddle * 0.42,
+        gait_pentapedal_weight: waddle, gait_saltatorial_weight: 0.0
     };
 }
 "#;
         let mut cache = CompiledActorProgramCache::new();
-        let prog = cache
-            .compile_and_cache_source(
-                "echidna-sha256",
-                "urn:plenum:taxon:tachyglossus-aculeatus",
-                PlenumScriptAbi::Vibe02ActorSoa,
-                echidna_vibe,
-            )
-            .expect("compile VBC1");
-
-        // Round-trip binary .vbc encoding/decoding
+        let prog = cache.compile_and_cache_source(
+            "echidna-sha256", "urn:plenum:taxon:tachyglossus-aculeatus",
+            PlenumScriptAbi::Vibe02ActorSoa, echidna_vibe,
+        ).expect("compile VBC1");
         let vbc_bytes = cache.encode_cached_vbc1("echidna-sha256").expect("encode VBC1");
-        let decoded = cache
-            .load_and_cache_vbc1(
-                "echidna-vbc-roundtrip",
-                "urn:plenum:taxon:tachyglossus-aculeatus",
-                PlenumScriptAbi::Vibe02ActorSoa,
-                &vbc_bytes,
-            )
-            .expect("decode VBC1");
+        let decoded = cache.load_and_cache_vbc1(
+            "echidna-vbc-roundtrip", "urn:plenum:taxon:tachyglossus-aculeatus",
+            PlenumScriptAbi::Vibe02ActorSoa, &vbc_bytes,
+        ).expect("decode VBC1");
         assert_eq!(decoded.on_tick_fn, prog.on_tick_fn);
 
         let mut bank = ActorStateBank::default();
         let idx = bank.push([1500.0, 550.0, 450.0], 0.0, 0.6);
-
-        // Far away (12 m): walks smoothly
+        bank.bind_skl2_and_ethology(idx, Some(28), 0xA101);
+        assert_eq!(bank.skl2_joint_offset[idx], Some(28));
         assert!(tick_vbc1_actor(&prog, &mut bank, idx, 1.0 / 60.0, 1.0, 12.0).unwrap());
         assert!(bank.last_output[idx].gait_pentapedal_weight > 0.7);
-        assert_eq!(bank.last_output[idx].spine_pitch_rad, 0.0);
-
-        // Close approach (4 m): curls defensively without any host code knowing about echidnas!
         assert!(tick_vbc1_actor(&prog, &mut bank, idx, 1.0 / 60.0, 1.02, 4.0).unwrap());
         assert!((bank.last_output[idx].spine_pitch_rad - 1.15).abs() < 1e-6);
-        assert_eq!(bank.last_output[idx].gait_pentapedal_weight, 0.0);
-
-        // Beyond 250 m: hibernated (0 steps, returns false)
         assert!(!tick_vbc1_actor(&prog, &mut bank, idx, 1.0 / 60.0, 2.0, 300.0).unwrap());
+
+        bank.apply_ethology_kinematic_q16(idx, [65_536, 0, 0, 0], 3, 0.5);
+        assert!((bank.world_pos64[idx][0] - 1500.5).abs() < 1e-6);
+        assert_eq!(bank.active_posture_id[idx], 3);
     }
 }

@@ -50,7 +50,7 @@ pub(super) fn install_compass_scale() -> Result<(), JsValue> {
     ver.set_id("native-hud-ver");
     ver.set_class_name("hud-ver");
     ver.set_attribute("title", "Webizen environment version")?;
-    ver.set_text_content(Some("v0.0.3.4+r7"));
+    ver.set_text_content(Some("v0.0.41.7"));
     pill.append_child(&ver)?;
 
     super::vibe_hud::request_vibe_hud_refresh();

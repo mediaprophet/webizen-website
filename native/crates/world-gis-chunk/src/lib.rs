@@ -1,0 +1,76 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Lazy-loaded Webizen GIS WASM chunk (`webizen_gis_bg.wasm`).
+//!
+//! Compiles `locus-geospatial-codecs` with full `pmtiles-brotli`, `pmtiles-zstd`, and
+//! `lidar-laz` codecs alongside `terrain-erosion-solvers` hydrology without inflating
+//! the initial `webizen_world_bg.wasm` boot core.
+
+#![forbid(unsafe_code)]
+
+pub mod decode;
+
+#[cfg(test)]
+mod tests;
+
+pub use decode::{
+    chunk_capabilities_info, decode_lidar_points_impl, decode_pmtiles_tile_impl,
+    solve_dem_hydrology_impl, DemHydrologyResult, GisChunkCapabilities, LidarDecodeResult,
+    PmTilesDecodeResult, MAX_DEM_CELLS, MAX_LIDAR_POINTS, MAX_PMTILES_TILE_BYTES,
+};
+
+#[cfg(target_arch = "wasm32")]
+mod wasm_api {
+    use super::decode;
+    use serde::Serialize;
+    use wasm_bindgen::prelude::*;
+
+    fn to_js_value<T: Serialize>(value: &T) -> Result<JsValue, JsValue> {
+        let json = serde_json::to_string(value)
+            .map_err(|e| JsValue::from_str(&format!("GIS chunk serialization error: {e}")))?;
+        js_sys::JSON::parse(&json)
+    }
+
+    /// Decode a PMTiles v3 tile at `(z, x, y)` using full Gzip, Brotli, and Zstd support.
+    #[wasm_bindgen]
+    pub fn decode_pmtiles_tile(
+        pmtiles_bytes: &[u8],
+        z: u8,
+        x: u32,
+        y: u32,
+    ) -> Result<JsValue, JsValue> {
+        let res = decode::decode_pmtiles_tile_impl(pmtiles_bytes, z, x, y)
+            .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
+    /// Decode ASPRS LAS 1.1–1.4 or LASzip LAZ point cloud bytes with fail-closed bounds.
+    #[wasm_bindgen]
+    pub fn decode_lidar_points(raw: &[u8]) -> Result<JsValue, JsValue> {
+        let res = decode::decode_lidar_points_impl(raw).map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
+    /// Solve DEM priority-flood conditioning, D8 flow accumulation, and lacustrine lake fill.
+    #[wasm_bindgen]
+    pub fn solve_dem_hydrology(
+        heights_f32: &[f32],
+        width: usize,
+        height: usize,
+        water_floor_m: f32,
+    ) -> Result<JsValue, JsValue> {
+        let res = decode::solve_dem_hydrology_impl(heights_f32, width, height, water_floor_m)
+            .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
+    /// Return static capability metadata for `webizen_gis_bg.wasm`.
+    #[wasm_bindgen]
+    pub fn chunk_capabilities() -> JsValue {
+        to_js_value(&decode::chunk_capabilities_info()).unwrap_or(JsValue::NULL)
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub use wasm_api::{
+    chunk_capabilities, decode_lidar_points, decode_pmtiles_tile, solve_dem_hydrology,
+};

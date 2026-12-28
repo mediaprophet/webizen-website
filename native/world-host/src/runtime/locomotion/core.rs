@@ -1,15 +1,18 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+
+use etalon_sim::{FixedTimestepAccumulator, SubmersionState};
 
 use super::super::character::{AnatomyXRayMode, CameraPerspective, ExplorerCharacter};
 use super::super::ocs_frames::{select_regime_with_hysteresis, ScaleRegime};
 use super::terrain::{active_walk_bounds_and_height, safe_walk_ground_height, terrain_height_at};
 use super::types::{
     wrap_yaw_pi, ExplorerPosture, MovementMode, CREEK_WATER_LEVEL_M, EYE_HEIGHT_M,
-    FIRST_PERSON_WALK_ZOOM, JUMP_IMPULSE_MPS, LOOK_SENSITIVITY, PITCH_LIMIT_FIRST_PERSON,
-    PITCH_LIMIT_WALK, SHOULDER_LATERAL_OFFSET_M, SHOULDER_VERTICAL_DROP_M, THIRD_PERSON_WALK_ZOOM,
+    FIRST_PERSON_WALK_ZOOM, JUMP_IMPULSE_MPS, LOCOMOTION_MAX_SUBSTEPS, LOOK_SENSITIVITY,
+    PITCH_LIMIT_FIRST_PERSON, PITCH_LIMIT_WALK, SHOULDER_LATERAL_OFFSET_M,
+    SHOULDER_VERTICAL_DROP_M, THIRD_PERSON_WALK_ZOOM,
 };
 
-/// Pure-Rust kinematic state for WalkExplore and FlyGlide modes.
+/// Pure-Rust deterministic 64 Hz kinematic state for WalkExplore and FlyGlide modes.
 #[derive(Clone, Debug)]
 pub struct LocomotionCore {
     pub mode: MovementMode,
@@ -47,6 +50,10 @@ pub struct LocomotionCore {
     pub smoothed_cam_target: [f64; 3],
     pub character: ExplorerCharacter,
     pub portrait_framing_applied: bool,
+    pub physics_accum: FixedTimestepAccumulator,
+    pub last_substeps: usize,
+    pub submersion: SubmersionState,
+    pub water_depth_m: f64,
 }
 
 impl Default for LocomotionCore {
@@ -60,6 +67,8 @@ impl LocomotionCore {
         let ground = safe_walk_ground_height(-22.0, 28.0, terrain_height_at(-22.0, 28.0));
         let mut character = ExplorerCharacter::default();
         character.set_perspective(CameraPerspective::FirstPerson);
+        let mut physics_accum = FixedTimestepAccumulator::new();
+        physics_accum.max_substeps = LOCOMOTION_MAX_SUBSTEPS;
         Self {
             mode: MovementMode::ObserveOrbit,
             posture: ExplorerPosture::Standing,
@@ -96,6 +105,10 @@ impl LocomotionCore {
             smoothed_cam_target: [-22.0, ground + EYE_HEIGHT_M, 28.0],
             character,
             portrait_framing_applied: false,
+            physics_accum,
+            last_substeps: 0,
+            submersion: SubmersionState::Dry,
+            water_depth_m: 0.0,
         }
     }
 
@@ -110,7 +123,6 @@ impl LocomotionCore {
         }
     }
 
-    /// Current camera perspective tag (`"first-person"` or `"third-person-chase"`).
     pub const fn perspective_str(&self) -> &'static str {
         if self.third_person {
             "third-person-chase"
@@ -119,12 +131,10 @@ impl LocomotionCore {
         }
     }
 
-    /// Toggle `FirstPerson` <-> `ThirdPersonChase` perspective, updating walk chase zoom.
     pub fn toggle_perspective(&mut self) -> bool {
         self.set_third_person(!self.third_person)
     }
 
-    /// Explicitly set `ThirdPersonChase` (`true`) or `FirstPerson` (`false`).
     pub fn set_third_person(&mut self, third_person: bool) -> bool {
         self.third_person = third_person;
         self.walk_zoom = if third_person {
@@ -140,7 +150,6 @@ impl LocomotionCore {
         self.third_person
     }
 
-    /// Toggle human anatomy X-Ray layer (`Integument` <-> `AnatomyXRay`).
     #[cfg(test)]
     pub fn toggle_anatomy_xray(&mut self) -> bool {
         self.anatomy_xray = !self.anatomy_xray;
@@ -149,7 +158,6 @@ impl LocomotionCore {
         self.anatomy_xray
     }
 
-    /// Explicitly set human anatomy X-Ray active state.
     pub fn set_anatomy_xray(&mut self, active: bool) -> bool {
         self.anatomy_xray = active;
         self.character
@@ -202,7 +210,6 @@ impl LocomotionCore {
             let mut x = (cam_target[0] as f64).clamp(min_x, max_x);
             let mut z = (cam_target[2] as f64).clamp(min_z, max_z);
             if next == MovementMode::WalkExplore && (x - (-22.0)).hypot(z - 28.0) < 3.8 {
-                // Step clear of the Jayco camper footprint into the open clearing beside the Passat
                 x = -25.6;
                 z = 31.4;
             }
@@ -239,9 +246,6 @@ impl LocomotionCore {
         true
     }
 
-    /// Resolve restored `ObserveOrbit` camera `(yaw, pitch, zoom, target)` centered smoothly
-    /// above the explorer's current `(pos[0], ground + 1.5, pos[2])` with `zoom >= 12.0 m`
-    /// and `pitch >= 0.24 rad` (`CAM-09`).
     pub fn take_restored_observer_camera(&mut self) -> (f32, f32, f32, [f32; 3]) {
         let (ground, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
         let target = [
@@ -343,10 +347,6 @@ impl LocomotionCore {
         }
     }
 
-    /// Desired walk camera target in world `f64` ENU:
-    /// - 3rd-person (`third_person == true`): `+0.36 m` right-shoulder lateral offset & `-0.10 m`
-    ///   vertical framing drop so the avatar stands in the left-center third of the viewport.
-    /// - 1st-person (`third_person == false`): exact anatomical mid-eye `[pos.x, eye_y, pos.z]`.
     pub fn desired_walk_target_f64(&self) -> [f64; 3] {
         if self.mode == MovementMode::WalkExplore && self.third_person {
             let right_x = (self.yaw as f64).cos();
@@ -375,6 +375,11 @@ impl LocomotionCore {
     }
 
     pub fn is_wading(&self) -> bool {
-        self.mode == MovementMode::WalkExplore && self.pos[1] <= CREEK_WATER_LEVEL_M
+        self.mode == MovementMode::WalkExplore
+            && (self.pos[1] <= CREEK_WATER_LEVEL_M
+                || matches!(
+                    self.submersion,
+                    SubmersionState::Wading | SubmersionState::Swimming | SubmersionState::Diving
+                ))
     }
 }

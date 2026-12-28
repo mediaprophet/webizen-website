@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! WASM world-grid boot, 8-tile Cotter DEM activation, GPU CDLOD + regional pack streaming,
-//! and calibrated spectral Ring-0 micro-morphology (retiring flat grey `0.52` placeholder blocks).
+//! and calibrated spectral Ring-0 micro-morphology (`SOTA-07`, `ENF-07`).
 
 use super::clipmap::{
     update_world_grid_camera_origin, ACTIVE_TOROIDAL_CLIPMAP, LAZY_MORPHOLOGY_STREAM_IN_FLIGHT,
@@ -12,10 +12,9 @@ use super::gpu_types::{
     WORLD_GRID_SCHEMA, WORLD_GRID_VIBE_URL,
 };
 use super::zone_routing::ZoneRouteTarget;
+use crate::runtime::verified_digest::VerifiedSha256;
 use serde_json::{json, Value};
 
-/// Resolve calibrated spectral albedo RGBA from `CANONICAL_EMF_PROFILES_16` for a Ring-0 archetype,
-/// replacing legacy flat grey placeholder blocks.
 fn spectral_colour_for_archetype(slug: &str) -> [f32; 4] {
     let idx = match slug {
         "river-cut-bank" => 4,
@@ -32,13 +31,10 @@ fn spectral_colour_for_archetype(slug: &str) -> [f32; 4] {
     [rgb[0], rgb[1], rgb[2], 1.0]
 }
 
-/// Mount all 8 `1 km x 1 km` Cotter `.f32` DEM tiles (offline-first from
-/// `/data/ewm/datasets/regional-packs/cotter/world-tiles/`, falling back to `/intenteco/...`),
-/// verifying `< 0.05 m` edge seam delta and registering into `locomotion::register_dem_heightfield_f32`.
-async fn boot_cotter_8_dem_tiles() -> (usize, f32, String) {
+async fn boot_cotter_8_dem_tiles() -> (usize, f32, Option<VerifiedSha256>) {
     let mut loaded = 0usize;
     let mut max_seam = 0.0_f32;
-    let mut digest_concat = Vec::with_capacity(COTTER_8_DEM_TILES.len() * 64);
+    let mut digest_concat = Vec::with_capacity(COTTER_8_DEM_TILES.len() * 32);
     for spec in &COTTER_8_DEM_TILES {
         let expected_bytes = spec.grid_side * spec.grid_side * 4;
         let raw = match super::super::bytes(spec.local_url, expected_bytes).await {
@@ -52,21 +48,16 @@ async fn boot_cotter_8_dem_tiles() -> (usize, f32, String) {
             spec.tile_id, spec.grid_ij, spec.origin_enu_m, spec.spacing_m, spec.grid_side, &raw,
         ) {
             if let Ok(seam) = mount_active_dem_tile(rec) {
-                digest_concat.extend_from_slice(super::super::hash(&raw).as_bytes());
+                digest_concat.extend_from_slice(VerifiedSha256::compute(&raw).as_bytes());
                 loaded += 1;
                 max_seam = max_seam.max(seam);
             }
         }
     }
-    let composite_sha = if digest_concat.is_empty() {
-        String::new()
-    } else {
-        super::super::hash(&digest_concat)
-    };
-    (loaded, max_seam, composite_sha)
+    let composite = (!digest_concat.is_empty()).then(|| VerifiedSha256::compute(&digest_concat));
+    (loaded, max_seam, composite)
 }
 
-/// Stream a regional pack's `.f32` DEM + PMTiles v3 curved vectors + 8-layer splats + hydrology.
 pub(crate) fn stream_regional_pack_for_zone(
     state: &super::super::Shared,
     route: ZoneRouteTarget,
@@ -79,10 +70,10 @@ pub(crate) fn stream_regional_pack_for_zone(
     let s_clone = state.clone();
     wasm_bindgen_futures::spawn_local(async move {
         if route.uses_cotter_local_mosaic {
-            let (loaded, max_seam, sha) = boot_cotter_8_dem_tiles().await;
-            if loaded > 0 {
+            let (loaded, max_seam, sha_opt) = boot_cotter_8_dem_tiles().await;
+            if let (true, Some(sha)) = (loaded > 0, sha_opt) {
                 super::regional_render::mount_cotter_outer_splatted_terrain(
-                    &s_clone, loaded, max_seam, sha,
+                    &s_clone, loaded, max_seam, sha.to_hex(),
                 );
             }
             return;
@@ -91,16 +82,13 @@ pub(crate) fn stream_regional_pack_for_zone(
     });
 }
 
-/// Boot the zero-JSON Computational World Grid ontology (`world-grid-suite.q42`), activate
-/// all 8 Cotter `1 km x 1 km` DEM `.f32` tiles into GPU CDLOD + `locomotion`, and initialize
-/// the GPU-CDLOD-backed clipmap tracker (`SOTA-07`).
 pub(crate) async fn boot_world_grid_runtime(
     state: &super::super::Shared,
 ) -> Result<WorldGridBootReceipt, wasm_bindgen::JsValue> {
     use qualia_core_db::q42::q42_volume::WasmSliceQ42Reader;
 
     let q42_bytes = super::super::bytes(WORLD_GRID_Q42_URL, 2 * 1024 * 1024).await?;
-    let q42_sha256 = super::super::hash(&q42_bytes);
+    let q42_sha256 = VerifiedSha256::compute(&q42_bytes).to_hex();
     let reader = WasmSliceQ42Reader::open(&q42_bytes).map_err(|e| super::super::err(e.to_string()))?;
     let q42_quins = reader
         .collect_all_quins()
@@ -110,13 +98,7 @@ pub(crate) async fn boot_world_grid_runtime(
     let (q42_admitted_to_host, init_cam) = if let Ok(mut w) = state.try_borrow_mut() {
         let ok = w
             .host
-            .admit_q42_slice(
-                &q42_bytes,
-                "world-grid-suite-v1.1",
-                WORLD_GRID_Q42_URL,
-                None,
-                true,
-            )
+            .admit_q42_slice(&q42_bytes, "world-grid-suite-v1.1", WORLD_GRID_Q42_URL, None, true)
             .is_ok();
         let cam = [
             w.camera.target[0] as f64,
@@ -129,7 +111,7 @@ pub(crate) async fn boot_world_grid_runtime(
     };
 
     let vibe_bytes = super::super::bytes(WORLD_GRID_VIBE_URL, 512 * 1024).await?;
-    let vibe_sha256 = super::super::hash(&vibe_bytes);
+    let vibe_sha256 = VerifiedSha256::compute(&vibe_bytes).to_hex();
     let vibe_src = String::from_utf8(vibe_bytes.clone())
         .map_err(|_| super::super::err("environment-resolver.vibe is not valid UTF-8"))?;
     let (probe_scale_near, probe_scale_clipmap) = {
@@ -150,7 +132,6 @@ pub(crate) async fn boot_world_grid_runtime(
         }
     };
 
-    // Record active portal terrain pipeline honestly ("portal_terrain_wgsl" vs "webgl2_splat")
     if let Ok(w) = state.try_borrow() {
         let pipe_js = w.portal.shader_pipeline_receipt();
         let backend = js_sys::JSON::stringify(&pipe_js)
@@ -163,11 +144,13 @@ pub(crate) async fn boot_world_grid_runtime(
         super::geo_cdlod::set_active_terrain_pipeline(pipeline_label);
     }
 
-    // Activate all 8 Cotter 1 km x 1 km .f32 DEM tiles into CDLOD & locomotion heightfield
-    let (cotter_tiles_loaded, cotter_max_seam_m, cotter_sha256) = boot_cotter_8_dem_tiles().await;
-    if cotter_tiles_loaded > 0 && super::regional_render::is_cotter_region_active() {
+    let (cotter_tiles_loaded, cotter_max_seam_m, cotter_sha_opt) = boot_cotter_8_dem_tiles().await;
+    if let (true, Some(cotter_sha)) = (
+        cotter_tiles_loaded > 0 && super::regional_render::is_cotter_region_active(),
+        cotter_sha_opt,
+    ) {
         super::regional_render::mount_cotter_outer_splatted_terrain(
-            state, cotter_tiles_loaded, cotter_max_seam_m, cotter_sha256,
+            state, cotter_tiles_loaded, cotter_max_seam_m, cotter_sha.to_hex(),
         );
     }
 
@@ -213,8 +196,6 @@ pub(crate) async fn boot_world_grid_runtime(
     Ok(receipt)
 }
 
-/// Lazily fetch and upload calibrated Ring-0 `30 cm` `.10d` morphology archetypes requested by
-/// Ring 0 using spectral EMF albedo (zero flat grey `0.52` placeholder blocks).
 pub async fn stream_lazy_requested_morphology_tiles(
     state: &super::super::Shared,
 ) -> Result<usize, wasm_bindgen::JsValue> {
@@ -234,7 +215,7 @@ pub async fn stream_lazy_requested_morphology_tiles(
         if super::super::admission::check(&asset_id, &raw).is_err() {
             continue;
         }
-        let sha256 = super::super::hash(&raw);
+        let sha256 = VerifiedSha256::compute(&raw).to_hex();
         let placements =
             ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow().placements_for_slug(&slug));
         let asset = super::super::Asset {
@@ -248,7 +229,6 @@ pub async fn stream_lazy_requested_morphology_tiles(
             admitted_batch.push((slug, asset, packed));
         }
     }
-
     if admitted_batch.is_empty() {
         return Ok(0);
     }
@@ -267,12 +247,7 @@ pub async fn stream_lazy_requested_morphology_tiles(
         for (slug, asset, packed) in admitted_batch {
             let fresh_placements =
                 ACTIVE_TOROIDAL_CLIPMAP.with(|cell| cell.borrow().placements_for_slug(&slug));
-            if let Some(existing) = world
-                .scene
-                .assets
-                .iter_mut()
-                .find(|existing| existing.id == asset.id)
-            {
+            if let Some(existing) = world.scene.assets.iter_mut().find(|a| a.id == asset.id) {
                 if !fresh_placements.is_empty() {
                     existing.placements = fresh_placements;
                     placements_refreshed = true;
@@ -298,12 +273,8 @@ pub async fn stream_lazy_requested_morphology_tiles(
                         .ok()
                         .and_then(|v| v.as_string())
                         .unwrap_or_default();
-                    if id.is_empty() {
-                        continue;
-                    }
-                    let Ok(bytes_val) = js_sys::Reflect::get(&obj, &"bytes".into()) else {
-                        continue;
-                    };
+                    let Ok(bytes_val) = js_sys::Reflect::get(&obj, &"bytes".into()) else { continue; };
+                    if id.is_empty() { continue; }
                     let bytes = js_sys::Uint8Array::new(&bytes_val).to_vec();
                     let Some((sha256, colour, placements)) = world
                         .scene
@@ -311,9 +282,7 @@ pub async fn stream_lazy_requested_morphology_tiles(
                         .iter()
                         .find(|a| a.id == id)
                         .map(|a| (a.sha256.clone(), a.colour, a.placements.clone()))
-                    else {
-                        continue;
-                    };
+                    else { continue; };
                     if let Err(reason) = tracker.upsert_slot(
                         &mut world.portal, &id, &bytes, &sha256, colour, 0, &placements,
                     ) {
@@ -350,15 +319,11 @@ pub async fn stream_lazy_requested_morphology_tiles(
 
 #[cfg(feature = "qualia-runtime")]
 struct LazyStreamInFlightGuard;
-
 #[cfg(feature = "qualia-runtime")]
 impl Drop for LazyStreamInFlightGuard {
-    fn drop(&mut self) {
-        LAZY_MORPHOLOGY_STREAM_IN_FLIGHT.with(|f| f.set(false));
-    }
+    fn drop(&mut self) { LAZY_MORPHOLOGY_STREAM_IN_FLIGHT.with(|f| f.set(false)); }
 }
 
-/// Live per-frame World Grid tick coupling GPU CDLOD + Ring-0 morphology to `LIVE_PLENUM_WORLD`.
 #[cfg(feature = "qualia-runtime")]
 pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     state: &super::super::Shared,
@@ -367,33 +332,18 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     cam_z: f64,
     altitude_m: f64,
 ) -> bool {
-    if !super::regional_render::is_cotter_region_active() {
-        return false;
-    }
+    if !super::regional_render::is_cotter_region_active() { return false; }
     super::super::plenum_world::ensure_catchment_m64_streamed();
-
     let should_eval = ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
         let st = cell.borrow();
-        if !st.initialized {
-            return true;
-        }
-        let was_active = st.rings[0].active;
+        if !st.initialized { return true; }
         let now_active = altitude_m <= MORPHOLOGY_RING0_MAX_ALTITUDE_M;
-        if was_active != now_active {
-            return true;
-        }
-        let dx = (cam_x - st.last_camera_xz[0]).abs();
-        let dz = (cam_z - st.last_camera_xz[1]).abs();
-        let step_thresh = if now_active {
-            (ATOMIC_CELL_SIZE_M as f64) * 0.95
-        } else {
-            2.4
-        };
-        dx >= step_thresh || dz >= step_thresh
+        if st.rings[0].active != now_active { return true; }
+        let step_thresh = if now_active { (ATOMIC_CELL_SIZE_M as f64) * 0.95 } else { 2.4 };
+        (cam_x - st.last_camera_xz[0]).abs() >= step_thresh
+            || (cam_z - st.last_camera_xz[1]).abs() >= step_thresh
     });
-    if !should_eval {
-        return false;
-    }
+    if !should_eval { return false; }
 
     let fallback_catchment = |x: f64, z: f64| -> (f64, f64, [f32; 2]) {
         let ground_y = super::super::locomotion::terrain_height_at(x, z);
@@ -402,9 +352,7 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
             let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);
             if (x - rx).abs() <= w_ch + 2.0 {
                 let depth = (0.24 - ground_y).max(0.0);
-                if depth > 0.04 {
-                    return (ground_y, depth, [0.06, 0.42]);
-                }
+                if depth > 0.04 { return (ground_y, depth, [0.06, 0.42]); }
             }
         }
         (ground_y, 0.0, [0.0, 0.0])
@@ -414,14 +362,9 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
         ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
             let mut st = cell.borrow_mut();
             let sum = st.update_camera_with_plenum_and_fallback(
-                cam_x,
-                cam_z,
-                altitude_m,
-                plenum,
-                Some(&fallback_catchment),
+                cam_x, cam_z, altitude_m, plenum, Some(&fallback_catchment),
             );
-            let pending = !st.pending_lazy_archetypes.is_empty();
-            (sum, pending)
+            (sum, !st.pending_lazy_archetypes.is_empty())
         })
     });
 
@@ -438,7 +381,6 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
             }
         }
     }
-
     if (!summary.newly_queued_archetypes.is_empty() || has_pending)
         && !LAZY_MORPHOLOGY_STREAM_IN_FLIGHT.with(|f| f.get())
     {
@@ -459,26 +401,18 @@ pub fn tick_world_grid_with_live_plenum(
     cam_z: f64,
     altitude_m: f64,
 ) {
-    let Ok(mut world) = state.try_borrow_mut() else {
-        return;
-    };
-    let any_updated =
-        tick_world_grid_with_live_plenum_in_world(state, &mut world, cam_x, cam_z, altitude_m);
-    if any_updated {
-        if let Ok(receipt_js) = world.portal.scene_render_receipt() {
-            if let Ok(s) = js_sys::JSON::stringify(&receipt_js) {
-                if let Some(txt) = s.as_string() {
-                    if let Ok(receipt) = serde_json::from_str::<Value>(&txt) {
-                        let scene = world.scene.clone();
-                        let _ = super::super::instances::bind_resident(
-                            &mut world.portal,
-                            &scene,
-                            &receipt,
-                            None,
-                        );
-                    }
-                }
-            }
+    let Ok(mut world) = state.try_borrow_mut() else { return; };
+    if tick_world_grid_with_live_plenum_in_world(state, &mut world, cam_x, cam_z, altitude_m) {
+        if let Some(receipt) = world
+            .portal
+            .scene_render_receipt()
+            .ok()
+            .and_then(|js| js_sys::JSON::stringify(&js).ok())
+            .and_then(|s| s.as_string())
+            .and_then(|txt| serde_json::from_str::<Value>(&txt).ok())
+        {
+            let scene = world.scene.clone();
+            let _ = super::super::instances::bind_resident(&mut world.portal, &scene, &receipt, None);
         }
     }
 }

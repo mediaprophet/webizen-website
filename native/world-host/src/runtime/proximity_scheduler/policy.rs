@@ -1,6 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Proximity lazy-loading policy configuration and `.vibe` parser / `PoetSnapshot` evaluator.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+use crate::runtime::verified_digest::VerifiedSha256;
 
 pub const AMBIENT_VIBE_URL: &str = "/world/ambient-encounters.vibe";
 
@@ -56,15 +57,15 @@ pub struct ProximityPolicy {
 
     pub magpie_slug: String,
     pub magpie_url: String,
-    pub magpie_sha256: String,
+    pub magpie_sha256: Option<VerifiedSha256>,
 
     pub kangaroo_graze_slug: String,
     pub kangaroo_graze_url: String,
-    pub kangaroo_graze_sha256: String,
+    pub kangaroo_graze_sha256: Option<VerifiedSha256>,
 
     pub kangaroo_play_slug: String,
     pub kangaroo_play_url: String,
-    pub kangaroo_play_sha256: String,
+    pub kangaroo_play_sha256: Option<VerifiedSha256>,
 }
 
 impl Default for ProximityPolicy {
@@ -103,15 +104,15 @@ impl Default for ProximityPolicy {
 
             magpie_slug: String::new(),
             magpie_url: String::new(),
-            magpie_sha256: String::new(),
+            magpie_sha256: None,
 
             kangaroo_graze_slug: String::new(),
             kangaroo_graze_url: String::new(),
-            kangaroo_graze_sha256: String::new(),
+            kangaroo_graze_sha256: None,
 
             kangaroo_play_slug: String::new(),
             kangaroo_play_url: String::new(),
-            kangaroo_play_sha256: String::new(),
+            kangaroo_play_sha256: None,
         }
     }
 }
@@ -120,13 +121,13 @@ fn apply_policy_str_field(p: &mut ProximityPolicy, key: &str, str_val: &str) {
     match key {
         "magpie_slug" => p.magpie_slug = str_val.to_string(),
         "magpie_url" => p.magpie_url = str_val.to_string(),
-        "magpie_sha256" => p.magpie_sha256 = str_val.to_string(),
+        "magpie_sha256" => p.magpie_sha256 = VerifiedSha256::from_hex(str_val).ok(),
         "kangaroo_graze_slug" => p.kangaroo_graze_slug = str_val.to_string(),
         "kangaroo_graze_url" => p.kangaroo_graze_url = str_val.to_string(),
-        "kangaroo_graze_sha256" => p.kangaroo_graze_sha256 = str_val.to_string(),
+        "kangaroo_graze_sha256" => p.kangaroo_graze_sha256 = VerifiedSha256::from_hex(str_val).ok(),
         "kangaroo_play_slug" => p.kangaroo_play_slug = str_val.to_string(),
         "kangaroo_play_url" => p.kangaroo_play_url = str_val.to_string(),
-        "kangaroo_play_sha256" => p.kangaroo_play_sha256 = str_val.to_string(),
+        "kangaroo_play_sha256" => p.kangaroo_play_sha256 = VerifiedSha256::from_hex(str_val).ok(),
         _ => {}
     }
 }

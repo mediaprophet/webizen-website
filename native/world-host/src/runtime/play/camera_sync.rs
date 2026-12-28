@@ -1,6 +1,6 @@
-//! Vehicle camera sync, CustomEvent detail helpers, vehicle activation, pedal flags, and pointer lock.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Vehicle camera sync (zero-lag chassis-parented Cockpit/Bonnet, Hor+ FOV, real `dt_s`),
+//! Dismount Anywhere persistence + `on_vehicle_exit` IK reset hook, and `__webizenSetCameraMode`.
 
 #![allow(unused_imports)]
 
@@ -16,15 +16,21 @@ pub(crate) fn drive_position() -> [f64; 2] {
 }
 
 pub(super) fn apply_vehicle_camera(w: &mut World, rig: &VehicleRig) {
-    apply_vehicle_camera_dt(w, rig, 1.0 / 60.0);
+    let now_ms = super::super::now();
+    let real_dt = if w.last_frame > 0.0 && now_ms > w.last_frame {
+        ((now_ms - w.last_frame) * 0.001).clamp(0.001, 0.05)
+    } else {
+        super::physics::FIXED_DT_S
+    };
+    apply_vehicle_camera_dt(w, rig, real_dt);
 }
 
 pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64) {
     let obstacles = active_camera_obstacles_3d();
-    let frame = PLAY_BRIDGE.with(|b| {
+    let (frame, orbit_yaw_off, orbit_pitch_off) = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         let throttle = combined_vehicle_input(br.vehicle_keys, br.vehicle_pedal).throttle;
-        if let Some(region) = br.drive_region.clone() {
+        let frame = if let Some(region) = br.drive_region.clone() {
             br.vehicle_camera.step_for_rig_with_obstacles(
                 rig,
                 throttle,
@@ -40,24 +46,105 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
                 &obstacles,
                 |x, z| live_ground_at(x, z, None),
             )
-        }
+        };
+        (frame, frame.orbit_yaw_offset_rad, frame.orbit_pitch_offset_rad)
     });
+
+    let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+    let (hor_plus_fov, _) =
+        super::super::camera_director::resolve_hor_plus_fov(vw, vh, frame.fov_deg);
+
     w.camera.yaw = frame.pose.yaw;
     w.camera.pitch = frame.pose.pitch;
     w.camera.zoom = frame.pose.zoom;
     w.camera.target = frame.pose.target;
     w.goal = w.camera.clone();
-    // Wire live speed-reactive Hor+ FOV (`54..68 deg`, `WP-30`), 6-DOF rigid cockpit/bonnet pose
-    // (`CAM-08`), and smooth `SE(3)` `CameraDirector` SLERP transitions (`WP-42`)!
-    w.portal.set_camera_fov(frame.fov_deg);
-    if let Some((eye, quat)) = frame.pose_6dof {
+    w.portal.set_camera_fov(hor_plus_fov);
+
+    let dir_mode = match rig.camera_mode {
+        DriveCameraMode::ChaseFollow => super::super::camera_director::CameraMode::VehicleChase,
+        DriveCameraMode::WideTowChase => super::super::camera_director::CameraMode::VehicleWideTow,
+        DriveCameraMode::BonnetHood => super::super::camera_director::CameraMode::VehicleBonnetHood,
+        DriveCameraMode::CockpitDriver => {
+            super::super::camera_director::CameraMode::VehicleCockpitDriver
+        }
+    };
+
+    // Rigid zero-lag chassis-parented 6-DOF pose in CockpitDriver & BonnetHood (`0.0 m` lag @ 100 km/h, `±115°` head-look).
+    if matches!(
+        rig.camera_mode,
+        DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
+    ) {
+        let mount = if rig.camera_mode == DriveCameraMode::CockpitDriver {
+            [0.36_f64, 1.18, -0.22]
+        } else {
+            [0.0_f64, 1.06, 1.15]
+        };
+        let (eye, quat, lag_m) =
+            super::super::camera_director::evaluate_chassis_parented_vehicle_pose(
+                [rig.x, rig.y, rig.z],
+                rig.yaw,
+                rig.pitch_rad,
+                rig.roll_rad,
+                mount,
+                orbit_yaw_off,
+                orbit_pitch_off,
+            );
+        super::super::camera_director::with_director_mut(|d| {
+            d.record_frame_telemetry(
+                dir_mode,
+                eye,
+                quat,
+                rig.yaw as f32,
+                rig.pitch_rad as f32,
+                0.0,
+                hor_plus_fov,
+                vw,
+                vh,
+                0.04,
+                250_000.0,
+                false,
+                0,
+                lag_m,
+                0.0,
+            );
+        });
         super::super::camera_director::apply_pose_with_transition(
             &mut w.portal,
             w.last_frame,
             eye,
             quat,
-            frame.fov_deg,
+            hor_plus_fov,
             0.04,
+            w.reduced,
+        );
+    } else if let Some((eye, quat)) = frame.pose_6dof {
+        super::super::camera_director::with_director_mut(|d| {
+            d.record_frame_telemetry(
+                dir_mode,
+                eye,
+                quat,
+                w.camera.yaw,
+                w.camera.pitch,
+                w.camera.zoom,
+                hor_plus_fov,
+                vw,
+                vh,
+                0.05,
+                250_000.0,
+                frame.ground_clamped,
+                if frame.ground_clamped { 1 } else { 0 },
+                0.0,
+                w.camera.zoom,
+            );
+        });
+        super::super::camera_director::apply_pose_with_transition(
+            &mut w.portal,
+            w.last_frame,
+            eye,
+            quat,
+            hor_plus_fov,
+            0.05,
             w.reduced,
         );
     } else {
@@ -74,8 +161,8 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
                 w.last_frame,
                 eye,
                 quat,
-                frame.fov_deg,
-                0.04,
+                hor_plus_fov,
+                0.05,
                 w.reduced,
             );
         }
@@ -128,7 +215,7 @@ pub(super) fn detail_str(detail: &JsValue, key: &str) -> Option<String> {
 }
 
 pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
-    let (now_active, rig_snapshot) = PLAY_BRIDGE.with(|b| {
+    let (now_active, rig_snapshot, region_opt) = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         match desired {
             Some(true) => br.vehicle.enter(),
@@ -160,10 +247,14 @@ pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
         if active_now {
             br.vehicle_camera.snap_to_rig(&rig_snap);
         }
-        (active_now, rig_snap)
+        (active_now, rig_snap, br.drive_region.clone())
     });
 
+    super::vehicles::sync_controller_from_rig(&rig_snapshot);
+
     if let Ok(mut w) = state.try_borrow_mut() {
+        let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+        let (fov_y, _) = super::super::camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
         if !w.reduced {
             if let Some((from_eye, from_quat)) =
                 super::super::camera_director::capture_portal_pose(&w.portal)
@@ -171,7 +262,7 @@ pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
                 super::super::camera_director::begin_mode_transition(
                     from_eye,
                     from_quat,
-                    45.0,
+                    fov_y,
                     crate::runtime::vehicle_camera::VEHICLE_ENTER_EXIT_TRANSITION_MS as f32,
                 );
             }
@@ -187,23 +278,24 @@ pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
             }
             text(
                 "native-world-status",
-                "Driving VW Passat B7. WASD/Arrows drive, Space handbrake, H hitch camper, K deploy camp, C camera, F step out.",
+                "Driving vehicle. WASD/Arrows drive, Space handbrake, H hitch trailer, K deploy camp, C camera, E/F step out anywhere.",
             );
         } else {
-            // Step out right beside the driver-side door into 3rd-person walk mode!
-            let right_x = rig_snapshot.yaw.cos();
-            let right_z = -rig_snapshot.yaw.sin();
-            let exit_x = rig_snapshot.x + right_x * 1.95;
-            let exit_z = rig_snapshot.z + right_z * 1.95;
-            let exit_y = drive_region_terrain_at(exit_x, exit_z)
-                .map(|(h, ..)| h)
-                .unwrap_or_else(|| live_ground_at(exit_x, exit_z, None));
+            // Dismount Anywhere (`REQ-SIM-02`): persist exact 3D parked pose & emit `on_vehicle_exit` IK reset hook!
+            let min_dry = super::super::vehicle::CATCHMENT_WATER_LEVEL_M + 0.15;
+            let exit_ev = super::vehicles::with_vehicle_ctrl_mut(|ctrl| {
+                ctrl.dismount_anywhere(min_dry, |px, pz| {
+                    drive_region_terrain_at(px, pz)
+                        .map(|(h, ..)| h)
+                        .unwrap_or_else(|| live_ground_at(px, pz, region_opt.as_deref()))
+                })
+            });
             super::super::locomotion::place_walker_at(
                 &mut w,
-                exit_x,
-                exit_y,
-                exit_z,
-                rig_snapshot.yaw as f32,
+                exit_ev.walker_exit_pos[0],
+                exit_ev.walker_exit_pos[1],
+                exit_ev.walker_exit_pos[2],
+                exit_ev.walker_exit_yaw,
                 true,
             );
             let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
@@ -212,13 +304,15 @@ pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
             }
             text(
                 "native-world-status",
-                "Stepped out on foot. WASD walk, Shift run, E interact/inspect, Q wave, V 1st/3rd person, F re-enter car.",
+                "Parked & stepped out on foot. Vehicle remains parked here; press F near vehicle to re-enter.",
             );
         }
         publish_vehicle_state(&rig_snapshot);
+        super::vehicles::publish_vehicle_physics_telemetry();
         publish_ewm_state(&mut w);
     } else {
         publish_vehicle_state(&rig_snapshot);
+        super::vehicles::publish_vehicle_physics_telemetry();
     }
     #[cfg(target_arch = "wasm32")]
     super::super::explorer_ui::sync_focus_state(now_active);
@@ -328,5 +422,3 @@ pub(super) fn safe_toggle_pointer_lock(canvas: &Element) {
         }
     }
 }
-
-

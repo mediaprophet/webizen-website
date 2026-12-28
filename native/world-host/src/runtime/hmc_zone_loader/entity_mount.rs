@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! WASM leaf `.hmc` entity & zone mounting into `QualiaPortal`, `DynamicWorldHost`, and `hmc_physics`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::http_streamer::{fetch_hmc_package_selective, fetch_hmc_package_selective_with_policy};
 use super::policy::{release_hmc_package_raw_buffers, HmcFetchPolicy};
@@ -8,9 +7,9 @@ use super::types::{LoadedHmcPackage, ZoneManifest};
 use super::zone_q42::{default_zone_epochs, parse_zone_placements_from_quin_index};
 use crate::runtime::dynamic_world::{
     hydrate_encoded_textures_time_sliced, mount_10d_into_world_batched,
-    publish_dynamic_world_receipt, sha256_hex, DynamicAssetRecord, DynamicContainerKind,
-    DynamicWorldHost,
+    publish_dynamic_world_receipt, DynamicAssetRecord, DynamicContainerKind, DynamicWorldHost,
 };
+use crate::runtime::federation::record_hmc_range_transfer;
 use crate::runtime::hmc_physics::{
     extract_all_artefact_specs, register_live_hmc_collider, ArtefactPhysicsSpec,
     CollisionResponse, MountKind, SubstrateKind, WaterRelation,
@@ -19,6 +18,7 @@ use crate::runtime::instances::Placement;
 use crate::runtime::instruments::civics_kit_hud::CivicsArtefactCard;
 use crate::runtime::knowledge::{admit, QuinIndex};
 use crate::runtime::stream::selection::AdmittedAssetReceipt;
+use crate::runtime::verified_digest::VerifiedSha256;
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -246,12 +246,13 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
     let mut did_mount = false;
     if let Some((entry_key, payload_10d)) = pkg.primary_10d.take() {
         let payload_len = payload_10d.len();
+        let payload_digest = VerifiedSha256::compute(&payload_10d);
         register_placements_in_live_physics(id, &physics_spec, &placements);
         let asset = crate::runtime::Asset {
             id: id.to_string(),
             url: format!("{url}#{entry_key}"),
             colour,
-            sha256: String::new(),
+            sha256: payload_digest.to_hex(),
             placements,
         };
         let uploaded_to_portal = mount_10d_into_world_batched(
@@ -269,16 +270,26 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
                     .assets
                     .iter()
                     .find(|a| a.id == id)
-                    .map(|a| a.sha256.clone())
+                    .and_then(|a| VerifiedSha256::from_hex(&a.sha256).ok())
             })
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| sha256_hex(&payload_10d));
+            .unwrap_or(payload_digest)
+            .to_hex();
         drop(payload_10d);
 
         let admitted_receipt = AdmittedAssetReceipt::uploaded(attested_sha.clone(), payload_len);
         release_hmc_package_raw_buffers(url, Some(entry_key.clone()), admitted_receipt.clone());
         pkg.admitted_entry_key = Some(entry_key.clone());
         pkg.admitted_receipt = Some(admitted_receipt);
+
+        let raw_slug = id.strip_prefix("cg-kit-").unwrap_or(id);
+        record_hmc_range_transfer(
+            raw_slug,
+            pkg.transferred_bytes as u64,
+            pkg.total_bundle_bytes,
+            1,
+            "same-origin",
+            true,
+        );
 
         crate::runtime::play::record_plenum_slab_mount(
             &format!("{id}::{entry_key}"),
@@ -324,8 +335,10 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
         .iter()
         .any(|(k, _)| k.to_ascii_lowercase().contains("place"));
     let mut total_q42_bytes = 0usize;
+    let mut q42_digest_input = Vec::new();
     for (key, q42_bytes) in &pkg.q42_volumes {
         total_q42_bytes = total_q42_bytes.saturating_add(q42_bytes.len());
+        q42_digest_input.extend_from_slice(VerifiedSha256::compute(q42_bytes).as_bytes());
         if !has_place_vol || key.to_ascii_lowercase().contains("place") {
             let _ = admit(&mut temp_host, q42_bytes, owner_id, key);
         }
@@ -333,11 +346,24 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
             let _ = w.host.admit_q42_slice(q42_bytes, owner_id, key, None, true);
         }
     }
+    let zone_digest = if q42_digest_input.is_empty() {
+        VerifiedSha256::compute(url.as_bytes())
+    } else {
+        VerifiedSha256::compute(&q42_digest_input)
+    };
     pkg.q42_volumes.clear();
     release_hmc_package_raw_buffers(
         url,
         None,
-        AdmittedAssetReceipt::uploaded(sha256_hex(url.as_bytes()), total_q42_bytes),
+        AdmittedAssetReceipt::uploaded(zone_digest.to_hex(), total_q42_bytes),
+    );
+    record_hmc_range_transfer(
+        zone_id,
+        pkg.transferred_bytes as u64,
+        pkg.total_bundle_bytes,
+        1,
+        "same-origin",
+        true,
     );
     if !pkg.vibe_scripts.is_empty() {
         let mut dw = host_slot.borrow_mut();

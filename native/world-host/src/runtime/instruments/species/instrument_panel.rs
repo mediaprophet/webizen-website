@@ -1,6 +1,6 @@
-//! WASM Infosphere Laboratory panel (`#native-lab-species`) controls & Q42 SPARQL installer.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! WASM Infosphere Laboratory panel (`#native-lab-species`) controls, Q42 SPARQL installer,
+//! fail-visible Rhizosphere X-Ray buffer streaming, and live Wave 4 telemetry hook registration.
 
 use super::card_renderer::render_species_card_html_with_lens;
 use super::entry::{
@@ -13,7 +13,10 @@ use super::q42_index::{
     collect_species_entries_from_index, qindex_number, qindex_rel, qindex_text, qindex_u64,
     strip_angle_brackets,
 };
-use super::rhizosphere_lens::{compute_rhizosphere_layers, RhizosphereLensState};
+use super::rhizosphere_lens::{
+    compute_rhizosphere_layers, ensure_rhizosphere_window_hooks, mount_or_fail_rhizosphere_async,
+    RhizosphereLensState,
+};
 use super::vocalization::{set_audio_opt_in, vocalize_species_call_at};
 use crate::runtime::instances::InstanceState64;
 use crate::runtime::instruments::{add, button, option, select_value, Lab};
@@ -45,7 +48,7 @@ pub(in crate::runtime::instruments) fn controls(lab: &Lab) -> Result<(), JsValue
         &root,
         "p",
         "",
-        "Inspect Q42 species cards, toggle the Rhizosphere & Mycelium X-Ray lens for subterranean .10d/.emf signaling, or opt in to spatial .qac fauna vocalizations.",
+        "Inspect Q42 species cards, toggle the Rhizosphere & Mycelium X-Ray lens for verified subsurface .10d/.emf/.m64 buffers, or opt in to spatial .qac fauna vocalizations.",
     )?;
     let xray_btn = button(
         &root,
@@ -53,6 +56,10 @@ pub(in crate::runtime::instruments) fn controls(lab: &Lab) -> Result<(), JsValue
         "Rhizosphere & Mycelium X-Ray Lens: Off",
     )?;
     xray_btn.set_attribute("aria-pressed", "false")?;
+
+    let err_banner = add(&root, "div", "native-rhizosphere-error", "")?;
+    err_banner.set_attribute("hidden", "")?;
+    err_banner.set_attribute("role", "alert")?;
 
     let species_lbl = add(&root, "label", "", "Catchment species")?;
     species_lbl.set_attribute("for", "native-species-select")?;
@@ -69,6 +76,11 @@ pub(in crate::runtime::instruments) fn controls(lab: &Lab) -> Result<(), JsValue
 
 pub(in crate::runtime::instruments) async fn install(lab: &Lab) -> Result<(), JsValue> {
     let world_rc_init = lab.borrow().world.clone();
+    // Register live Wave 4 rigging, 60 Hz ethology, and rhizosphere hooks immediately on boot.
+    crate::runtime::rigging::ensure_rigging_window_hooks(&world_rc_init);
+    crate::runtime::ethology::ensure_ethology_window_hooks(&world_rc_init);
+    ensure_rhizosphere_window_hooks(&world_rc_init);
+
     let ewm_active = world_rc_init
         .try_borrow()
         .map(|w| w.ewm.is_some())
@@ -136,9 +148,7 @@ pub(in crate::runtime::instruments) async fn install(lab: &Lab) -> Result<(), Js
             "hasPlacement",
         ) {
             let p_iri = strip_angle_brackets(&raw_p_iri);
-            let Some(slug) = qindex_text(&index, p_iri, "speciesSlug") else {
-                continue;
-            };
+            let Some(slug) = qindex_text(&index, p_iri, "speciesSlug") else { continue };
             let id = qindex_text(&index, p_iri, "id").unwrap_or_default();
             let seed = qindex_u64(&index, p_iri, "seed").unwrap_or(1);
             let age = qindex_number(&index, p_iri, "ontogeneticAgeNorm").unwrap_or(0.8) as f32;
@@ -213,9 +223,7 @@ pub(in crate::runtime::instruments) async fn install(lab: &Lab) -> Result<(), Js
         let s = state.clone();
         let l = lab.clone();
         event(inst_sel.unchecked_ref(), "change", move |_| {
-            let idx = select_value("native-species-instance")
-                .parse::<usize>()
-                .unwrap_or(0);
+            let idx = select_value("native-species-instance").parse::<usize>().unwrap_or(0);
             s.borrow_mut().selected_placement = idx;
             let _ = refresh_species_view(&s, &l);
         })?;
@@ -225,22 +233,39 @@ pub(in crate::runtime::instruments) async fn install(lab: &Lab) -> Result<(), Js
         let s = state.clone();
         let l = lab.clone();
         event(xray_btn.unchecked_ref(), "click", move |_| {
-            let next_active = s.borrow_mut().lens.toggle().active;
-            {
-                let world_rc = l.borrow().world.clone();
-                if let Ok(mut world) = world_rc.try_borrow_mut() {
-                    crate::runtime::locomotion::set_rhizosphere_xray(&mut world, next_active);
-                };
-            }
-            crate::runtime::ui::emit_custom_event(
-                "webizen:rhizosphere-toggle",
-                &json!({ "active": next_active }),
-            );
-            let _ = refresh_species_view(&s, &l);
+            toggle_rhizosphere_from_panel(&s, &l);
         })?;
     }
 
     refresh_species_view(&state, lab)
+}
+
+fn toggle_rhizosphere_from_panel(state: &Rc<RefCell<SpeciesInstrumentState>>, lab: &Lab) {
+    let (next_active, lens, entry_opt, chosen_pos) = {
+        let mut st = state.borrow_mut();
+        let lens = st.lens.toggle();
+        let entry = st.entries.iter().find(|e| e.slug == st.selected_slug).cloned();
+        let pos = st
+            .placements
+            .iter()
+            .filter(|(slug, ..)| slug == &st.selected_slug)
+            .nth(st.selected_placement)
+            .map(|(_, _, _, p)| *p)
+            .unwrap_or([0.0; 3]);
+        (lens.active, lens, entry, pos)
+    };
+    let world_rc = lab.borrow().world.clone();
+    if let Ok(mut world) = world_rc.try_borrow_mut() {
+        crate::runtime::locomotion::set_rhizosphere_xray(&mut world, next_active);
+    }
+    if let Some(entry) = entry_opt {
+        mount_or_fail_rhizosphere_async(world_rc, entry, lens, chosen_pos);
+    }
+    crate::runtime::ui::emit_custom_event(
+        "webizen:rhizosphere-toggle",
+        &json!({ "active": next_active }),
+    );
+    let _ = refresh_species_view(state, lab);
 }
 
 fn refresh_species_view(
@@ -266,12 +291,7 @@ fn refresh_species_view(
             .get(st.selected_placement)
             .or_else(|| matching.first())
             .cloned()
-            .unwrap_or((
-                0,
-                "default".into(),
-                InstanceState64::new(1, 0.85, 1.0, 1.0, [0.1; 4]),
-                [0.0; 3],
-            ));
+            .unwrap_or((0, "default".into(), InstanceState64::new(1, 0.85, 1.0, 1.0, [0.1; 4]), [0.0; 3]));
         let cam_target = lab.borrow().world.borrow().camera.target;
         let dx = chosen.3[0] - cam_target[0];
         let dy = chosen.3[1] - cam_target[1];
@@ -287,10 +307,7 @@ fn refresh_species_view(
                 .into_iter()
                 .enumerate()
                 .map(|(local_idx, (_, id, _, pos))| {
-                    (
-                        local_idx.to_string(),
-                        format!("{id} @ ({:.1}, {:.1}, {:.1})", pos[0], pos[1], pos[2]),
-                    )
+                    (local_idx.to_string(), format!("{id} @ ({:.1}, {:.1}, {:.1})", pos[0], pos[1], pos[2]))
                 })
                 .collect::<Vec<_>>(),
         )
@@ -343,18 +360,7 @@ fn refresh_species_view(
             let s = state.clone();
             let l = lab.clone();
             event(xray_card_btn.unchecked_ref(), "click", move |_| {
-                let next_active = s.borrow_mut().lens.toggle().active;
-                {
-                    let world_rc = l.borrow().world.clone();
-                    if let Ok(mut world) = world_rc.try_borrow_mut() {
-                        crate::runtime::locomotion::set_rhizosphere_xray(&mut world, next_active);
-                    };
-                }
-                crate::runtime::ui::emit_custom_event(
-                    "webizen:rhizosphere-toggle",
-                    &json!({ "active": next_active }),
-                );
-                let _ = refresh_species_view(&s, &l);
+                toggle_rhizosphere_from_panel(&s, &l);
             })?;
         }
         if let Some(call_btn) = card_host
@@ -362,9 +368,7 @@ fn refresh_species_view(
             .ok()
             .flatten()
         {
-            let qac_url = call_btn
-                .get_attribute("data-qac-url")
-                .unwrap_or_default();
+            let qac_url = call_btn.get_attribute("data-qac-url").unwrap_or_default();
             let l = lab.clone();
             event(call_btn.unchecked_ref(), "click", move |_| {
                 set_audio_opt_in(true);
@@ -381,16 +385,12 @@ fn refresh_species_view(
                         w.camera.yaw,
                     )
                 };
-                let dispatch =
-                    vocalize_species_call_at(&qac_url, chosen_pos, listener_pos, listener_yaw);
+                let dispatch = vocalize_species_call_at(&qac_url, chosen_pos, listener_pos, listener_yaw);
                 let world_rc = l.borrow().world.clone();
                 world_rc.borrow_mut().receipt["spatial_audio_dispatch"] = json!({
-                    "qac_url": dispatch.qac_url,
-                    "distance_m": dispatch.distance_m,
-                    "gain": dispatch.gain,
-                    "attenuation_db": dispatch.attenuation_db,
-                    "lowpass_hz": dispatch.lowpass_hz,
-                    "audible": dispatch.audible,
+                    "qac_url": dispatch.qac_url, "distance_m": dispatch.distance_m,
+                    "gain": dispatch.gain, "attenuation_db": dispatch.attenuation_db,
+                    "lowpass_hz": dispatch.lowpass_hz, "audible": dispatch.audible,
                     "status": dispatch.status,
                 });
             })?;

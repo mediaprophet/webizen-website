@@ -124,14 +124,42 @@ HEADERS = """\
   Content-Type: text/n3; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
+/*.pmtiles
+  Content-Type: application/octet-stream
+  Accept-Ranges: bytes
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges, ETag
+  Cache-Control: public, max-age=31536000, immutable
+
 /packages/*
   Accept-Ranges: bytes
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
 
 /intenteco/*
   Accept-Ranges: bytes
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges, ETag
 
 /poiesis/*
   Accept-Ranges: bytes
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges, ETag
+
+/humancentrichealth/*
+  Accept-Ranges: bytes
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges, ETag
+
+/assets.webizen.au/*
+  Accept-Ranges: bytes
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+  Access-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges, ETag
 
 /realms/*
   Accept-Ranges: bytes
@@ -144,6 +172,7 @@ HEADERS = """\
 """
 
 QUALIADB_DOCS_URL = "https://mediaprophet.github.io/qualiaDB/"
+ALLOWED_RUNTIME_JS = frozenset({"webizen_world.js", "webizen_gis.js", "webizen_worker.js", "asset-worker.js", "audio-worklet.js", "wasm-chunks.js"})
 
 
 def ignore_filter(directory: str, contents: list[str]) -> set[str]:
@@ -156,7 +185,7 @@ def ignore_filter(directory: str, contents: list[str]) -> set[str]:
         if name.endswith((".pyc", ".py", ".sh", ".ps1", ".bat", ".exe", ".pdb", ".o")):
             ignored.add(name)
             continue
-        if name.endswith((".js", ".mjs")) and name != "webizen_world.js":
+        if name.endswith((".js", ".mjs")) and name not in ALLOWED_RUNTIME_JS:
             ignored.add(name)
             continue
         if rel_dir == "evidence" and name == "prior-local-files":
@@ -332,7 +361,9 @@ def main() -> int:
     if oversized:
         for size, rel in sorted(oversized, reverse=True):
             print(
-                f"ERROR: static asset reaches/exceeds Cloudflare 25 MiB limit ({size / (1024 * 1024):.2f} MiB): {rel}",
+                f"ERROR: static asset reaches/exceeds Cloudflare Pages 25 MiB limit ({size / (1024 * 1024):.2f} MiB): {rel}. "
+                f"Route >= 25 MiB payloads to Cloudflare R2 bucket 'webizen-assets' via worker/ (https://assets.webizen.au/) "
+                f"with HTTP 206 Partial Content + CORP: cross-origin instead of bundling in _site/.",
                 file=sys.stderr,
             )
         return 1

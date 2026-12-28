@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+# Portable PowerShell WASM build & QECP-signed runtime-identity.q42.yaml receipt wrapper.
 param(
   [string]$OutputDir = "$PSScriptRoot/../../site/pkg/native-world",
   [string]$Bindgen = $(if ($env:WASM_BINDGEN_BIN) { $env:WASM_BINDGEN_BIN } else { 'wasm-bindgen' }),
@@ -8,8 +9,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../..")
+$workspaceRoot = [IO.Path]::GetFullPath("$repoRoot/..")
 $nativeRoot = Join-Path $repoRoot 'native'
 $crate = [IO.Path]::GetFullPath("$PSScriptRoot/../../native/world-host")
+$gisChunkDir = Join-Path $repoRoot 'native/crates/world-gis-chunk'
+$workerChunkDir = Join-Path $repoRoot 'native/crates/world-worker-chunk'
 $out = [IO.Path]::GetFullPath($OutputDir)
 $oldTarget = $env:CARGO_TARGET_DIR
 $oldFlags = $env:RUSTFLAGS
@@ -46,27 +50,37 @@ function Get-NativeSourceFingerprint {
 }
 
 try {
+  $identityYaml = Join-Path $out 'runtime-identity.q42.yaml'
+  $legacyIdentityJson = Join-Path $out 'runtime-identity.json'
+  if (Test-Path -LiteralPath $legacyIdentityJson) {
+    Remove-Item -LiteralPath $legacyIdentityJson -Force
+  }
+
   if ($SkipIfUnchanged) {
-    $identityYaml = Join-Path $out 'runtime-identity.q42.yaml'
     $wasmPath = Join-Path $out 'webizen_world_bg.wasm'
     $loaderPath = Join-Path $out 'webizen_world.js'
+    $gisWasm = Join-Path $out 'webizen_gis_bg.wasm'
+    $workerWasm = Join-Path $out 'webizen_worker_bg.wasm'
     $lockPath = Join-Path $crate 'Cargo.lock'
-    if ((Test-Path -LiteralPath $identityYaml) -and (Test-Path -LiteralPath $wasmPath) -and (Test-Path -LiteralPath $loaderPath) -and (Test-Path -LiteralPath $lockPath)) {
+    if ((Test-Path -LiteralPath $identityYaml) -and (Test-Path -LiteralPath $wasmPath) -and (Test-Path -LiteralPath $loaderPath) -and (Test-Path -LiteralPath $gisWasm) -and (Test-Path -LiteralPath $workerWasm) -and (Test-Path -LiteralPath $lockPath)) {
       $rawYaml = Get-Content -LiteralPath $identityYaml -Raw
       $curFp = Get-NativeSourceFingerprint -RootDir $repoRoot -NativeDir $nativeRoot
       $curLock = (Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant()
-      if ($rawYaml.Contains($curFp) -and $rawYaml.Contains($curLock)) {
-        Write-Output "Skipping native-world WASM build: host_source_fingerprint and Cargo.lock unchanged ($($curFp.Substring(0, 12)))."
+      if ($rawYaml.Contains($curFp) -and $rawYaml.Contains($curLock) -and $rawYaml.Contains('wasm_chunks:') -and $rawYaml.Contains('qecp_signature:')) {
+        Write-Output "Skipping native-world WASM build: signed runtime-identity.q42.yaml, host_source_fingerprint, Cargo.lock, and wasm_chunks unchanged ($($curFp.Substring(0, 12)))."
         return
       }
     }
   }
+
   $targetDir = if ($env:WEBIZEN_WASM_TARGET_DIR) { $env:WEBIZEN_WASM_TARGET_DIR } else { Join-Path $repoRoot 'target-production-core-wasm' }
   $env:CARGO_TARGET_DIR = $targetDir
   if ($env:WEBIZEN_RUST_TOOLCHAIN) {
     $env:RUSTUP_TOOLCHAIN = $env:WEBIZEN_RUST_TOOLCHAIN
   }
-  $env:RUSTFLAGS = '-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend="wasm_js"'
+  $remapRoot = ($workspaceRoot.Replace('\', '/').TrimEnd('/')) + '/'
+  $env:RUSTFLAGS = "-C target-feature=+simd128 -C link-arg=-zstack-size=8388608 -C link-arg=--max-memory=1073741824 --cfg getrandom_backend=`"wasm_js`" --remap-path-prefix=$remapRoot=@/"
+
   $bindgenCmd = Get-Command $Bindgen -ErrorAction SilentlyContinue
   if (-not $bindgenCmd -and -not (Test-Path -LiteralPath $Bindgen)) {
     throw "wasm-bindgen CLI required; set WASM_BINDGEN_BIN or pass -Bindgen (checked: $Bindgen)"
@@ -77,21 +91,62 @@ try {
   if (($env:WEBIZEN_ALLOW_ANY_BINDGEN -ne '1') -and ($version -ne $expectedBindgenVer)) {
     throw "Expected $expectedBindgenVer, found $version (set WEBIZEN_WASM_BINDGEN_VERSION or WEBIZEN_ALLOW_ANY_BINDGEN=1 to override)"
   }
+
   [string[]]$cargoProfileArgs = if ($FastDev) { '--profile', 'wasm-dev' } else { @('--release') }
   $profileFolder = if ($FastDev) { 'wasm-dev' } else { 'release' }
-  $wasmArtifact = Join-Path $targetDir "wasm32-unknown-unknown/$profileFolder/webizen_world_host.wasm"
+  $lockArgs = @()
+  if ($env:WEBIZEN_UNLOCKED_BUILD -ne '1') { $lockArgs += '--locked' }
+  if ($env:WEBIZEN_OFFLINE_BUILD -eq '1') { $lockArgs += '--offline' }
+
+  function Build-WasmChunk {
+    param([string]$CratePath, [string]$ArtifactStem, [string]$OutName)
+    $chunkLock = @()
+    if (($env:WEBIZEN_UNLOCKED_BUILD -ne '1') -and (Test-Path -LiteralPath (Join-Path $CratePath 'Cargo.lock'))) {
+      $chunkLock += '--locked'
+    }
+    if ($env:WEBIZEN_OFFLINE_BUILD -eq '1') { $chunkLock += '--offline' }
+    Push-Location $CratePath
+    try {
+      & cargo build --lib --target wasm32-unknown-unknown @cargoProfileArgs @chunkLock
+      if ($LASTEXITCODE -ne 0) { throw "WASM compilation failed for $OutName" }
+      $artifact = Join-Path $targetDir "wasm32-unknown-unknown/$profileFolder/$ArtifactStem.wasm"
+      & $resolvedBindgen $artifact --target web --out-dir $out --out-name $OutName --remove-name-section --remove-producers-section
+      if ($LASTEXITCODE -ne 0) { throw "wasm-bindgen failed for $OutName" }
+    } finally { Pop-Location }
+  }
+
   Push-Location $crate
   try {
-    & cargo build --target wasm32-unknown-unknown @cargoProfileArgs --locked
+    & cargo build --lib --target wasm32-unknown-unknown @cargoProfileArgs @lockArgs
     if ($LASTEXITCODE -ne 0) { throw 'Native world WASM compilation failed' }
+    $wasmArtifact = Join-Path $targetDir "wasm32-unknown-unknown/$profileFolder/webizen_world_host.wasm"
     & $resolvedBindgen $wasmArtifact --target web --out-dir $out --out-name webizen_world --remove-name-section --remove-producers-section
     if ($LASTEXITCODE -ne 0) { throw 'Native world binding generation failed' }
   } finally { Pop-Location }
-  $receiptArgs = @("--output", $out, "--bindgen", $resolvedBindgen)
-  if ($LocalPreview) { $receiptArgs += "--local-preview" }
+
+  if (Test-Path -LiteralPath $gisChunkDir) {
+    Build-WasmChunk -CratePath $gisChunkDir -ArtifactStem 'world_gis_chunk' -OutName 'webizen_gis'
+  }
+  if (Test-Path -LiteralPath $workerChunkDir) {
+    Build-WasmChunk -CratePath $workerChunkDir -ArtifactStem 'world_worker_chunk' -OutName 'webizen_worker'
+  }
+
+  $receiptArgs = @('--output', $out, '--bindgen', $resolvedBindgen)
+  if ($LocalPreview) { $receiptArgs += '--local-preview' }
   $pythonCmd = if (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { 'python' }
   & $pythonCmd "$PSScriptRoot/receipt.py" @receiptArgs
   if ($LASTEXITCODE -ne 0) { throw 'Build receipt generation failed' }
+
+  if (-not (Test-Path -LiteralPath $identityYaml)) {
+    throw "Signed runtime-identity.q42.yaml was not emitted at $identityYaml"
+  }
+  $emittedYaml = Get-Content -LiteralPath $identityYaml -Raw
+  if (-not $emittedYaml.Contains('qecp_signature:')) {
+    throw "runtime-identity.q42.yaml is missing mandatory qecp_signature envelope"
+  }
+  if (Test-Path -LiteralPath $legacyIdentityJson) {
+    Remove-Item -LiteralPath $legacyIdentityJson -Force
+  }
 } finally {
   $env:CARGO_TARGET_DIR = $oldTarget
   $env:RUSTFLAGS = $oldFlags

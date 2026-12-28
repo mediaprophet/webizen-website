@@ -1,11 +1,13 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use std::cell::Cell;
 
 use serde_json::json;
 use wasm_bindgen::JsValue;
 
-use super::super::character::{joint, CharacterPose, CharacterPoseState, SKL2_REST_JOINTS, STANDING_HIP_HEIGHT_M};
+use super::super::character::{
+    joint, CharacterPose, CharacterPoseState, SKL2_REST_JOINTS, STANDING_HIP_HEIGHT_M,
+};
 use super::super::ocs_frames::ScaleRegime;
 use super::state::ENGINE;
 use super::terrain::catchment_river_x;
@@ -13,7 +15,35 @@ use super::types::{MovementMode, CATCHMENT_WATER_LEVEL_M};
 
 thread_local! {
     static EXPLORER_IK_WAS_ACTIVE: Cell<bool> = const { Cell::new(false) };
+    static LAST_VEHICLE_EXIT_IK_RESET_SEQ: Cell<u64> = const { Cell::new(0) };
 }
+
+const ALL_13_IK_JOINTS: &[usize] = &[
+    joint::PELVIS_ROOT,
+    joint::SPINE_LUMBAR,
+    joint::SPINE_THORACIC,
+    joint::RIBCAGE_STERNUM,
+    joint::HEAD,
+    joint::HIP_L,
+    joint::KNEE_L,
+    joint::ANKLE_L,
+    joint::TOE_L,
+    joint::HIP_R,
+    joint::KNEE_R,
+    joint::ANKLE_R,
+    joint::TOE_R,
+];
+
+const CANDIDATE_EXPLORER_GROUPS: &[&str] = &[
+    "explorer_male_root",
+    "explorer_female_root",
+    "explorer-character",
+    "tim-homo-sapiens",
+    "homo-sapiens",
+    "homo-sapiens-male",
+    "field-studio-operator-opt",
+    "pelvis_root",
+];
 
 #[inline]
 fn euler_pitch_yaw_roll_to_motor(
@@ -33,13 +63,51 @@ fn euler_pitch_yaw_roll_to_motor(
     qualia_core_db::render::skeletal::Motor::from_rotation_translation([rw, rx, ry, rz], trans_m)
 }
 
-/// Applies non-trivial 28-joint `ExplorerCharacter` pelvis, spine, and two-bone lower-limb foot IK
-/// deltas directly into `QualiaPortal::set_scene_joint_delta` (`WP-43`).
+/// Resets ALL 13 Explorer IK joints (explicitly including `head` and `pelvis_root`) to identity
+/// when exiting a vehicle (`REQ-RIG-02` coordination hook with `w4-sota10`).
+pub(super) fn reset_all_13_explorer_ik_joints(portal: &mut qualia_core_db::QualiaPortal) {
+    let ident = qualia_core_db::render::skeletal::Motor::identity();
+    for group_name in CANDIDATE_EXPLORER_GROUPS {
+        let group_hash = qualia_core_db::q_hash(group_name);
+        let mut matched_any = false;
+        for &j_idx in ALL_13_IK_JOINTS {
+            let joint_hash = qualia_core_db::q_hash(SKL2_REST_JOINTS[j_idx].name);
+            if let Ok(applied) = portal.set_scene_joint_delta(group_hash, joint_hash, ident) {
+                if applied > 0 {
+                    matched_any = true;
+                }
+            }
+        }
+        for arm_joint in ["shoulder_l", "elbow_l", "shoulder_r", "elbow_r"] {
+            let _ = portal.set_scene_joint_delta(group_hash, qualia_core_db::q_hash(arm_joint), ident);
+        }
+        if matched_any {
+            break;
+        }
+    }
+    EXPLORER_IK_WAS_ACTIVE.with(|c| c.set(false));
+}
+
+/// Applies non-trivial 28-joint `ExplorerCharacter` pelvis, spine, head, and lower-limb foot IK
+/// deltas directly into `QualiaPortal::set_scene_joint_delta`, honouring `on_vehicle_exit` resets.
 pub(super) fn apply_explorer_ik_joint_deltas(
     portal: &mut qualia_core_db::QualiaPortal,
     pose: &CharacterPose,
     slope_deg: f64,
 ) {
+    let exit_seq = super::super::play::vehicles::peek_vehicle_exit_seq();
+    let needs_exit_reset = LAST_VEHICLE_EXIT_IK_RESET_SEQ.with(|c| {
+        if exit_seq > c.get() {
+            c.set(exit_seq);
+            true
+        } else {
+            false
+        }
+    });
+    if needs_exit_reset {
+        reset_all_13_explorer_ik_joints(portal);
+    }
+
     let foot_step_diff = (pose.left_foot_world_y_m - pose.right_foot_world_y_m).abs();
     let active_ik = pose.state != CharacterPoseState::IdleBreathing
         || slope_deg.abs() > 0.45
@@ -53,35 +121,10 @@ pub(super) fn apply_explorer_ik_joint_deltas(
         return;
     }
 
-    const IK_JOINTS: &[usize] = &[
-        joint::PELVIS_ROOT,
-        joint::SPINE_LUMBAR,
-        joint::SPINE_THORACIC,
-        joint::RIBCAGE_STERNUM,
-        joint::HEAD,
-        joint::HIP_L,
-        joint::KNEE_L,
-        joint::ANKLE_L,
-        joint::TOE_L,
-        joint::HIP_R,
-        joint::KNEE_R,
-        joint::ANKLE_R,
-        joint::TOE_R,
-    ];
-    let candidate_groups = [
-        qualia_core_db::q_hash("explorer_male_root"),
-        qualia_core_db::q_hash("explorer_female_root"),
-        qualia_core_db::q_hash("explorer-character"),
-        qualia_core_db::q_hash("tim-homo-sapiens"),
-        qualia_core_db::q_hash("homo-sapiens"),
-        qualia_core_db::q_hash("homo-sapiens-male"),
-        qualia_core_db::q_hash("field-studio-operator-opt"),
-        qualia_core_db::q_hash("pelvis_root"),
-    ];
-
-    for group_hash in candidate_groups {
+    for group_name in CANDIDATE_EXPLORER_GROUPS {
+        let group_hash = qualia_core_db::q_hash(group_name);
         let mut matched_any = false;
-        for &j_idx in IK_JOINTS {
+        for &j_idx in ALL_13_IK_JOINTS {
             let joint_hash = qualia_core_db::q_hash(SKL2_REST_JOINTS[j_idx].name);
             let delta = if active_ik {
                 let trans = if j_idx == joint::PELVIS_ROOT {
@@ -116,10 +159,8 @@ pub(super) fn update_riparian_water_wakes(w: &mut super::super::World) -> Result
     let t_s = (w.last_frame * 0.001) as f64;
     let mut wakes = Vec::with_capacity(6 * 8);
 
-    // 1. Live swimming aquatic fauna (platypus, Pacific black duck, Murray cod) & fording vehicles (`WP-28`)
     let live_aquatic_count = super::super::play::append_live_water_wakes(t_s, &mut wakes);
     if live_aquatic_count == 0 {
-        // Fallback gentle ambient riffle wakes inside the river channel before fauna packs stream in
         let duck_phase = t_s * 0.14;
         let duck_z = 16.5 + 7.5 * duck_phase.sin();
         let duck_vz = 7.5 * 0.14 * duck_phase.cos();
@@ -155,7 +196,6 @@ pub(super) fn update_riparian_water_wakes(w: &mut super::super::World) -> Result
         ]);
     }
 
-    // 2. Live explorer wading wake inside the active Cotter River channel
     ENGINE.with(|e| {
         let core = e.borrow();
         if core.regime == ScaleRegime::LocalEnu {
@@ -207,7 +247,10 @@ pub(super) fn sync_locomotion_receipt(w: &mut super::super::World) {
             "altitude_m": alt,
             "ground_y_m": ground,
             "wading": core.is_wading(),
+            "water_depth_m": core.water_depth_m,
             "slope_deg": core.last_slope_deg,
+            "fixed_hz": 64.0,
+            "last_substeps": core.last_substeps,
             "ocs_regime": core.regime.as_str(),
             "pos": [core.pos[0], core.eye_y, core.pos[2]],
             "rhizosphere_xray": core.rhizosphere_xray,

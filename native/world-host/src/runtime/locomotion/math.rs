@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::types::{
     FLY_BASE_MPS, FLY_SPRINT_MULT, PORTRAIT_OBSERVE_TARGET_X_OFFSET_M,

@@ -1,12 +1,51 @@
-//! Era vehicle specs, place coordinate lookup, community grounds streaming, and safe visit landing math.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Era vehicle specs, place coordinate lookup, digest-verified community grounds streaming
+//! (`VerifiedSha256`), and safe visit landing math.
 
 #![allow(unused_imports)]
 
 use super::super::*;
 use super::prelude::*;
 use super::*;
+use crate::runtime::verified_digest::{VerifiedDigestError, VerifiedSha256};
+
+/// Authoritative SHA-256 digests from `data/ewm/catalog.ttl` and `data/ewm/realms/public-field-atlas.n3`
+/// for Cotter Community Grounds assets (`RUNTIME-01` / `ENF-07`: fail-closed `VerifiedSha256`).
+const COMMUNITY_GROUNDS_DIGESTS: &[(&str, &str)] = &[
+    (
+        "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
+        "5693058ebeeb90b91c382b3ab0a5a587b2d7195f18b64e2bfa7b165209fe2c38",
+    ),
+    (
+        "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
+        "965d4f433cb95bbb2f9aa8971946cdcda99143910396e11aba0af711df079fac",
+    ),
+    (
+        "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d",
+        "c8cb33ec888f9e102d7595f2d756ec35464ba4bddd548cbce9b229cf96f91201",
+    ),
+    (
+        "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+        "b63035922ac4170619ebecf0331123a380eae426f9c410d9d5f4860e533651e6",
+    ),
+    (
+        "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
+        "fcc1e32e00b737e8f98d4ac06e441646480bdbd5cb2754e7abd3f8664e1b1e7c",
+    ),
+    (
+        "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
+        "e02c129815d40fdd9de848f7568c7e5ef25e308dc5afc44248c2bbfb168ccad7",
+    ),
+];
+
+/// Resolves a verified non-zero `VerifiedSha256` digest for a community-grounds asset URL (fail-closed).
+pub(super) fn verified_community_grounds_digest(url: &str) -> Result<VerifiedSha256, VerifiedDigestError> {
+    let hex = COMMUNITY_GROUNDS_DIGESTS
+        .iter()
+        .find_map(|&(u, h)| (u == url).then_some(h))
+        .ok_or(VerifiedDigestError::Empty)?;
+    VerifiedSha256::from_hex(hex)
+}
 
 pub(super) struct EraVehicleSpec {
     pub(super) canonical_id: &'static str,
@@ -231,56 +270,52 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                 scale: [sc, sc, sc],
             }
         };
-
-        let assets: Vec<Asset> = vec![
-            // 2 Galvanised Skillion BBQ Shelters flanking the campground clearing
-            Asset {
-                id: "cotter-cg-bbq-shelter".into(),
-                url: "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d".into(),
+        let mk_verified_asset = |id: &str, url: &str, placements: Vec<super::super::instances::Placement>| -> Option<Asset> {
+            let digest = verified_community_grounds_digest(url).ok()?;
+            Some(Asset {
+                id: id.into(),
+                url: url.into(),
                 colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
-                placements: vec![
+                sha256: digest.to_hex(),
+                placements,
+            })
+        };
+
+        let candidates = [
+            mk_verified_asset(
+                "cotter-cg-bbq-shelter",
+                "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
+                vec![
                     mk_placement("cotter-cg-bbq-shelter-west".into(), -6.5, -4.0, 0.35, 1.0),
                     mk_placement("cotter-cg-bbq-shelter-east".into(), 7.5, -7.5, -0.55, 1.0),
                 ],
-            },
-            // Pre-January Grey/Orange Dome Tent pitched right beside the main BBQ shelter
-            Asset {
-                id: "cotter-cg-dome-tent".into(),
-                url: "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d".into(),
-                colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
-                placements: vec![mk_placement(
+            ),
+            mk_verified_asset(
+                "cotter-cg-dome-tent",
+                "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
+                vec![mk_placement(
                     "cotter-cg-dome-tent-main".into(),
                     -2.2,
                     -6.2,
                     0.65,
                     1.0,
                 )],
-            },
-            // River Access Timber Steps & Bollard descending toward the creek/river
-            Asset {
-                id: "cotter-cg-river-steps".into(),
-                url: "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d"
-                    .into(),
-                colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
-                placements: vec![mk_placement(
+            ),
+            mk_verified_asset(
+                "cotter-cg-river-steps",
+                "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d",
+                vec![mk_placement(
                     "cotter-cg-river-steps-main".into(),
                     4.0,
                     6.5,
                     2.35,
                     1.0,
                 )],
-            },
-            // Weathered Dark Granite Border Boulders ringing the campground loop
-            Asset {
-                id: "cotter-cg-granite-boulder".into(),
-                url: "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d"
-                    .into(),
-                colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
-                placements: vec![
+            ),
+            mk_verified_asset(
+                "cotter-cg-granite-boulder",
+                "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+                vec![
                     mk_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
                     mk_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
                     mk_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
@@ -288,36 +323,29 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                     mk_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
                     mk_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
                 ],
-            },
-            // River She-oaks (Casuarina cunninghamiana) framing the riverside
-            Asset {
-                id: "cotter-cg-she-oak".into(),
-                url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
-                    .into(),
-                colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
-                placements: vec![
+            ),
+            mk_verified_asset(
+                "cotter-cg-she-oak",
+                "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
+                vec![
                     mk_placement("cotter-cg-she-oak-01".into(), 10.5, 9.5, 0.25, 1.0),
                     mk_placement("cotter-cg-she-oak-02".into(), 1.5, 12.5, 1.9, 1.1),
                     mk_placement("cotter-cg-she-oak-03".into(), -7.5, 11.0, 3.4, 0.95),
                     mk_placement("cotter-cg-she-oak-04".into(), 14.0, 2.0, 4.8, 1.05),
                 ],
-            },
-            // Pacific Black Ducks (Anas superciliosa) on the water edge
-            Asset {
-                id: "cotter-cg-pacific-black-duck".into(),
-                url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d".into(),
-                colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
-                placements: vec![
+            ),
+            mk_verified_asset(
+                "cotter-cg-pacific-black-duck",
+                "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
+                vec![
                     mk_placement("cotter-cg-duck-01".into(), 5.8, 10.2, 0.8, 1.0),
                     mk_placement("cotter-cg-duck-02".into(), 7.2, 11.4, -1.2, 0.95),
                     mk_placement("cotter-cg-duck-03".into(), 3.4, 11.0, 2.1, 1.0),
                 ],
-            },
+            ),
         ];
 
-        for asset in assets {
+        for asset in candidates.into_iter().flatten() {
             let _ = super::super::dynamic_world::fetch_and_mount_dynamic_mesh(
                 "community-grounds",
                 asset,
@@ -369,7 +397,6 @@ where
     );
     let mut best_ground = ground_at(best_x, best_z);
 
-    // If the approach side falls over water, probe surrounding bearings at 3.5 m for a dry bank.
     if best_ground < min_dry_y {
         let bearings: [(f64, f64); 8] = [
             (0.0, 1.0),

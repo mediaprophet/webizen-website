@@ -55,14 +55,20 @@ pub mod pack_host {
     pub mod admission;
     pub mod anvil_output_guard;
     #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod camera_director;
+    #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod catalog;
     pub use webizen_kinematics::character;
+    pub mod chunk_loader;
     pub mod civics_sim;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod consent;
     pub mod dynamic_world;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod epistemic_grid;
+    #[cfg(feature = "qualia-runtime")]
+    pub mod ethology;
+    pub mod federation;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod gis_ingest;
     #[cfg(all(test, feature = "qualia-runtime"))]
@@ -76,6 +82,12 @@ pub mod pack_host {
     pub mod macros;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod ocs_frames;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    #[path = "play/physics/mod.rs"]
+    pub mod play_physics;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    #[path = "play/vehicles/mod.rs"]
+    pub mod play_vehicles;
     #[cfg(feature = "qualia-runtime")]
     pub mod plenum_actor;
     pub use webizen_plenum::plenum_render_governor;
@@ -88,6 +100,8 @@ pub mod pack_host {
     pub use webizen_plenum::plenum_safety;
     pub use webizen_plenum::plenum_world_expansion;
     pub mod rdf_diagnostics;
+    #[cfg(feature = "qualia-runtime")]
+    pub mod rigging;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod space_taxi;
     #[cfg(all(test, feature = "qualia-runtime"))]

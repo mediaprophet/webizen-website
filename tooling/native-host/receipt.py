@@ -58,26 +58,69 @@ if a.local_preview and is_ci_or_gate:
     print("ERROR: --local-preview is forbidden for CI, gate, and release receipts (GATE-08).", file=sys.stderr)
     raise SystemExit(2)
 
-files = []
-for name in [
-    "webizen_world.js",
-    "webizen_world_bg.wasm",
-    "webizen_world.d.ts",
-    "webizen_world_bg.wasm.d.ts",
-]:
-    f = a.output / name
-    if not f.is_file():
-        print(f"ERROR: missing served output artifact {f}", file=sys.stderr)
-        raise SystemExit(1)
-    raw_bytes = f.read_bytes()
-    size = len(raw_bytes)
-    if size >= MAX_STATIC_BYTES:
-        print(
-            f"ERROR: static artifact {rel_posix(f)} ({size} B) exceeds < 25 MiB Cloudflare limit ({MAX_STATIC_BYTES} B)",
-            file=sys.stderr,
+WASM_CHUNK_SPECS = [
+    ("core", "webizen_world", "eager-boot"),
+    ("gis", "webizen_gis", "lazy-on-demand"),
+    ("worker", "webizen_worker", "lazy-worker"),
+]
+
+
+def brotli_q11_size(p: Path):
+    brotli_bin = shutil.which("brotli")
+    if brotli_bin:
+        proc = subprocess.run(
+            [brotli_bin, "-c", "-q", "11", str(p)],
+            capture_output=True,
+            check=False,
         )
-        raise SystemExit(1)
-    files.append({"path": rel_posix(f), "bytes": size, "sha256": hashlib.sha256(raw_bytes).hexdigest()})
+        if proc.returncode == 0:
+            return len(proc.stdout)
+    for mod_name in ("brotli", "brotlicffi"):
+        try:
+            mod = __import__(mod_name)
+            return len(mod.compress(p.read_bytes(), quality=11))
+        except Exception:
+            pass
+    return None
+
+
+files = []
+files_by_name = {}
+wasm_chunks = {}
+for chunk_key, out_name, load_mode in WASM_CHUNK_SPECS:
+    chunk_artifacts = {}
+    for suffix in (".js", "_bg.wasm", ".d.ts", "_bg.wasm.d.ts"):
+        name = f"{out_name}{suffix}"
+        f = a.output / name
+        if not f.is_file():
+            print(f"ERROR: missing served output artifact {f}", file=sys.stderr)
+            raise SystemExit(1)
+        raw_bytes = f.read_bytes()
+        size = len(raw_bytes)
+        if size >= MAX_STATIC_BYTES:
+            print(
+                f"ERROR: static artifact {rel_posix(f)} ({size} B) exceeds < 25 MiB Cloudflare limit ({MAX_STATIC_BYTES} B)",
+                file=sys.stderr,
+            )
+            raise SystemExit(1)
+        rec = {
+            "path": rel_posix(f),
+            "bytes": size,
+            "sha256": hashlib.sha256(raw_bytes).hexdigest(),
+        }
+        files.append(rec)
+        files_by_name[name] = rec
+        chunk_artifacts[suffix] = rec
+    wasm_path = a.output / f"{out_name}_bg.wasm"
+    wasm_chunks[chunk_key] = {
+        "wasm_url": f"/pkg/native-world/{out_name}_bg.wasm",
+        "js_url": f"/pkg/native-world/{out_name}.js",
+        "raw_bytes": chunk_artifacts["_bg.wasm"]["bytes"],
+        "brotli_q11_bytes": brotli_q11_size(wasm_path),
+        "sha256": chunk_artifacts["_bg.wasm"]["sha256"],
+        "js_sha256": chunk_artifacts[".js"]["sha256"],
+        "load_mode": load_mode,
+    }
 
 for static_path in sorted((ROOT / "site").rglob("*")):
     if static_path.is_file() and static_path.stat().st_size >= MAX_STATIC_BYTES:
@@ -255,10 +298,11 @@ identity = {
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
     "wasm": {
         "url": "/pkg/native-world/webizen_world_bg.wasm",
-        "bytes": files[1]["bytes"],
-        "sha256": files[1]["sha256"],
+        "bytes": files_by_name["webizen_world_bg.wasm"]["bytes"],
+        "sha256": files_by_name["webizen_world_bg.wasm"]["sha256"],
     },
-    "generated_loader_sha256": files[0]["sha256"],
+    "generated_loader_sha256": files_by_name["webizen_world.js"]["sha256"],
+    "wasm_chunks": wasm_chunks,
     "host_source_fingerprint": tree_fingerprint(sources),
     "cargo_lock_sha256": sha(ROOT / "native/world-host/Cargo.lock"),
     "render_provider": render_provider,
@@ -368,8 +412,16 @@ if a.local_preview:
     print(
         json.dumps(
             {
-                "wasm_bytes": files[1]["bytes"],
-                "wasm_sha256": files[1]["sha256"],
+                "wasm_bytes": files_by_name["webizen_world_bg.wasm"]["bytes"],
+                "wasm_sha256": files_by_name["webizen_world_bg.wasm"]["sha256"],
+                "wasm_chunks": {
+                    k: {
+                        "raw_bytes": v["raw_bytes"],
+                        "brotli_q11_bytes": v["brotli_q11_bytes"],
+                        "sha256": v["sha256"],
+                    }
+                    for k, v in wasm_chunks.items()
+                },
                 "etalon_revision": revision,
                 "qualification": "local-preview",
                 "preview_receipt": rel_posix(a.output / "runtime-identity.local-preview.yaml"),
@@ -398,6 +450,7 @@ result = {
     "q42_reader": "WasmSliceQ42Reader",
     "authored_javascript_world_logic": False,
     "outputs": files,
+    "wasm_chunks": wasm_chunks,
     "runtime_visual_acceptance": "pending browser QA",
     "runtime_identity": identity,
 }
@@ -412,16 +465,11 @@ if os.environ.get("WEBIZEN_ARCHIVE_QUALIFIED") == "1":
     if not bundle.exists():
         with tempfile.TemporaryDirectory(prefix=".preparing-", dir=qualified) as scratch:
             prepared = Path(scratch)
-            for name in [
-                "webizen_world.js",
-                "webizen_world_bg.wasm",
-                "webizen_world.d.ts",
-                "webizen_world_bg.wasm.d.ts",
-                "runtime-identity.q42.yaml",
-            ]:
+            bundle_files = list(files_by_name.keys()) + ["runtime-identity.q42.yaml"]
+            for name in bundle_files:
                 shutil.copy2(a.output / name, prepared / name)
-            assert sha(prepared / "webizen_world_bg.wasm") == files[1]["sha256"]
-            assert sha(prepared / "webizen_world.js") == files[0]["sha256"]
+            for name, rec in files_by_name.items():
+                assert sha(prepared / name) == rec["sha256"], f"Bundle checksum mismatch for {name}"
             os.rename(prepared, bundle)
 
     bundle_rel = rel_posix(bundle)
@@ -438,9 +486,17 @@ else:
 print(
     json.dumps(
         {
-            "wasm_bytes": files[1]["bytes"],
-            "wasm_sha256": files[1]["sha256"],
-            "generated_loader": files[0]["path"],
+            "wasm_bytes": files_by_name["webizen_world_bg.wasm"]["bytes"],
+            "wasm_sha256": files_by_name["webizen_world_bg.wasm"]["sha256"],
+            "generated_loader": files_by_name["webizen_world.js"]["path"],
+            "wasm_chunks": {
+                k: {
+                    "raw_bytes": v["raw_bytes"],
+                    "brotli_q11_bytes": v["brotli_q11_bytes"],
+                    "sha256": v["sha256"],
+                }
+                for k, v in wasm_chunks.items()
+            },
             "qualified_bundle": bundle_rel,
             "qecp_signed": True,
         }

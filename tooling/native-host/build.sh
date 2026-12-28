@@ -55,7 +55,14 @@ fi
 
 PYTHON_BIN="$(command -v python3 || command -v python)"
 
-if [[ "$SKIP_IF_UNCHANGED" -eq 1 && -f "$OUTPUT_DIR/runtime-identity.q42.yaml" && -f "$OUTPUT_DIR/webizen_world_bg.wasm" && -f "$OUTPUT_DIR/webizen_world.js" ]]; then
+GIS_CHUNK_DIR="$REPO_ROOT/native/crates/world-gis-chunk"
+WORKER_CHUNK_DIR="$REPO_ROOT/native/crates/world-worker-chunk"
+
+if [[ "$SKIP_IF_UNCHANGED" -eq 1 \
+  && -f "$OUTPUT_DIR/runtime-identity.q42.yaml" \
+  && -f "$OUTPUT_DIR/webizen_world_bg.wasm" && -f "$OUTPUT_DIR/webizen_world.js" \
+  && -f "$OUTPUT_DIR/webizen_gis_bg.wasm" && -f "$OUTPUT_DIR/webizen_gis.js" \
+  && -f "$OUTPUT_DIR/webizen_worker_bg.wasm" && -f "$OUTPUT_DIR/webizen_worker.js" ]]; then
   if "$PYTHON_BIN" - "$REPO_ROOT" "$OUTPUT_DIR/runtime-identity.q42.yaml" "$CRATE_DIR/Cargo.lock" <<'PY'
 import hashlib, pathlib, sys
 root = pathlib.Path(sys.argv[1])
@@ -72,10 +79,10 @@ rs_files = sorted(
 fp = hashlib.sha256(
     "\n".join(f"{p.relative_to(root).as_posix()}:{hashlib.sha256(p.read_bytes()).hexdigest()}" for p in rs_files).encode()
 ).hexdigest()
-sys.exit(0 if (fp in identity_text and lock_sha in identity_text) else 1)
+sys.exit(0 if (fp in identity_text and lock_sha in identity_text and "wasm_chunks:" in identity_text) else 1)
 PY
   then
-    echo "Skipping native-world WASM build: host_source_fingerprint and Cargo.lock unchanged."
+    echo "Skipping native-world WASM build: host_source_fingerprint, Cargo.lock, and wasm_chunks unchanged."
     exit 0
   fi
 fi
@@ -104,11 +111,35 @@ if [[ "${WEBIZEN_OFFLINE_BUILD:-0}" == "1" ]]; then
   CARGO_LOCK_ARGS+=(--offline)
 fi
 
+build_chunk() {
+  local crate_dir="$1"
+  local artifact_stem="$2"
+  local out_name="$3"
+  local lock_args=()
+  if [[ "${WEBIZEN_UNLOCKED_BUILD:-0}" != "1" && -f "$crate_dir/Cargo.lock" ]]; then
+    lock_args+=(--locked)
+  fi
+  if [[ "${WEBIZEN_OFFLINE_BUILD:-0}" == "1" ]]; then
+    lock_args+=(--offline)
+  fi
+  (
+    cd "$crate_dir"
+    cargo build --lib --target wasm32-unknown-unknown "${PROFILE_ARGS[@]}" "${lock_args[@]}"
+  )
+  local wasm_artifact="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/${artifact_stem}.wasm"
+  "$BINDGEN_BIN" "$wasm_artifact" \
+    --target web \
+    --out-dir "$OUTPUT_DIR" \
+    --out-name "$out_name" \
+    --remove-name-section \
+    --remove-producers-section
+}
+
+# 1. Core boot module (`webizen_world_bg.wasm`) — strictly `--lib`
 (
   cd "$CRATE_DIR"
   cargo build --lib --target wasm32-unknown-unknown "${PROFILE_ARGS[@]}" "${CARGO_LOCK_ARGS[@]}"
 )
-
 WASM_ARTIFACT="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/webizen_world_host.wasm"
 "$BINDGEN_BIN" "$WASM_ARTIFACT" \
   --target web \
@@ -117,9 +148,14 @@ WASM_ARTIFACT="$TARGET_DIR/wasm32-unknown-unknown/$PROFILE_DIR/webizen_world_hos
   --remove-name-section \
   --remove-producers-section
 
-WASM_OPT_BIN="${WASM_OPT_BIN:-$(PATH="$HOME/.local/bin:$PATH" command -v wasm-opt || true)}"
-if [[ "$FAST_DEV" -eq 0 && "${WEBIZEN_ENABLE_WASM_OPT:-0}" == "1" && -n "$WASM_OPT_BIN" && -x "$WASM_OPT_BIN" ]]; then
-  WASM_OUT="$OUTPUT_DIR/webizen_world_bg.wasm"
+# 2. Lazy GIS chunk (`webizen_gis_bg.wasm`)
+build_chunk "$GIS_CHUNK_DIR" "world_gis_chunk" "webizen_gis"
+
+# 3. Lazy Worker chunk (`webizen_worker_bg.wasm`)
+build_chunk "$WORKER_CHUNK_DIR" "world_worker_chunk" "webizen_worker"
+
+optimize_wasm_if_enabled() {
+  local wasm_out="$1"
   "$WASM_OPT_BIN" -Oz \
     --enable-simd \
     --enable-bulk-memory \
@@ -128,20 +164,28 @@ if [[ "$FAST_DEV" -eq 0 && "${WEBIZEN_ENABLE_WASM_OPT:-0}" == "1" && -n "$WASM_O
     --enable-sign-ext \
     --enable-nontrapping-float-to-int \
     --enable-multivalue \
-    "$WASM_OUT" -o "$WASM_OUT.opt"
+    "$wasm_out" -o "$wasm_out.opt"
+  local pre_sz opt_sz
   if command -v brotli >/dev/null 2>&1; then
-    PRE_SZ=$(brotli -c -q 11 "$WASM_OUT" | wc -c)
-    OPT_SZ=$(brotli -c -q 11 "$WASM_OUT.opt" | wc -c)
+    pre_sz=$(brotli -c -q 11 "$wasm_out" | wc -c)
+    opt_sz=$(brotli -c -q 11 "$wasm_out.opt" | wc -c)
   else
-    PRE_SZ=$(wc -c < "$WASM_OUT")
-    OPT_SZ=$(wc -c < "$WASM_OUT.opt")
+    pre_sz=$(wc -c < "$wasm_out")
+    opt_sz=$(wc -c < "$wasm_out.opt")
   fi
-  if [[ "$OPT_SZ" -le "$PRE_SZ" ]]; then
-    mv "$WASM_OUT.opt" "$WASM_OUT"
+  if [[ "$opt_sz" -le "$pre_sz" ]]; then
+    mv "$wasm_out.opt" "$wasm_out"
   else
-    echo "Keeping pre-wasm-opt WASM (brotli/raw $PRE_SZ <= $OPT_SZ bytes)."
-    rm -f "$WASM_OUT.opt"
+    echo "Keeping pre-wasm-opt $(basename "$wasm_out") (brotli/raw $pre_sz <= $opt_sz bytes)."
+    rm -f "$wasm_out.opt"
   fi
+}
+
+WASM_OPT_BIN="${WASM_OPT_BIN:-$(PATH="$HOME/.local/bin:$PATH" command -v wasm-opt || true)}"
+if [[ "$FAST_DEV" -eq 0 && "${WEBIZEN_ENABLE_WASM_OPT:-0}" == "1" && -n "$WASM_OPT_BIN" && -x "$WASM_OPT_BIN" ]]; then
+  optimize_wasm_if_enabled "$OUTPUT_DIR/webizen_world_bg.wasm"
+  optimize_wasm_if_enabled "$OUTPUT_DIR/webizen_gis_bg.wasm"
+  optimize_wasm_if_enabled "$OUTPUT_DIR/webizen_worker_bg.wasm"
 fi
 
 RECEIPT_ARGS=(--output "$OUTPUT_DIR" --bindgen "$BINDGEN_BIN")

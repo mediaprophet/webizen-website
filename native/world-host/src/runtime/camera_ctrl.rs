@@ -1,22 +1,18 @@
-//! Camera terrain clamping, spring-arm occlusion, Vibe evaluation, place navigation, and input.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Single-owner camera ground clearance, 5-ray spring-arm occlusion, `Hor+` FOV,
+//! non-ratcheting orbit pan (`0.25 m .. 400,000 km`), Vibe evaluation, and place navigation.
 
 use super::*;
 
 #[inline]
 pub(crate) fn wrap_angle_pi_f32(a: f32) -> f32 {
-    if !a.is_finite() {
-        return 0.0;
-    }
-    (a + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
+    camera_director::wrap_angle_pi_f32(a)
 }
 
 fn slope_padded_clearance(base_clearance: f64, x: f64, z: f64) -> f64 {
     let ny = terrain_grid::live_terrain_normal_at(x, z)
         .map(|n| (n[1] as f64).clamp(0.25, 1.0))
         .unwrap_or(1.0);
-    // Account for camera near-plane footprint intersecting steep slopes.
     base_clearance + (1.0 - ny) * 0.45
 }
 
@@ -36,7 +32,7 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
         let base_floor = if locomotion::rhizosphere_xray_active() {
             0.05
         } else {
-            (crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M).max(0.55)
+            crate::camera_boundary::FIRST_PERSON_SAFETY_CLEARANCE_M.max(0.12)
         };
         let eye = crate::camera_boundary::orbit_eye_xyz(
             [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
@@ -64,9 +60,13 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     }
 }
 
-fn resolve_submitted_camera_pose(c: &Camera) -> (f32, f32, f32, [f32; 3]) {
+fn resolve_submitted_camera_pose(
+    c: &Camera,
+    dt_s: f32,
+    reduced: bool,
+) -> (f32, f32, f32, [f32; 3], bool, u8) {
     if locomotion::current_regime() != ocs_frames::ScaleRegime::LocalEnu {
-        return (c.yaw, c.pitch, c.zoom, c.target);
+        return (c.yaw, c.pitch, c.zoom, c.target, false, 0);
     }
     let mode = locomotion::current_mode();
     let is_first_person_or_cockpit = ((mode == locomotion::MovementMode::WalkExplore
@@ -75,74 +75,127 @@ fn resolve_submitted_camera_pose(c: &Camera) -> (f32, f32, f32, [f32; 3]) {
         || play::is_interior_or_bonnet_vehicle_camera()
         || c.zoom <= 0.35;
     if is_first_person_or_cockpit {
-        return (c.yaw, c.pitch, c.zoom, c.target);
+        return (c.yaw, c.pitch, c.zoom, c.target, false, 0);
     }
 
     let base_clearance = if locomotion::rhizosphere_xray_active() {
-        crate::camera_boundary::RHIZOSPHERE_CAMERA_CLEARANCE_M
+        crate::camera_boundary::RHIZOSPHERE_CAMERA_CLEARANCE_M as f32
     } else {
-        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M.max(0.65)
+        crate::camera_boundary::DEFAULT_CAMERA_GROUND_CLEARANCE_M.max(0.55) as f32
     };
     let obstacles = play::active_camera_obstacles_3d();
-    let clamped = crate::camera_boundary::resolve_spring_arm_occlusion(
-        [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
-        c.yaw as f64,
-        c.pitch as f64,
-        c.zoom as f64,
-        base_clearance,
-        &obstacles,
-        |x, z| {
-            let g = terrain_grid::live_terrain_or_catchment_ground_at(x, z);
-            if locomotion::rhizosphere_xray_active() {
-                g
-            } else {
-                g + (slope_padded_clearance(0.0, x, z))
-            }
-        },
-    );
-    let mut final_dist = clamped.distance;
+    // 5-ray damped spring-arm occlusion (`QuadBvh64` + OBB/cylinder + terrain, ZERO pitch whip!).
+    let arm = camera_director::with_director_mut(|dir| {
+        dir.spring_arm.resolve(
+            c.target,
+            c.yaw,
+            c.pitch,
+            c.zoom,
+            base_clearance,
+            dt_s,
+            reduced,
+            &obstacles,
+            |orig, ray_dir, max_t| {
+                play::physics::raycast_world_bvh(orig, ray_dir, max_t).map(|(_, toi, _)| toi)
+            },
+            |x, z| {
+                let g = terrain_grid::live_terrain_or_catchment_ground_at(x, z);
+                if locomotion::rhizosphere_xray_active() {
+                    g
+                } else {
+                    g + slope_padded_clearance(0.0, x, z)
+                }
+            },
+        )
+    });
+    let mut final_dist = arm.distance_m;
     if !locomotion::rhizosphere_xray_active() && final_dist > 1.0 {
         let eye = crate::camera_boundary::orbit_eye_xyz(
-            clamped.target,
+            [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
             c.yaw as f64,
-            clamped.pitch,
-            final_dist,
+            c.pitch as f64,
+            final_dist as f64,
         );
-        if let Some((t_hit, _)) = terrain_grid::raycast_live_terrain(clamped.target, eye) {
-            // Pull camera forward in front of intervening terrain ridges with near-plane buffer.
-            final_dist = (final_dist * (t_hit - 0.04).max(0.0)).max(0.95);
+        if let Some((t_hit, _)) = terrain_grid::raycast_live_terrain(
+            [c.target[0] as f64, c.target[1] as f64, c.target[2] as f64],
+            eye,
+        ) {
+            final_dist = (final_dist * (t_hit as f32 - 0.04).max(0.0)).max(0.55);
         }
     }
-    (
-        c.yaw,
-        clamped.pitch as f32,
-        final_dist as f32,
-        [
-            clamped.target[0] as f32,
-            clamped.target[1] as f32,
-            clamped.target[2] as f32,
-        ],
-    )
+    (c.yaw, c.pitch, final_dist, c.target, arm.occluded, arm.hit_ray_count)
 }
 
 pub(super) fn set_camera(w: &mut World) -> Result<(), JsValue> {
     clamp_camera_to_ground_in_local_enu(&mut w.camera);
-    let (sub_yaw, sub_pitch, sub_zoom, sub_target) = resolve_submitted_camera_pose(&w.camera);
-    if camera_director::is_transition_active() {
-        let (target_eye, target_quat) =
-            camera_director::orbit_camera_to_pose_6dof(sub_target, sub_yaw, sub_pitch, sub_zoom);
-        let near_m = if sub_zoom <= 0.35 { 0.04 } else { 0.05 };
-        camera_director::apply_pose_with_transition(
-            &mut w.portal,
-            w.last_frame.max(now()),
+    let now_ms = now();
+    let dt_s = if w.last_frame > 0.0 && now_ms > w.last_frame {
+        ((now_ms - w.last_frame) * 0.001).clamp(0.001, 0.05) as f32
+    } else {
+        (1.0 / 64.0) as f32
+    };
+    let (sub_yaw, sub_pitch, sub_zoom, sub_target, occluded, hit_rays) =
+        resolve_submitted_camera_pose(&w.camera, dt_s, w.reduced);
+    let (vw, vh) = camera_director::canvas_viewport_dims(&w.canvas);
+    let (fov_y_deg, _) = camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
+    let near_m = if sub_zoom <= 0.35 {
+        0.04
+    } else if sub_zoom > 50_000.0 {
+        (sub_zoom * 1.0e-4).clamp(1.0, 50_000.0)
+    } else {
+        0.05
+    };
+    let far_m = (sub_zoom * 80.0).clamp(250_000.0, 1.0e9);
+    w.portal.set_camera_fov(fov_y_deg);
+    w.portal.set_camera_near_plane(near_m);
+    w.portal.set_camera_far_plane(far_m);
+
+    let (target_eye, target_quat) =
+        camera_director::orbit_camera_to_pose_6dof(sub_target, sub_yaw, sub_pitch, sub_zoom);
+    let cam_mode = match locomotion::current_mode() {
+        locomotion::MovementMode::ObserveOrbit => camera_director::CameraMode::ObserveOrbit,
+        locomotion::MovementMode::WalkExplore => {
+            if locomotion::third_person_active() {
+                camera_director::CameraMode::ThirdPersonShoulder
+            } else {
+                camera_director::CameraMode::FirstPersonWalk
+            }
+        }
+        locomotion::MovementMode::FlyGlide => camera_director::CameraMode::Flight6Dof,
+        locomotion::MovementMode::DriveVehicle => camera_director::CameraMode::VehicleChase,
+    };
+    camera_director::with_director_mut(|d| {
+        d.record_frame_telemetry(
+            cam_mode,
             target_eye,
             target_quat,
-            45.0,
+            sub_yaw,
+            sub_pitch,
+            sub_zoom,
+            fov_y_deg,
+            vw,
+            vh,
+            near_m,
+            far_m,
+            occluded,
+            hit_rays,
+            0.0,
+            if cam_mode == camera_director::CameraMode::FirstPersonWalk { 0.0 } else { sub_zoom },
+        );
+    });
+
+    if camera_director::is_transition_active() {
+        camera_director::apply_pose_with_transition(
+            &mut w.portal,
+            w.last_frame.max(now_ms),
+            target_eye,
+            target_quat,
+            fov_y_deg,
             near_m,
             w.reduced,
         );
         if !camera_director::is_transition_active() {
-            return w.portal.set_camera_target(
+            let res = w.portal.set_camera_target(
                 sub_yaw,
                 sub_pitch,
                 sub_zoom,
@@ -150,17 +203,21 @@ pub(super) fn set_camera(w: &mut World) -> Result<(), JsValue> {
                 sub_target[1],
                 sub_target[2],
             );
+            camera_director::publish_camera_telemetry();
+            return res;
         }
         return Ok(());
     }
-    w.portal.set_camera_target(
+    let res = w.portal.set_camera_target(
         sub_yaw,
         sub_pitch,
         sub_zoom,
         sub_target[0],
         sub_target[1],
         sub_target[2],
-    )
+    );
+    camera_director::publish_camera_telemetry();
+    res
 }
 
 pub(super) fn eval(w: &mut World, name: &str, args: &[Value]) -> Result<Value, JsValue> {
@@ -172,9 +229,9 @@ pub(super) fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
     let places = w.graph.places.clone();
     let chosen = eval(w, "select_place", &[places, json!(id)])?;
     let camera = Camera::place(&chosen).map_err(err)?;
-    let rect = w.canvas.get_bounding_client_rect();
-    let viewport = json!({"width":rect.width().max(1.),"height":rect.height().max(1.)});
-    let aspect = rect.width().max(1.) / rect.height().max(1.);
+    let (vw, vh) = camera_director::canvas_viewport_dims(&w.canvas);
+    let viewport = json!({"width": vw, "height": vh});
+    let aspect = (vw / vh.max(1.0)) as f64;
     let fitted = eval(
         w,
         "fit_view",
@@ -184,7 +241,8 @@ pub(super) fn place(w: &mut World, id: &str) -> Result<(), JsValue> {
     camera.yaw = wrap_angle_pi_f32(camera.yaw);
     camera.validate().map_err(err)?;
     w.receipt["framing_viewport"] = viewport;
-    w.portal.set_camera_fov(45.0);
+    let (fov_y, _) = camera_director::resolve_hor_plus_fov(vw, vh, 45.0);
+    w.portal.set_camera_fov(fov_y);
     w.goal = camera;
     if w.reduced {
         w.camera = w.goal.clone();
@@ -314,43 +372,41 @@ pub(super) fn camera_input(w: &mut World, kind: &str, dx: f32, dy: f32) -> Resul
     match kind {
         "orbit" => {
             next.yaw = wrap_angle_pi_f32(next.yaw - dx * 0.0052);
-            next.pitch = (next.pitch + dy * 0.0048).clamp(-0.45, 1.45);
+            next.pitch = (next.pitch + dy * 0.0048).clamp(-1.45, 1.48);
         }
         "zoom" => {
-            let factor = (dy * 0.0011).exp();
-            next.zoom = (next.zoom * factor).clamp(1.2, 4500.0);
+            // Full scale zoom: 0.25 m macro to 400,000 km lunar orbit (`REQ-SIM-03`).
+            next.zoom = camera_director::apply_orbit_zoom(next.zoom, dy);
         }
         "pan" => {
-            let (sin_y, cos_y) = next.yaw.sin_cos();
-            let scale = (next.zoom * 0.0015).max(0.004);
-            let px = (-dx * cos_y - dy * sin_y) * scale;
-            let pz = (dx * sin_y - dy * cos_y) * scale;
-            let pan_bound = (next.zoom * 0.85).clamp(296.0, 2400.0);
-            let old_g = terrain_grid::live_terrain_or_catchment_ground_at(
-                next.target[0] as f64,
-                next.target[2] as f64,
+            // Non-ratcheting yaw-aligned orbit pan (`REQ-SIM-03`).
+            next.target = camera_director::compute_yaw_aligned_orbit_pan(
+                next.target,
+                next.yaw,
+                next.zoom,
+                dx,
+                dy,
             );
-            let agl = if old_g.is_finite() {
-                (next.target[1] as f64 - old_g).clamp(0.45, 60.0)
-            } else {
-                1.2
-            };
-            let tx = (next.target[0] + px).clamp(-pan_bound, pan_bound);
-            let tz = (next.target[2] + pz).clamp(-pan_bound, pan_bound);
-            let new_g = terrain_grid::live_terrain_or_catchment_ground_at(tx as f64, tz as f64);
-            let ty = if new_g.is_finite() {
-                (new_g + agl) as f32
-            } else {
-                next.target[1]
-            };
-            next.target = [tx, ty, tz];
         }
         _ => {}
     }
-    next.validate().map_err(err)?;
+    if ![
+        next.yaw,
+        next.pitch,
+        next.zoom,
+        next.target[0],
+        next.target[1],
+        next.target[2],
+    ]
+    .iter()
+    .all(|v| v.is_finite())
+        || next.zoom < camera_director::ORBIT_ZOOM_MIN_M
+        || next.zoom > camera_director::ORBIT_ZOOM_MAX_M
+    {
+        return Err(err("Invalid camera input state"));
+    }
     clamp_camera_to_ground_in_local_enu(&mut next);
     w.camera = next;
     w.goal = w.camera.clone();
-    w.portal.set_camera_fov(45.0);
     set_camera(w)
 }

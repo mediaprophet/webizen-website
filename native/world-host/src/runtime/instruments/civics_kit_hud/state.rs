@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Pure-Rust inspector state, Place URI / embed builders, BayBus thermal balance, and `.hmc` summaries.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #[cfg(target_arch = "wasm32")]
 use super::dom::{emit_custom_event_json, sync_inspector_dom, try_clipboard_write};
@@ -27,6 +26,13 @@ pub fn format_hmc_stream_summary(transferred_bytes: u64, total_bundle_bytes: u64
             transferred_bytes as f64 / 1024.0
         )
     }
+}
+
+/// Read live `hmc-kit` Merkle Range byte counters from `runtime::federation` for `slug`.
+pub fn hmc_range_summary_from_federation(slug: &str) -> Option<String> {
+    crate::runtime::federation::live_hmc_counters_for_slug(slug)
+        .filter(|(tx, _)| *tx > 0)
+        .map(|(tx, total)| format_hmc_stream_summary(tx, total))
 }
 
 /// Read actual dynamic `.hmc` byte counters from `world.receipt["hmc_zone_loader"]`

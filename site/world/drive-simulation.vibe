@@ -1,0 +1,240 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+// Webizen Open-World — Live Vehicle Torque Curve, Hill-Climb Thermal Load & Wildlife Yield Policy (`SOTA-09`)
+//
+// Evaluated natively in Rust/WASM via `PoetSnapshot` (`crate::policy::evaluate`) so powertrain
+// torque curves, radiator cooling, steep climb coolant/oil load, and peaceful wildlife yield
+// advisories across all 5 `vehicle-descriptor/v1` rig classes stay declarative and hot-reloadable.
+
+module <https://webizen.au/world/drive_simulation>;
+import "vibe:0.1/math" as math;
+
+pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
+    return math.min(hi, math.max(lo, v));
+}
+
+pure fn rig_powertrain_profile(rig_class: String) -> Record {
+    if rig_class == "solo-car" {
+        return {
+            idle_rpm: 820.0,
+            peak_torque_rpm: 2400.0,
+            redline_rpm: 5200.0,
+            peak_torque_nm: 340.0,
+            shift_up_rpm: 3800.0,
+            shift_down_rpm: 1500.0,
+            low_range_factor: 1.0,
+            radiator_kw_base: 42.0,
+            coolant_capacity_kj: 28.0
+        };
+    }
+    if rig_class == "campervan" {
+        return {
+            idle_rpm: 780.0,
+            peak_torque_rpm: 2100.0,
+            redline_rpm: 4600.0,
+            peak_torque_nm: 390.0,
+            shift_up_rpm: 3400.0,
+            shift_down_rpm: 1350.0,
+            low_range_factor: 1.05,
+            radiator_kw_base: 48.0,
+            coolant_capacity_kj: 34.0
+        };
+    }
+    if rig_class == "car-camper-trailer" {
+        return {
+            idle_rpm: 820.0,
+            peak_torque_rpm: 2300.0,
+            redline_rpm: 5000.0,
+            peak_torque_nm: 350.0,
+            shift_up_rpm: 3650.0,
+            shift_down_rpm: 1550.0,
+            low_range_factor: 1.0,
+            radiator_kw_base: 44.0,
+            coolant_capacity_kj: 30.0
+        };
+    }
+    if rig_class == "4wd-caravan" {
+        return {
+            idle_rpm: 740.0,
+            peak_torque_rpm: 1950.0,
+            redline_rpm: 4400.0,
+            peak_torque_nm: 540.0,
+            shift_up_rpm: 3250.0,
+            shift_down_rpm: 1300.0,
+            low_range_factor: 1.35,
+            radiator_kw_base: 58.0,
+            coolant_capacity_kj: 42.0
+        };
+    }
+    if rig_class == "4wd-rooftop-tent" {
+        return {
+            idle_rpm: 760.0,
+            peak_torque_rpm: 2050.0,
+            redline_rpm: 4600.0,
+            peak_torque_nm: 480.0,
+            shift_up_rpm: 3450.0,
+            shift_down_rpm: 1350.0,
+            low_range_factor: 1.25,
+            radiator_kw_base: 54.0,
+            coolant_capacity_kj: 38.0
+        };
+    }
+    return {
+        idle_rpm: 820.0,
+        peak_torque_rpm: 2350.0,
+        redline_rpm: 5000.0,
+        peak_torque_nm: 350.0,
+        shift_up_rpm: 3650.0,
+        shift_down_rpm: 1500.0,
+        low_range_factor: 1.0,
+        radiator_kw_base: 44.0,
+        coolant_capacity_kj: 30.0
+    };
+}
+
+// Evaluates engine torque curve (N*m) and mechanical power (kW) for a given rig class,
+// engine RPM, throttle demand [0..1], and gear index (0 = reverse, 1 = neutral, >= 2 forward).
+pure fn torque_curve_nm(rig_class: String, rpm: f64, throttle: f64, gear: f64) -> Record {
+    let p = rig_powertrain_profile(rig_class);
+    let clamped_rpm = clamp(rpm, p.idle_rpm, p.redline_rpm);
+    let thr = clamp(math.abs(throttle), 0.0, 1.0);
+    let rise_span = math.max(300.0, p.peak_torque_rpm - p.idle_rpm);
+    let fall_span = math.max(300.0, p.redline_rpm - p.peak_torque_rpm);
+
+    let mut curve_factor = 1.0;
+    if clamped_rpm <= p.peak_torque_rpm {
+        let u = clamp((clamped_rpm - p.idle_rpm) / rise_span, 0.0, 1.0);
+        curve_factor = 0.64 + 0.36 * (u * (2.0 - u));
+    } else {
+        let v = clamp((clamped_rpm - p.peak_torque_rpm) / fall_span, 0.0, 1.0);
+        curve_factor = 1.0 - 0.34 * v * v;
+    }
+
+    let mut low_gear_assist = 1.0;
+    if gear <= 2.5 {
+        low_gear_assist = p.low_range_factor;
+    }
+    let gross_nm = p.peak_torque_nm * curve_factor * low_gear_assist;
+    let delivered_nm = gross_nm * thr;
+    let omega_rad_s = clamped_rpm * 0.10471975511965977;
+    let power_kw = (delivered_nm * omega_rad_s) / 1000.0;
+
+    return {
+        gross_torque_nm: gross_nm,
+        torque_nm: delivered_nm,
+        power_kw: power_kw,
+        redline_rpm: p.redline_rpm,
+        shift_up_rpm: p.shift_up_rpm,
+        shift_down_rpm: p.shift_down_rpm,
+        low_range_factor: low_gear_assist
+    };
+}
+
+// Evaluates continuous hill-climb engine coolant and oil thermal dynamics.
+// Strictly non-violent & informational: derates power softly and issues calm cooling advice.
+pure fn hill_climb_thermal_step(
+    coolant_c: f64,
+    oil_c: f64,
+    grade_pct: f64,
+    throttle: f64,
+    speed_kmh: f64,
+    tow_mass_kg: f64,
+    grade_load_factor: f64,
+    ambient_c: f64,
+    dt_s: f64,
+    normal_coolant_c: f64,
+    warn_coolant_c: f64,
+    normal_oil_c: f64,
+    warn_oil_c: f64
+) -> Record {
+    let dt = clamp(dt_s, 0.0, 0.25);
+    let thr = clamp(math.abs(throttle), 0.0, 1.0);
+    let uphill_grade = clamp(grade_pct, 0.0, 32.0);
+    let abs_speed = clamp(math.abs(speed_kmh), 0.0, 160.0);
+    let tow_factor = 1.0 + clamp(tow_mass_kg, 0.0, 4000.0) / 1800.0;
+    let load_scale = clamp(grade_load_factor, 0.35, 2.5);
+
+    // Ram airflow improves radiator rejection at moderate speeds, while slow steep climbs build heat.
+    let ram_air_factor = 0.52 + 0.48 * clamp(abs_speed / 65.0, 0.0, 1.45);
+    let grade_heat = (uphill_grade / 10.0) * (0.45 + 0.55 * thr) * tow_factor * load_scale;
+    let throttle_heat = thr * thr * 0.42 * tow_factor;
+    let thermal_load = clamp(0.18 + grade_heat * 0.58 + throttle_heat * 0.35, 0.05, 1.45);
+
+    let ambient_bias = clamp((ambient_c - 22.0) * 0.35, -8.0, 14.0);
+    let target_coolant = normal_coolant_c
+        + ambient_bias
+        + (thermal_load * 24.5) / ram_air_factor
+        - (1.0 - thr) * 3.5;
+    let target_oil = normal_oil_c
+        + ambient_bias * 1.15
+        + (thermal_load * 36.0) / (0.65 + 0.35 * ram_air_factor)
+        - (1.0 - thr) * 4.0;
+
+    let mut coolant_tau = 11.0;
+    if target_coolant > coolant_c {
+        coolant_tau = 6.5;
+    }
+    let mut oil_tau = 18.0;
+    if target_oil > oil_c {
+        oil_tau = 12.0;
+    }
+    let alpha_c = 1.0 - math.exp(-dt / coolant_tau);
+    let alpha_o = 1.0 - math.exp(-dt / oil_tau);
+
+    let next_coolant = clamp(coolant_c + (target_coolant - coolant_c) * alpha_c, ambient_c, warn_coolant_c + 18.0);
+    let next_oil = clamp(oil_c + (target_oil - oil_c) * alpha_o, ambient_c, warn_oil_c + 24.0);
+
+    let warn_flag = next_coolant >= warn_coolant_c || next_oil >= warn_oil_c;
+    let overheat_margin = math.max(
+        (next_coolant - warn_coolant_c) / 14.0,
+        (next_oil - warn_oil_c) / 18.0
+    );
+    let mut power_derate = 1.0;
+    if warn_flag {
+        power_derate = clamp(1.0 - clamp(overheat_margin, 0.0, 1.0) * 0.32, 0.65, 1.0);
+    }
+    let mut advisory = "Normal operating temperature";
+    if warn_flag {
+        advisory = "High climb thermal load — ease throttle or pause at a safe lookout to cool engine";
+    } else if thermal_load > 0.78 {
+        advisory = "Working hard on climb — watch coolant and oil temperature";
+    }
+
+    return {
+        coolant_c: next_coolant,
+        oil_c: next_oil,
+        thermal_load: thermal_load,
+        thermal_warning: warn_flag,
+        power_derate_factor: power_derate,
+        advisory: advisory
+    };
+}
+
+// Peaceful wildlife yield & gentle deflection policy (strictly non-violent).
+pure fn wildlife_yield_advisory(dist_m: f64, closing_mps: f64, speed_kmh: f64) -> Record {
+    let d = math.max(0.0, dist_m);
+    let approach = math.max(0.0, closing_mps);
+    let spd = math.abs(speed_kmh);
+    let yield_zone = d < 18.0 && (approach > 0.25 || spd > 12.0);
+    let mut urgency = 0.0;
+    if d < 6.0 {
+        urgency = 1.0;
+    } else if d < 18.0 {
+        urgency = clamp((18.0 - d) / 12.0, 0.0, 1.0);
+    }
+    let mut recommended_kmh = spd;
+    if d < 7.0 {
+        recommended_kmh = 5.0;
+    } else if d < 18.0 {
+        recommended_kmh = clamp(40.0 * (1.0 - 0.75 * urgency), 8.0, 40.0);
+    }
+    let mut deflect = 0.0;
+    if d < 5.5 {
+        deflect = clamp((5.5 - d) / 5.5, 0.0, 1.0);
+    }
+    return {
+        yield_active: yield_zone,
+        urgency: urgency,
+        recommended_speed_kmh: recommended_kmh,
+        deflect_strength: deflect
+    };
+}

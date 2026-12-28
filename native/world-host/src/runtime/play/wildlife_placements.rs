@@ -1,6 +1,6 @@
-//! Animated wildlife placement updates across Plenum VBC1 actors, WildlifeFleet splines, and ambient encounters.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Living 60 Hz wildlife animation backed by `runtime::ethology` (`EthologyMobScheduler` +
+//! `OwnedNavMesh3D` funnel steering + GPU structural cohort wind sway) — zero frozen ellipses (`REQ-RIG-03`).
 
 #![allow(unused_imports)]
 
@@ -8,45 +8,78 @@ use super::super::*;
 use super::prelude::*;
 use super::*;
 
-pub(super) fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
+fn sample_surface_normal(
+    x: f64,
+    z: f64,
+    region: Option<&super::super::drive_region::DriveRegion>,
+) -> [f32; 3] {
+    if let Some(n) = crate::terrain_grid::live_terrain_normal_at(x, z) {
+        return n;
+    }
+    let hx = live_ground_at(x + 0.4, z, region) - live_ground_at(x - 0.4, z, region);
+    let hz = live_ground_at(x, z + 0.4, region) - live_ground_at(x, z - 0.4, region);
+    let nx = (-hx / 0.8) as f32;
+    let nz = (-hz / 0.8) as f32;
+    let len = (nx * nx + 1.0 + nz * nz).sqrt().max(1e-6);
+    [nx / len, 1.0 / len, nz / len]
+}
+
+/// Update live animated fauna placements from the 60 Hz `EthologyMobScheduler` & `OwnedNavMesh3D`
+/// plus GPU structural cohort wind forcing and ambient encounters (retiring frozen 28 s ellipses).
+pub(super) fn apply_wildlife_scene_placements(
+    w: &mut World,
+    rig: &VehicleRig,
+    anim_s: f64,
+) -> bool {
     if w.upload.is_null() {
         return false;
     }
     let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
-    let in_cotter_catchment = region.is_none();
-    let sample_ground = |x: f64, z: f64| -> f64 { live_ground_at(x, z, region.as_deref()) };
+    let apply_cotter_bounds = region.is_none();
 
-    // Capture initial home translations, rest rotations, scales, and authored AGL elevation offsets
-    // (`home[1] - ground_y(home.xz)`) generically for all animated actors (`B-07`).
-    let (dt_s, fleet_actors) = PLAY_BRIDGE.with(|b| {
-        let mut br = b.borrow_mut();
-        let now_ms = js_sys::Date::now();
-        let frame_ms = if br.plenum.last_frame_stamp_ms > 0.0 {
-            (now_ms - br.plenum.last_frame_stamp_ms).clamp(1.0, 250.0)
-        } else {
-            16.67
-        };
-        br.plenum.last_frame_stamp_ms = now_ms;
-        let _delivered = br.plenum.event_bus.swap_and_drain_sorted();
+    let (visitor_xz, visitor_vel_xz) = if rig.active {
+        (
+            [rig.x, rig.z],
+            [-rig.yaw.sin() * rig.speed_mps, -rig.yaw.cos() * rig.speed_mps],
+        )
+    } else if current_mode() == MovementMode::WalkExplore {
+        let (wp, _, ws, _, _, _, wd) = super::super::locomotion::walker_full_state();
+        ([wp[0], wp[2]], [wd[0] * ws, wd[1] * ws])
+    } else {
+        ([w.camera.target[0] as f64, w.camera.target[2] as f64], [0.0, 0.0])
+    };
 
-        for asset in &w.scene.assets {
-            let is_plenum_actor = br.plenum.actor_manifests.contains_key(&asset.id)
+    // 1. Register fauna home transforms and drain Plenum event bus.
+    let mut fauna_meta: Vec<(
+        usize,
+        String,
+        FaunaHabitatKind,
+        Option<super::super::plenum_actor::PlenumActorManifest>,
+    )> = Vec::new();
+    let _delivered = PLAY_BRIDGE.with(|b| b.borrow_mut().plenum.event_bus.swap_and_drain_sorted());
+
+    for (asset_idx, asset) in w.scene.assets.iter().enumerate() {
+        if asset.placements.is_empty() {
+            continue;
+        }
+        let Some(manifest_opt) = PLAY_BRIDGE.with(|b| {
+            let mut br = b.borrow_mut();
+            let manifest = br.plenum.actor_manifests.get(&asset.id).cloned();
+            let is_plenum_actor = manifest.is_some()
                 || br.plenum.program_cache.get(&asset.id).is_some()
-                || (!asset.placements.is_empty()
-                    && !asset.id.starts_with("ambient-")
+                || (!asset.id.starts_with("ambient-")
                     && (asset.url.contains("skl1") || asset.url.contains("skl2")));
-            if is_plenum_actor && !br.wildlife_homes.contains_key(&asset.id) {
+            if !is_plenum_actor {
+                return None;
+            }
+            if !br.wildlife_homes.contains_key(&asset.id) {
                 let homes: Vec<([f64; 3], [f64; 4], [f64; 3], f64)> = asset
                     .placements
                     .iter()
                     .map(|p| {
-                        let base_gy = live_ground_at(
-                            p.translation[0],
-                            p.translation[2],
-                            br.drive_region.as_deref(),
-                        );
-                        let agl = if p.translation[1].is_finite() && base_gy.is_finite() {
-                            (p.translation[1] - base_gy).max(0.0)
+                        let g = live_ground_at(p.translation[0], p.translation[2], region.as_deref());
+                        let agl = if p.translation[1].is_finite() && g.is_finite() {
+                            (p.translation[1] - g).max(0.0)
                         } else {
                             0.0
                         };
@@ -55,332 +88,219 @@ pub(super) fn apply_wildlife_scene_placements(w: &mut World, rig: &VehicleRig, a
                     .collect();
                 br.wildlife_homes.insert(asset.id.clone(), homes);
             }
-        }
-        (frame_ms * 0.001, br.wildlife.actors.clone())
-    });
-
-    let act_snap = super::super::proximity_scheduler::current_activity_snapshot();
-    let has_ambient_wildlife = w
-        .scene
-        .assets
-        .iter()
-        .any(|a| a.id.starts_with("ambient-"));
-    let homes_map = PLAY_BRIDGE.with(|b| b.borrow().wildlife_homes.clone());
-    if homes_map.is_empty() && !has_ambient_wildlife {
-        return false;
+            Some(manifest)
+        }) else {
+            continue;
+        };
+        let home_agl = PLAY_BRIDGE.with(|b| {
+            b.borrow()
+                .wildlife_homes
+                .get(&asset.id)
+                .and_then(|v| v.first())
+                .map(|h| h.3)
+                .unwrap_or(0.0)
+        });
+        let habitat = classify_fauna_habitat(&asset.id, home_agl);
+        fauna_meta.push((asset_idx, asset.id.clone(), habitat, manifest_opt));
     }
 
-    let tod = super::super::instruments::species::current_time_of_day();
-    let is_midday = matches!(tod, super::super::instruments::species::TimeOfDayPreset::Midday);
-    let is_dusk = matches!(tod, super::super::instruments::species::TimeOfDayPreset::Dusk);
+    // 2. Step GPU wind cohorts & 60 Hz `EthologyMobScheduler` with live terrain ground height.
+    let ethology_poses = super::super::ethology::ETHOLOGY_STATE.with(|s| {
+        let mut st = s.borrow_mut();
+        let dt_s = if st.last_anim_s > 0.0 && anim_s >= st.last_anim_s {
+            (anim_s - st.last_anim_s).clamp(1.0 / 120.0, 0.1)
+        } else {
+            1.0 / 60.0
+        };
+        st.last_anim_s = anim_s;
 
-    let intermittent_cycle = |t: f64, period: f64, active_frac: f64, phase_off: f64| -> (bool, f64) {
-        let shifted = (t + phase_off).max(0.0);
-        let cycle_idx = (shifted / period).floor();
-        let frac = (shifted / period) - cycle_idx;
-        let active_dur = period * active_frac;
-        let in_burst = frac < active_frac;
-        let local_active = if in_burst { frac * period } else { active_dur };
-        (in_burst, cycle_idx * active_dur + local_active)
-    };
+        for (_, asset_id, habitat, _) in &fauna_meta {
+            let homes = PLAY_BRIDGE.with(|b| b.borrow().wildlife_homes.get(asset_id).cloned());
+            if let Some(homes) = homes {
+                for (p_idx, home) in homes.iter().enumerate() {
+                    let patrol_r = match habitat {
+                        FaunaHabitatKind::AvianOrArboreal => 16.0,
+                        FaunaHabitatKind::ObligateAquatic => 10.0,
+                        FaunaHabitatKind::TerrestrialDry => 13.0,
+                    };
+                    let gy = live_ground_at(home.0[0], home.0[2], region.as_deref());
+                    let _ = st.world.ensure_actor(
+                        asset_id,
+                        p_idx,
+                        [home.0[0], home.0[2]],
+                        patrol_r,
+                        habitat.to_ethology_code(),
+                        gy,
+                    );
+                }
+            }
+        }
+        // Keep ambient sentinel mob alive even before remote fauna .10d meshes finish streaming.
+        if st.world.actors().is_empty() {
+            let gy = live_ground_at(-14.0, 22.0, region.as_deref());
+            let _ = st.world.ensure_actor(
+                "cotter-macropus-mob-sentinel",
+                0,
+                [-14.0, 22.0],
+                14.0,
+                super::super::ethology::HABITAT_TERRESTRIAL_DRY,
+                gy,
+            );
+        }
 
-    let switch_species_clip = |portal: &mut QualiaPortal, root_name: &str, clip_name: &str| {
-        let needs_switch = PLAY_BRIDGE.with(|b| {
+        let wind_tel = st.wind.step(dt_s as f32, None);
+        st.world.step_frame(
+            dt_s,
+            visitor_xz,
+            visitor_vel_xz,
+            wind_tel.gust_alert_active,
+            |px, pz| live_ground_at(px, pz, region.as_deref()),
+        );
+
+        let mut poses = BTreeMap::<(String, usize), ([f64; 2], f64, u16, f64)>::new();
+        for a in st.world.actors() {
+            poses.insert(
+                (a.asset_id.clone(), a.placement_idx),
+                (a.pos_xz, a.yaw_rad, a.active_posture, a.speed_mps),
+            );
+        }
+        poses
+    });
+
+    let mut changed = false;
+    let mut wakes: Vec<[f32; 6]> = Vec::with_capacity(8);
+    let mut pending_clips: Vec<(String, String)> = Vec::new();
+
+    // 3. Apply live `EthologyMobScheduler` poses, terrain surface alignment, and posture clips.
+    for (asset_idx, asset_id, habitat, manifest_opt) in fauna_meta {
+        let Some(homes) = PLAY_BRIDGE.with(|b| b.borrow().wildlife_homes.get(&asset_id).cloned())
+        else {
+            continue;
+        };
+        let asset = &mut w.scene.assets[asset_idx];
+        let mut lead_clip = "walk";
+
+        for (p_idx, placement) in asset.placements.iter_mut().enumerate() {
+            let Some(&(home_pos, _home_rot, home_scale, home_agl)) = homes.get(p_idx) else {
+                continue;
+            };
+            let Some(&(raw_xz, yaw, posture_id, speed_mps)) =
+                ethology_poses.get(&(asset_id.clone(), p_idx))
+            else {
+                continue;
+            };
+            let mut x = enforce_cotter_habitat_xz(
+                raw_xz[0],
+                raw_xz[1],
+                home_pos[0],
+                home_pos[2],
+                habitat,
+                apply_cotter_bounds,
+            );
+            let mut z = raw_xz[1];
+            if habitat == FaunaHabitatKind::TerrestrialDry {
+                let (cx, cz) = clamp_outside_camp_obstacles(x, z, 0.72);
+                x = cx;
+                z = cz;
+            }
+            let ground_y = live_ground_at(x, z, region.as_deref());
+            let y = match habitat {
+                FaunaHabitatKind::ObligateAquatic => {
+                    let water_y = super::super::vehicle::CATCHMENT_WATER_LEVEL_M;
+                    let submerge = if asset_id.contains("cod") || asset_id.contains("maccullochella")
+                    {
+                        -0.28
+                    } else {
+                        -0.02
+                    };
+                    if wakes.len() < 8 && speed_mps > 0.05 {
+                        wakes.push([
+                            x as f32,
+                            z as f32,
+                            0.36,
+                            (yaw.sin() * speed_mps) as f32,
+                            (yaw.cos() * speed_mps) as f32,
+                            (speed_mps * 0.022).clamp(0.012, 0.045) as f32,
+                        ]);
+                    }
+                    (water_y + submerge).max(ground_y + 0.04)
+                }
+                FaunaHabitatKind::AvianOrArboreal => {
+                    let soar = if home_agl >= 3.0 {
+                        0.45 * (anim_s * 0.9 + (p_idx as f64)).sin()
+                    } else {
+                        0.0
+                    };
+                    ground_y + home_agl + soar
+                }
+                FaunaHabitatKind::TerrestrialDry => ground_y,
+            };
+
+            let (pitch, roll) = if habitat == FaunaHabitatKind::TerrestrialDry {
+                let norm = sample_surface_normal(x, z, region.as_deref());
+                let fwd_slope = (norm[0] as f64) * yaw.sin() + (norm[2] as f64) * yaw.cos();
+                let side_slope = (norm[0] as f64) * yaw.cos() - (norm[2] as f64) * yaw.sin();
+                ((-fwd_slope).clamp(-0.35, 0.35), side_slope.clamp(-0.28, 0.28))
+            } else {
+                (0.0, 0.0)
+            };
+
+            placement.translation = [x, y, z];
+            placement.rotation = quat_yaw_pitch_roll(yaw, pitch, roll);
+            placement.scale = home_scale;
+            changed = true;
+            if p_idx == 0 {
+                lead_clip = super::super::ethology::posture_to_clip(posture_id);
+            }
+        }
+
+        let root_name = manifest_opt
+            .as_ref()
+            .map(|m| m.root_joint_name.as_str())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| default_fauna_root_joint(&asset_id));
+        pending_clips.push((root_name.to_string(), lead_clip.to_string()));
+    }
+
+    // 4. Step emergent quiet-clearing ambient encounters routed through `EthologyMobScheduler`.
+    let act_snap = super::super::proximity_scheduler::current_activity_snapshot();
+    let is_dusk = matches!(
+        super::super::instruments::species::current_time_of_day(),
+        super::super::instruments::species::TimeOfDayPreset::Dusk
+    );
+    changed |= apply_ambient_encounters(
+        w,
+        rig,
+        anim_s,
+        is_dusk,
+        apply_cotter_bounds,
+        region.as_deref(),
+        &act_snap,
+        &mut pending_clips,
+    );
+
+    // 5. Apply only changed skeletal clips on `QualiaPortal`.
+    for (root_name, clip_name) in pending_clips {
+        let need_clip = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            let same = br
-                .wildlife_clips
-                .get(root_name)
-                .map(|c| c == clip_name)
-                .unwrap_or(false);
-            if !same {
-                br.wildlife_clips
-                    .insert(root_name.to_string(), clip_name.to_string());
+            let prev = br.wildlife_clips.get(&root_name).map(String::as_str);
+            if prev != Some(clip_name.as_str()) {
+                br.wildlife_clips.insert(root_name.clone(), clip_name.clone());
                 true
             } else {
                 false
             }
         });
-        if needs_switch {
-            let _ = portal.select_scene_animation_clip(q_hash(root_name), q_hash(clip_name), 0.35);
+        if need_clip {
+            let _ = w
+                .portal
+                .select_scene_animation_clip(q_hash(&root_name), q_hash(&clip_name), 0.35);
         }
-    };
-
-    let hide_placement = |p: &mut super::super::instances::Placement, home: [f64; 3]| {
-        p.translation = [home[0], home[1] - 40.0, home[2]];
-        p.scale = [0.001, 0.001, 0.001];
-    };
-
-    let mut new_aquatic_wakes: Vec<[f32; 6]> = Vec::with_capacity(6);
-    if in_cotter_catchment && rig.speed_mps.abs() > 0.15 {
-        let car_rdist = (rig.x - super::super::locomotion::catchment_river_x(rig.z)).abs();
-        if car_rdist < 8.2 {
-            let vx = -rig.yaw.sin() * rig.speed_mps;
-            let vz = -rig.yaw.cos() * rig.speed_mps;
-            let amp = (rig.speed_mps.abs() * 0.018).clamp(0.022, 0.085) as f32;
-            new_aquatic_wakes.push([
-                rig.x as f32,
-                rig.z as f32,
-                1.35_f32,
-                vx as f32,
-                vz as f32,
-                amp,
-            ]);
-        }
-    }
-
-    let mut changed = false;
-    let mut pending_clips: Vec<(String, String)> = Vec::new();
-    for asset in &mut w.scene.assets {
-        let Some(homes) = homes_map.get(&asset.id) else {
-            continue;
-        };
-        let id_lower = asset.id.to_ascii_lowercase();
-        let manifest_opt =
-            PLAY_BRIDGE.with(|b| b.borrow().plenum.actor_manifests.get(&asset.id).cloned());
-        let schedule = manifest_opt
-            .as_ref()
-            .map(|m| m.activity_schedule.as_str())
-            .unwrap_or("crepuscular")
-            .to_string();
-        let avoid_r = manifest_opt
-            .as_ref()
-            .map(|m| m.avoidance_radius_m)
-            .unwrap_or(5.5);
-        let clip_spec = manifest_opt
-            .as_ref()
-            .and_then(|m| m.clip("active").or_else(|| m.clips.first()))
-            .cloned()
-            .unwrap_or(super::super::plenum_actor::PlenumClipSpec {
-                name: "active".into(),
-                duration_s: 0.667,
-                looping: true,
-                propulsion_window: [0.36, 0.96],
-                stride_m: 1.0,
-                max_bank_rad: 0.18,
-            });
-        let root_joint = manifest_opt
-            .as_ref()
-            .map(|m| m.root_joint_name.clone())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| default_fauna_root_joint(&asset.id));
-
-        // Step Tier 1 "VBC1" bytecode controller if cached & read back its computed state (`ANIM-06`).
-        let vbc1_pose = PLAY_BRIDGE.with(|b| {
-            let mut br = b.borrow_mut();
-            let prog = br.plenum.program_cache.get(&asset.id);
-            let slot = br.plenum.actor_slots.get(&asset.id).copied();
-            if let (Some(prog), Some(slot)) = (prog, slot) {
-                let first_home = homes.first().map(|h| h.0).unwrap_or([0.0; 3]);
-                let dist_m = (first_home[0] - rig.x).hypot(first_home[2] - rig.z);
-                let PlenumRuntimeState {
-                    ref mut vm_workspace,
-                    ref mut actor_bank,
-                    ..
-                } = br.plenum;
-                let _ = super::super::plenum_actor::tick_vbc1_actor_pooled(
-                    vm_workspace,
-                    &prog,
-                    actor_bank,
-                    slot,
-                    dt_s,
-                    anim_s,
-                    dist_m,
-                );
-                if slot < actor_bank.world_pos64.len() {
-                    Some([
-                        actor_bank.world_pos64[slot][0],
-                        actor_bank.world_pos64[slot][2],
-                    ])
-                } else {
-                    Some([0.0, 0.0])
-                }
-            } else {
-                None
-            }
-        });
-
-        // Match optional `WildlifeFleet` Catmull-Rom spline actor (`wildlife_yield.rs`) for this species.
-        let matching_fleet_kind = if id_lower.contains("macropus") || id_lower.contains("kangaroo") {
-            Some(crate::runtime::wildlife_yield::WildlifeKind::EasternGreyKangaroo)
-        } else if id_lower.contains("vombatus") || id_lower.contains("wombat") {
-            Some(crate::runtime::wildlife_yield::WildlifeKind::Wombat)
-        } else if id_lower.contains("malurus") || id_lower.contains("wren") {
-            Some(crate::runtime::wildlife_yield::WildlifeKind::SuperbFairyWren)
-        } else if id_lower.contains("platycercus") || id_lower.contains("rosella") {
-            Some(crate::runtime::wildlife_yield::WildlifeKind::CrimsonRosella)
-        } else {
-            None
-        };
-
-        let inactive_tod = match schedule.as_str() {
-            "diurnal" => is_dusk,
-            "always" => false,
-            _ => is_midday,
-        };
-        let phase_seed = (q_hash(&asset.id) % 31) as f64;
-        let (in_burst, active_t) = intermittent_cycle(anim_s, 28.0, 0.28, phase_seed);
-        let step_count = super::super::plenum_actor::clip_propulsion_step(active_t, &clip_spec);
-        let mut any_stepping = false;
-
-        for (i, (p, &(home, rest_q, sc, agl_offset))) in
-            asset.placements.iter_mut().zip(homes.iter()).enumerate()
-        {
-            if inactive_tod && i >= 2 {
-                hide_placement(p, home);
-                continue;
-            }
-            let habitat = classify_fauna_habitat(&asset.id, agl_offset);
-            let off = (i as f64) * 1.91;
-
-            // Check if a stepped WildlifeFleet spline actor lies near this placement's home territory.
-            let fleet_actor = matching_fleet_kind.and_then(|kind| {
-                fleet_actors
-                    .iter()
-                    .filter(|a| a.kind == kind)
-                    .nth(i)
-                    .filter(|a| (a.pos_enu[0] - home[0]).hypot(a.pos_enu[1] - home[2]) <= 65.0)
-            });
-
-            let (raw_x, raw_z, heading_override) = if let Some(fa) = fleet_actor {
-                (
-                    fa.pos_enu[0],
-                    fa.pos_enu[1],
-                    if fa.vel_enu[0].hypot(fa.vel_enu[1]) > 0.05 {
-                        Some(fa.vel_enu[0].atan2(fa.vel_enu[1]))
-                    } else {
-                        None
-                    },
-                )
-            } else {
-                let r = if vbc1_pose.is_some() || in_burst || habitat == FaunaHabitatKind::ObligateAquatic {
-                    3.2 + ((i % 3) as f64) * 1.1
-                } else {
-                    0.0
-                };
-                let (vbx, vbz) = vbc1_pose
-                    .map(|v| (v[0].clamp(-2.5, 2.5), v[1].clamp(-2.5, 2.5)))
-                    .unwrap_or((0.0, 0.0));
-                let theta = step_count * 0.28 + off;
-                (
-                    home[0] + r * theta.cos() + vbx,
-                    home[2] + r * 0.78 * theta.sin() + vbz,
-                    None,
-                )
-            };
-
-            let (ax, az) = avoid_vehicle_xz(raw_x, raw_z, rig, avoid_r);
-            let x = enforce_cotter_habitat_xz(ax, az, home[0], home[2], habitat, in_cotter_catchment);
-            let z = az;
-            let prev_xz = [p.translation[0], p.translation[2]];
-            let moved = (x - home[0]).hypot(z - home[2]) > 0.05;
-            if moved {
-                any_stepping = true;
-            }
-            let gy = sample_ground(x, z);
-            let world_y = match habitat {
-                FaunaHabitatKind::ObligateAquatic => {
-                    let submergence = if id_lower.contains("maccullochella")
-                        || id_lower.contains("cod")
-                    {
-                        0.22
-                    } else {
-                        0.04
-                    };
-                    let swim_y =
-                        (super::super::locomotion::CATCHMENT_WATER_LEVEL_M - submergence).max(gy + 0.02);
-                    if new_aquatic_wakes.len() < 6 {
-                        let vx = ((x - prev_xz[0]) / dt_s.max(0.016)).clamp(-2.5, 2.5);
-                        let vz = ((z - prev_xz[1]) / dt_s.max(0.016)).clamp(-2.5, 2.5);
-                        new_aquatic_wakes.push([
-                            x as f32,
-                            z as f32,
-                            0.35_f32,
-                            vx as f32,
-                            vz as f32,
-                            0.020_f32,
-                        ]);
-                    }
-                    swim_y
-                }
-                FaunaHabitatKind::AvianOrArboreal => {
-                    let soar_bob = if agl_offset > 1.5 {
-                        0.32 * (anim_s * 1.15 + off).sin()
-                    } else {
-                        0.0
-                    };
-                    gy + agl_offset + soar_bob
-                }
-                FaunaHabitatKind::TerrestrialDry => gy,
-            };
-
-            p.translation = [x, world_y, z];
-            let (slope_pitch, slope_roll) = if matches!(habitat, FaunaHabitatKind::TerrestrialDry) {
-                let n = super::super::locomotion::catchment_normal_at(x, z);
-                let hdg = heading_override.unwrap_or_else(|| {
-                    let theta = step_count * 0.28 + off;
-                    (-theta.sin()).atan2(0.78 * theta.cos())
-                });
-                let fx = -hdg.sin();
-                let fz = -hdg.cos();
-                let rx = hdg.cos();
-                let rz = -hdg.sin();
-                let ny = (n[1] as f64).max(0.25);
-                let p_rad = (-(n[0] as f64 * fx + n[2] as f64 * fz) / ny)
-                    .atan()
-                    .clamp(-0.42, 0.42);
-                let r_rad = ((n[0] as f64 * rx + n[2] as f64 * rz) / ny)
-                    .atan()
-                    .clamp(-0.35, 0.35);
-                (p_rad, r_rad)
-            } else {
-                (0.0, 0.0)
-            };
-            p.rotation = if let Some(hdg) = heading_override {
-                quat_yaw_pitch_roll(hdg, slope_pitch, slope_roll)
-            } else if moved {
-                let theta = step_count * 0.28 + off;
-                let dx = -theta.sin();
-                let dz = 0.78 * theta.cos();
-                let bank = if !inactive_tod && in_burst {
-                    -clip_spec.max_bank_rad
-                } else {
-                    0.0
-                };
-                quat_yaw_pitch_roll(dx.atan2(dz), slope_pitch, slope_roll + bank)
-            } else {
-                rest_q
-            };
-            p.scale = sc;
-        }
-        let target_clip = if !inactive_tod && in_burst {
-            "active"
-        } else if any_stepping {
-            "walk"
-        } else {
-            "rest"
-        };
-        pending_clips.push((root_joint, target_clip.to_string()));
-        changed = true;
     }
 
     PLAY_BRIDGE.with(|b| {
-        b.borrow_mut().active_aquatic_wakes = new_aquatic_wakes;
+        b.borrow_mut().active_aquatic_wakes = wakes;
     });
-    if has_ambient_wildlife && homes_map.is_empty() {
-        changed |= apply_ambient_encounters(
-            w,
-            rig,
-            anim_s,
-            is_dusk,
-            in_cotter_catchment,
-            region.as_deref(),
-            &act_snap,
-            &mut pending_clips,
-        );
-    }
-
-    for (root_name, clip_name) in &pending_clips {
-        switch_species_clip(&mut w.portal, root_name, clip_name);
-    }
+    let _ = super::super::ethology::publish_live_ethology_telemetry();
     changed
 }

@@ -1,13 +1,13 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! WASM Field Guide controller, biosphere proximity/soundscape poller, and focus navigation.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::soundscape_wasm::modulate_bush_soundscape_wasm;
 use super::card_renderer::render_field_guide_drawer_html;
 use super::entry::{
     clean_species_display_name, merge_supplemental_riparian_entries, SpeciesCatalogEntry,
 };
 use super::guilds::is_non_fauna_kingdom;
+use super::rhizosphere_lens::{mount_or_fail_rhizosphere_async, RhizosphereLensState};
+use super::soundscape_wasm::modulate_bush_soundscape_wasm;
 use super::tour_atmosphere::{
     resolve_atmosphere_for_altitude, FieldGuideDiscovery, TimeOfDayPreset, DEFAULT_FAUNA_SPECIES,
     DEFAULT_FLORA_SPECIES,
@@ -37,23 +37,16 @@ struct FieldGuideController {
 impl Default for FieldGuideController {
     fn default() -> Self {
         Self {
-            entries: Vec::new(),
-            placements: Vec::new(),
-            discovery: FieldGuideDiscovery::default(),
-            kingdom_filter: None,
-            time_of_day: TimeOfDayPreset::Midday,
-            world: None,
-            last_vocalize_ms: 0.0,
-            last_inspected_slug: String::new(),
-            last_starfield: false,
-            poller_installed: false,
+            entries: Vec::new(), placements: Vec::new(), discovery: FieldGuideDiscovery::default(),
+            kingdom_filter: None, time_of_day: TimeOfDayPreset::Midday, world: None,
+            last_vocalize_ms: 0.0, last_inspected_slug: String::new(),
+            last_starfield: false, poller_installed: false,
         }
     }
 }
 
 thread_local! {
-    static FIELD_GUIDE: RefCell<FieldGuideController> =
-        RefCell::new(FieldGuideController::default());
+    static FIELD_GUIDE: RefCell<FieldGuideController> = RefCell::new(FieldGuideController::default());
 }
 
 pub(super) fn set_controller_placements(
@@ -63,11 +56,7 @@ pub(super) fn set_controller_placements(
     FIELD_GUIDE.with(|fg| {
         let mut st = fg.borrow_mut();
         for incoming in entries {
-            if !st
-                .entries
-                .iter()
-                .any(|e| e.slug.eq_ignore_ascii_case(&incoming.slug))
-            {
+            if !st.entries.iter().any(|e| e.slug.eq_ignore_ascii_case(&incoming.slug)) {
                 st.entries.push(incoming);
             }
         }
@@ -75,9 +64,7 @@ pub(super) fn set_controller_placements(
         st.entries.sort_by(|a, b| a.slug.cmp(&b.slug));
         let total = st.entries.len();
         st.discovery.set_total_species(total);
-        if !placements.is_empty() {
-            st.placements = placements;
-        }
+        if !placements.is_empty() { st.placements = placements; }
         st.entries.clone()
     })
 }
@@ -92,11 +79,7 @@ pub(crate) fn mark_species_discovered(slug: &str) -> bool {
         });
         crate::runtime::ui::emit_custom_event(
             "webizen:species-discovered",
-            &json!({
-                "slug": slug,
-                "discovered": discovered,
-                "total": total,
-            }),
+            &json!({ "slug": slug, "discovered": discovered, "total": total }),
         );
     }
     newly
@@ -107,17 +90,11 @@ pub(crate) fn discovery_badge_text() -> String {
 }
 
 pub fn hydrate_entries(entries: Vec<SpeciesCatalogEntry>) {
-    if entries.is_empty() {
-        return;
-    }
+    if entries.is_empty() { return; }
     FIELD_GUIDE.with(|fg| {
         let mut ctrl = fg.borrow_mut();
         for incoming in entries {
-            if let Some(existing) = ctrl
-                .entries
-                .iter_mut()
-                .find(|e| e.slug.eq_ignore_ascii_case(&incoming.slug))
-            {
+            if let Some(existing) = ctrl.entries.iter_mut().find(|e| e.slug.eq_ignore_ascii_case(&incoming.slug)) {
                 *existing = incoming;
             } else {
                 ctrl.entries.push(incoming);
@@ -137,11 +114,7 @@ pub(crate) fn species_count_loaded() -> usize {
 
 pub(crate) fn nearest_placement_for_slug(slug: &str) -> Option<[f32; 3]> {
     FIELD_GUIDE.with(|fg| {
-        fg.borrow()
-            .placements
-            .iter()
-            .find(|(s, ..)| s == slug)
-            .map(|(_, _, _, pos)| *pos)
+        fg.borrow().placements.iter().find(|(s, ..)| s == slug).map(|(_, _, _, pos)| *pos)
     })
 }
 
@@ -150,15 +123,11 @@ pub(crate) fn current_time_of_day() -> TimeOfDayPreset {
 }
 
 pub(crate) fn set_current_time_of_day(preset: TimeOfDayPreset) {
-    FIELD_GUIDE.with(|fg| {
-        fg.borrow_mut().time_of_day = preset;
-    });
+    FIELD_GUIDE.with(|fg| { fg.borrow_mut().time_of_day = preset; });
 }
 
 pub(crate) fn set_field_guide_filter(kingdom: Option<&str>) {
-    FIELD_GUIDE.with(|fg| {
-        fg.borrow_mut().kingdom_filter = kingdom.map(str::to_string);
-    });
+    FIELD_GUIDE.with(|fg| { fg.borrow_mut().kingdom_filter = kingdom.map(str::to_string); });
     sync_field_guide_ui();
 }
 
@@ -167,40 +136,18 @@ pub(crate) fn sync_field_guide_ui() {
         FIELD_GUIDE.with(|fg| {
             let st = fg.borrow();
             let (total_c, flora_c, fauna_c) = if st.entries.is_empty() {
-                (
-                    st.discovery.total_species,
-                    DEFAULT_FLORA_SPECIES,
-                    DEFAULT_FAUNA_SPECIES,
-                )
+                (st.discovery.total_species, DEFAULT_FLORA_SPECIES, DEFAULT_FAUNA_SPECIES)
             } else {
-                let flora_c = st
-                    .entries
-                    .iter()
-                    .filter(|e| is_non_fauna_kingdom(&e.kingdom))
-                    .count();
-                let fauna_c = st
-                    .entries
-                    .iter()
-                    .filter(|e| e.kingdom.eq_ignore_ascii_case("fauna"))
-                    .count();
+                let flora_c = st.entries.iter().filter(|e| is_non_fauna_kingdom(&e.kingdom)).count();
+                let fauna_c = st.entries.iter().filter(|e| e.kingdom.eq_ignore_ascii_case("fauna")).count();
                 (st.entries.len(), flora_c, fauna_c)
             };
             (
                 st.discovery.badge_label(),
-                format!(
-                    "Field Guide · {}/{}",
-                    st.discovery.discovered_count(),
-                    st.discovery.total_species
-                ),
-                render_field_guide_drawer_html(
-                    &st.entries,
-                    &st.discovery,
-                    st.kingdom_filter.as_deref(),
-                ),
+                format!("Field Guide · {}/{}", st.discovery.discovered_count(), st.discovery.total_species),
+                render_field_guide_drawer_html(&st.entries, &st.discovery, st.kingdom_filter.as_deref()),
                 st.kingdom_filter.clone().unwrap_or_default(),
-                total_c,
-                flora_c,
-                fauna_c,
+                total_c, flora_c, fauna_c,
             )
         });
     if let Some(btn) = doc().get_element_by_id("native-field-guide-toggle") {
@@ -210,18 +157,19 @@ pub(crate) fn sync_field_guide_ui() {
     if let Some(count) = doc().get_element_by_id("native-field-guide-count") {
         count.set_text_content(Some(&badge));
     }
-    let all_label = format!("All ({total_count})");
-    let flora_label = format!("Flora ({flora_count})");
-    let fauna_label = format!("Fauna ({fauna_count})");
+    let (all_l, flora_l, fauna_l) = (
+        format!("All ({total_count})"),
+        format!("Flora ({flora_count})"),
+        format!("Fauna ({fauna_count})"),
+    );
     for (id, key, label) in [
-        ("native-fg-filter-all", "", all_label.as_str()),
-        ("native-fg-filter-flora", "flora", flora_label.as_str()),
-        ("native-fg-filter-fauna", "fauna", fauna_label.as_str()),
+        ("native-fg-filter-all", "", all_l.as_str()),
+        ("native-fg-filter-flora", "flora", flora_l.as_str()),
+        ("native-fg-filter-fauna", "fauna", fauna_l.as_str()),
     ] {
         if let Some(tab) = doc().get_element_by_id(id) {
             tab.set_text_content(Some(label));
-            let active = filter_val.eq_ignore_ascii_case(key);
-            let _ = tab.set_attribute("aria-pressed", if active { "true" } else { "false" });
+            let _ = tab.set_attribute("aria-pressed", if filter_val.eq_ignore_ascii_case(key) { "true" } else { "false" });
         }
     }
     if let Some(list) = doc().get_element_by_id("native-field-guide-list") {
@@ -233,24 +181,15 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
     let info = FIELD_GUIDE.with(|fg| {
         let st = fg.borrow();
         let entry = st.entries.iter().find(|e| e.slug == slug).cloned()?;
-        let pos = st
-            .placements
-            .iter()
-            .find(|(s, ..)| s == slug)
-            .map(|(_, _, _, p)| *p)
+        let pos = st.placements.iter().find(|(s, ..)| s == slug).map(|(_, _, _, p)| *p)
             .unwrap_or([-22.0, 4.5, 28.0]);
-        Some((entry, pos))
+        Some((entry, pos, st.world.clone()))
     });
-    let Some((entry, pos)) = info else {
-        return false;
-    };
+    let Some((entry, pos, world_rc_opt)) = info else { return false };
     mark_species_discovered(slug);
     let is_sessile = is_non_fauna_kingdom(&entry.kingdom);
     let (_bound_r_m, standoff_m, target_agl_m) = compute_species_framing_standoff_m(&entry);
-    let _ = crate::runtime::locomotion::set_mode(
-        world,
-        crate::runtime::locomotion::MovementMode::ObserveOrbit,
-    );
+    let _ = crate::runtime::locomotion::set_mode(world, crate::runtime::locomotion::MovementMode::ObserveOrbit);
     let ground = crate::runtime::locomotion::terrain_height_at(pos[0] as f64, pos[2] as f64) as f32;
     let target_y = pos[1].max(ground + target_agl_m);
     world.goal.target = [pos[0], target_y, pos[2]];
@@ -263,20 +202,14 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
     let clean_common = clean_species_display_name(&entry.vernacular_name);
     let clean_sci = clean_species_display_name(&entry.scientific_name);
     if is_sessile && crate::runtime::locomotion::rhizosphere_xray_active() {
-        text(
-            "native-world-status",
-            &format!(
-                "{clean_common} ({clean_sci}) — Rhizosphere X-Ray active: inspecting roots & .emf exudates."
-            ),
-        );
+        if let Some(wrc) = world_rc_opt {
+            let mut lens = RhizosphereLensState::default();
+            lens.set_active(true, None);
+            mount_or_fail_rhizosphere_async(wrc, entry.clone(), lens, pos);
+        }
+        text("native-world-status", &format!("{clean_common} ({clean_sci}) — Rhizosphere X-Ray active: streaming verified rhizosphere.10d / .emf buffers."));
     } else {
-        text(
-            "native-world-status",
-            &format!(
-                "Visiting {clean_common} ({clean_sci}) in {}.",
-                entry.ecological_zone
-            ),
-        );
+        text("native-world-status", &format!("Visiting {clean_common} ({clean_sci}) in {}.", entry.ecological_zone));
     }
     if is_audio_opt_in_granted() {
         if let Some(ref qac_url) = entry.call_qac_url {
@@ -294,33 +227,20 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
 }
 
 fn trigger_nearest_fauna_vocalization(listener_pos: [f32; 3], listener_yaw: f32, now_ms: f64) {
-    if !is_audio_opt_in_granted() {
-        return;
-    }
+    if !is_audio_opt_in_granted() { return; }
     let candidate = FIELD_GUIDE.with(|fg| {
         let mut st = fg.borrow_mut();
-        if now_ms - st.last_vocalize_ms < 9_500.0 {
-            return None;
-        }
+        if now_ms - st.last_vocalize_ms < 9_500.0 { return None; }
         let mut best: Option<(f32, [f32; 3], String, String)> = None;
         for (slug, _, _, pos) in &st.placements {
-            let Some(entry) = st.entries.iter().find(|e| &e.slug == slug) else {
-                continue;
-            };
-            let Some(ref qac) = entry.call_qac_url else {
-                continue;
-            };
-            let dx = pos[0] - listener_pos[0];
-            let dy = pos[1] - listener_pos[1];
-            let dz = pos[2] - listener_pos[2];
-            let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+            let Some(entry) = st.entries.iter().find(|e| &e.slug == slug) else { continue };
+            let Some(ref qac) = entry.call_qac_url else { continue };
+            let dist = ((pos[0] - listener_pos[0]).powi(2) + (pos[1] - listener_pos[1]).powi(2) + (pos[2] - listener_pos[2]).powi(2)).sqrt();
             if dist <= 95.0 && best.as_ref().map(|(d, ..)| dist < *d).unwrap_or(true) {
                 best = Some((dist, *pos, qac.clone(), slug.clone()));
             }
         }
-        if best.is_some() {
-            st.last_vocalize_ms = now_ms;
-        }
+        if best.is_some() { st.last_vocalize_ms = now_ms; }
         best
     });
     if let Some((_dist, caller_pos, qac_url, slug)) = candidate {
@@ -333,138 +253,67 @@ pub(super) fn install_biosphere_poller(world: Shared) {
     let already = FIELD_GUIDE.with(|fg| {
         let mut st = fg.borrow_mut();
         st.world = Some(world.clone());
-        if st.poller_installed {
-            true
-        } else {
-            st.poller_installed = true;
-            false
-        }
+        if st.poller_installed { true } else { st.poller_installed = true; false }
     });
-    if already {
-        return;
-    }
-    let Some(window) = web_sys::window() else {
-        return;
-    };
+    if already { return; }
+    let Some(window) = web_sys::window() else { return };
     let cb = Closure::<dyn FnMut()>::new(move || {
-        if doc().hidden() {
-            return;
-        }
-        let Some(world_rc) = FIELD_GUIDE.with(|fg| fg.borrow().world.clone()) else {
-            return;
-        };
-        let Ok(mut w) = world_rc.try_borrow_mut() else {
-            return;
-        };
-        let cam_target = w.camera.target;
-        let cam_yaw = w.camera.yaw;
-        let cam_pitch = w.camera.pitch;
-        let cam_zoom = w.camera.zoom;
+        if doc().hidden() { return; }
+        let Some(world_rc) = FIELD_GUIDE.with(|fg| fg.borrow().world.clone()) else { return };
+        let Ok(mut w) = world_rc.try_borrow_mut() else { return };
+        let (cam_target, cam_yaw, cam_pitch, cam_zoom) = (w.camera.target, w.camera.yaw, w.camera.pitch, w.camera.zoom);
         let horiz = cam_pitch.cos() * cam_zoom;
         let listener_pos = [
             cam_target[0] + cam_yaw.sin() * horiz,
             cam_target[1] + cam_pitch.sin() * cam_zoom,
             cam_target[2] + cam_yaw.cos() * horiz,
         ];
-        let in_local_enu = crate::runtime::locomotion::current_regime()
-            == crate::runtime::ocs_frames::ScaleRegime::LocalEnu;
+        let in_local_enu = crate::runtime::locomotion::current_regime() == crate::runtime::ocs_frames::ScaleRegime::LocalEnu;
         let alt_m = if !in_local_enu {
-            w.receipt
-                .get("locomotion")
-                .and_then(|l| l.get("altitude_m"))
-                .and_then(|v| v.as_f64())
-                .unwrap_or(12_500_000.0)
-        } else if crate::runtime::locomotion::current_mode()
-            == crate::runtime::locomotion::MovementMode::ObserveOrbit
-        {
-            let ground = crate::runtime::locomotion::terrain_datum_at(
-                listener_pos[0] as f64,
-                listener_pos[2] as f64,
-            );
+            w.receipt.get("locomotion").and_then(|l| l.get("altitude_m")).and_then(|v| v.as_f64()).unwrap_or(12_500_000.0)
+        } else if crate::runtime::locomotion::current_mode() == crate::runtime::locomotion::MovementMode::ObserveOrbit {
+            let ground = crate::runtime::locomotion::terrain_datum_at(listener_pos[0] as f64, listener_pos[2] as f64);
             (listener_pos[1] as f64 - ground).max(0.0)
         } else {
-            w.receipt
-                .get("locomotion")
-                .and_then(|l| l.get("altitude_m"))
-                .and_then(|v| v.as_f64())
-                .unwrap_or_else(|| (listener_pos[1] as f64).max(0.0))
+            w.receipt.get("locomotion").and_then(|l| l.get("altitude_m")).and_then(|v| v.as_f64()).unwrap_or_else(|| (listener_pos[1] as f64).max(0.0))
         };
         let river_dist_m = if in_local_enu {
-            let rx = crate::runtime::locomotion::catchment_river_x(listener_pos[2] as f64);
-            (listener_pos[0] as f64 - rx).abs()
+            (listener_pos[0] as f64 - crate::runtime::locomotion::catchment_river_x(listener_pos[2] as f64)).abs()
         } else {
             1_000_000.0
         };
         modulate_bush_soundscape_wasm(in_local_enu, alt_m, river_dist_m);
 
-        let inspected_slug = w
-            .receipt
-            .get("inspected_species")
-            .and_then(|s| s.get("slug"))
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_string();
-
+        let inspected_slug = w.receipt.get("inspected_species").and_then(|s| s.get("slug")).and_then(|v| v.as_str()).unwrap_or("").to_string();
         if !inspected_slug.is_empty() {
             let changed = FIELD_GUIDE.with(|fg| {
                 let mut st = fg.borrow_mut();
-                if st.last_inspected_slug != inspected_slug {
-                    st.last_inspected_slug = inspected_slug.clone();
-                    true
-                } else {
-                    false
-                }
+                if st.last_inspected_slug != inspected_slug { st.last_inspected_slug = inspected_slug.clone(); true } else { false }
             });
-            if changed {
-                mark_species_discovered(&inspected_slug);
-            }
+            if changed { mark_species_discovered(&inspected_slug); }
         }
-
         if in_local_enu && alt_m < 45.0 {
             let nearby: Vec<String> = FIELD_GUIDE.with(|fg| {
                 let st = fg.borrow();
-                let mut found = Vec::new();
-                for (slug, _, _, pos) in &st.placements {
-                    if st.discovery.is_discovered(slug) {
-                        continue;
-                    }
-                    let dx = pos[0] - cam_target[0];
-                    let dz = pos[2] - cam_target[2];
-                    if (dx * dx + dz * dz).sqrt() <= 14.0 {
-                        found.push(slug.clone());
-                    }
-                }
-                found
+                st.placements.iter().filter(|(slug, _, _, pos)| {
+                    !st.discovery.is_discovered(slug)
+                        && ((pos[0] - cam_target[0]).hypot(pos[2] - cam_target[2]) <= 14.0)
+                }).map(|(slug, ..)| slug.clone()).collect()
             });
-            for slug in nearby {
-                mark_species_discovered(&slug);
-            }
+            for slug in nearby { mark_species_discovered(&slug); }
         }
-
-        let preset = current_time_of_day();
-        let resolved = resolve_atmosphere_for_altitude(preset, alt_m);
+        let resolved = resolve_atmosphere_for_altitude(current_time_of_day(), alt_m);
         let star_changed = FIELD_GUIDE.with(|fg| {
             let mut st = fg.borrow_mut();
-            if st.last_starfield != resolved.starfield_active {
-                st.last_starfield = resolved.starfield_active;
-                true
-            } else {
-                false
-            }
+            if st.last_starfield != resolved.starfield_active { st.last_starfield = resolved.starfield_active; true } else { false }
         });
-        if star_changed {
-            crate::runtime::ui::apply_atmosphere_spec(&mut w, resolved);
-        }
-
+        if star_changed { crate::runtime::ui::apply_atmosphere_spec(&mut w, resolved); }
         crate::runtime::ui::refresh_streaming_status_pill(&w);
         drop(w);
         if in_local_enu && alt_m < 180.0 {
             trigger_nearest_fauna_vocalization(listener_pos, cam_yaw, now());
         }
     });
-    let _ = window.set_interval_with_callback_and_timeout_and_arguments_0(
-        cb.as_ref().unchecked_ref(),
-        1200,
-    );
+    let _ = window.set_interval_with_callback_and_timeout_and_arguments_0(cb.as_ref().unchecked_ref(), 1200);
     cb.forget();
 }

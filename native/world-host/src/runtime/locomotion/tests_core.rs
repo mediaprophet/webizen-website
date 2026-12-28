@@ -15,7 +15,6 @@ fn movement_mode_transitions_and_parsing() {
 
     assert!(core.set_mode(MovementMode::WalkExplore, 0.5, 0.2, 18.0, [-22.0, 5.49, 28.0]));
     assert_eq!(core.mode, MovementMode::WalkExplore);
-    // Re-setting same mode is a no-op
     assert!(!core.set_mode(MovementMode::WalkExplore, 0.5, 0.2, 18.0, [-22.0, 5.49, 28.0]));
 
     assert!(core.set_mode(MovementMode::FlyGlide, 0.5, 0.2, 0.15, [-22.0, 6.14, 28.0]));
@@ -44,15 +43,14 @@ fn fly_descend_keys_and_arrow_camera_look_work_reliably() {
         assert!(!core.keys_down);
     }
 
-    // Arrow keys rotate camera yaw & pitch in both FlyGlide and WalkExplore
     for mode in [MovementMode::FlyGlide, MovementMode::WalkExplore] {
         let mut cam = LocomotionCore::new();
         cam.set_mode(mode, 0.0, 0.0, 0.25, [-22.0, 20.0, 28.0]);
         let yaw0 = cam.yaw;
         assert!(cam.keydown("ArrowRight", false, false));
         cam.step(0.05, false);
-        assert!(cam.yaw < yaw0, "right-handed Y-up yaw decreases so forward [-sin(yaw), -cos(yaw)] turns +X right");
-        assert!(-cam.yaw.sin() > 0.0, "ArrowRight from yaw=0 must point forward +X East");
+        assert!(cam.yaw < yaw0);
+        assert!(-cam.yaw.sin() > 0.0);
         cam.keyup("ArrowRight");
 
         let yaw1 = cam.yaw;
@@ -92,7 +90,6 @@ fn creek_wading_and_sprint_scale_walk_velocity() {
     let sprint_dz = (start_z - sprint.pos[2]).abs();
     assert!((sprint_dz / walk_dz - SPRINT_MULT).abs() < 1e-3);
 
-    // Inside the creek channel (z = 16, x = river_x(16)), ground <= 0.24 m applies wading resistance
     let rx = catchment_river_x(16.0);
     let mut wade = LocomotionCore::new();
     wade.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 0.15, [rx as f32, 0.0, 16.0]);
@@ -134,8 +131,8 @@ fn portrait_framing_leaves_desktop_landscape_untouched() {
 #[test]
 fn portrait_framing_offsets_narrow_mobile_viewport() {
     let (dyaw, dtx) = portrait_observe_framing_offset(390.0, 844.0);
-    assert!((dyaw - 0.52).abs() < 1e-4, "expected ~0.52 rad portrait yaw offset, got {dyaw}");
-    assert!((dtx - 0.9).abs() < 1e-4, "expected ~0.9 m portrait lateral offset, got {dtx}");
+    assert!((dyaw - 0.52).abs() < 1e-4);
+    assert!((dtx - 0.9).abs() < 1e-4);
     let (yaw, target) = apply_portrait_observe_offset(-0.5586, [-22.0, 5.49, 28.0], 390.0, 844.0);
     assert!((yaw - (-0.0386)).abs() < 1e-4);
     assert!((target[0] - (-21.1)).abs() < 1e-4);
@@ -154,16 +151,13 @@ fn drive_vehicle_mode_hands_off_camera_and_inputs() {
     let mut core = LocomotionCore::new();
     assert!(core.set_mode(MovementMode::DriveVehicle, 0.5, 0.2, 18.0, [-22.0, 5.49, 28.0]));
     assert_eq!(core.mode, MovementMode::DriveVehicle);
-    // Movement keys must NOT be consumed in DriveVehicle so the vehicle controller owns them.
     assert!(!core.keydown("w", false, false));
     assert!(!core.keydown("a", false, false));
     assert!(!core.keyup("w"));
-    // Step is a no-op while driving so locomotion does not overwrite vehicle position.
     let pos_before = core.pos;
     core.keys_forward = true;
     core.step(0.05, false);
     assert_eq!(core.pos, pos_before);
-    // Exiting DriveVehicle back to WalkExplore snaps cleanly to terrain.
     assert!(core.set_mode(MovementMode::WalkExplore, 0.5, 0.2, 6.5, [-22.0, 5.49, 28.0]));
     assert_eq!(core.mode, MovementMode::WalkExplore);
 }
@@ -186,7 +180,6 @@ fn perspective_toggle_v_key_and_anatomy_xray_state() {
     assert_eq!(core.perspective_str(), "first-person");
     assert!((core.walk_zoom - FIRST_PERSON_WALK_ZOOM).abs() < 1e-4);
 
-    // V key also toggles perspective while in DriveVehicle mode.
     core.set_mode(MovementMode::DriveVehicle, 0.0, 0.0, 6.5, [-22.0, 5.49, 28.0]);
     assert!(core.keydown("v", false, false));
     assert!(core.third_person);
@@ -203,19 +196,18 @@ fn observer_saved_restores_overview_zoom_and_pitch_above_current_walker_position
     core.set_mode(MovementMode::WalkExplore, 0.42, 0.08, 4.5, [-22.0, 5.49, 28.0]);
     core.pos[0] = -14.0;
     core.pos[2] = 18.0;
-    // Switching through FlyGlide must preserve original observer_saved
     core.set_mode(MovementMode::FlyGlide, 0.42, 0.1, 0.05, [-14.0, 6.0, 18.0]);
     core.set_mode(MovementMode::ObserveOrbit, 0.42, 0.1, 0.05, [-14.0, 6.0, 18.0]);
     let (yaw, pitch, zoom, target) = core.take_restored_observer_camera();
     assert!((yaw - 0.42).abs() < 1e-4);
-    assert!(pitch >= 0.24, "restored pitch ({pitch}) must be >= 0.24 rad");
-    assert!(zoom >= 12.0, "restored zoom ({zoom}) must be >= 12.0 m");
+    assert!(pitch >= 0.24);
+    assert!(zoom >= 12.0);
     assert!((target[0] - (-14.0)).abs() < 1e-4);
     assert!((target[2] - 18.0).abs() < 1e-4);
 }
 
 #[test]
-fn crouch_and_sit_lower_eye_height_with_full_first_person_vertical_pitch() {
+fn crouch_and_sit_lower_eye_height_with_full_88_deg_first_person_vertical_pitch() {
     let mut core = LocomotionCore::new();
     core.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 18.0, [-25.6, 5.49, 31.4]);
     let ground = core.pos[1];
@@ -225,7 +217,18 @@ fn crouch_and_sit_lower_eye_height_with_full_first_person_vertical_pitch() {
     core.toggle_sit();
     core.step(0.05, true);
     assert!((core.eye_y - (ground + SIT_EYE_HEIGHT_M)).abs() < 1e-5);
-    // 1st-person permits full +-1.48 rad vertical pitch
+    // 1st-person permits full +-88 deg vertical pitch (`REQ-SIM-03`).
     core.apply_look_delta(0.0, -500.0);
     assert!((core.pitch - (-PITCH_LIMIT_FIRST_PERSON)).abs() < 1e-4);
+    assert!((core.pitch.to_degrees().abs() - 88.0).abs() < 0.05);
+}
+
+#[test]
+fn walk_explore_clamps_64hz_substeps_to_4_on_tab_freeze() {
+    let mut core = LocomotionCore::new();
+    core.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 0.15, [-22.0, 5.49, 28.0]);
+    core.keys_forward = true;
+    core.step(5.0, false);
+    assert_eq!(core.last_substeps, LOCOMOTION_MAX_SUBSTEPS);
+    assert_eq!(LOCOMOTION_MAX_SUBSTEPS, 4);
 }

@@ -1,0 +1,156 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Pure-Rust unit tests for `world-gis-chunk`: real PMTiles v3 decode, ASPRS LAS/LAZ
+//! header + point cloud decode, DEM hydrology solve, and fail-closed rejection paths.
+
+use super::decode::*;
+use locus_geospatial_codecs::{
+    encode_las14_points, encode_laz_points, encode_mvt_tile, write_pmtiles_v3_zxy, Compression,
+    Geometry, LasPoint, MvtFeature, MvtLayer, MvtTile, MvtValue, PmTilesWriteOptions, Point2D,
+    Point3D, TileType, DEFAULT_MVT_EXTENT,
+};
+
+const GDA2020_MGA55_WKT: &str =
+    "PROJCS[\"GDA2020 / MGA zone 55\",GEOGCS[\"GDA2020\",DATUM[\"GDA2020\"]]]";
+
+#[test]
+fn decodes_real_pmtiles_v3_tile_and_mvt_features() {
+    let mvt = MvtTile {
+        layers: vec![MvtLayer::new(
+            "waterways",
+            DEFAULT_MVT_EXTENT,
+            vec![MvtFeature::new(
+                Some(42),
+                Geometry::LineString(vec![Point2D::new(16.0, 32.0), Point2D::new(256.0, 512.0)]),
+                vec![("NAME".into(), MvtValue::String("Cotter River".into()))],
+            )],
+        )],
+    };
+    let pbf = encode_mvt_tile(&mvt).expect("encode MVT tile");
+    let opts = PmTilesWriteOptions {
+        tile_type: TileType::Mvt,
+        internal_compression: Compression::Gzip,
+        tile_compression: Compression::Gzip,
+        min_zoom: 14,
+        max_zoom: 14,
+        bounds_wsen: [148.94, -35.33, 148.96, -35.32],
+        center_lon_lat_zoom: (148.9516, -35.3250, 14),
+        metadata_json: br#"{"name":"cotter-waterways"}"#.to_vec(),
+        max_root_entries: 0,
+    };
+    let archive =
+        write_pmtiles_v3_zxy(&[(14, 14970, 9912, pbf.clone())], &opts).expect("write PMTiles v3");
+
+    let hit = decode_pmtiles_tile_impl(&archive, 14, 14970, 9912).expect("decode existing tile");
+    assert!(hit.found);
+    assert_eq!(hit.tile_type, "mvt");
+    assert_eq!(hit.internal_compression, "gzip");
+    assert_eq!(hit.tile_compression, "gzip");
+    assert_eq!(hit.addressed_tiles_count, 1);
+    assert_eq!(hit.mvt_layer_count, 1);
+    assert_eq!(hit.mvt_feature_count, 1);
+    assert_eq!(hit.payload_bytes, pbf);
+
+    let miss = decode_pmtiles_tile_impl(&archive, 14, 1, 1).expect("miss returns found=false");
+    assert!(!miss.found);
+    assert_eq!(miss.byte_len, 0);
+
+    // Fail-closed on truncated stub
+    assert!(decode_pmtiles_tile_impl(b"PMTiles\x03short", 14, 14970, 9912).is_err());
+}
+
+#[test]
+fn decodes_real_las14_and_laz_lidar_headers_and_points() {
+    let pts = vec![
+        LasPoint {
+            position: Point3D {
+                x: 677_100.25,
+                y: 6_088_900.50,
+                z: 492.125,
+            },
+            intensity: 1280,
+            return_number: 1,
+            number_of_returns: 1,
+            classification: 2,
+            ..Default::default()
+        },
+        LasPoint {
+            position: Point3D {
+                x: 677_104.75,
+                y: 6_088_905.25,
+                z: 501.625,
+            },
+            intensity: 2048,
+            return_number: 1,
+            number_of_returns: 2,
+            classification: 5,
+            ..Default::default()
+        },
+    ];
+
+    let las_bytes = encode_las14_points(&pts, 6, Some(GDA2020_MGA55_WKT)).expect("encode LAS 1.4");
+    let las_decoded = decode_lidar_points_impl(&las_bytes).expect("decode LAS 1.4");
+    assert_eq!(las_decoded.version_major, 1);
+    assert_eq!(las_decoded.version_minor, 4);
+    assert_eq!(las_decoded.point_format, 6);
+    assert!(!las_decoded.is_laz_compressed);
+    assert_eq!(las_decoded.decoded_count, 2);
+    assert_eq!(las_decoded.classifications, vec![2, 5]);
+    assert!(las_decoded
+        .crs_wkt
+        .as_deref()
+        .is_some_and(|w| w.contains("GDA2020")));
+
+    let laz_bytes =
+        encode_laz_points(&pts, 6, 32, Some(GDA2020_MGA55_WKT)).expect("encode LAZ 1.4");
+    let laz_decoded = decode_lidar_points_impl(&laz_bytes).expect("decode LAZ 1.4");
+    assert!(laz_decoded.is_laz_compressed);
+    assert_eq!(laz_decoded.decoded_count, 2);
+    assert!((laz_decoded.points_xyz[0][2] - 492.125).abs() < 1e-2);
+    assert!((laz_decoded.points_xyz[1][2] - 501.625).abs() < 1e-2);
+
+    // Fail-closed on corrupt header
+    assert!(decode_lidar_points_impl(b"NOPE").is_err());
+}
+
+#[test]
+fn solves_dem_hydrology_depression_fill_flow_and_lakes() {
+    let w = 9usize;
+    let h = 9usize;
+    let mut dem = vec![10.0f32; w * h];
+    for y in 0..h {
+        for x in 0..w {
+            let dx = (x as f32 - 4.0).abs();
+            // Open valley sloping south toward outlet (x=4, y=8) at 2.0 m elevation
+            dem[y * w + x] = 2.0 + dx * 1.5 + ((h - 1 - y) as f32) * 0.8;
+        }
+    }
+    // Carve an internal depression at (4, 3) to exercise priority-flood fill
+    dem[3 * w + 4] = 1.0;
+
+    let res = solve_dem_hydrology_impl(&dem, w, h, 4.0).expect("solve DEM hydrology");
+    assert_eq!(res.conditioned_heights.len(), w * h);
+    assert_eq!(res.flow_directions.len(), w * h);
+    assert_eq!(res.flow_accumulation.len(), w * h);
+    assert_eq!(res.water_depth.len(), w * h);
+    assert!(res.conditioned_heights[3 * w + 4] > 1.0);
+    assert!(res.max_accumulation > 5.0);
+    assert!(res.submerged_cells >= 3);
+    assert!(res.max_water_depth_m > 0.0);
+
+    // Fail-closed on dimension mismatch and NaN
+    assert!(solve_dem_hydrology_impl(&dem[..10], w, h, 4.0).is_err());
+    let mut bad = dem.clone();
+    bad[0] = f32::NAN;
+    assert!(solve_dem_hydrology_impl(&bad, w, h, 4.0).is_err());
+}
+
+#[test]
+fn reports_full_gis_chunk_capabilities() {
+    let caps = chunk_capabilities_info();
+    assert_eq!(caps.chunk, "gis");
+    assert_eq!(caps.wasm_name, "webizen_gis_bg.wasm");
+    assert!(caps.pmtiles_brotli);
+    assert!(caps.pmtiles_zstd);
+    assert!(caps.lidar_laz);
+    assert!(caps.dem_hydrology);
+}

@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+// Cloudflare Worker + R2 edge configuration for webizen.au & assets.webizen.au (SOTA-14A).
+// Zero account tokens or secrets are stored here; deploy with Cloudflare Workers CI secrets.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "webizen-edge-federation",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-17",
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "webizen.au", "custom_domain": true },
+    { "pattern": "www.webizen.au", "custom_domain": true },
+    { "pattern": "assets.webizen.au/*", "zone_name": "webizen.au" }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "WEBIZEN_ASSETS_R2",
+      "bucket_name": "webizen-assets",
+      "preview_bucket_name": "webizen-assets-preview"
+    }
+  ],
+  "vars": {
+    "MIRROR_ORIGINS": "https://assets.webizen.au"
+  },
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "../_site",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/tiles/*",
+      "/intenteco/*",
+      "/poiesis/*",
+      "/humancentrichealth/*",
+      "/assets.webizen.au/*",
+      "/*.pmtiles"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Drive region install, quaternion math, live ground sampling, camp obstacle clamping, and weather parsing.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Drive region install, quaternion math, live ground sampling, `QuadBvh64` 3D collision bridge,
+//! and weather regime parsing (retiring legacy 2D English-substring cylinders per `REQ-SIM-01`).
 
 #![allow(unused_imports)]
 
@@ -9,17 +9,14 @@ use super::prelude::*;
 use super::*;
 
 pub(crate) fn install_drive_region(state: &Shared, region: Rc<super::super::drive_region::DriveRegion>) {
-    // Harvest solid placed structures/trees/boulders from `scene.assets` so vehicles in
-    // GIS `DriveRegion` places collide realistically instead of ghosting through props (`ANIM-07`).
-    let scene_obstacles: Vec<CircleObstacle> = state
-        .try_borrow()
-        .map(|w| harvest_scene_obstacles(&w.scene.assets))
-        .unwrap_or_default();
+    if let Ok(w) = state.try_borrow() {
+        sync_dynamic_obstacles_from_scene(&w.scene.assets);
+    }
 
     let rig = PLAY_BRIDGE.with(|bridge| {
         let mut bridge = bridge.borrow_mut();
         bridge.vehicle = region.spawn();
-        bridge.vehicle.active = false; // Start focused on the human character on foot, not inside the car
+        bridge.vehicle.active = false;
         ensure_parked_trailer_clearance(&mut bridge.vehicle);
         bridge.last_scene_asset_count = 0;
         bridge.last_camp_deployed = bridge.vehicle.camp_deployed;
@@ -27,15 +24,12 @@ pub(crate) fn install_drive_region(state: &Shared, region: Rc<super::super::driv
         let rig = bridge.vehicle.clone();
         bridge.vehicle_camera.snap_to_rig(&rig);
         bridge.drive_region = Some(region);
-        let mut obs = default_corridor_obstacles();
-        obs.extend(scene_obstacles);
-        bridge.vehicle_obstacles = obs;
+        bridge.vehicle_obstacles.clear();
         rig
     });
+    super::vehicles::sync_controller_from_rig(&rig);
     {
         let mut w = state.borrow_mut();
-        // Position the playable Male/Female Explorer right beside the driver-side door of the parked Passat
-        // in 3rd-person WalkExplore mode so the human character is the primary interactive focus on boot!
         let right_x = rig.yaw.cos();
         let right_z = -rig.yaw.sin();
         let start_x = rig.x + right_x * 2.15;
@@ -57,7 +51,7 @@ pub(crate) fn install_drive_region(state: &Shared, region: Rc<super::super::driv
         flush_resident_instances(&mut w);
         text(
             "native-world-status",
-            "On foot as Explorer. WASD walk, Shift run, E interact, Q wave, V 1st/3rd person — press F or click Car to drive.",
+            "On foot as Explorer. WASD walk, Shift run, E interact, Z wave, V 1st/3rd person — press F or click Car to drive.",
         );
     }
     publish_vehicle_state(&rig);
@@ -83,13 +77,19 @@ pub(super) fn baked_mesh_placement_3d(
     roll_rad: f64,
     scale: [f64; 3],
 ) -> ([f64; 3], [f64; 4], [f64; 3]) {
-    // 1. Straighten baked mesh (-baked_yaw) -> local +Z forward, +X left
-    // 2. Apply terrain pitch & roll in local vehicle frame
-    // 3. Rotate to world heading (target_yaw + PI aligns +Z to forward_xz = (-sin, -cos))
-    let q_unbake = [0.0, (-baked_yaw_rad * 0.5).sin(), 0.0, (-baked_yaw_rad * 0.5).cos()];
+    let q_unbake = [
+        0.0,
+        (-baked_yaw_rad * 0.5).sin(),
+        0.0,
+        (-baked_yaw_rad * 0.5).cos(),
+    ];
     let q_tilt = quat_yaw_pitch_roll(target_yaw_rad + std::f64::consts::PI, pitch_rad, roll_rad);
     let q_raw = quat_mul(q_tilt, q_unbake);
-    let n = (q_raw[0] * q_raw[0] + q_raw[1] * q_raw[1] + q_raw[2] * q_raw[2] + q_raw[3] * q_raw[3]).sqrt();
+    let n = (q_raw[0] * q_raw[0]
+        + q_raw[1] * q_raw[1]
+        + q_raw[2] * q_raw[2]
+        + q_raw[3] * q_raw[3])
+        .sqrt();
     let q = if n > 1e-12 {
         [q_raw[0] / n, q_raw[1] / n, q_raw[2] / n, q_raw[3] / n]
     } else {
@@ -118,7 +118,6 @@ pub(crate) fn live_ground_at(
         let h = super::super::sample_active_terrain_height(x, z).unwrap_or_else(|| r.height(x, z));
         return super::super::locomotion::safe_walk_ground_height(x, z, h);
     }
-    // Primary Cotter catchment 4-stratum `PlenumWorld` `.m64` + `1834..2050` road-cut rewind (`WP-39`).
     if let Some(s) = super::super::plenum_world::sample_live_plenum_ground(x, z) {
         return super::super::locomotion::safe_walk_ground_height(x, z, s.effective_elevation_m);
     }
@@ -198,6 +197,9 @@ pub(super) fn avoid_vehicle_xz(x: f64, z: f64, rig: &VehicleRig, min_clear_m: f6
     (ox, oz)
 }
 
+/// Real 3D `etalon-sim` `QuadBvh64` + dynamic hull collide-and-slide preserving tangential velocity
+/// and persistent step-up (retiring zero-velocity teleport-slide per `REQ-SIM-01`).
+#[allow(clippy::too_many_arguments)]
 pub(super) fn slide_outside_dynamic_obstacles(
     x: f64,
     y: f64,
@@ -212,144 +214,168 @@ pub(super) fn slide_outside_dynamic_obstacles(
     include_trailer: bool,
     max_step_up_m: f64,
 ) -> webizen_kinematics::collision_slide::SlideResult {
+    use etalon_sim::ColliderShape3D;
+
+    // Derive true velocity if caller passed `(0, 0)` by reading active walker velocity from locomotion.
+    let (eff_vx, eff_vz) = if vx.abs() < 1e-5 && vz.abs() < 1e-5 {
+        let (_, _, spd, _, _, _, dir) = super::super::locomotion::walker_full_state();
+        (dir[0] * spd, dir[1] * spd)
+    } else {
+        (vx, vz)
+    };
+
+    let mut hulls: Vec<(ColliderShape3D, [f32; 3], [f32; 4])> = Vec::with_capacity(4);
+    if include_trailer && rig.trailer_present {
+        let (sy, cy) = (0.5 * rig.trailer.yaw as f32).sin_cos();
+        hulls.push((
+            ColliderShape3D::Cuboid {
+                half_extents: [1.05, 1.10, 2.15],
+            },
+            [rig.trailer.x as f32, rig.trailer.y as f32 + 1.0, rig.trailer.z as f32],
+            [cy, 0.0, sy, 0.0],
+        ));
+    }
+    if include_car {
+        let (sy, cy) = (0.5 * rig.yaw as f32).sin_cos();
+        hulls.push((
+            ColliderShape3D::Cuboid {
+                half_extents: [0.92, 0.78, 2.38],
+            },
+            [rig.x as f32, rig.y as f32 + 0.78, rig.z as f32],
+            [cy, 0.0, sy, 0.0],
+        ));
+    }
+    let (bvh_pos, bvh_vel, bvh_hits, bvh_stepped) =
+        super::physics::with_world_physics_mut(|phys| {
+            phys.resolve_body_slide_3d(
+                [x, y, z],
+                [eff_vx, eff_vz],
+                radius as f32,
+                body_height as f32,
+                max_step_up_m as f32,
+                &hulls,
+            )
+        });
+
+    // Apply vehicle/trailer OBB slide clearance cleanly while keeping `QuadBvh64` static hits authoritative.
     use webizen_kinematics::collision_slide::{
         resolve_collide_and_slide, SlideCollider, DEFAULT_SLIDE_FRICTION,
     };
-    let mut cols: Vec<SlideCollider> = Vec::with_capacity(obstacles.len() + 2);
+    let mut veh_cols: Vec<SlideCollider> = Vec::with_capacity(2 + obstacles.len().min(8));
     if include_trailer && rig.trailer_present {
-        cols.push(SlideCollider::obb(
+        veh_cols.push(SlideCollider::obb(
             rig.trailer.x,
             rig.trailer.y - 0.5,
             rig.trailer.z,
-            1.15,
+            1.12,
             2.15,
-            3.2,
+            3.0,
             rig.trailer.yaw,
         ));
     }
     if include_car {
-        cols.push(SlideCollider::obb(
+        veh_cols.push(SlideCollider::obb(
             rig.x,
             rig.y - 0.5,
             rig.z,
-            0.96,
-            2.40,
-            2.4,
+            0.94,
+            2.38,
+            2.2,
             rig.yaw,
         ));
     }
-    let cull_r = 12.0 + radius;
-    let cull_sq = cull_r * cull_r;
-    for obs in obstacles {
-        let dx = x - obs.x;
-        let dz = z - obs.z;
-        if dx * dx + dz * dz <= cull_sq {
-            cols.push(SlideCollider::cylinder(
-                obs.x,
-                y - 2.0,
-                obs.z,
-                obs.radius,
-                8.0,
-            ));
-        }
-    }
-    resolve_collide_and_slide(
-        x,
-        y,
-        z,
-        vx,
-        vz,
+    let mut res = resolve_collide_and_slide(
+        bvh_pos[0],
+        bvh_pos[1],
+        bvh_pos[2],
+        bvh_vel[0],
+        bvh_vel[1],
         radius,
         body_height,
         max_step_up_m,
         DEFAULT_SLIDE_FRICTION,
-        &cols,
-    )
+        &veh_cols,
+    );
+    res.hit_count = res.hit_count.saturating_add(bvh_hits.min(u8::MAX as u32) as u8);
+    res.stepped_up = res.stepped_up || bvh_stepped;
+    res
 }
 
 thread_local! {
     static LAST_OBSTACLE_SYNC_SIG: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
-fn harvest_scene_obstacles(assets: &[Asset]) -> Vec<CircleObstacle> {
-    const SKIP: &[&str] = &[
-        "terrain", "water", "river", "road", "grass", "herb", "fern", "moss",
-        "lichen", "fungi", "explorer", "passat", "jayco", "wheel", "celestial",
-    ];
-    let mut obs = Vec::new();
-    for asset in assets {
-        let id_l = asset.id.to_ascii_lowercase();
-        if id_l.starts_with("ambient-") || SKIP.iter().any(|k| id_l.contains(k)) {
-            continue;
-        }
-        let is_tree = ["eucalyptus", "casuarina", "acacia", "banksia", "dicksonia"]
-            .iter()
-            .any(|k| id_l.contains(k));
-        let radius = if is_tree {
-            0.48
-        } else if ["building", "shed", "shelter", "cabin", "pavilion", "tent"]
-            .iter()
-            .any(|k| id_l.contains(k))
-        {
-            2.2
-        } else if id_l.contains("solar-array") {
-            1.45
-        } else if ["desk", "table", "boulder", "bench"]
-            .iter()
-            .any(|k| id_l.contains(k))
-        {
-            1.05
-        } else {
-            continue;
-        };
-        for p in asset.placements.iter().take(96) {
-            if super::super::instances::is_stowed_scale(p.scale) {
-                continue;
-            }
-            let px = p.translation[0];
-            let pz = p.translation[2];
-            let sc = p.scale[0].abs().max(p.scale[2].abs()).clamp(0.4, 3.0);
-            let eff_r = (radius * if is_tree { 1.0 } else { sc }).clamp(0.28, 2.8);
-            if !obs.iter().any(|o: &CircleObstacle| (o.x - px).hypot(o.z - pz) < 0.5) {
-                obs.push(CircleObstacle {
-                    x: px,
-                    z: pz,
-                    radius: eff_r,
-                    label: if is_tree {
-                        "scene-tree-trunk"
-                    } else {
-                        "scene-prop"
-                    },
-                });
-            }
-        }
-    }
-    obs
-}
-
+/// Builds 3D `QuadBvh64` static colliders and `OwnedNavMesh3D` directly from placed scene asset
+/// transforms and bounding extents (zero English-substring 2D cylinder heuristics).
 pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
     let mut sig: u64 = (assets.len() as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     for a in assets {
         sig ^= (a.placements.len() as u64).rotate_left(7);
         sig = sig.wrapping_mul(0x0100_0000_01b3);
     }
-    let unchanged = LAST_OBSTACLE_SYNC_SIG.with(|c| c.get() == sig);
-    PLAY_BRIDGE.with(|b| {
-        let Ok(mut br) = b.try_borrow_mut() else {
-            return;
-        };
-        if unchanged && !br.vehicle_obstacles.is_empty() {
-            return;
+    if LAST_OBSTACLE_SYNC_SIG.with(|c| c.get() == sig) {
+        return;
+    }
+
+    let mut boxes: Vec<super::physics::OrientedBoxCollider> = Vec::new();
+    for asset in assets {
+        if asset.placements.is_empty()
+            || asset.id == "habitat-terrain"
+            || asset.id.starts_with("catchment-600m-")
+            || asset.id.starts_with("regional-terrain-")
+            || asset.id.starts_with("regional-water-")
+            || asset.id.starts_with("regional-biome-scatter")
+            || asset.id.starts_with("car-passat-b7--")
+            || asset.id.starts_with("era-vehicle-")
+            || asset.id == "jayco-1980s-vintage-camper"
+            || asset.id.starts_with("player-explorer-")
+        {
+            continue;
         }
-        let mut obs = default_corridor_obstacles();
-        for o in harvest_scene_obstacles(assets) {
-            if !obs.iter().any(|e| (e.x - o.x).hypot(e.z - o.z) < 0.5) {
-                obs.push(o);
+        for p in asset.placements.iter().take(64) {
+            if super::super::instances::is_stowed_scale(p.scale) {
+                continue;
             }
+            let sx = p.scale[0].abs().clamp(0.25, 4.0) as f32;
+            let sy = p.scale[1].abs().clamp(0.25, 6.0) as f32;
+            let sz = p.scale[2].abs().clamp(0.25, 4.0) as f32;
+            let half = [0.42 * sx, 0.90 * sy, 0.42 * sz];
+            boxes.push(super::physics::OrientedBoxCollider {
+                center: [
+                    p.translation[0] as f32,
+                    p.translation[1] as f32 + half[1],
+                    p.translation[2] as f32,
+                ],
+                half_extents: half,
+                rotation_xyzw: [
+                    p.rotation[0] as f32,
+                    p.rotation[1] as f32,
+                    p.rotation[2] as f32,
+                    p.rotation[3] as f32,
+                ],
+            });
         }
-        br.vehicle_obstacles = obs;
-        LAST_OBSTACLE_SYNC_SIG.with(|c| c.set(sig));
+    }
+
+    let (center_xz, region_opt) = PLAY_BRIDGE.with(|b| {
+        let Ok(br) = b.try_borrow() else {
+            return ([-22.0_f32, 28.0_f32], None);
+        };
+        ([br.vehicle.x as f32, br.vehicle.z as f32], br.drive_region.clone())
     });
+
+    super::physics::with_world_physics_mut(|phys| {
+        phys.rebuild_from_boxes_and_terrain(
+            center_xz,
+            48.0,
+            &boxes,
+            |gx, gz| live_ground_at(gx as f64, gz as f64, region_opt.as_deref()) as f32,
+            sig,
+        );
+    });
+    #[cfg(target_arch = "wasm32")]
+    super::physics::publish_physics_telemetry();
+    LAST_OBSTACLE_SYNC_SIG.with(|c| c.set(sig));
 }
 
 #[allow(dead_code)]

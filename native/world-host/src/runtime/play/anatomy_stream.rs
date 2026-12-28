@@ -1,23 +1,133 @@
-//! Subject-aware humancentrichealth anatomy streaming and organ mounting.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Subject-aware clinical & botanical anatomy streaming, 5-scale `PO:`/`UBERON:`/`FMA:`
+//! peel depth controller, and live `window.__webizenSetAnatomyPeel` / `__webizenAnatomyTelemetry`.
 
 #![allow(unused_imports)]
 
 use super::super::*;
+use super::anatomy_atlas::{
+    canonical_peelable_layers, filter_peeled_layers, validate_anatomy_pipeline, AnatomyScaleLevel,
+    PathologyRegime,
+};
 use super::prelude::*;
 use super::*;
 
+#[derive(Clone, Debug)]
+struct AnatomyPeelRuntime {
+    scale_level: u8,
+    peel_depth_01: f32,
+    is_botanical: bool,
+    hook_installed: bool,
+}
+
+impl Default for AnatomyPeelRuntime {
+    fn default() -> Self {
+        Self { scale_level: 4, peel_depth_01: 1.0, is_botanical: false, hook_installed: false }
+    }
+}
+
+thread_local! {
+    static ANATOMY_PEEL: RefCell<AnatomyPeelRuntime> = RefCell::new(AnatomyPeelRuntime::default());
+}
+
+fn default_four_pathology_regimes() -> Vec<PathologyRegime> {
+    vec![
+        PathologyRegime::AdiposeHypertrophy {
+            v_cell_pl: 420.0,
+            rho_cell_per_mm3: 1_850.0,
+            retinacula_cutis_septa: true,
+        },
+        PathologyRegime::DisplaceOnlyCyst {
+            mode: "displace_only".into(),
+            radius_mm: 8.5,
+            phi_cavity_m: -0.025,
+        },
+        PathologyRegime::InvasiveNeoplasm {
+            ontology_code: "DOID:162".into(),
+            margin_mm: 4.0,
+        },
+        PathologyRegime::CutaneousReactionDiffusionRash {
+            mesh_triangles: 0,
+            feed_rate: 0.037,
+            kill_rate: 0.060,
+        },
+    ]
+}
+
+pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> serde_json::Value {
+    let (scale_u8, peel_depth, is_bot) = ANATOMY_PEEL.with(|p| {
+        let st = p.borrow();
+        (st.scale_level, st.peel_depth_01, st.is_botanical)
+    });
+    let scale = AnatomyScaleLevel::from_u8(scale_u8);
+    let all_layers = canonical_peelable_layers(is_bot);
+    let visible = filter_peeled_layers(&all_layers, scale, peel_depth);
+    let report = validate_anatomy_pipeline(&all_layers, &default_four_pathology_regimes());
+    let payload = json!({
+        "active": active,
+        "subject_id": subject_id,
+        "is_botanical": is_bot,
+        "scale_level": scale_u8,
+        "peel_depth_01": peel_depth,
+        "total_layers": all_layers.len(),
+        "visible_layer_count": visible.len(),
+        "visible_layers": visible,
+        "cavity_sdf_containment_ok": report.cavity_sdf_containment_ok,
+        "pathology_regimes_verified": report.pathology_regimes_verified,
+        "validation_pipeline": {
+            "shex_passed": report.shex_passed,
+            "n3logic_passed": report.n3logic_passed,
+            "shacl_passed": report.shacl_passed,
+            "diagnostics": report.diagnostics,
+        }
+    });
+    #[cfg(target_arch = "wasm32")]
+    if let Some(win) = web_sys::window() {
+        if let Ok(parsed) = js_sys::JSON::parse(&payload.to_string()) {
+            let _ = js_sys::Reflect::set(&win, &"__webizenAnatomyTelemetry".into(), &parsed);
+        }
+    }
+    payload
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(super) fn ensure_anatomy_peel_window_hook() {
+    use wasm_bindgen::closure::Closure;
+    use wasm_bindgen::JsValue;
+
+    let should_install = ANATOMY_PEEL.with(|p| {
+        let mut st = p.borrow_mut();
+        if st.hook_installed { false } else { st.hook_installed = true; true }
+    });
+    if !should_install {
+        return;
+    }
+    let Some(win) = web_sys::window() else { return };
+    let cb = Closure::<dyn FnMut(f64, f64, JsValue) -> JsValue>::new(
+        move |scale_f: f64, peel_f: f64, bot_js: JsValue| {
+            let scale_u8 = if scale_f.is_finite() { (scale_f.round() as i64).clamp(1, 5) as u8 } else { 4 };
+            let peel_01 = if peel_f.is_finite() { (peel_f as f32).clamp(0.0, 1.0) } else { 0.5 };
+            let is_bot = bot_js.as_bool().unwrap_or(false);
+            ANATOMY_PEEL.with(|p| {
+                let mut st = p.borrow_mut();
+                st.scale_level = scale_u8;
+                st.peel_depth_01 = peel_01;
+                st.is_botanical = is_bot;
+            });
+            let subject = if is_bot { "eucalyptus-camaldulensis" } else { EXPLORER_TIM_SUBJECT_ID };
+            let val = publish_anatomy_peel_telemetry(subject, true);
+            js_sys::JSON::parse(&val.to_string()).unwrap_or(JsValue::NULL)
+        },
+    );
+    let _ = js_sys::Reflect::set(&win, &"__webizenSetAnatomyPeel".into(), cb.as_ref());
+    cb.forget();
+    let _ = publish_anatomy_peel_telemetry(EXPLORER_TIM_SUBJECT_ID, false);
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn request_humancentrichealth_anatomy_stream(
-    _state: &Shared,
-    _w: &World,
-    _organ: &str,
-    _target_pos: [f64; 3],
-    _target_yaw: f64,
-    _scale_h: f64,
-) {
-}
+    _state: &Shared, _w: &World, _organ: &str, _target_pos: [f64; 3], _target_yaw: f64, _scale_h: f64,
+) {}
 
 #[cfg(target_arch = "wasm32")]
 pub(super) fn request_humancentrichealth_anatomy_stream(
@@ -48,22 +158,14 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
         } else {
             has_scene_asset
         };
-        if mounted {
-            continue;
-        }
+        if mounted { continue; }
         all_mounted = false;
         let already_inflight = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            if br.anatomy_stream_inflight.contains(&asset_id) {
-                true
-            } else {
-                br.anatomy_stream_inflight.insert(asset_id.clone());
-                false
-            }
+            if br.anatomy_stream_inflight.contains(&asset_id) { true }
+            else { br.anatomy_stream_inflight.insert(asset_id.clone()); false }
         });
-        if already_inflight {
-            continue;
-        }
+        if already_inflight { continue; }
         to_stream.push(Asset {
             id: asset_id.clone(),
             url,
@@ -79,19 +181,11 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
     }
 
     if all_mounted {
-        text(
-            "native-anatomy-organ-status",
-            &format!("Active anatomical focus: {organ_label}"),
-        );
+        text("native-anatomy-organ-status", &format!("Active anatomical focus: {organ_label}"));
         return;
     }
-    if to_stream.is_empty() {
-        return;
-    }
-    text(
-        "native-anatomy-organ-status",
-        &format!("Streaming anatomical organ ({organ_label})..."),
-    );
+    if to_stream.is_empty() { return; }
+    text("native-anatomy-organ-status", &format!("Streaming anatomical organ ({organ_label})..."));
     let s = state.clone();
     let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
     wasm_bindgen_futures::spawn_local(async move {
@@ -99,19 +193,10 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
         for asset in to_stream {
             let aid = asset.id.clone();
             let res = super::super::dynamic_world::fetch_and_mount_dynamic_mesh(
-                "humancentrichealth-anatomy",
-                asset,
-                0,
-                &s,
-                &dw,
-            )
-            .await;
-            PLAY_BRIDGE.with(|b| {
-                b.borrow_mut().anatomy_stream_inflight.remove(&aid);
-            });
-            if res.is_err() {
-                any_err = true;
-            }
+                "humancentrichealth-anatomy", asset, 0, &s, &dw,
+            ).await;
+            PLAY_BRIDGE.with(|b| { b.borrow_mut().anatomy_stream_inflight.remove(&aid); });
+            if res.is_err() { any_err = true; }
         }
         if !any_err {
             let (rig, anim_s) = PLAY_BRIDGE.with(|b| {
@@ -122,8 +207,7 @@ pub(super) fn request_humancentrichealth_anatomy_stream(
                 let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
                 flush_resident_instances(&mut w);
             }
-            let ok_msg = format!("Active anatomical focus: {organ_label}");
-            text("native-anatomy-organ-status", &ok_msg);
+            text("native-anatomy-organ-status", &format!("Active anatomical focus: {organ_label}"));
         } else {
             let err_msg = format!(
                 "Could not load anatomical organ ({organ_label}) — check connection or select another system."
@@ -140,6 +224,9 @@ pub(super) fn apply_subject_aware_anatomy(
     explicit_subject: Option<String>,
     explicit_organ: Option<String>,
 ) {
+    #[cfg(target_arch = "wasm32")]
+    ensure_anatomy_peel_window_hook();
+
     let next_active =
         desired_active.unwrap_or_else(|| !super::super::locomotion::anatomy_xray_active());
 
@@ -152,18 +239,10 @@ pub(super) fn apply_subject_aware_anatomy(
                     br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
                     br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
                 } else {
-                    let label = br
-                        .species_entries
-                        .iter()
-                        .find(|s| s.slug == clean)
-                        .map(|s| {
-                            if s.vernacular_name.is_empty() {
-                                s.scientific_name.clone()
-                            } else {
-                                format!("{} ({})", s.vernacular_name, s.scientific_name)
-                            }
-                        })
-                        .unwrap_or_else(|| clean.replace('-', " "));
+                    let label = br.species_entries.iter().find(|s| s.slug == clean).map(|s| {
+                        if s.vernacular_name.is_empty() { s.scientific_name.clone() }
+                        else { format!("{} ({})", s.vernacular_name, s.scientific_name) }
+                    }).unwrap_or_else(|| clean.replace('-', " "));
                     br.active_subject_id = clean;
                     br.active_subject_label = label;
                 }
@@ -171,77 +250,42 @@ pub(super) fn apply_subject_aware_anatomy(
                 br.active_subject_id = EXPLORER_TIM_SUBJECT_ID.into();
                 br.active_subject_label = EXPLORER_TIM_SUBJECT_LABEL.into();
             }
-
             if let Some(raw_org) = explicit_organ {
                 br.active_anatomy_organ = clean_anatomy_organ_slug(&raw_org);
             }
-
             let is_tim_now = is_explorer_tim_subject(&br.active_subject_id);
-            let sub_id = if is_tim_now {
-                EXPLORER_TIM_SUBJECT_ID.to_string()
-            } else {
-                br.active_subject_id.clone()
-            };
-            let sub_label = if is_tim_now {
-                EXPLORER_TIM_SUBJECT_LABEL.to_string()
-            } else {
-                br.active_subject_label.clone()
-            };
+            let sub_id = if is_tim_now { EXPLORER_TIM_SUBJECT_ID.to_string() } else { br.active_subject_id.clone() };
+            let sub_label = if is_tim_now { EXPLORER_TIM_SUBJECT_LABEL.to_string() } else { br.active_subject_label.clone() };
             let org = br.active_anatomy_organ.clone();
             let species_pos = if !is_tim_now {
-                br.last_inspected_placement
-                    .as_ref()
+                br.last_inspected_placement.as_ref()
                     .and_then(|pid| br.placements.iter().find(|p| &p.id == pid))
                     .or_else(|| br.placements.iter().find(|p| p.slug == sub_id))
                     .map(|p| p.pos)
-            } else {
-                None
-            };
-            let has_rhizo = if !is_tim_now {
-                br.species_entries
-                    .iter()
-                    .find(|s| s.slug == sub_id)
-                    .map(|s| s.rhizosphere_url.is_some())
-                    .unwrap_or(false)
-            } else {
-                false
-            };
-            (
-                sub_id,
-                sub_label,
-                org,
-                br.vehicle.clone(),
-                br.wildlife_clock_s,
-                species_pos,
-                has_rhizo,
-            )
+            } else { None };
+            let has_rhizo = !is_tim_now
+                && br.species_entries.iter().find(|s| s.slug == sub_id).map(|s| s.rhizosphere_url.is_some()).unwrap_or(false);
+            (sub_id, sub_label, org, br.vehicle.clone(), br.wildlife_clock_s, species_pos, has_rhizo)
         });
 
     let is_tim = is_explorer_tim_subject(&subject_id);
+    ANATOMY_PEEL.with(|p| { p.borrow_mut().is_botanical = !is_tim && species_has_rhizo; });
+    let peel_telemetry = publish_anatomy_peel_telemetry(&subject_id, next_active);
+
     let payload = if is_tim {
         json!({
-            "active": next_active,
-            "kind": "personal",
-            "taxon": "tim-homo-sapiens",
-            "subject_id": EXPLORER_TIM_SUBJECT_ID,
-            "subject_label": EXPLORER_TIM_SUBJECT_LABEL,
-            "label": EXPLORER_TIM_SUBJECT_LABEL,
-            "species_class": "homo-sapiens-male",
-            "organ": organ,
-            "custody": "sanctuary-private",
-            "clinical_gate": "held-pending-qualified-review",
+            "active": next_active, "kind": "personal", "taxon": "tim-homo-sapiens",
+            "subject_id": EXPLORER_TIM_SUBJECT_ID, "subject_label": EXPLORER_TIM_SUBJECT_LABEL,
+            "label": EXPLORER_TIM_SUBJECT_LABEL, "species_class": "homo-sapiens-male",
+            "organ": organ, "custody": "sanctuary-private",
+            "clinical_gate": "held-pending-qualified-review", "peel": peel_telemetry,
         })
     } else {
         json!({
-            "active": next_active,
-            "kind": "species",
-            "subject_id": subject_id,
-            "subject_label": subject_label,
-            "label": subject_label,
-            "species_class": "species",
-            "organ": serde_json::Value::Null,
-            "custody": "sanctuary-private",
-            "clinical_gate": "held-pending-qualified-review",
+            "active": next_active, "kind": "species", "subject_id": subject_id,
+            "subject_label": subject_label, "label": subject_label, "species_class": "species",
+            "organ": serde_json::Value::Null, "custody": "sanctuary-private",
+            "clinical_gate": "held-pending-qualified-review", "peel": peel_telemetry,
         })
     };
 
@@ -253,38 +297,26 @@ pub(super) fn apply_subject_aware_anatomy(
             if is_tim {
                 let (tim_pos, tim_yaw, scale_h, is_driving) = resolve_explorer_tim_pose();
                 if !is_driving {
-                    if current_mode() == MovementMode::WalkExplore
-                        && !super::super::locomotion::third_person_active()
-                    {
+                    if current_mode() == MovementMode::WalkExplore && !super::super::locomotion::third_person_active() {
                         super::super::locomotion::set_perspective(&mut w, true);
                     }
-                    w.goal.target = [
-                        tim_pos[0] as f32,
-                        (tim_pos[1] + 1.05) as f32,
-                        tim_pos[2] as f32,
-                    ];
+                    w.goal.target = [tim_pos[0] as f32, (tim_pos[1] + 1.05) as f32, tim_pos[2] as f32];
                     w.goal.zoom = w.goal.zoom.clamp(2.2, 3.6);
                 }
-                request_humancentrichealth_anatomy_stream(
-                    state, &w, &organ, tim_pos, tim_yaw, scale_h,
-                );
+                request_humancentrichealth_anatomy_stream(state, &w, &organ, tim_pos, tim_yaw, scale_h);
             } else {
-                if species_has_rhizo {
-                    super::super::locomotion::set_rhizosphere_xray(&mut w, true);
-                }
+                if species_has_rhizo { super::super::locomotion::set_rhizosphere_xray(&mut w, true); }
                 if let Some(pos) = species_focus_pos {
                     w.goal.target = [pos[0], pos[1] + 1.0, pos[2]];
                     w.goal.zoom = w.goal.zoom.clamp(2.5, 6.0);
                 }
             }
         } else {
-            w.portal
-                .set_tensor_projection_enabled(super::super::locomotion::rhizosphere_xray_active());
+            w.portal.set_tensor_projection_enabled(super::super::locomotion::rhizosphere_xray_active());
         }
         w.receipt["anatomy_dyad"] = payload.clone();
         let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
         flush_resident_instances(&mut w);
     }
-
     super::super::ui::emit_custom_event("webizen:anatomy-state", &payload);
 }

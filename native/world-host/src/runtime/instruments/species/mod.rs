@@ -1,13 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Living Biosphere Species Instrument:
-//! - Full 11-guild multi-kingdom biosphere model (`guilds.rs`, parity with Synth `v0.0.41.35`).
-//! - Generic, data-driven fauna behavioral state machine (`Grazing`, `AlertTurn`,
-//!   `Foraging`, `Perching`, `Vocalizing`) across 5 locomotion classes.
-//! - Guild-aware flora/fungi/lichen/bryophyte/kelp wind & surge kinematics (`flora_kinematics.rs`).
+//! - Full 11-guild multi-kingdom biosphere model (`guilds.rs`).
+//! - Generic, data-driven fauna behavioral state machine (`fauna_fsm.rs`).
+//! - Guild-aware flora/fungi/lichen/bryophyte/kelp wind & Euler-Bernoulli cohort kinematics (`flora_kinematics.rs`).
 //! - Opt-in spatial `.qac` vocalization trigger with inverse-distance attenuation.
-//! - Rhizosphere & Mycelium X-Ray Lens controller (`RhizosphereLensState`).
+//! - Real Rhizosphere & Mycelium X-Ray Lens controller backed by decoded `.10d`/`.emf`/`.m64` buffers (`rhizosphere_lens.rs`).
 //! - Q42 SPARQL Species Inspection Card & Field Guide drawer builders (`card_renderer.rs`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(dead_code)]
 
@@ -45,32 +43,34 @@ pub use card_renderer::render_species_card_html_with_lens;
 #[cfg(not(target_arch = "wasm32"))]
 pub use entry::InstanceState64;
 pub use entry::SpeciesCatalogEntry;
-pub use fauna_fsm::{
-    evaluate_fauna_behavior, FaunaBehaviorState, LocomotionClass,
-};
+pub use fauna_fsm::{evaluate_fauna_behavior, FaunaBehaviorState, LocomotionClass};
 #[cfg(target_arch = "wasm32")]
 pub(crate) use field_guide_wasm::{
-    current_time_of_day, discovery_badge_text, focus_species_in_world, mark_species_discovered, set_current_time_of_day, set_field_guide_filter,
-    species_count_loaded, sync_field_guide_ui,
+    current_time_of_day, discovery_badge_text, focus_species_in_world, mark_species_discovered,
+    set_current_time_of_day, set_field_guide_filter, species_count_loaded, sync_field_guide_ui,
 };
 #[cfg(not(target_arch = "wasm32"))]
 pub use field_guide_stub::hydrate_entries;
 #[cfg(target_arch = "wasm32")]
 pub use field_guide_wasm::hydrate_entries;
-pub use flora_kinematics::evaluate_flora_wind_sway;
+pub use flora_kinematics::{
+    evaluate_flora_wind_sway, evaluate_guild_cohort_deflection, guild_cohort_descriptor,
+};
 #[cfg(target_arch = "wasm32")]
 pub(super) use instrument_panel::{controls, install};
-pub use rhizosphere_lens::RhizosphereLensState;
+pub use rhizosphere_lens::{
+    admit_rhizosphere_buffers, clear_rhizosphere_buffers, compute_rhizosphere_layers,
+    format_rhizosphere_emf_readout, record_rhizosphere_missing, rhizosphere_buffer_status,
+    DecodedRhizosphereBuffers, RhizosphereBufferStatus, RhizosphereEmfReadout,
+    RhizosphereLayerPlan, RhizosphereLensState, RhizosphereTelemetrySnapshot,
+};
 pub use tour_atmosphere::{
     evaluate_ephemeris_atmosphere, find_tour_stop, format_streaming_status_pill,
     resolve_atmosphere_for_altitude, AtmosphereLightingSpec, BitemporalStrataClock,
     EcologicalTourStop, TimeOfDayPreset, COTTER_DEFAULT_LAT_DEG, COTTER_DEFAULT_LON_DEG,
     ECOLOGICAL_TOUR_STOPS,
 };
-pub use vocalization::{
-    is_audio_opt_in_granted,
-    set_audio_opt_in, vocalize_species_call,
-};
+pub use vocalization::{is_audio_opt_in_granted, set_audio_opt_in, vocalize_species_call};
 
 #[cfg(not(target_arch = "wasm32"))]
 mod field_guide_stub {

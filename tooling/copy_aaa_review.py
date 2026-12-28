@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 """Copy a reviewed native proof and its exact runtime dependencies to the website repo.
 
 This is local packaging, not deployment. It retains the homepage HTML but updates
@@ -8,7 +9,7 @@ import hashlib, json, re, shutil, sys, os
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = Path(__file__).resolve().parents[0].resolve()
+DEST = ROOT
 files = set()
 
 def add(relative):
@@ -36,17 +37,22 @@ if (ROOT / 'production').exists():
     raise ValueError('Legacy production/ directory must not exist in webizen-website (assets belong in standalone intenteco/* and qualia-poiesis/* repositories)')
 if (ROOT / 'packages').exists():
     raise ValueError('Legacy packages/ directory must not exist in webizen-website (assets belong in standalone intenteco/* and qualia-poiesis/* repositories)')
+if (ROOT / 'site/realms/public-construct.vibe').exists():
+    raise ValueError('Retired site/realms/public-construct.vibe must not exist (use site/realms/public-field-atlas.vibe)')
 for directory, children, names in os.walk(ROOT):
     children[:] = [
         name for name in children
         if not name.startswith('target') and name not in ('__pycache__', '.git', '_site', 'node_modules', 'artifacts')
     ]
     for name in names:
-        if Path(name).suffix.lower() in {'.10d', '.hmc', '.glb', '.bin', '.f32'}:
-            raise ValueError(f'Forbidden binary asset inside zero-asset webizen-website repo: {Path(directory, name).relative_to(ROOT)}')
+        rel_asset = Path(directory, name).relative_to(ROOT).as_posix()
+        suffix = Path(name).suffix.lower()
+        if suffix == '.f32' and rel_asset.startswith('data/ewm/datasets/regional-packs/'):
+            continue
+        if suffix in {'.10d', '.hmc', '.glb', '.bin', '.f32'}:
+            raise ValueError(f'Forbidden binary asset inside zero-asset webizen-website repo: {rel_asset}')
 
-for r in ['site/index.html','site/native.html',
-          'site/aaa-proof.html','site/aaa-full-proof.html','site/aaa-instanced-proof.html','site/terrain-proof.html',
+for r in ['site/index.html','site/cotter/index.html','site/history-beyond-the-limits.html','site/reading.html',
           'site/atlas/index.html','site/atlas/world-expansion.html','site/atlas/ecosystem.css',
           'site/journey/index.html','site/journey/journey.css',
           'site/world/native.css','site/world/field-study.vibe','site/world/terrain-proof.vibe',
@@ -58,6 +64,7 @@ for r in ['site/index.html','site/native.html',
           'data/ewm/realms/cotter-community-grounds.q42','data/ewm/realms/heliosphere-tour.q42']:
     add(r)
 
+# Banned simulationist & pre-rename strings (canonical public realm is /realms/public-field-atlas.vibe)
 BANNED_SIMULATIONIST_COPY = (
     'Webizen — The living world',
     'A living world of human',

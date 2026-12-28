@@ -1,6 +1,6 @@
-//! CustomEvent listeners for vehicle drive, craft conversion, warp, hitch, lights, camera, tour, pedals, camp, and rig select.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! CustomEvent listeners for vehicle drive, craft conversion, warp, hitch, lights, camera, tour,
+//! pedals, camp, rig select, and deterministic live vehicle test hooks (`REQ-SIM-02`).
 
 #![allow(unused_imports)]
 
@@ -9,6 +9,9 @@ use super::prelude::*;
 use super::*;
 
 pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Window) -> Result<(), JsValue> {
+    super::vehicles::thermal_vibe::spawn_drive_simulation_vibe_loader();
+    super::interaction_camera::install_window_vehicle_test_hooks(state, win);
+
     // CustomEvent: webizen:drive-toggle
     let s = state.clone();
     event(win.unchecked_ref(), "webizen:drive-toggle", move |e| {
@@ -54,14 +57,14 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
                 let car_d = br.vehicle.hitch_distance_m();
                 if current_mode() == MovementMode::WalkExplore {
                     let (pos, _, _, _) = super::super::locomotion::walker_pose();
-                    let walk_d = (pos[0] - br.vehicle.trailer.x)
-                        .hypot(pos[2] - br.vehicle.trailer.z);
+                    let walk_d =
+                        (pos[0] - br.vehicle.trailer.x).hypot(pos[2] - br.vehicle.trailer.z);
                     car_d.max(walk_d)
                 } else {
                     car_d
                 }
             };
-            if !was_hitched && wants_attach && dist_to_trailer > 4.5 {
+            if !was_hitched && wants_attach && dist_to_trailer > super::vehicles::HITCH_PROXIMITY_MAX_M {
                 return (false, true, false, br.vehicle.clone());
             }
             let attached = match desired {
@@ -73,6 +76,7 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
             }
             (was_hitched, false, attached, br.vehicle.clone())
         });
+        super::vehicles::sync_controller_from_rig(&rig);
         if let Ok(mut w) = s_hitch.try_borrow_mut() {
             sync_vehicle_scene_placements(&mut w, &rig);
         }
@@ -87,6 +91,7 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
             },
         );
         publish_vehicle_state(&rig);
+        super::vehicles::publish_vehicle_physics_telemetry();
     })?;
 
     // CustomEvent: webizen:headlights-toggle
@@ -113,11 +118,7 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
         }
         text(
             "native-world-status",
-            if on {
-                "Headlights ON"
-            } else {
-                "Headlights OFF"
-            },
+            if on { "Headlights ON" } else { "Headlights OFF" },
         );
         publish_vehicle_state(&rig);
     })?;
@@ -200,6 +201,7 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
                     br.vehicle.clone()
                 }
             });
+            super::vehicles::sync_controller_from_rig(&rig);
             if let Ok(mut w) = s.try_borrow_mut() {
                 if rig.active {
                     apply_vehicle_scene_placements(&mut w, &rig);
@@ -237,7 +239,7 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
         }
     })?;
 
-    // CustomEvent: webizen:pedal-input (mobile touch pedals & steering buttons)
+    // CustomEvent: webizen:pedal-input
     event(win.unchecked_ref(), "webizen:pedal-input", move |e| {
         let Some(detail) = event_detail(&e) else {
             return;
@@ -263,7 +265,9 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
     let s_camp = state.clone();
     event(win.unchecked_ref(), "webizen:camp-deploy-toggle", move |e| {
         let desired = event_detail(&e).and_then(|d| detail_bool(&d, "deployed"));
-        let blocked_already = event_detail(&e).and_then(|d| detail_str(&d, "blocked_reason")).is_some();
+        let blocked_already = event_detail(&e)
+            .and_then(|d| detail_str(&d, "blocked_reason"))
+            .is_some();
         if blocked_already {
             return;
         }
@@ -275,6 +279,7 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
             };
             (res, br.vehicle.clone())
         });
+        super::vehicles::sync_controller_from_rig(&rig);
         if let Ok(mut w) = s_camp.try_borrow_mut() {
             sync_vehicle_scene_placements(&mut w, &rig);
         }
@@ -290,26 +295,25 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
             Err(reason) => text("native-world-status", reason),
         }
         publish_vehicle_state(&rig);
+        super::vehicles::publish_vehicle_physics_telemetry();
     })?;
 
     // CustomEvent: webizen:vehicle-recover
     event(win.unchecked_ref(), "webizen:vehicle-recover", move |_| {
         let rig = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            let ground_y = live_ground_at(
-                br.vehicle.x,
-                br.vehicle.z,
-                br.drive_region.as_deref(),
-            );
+            let ground_y = live_ground_at(br.vehicle.x, br.vehicle.z, br.drive_region.as_deref());
             br.vehicle.recover_upright(ground_y);
             let rig = br.vehicle.clone();
             br.vehicle_camera.snap_to_rig(&rig);
             rig
         });
+        super::vehicles::sync_controller_from_rig(&rig);
         publish_vehicle_state(&rig);
+        super::vehicles::publish_vehicle_physics_telemetry();
     })?;
 
-    // CustomEvent: webizen:rig-select (async fetch /data/ewm/vehicles/<id>.json)
+    // CustomEvent: webizen:rig-select (supports all 5 canonical vehicle-descriptor/v1 rigs)
     event(win.unchecked_ref(), "webizen:rig-select", move |e| {
         let Some(rig_id) = event_detail(&e).and_then(|d| detail_str(&d, "rig_id")) else {
             return;
@@ -333,8 +337,10 @@ pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Win
                         br.vehicle_camera.snap_to_rig(&rig);
                         rig
                     });
+                    super::vehicles::sync_controller_from_rig(&rig);
                     text("native-world-status", &format!("Selected rig: {}.", desc.title));
                     publish_vehicle_state(&rig);
+                    super::vehicles::publish_vehicle_physics_telemetry();
                 }
             }
         });

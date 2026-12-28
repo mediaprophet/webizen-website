@@ -1,12 +1,24 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Local river habitat, Jayco camper, and explorer mesh streaming plus Tim pose resolution.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
+use super::super::federation::resolve_in_repo_manifest_digest;
+use super::super::verified_digest::VerifiedSha256;
 use super::super::*;
 use super::prelude::*;
 use super::*;
+
+#[cfg(target_arch = "wasm32")]
+fn resolve_verified_local_sha(w: &World, id: &str, url: &str) -> Option<VerifiedSha256> {
+    w.scene
+        .assets
+        .iter()
+        .find(|a| a.id == id)
+        .and_then(|a| VerifiedSha256::from_hex(&a.sha256).ok())
+        .or_else(|| VerifiedSha256::from_hex(&super::super::cartridge_expected_sha256(id)).ok())
+        .or_else(|| resolve_in_repo_manifest_digest(id, url))
+}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn request_local_river_habitat_stream(_state: &Shared, _w: &World) {}
@@ -16,7 +28,6 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
     if super::super::locomotion::current_regime() != ScaleRegime::LocalEnu {
         return;
     }
-    // Cotter GIS region already embeds its own 129 river boulder/cobble/riffle placements in scene.json
     let is_gis_region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.is_some());
     if is_gis_region {
         return;
@@ -95,29 +106,40 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
         }
     }
 
-    let assets = vec![
-        Asset {
-            id: BOULDER_ID.to_string(),
-            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster.10d".to_string(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: boulder_pl,
-        },
-        Asset {
-            id: COBBLE_ID.to_string(),
-            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar.10d".to_string(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: cobble_pl,
-        },
-        Asset {
-            id: RIFFLE_ID.to_string(),
-            url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks.10d".to_string(),
-            colour: [1.0, 1.0, 1.0, 1.0],
-            sha256: String::new(),
-            placements: riffle_pl,
-        },
+    let specs = [
+        (
+            BOULDER_ID,
+            "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+            boulder_pl,
+        ),
+        (
+            COBBLE_ID,
+            "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-river-cobbles-55f04457b8bc.10d",
+            cobble_pl,
+        ),
+        (
+            RIFFLE_ID,
+            "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-ironstone-rock-da6b489d4315.10d",
+            riffle_pl,
+        ),
     ];
+    let mut assets = Vec::with_capacity(specs.len());
+    for (id, url, placements) in specs {
+        let Some(verified_sha) = resolve_verified_local_sha(w, id, url) else {
+            continue;
+        };
+        assets.push(Asset {
+            id: id.to_string(),
+            url: url.to_string(),
+            colour: [1.0, 1.0, 1.0, 1.0],
+            sha256: verified_sha.to_hex(),
+            placements,
+        });
+    }
+    if assets.is_empty() {
+        PLAY_BRIDGE.with(|b| b.borrow_mut().local_river_habitat_inflight = false);
+        return;
+    }
     let s = state.clone();
     let dw = PLAY_BRIDGE.with(|b| b.borrow().dynamic_world.clone());
     wasm_bindgen_futures::spawn_local(async move {
@@ -158,6 +180,9 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
         PLAY_BRIDGE.with(|b| b.borrow_mut().jayco_mesh_streamed = true);
         return;
     }
+    let Some(jayco_sha) = resolve_verified_local_sha(w, JAYCO_ID, JAYCO_URL) else {
+        return;
+    };
     let already_started = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
         if br.jayco_mesh_streamed {
@@ -171,8 +196,6 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
         return;
     }
 
-    // In EWM streaming mode, ensure `jayco-1980s-vintage-camper` is pinned in the active
-    // Field Studio selection & place base so `spawn_catchment_streaming_loop` uploads it to `w.portal`.
     if let Some(ewm) = w.ewm.as_mut() {
         if !ewm.selection.ids.iter().any(|id| id == JAYCO_ID) {
             ewm.selection.ids.push(JAYCO_ID.to_string());
@@ -206,7 +229,7 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
         id: JAYCO_ID.to_string(),
         url: JAYCO_URL.to_string(),
         colour: [1.0, 1.0, 1.0, 1.0],
-        sha256: String::new(),
+        sha256: jayco_sha.to_hex(),
         placements: vec![super::super::instances::Placement {
             id: "camp-jayco-1980s-vintage-camper".to_string(),
             translation: [jayco_x, camper_ground_y, jayco_z],
@@ -265,11 +288,14 @@ pub(super) fn request_local_explorer_stream(state: &Shared, w: &World) {
             has_scene_asset
         };
         if !mounted {
+            let Some(verified_sha) = resolve_verified_local_sha(w, slug, url) else {
+                continue;
+            };
             missing.push(Asset {
                 id: slug.to_string(),
                 url: url.to_string(),
                 colour: [1.0, 1.0, 1.0, 1.0],
-                sha256: String::new(),
+                sha256: verified_sha.to_hex(),
                 placements: vec![super::super::instances::Placement {
                     id: slug.to_string(),
                     translation: [0.0, -60.0, 0.0],

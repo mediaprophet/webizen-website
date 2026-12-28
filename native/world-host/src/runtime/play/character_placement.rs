@@ -1,6 +1,6 @@
-//! Player explorer SKL1/SKL2 placement, angle wrapping, and resident instance flushing.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Player explorer `SKL2`/`SKL1` placement, 13/13 Explorer IK with slope hip-drop & foot/toe
+//! raycasts, and complete vehicle-exit joint reset including `head` (`REQ-RIG-02`).
 
 #![allow(unused_imports)]
 
@@ -16,9 +16,12 @@ pub(super) fn wrap_angle_pi(a: f64) -> f64 {
     r - std::f64::consts::PI
 }
 
-/// Update the visible Male/Female playable `SKL1` Explorer placement & clip crossfade
-/// (`idle`, `walk`, `run`, `crouch`, `crouch_walk`, `sit`, `jump`, `interact`, `wave`, `seated`).
+/// Update the visible Male/Female playable Explorer placement, clip crossfade, 13/13 Explorer IK
+/// (`pelvis_root` hip drop, spine, ribcage, `head`, bilateral hips/knees/ankles/toes), and full
+/// vehicle-exit joint reset (`REQ-RIG-02`).
 pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, anim_s: f64) -> bool {
+    #[cfg(target_arch = "wasm32")]
+    super::anatomy_stream::ensure_anatomy_peel_window_hook();
     if w.upload.is_null() {
         return false;
     }
@@ -28,6 +31,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
         .iter()
         .any(|a| a.id == "player-explorer-male" || a.id == "player-explorer-female");
     if !has_explorer {
+        super::super::rigging::publish_live_rigging_telemetry(w);
         return false;
     }
 
@@ -36,13 +40,10 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
         super::super::locomotion::walker_full_state();
     let region = PLAY_BRIDGE.with(|b| b.borrow().drive_region.clone());
 
-    let mut seated_ik_joints: Option<[(&'static str, [f64; 4]); 8]> = None;
     let mut clear_seated_ik = false;
-
-    let (sex, scale_h, desired_clip, root_name, target_pos, target_yaw, hide_in_cockpit) =
+    let (sex, scale_h, desired_clip, root_name, target_pos, target_yaw, hide_in_cockpit, pose_state) =
         PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
-            // Clear expired action overrides (wave / interact)
             if let Some((_, until_s)) = br.player_explorer.action_override {
                 if anim_s >= until_s {
                     br.player_explorer.action_override = None;
@@ -57,20 +58,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
             let h_scale = br.player_explorer.height_scale.clamp(0.88, 1.12);
 
             if rig.active {
-                // Seated inside the VW Passat driver seat (Australian right-hand drive: right offset +0.36 m)
-                // Evaluate 28-joint `character.rs` seated driver & 2-bone steering-wheel arm IK (`WP-26`, `WP-43`).
-                let seated_pose = super::super::character::evaluate_character_pose(
-                    super::super::character::CharacterPoseState::SeatedDriver,
-                    rig.y as f32,
-                    rig.y as f32,
-                    rig.pitch_rad as f32,
-                    rig.steer_rad as f32,
-                    0.016,
-                    w.reduced,
-                );
-                seated_ik_joints = Some(super::super::character::seated_driver_ik_joint_quats(&seated_pose));
                 br.seated_ik_active = true;
-
                 let fwd_x = -rig.yaw.sin();
                 let fwd_z = -rig.yaw.cos();
                 let right_x = rig.yaw.cos();
@@ -91,6 +79,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     [seat_x, seat_y, seat_z],
                     br.player_explorer.facing_yaw,
                     hide,
+                    super::super::character::CharacterPoseState::SeatedDriver,
                 )
             } else if mode == MovementMode::WalkExplore {
                 if br.seated_ik_active {
@@ -110,18 +99,16 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 br.player_explorer.facing_yaw += delta * 0.32;
                 let facing = br.player_explorer.facing_yaw;
 
+                let is_crouch = posture == super::super::locomotion::ExplorerPosture::Crouching;
+                let is_sit = posture == super::super::locomotion::ExplorerPosture::Sitting;
                 let clip = if let Some((ref act, _)) = br.player_explorer.action_override {
                     act.clone()
                 } else if !grounded {
                     "jump".to_string()
-                } else if posture == super::super::locomotion::ExplorerPosture::Sitting {
+                } else if is_sit {
                     "sit".to_string()
-                } else if posture == super::super::locomotion::ExplorerPosture::Crouching {
-                    if walk_speed > 0.20 {
-                        "crouch_walk".to_string()
-                    } else {
-                        "crouch".to_string()
-                    }
+                } else if is_crouch {
+                    if walk_speed > 0.20 { "crouch_walk".to_string() } else { "crouch".to_string() }
                 } else if walk_speed > 5.2 || (walk_speed > 0.35 && sprinting) {
                     "run".to_string()
                 } else if walk_speed > 0.20 {
@@ -129,7 +116,14 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 } else {
                     "idle".to_string()
                 };
-                // Smooth C^1 Hermite proximity scale/offset ramp across `0.85 m -> 0.35 m` (`WP-43`).
+                let p_state = super::super::character::CharacterPoseState::classify_with_posture(
+                    walk_speed as f32,
+                    grounded,
+                    br.player_explorer.action_override.is_some(),
+                    false,
+                    is_crouch,
+                    is_sit,
+                );
                 let (prox_scale, prox_dy) = super::super::character::avatar_proximity_ramp_for_zoom(
                     super::super::locomotion::third_person_active(),
                     super::super::locomotion::active_walk_zoom(),
@@ -143,6 +137,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     [walk_pos[0], base_y + (prox_dy as f64), walk_pos[2]],
                     facing,
                     hide_fp,
+                    p_state,
                 )
             } else {
                 if br.seated_ik_active {
@@ -163,7 +158,16 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     .as_ref()
                     .map(|(a, _)| a.clone())
                     .unwrap_or_else(|| "idle".to_string());
-                (sex, h_scale, clip, root, [stand_x, gy, stand_z], br.player_explorer.facing_yaw, false)
+                (
+                    sex,
+                    h_scale,
+                    clip,
+                    root,
+                    [stand_x, gy, stand_z],
+                    br.player_explorer.facing_yaw,
+                    false,
+                    super::super::character::CharacterPoseState::IdleBreathing,
+                )
             }
         });
 
@@ -200,45 +204,45 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 && !super::super::space_taxi::walk_avatar_hidden()
                 && !anatomy_mesh_mounted;
             let aid = asset.id.clone();
-            if show {
-                changed |= upsert_single_placement(
+            changed |= if show {
+                upsert_single_placement(
                     asset,
                     &aid,
                     target_pos,
                     quat_yaw_pitch_roll(target_yaw, 0.0, 0.0),
                     [scale_h, scale_h, scale_h],
-                );
+                )
             } else {
-                changed |= upsert_single_placement(
+                upsert_single_placement(
                     asset,
                     &aid,
                     [target_pos[0], target_pos[1] - 60.0, target_pos[2]],
                     [0.0, 0.0, 0.0, 1.0],
                     [0.001, 0.001, 0.001],
-                );
-            }
+                )
+            };
         } else if asset.id.starts_with("humancentrichealth-") {
             let show = anatomy_active_asset_ids.iter().any(|aid| aid == &asset.id)
                 && !hide_in_cockpit
                 && !super::super::space_taxi::walk_avatar_hidden();
             let aid = asset.id.clone();
-            if show {
-                changed |= upsert_single_placement(
+            changed |= if show {
+                upsert_single_placement(
                     asset,
                     &aid,
                     target_pos,
                     quat_yaw_pitch_roll(target_yaw, 0.0, 0.0),
                     [scale_h, scale_h, scale_h],
-                );
+                )
             } else {
-                changed |= upsert_single_placement(
+                upsert_single_placement(
                     asset,
                     &aid,
                     [target_pos[0], target_pos[1] - 60.0, target_pos[2]],
                     [0.0, 0.0, 0.0, 1.0],
                     [0.001, 0.001, 0.001],
-                );
-            }
+                )
+            };
         } else if matches!(
             asset.id.as_str(),
             "field-studio-operator-opt"
@@ -268,26 +272,66 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
             .portal
             .select_scene_animation_clip(root_hash, q_hash(&desired_clip), 0.22);
     }
-    // Apply live `SeatedDriver` 8-joint IK Motor deltas to `QualiaPortal` (`WP-43`), or reset to
-    // identity on exit so on-foot walk/idle clips remain unbent.
-    if let Some(joints) = seated_ik_joints {
-        for (joint_name, quat_wxyz) in joints {
-            let motor = qualia_core_db::render::skeletal::Motor::from_rotation_translation(
-                quat_wxyz,
-                [0.0, 0.0, 0.0],
+
+    // Apply full seated driver IK, complete 26-joint vehicle-exit identity reset (including `head`
+    // and `pelvis_root`), or full 13/13 on-foot Explorer IK with slope foot/toe raycasts (`REQ-RIG-02`).
+    if rig.active {
+        let seated_deltas = super::super::rigging::RIGGING_STATE.with(|s| {
+            s.borrow_mut().explorer_ik.step_seated_driver(
+                rig.y as f32,
+                rig.pitch_rad as f32,
+                rig.steer_rad as f32,
+                1.0 / 60.0,
+                w.reduced,
+            )
+        });
+        let _ = super::super::rigging::explorer_ik::apply_joint_deltas_to_portal(
+            &mut w.portal,
+            root_hash,
+            &seated_deltas,
+        );
+    } else {
+        if clear_seated_ik {
+            let resets = super::super::rigging::RIGGING_STATE
+                .with(|s| s.borrow_mut().explorer_ik.on_vehicle_exit());
+            let _ = super::super::rigging::explorer_ik::apply_identity_resets_to_portal(
+                &mut w.portal,
+                root_hash,
+                &resets,
             );
-            let _ = w
-                .portal
-                .set_scene_joint_delta(root_hash, q_hash(joint_name), motor);
         }
-    } else if clear_seated_ik {
-        let ident = qualia_core_db::render::skeletal::Motor::identity();
-        for joint_name in ["shoulder_l", "elbow_l", "shoulder_r", "elbow_r"] {
-            let _ = w
-                .portal
-                .set_scene_joint_delta(root_hash, q_hash(joint_name), ident);
-        }
+        let contacts = super::super::rigging::raycast_feet_on_bvh(
+            target_pos,
+            target_yaw,
+            None,
+            |px, pz| {
+                if let Some(surf) = crate::terrain_grid::sample_active_terrain_surface(px, pz) {
+                    surf
+                } else {
+                    let h = live_ground_at(px, pz, region.as_deref());
+                    let hx = live_ground_at(px + 0.35, pz, region.as_deref())
+                        - live_ground_at(px - 0.35, pz, region.as_deref());
+                    let hz = live_ground_at(px, pz + 0.35, region.as_deref())
+                        - live_ground_at(px, pz - 0.35, region.as_deref());
+                    let nx = (-hx / 0.70) as f32;
+                    let nz = (-hz / 0.70) as f32;
+                    let len = (nx * nx + 1.0 + nz * nz).sqrt().max(1e-6);
+                    (h, [nx / len, 1.0 / len, nz / len])
+                }
+            },
+        );
+        let ik_sol = super::super::rigging::RIGGING_STATE.with(|s| {
+            s.borrow_mut()
+                .explorer_ik
+                .step_on_foot(pose_state, contacts, 1.0 / 60.0, w.reduced)
+        });
+        let _ = super::super::rigging::explorer_ik::apply_joint_deltas_to_portal(
+            &mut w.portal,
+            root_hash,
+            &ik_sol.joints,
+        );
     }
+    super::super::rigging::publish_live_rigging_telemetry(w);
     changed
 }
 
@@ -309,5 +353,3 @@ pub(super) fn sync_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) {
         flush_resident_instances(w);
     }
 }
-
-

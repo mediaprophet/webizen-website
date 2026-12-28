@@ -1,6 +1,5 @@
-//! Orbital / heliocentric scene placement updates and Star Taxi 6-DOF flight camera.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Orbital / heliocentric scene placement updates and Star Taxi 6-DOF flight camera via `CameraDirector`.
 
 #![allow(unused_imports)]
 
@@ -41,7 +40,6 @@ pub(super) fn apply_space_camp_scene_and_camera(
     request_celestial_stream(state, w);
     let mut dirty = apply_celestial_scene_placements(w, space_clock_s);
 
-    // Resolve unit direction toward active charted-path celestial body (for gentle assist & nav chevrons)
     let target_mesh_id = active_frame_id.as_deref().and_then(|fid| {
         super::super::celestial_bodies::CELESTIAL_ASSETS
             .iter()
@@ -84,7 +82,6 @@ pub(super) fn apply_space_camp_scene_and_camera(
         }
     }
 
-    // In space, if flying the convertible craft, omit `ocs-star-taxi` & `eva-pilot-seated` cleanly (zero sentinels).
     if craft_flying {
         for slug in [
             super::super::space_taxi::PLAYABLE_SLUG,
@@ -175,9 +172,6 @@ pub(super) fn apply_space_camp_scene_and_camera(
         }
     }
 
-    // Star Taxi 6-DOF Flight Camera (B5-01/B5-02): default elevated aft-chase cleanly behind and
-    // above the tail (`pitch = 0.22`, `zoom = 12.0`, positive elevation) so it never pitches under
-    // the flat red belly, plus `"thruster"` and `"cockpit"` presets via `webizen:star-taxi-camera`.
     let (cam_mode, cam_yaw_off, cam_pitch_preset, cam_zoom_preset) = PLAY_BRIDGE.with(|b| {
         let br = b.borrow();
         (
@@ -228,11 +222,16 @@ pub(super) fn apply_space_camp_scene_and_camera(
     } else {
         (bank_roll_rad * 0.35) as f32
     };
-    let flight_fov = if stage == crate::propulsion::PropulsionStage::MetricWarp {
+    let base_flight_fov = if stage == crate::propulsion::PropulsionStage::MetricWarp {
         66.0_f32
     } else {
         54.0_f32
     };
+    let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
+    let (flight_fov, _) =
+        super::super::camera_director::resolve_hor_plus_fov(vw, vh, base_flight_fov);
+    w.portal.set_camera_far_plane(1.0e9);
+
     if current_mode() != MovementMode::ObserveOrbit && (is_cockpit_flight || roll_f.abs() > 1e-4) {
         let eye = crate::camera_boundary::orbit_eye_xyz(
             [
@@ -249,16 +248,33 @@ pub(super) fn apply_space_camp_scene_and_camera(
             w.camera.pitch,
             roll_f,
         );
-        w.portal.set_camera_pose_6dof(
-            eye[0] as f32,
-            eye[1] as f32,
-            eye[2] as f32,
-            quat[0],
-            quat[1],
-            quat[2],
-            quat[3],
+        super::super::camera_director::with_director_mut(|d| {
+            d.record_frame_telemetry(
+                super::super::camera_director::CameraMode::Flight6Dof,
+                [eye[0] as f32, eye[1] as f32, eye[2] as f32],
+                quat,
+                w.camera.yaw,
+                w.camera.pitch,
+                w.camera.zoom,
+                flight_fov,
+                vw,
+                vh,
+                0.05,
+                1.0e9,
+                false,
+                0,
+                0.0,
+                0.0,
+            );
+        });
+        super::super::camera_director::apply_pose_with_transition(
+            &mut w.portal,
+            w.last_frame,
+            [eye[0] as f32, eye[1] as f32, eye[2] as f32],
+            quat,
             flight_fov,
             0.05,
+            w.reduced,
         );
     } else {
         w.portal.set_camera_fov(flight_fov);

@@ -1,6 +1,7 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-// Zero-JSON, No-Login Public Website Realm Boot Script (QualiaDB VibeScript + Q42).
-// Targets `qualia://spatial/webizen` (`qualia://chora/universe` compatible) via `/data/ewm/realms/public-field-atlas.q42`.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+// Zero-JSON, No-Login Earth-Anchored Public Field Atlas Realm (`qualia://spatial/webizen`).
+// Unbundled from legacy Cotter sine-wave clones: delegates live elevation to GPU CDLOD DEM
+// (`scene3d.terrain_height`) and declares multi-region WGS84 / GDA2020 pack anchors.
 module public_field_atlas_realm;
 import "vibe:0.1/math" as math;
 
@@ -8,91 +9,24 @@ pure fn clamp(v: f64, lo: f64, hi: f64) -> f64 {
     return math.min(hi, math.max(lo, v));
 }
 
-pure fn smoothstep(edge0: f64, edge1: f64, x: f64) -> f64 {
-    let t = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
-    return t * t * (3.0 - 2.0 * t);
+pure fn wrap_angle_pi(a: f64) -> f64 {
+    return math.atan2(math.sin(a), math.cos(a));
 }
 
-pure fn river_x(z: f64) -> f64 {
-    let oz = smoothstep(65.0, 125.0, math.abs(z));
-    return math.sin(z * 0.044) * 10.0
-        + math.sin(z * 0.095) * 3.0
-        + oz * (math.sin(z * 0.0175) * 26.0 + math.sin(z * 0.0085 + 0.7) * 14.0);
+pure fn approx_asin_pos(s: f64) -> f64 {
+    let c = clamp(s, 0.0, 0.9999);
+    return 1.5707963267948966
+        - math.sqrt(1.0 - c)
+            * (1.5707288 - 0.2121144 * c + 0.0742610 * c * c - 0.0187293 * c * c * c);
 }
 
-pure fn core_noise(x: f64, z: f64) -> f64 {
-    return math.sin(x * 0.11 + z * 0.07) * 0.5
-        + math.sin(x * 0.28 - z * 0.16) * 0.22
-        + math.cos(z * 0.39 + x * 0.2) * 0.12
-        + math.sin(x * 0.73 + z * 0.61) * 0.05;
-}
-
-pure fn core_height(x: f64, z: f64) -> f64 {
-    let d = math.abs(x - river_x(z));
-    let bank = 1.0 - math.exp(-math.pow(d / 9.0, 2.0));
-    let bank_ch = 1.0 - math.exp(-math.pow(d / 6.5, 2.0));
-    let valley = 0.35 + bank * (2.4 + math.max(0.0, math.abs(x) - 15.0) * 0.22);
-    let mountain = math.pow(math.max(0.0, (-z - 25.0) / 65.0), 1.4)
-        * (7.0 + 12.0 * math.pow(math.sin(x * 0.055 + 1.2), 2.0));
-    let channel_gap = 1.0 - smoothstep(-34.0, -48.0, z) * (1.0 - bank_ch);
-    let m_masked = mountain * channel_gap;
-    return valley + m_masked + core_noise(x, z) * bank * (1.4 + m_masked * 0.17)
-        - math.exp(-d * d / 16.0) * 1.4;
-}
-
-pure fn outer_height(x: f64, z: f64) -> f64 {
-    let rx = river_x(z);
-    let dx = x - rx;
-    let d = math.abs(dx);
-    let bend = -math.sin(z * 0.044) * 0.45 - math.sin(z * 0.0175) * 0.55;
-    let bend_mag = clamp(math.abs(bend), 0.0, 1.0);
-    let w_ch = 4.8 + 2.0 * math.pow(math.sin(z * 0.023 + 0.4), 2.0);
-    let cut_side = (dx * (-bend)) / (math.abs(dx) + 3.0);
-    let bank_scale = w_ch + 3.2 - 1.6 * cut_side;
-    let channel_t = smoothstep(2.0, bank_scale + 4.8, d);
-    let bed_y = -0.50 - 0.95 * bend_mag + 0.12 * math.sin(z * 0.19);
-    let point_bar = math.max(0.0, -cut_side) * math.exp(-math.pow((d - (w_ch + 1.8)) / 3.4, 2.0)) * 0.95;
-    let t1 = 1.95 + 0.55 * smoothstep(w_ch + 2.0, w_ch + 9.0, d);
-    let t2 = t1 + 2.15 * smoothstep(24.0, 35.0, d);
-    let flood_micro = 0.20 * math.sin(x * 0.07 + z * 0.05) + 0.10 * math.cos(x * 0.15 - z * 0.11);
-    let floodplain_y = t2 + flood_micro;
-    let slope_d = clamp((d - 46.0) / 220.0, 0.0, 1.25);
-    let woodland_base = 21.0 * math.pow(slope_d, 1.15);
-    let woodland_undulation = (2.5 * math.sin(x * 0.021 + 0.4) * math.cos(z * 0.019 - 0.3)
-        + 1.3 * math.sin(x * 0.047 - z * 0.039)
-        + 0.55 * core_noise(x * 0.55, z * 0.55)) * smoothstep(32.0, 75.0, d);
-    let n_rise = smoothstep(-95.0, -280.0, z);
-    let n_ridge_profile = 40.0 * math.pow(n_rise, 1.22) * (0.78 + 0.22 * math.sin(x * 0.018 + 1.1) * math.cos(x * 0.009));
-    let n_terrace = n_ridge_profile + 1.9 * math.sin(n_ridge_profile * 0.55) * n_rise * smoothstep(45.0, 90.0, d);
-    let e_headland_x = smoothstep(115.0, 275.0, x);
-    let e_headland_z = smoothstep(-140.0, 40.0, z) * (1.0 - 0.35 * smoothstep(200.0, 300.0, z));
-    let e_headland = 30.0 * e_headland_x * e_headland_z * (0.82 + 0.18 * math.cos(z * 0.025 - 0.5));
-    let e_bench = e_headland + 1.5 * math.sin(e_headland * 0.6) * e_headland_x;
-    let g_z_line = -55.0 + (x + 75.0) * 0.72;
-    let g_dist = math.abs(z - g_z_line);
-    let g_along = smoothstep(-68.0, -120.0, x) * (1.0 - smoothstep(-245.0, -295.0, x));
-    let g_carve = 10.5 * g_along * math.exp(-math.pow(g_dist / 26.0, 2.0));
-    let g_flank = 5.0 * g_along * math.exp(-math.pow((g_dist - 42.0) / 18.0, 2.0));
-    let slope_y = woodland_base + woodland_undulation + n_terrace + e_bench - g_carve + g_flank;
-    let land_y = floodplain_y + math.max(0.0, slope_y) * smoothstep(38.0, 72.0, d);
-    return bed_y + point_bar + (land_y - bed_y - point_bar) * channel_t;
-}
-
-pure fn natural_height(x: f64, z: f64) -> f64 {
-    let r = math.sqrt(x * x + z * z);
-    let s_outer = smoothstep(68.0, 112.0, r);
-    let c = core_height(x, z);
-    if s_outer <= 0.0 { return c; }
-    let o = outer_height(x, z);
-    return c + (o - c) * s_outer;
+pure fn approx_asin(s: f64) -> f64 {
+    if s < 0.0 { return -approx_asin_pos(-s); }
+    return approx_asin_pos(s);
 }
 
 pure fn terrain_height(x: f64, z: f64) -> f64 {
-    let d = math.sqrt((x + 22.0) * (x + 22.0) + (z - 28.0) * (z - 28.0));
-    let level = natural_height(-22.0, 28.0);
-    let t = clamp((d - 8.0) / 5.0, 0.0, 1.0);
-    let fallback = level + (natural_height(x, z) - level) * t * t * (3.0 - 2.0 * t);
-    return scene3d.terrain_height(x, z, fallback);
+    return scene3d.terrain_height(x, z, 2.4);
 }
 
 pure fn view(id: String, x: f64, z: f64, dx: f64, dy: f64, dz: f64) -> Record {
@@ -100,20 +34,31 @@ pure fn view(id: String, x: f64, z: f64, dx: f64, dy: f64, dz: f64) -> Record {
     return {id: id, position: [x, y, z], camera: [x + dx, y + dy, z + dz]};
 }
 
+pure fn earth_regional_packs() -> List {
+    return [
+        {id: "cotter", label: "Cotter Bend & Murrumbidgee Corridor", wgs84: [-35.325045, 148.951647, 480.12], realm_vibe: "/realms/field-studio-camp.vibe"},
+        {id: "talbingo", label: "Talbingo & Jounama Pondage", wgs84: [-35.5850, 148.3000, 392.0], realm_vibe: "/realms/public-field-atlas.vibe"},
+        {id: "omeo-1834", label: "Omeo & High Country (1834-1866)", wgs84: [-36.9820, 147.6120, 650.0], realm_vibe: "/world/history-exhibit-01/field-study.vibe"},
+        {id: "sydney", label: "Sydney Harbour & Sandstone Coast", wgs84: [-33.8688, 151.2093, 18.0], realm_vibe: "/realms/public-field-atlas.vibe"},
+        {id: "nullarbor", label: "Nullarbor & Bunda Cliffs", wgs84: [-31.4833, 130.9000, 88.0], realm_vibe: "/realms/public-field-atlas.vibe"}
+    ];
+}
+
 pure fn scene_positions() -> List {
     return [
+        view("field-studio", -16.0, 22.0, 15.5, 6.4, 15.7),
         view("river", 0.0, 16.0, 12.0, 8.0, 14.0),
+        view("commons", 52.0, 148.0, 14.0, 8.5, 16.0),
         view("canopy", -20.0, -16.0, 10.0, 8.0, 12.0),
-        view("commons", -17.0, 6.0, 9.0, 6.0, 9.0),
         view("atelier", 20.0, -7.0, 10.0, 5.0, 11.0),
         view("observatory", -15.0, -32.0, 11.0, 7.0, 13.0),
-        view("biology", 17.0, -37.0, 9.0, 5.0, 10.0),
-        view("field-studio", -16.0, 22.0, 15.5, 6.4, 15.7)
+        view("biology", 17.0, -37.0, 9.0, 5.0, 10.0)
     ];
 }
 
 pure fn realm_boot() -> Record {
     return {
+        realm_version: "0.0.41.7",
         spatial_iri: "qualia://spatial/webizen",
         chora_compatible_iri: "qualia://chora/universe",
         spatial_graph_q42: "/data/ewm/spatial-graph.q42",
@@ -130,6 +75,8 @@ pure fn realm_boot() -> Record {
         epoch: "present",
         hmc_zone_url: "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc",
         taxi_park_q42: "/data/ewm/space-camp/taxi-park.q42",
+        federation_merkle_range: true,
+        max_initial_pull_ratio: 0.15,
         login_required: false,
         zero_json: true,
         commons_requirement: "REQ-CIVICS-001"
@@ -167,17 +114,9 @@ pure fn select_place(places: List, id: String) budget(steps: 10000) -> Record {
     return {id: ""};
 }
 
-pure fn wrap_angle_pi(a: f64) -> f64 {
-    return math.atan2(math.sin(a), math.cos(a));
-}
-
 pure fn fit_view(camera: Record, aspect: f64) -> Record {
     let safe_aspect = math.max(0.25, aspect);
-    let factor = if safe_aspect < 1.0 {
-        clamp(1.0 + (1.0 - safe_aspect) * 0.45, 1.0, 1.25)
-    } else {
-        1.0
-    };
+    let factor = if safe_aspect < 1.0 { clamp(1.0 + (1.0 - safe_aspect) * 0.45, 1.0, 1.25) } else { 1.0 };
     return {
         yaw: wrap_angle_pi(camera.yaw),
         pitch: clamp(camera.pitch, -0.55, 1.45),
@@ -186,26 +125,11 @@ pure fn fit_view(camera: Record, aspect: f64) -> Record {
     };
 }
 
-pure fn approx_asin_pos(s: f64) -> f64 {
-    let c = clamp(s, 0.0, 0.9999);
-    return 1.5707963267948966
-        - math.sqrt(1.0 - c)
-            * (1.5707288 - 0.2121144 * c + 0.0742610 * c * c - 0.0187293 * c * c * c);
-}
-
-pure fn approx_asin(s: f64) -> f64 {
-    if s < 0.0 {
-        return -approx_asin_pos(-s);
-    }
-    return approx_asin_pos(s);
-}
-
 pure fn input_camera(camera: Record, event: Record) -> Record {
     let orbit = event.kind == "orbit";
     let pan = event.kind == "pan";
     let zoom = event.kind == "zoom";
-    let raw_yaw = camera.yaw - if orbit { event.dx * 0.005 } else { 0.0 };
-    let yaw = wrap_angle_pi(raw_yaw);
+    let yaw = wrap_angle_pi(camera.yaw - if orbit { event.dx * 0.005 } else { 0.0 });
     let base_pitch = clamp(camera.pitch + if orbit { event.dy * 0.005 } else { 0.0 }, -0.55, 1.45);
     let distance = clamp(camera.zoom * if zoom { math.exp(event.dy * 0.001) } else { 1.0 }, 1.2, 4500.0);
     let cos_y = math.cos(yaw);
@@ -225,21 +149,13 @@ pure fn input_camera(camera: Record, event: Record) -> Record {
     let min_eye_y0 = terrain_height(eye_x0, eye_z0) + 0.70;
     let eye_y0 = ty0 + math.sin(base_pitch) * distance;
     let req_sin = clamp((min_eye_y0 - ty0) / distance, -0.522687, 0.96);
-    let pitch = if eye_y0 < min_eye_y0 {
-        clamp(math.max(base_pitch, approx_asin(req_sin)), -0.55, 1.45)
-    } else {
-        base_pitch
-    };
+    let pitch = if eye_y0 < min_eye_y0 { clamp(math.max(base_pitch, approx_asin(req_sin)), -0.55, 1.45) } else { base_pitch };
     let horiz1 = math.cos(pitch) * distance;
     let eye_x1 = clamp(tx + math.sin(yaw) * horiz1, -4500.0, 4500.0);
     let eye_z1 = clamp(tz + math.cos(yaw) * horiz1, -4500.0, 4500.0);
     let min_eye_y1 = terrain_height(eye_x1, eye_z1) + 0.70;
     let eye_y1 = ty0 + math.sin(pitch) * distance;
-    let ty = if eye_y1 < min_eye_y1 {
-        ty0 + (min_eye_y1 - eye_y1)
-    } else {
-        ty0
-    };
+    let ty = if eye_y1 < min_eye_y1 { ty0 + (min_eye_y1 - eye_y1) } else { ty0 };
     return {yaw: yaw, pitch: pitch, zoom: distance, target: [tx, ty, tz]};
 }
 

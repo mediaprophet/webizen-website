@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Community Grounds Civics Kit HUD: 5-Epoch Time Viewport, BayBus & STEM Factor Inspector,
 //! and People-Led Community Noticeboard (WP-D).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Zero authored JavaScript. Distinguishes `made:CivicsFacility` (people-led civics) from
 //! `civics:CivicAsset` (government-owned civic buildings). Never encodes process recipes,
