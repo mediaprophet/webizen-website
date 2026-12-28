@@ -193,7 +193,7 @@ pub(super) fn handle_star_taxi_pad_button(state: &Shared) {
     }
     let pad_x = super::super::space_taxi::TAXI_PARK_X;
     let pad_z = super::super::space_taxi::TAXI_PARK_Z - 2.4;
-    let ground = super::super::locomotion::catchment_height_at(pad_x, pad_z);
+    let ground = super::super::locomotion::terrain_height_at(pad_x, pad_z);
     if let Ok(mut w) = state.try_borrow_mut() {
         super::super::locomotion::place_walker_at(
             &mut w,

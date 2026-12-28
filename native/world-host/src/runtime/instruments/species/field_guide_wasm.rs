@@ -251,7 +251,7 @@ pub(crate) fn focus_species_in_world(world: &mut World, slug: &str) -> bool {
         world,
         crate::runtime::locomotion::MovementMode::ObserveOrbit,
     );
-    let ground = crate::runtime::locomotion::catchment_height_at(pos[0] as f64, pos[2] as f64) as f32;
+    let ground = crate::runtime::locomotion::terrain_height_at(pos[0] as f64, pos[2] as f64) as f32;
     let target_y = pos[1].max(ground + target_agl_m);
     world.goal.target = [pos[0], target_y, pos[2]];
     world.goal.zoom = standoff_m;

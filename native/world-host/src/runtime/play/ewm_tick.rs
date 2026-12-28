@@ -24,8 +24,9 @@ pub(crate) fn tick_ewm_and_vehicles(
         super::super::locomotion::walker_full_state();
 
     // Step vehicle dynamics & wildlife yield fleet at exact frame rate (`dt_ms`).
-    let (vehicle_snapshot, vehicle_active, wall_dt_s, sim_dt_s) = PLAY_BRIDGE.with(|b| {
+    let (vehicle_snapshot, vehicle_active, wall_dt_s, sim_dt_s, rebase_shift) = PLAY_BRIDGE.with(|b| {
         let mut br = b.borrow_mut();
+        let mut rebase_shift: Option<crate::runtime::plenum_world::RebaseDelta> = None;
         let raw_dt = if br.last_vehicle_stamp_ms > 0.0 {
             ((stamp - br.last_vehicle_stamp_ms) * 0.001).clamp(0.0, 3.0)
         } else {
@@ -142,6 +143,7 @@ pub(crate) fn tick_ewm_and_vehicles(
                 if let Some(delta) = br.floating_origin.recenter_quantized_if_needed(pos_enu) {
                     br.plenum.rebase_count = br.plenum.rebase_count.saturating_add(1);
                     br.plenum.last_rebase_delta = Some(delta);
+                    rebase_shift = Some(delta);
                 }
             }
             // Step ambient peaceful wildlife Catmull-Rom splines & yield corridor continuously (`WP-28`).
@@ -164,8 +166,26 @@ pub(crate) fn tick_ewm_and_vehicles(
                 let _ = br.wildlife.step(dt_s, yield_pos, yield_vel, safety_r);
             }
         }
-        (br.vehicle.clone(), br.vehicle.active, raw_dt, dt_s)
+        (br.vehicle.clone(), br.vehicle.active, raw_dt, dt_s, rebase_shift)
     });
+
+    let rebase_moved = if let Some(delta) = rebase_shift {
+        let ocs_delta = delta.to_ocs_delta();
+        super::super::plenum_world::apply_rebase_delta_to_positions(
+            std::slice::from_mut(&mut w.camera.target),
+            &ocs_delta,
+        );
+        for asset in &mut w.scene.assets {
+            for placement in &mut asset.placements {
+                placement.translation[0] -= delta.shift[0];
+                placement.translation[1] -= delta.shift[1];
+                placement.translation[2] -= delta.shift[2];
+            }
+        }
+        true
+    } else {
+        false
+    };
 
     let (actively_walking, explorer_moved_or_posed, env_instances_moved) = if in_local_enu {
         let phys_delta = super::super::hmc_physics::step_pontoon_and_sway(stamp * 0.001, 3.2);
@@ -240,7 +260,7 @@ pub(crate) fn tick_ewm_and_vehicles(
         });
         let walking =
             mode == MovementMode::WalkExplore && (walk_speed > 0.02 || !w_grounded || changed);
-        (walking, changed, physics_moved || world_grid_moved)
+        (walking, changed, physics_moved || world_grid_moved || rebase_moved)
     } else {
         w.portal.clear_scene_lights();
         LAST_SCENE_LIGHTS_SIG.with(|c| c.set(0));

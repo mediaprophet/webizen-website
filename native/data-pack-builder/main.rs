@@ -4,11 +4,11 @@ use qualia_core_db::q42_volume::{Q42Volume,UnifiedVolumeBuilder};
 use qualia_core_db::mini_parser::{hash_token,compile_ntriples_to_bytecode};
 use qualia_core_db::webizen_bytecode::execute_program_with_stats;
 pub use qualia_core_db::{net,lexicon,container_10d,render};
-mod domains { pub mod geospatial {
- pub use qualia_core_db::domains::geospatial::{adapters,geodetic};
- #[path="../../../qualiaDB/crates/qualia-core-db/src/domains/geospatial/dem.rs"] pub mod dem;
- #[path="../../../qualiaDB/crates/qualia-core-db/src/domains/geospatial/terrain_pipeline.rs"] pub mod terrain_pipeline;
-}}
+mod domains {
+    pub mod geospatial {
+        pub use qualia_core_db::domains::geospatial::{adapters, dem, geodetic, terrain_pipeline};
+    }
+}
 
 use qualia_core_db::domains::geospatial::adapters::{DataAdapter,AdapterHttpRequest,AdapterHttpMethod};
 include!("native_adapter_support.rs");

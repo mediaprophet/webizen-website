@@ -32,7 +32,7 @@ pub(super) fn macro_terrain_height_at(x: f64, z: f64) -> f64 {
         super::super::locomotion::safe_walk_ground_height(
             x,
             z,
-            super::super::locomotion::catchment_height_at(x, z),
+            super::super::locomotion::terrain_height_at(x, z),
         )
     }
 }

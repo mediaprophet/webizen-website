@@ -29,10 +29,11 @@ pub use earth_strata::{
     AnthropogenicEarthworkModifier, EarthworkFootprint, FourStratumEarthEvaluator,
     FourStratumSample,
 };
-pub use floating_origin::WorldPos64;
-#[cfg(not(target_arch = "wasm32"))]
 pub use floating_origin::{
-    FloatingOrigin, RebaseDelta, ScaleRegime, ENU_ANCHOR_SNAP_M, ENU_REBASE_THRESHOLD_M,
+    apply_rebase_delta_to_matrices, apply_rebase_delta_to_positions,
+    rebase_instance_matrices_from_world_f64, recenter_quantized_and_apply_scene, FloatingOrigin,
+    OcsDatumAnchor, OcsFloatingOrigin64, OcsRebaseDelta64, OcsScaleRegime, RebaseDelta,
+    RebaseSceneFrame, ScaleRegime, WorldPos64, ENU_ANCHOR_SNAP_M, ENU_REBASE_THRESHOLD_M,
     MIN_TERRAIN_EDGE_SKIRT_M,
 };
 pub use live_singleton::{

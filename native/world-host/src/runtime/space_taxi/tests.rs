@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::runtime::locomotion::{
-    catchment_height_at, ExplorerPosture, LocomotionCore, MovementMode, EYE_HEIGHT_M,
+    terrain_height_at, ExplorerPosture, LocomotionCore, MovementMode, EYE_HEIGHT_M,
 };
 use crate::runtime::ocs_frames::ScaleRegime;
 use serde_json::json;
@@ -27,7 +27,7 @@ fn walk_near_taxi() -> LocomotionCore {
 
 fn walk_at_spawn() -> LocomotionCore {
     let mut core = LocomotionCore::new();
-    let y = catchment_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
+    let y = terrain_height_at(CAMPSITE_SPAWN_X, CAMPSITE_SPAWN_Z);
     assert!(core.set_mode(
         MovementMode::WalkExplore,
         0.5,

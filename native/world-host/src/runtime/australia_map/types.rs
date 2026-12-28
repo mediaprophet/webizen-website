@@ -10,8 +10,8 @@ use web_sys::HtmlImageElement;
 
 pub(super) const MAX_LAT_MERCATOR: f64 = 85.05112878;
 pub(super) const MAX_CACHED_TILES: usize = 320;
-pub(super) const COTTER_ANCHOR_LAT: f64 = -35.3247;
-pub(super) const COTTER_ANCHOR_LON: f64 = 148.9445;
+pub(super) const COTTER_ANCHOR_LAT: f64 = crate::runtime::ocs_frames::COTTER_DATUM_LAT_DEG;
+pub(super) const COTTER_ANCHOR_LON: f64 = crate::runtime::ocs_frames::COTTER_DATUM_LON_DEG;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum BaseMapStyle {

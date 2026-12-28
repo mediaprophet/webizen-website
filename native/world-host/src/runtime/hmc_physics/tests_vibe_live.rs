@@ -2,7 +2,7 @@
 
 use super::super::instances::Placement;
 use super::super::knowledge::QuinIndex;
-use super::super::locomotion::{catchment_height_at, catchment_river_x};
+use super::super::locomotion::{terrain_height_at, catchment_river_x};
 use super::emf_parser::crc32c_castagnoli;
 use super::live_placements::apply_delta_to_asset_placements;
 use super::*;
@@ -227,7 +227,7 @@ pure fn zone_budget(units: f64) -> Record {
 #[test]
 fn live_tick_entry_points_resolve_walker_obb_step_pontoon_sway_and_raycast_camera() {
     // 1. Walker attempting to penetrate Community Field Studio OBB at (52.0, 148.0), half_z = 2.7 m:
-    let gy = catchment_height_at(52.0, 150.8);
+    let gy = terrain_height_at(52.0, 150.8);
     let resolved = resolve_walker_obb_collision([52.0, 150.8], 0.35, gy);
     assert!(
         resolved[1] >= 148.0 + 2.7 + 0.35 - 1e-4,
@@ -252,7 +252,7 @@ fn live_tick_entry_points_resolve_walker_obb_step_pontoon_sway_and_raycast_camer
     );
 
     // 3. Camera boom raycast against Community Field Studio OBB vs open sky:
-    let studio_y = catchment_height_at(52.0, 148.0) + 1.5;
+    let studio_y = terrain_height_at(52.0, 148.0) + 1.5;
     let hit = raycast_camera_obb_distance([52.0, studio_y, 156.0], [0.0, 0.0, -1.0], 12.0)
         .expect("ray directed at Field Studio south wall must hit");
     // Wall face is at z = 148.0 + 2.7 = 150.7 -> distance from 156.0 is 5.3 m

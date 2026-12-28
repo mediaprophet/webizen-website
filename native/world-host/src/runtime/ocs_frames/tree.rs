@@ -1,9 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Hierarchical World-to-Cosmos OCS Frame Tree (`LocalEnu` .. `GalacticCosmos`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::origin::{
-    geodetic_to_ecef_m, ScaleRegime, WorldPos64, HELIOCENTRIC_TO_GALACTIC_M, LOCAL_TO_PLANETARY_M,
+    cotter_datum_anchor, geodetic_to_ecef_m, ScaleRegime, WorldPos64, COTTER_DATUM_ELEV_AHD_M,
+    COTTER_DATUM_LAT_DEG, COTTER_DATUM_LON_DEG, HELIOCENTRIC_TO_GALACTIC_M, LOCAL_TO_PLANETARY_M,
     PLANETARY_TO_HELIOCENTRIC_M,
 };
 use serde::{Deserialize, Serialize};
@@ -247,16 +247,22 @@ impl OcsFrameTree {
             });
         }
 
-        // LocalEnu anchor: Canberra public reference catchment (-35.29, 149.07, 541 m)
+        // LocalEnu anchor: unified Cotter Reserve / Confluence GDA2020/AHD datum
+        let cotter = cotter_datum_anchor();
+        let cotter_ecef = cotter.anchor_ecef_m();
         tree.add_node(OcsFrameNode {
             id: "canberra-public-reference".into(),
-            label: "Canberra Southern Tablelands Catchment (Local ENU)".into(),
+            label: "Cotter Reserve / Southern Tablelands Catchment (Local ENU)".into(),
             usri: "urn:omni:v1:physical:observable:standard:earth:wgs84".into(),
             regime: ScaleRegime::LocalEnu,
             parent_id: Some("did:q42:bioregion:snowy-mountains-alpine".into()),
-            origin_world: geodetic_to_ecef_m(-35.29, 149.07, 541.0),
+            origin_world: WorldPos64::new(cotter_ecef.x, cotter_ecef.y, cotter_ecef.z),
             velocity_m_s: None,
-            geodetic_deg: Some([-35.29, 149.07, 541.0]),
+            geodetic_deg: Some([
+                COTTER_DATUM_LAT_DEG,
+                COTTER_DATUM_LON_DEG,
+                COTTER_DATUM_ELEV_AHD_M,
+            ]),
             radius_m: 300.0,
             min_altitude_m: 1.0e-2,
             max_altitude_m: LOCAL_TO_PLANETARY_M,

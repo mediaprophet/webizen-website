@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Unit tests for FloatingOrigin, SpatialZoneRegistry, `.m64` decoder, and Four-Stratum clock.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::plenum_actor::SocialTrustPrincipal;
 use super::live_singleton::reset_live_plenum_for_test;
@@ -153,22 +152,93 @@ fn build_test_m64_container(
 }
 
 #[test]
-fn floating_origin_rebases_at_500m_snapped_to_128m_grid_with_exact_delta() {
-    let mut fo = FloatingOrigin::new(WorldPos64::new(0.0, 0.0, 0.0));
-    assert!(fo.recenter_if_needed(WorldPos64::new(499.0, 10.0, 0.0)).is_none());
+fn floating_origin_rebases_at_512m_snapped_to_128m_grid_with_exact_delta() {
+    let mut fo = FloatingOrigin::new(WorldPos64::new(0.0, 0.0, 0.0), ScaleRegime::LocalEnu);
+    assert!(fo.recenter_quantized_if_needed([511.0, 0.0]).is_none());
 
     let delta = fo
-        .recenter_if_needed(WorldPos64::new(515.0, 10.0, 260.0))
-        .expect("must rebase past 500 m");
+        .recenter_quantized_if_needed([515.0, 260.0])
+        .expect("must rebase past 512 m");
     assert_eq!(delta.new_anchor.x, 512.0);
     assert_eq!(delta.new_anchor.z, 256.0);
     assert_eq!(delta.shift, [512.0, 0.0, 256.0]);
     assert_eq!(fo.rebase_count, 1);
 
-    let r = fo.to_render_f32(WorldPos64::new(515.25, 10.5, 260.125));
+    let r = fo.world_to_local_f32([515.25, 260.125], 10.5);
     assert!((r[0] - 3.25).abs() < 1e-6);
     assert!((r[1] - 10.5).abs() < 1e-6);
     assert!((r[2] - 4.125).abs() < 1e-6);
+}
+
+#[test]
+fn floating_origin_50km_east_100km_north_sub_millimeter_and_bounded_f32() {
+    let mut fo = FloatingOrigin::for_enu([0.0, 0.0], ENU_REBASE_THRESHOLD_M);
+    let mut cam_f32 = [0.0_f32, 480.12, 0.0];
+    let mut tiles_f32 = [[12.5_f32, 0.0, -8.25], [-40.0, 0.0, 22.75]];
+    let tile_world_f64 = [[12.5_f64, 0.0, -8.25], [-40.0, 0.0, 22.75]];
+    let mut vehicles_f32 = [[0.0_f32, 480.12, 0.0]];
+    let mut actors_f32 = [[2.5_f32, 480.12, -1.5]];
+    let instance_world_f64 = [
+        [50_000.123_4_f64, 480.12, 100_000.567_8],
+        [49_980.25, 481.50, 99_990.75],
+    ];
+    let ident = [
+        [1.0_f32, 0.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0],
+    ];
+    let mut instance_mats = [ident, ident];
+    let mut prev_world = [0.0_f64, 480.12, 0.0];
+    let mut rebases = 0u64;
+
+    // 50 km east + 100 km north in 250 m legs (447+ steps, > 200 quantized rebases).
+    let steps = 500usize;
+    for i in 1..=steps {
+        let t = i as f64 / steps as f64;
+        let obs = [50_000.0 * t + 0.37, 480.12, 100_000.0 * t - 0.61];
+        cam_f32[0] += (obs[0] - prev_world[0]) as f32;
+        cam_f32[2] += (obs[2] - prev_world[2]) as f32;
+        vehicles_f32[0][0] += (obs[0] - prev_world[0]) as f32;
+        vehicles_f32[0][2] += (obs[2] - prev_world[2]) as f32;
+        actors_f32[0][0] += (obs[0] - prev_world[0]) as f32;
+        actors_f32[0][2] += (obs[2] - prev_world[2]) as f32;
+        prev_world = obs;
+
+        let frame = RebaseSceneFrame {
+            camera_target_f32: &mut cam_f32,
+            terrain_tile_origins_f32: &mut tiles_f32,
+            vehicle_origins_f32: &mut vehicles_f32,
+            actor_origins_f32: &mut actors_f32,
+            instance_world_origins_f64: &instance_world_f64,
+            instance_matrices_f32: &mut instance_mats,
+        };
+        if recenter_quantized_and_apply_scene(&mut fo, obs, frame).is_some() {
+            rebases += 1;
+        }
+        let local_dist = (cam_f32[0] as f64).hypot(cam_f32[2] as f64);
+        assert!(
+            local_dist <= ENU_REBASE_THRESHOLD_M + 1e-3,
+            "step {i}: local f32 dist {local_dist} exceeded 512 m"
+        );
+        let back = fo.local_to_world_f64(cam_f32);
+        assert!((back[0] - obs[0]).abs() < 1e-3, "step {i}: X err {}", (back[0] - obs[0]).abs());
+        assert!((back[2] - obs[2]).abs() < 1e-3, "step {i}: Z err {}", (back[2] - obs[2]).abs());
+    }
+
+    assert!(rebases >= 100, "expected >100 rebases across 111.8 km, got {rebases}");
+    let tile_back = fo.local_to_world_f64(tiles_f32[0]);
+    assert!((tile_back[0] - tile_world_f64[0][0]).abs() < 1e-2);
+    assert!((tile_back[2] - tile_world_f64[0][2]).abs() < 1e-2);
+    let inst_local = [
+        instance_mats[0][3][0],
+        instance_mats[0][3][1],
+        instance_mats[0][3][2],
+    ];
+    let inst_back = fo.local_to_world_f64(inst_local);
+    assert!((inst_back[0] - instance_world_f64[0][0]).abs() < 1e-3);
+    assert!((inst_back[1] - instance_world_f64[0][1]).abs() < 1e-3);
+    assert!((inst_back[2] - instance_world_f64[0][2]).abs() < 1e-3);
 }
 
 #[test]

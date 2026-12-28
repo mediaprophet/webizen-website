@@ -38,6 +38,9 @@ qualia-p64-runtime = { path = "../../../qualiaDB/crates/qualia-p64-runtime", fea
 qualia-audio = { path = "../../../qualiaDB/crates/qualia-audio", default-features = false, features = ["cpu-reference"] }
 qualia-qdnf = { path = "../../../qualiaDB/crates/qualia-qdnf", default-features = false, features = ["std"] }
 qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial", default-features = false }
+locus-geospatial-codecs = { path = "../../../hypermedia-production/crates/locus-geospatial-codecs" }
+terrain-erosion-solvers = { path = "../../../hypermedia-production/crates/terrain-erosion-solvers", features = ["serde"] }
+biosphere-authoring-forge = { path = "../../../hypermedia-production/crates/biosphere-authoring-forge" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
@@ -106,22 +109,22 @@ strip = "symbols"
 opt-level = "z"
 
 [profile.release.package.png]
-opt-level = 3
+opt-level = "z"
 
 [profile.release.package.fdeflate]
-opt-level = 3
+opt-level = "z"
 
 [profile.release.package.miniz_oxide]
-opt-level = 3
+opt-level = "z"
 
 [profile.release.package.flate2]
-opt-level = 3
+opt-level = "z"
 
 [profile.release.package.sha2]
-opt-level = 3
+opt-level = "s"
 
 [profile.release.package.etalon-render]
-opt-level = "s"
+opt-level = "z"
 
 [profile.release.package.webizen-world-host]
 opt-level = "z"

@@ -92,10 +92,20 @@ fn wgs84_geodetic_ecef_and_enu_roundtrip() {
     assert!(pole.x.abs() < 1e-6);
     assert!((pole.z - wgs84_b).abs() < 1e-6);
 
-    // Canberra catchment local ENU -> ECEF -> ENU round-trip
+    // Unified Cotter Reserve local ENU -> ECEF -> ENU round-trip
     let local = [125.5, -240.25, 37.8];
-    let ecef = enu_to_ecef(local, -35.29, 149.07, 541.0);
-    let back = ecef_to_enu(ecef, -35.29, 149.07, 541.0);
+    let ecef = enu_to_ecef(
+        local,
+        COTTER_DATUM_LAT_DEG,
+        COTTER_DATUM_LON_DEG,
+        COTTER_DATUM_ELEV_AHD_M,
+    );
+    let back = ecef_to_enu(
+        ecef,
+        COTTER_DATUM_LAT_DEG,
+        COTTER_DATUM_LON_DEG,
+        COTTER_DATUM_ELEV_AHD_M,
+    );
     assert!((back[0] - local[0]).abs() < 1e-6);
     assert!((back[1] - local[1]).abs() < 1e-6);
     assert!((back[2] - local[2]).abs() < 1e-6);
@@ -231,3 +241,115 @@ fn enu_floating_origin_roundtrip_large_negative_coordinates() {
     assert!((back[1] - y).abs() < 1e-4);
     assert!((back[2] - (pos[1] - 234.567)).abs() < 1e-4);
 }
+
+fn parse_yaml_origin_array(src: &str, key: &str) -> [f64; 3] {
+    for line in src.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix(key) {
+            let inner = rest
+                .trim()
+                .trim_end_matches(',')
+                .trim()
+                .trim_start_matches('[')
+                .trim_end_matches(']');
+            let parts: Vec<f64> = inner
+                .split(',')
+                .map(|s| s.trim().parse::<f64>().expect("finite origin component"))
+                .collect();
+            assert_eq!(parts.len(), 3, "expected 3 values for {key}");
+            return [parts[0], parts[1], parts[2]];
+        }
+    }
+    panic!("missing key {key}");
+}
+
+#[test]
+fn cotter_manifests_have_zero_datum_drift() {
+    let datum_yaml = include_str!("../../../../../data/ewm/cartridges/cotter-datum.q42.yaml");
+    let cartridge_yaml =
+        include_str!("../../../../../data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml");
+    let realm_sources = [
+        ("cotter-community-grounds", include_str!("../../../../../site/realms/cotter-community-grounds.vibe")),
+        ("field-studio-camp", include_str!("../../../../../site/realms/field-studio-camp.vibe")),
+        ("heliosphere-tour", include_str!("../../../../../site/realms/heliosphere-tour.vibe")),
+        ("public-field-atlas", include_str!("../../../../../site/realms/public-field-atlas.vibe")),
+    ];
+
+    let expected = [
+        COTTER_DATUM_LAT_DEG,
+        COTTER_DATUM_LON_DEG,
+        COTTER_DATUM_ELEV_AHD_M,
+    ];
+    let datum_origin = parse_yaml_origin_array(datum_yaml, "origin_wgs84:");
+    let cart_origin = parse_yaml_origin_array(cartridge_yaml, "origin_wgs84:");
+    assert!(cartridge_yaml.contains("/data/ewm/cartridges/cotter-datum.q42.yaml"));
+
+    let tree = super::tree::OcsFrameTree::default_webizen_cosmos();
+    let tree_origin = tree
+        .get("canberra-public-reference")
+        .and_then(|n| n.geodetic_deg)
+        .expect("canberra-public-reference node must carry unified geodetic anchor");
+
+    for (label, origin) in [
+        ("cotter-datum.q42.yaml", datum_origin),
+        ("cotter-field-study.cartridge.q42.yaml", cart_origin),
+        ("OcsFrameTree::canberra-public-reference", tree_origin),
+    ] {
+        let inv = geodesic_inverse(expected[0], expected[1], origin[0], origin[1]);
+        assert!(inv.distance_m.abs() < 1e-6, "{label} horiz drift = {} m", inv.distance_m);
+        assert!((origin[2] - expected[2]).abs() < 1e-6, "{label} vert drift = {} m", origin[2] - expected[2]);
+    }
+    for (name, src) in realm_sources {
+        assert!(src.contains("/data/ewm/cartridges/cotter-datum.q42.yaml"), "{name} missing datum_ref");
+        let ro = parse_yaml_origin_array(src, "origin_wgs84:");
+        let inv = geodesic_inverse(expected[0], expected[1], ro[0], ro[1]);
+        assert!(inv.distance_m.abs() < 1e-6, "{name} horiz drift = {} m", inv.distance_m);
+        assert!((ro[2] - expected[2]).abs() < 1e-6, "{name} vert drift = {} m", ro[2] - expected[2]);
+    }
+}
+
+#[test]
+fn karney_geodesic_and_icrf_galactic_roundtrips() {
+    let anchor = cotter_datum_anchor();
+    assert_eq!(anchor.srid, COTTER_DATUM_SRID_EPSG);
+    assert_eq!(anchor.vertical_datum, COTTER_DATUM_VERTICAL_EPSG);
+    assert!(ausgeoid2020_undulation_m(COTTER_DATUM_LAT_DEG, COTTER_DATUM_LON_DEG).is_finite());
+
+    let east50k = geodesic_direct(COTTER_DATUM_LAT_DEG, COTTER_DATUM_LON_DEG, 90.0, 50_000.0);
+    let back = geodesic_inverse(
+        COTTER_DATUM_LAT_DEG,
+        COTTER_DATUM_LON_DEG,
+        east50k.lat_deg,
+        east50k.lon_deg,
+    );
+    assert!((back.distance_m - 50_000.0).abs() < 1e-2);
+
+    let ecef = anchor.anchor_ecef_m();
+    let earth_icrf = [88_500_030_005.59, 108_798_923_991.08, 47_161_666_865.26];
+    let sun_gal = [2.5e20, 0.0, 0.0];
+    let unix_t = 1_794_787_200.0;
+    let icrf = ecef_to_heliocentric_icrf_m(ecef, unix_t, earth_icrf);
+    let ecef_back = heliocentric_icrf_to_ecef_m(icrf, unix_t, earth_icrf);
+    assert!((ecef_back.x - ecef.x).abs() < 1e-3);
+    assert!((ecef_back.y - ecef.y).abs() < 1e-3);
+    assert!((ecef_back.z - ecef.z).abs() < 1e-3);
+
+    let pose = OcsGalacticPose64::from_ecef(ecef, unix_t, earth_icrf, sun_gal);
+    let ecef_gal_back = pose.to_ecef();
+    assert!((ecef_gal_back.x - ecef.x).abs() < 1e-3);
+    assert!((ecef_gal_back.y - ecef.y).abs() < 1e-3);
+    assert!((ecef_gal_back.z - ecef.z).abs() < 1e-3);
+
+    #[cfg(feature = "qualia-runtime")]
+    {
+        let (cx, cy, cz) = core_geodetic::lat_lon_alt_to_ecef(
+            COTTER_DATUM_LAT_DEG,
+            COTTER_DATUM_LON_DEG,
+            anchor.ellipsoidal_height_m(),
+        );
+        assert!((cx - ecef.x).abs() < 1e-6);
+        assert!((cy - ecef.y).abs() < 1e-6);
+        assert!((cz - ecef.z).abs() < 1e-6);
+    }
+}
+

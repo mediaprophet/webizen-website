@@ -8,6 +8,38 @@ use super::super::*;
 use super::prelude::*;
 use super::*;
 
+fn declarative_vehicle_origin(vehicle_key: &str) -> ([f64; 3], f64) {
+    let src = include_str!("../../../../../data/ewm/cartridges/cotter-vehicle-offsets.q42.yaml");
+    let header = format!("{vehicle_key}:");
+    let mut in_block = false;
+    let mut offset = [0.0_f64; 3];
+    let mut yaw = 0.0_f64;
+    for line in src.lines() {
+        let trimmed = line.trim();
+        if trimmed == header {
+            in_block = true;
+            continue;
+        }
+        if in_block {
+            if !line.starts_with("    ") && !trimmed.is_empty() {
+                break;
+            }
+            if let Some(rest) = trimmed.strip_prefix("origin_offset_m:") {
+                let inner = rest.trim().trim_start_matches('[').trim_end_matches(']');
+                let mut iter = inner.split(',').filter_map(|s| s.trim().parse::<f64>().ok());
+                if let (Some(x), Some(y), Some(z)) = (iter.next(), iter.next(), iter.next()) {
+                    offset = [x, y, z];
+                }
+            } else if let Some(rest) = trimmed.strip_prefix("origin_yaw_rad:") {
+                if let Ok(v) = rest.trim().parse::<f64>() {
+                    yaw = v;
+                }
+            }
+        }
+    }
+    (offset, yaw)
+}
+
 pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) -> bool {
     let has_jayco_scene = w
         .scene
@@ -32,10 +64,9 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         return false;
     }
 
-    const CAR_BAKED_ORIGIN: [f64; 3] = [-25.5, 4.490922, 29.3];
-    const CAR_BAKED_YAW: f64 = -0.12;
-    const CAMPER_BAKED_ORIGIN: [f64; 3] = [-21.0, 4.490922, 28.0];
-    const CAMPER_BAKED_YAW: f64 = 0.0;
+    let (car_origin_offset, car_origin_yaw) = declarative_vehicle_origin("passat-b7");
+    let (camper_origin_offset, camper_origin_yaw) =
+        declarative_vehicle_origin("vintage-windup-camper");
 
     let (region, active_era_asset, camp_deploy_t) = PLAY_BRIDGE.with(|b| {
         let br = b.borrow();
@@ -64,7 +95,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     } else {
         0.0
     };
-    let car_ground_y = car_plane_y + 0.06 + rig_heave;
+    let car_ground_y = car_plane_y + rig_heave;
     let car_pitch = if rig.pitch_rad.is_finite() {
         rig.pitch_rad.clamp(-0.48, 0.48)
     } else {
@@ -109,7 +140,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         camper_fallback_y,
         region.as_deref(),
     );
-    let camper_ground_y = camper_plane_y + 0.06;
+    let camper_ground_y = camper_plane_y;
     let hide_car_for_cockpit = rig.camera_mode == DriveCameraMode::CockpitDriver;
     let hide_trailer = !rig.trailer_present;
     // Retracted stabilizer jacks lift the trailer +0.04 m with a slight hitched drawbar pitch.
@@ -131,8 +162,8 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                 }
             } else {
                 let (t, q, sc) = baked_mesh_placement_3d(
-                    CAR_BAKED_ORIGIN,
-                    CAR_BAKED_YAW,
+                    car_origin_offset,
+                    car_origin_yaw,
                     [rig.x, car_ground_y, rig.z],
                     rig.yaw,
                     car_pitch,
@@ -244,8 +275,8 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     0.0
                 };
                 let (t, q, sc) = baked_mesh_placement_3d(
-                    CAMPER_BAKED_ORIGIN,
-                    CAMPER_BAKED_YAW,
+                    camper_origin_offset,
+                    camper_origin_yaw,
                     [
                         rig.trailer.x,
                         camper_ground_y + y_offset + hitch_jack_lift,
@@ -283,8 +314,8 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
             } else {
                 // Seat flush on the 1980s Vintage Jayco's unpacked 2.66 m fiberglass roof (zero float).
                 let (t, q, sc) = baked_mesh_placement_3d(
-                    CAMPER_BAKED_ORIGIN,
-                    CAMPER_BAKED_YAW,
+                    camper_origin_offset,
+                    camper_origin_yaw,
                     [jayco_x, camper_ground_y - 0.48, jayco_z],
                     rig.trailer.yaw,
                     camper_pitch,

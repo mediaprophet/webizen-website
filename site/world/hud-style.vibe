@@ -44,7 +44,7 @@ pure fn hud_stylesheet(ctx: Record) -> Record {
     rules = rules.push(ui.rule(".brand small, .locale", d([["display", "none"]]), { when: is_mob, important: true }));
     rules = rules.push(r(".brand b", [["font-size", if is_mob { "19px" } else if is_mid { "20px" } else if is_compact { "21px" } else { "22px" }]]));
     rules = rules.push(r(".brand span", [["font-size", if is_mob { "12.5px" } else if is_compact { "13.5px" } else { "15px" }]]));
-    rules = rules.push(ui.rule(".wex-menu-btn", d([["display", "none"]]), { when: !is_mob }));
+    rules = rules.push(ui.rule(".wex-menu-btn", d([["display", "none"]]), { when: !m.is_mobile }));
     rules = rules.push(ui.rule("#webizen-explorer-bar .wex-desktop-only, .dock-desktop-pill", d([["display", "none"]]), { when: is_mob || is_land, important: true }));
     rules = rules.push(r("#native-explore-dock .native-pill", [["min-height", if is_mob { "26px" } else { "28px" }], ["padding", if is_mob { "3px 6px" } else if is_mid { "3px 4px" } else { "4px 6.5px" }], ["font-size", if is_mob { "10.5px" } else if is_mid { "10px" } else { "11px" }], ["gap", if is_mid { "2px" } else { "3px" }]]));
     rules = rules.push(r("#webizen-explorer-bar button", [["min-height", if is_mob { "28px" } else { "27px" }], ["padding", if is_mob { "4px 10px" } else if is_mid { "3px 6px" } else { "4px 8px" }], ["font-size", if is_mob { "11px" } else if is_mid { "10.5px" } else { "11.5px" }]]));

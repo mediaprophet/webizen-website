@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Progressive Community Grounds `.hmc` zone streamer task.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::entity_mount::{
     fetch_and_mount_hmc_entity_batched, fetch_and_mount_hmc_zone,
@@ -10,7 +9,7 @@ use super::types::{placement_from_zone_record, ZoneManifest, ZonePlacementRecord
 use crate::runtime::dynamic_world::DynamicWorldHost;
 use crate::runtime::instances::Placement;
 use crate::runtime::instruments::civics_kit_hud::{current_epoch, EVENT_EPOCH_SELECT};
-use crate::runtime::locomotion::{catchment_height_at, current_regime};
+use crate::runtime::locomotion::{current_regime, terrain_height_at};
 use crate::runtime::ocs_frames::ScaleRegime;
 use crate::runtime::proximity_scheduler::{
     current_activity_snapshot, hmc_kit_horizon_m, ActivityPhase,
@@ -23,22 +22,13 @@ use std::rc::Rc;
 
 const CG_TERRACE_ANCHOR_X: f64 = 52.0;
 const CG_TERRACE_ANCHOR_Z: f64 = 148.0;
-const CG_LEGACY_ORIGIN_X: f64 = 330.0;
-const CG_LEGACY_ORIGIN_Z: f64 = 55.1;
 
-/// Convert a [`ZonePlacementRecord`] directly into canonical world-frame ENU coordinates
-/// (1:1 metric scale with zero `* 0.72` distortion), translating legacy `(330.0, 55.1)`
-/// zone records onto `CG_TERRACE_ANCHOR (52.0, 148.0)` and sampling ground elevation cleanly.
+/// Place a [`ZonePlacementRecord`] directly in canonical world-frame ENU coordinates
+/// and sample ground elevation via [`terrain_height_at`].
 fn place_zone_record_on_ground(rec: &ZonePlacementRecord) -> Placement {
-    let (px, pz) = if rec.position[0] > 260.0 {
-        (
-            (CG_TERRACE_ANCHOR_X + (rec.position[0] - CG_LEGACY_ORIGIN_X)).clamp(-275.0, 275.0),
-            (CG_TERRACE_ANCHOR_Z + (rec.position[2] - CG_LEGACY_ORIGIN_Z)).clamp(-275.0, 275.0),
-        )
-    } else {
-        (rec.position[0], rec.position[2])
-    };
-    let ground = catchment_height_at(px, pz);
+    let px = rec.position[0];
+    let pz = rec.position[2];
+    let ground = terrain_height_at(px, pz);
     let mut mapped = rec.clone();
     mapped.position = [px, ground + rec.position[1], pz];
     placement_from_zone_record(&mapped)

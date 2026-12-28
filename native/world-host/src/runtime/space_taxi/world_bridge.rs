@@ -12,7 +12,7 @@ use super::session::{cabin_camera, cabin_eye, CabinCamera, TaxiKey, CABIN_YAW, C
 use crate::runtime::locomotion::{ExplorerPosture, LocomotionCore, MovementMode};
 #[cfg(target_arch = "wasm32")]
 use crate::runtime::locomotion::{
-    catchment_height_at, current_mode, place_walker_at, set_mode, set_perspective, walker_pose,
+    terrain_height_at, current_mode, place_walker_at, set_mode, set_perspective, walker_pose,
     with_core_mut,
 };
 use crate::runtime::ocs_frames::ScaleRegime;
@@ -238,7 +238,7 @@ pub fn try_alight_world(w: &mut World) -> Result<bool, JsValue> {
         return Ok(false);
     }
     let (pos, yaw) = SESSION.with(|s| s.borrow().last_local_enu_pose());
-    let ground = catchment_height_at(pos[0], pos[2]);
+    let ground = terrain_height_at(pos[0], pos[2]);
     place_walker_at(w, pos[0], ground, pos[2], yaw, true);
     SESSION.with(|s| {
         let mut session = s.borrow_mut();
@@ -263,7 +263,7 @@ pub fn note_world_pose() {
         return;
     }
     let (pos, yaw, _, _) = walker_pose();
-    let ground = catchment_height_at(pos[0], pos[2]);
+    let ground = terrain_height_at(pos[0], pos[2]);
     let alt = (pos[1] - ground).max(0.0);
     let regime = select_regime_for_altitude_m(alt);
     SESSION.with(|s| {

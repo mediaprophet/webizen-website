@@ -135,24 +135,24 @@ pure fn hud_layout(ctx: Record) -> Record {
             { id: "native-compass-scale", w: compass_max, h: compass_h },
             { id: "webizen-explorer-bar", w: exp_max, h: explorer_h }
         ]);
-        let _solved_row = ui.solve(row_tree, vw - 28.0, math.max(dock_h, math.max(explorer_h, compass_h)));
+        let solved_row = ui.solve(row_tree, vw - 28.0, math.max(dock_h, math.max(explorer_h, compass_h)));
         compass_bottom = row_top + math.max(dock_h, math.max(explorer_h, compass_h));
         patches = patches.push(ui.patch("native-explore-dock", "top", px(row_top)));
         patches = patches.push(ui.patch("native-explore-dock", "left", "14px"));
         patches = patches.push(ui.patch("native-explore-dock", "right", "auto"));
         patches = patches.push(ui.patch("native-explore-dock", "flex-wrap", "nowrap"));
         patches = patches.push(ui.patch("native-explore-dock", "overflow-x", "auto"));
-        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(dock_max)));
+        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(math.min(dock_max, solved_row.rects[0].w))));
         patches = patches.push(ui.patch("native-compass-scale", "top", px(row_top)));
         patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
         patches = patches.push(ui.patch("native-compass-scale", "right", "auto"));
         patches = patches.push(ui.patch("native-compass-scale", "transform", "translateX(-50%)"));
-        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(compass_max)));
+        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(math.min(compass_max, solved_row.rects[1].w))));
         patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(row_top)));
         patches = patches.push(ui.patch("webizen-explorer-bar", "left", "auto"));
         patches = patches.push(ui.patch("webizen-explorer-bar", "right", "14px"));
         patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "none"));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(exp_max)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(math.min(exp_max, solved_row.rects[2].w))));
         patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "flex-end"));
         patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "auto"));
         patches = patches.push(ui.patch("native-minimap", "top", px(row_top + explorer_h + 12.0)));

@@ -101,7 +101,7 @@ pub(super) fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
                     } else if let (Some(x), Some(z)) =
                         (read_js_f64(&detail, "x"), read_js_f64(&detail, "z"))
                     {
-                        let ground = super::super::locomotion::catchment_height_at(x, z);
+                        let ground = super::super::locomotion::terrain_height_at(x, z);
                         if let Ok(mut w) = s.try_borrow_mut() {
                             let _ = super::super::locomotion::set_mode(
                                 &mut w,

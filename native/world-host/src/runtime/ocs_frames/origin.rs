@@ -1,8 +1,33 @@
-//! Scale regimes, WGS84/ECEF/ENU geodetic transforms, and camera-relative floating origin.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Scale regimes, OCS v2.2.0 geodesy (`qualia-geospatial` + `qualia-core-db`),
+//! single authoritative Cotter datum (`GDA2020 EPSG:7844` / `WGS84` / `AHD EPSG:5711`),
+//! and quantized `f64 -> f32` floating-origin rebasing.
 
+#[cfg(feature = "qualia-runtime")]
+pub use qualia_core_db::domains::geospatial::geodetic as core_geodetic;
+pub use qualia_geospatial::{
+    ausgeoid2020_undulation_m, ecef_to_heliocentric_icrf_m, galactic_to_heliocentric_icrf_m,
+    geodesic_direct, geodesic_intermediate, geodesic_inverse, heliocentric_icrf_to_ecef_m,
+    heliocentric_icrf_to_galactic_m, icrf_to_galactic_matrix, EcefCoord, OcsDatumAnchor,
+    OcsFloatingOrigin64, OcsGalacticPose64, OcsRebaseDelta64, OcsScaleRegime,
+    Wgs84EllipsoidalCoord, DEFAULT_OCS_REBASE_THRESHOLD_M, DEFAULT_OCS_SNAP_GRID_M, SRID_GDA2020,
+    SRID_WGS84, VERTICAL_DATUM_AHD,
+};
+use qualia_geospatial::ocs_geodesy::{
+    ecef_to_enu as qg_ecef_to_enu, enu_to_ecef as qg_enu_to_ecef,
+    geodetic_to_ecef as qg_geodetic_to_ecef,
+};
 use serde::{Deserialize, Serialize};
+
+/// Authoritative Cotter Reserve / Cotter-Murrumbidgee Confluence datum (`data/ewm/cartridges/cotter-datum.q42.yaml`).
+pub const COTTER_DATUM_ID: &str = "urn:qualia:datum:cotter-reserve:v1";
+pub const COTTER_DATUM_SRID_EPSG: u32 = SRID_GDA2020;
+pub const COTTER_DATUM_WGS84_EPSG: u32 = SRID_WGS84;
+pub const COTTER_DATUM_VERTICAL_EPSG: u16 = VERTICAL_DATUM_AHD;
+pub const COTTER_DATUM_LAT_DEG: f64 = -35.325045;
+pub const COTTER_DATUM_LON_DEG: f64 = 148.951647;
+/// AHD orthometric height (m) bilinearly sampled from `data/ewm/datasets/cotter-gis/terrarium_z14/14_14970_9912.png`.
+pub const COTTER_DATUM_ELEV_AHD_M: f64 = 480.12;
 
 /// WGS84 semi-major axis in metres.
 pub const WGS84_A_M: f64 = 6_378_137.0;
@@ -17,16 +42,26 @@ pub const PLANETARY_TO_HELIOCENTRIC_M: f64 = 1.0e7;
 pub const HELIOCENTRIC_TO_GALACTIC_M: f64 = 1.0e12;
 pub const HYSTERESIS_BAND_FRACTION: f64 = 0.15;
 
-/// Scale regimes spanning continuous zoom from a 1 cm leaf to the galactic cosmos.
+/// Default horizontal ENU rebasing threshold (metres), matching `qualia_geospatial::DEFAULT_OCS_REBASE_THRESHOLD_M`.
+pub const DEFAULT_ENU_REBASE_THRESHOLD_M: f64 = DEFAULT_OCS_REBASE_THRESHOLD_M;
+/// Quantized anchor snap grid (metres, `128 m`), preventing shadow-cascade and terrain-texel shimmer.
+pub const ENU_ANCHOR_SNAP_M: f64 = DEFAULT_OCS_SNAP_GRID_M;
+
+/// Authoritative `GDA2020 (EPSG:7844) / AHD (EPSG:5711)` anchor for Cotter Reserve with live `AusGeoid2020` undulation.
+pub fn cotter_datum_anchor() -> OcsDatumAnchor {
+    OcsDatumAnchor::from_gda2020_ahd(
+        COTTER_DATUM_LAT_DEG,
+        COTTER_DATUM_LON_DEG,
+        COTTER_DATUM_ELEV_AHD_M,
+    )
+}
+
+/// Unified native/WASM scale regimes spanning a 1 cm leaf to the galactic cosmos.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ScaleRegime {
-    /// Local catchment East-North-Up metres (`10^-2 m` to `10^4 m`), anchored to WGS84 geodetic origin.
     LocalEnu,
-    /// Planetary WGS84 / ECEF globe + regional bioregion anchors (`10^4 m` to `10^7 m`).
     PlanetaryWgs84,
-    /// Sun-centred ICRF J2000 solar system frame backed by JPL Horizons DE441 (`10^7 m` to `10^12 m`).
     HeliocentricIcrf,
-    /// Extensible `.q42` celestial catalog layer (`> 10^12 m`).
     GalacticCosmos,
 }
 
@@ -37,6 +72,24 @@ impl ScaleRegime {
             ScaleRegime::PlanetaryWgs84 => "PlanetaryWgs84",
             ScaleRegime::HeliocentricIcrf => "HeliocentricIcrf",
             ScaleRegime::GalacticCosmos => "GalacticCosmos",
+        }
+    }
+
+    pub const fn to_ocs_regime(self) -> OcsScaleRegime {
+        match self {
+            ScaleRegime::LocalEnu => OcsScaleRegime::LocalEnu,
+            ScaleRegime::PlanetaryWgs84 => OcsScaleRegime::PlanetaryWgs84,
+            ScaleRegime::HeliocentricIcrf => OcsScaleRegime::HeliocentricIcrf,
+            ScaleRegime::GalacticCosmos => OcsScaleRegime::GalacticCosmos,
+        }
+    }
+
+    pub const fn from_ocs_regime(r: OcsScaleRegime) -> Self {
+        match r {
+            OcsScaleRegime::LocalEnu => ScaleRegime::LocalEnu,
+            OcsScaleRegime::PlanetaryWgs84 => ScaleRegime::PlanetaryWgs84,
+            OcsScaleRegime::HeliocentricIcrf => ScaleRegime::HeliocentricIcrf,
+            OcsScaleRegime::GalacticCosmos => ScaleRegime::GalacticCosmos,
         }
     }
 
@@ -91,35 +144,19 @@ impl WorldPos64 {
     }
 
     pub const fn zero() -> Self {
-        Self {
-            x: 0.0,
-            y: 0.0,
-            z: 0.0,
-        }
+        Self { x: 0.0, y: 0.0, z: 0.0 }
     }
 
     pub fn add(self, rhs: Self) -> Self {
-        Self {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-            z: self.z + rhs.z,
-        }
+        Self { x: self.x + rhs.x, y: self.y + rhs.y, z: self.z + rhs.z }
     }
 
     pub fn sub(self, rhs: Self) -> Self {
-        Self {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-            z: self.z - rhs.z,
-        }
+        Self { x: self.x - rhs.x, y: self.y - rhs.y, z: self.z - rhs.z }
     }
 
     pub fn scale(self, s: f64) -> Self {
-        Self {
-            x: self.x * s,
-            y: self.y * s,
-            z: self.z * s,
-        }
+        Self { x: self.x * s, y: self.y * s, z: self.z * s }
     }
 
     pub fn length(self) -> f64 {
@@ -139,14 +176,7 @@ impl WorldPos64 {
     }
 }
 
-/// Default horizontal ENU rebasing threshold (metres).
-/// Keeping local `f32` coordinates within `<= 500 m` guarantees `< 0.05 mm` quantization error.
-pub const DEFAULT_ENU_REBASE_THRESHOLD_M: f64 = 500.0;
-/// Quantized anchor snap grid (metres) preventing shadow-cascade and terrain-texel shimmer.
-pub const ENU_ANCHOR_SNAP_M: f64 = 128.0;
-
-/// Atomic rebase delta emitted when `FloatingOrigin` shifts, used to offset
-/// `prev_camera_view_proj` and `GpuJointMotorPair::prev_d` with zero TAA ghosting.
+/// Atomic rebase delta emitted when `FloatingOrigin` shifts, shifting camera, tiles, actors, and instance matrices.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RebaseDelta {
     pub old_anchor: WorldPos64,
@@ -154,52 +184,63 @@ pub struct RebaseDelta {
     pub shift: [f64; 3],
 }
 
+impl RebaseDelta {
+    #[inline]
+    pub const fn to_ocs_delta(self) -> OcsRebaseDelta64 {
+        OcsRebaseDelta64 {
+            old_anchor_m: self.old_anchor.to_array(),
+            new_anchor_m: self.new_anchor.to_array(),
+            shift_m: self.shift,
+        }
+    }
+}
+
 const fn default_enu_rebase_threshold_m() -> f64 {
     DEFAULT_ENU_REBASE_THRESHOLD_M
 }
 
-/// Camera-relative floating origin eliminating `f32` GPU jitter across 10^11+ m scales
-/// and multi-kilometre open-world ENU drives.
+/// Camera-relative floating origin eliminating `f32` GPU jitter across `10^11+ m` scales
+/// and multi-kilometre open-world ENU drives via `qualia_geospatial::OcsFloatingOrigin64`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FloatingOrigin {
     pub camera_world: WorldPos64,
     pub regime: ScaleRegime,
-    /// Horizontal ENU world anchor `[east_m, z_m]` subtracted in `f64` before narrowing to `f32`.
     #[serde(default)]
     pub anchor_enu: [f64; 2],
-    /// Horizontal distance threshold in metres from `anchor_enu` before rebasing triggers.
     #[serde(default = "default_enu_rebase_threshold_m")]
     pub rebase_threshold_m: f64,
+    #[serde(default)]
+    pub rebase_count: u64,
+    #[serde(default)]
+    pub anchor_ecef_m: [f64; 3],
 }
 
 impl FloatingOrigin {
-    pub const fn new(camera_world: WorldPos64, regime: ScaleRegime) -> Self {
+    pub fn new(camera_world: WorldPos64, regime: ScaleRegime) -> Self {
+        let anchor_ecef_m = cotter_datum_anchor().anchor_ecef_m();
         Self {
             camera_world,
             regime,
             anchor_enu: [0.0, 0.0],
             rebase_threshold_m: DEFAULT_ENU_REBASE_THRESHOLD_M,
+            rebase_count: 0,
+            anchor_ecef_m: [anchor_ecef_m.x, anchor_ecef_m.y, anchor_ecef_m.z],
         }
     }
 
-    /// Construct a `LocalEnu` floating origin anchored at `anchor_enu` (`[x_m, z_m]`)
-    /// with an explicit horizontal rebasing threshold in metres.
     pub const fn for_enu(anchor_enu: [f64; 2], rebase_threshold_m: f64) -> Self {
         Self {
             camera_world: WorldPos64::new(anchor_enu[0], 0.0, anchor_enu[1]),
             regime: ScaleRegime::LocalEnu,
             anchor_enu,
             rebase_threshold_m,
+            rebase_count: 0,
+            anchor_ecef_m: [0.0, 0.0, 0.0],
         }
     }
 
     pub fn for_altitude(camera_world: WorldPos64, altitude_m: f64) -> Self {
-        Self {
-            camera_world,
-            regime: select_regime_for_altitude_m(altitude_m),
-            anchor_enu: [0.0, 0.0],
-            rebase_threshold_m: DEFAULT_ENU_REBASE_THRESHOLD_M,
-        }
+        Self::new(camera_world, select_regime_for_altitude_m(altitude_m))
     }
 
     pub fn update_altitude(&mut self, camera_world: WorldPos64, altitude_m: f64) -> ScaleRegime {
@@ -208,10 +249,20 @@ impl FloatingOrigin {
         self.regime
     }
 
-    /// Check whether `pos_enu` (`[x_m, z_m]`) has moved at least `rebase_threshold_m`
-    /// from `self.anchor_enu`. When rebasing triggers, updates `self.anchor_enu` to
-    /// `pos_enu` and returns `Some([delta_x, delta_z])` (the anchor shift in metres)
-    /// so callers can offset existing local transforms by `[-delta_x, -delta_z]`.
+    pub fn to_ocs_origin(&self) -> OcsFloatingOrigin64 {
+        let threshold = if self.rebase_threshold_m.is_finite() && self.rebase_threshold_m > 0.0 {
+            self.rebase_threshold_m
+        } else {
+            DEFAULT_ENU_REBASE_THRESHOLD_M
+        };
+        OcsFloatingOrigin64 {
+            anchor_m: [self.anchor_enu[0], 0.0, self.anchor_enu[1]],
+            snap_grid_m: ENU_ANCHOR_SNAP_M,
+            rebase_threshold_m: threshold,
+            rebase_count: self.rebase_count,
+        }
+    }
+
     pub fn maybe_rebase(&mut self, pos_enu: [f64; 2]) -> Option<[f64; 2]> {
         if !pos_enu[0].is_finite() || !pos_enu[1].is_finite() {
             return None;
@@ -225,14 +276,15 @@ impl FloatingOrigin {
         let dz = pos_enu[1] - self.anchor_enu[1];
         if dx.hypot(dz) >= threshold {
             self.anchor_enu = pos_enu;
+            self.rebase_count = self.rebase_count.saturating_add(1);
+            let ecef = cotter_datum_anchor().enu_to_ecef_m([pos_enu[0], pos_enu[1], 0.0]);
+            self.anchor_ecef_m = [ecef.x, ecef.y, ecef.z];
             Some([dx, dz])
         } else {
             None
         }
     }
 
-    /// Snap an ENU horizontal position to the nearest `ENU_ANCHOR_SNAP_M` (`128 m`) grid multiple
-    /// so shadow cascades and terrain texels never sub-pixel shimmer across rebases.
     pub fn snap_enu_grid(pos_enu: [f64; 2]) -> [f64; 2] {
         [
             (pos_enu[0] / ENU_ANCHOR_SNAP_M).round() * ENU_ANCHOR_SNAP_M,
@@ -240,56 +292,42 @@ impl FloatingOrigin {
         ]
     }
 
-    /// Quantized ENU rebase returning a canonical [`RebaseDelta`] for TAA & GPU skinning history shifts.
+    /// Quantized ENU rebase via `qualia_geospatial::OcsFloatingOrigin64`, shifting both
+    /// `anchor_enu` and `anchor_ecef_m` atomically and returning [`RebaseDelta`].
     pub fn recenter_quantized_if_needed(&mut self, pos_enu: [f64; 2]) -> Option<RebaseDelta> {
         if !pos_enu[0].is_finite() || !pos_enu[1].is_finite() {
             return None;
         }
-        let threshold = if self.rebase_threshold_m.is_finite() && self.rebase_threshold_m > 0.0 {
-            self.rebase_threshold_m
-        } else {
-            DEFAULT_ENU_REBASE_THRESHOLD_M
-        };
-        let dx = pos_enu[0] - self.anchor_enu[0];
-        let dz = pos_enu[1] - self.anchor_enu[1];
-        if dx.hypot(dz) < threshold {
-            return None;
-        }
-        let old = WorldPos64::new(self.anchor_enu[0], 0.0, self.anchor_enu[1]);
-        let snapped = Self::snap_enu_grid(pos_enu);
-        self.anchor_enu = snapped;
-        let new = WorldPos64::new(snapped[0], 0.0, snapped[1]);
+        let mut ocs = self.to_ocs_origin();
+        let ocs_delta = ocs.recenter_quantized_if_needed([pos_enu[0], 0.0, pos_enu[1]])?;
+        self.anchor_enu = [ocs.anchor_m[0], ocs.anchor_m[2]];
+        self.rebase_count = ocs.rebase_count;
+        let ecef = cotter_datum_anchor().enu_to_ecef_m([self.anchor_enu[0], self.anchor_enu[1], 0.0]);
+        self.anchor_ecef_m = [ecef.x, ecef.y, ecef.z];
         Some(RebaseDelta {
-            old_anchor: old,
-            new_anchor: new,
-            shift: [new.x - old.x, 0.0, new.z - old.z],
+            old_anchor: WorldPos64::new(
+                ocs_delta.old_anchor_m[0],
+                ocs_delta.old_anchor_m[1],
+                ocs_delta.old_anchor_m[2],
+            ),
+            new_anchor: WorldPos64::new(
+                ocs_delta.new_anchor_m[0],
+                ocs_delta.new_anchor_m[1],
+                ocs_delta.new_anchor_m[2],
+            ),
+            shift: ocs_delta.shift_m,
         })
     }
 
-    /// Convert a double-precision ENU horizontal position `[x_m, z_m]` and elevation `y`
-    /// into floating-origin-relative `f32` render coordinates `[local_x, local_y, local_z]`.
-    /// Subtraction happens in `f64` before narrowing to `f32`.
     pub fn world_to_local_f32(&self, pos_enu: [f64; 2], y: f64) -> [f32; 3] {
-        [
-            (pos_enu[0] - self.anchor_enu[0]) as f32,
-            y as f32,
-            (pos_enu[1] - self.anchor_enu[1]) as f32,
-        ]
+        self.to_ocs_origin().to_render_f32([pos_enu[0], y, pos_enu[1]])
     }
 
-    /// Convert floating-origin-relative `f32` coordinates `[local_x, local_y, local_z]`
-    /// back into double-precision world coordinates `[world_x, world_y, world_z]`.
     pub fn local_to_world_f64(&self, local: [f32; 3]) -> [f64; 3] {
-        [
-            self.anchor_enu[0] + local[0] as f64,
-            local[1] as f64,
-            self.anchor_enu[1] + local[2] as f64,
-        ]
+        self.to_ocs_origin().from_render_f32(local)
     }
 }
 
-/// Rebase a double-precision world coordinate into camera-relative `f32` render coordinates.
-/// Subtraction occurs in `f64` before narrowing to `f32`, eliminating precision jitter at orbital scales.
 pub fn rebase_to_camera_f32(object_world: WorldPos64, origin: &FloatingOrigin) -> [f32; 3] {
     [
         (object_world.x - origin.camera_world.x) as f32,
@@ -298,7 +336,6 @@ pub fn rebase_to_camera_f32(object_world: WorldPos64, origin: &FloatingOrigin) -
     ]
 }
 
-/// Stateless canonical regime selector for a given camera altitude above the local reference surface.
 pub fn select_regime_for_altitude_m(altitude_m: f64) -> ScaleRegime {
     let alt = altitude_m.max(0.0);
     if alt < LOCAL_TO_PLANETARY_M {
@@ -312,7 +349,6 @@ pub fn select_regime_for_altitude_m(altitude_m: f64) -> ScaleRegime {
     }
 }
 
-/// Hysteresis-guarded regime selector (+/-15% band) so continuous zoom never chatters at regime seams.
 pub fn select_regime_with_hysteresis(current: ScaleRegime, altitude_m: f64) -> ScaleRegime {
     let alt = altitude_m.max(0.0);
     let up = 1.0 + HYSTERESIS_BAND_FRACTION;
@@ -365,67 +401,35 @@ pub fn select_regime_with_hysteresis(current: ScaleRegime, altitude_m: f64) -> S
     }
 }
 
-/// Convert WGS84 geodetic coordinates (degrees latitude, degrees longitude, ellipsoidal height in metres)
-/// into Earth-Centred Earth-Fixed (ECEF) Cartesian metres.
+/// Convert WGS84 geodetic coordinates to ECEF metres via `qualia_geospatial::geodetic_to_ecef`.
 pub fn geodetic_to_ecef_m(lat_deg: f64, lon_deg: f64, alt_m: f64) -> WorldPos64 {
-    let lat = lat_deg.to_radians();
-    let lon = lon_deg.to_radians();
-    let sin_lat = lat.sin();
-    let cos_lat = lat.cos();
-    let sin_lon = lon.sin();
-    let cos_lon = lon.cos();
-    let n = WGS84_A_M / (1.0 - WGS84_E2 * sin_lat * sin_lat).sqrt();
-    WorldPos64 {
-        x: (n + alt_m) * cos_lat * cos_lon,
-        y: (n + alt_m) * cos_lat * sin_lon,
-        z: (n * (1.0 - WGS84_E2) + alt_m) * sin_lat,
-    }
+    let e = qg_geodetic_to_ecef(Wgs84EllipsoidalCoord::new(lat_deg, lon_deg, alt_m));
+    WorldPos64::new(e.x, e.y, e.z)
 }
 
-/// Convert local East-North-Up (`[east_m, north_m, up_m]`) offset anchored at a WGS84 geodetic origin
-/// into Earth-Centred Earth-Fixed (ECEF) Cartesian metres.
+/// Convert local ENU `[east_m, north_m, up_m]` offset anchored at `(lat, lon, alt)` to ECEF metres.
 pub fn enu_to_ecef(
     local_enu: [f64; 3],
     origin_lat_deg: f64,
     origin_lon_deg: f64,
     origin_alt_m: f64,
 ) -> WorldPos64 {
-    let origin = geodetic_to_ecef_m(origin_lat_deg, origin_lon_deg, origin_alt_m);
-    let lat = origin_lat_deg.to_radians();
-    let lon = origin_lon_deg.to_radians();
-    let sin_lat = lat.sin();
-    let cos_lat = lat.cos();
-    let sin_lon = lon.sin();
-    let cos_lon = lon.cos();
-    let [e, n, u] = local_enu;
-    let dx = -sin_lon * e - sin_lat * cos_lon * n + cos_lat * cos_lon * u;
-    let dy = cos_lon * e - sin_lat * sin_lon * n + cos_lat * sin_lon * u;
-    let dz = cos_lat * n + sin_lat * u;
-    WorldPos64 {
-        x: origin.x + dx,
-        y: origin.y + dy,
-        z: origin.z + dz,
-    }
+    let e = qg_enu_to_ecef(
+        local_enu,
+        Wgs84EllipsoidalCoord::new(origin_lat_deg, origin_lon_deg, origin_alt_m),
+    );
+    WorldPos64::new(e.x, e.y, e.z)
 }
 
-/// Inverse transform: convert an ECEF position in metres into local East-North-Up metres
-/// relative to a WGS84 geodetic origin.
+/// Convert ECEF metres into local ENU `[east_m, north_m, up_m]` relative to `(lat, lon, alt)`.
 pub fn ecef_to_enu(
     ecef: WorldPos64,
     origin_lat_deg: f64,
     origin_lon_deg: f64,
     origin_alt_m: f64,
 ) -> [f64; 3] {
-    let origin = geodetic_to_ecef_m(origin_lat_deg, origin_lon_deg, origin_alt_m);
-    let delta = ecef.sub(origin);
-    let lat = origin_lat_deg.to_radians();
-    let lon = origin_lon_deg.to_radians();
-    let sin_lat = lat.sin();
-    let cos_lat = lat.cos();
-    let sin_lon = lon.sin();
-    let cos_lon = lon.cos();
-    let e = -sin_lon * delta.x + cos_lon * delta.y;
-    let n = -sin_lat * cos_lon * delta.x - sin_lat * sin_lon * delta.y + cos_lat * delta.z;
-    let u = cos_lat * cos_lon * delta.x + cos_lat * sin_lon * delta.y + sin_lat * delta.z;
-    [e, n, u]
+    qg_ecef_to_enu(
+        EcefCoord::new(ecef.x, ecef.y, ecef.z),
+        Wgs84EllipsoidalCoord::new(origin_lat_deg, origin_lon_deg, origin_alt_m),
+    )
 }

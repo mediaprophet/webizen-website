@@ -1,7 +1,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::knowledge::QuinIndex;
-use super::super::locomotion::{catchment_height_at, catchment_river_x};
+use super::super::locomotion::{terrain_height_at, catchment_river_x};
 use super::actuation::evaluate_actuation_vibe;
 use super::rdf_spec::extract_all_artefact_specs;
 use super::skid_rack::{solve_skid_rack_bay_bus, BayModuleInput};
@@ -102,21 +102,21 @@ impl LiveHmcPhysicsRuntime {
             (
                 "cg-field-studio",
                 "community-field-studio",
-                [52.0, catchment_height_at(52.0, 148.0), 148.0],
+                [52.0, terrain_height_at(52.0, 148.0), 148.0],
                 0.0,
                 [8.4, 3.2, 5.4],
             ),
             (
                 "cg-ablution-block",
                 "community-ablution-block",
-                [64.0, catchment_height_at(64.0, 148.0), 148.0],
+                [64.0, terrain_height_at(64.0, 148.0), 148.0],
                 0.0,
                 [6.0, 2.8, 3.2],
             ),
             (
                 "cg-natural-pool",
                 "natural-pool",
-                [42.0, catchment_height_at(42.0, 156.0), 156.0],
+                [42.0, terrain_height_at(42.0, 156.0), 156.0],
                 0.0,
                 [5.2, 1.1, 3.16],
             ),
@@ -140,7 +140,7 @@ impl LiveHmcPhysicsRuntime {
         }
 
         // Seed 6-bay ISO-20ft microgrid skid rack & solve BayBus net thermal balance.
-        let rack_pos = [58.0, catchment_height_at(58.0, 138.0), 138.0];
+        let rack_pos = [58.0, terrain_height_at(58.0, 138.0), 138.0];
         let rack_spec = ArtefactPhysicsSpec {
             subject: "urn:qualia:design:skid-iso-20:rev1".into(),
             slug: "skid-iso-20".into(),
@@ -225,7 +225,7 @@ impl LiveHmcPhysicsRuntime {
                 inst_id,
                 slug,
                 tree_spec,
-                [tx, catchment_height_at(tx, tz), tz],
+                [tx, terrain_height_at(tx, tz), tz],
                 yaw,
                 [1.0, 1.0, 1.0],
             );

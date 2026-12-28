@@ -1,123 +1,73 @@
-//! Canonical `WorldPos64`, `ScaleRegime`, `RebaseDelta`, and `FloatingOrigin` ENU rebase.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Unified native/WASM `FloatingOrigin`, `ScaleRegime`, `RebaseDelta`, and atomic
+//! `f64 -> f32` scene rebase across camera, terrain tiles, vehicles, actors, and instance matrices.
 
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-use serde::{Deserialize, Serialize};
-
-#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub use super::super::ocs_frames::{
-    FloatingOrigin, ScaleRegime, WorldPos64,
+    FloatingOrigin, OcsDatumAnchor, OcsFloatingOrigin64, OcsRebaseDelta64, OcsScaleRegime,
+    RebaseDelta, ScaleRegime, WorldPos64, DEFAULT_ENU_REBASE_THRESHOLD_M as ENU_REBASE_THRESHOLD_M,
+    ENU_ANCHOR_SNAP_M,
 };
 
 /// Minimum vertical terrain chunk edge skirt (metres) preventing T-junction sky cracks.
 pub const MIN_TERRAIN_EDGE_SKIRT_M: f64 = 1.5;
 
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-/// Aligned with `ocs_frames::DEFAULT_ENU_REBASE_THRESHOLD_M` for `< 0.05 mm` `f32` precision.
-pub const ENU_REBASE_THRESHOLD_M: f64 = 500.0;
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-/// Quantized anchor snap grid (metres) preventing shadow-cascade and terrain-texel shimmer.
-pub const ENU_ANCHOR_SNAP_M: f64 = 128.0;
-
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-/// Canonical anchor-invariant simulation coordinate (`f64` ENU/ECEF metres).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct WorldPos64 {
-    pub x: f64,
-    pub y: f64,
-    pub z: f64,
+/// Live render-frame state updated atomically whenever `recenter_quantized_if_needed` fires.
+pub struct RebaseSceneFrame<'a> {
+    pub camera_target_f32: &'a mut [f32; 3],
+    pub terrain_tile_origins_f32: &'a mut [[f32; 3]],
+    pub vehicle_origins_f32: &'a mut [[f32; 3]],
+    pub actor_origins_f32: &'a mut [[f32; 3]],
+    pub instance_world_origins_f64: &'a [[f64; 3]],
+    pub instance_matrices_f32: &'a mut [[[f32; 4]; 4]],
 }
 
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-impl WorldPos64 {
-    pub const fn new(x: f64, y: f64, z: f64) -> Self {
-        Self { x, y, z }
+/// Trigger a quantized `512 m` / `128 m`-snapped rebase via `qualia_geospatial::OcsFloatingOrigin64`
+/// and apply the exact anchor shift atomically to camera, tiles, vehicles, actors, and matrices.
+pub fn recenter_quantized_and_apply_scene(
+    origin: &mut FloatingOrigin,
+    observer_world_m: [f64; 3],
+    scene: RebaseSceneFrame<'_>,
+) -> Option<RebaseDelta> {
+    let delta = origin.recenter_quantized_if_needed([observer_world_m[0], observer_world_m[2]])?;
+    let ocs_delta = delta.to_ocs_delta();
+    apply_rebase_delta_to_positions(core::slice::from_mut(scene.camera_target_f32), &ocs_delta);
+    apply_rebase_delta_to_positions(scene.terrain_tile_origins_f32, &ocs_delta);
+    apply_rebase_delta_to_positions(scene.vehicle_origins_f32, &ocs_delta);
+    apply_rebase_delta_to_positions(scene.actor_origins_f32, &ocs_delta);
+    let ocs_origin = origin.to_ocs_origin();
+    if scene.instance_world_origins_f64.len() == scene.instance_matrices_f32.len() {
+        rebase_instance_matrices_from_world_f64(
+            &ocs_origin,
+            scene.instance_world_origins_f64,
+            scene.instance_matrices_f32,
+        );
+    } else {
+        apply_rebase_delta_to_matrices(scene.instance_matrices_f32, &ocs_delta);
     }
-
-    pub fn dist_xz(self, other: Self) -> f64 {
-        (self.x - other.x).hypot(self.z - other.z)
-    }
+    Some(delta)
 }
 
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-/// Altitude-driven continuous scale regime (surface → Kármán blend → orbital ECEF).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ScaleRegime {
-    LocalEnu,
-    StratosphereBlend,
-    OrbitalEcef,
+/// Atomically shift render-relative `f32` positions by `-delta.shift_m`.
+#[inline]
+pub fn apply_rebase_delta_to_positions(positions: &mut [[f32; 3]], delta: &OcsRebaseDelta64) {
+    OcsFloatingOrigin64::apply_rebase_to_render_positions(positions, delta);
 }
 
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-impl ScaleRegime {
-    pub fn from_altitude_m(alt_m: f64) -> Self {
-        if alt_m < 20_000.0 {
-            Self::LocalEnu
-        } else if alt_m <= 80_000.0 {
-            Self::StratosphereBlend
-        } else {
-            Self::OrbitalEcef
-        }
-    }
+/// Atomically shift near-field column-major `f32` instance matrix translations by `-delta.shift_m`.
+#[inline]
+pub fn apply_rebase_delta_to_matrices(
+    col_major_matrices: &mut [[[f32; 4]; 4]],
+    delta: &OcsRebaseDelta64,
+) {
+    OcsFloatingOrigin64::apply_rebase_to_instance_matrices(col_major_matrices, delta);
 }
 
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-/// Rebase delta emitted atomically when `FloatingOrigin` shifts, used to offset
-/// `prev_camera_view_proj` and `GpuJointMotorPair::prev_d` with zero TAA ghosting.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RebaseDelta {
-    pub old_anchor: WorldPos64,
-    pub new_anchor: WorldPos64,
-    pub shift: [f64; 3],
-}
-
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-#[derive(Clone, Copy, Debug, Default)]
-pub struct FloatingOrigin {
-    pub anchor: WorldPos64,
-    pub rebase_count: u64,
-}
-
-#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-impl FloatingOrigin {
-    pub fn new(initial: WorldPos64) -> Self {
-        Self {
-            anchor: Self::snap_to_grid(initial),
-            rebase_count: 0,
-        }
-    }
-
-    fn snap_to_grid(p: WorldPos64) -> WorldPos64 {
-        WorldPos64::new(
-            (p.x / ENU_ANCHOR_SNAP_M).round() * ENU_ANCHOR_SNAP_M,
-            0.0,
-            (p.z / ENU_ANCHOR_SNAP_M).round() * ENU_ANCHOR_SNAP_M,
-        )
-    }
-
-    /// Re-center anchor to nearest `128 m` grid multiple whenever observer drifts `> 500 m`.
-    pub fn recenter_if_needed(&mut self, observer: WorldPos64) -> Option<RebaseDelta> {
-        if observer.dist_xz(self.anchor) <= ENU_REBASE_THRESHOLD_M {
-            return None;
-        }
-        let old = self.anchor;
-        let new = Self::snap_to_grid(observer);
-        self.anchor = new;
-        self.rebase_count += 1;
-        Some(RebaseDelta {
-            old_anchor: old,
-            new_anchor: new,
-            shift: [new.x - old.x, new.y - old.y, new.z - old.z],
-        })
-    }
-
-    /// Single GPU-pack boundary: subtract `anchor` in `f64` before narrowing to `f32`.
-    pub fn to_render_f32(&self, pos: WorldPos64) -> [f32; 3] {
-        [
-            (pos.x - self.anchor.x) as f32,
-            (pos.y - self.anchor.y) as f32,
-            (pos.z - self.anchor.z) as f32,
-        ]
-    }
+/// Recompute `col[3].xyz` directly from authoritative `f64` world poses after a rebase.
+#[inline]
+pub fn rebase_instance_matrices_from_world_f64(
+    origin: &OcsFloatingOrigin64,
+    world_origins_m: &[[f64; 3]],
+    col_major_matrices: &mut [[[f32; 4]; 4]],
+) {
+    origin.rebase_instance_matrices_from_world_f64(world_origins_m, col_major_matrices);
 }

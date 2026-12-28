@@ -42,9 +42,10 @@ pub use state::{
     with_core_mut,
 };
 pub use terrain::{
-    catchment_height_at, catchment_normal_at, catchment_river_x,
-    catchment_slope_rad_at,
-    safe_walk_ground_height, sample_contact_plane, terrain_datum_at,
+    catchment_normal_at, catchment_river_x, catchment_slope_rad_at, clear_dem_heightfield,
+    register_dem_heightfield_f32, register_dem_heightfield_from_f32_bytes,
+    safe_walk_ground_height, sample_active_dem_height, sample_contact_plane, terrain_datum_at,
+    terrain_height_at,
 };
 #[cfg(target_arch = "wasm32")]
 pub use tick::tick;

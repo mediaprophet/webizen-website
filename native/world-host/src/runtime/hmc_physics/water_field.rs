@@ -1,6 +1,6 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::super::locomotion::{catchment_height_at, catchment_river_x};
+use super::super::locomotion::{terrain_height_at, catchment_river_x};
 use super::types::{
     ArtefactPhysicsSpec, COTTER_RIVER_WATERLINE_Y_M, WATER_SWIM_MIN_DEPTH_M, WATER_WADE_MIN_DEPTH_M,
 };
@@ -109,7 +109,7 @@ impl ZoneWaterField {
         let ground_y = if terrain_y.is_finite() {
             terrain_y
         } else {
-            catchment_height_at(x, z)
+            terrain_height_at(x, z)
         };
 
         // 1. Check explicit Q42EMF64 brick samples if present and covering (x, z).

@@ -8,7 +8,7 @@ use super::super::instances::{
 };
 use super::super::instruments::species::SpeciesCatalogEntry as InstrumentSpeciesEntry;
 use super::super::knowledge::QuinIndex;
-use super::super::locomotion::{catchment_height_at, catchment_normal_at, catchment_slope_rad_at};
+use super::super::locomotion::{terrain_height_at, catchment_normal_at, catchment_slope_rad_at};
 use super::super::play::CatchmentPlacementRef;
 use super::super::*;
 use super::rdf::{
@@ -88,7 +88,7 @@ pub(super) fn extract_catchment_placements(
         let tx = qindex_number(index, p_iri, "translationX").unwrap_or(0.0);
         let tz = qindex_number(index, p_iri, "translationZ").unwrap_or(0.0);
         let authored_y = qindex_number(index, p_iri, "translationY").unwrap_or(0.0);
-        let soil_y = catchment_height_at(tx, tz);
+        let soil_y = terrain_height_at(tx, tz);
         let ty = if soil_y.is_finite() { soil_y } else { authored_y };
         let rx = qindex_number(index, p_iri, "rotationX").unwrap_or(0.0);
         let ry = qindex_number(index, p_iri, "rotationY").unwrap_or(0.0);
@@ -173,7 +173,7 @@ pub(super) fn populate_scene_assets(
             .into_iter()
             .map(|p| {
                 if is_flora {
-                    snap_trunk_to_soil(&p, catchment_height_at(p.translation[0], p.translation[2]))
+                    snap_trunk_to_soil(&p, terrain_height_at(p.translation[0], p.translation[2]))
                 } else {
                     p
                 }

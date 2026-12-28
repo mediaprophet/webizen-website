@@ -1,8 +1,8 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::character::{AnatomyXRayMode, CameraPerspective, ExplorerCharacter};
 use super::super::ocs_frames::{select_regime_with_hysteresis, ScaleRegime};
-use super::terrain::{active_walk_bounds_and_height, catchment_height_at, safe_walk_ground_height};
+use super::terrain::{active_walk_bounds_and_height, safe_walk_ground_height, terrain_height_at};
 use super::types::{
     wrap_yaw_pi, ExplorerPosture, MovementMode, CREEK_WATER_LEVEL_M, EYE_HEIGHT_M,
     FIRST_PERSON_WALK_ZOOM, JUMP_IMPULSE_MPS, LOOK_SENSITIVITY, PITCH_LIMIT_FIRST_PERSON,
@@ -57,7 +57,7 @@ impl Default for LocomotionCore {
 
 impl LocomotionCore {
     pub fn new() -> Self {
-        let ground = safe_walk_ground_height(-22.0, 28.0, catchment_height_at(-22.0, 28.0));
+        let ground = safe_walk_ground_height(-22.0, 28.0, terrain_height_at(-22.0, 28.0));
         let mut character = ExplorerCharacter::default();
         character.set_perspective(CameraPerspective::FirstPerson);
         Self {

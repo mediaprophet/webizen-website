@@ -306,7 +306,7 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     }
 
     let fallback_catchment = |x: f64, z: f64| -> (f64, f64, [f32; 2]) {
-        let ground_y = super::super::locomotion::catchment_height_at(x, z);
+        let ground_y = super::super::locomotion::terrain_height_at(x, z);
         if z.abs() <= 295.0 {
             let rx = super::super::locomotion::catchment_river_x(z);
             let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);

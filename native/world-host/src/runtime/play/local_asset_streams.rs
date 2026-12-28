@@ -63,7 +63,7 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
         let side = if idx % 2 == 0 { -1.0 } else { 1.0 };
         let lat = if idx % 4 == 1 { 0.8 * side } else { 4.2 * side };
         let bx = rx + lat;
-        let by = super::super::locomotion::catchment_height_at(bx, z).max(0.08);
+        let by = super::super::locomotion::terrain_height_at(bx, z).max(0.08);
         let sc = 0.72 + ((idx * 37) % 10) as f64 * 0.065;
         let q = quat_yaw_pitch_roll(yaw + (idx as f64) * 0.55, 0.0, 0.0);
         boulder_pl.push(super::super::instances::Placement {
@@ -75,7 +75,7 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
 
         if idx % 3 == 0 {
             let cx = rx - side * 3.8;
-            let cy = super::super::locomotion::catchment_height_at(cx, z).max(0.14);
+            let cy = super::super::locomotion::terrain_height_at(cx, z).max(0.14);
             let q_bar = quat_yaw_pitch_roll(yaw, 0.0, 0.0);
             cobble_pl.push(super::super::instances::Placement {
                 id: format!("creek-cobble-bar-{idx}"),

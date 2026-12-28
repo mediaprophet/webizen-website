@@ -108,12 +108,13 @@ fn creek_wading_and_sprint_scale_walk_velocity() {
 fn walk_explore_conforms_to_terrain_and_supports_hop() {
     let mut core = LocomotionCore::new();
     core.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 0.15, [-22.0, 5.49, 28.0]);
+    let start_ground = terrain_height_at(core.pos[0], core.pos[2]);
     let start_eye = core.eye_y;
-    assert!((start_eye - (4.4909216892549235 + EYE_HEIGHT_M)).abs() < 1e-5);
+    assert!((start_eye - (start_ground + EYE_HEIGHT_M)).abs() < 1e-5);
     core.trigger_hop();
     assert!(!core.grounded);
     core.step(0.05, false);
-    assert!(core.pos[1] > 4.4909, "hop should lift feet off ground");
+    assert!(core.pos[1] > start_ground, "hop should lift feet off ground");
     for _ in 0..40 {
         core.step(0.05, false);
     }

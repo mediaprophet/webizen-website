@@ -1,0 +1,41 @@
+%YAML 1.2
+---
+"@context":
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  qfmt: "https://ns.civics.au/qualiadb/formats#"
+  geo: "http://www.opengis.net/ont/geosparql#"
+  dct: "http://purl.org/dc/terms/"
+"@id": "urn:qualia:datum:cotter-reserve:v1"
+"@type":
+  - "HypermediaAssetManifest"
+  - "geo:SpatialReferenceSystem"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+id: "cotter-reserve-datum"
+title: "Cotter Reserve / Cotter-Murrumbidgee Confluence Authoritative Datum"
+version: "1.0.0"
+dct:creator: "Timothy Charles Holborn"
+dct:license: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+srid_epsg: 7844
+srid_name: "GDA2020"
+wgs84_epsg: 4326
+epoch_year: 2020.0
+vertical_datum_epsg: 5711
+vertical_datum_name: "AHD"
+geoid_model: "AusGeoid2020"
+lat_deg: -35.325045
+lon_deg: 148.951647
+elevation_ahd_m: 480.12
+origin_wgs84: [-35.325045, 148.951647, 480.12]
+elevation_source: "data/ewm/datasets/cotter-gis/terrarium_z14/14_14970_9912.png"
+elevation_method: "bilinear_terrarium_z14_sample"
+attribution: "ACTmapi Open Data / Geoscience Australia DEM via Mapzen Terrain Tiles (CC BY 4.0)"
+multi_scale_layers:
+  - "L0Continuum"
+  - "L1RigidArticulatedPgaXpbd"
+  - "L2SoftBodyFluid"
+  - "L3MolecularChemical"
+  - "L4CellularBiological"
+  - "L5EcologicalGeomorphic"
+  - "L6QuantumPhysics"

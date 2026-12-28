@@ -63,6 +63,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "alloc-no-stdlib"
+version = "2.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cc7bb162ec39d46ab1ca8c77bf72e890535becd1751bb45f64c597edb4c8c6b3"
+
+[[package]]
+name = "alloc-stdlib"
+version = "0.2.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e76a019e91224d279006ff972f1e984179a6e9feb050adba6ce8274aef23195"
+dependencies = [
+ "alloc-no-stdlib",
+]
+
+[[package]]
 name = "allocator-api2"
 version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -80,12 +95,12 @@ dependencies = [
 [[package]]
 name = "anvil-core"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=10a0d68b6da66c6caa2eb1c4bc107f11034bf67c#10a0d68b6da66c6caa2eb1c4bc107f11034bf67c"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=821d20ff1488c4f57267ead34d43538389fd009c#821d20ff1488c4f57267ead34d43538389fd009c"
 
 [[package]]
 name = "anvil-gpu"
 version = "0.1.0"
-source = "git+https://github.com/mediaprophet/anvil.git?rev=10a0d68b6da66c6caa2eb1c4bc107f11034bf67c#10a0d68b6da66c6caa2eb1c4bc107f11034bf67c"
+source = "git+https://github.com/mediaprophet/anvil.git?rev=821d20ff1488c4f57267ead34d43538389fd009c#821d20ff1488c4f57267ead34d43538389fd009c"
 dependencies = [
  "anvil-core",
 ]
@@ -419,6 +434,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
+name = "basisu"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fa6599689dacf7411a7b8529925ab952ead3fa57a1566dc06fc17f85bbe7c65d"
+dependencies = [
+ "portable-atomic",
+ "ruzstd 0.9.1",
+]
+
+[[package]]
 name = "bit-set"
 version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -551,6 +576,16 @@ dependencies = [
  "tracing",
  "untrusted",
  "x25519-dalek 2.0.1",
+]
+
+[[package]]
+name = "brotli-decompressor"
+version = "4.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a334ef7c9e23abf0ce748e8cd309037da93e606ad52eb372e4ce327a0dcfbdfd"
+dependencies = [
+ "alloc-no-stdlib",
+ "alloc-stdlib",
 ]
 
 [[package]]
@@ -1186,7 +1221,7 @@ dependencies = [
 
 [[package]]
 name = "etalon"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -1201,7 +1236,7 @@ dependencies = [
  "hashbrown 0.17.2",
  "js-sys",
  "log",
- "naga",
+ "prism",
  "profiling",
  "raw-window-handle",
  "smallvec",
@@ -1213,7 +1248,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-agent"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "anvil-core",
  "anvil-gpu",
@@ -1228,7 +1263,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-core"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -1243,16 +1278,16 @@ dependencies = [
  "etalon-core-deps-wasm",
  "etalon-core-deps-windows",
  "etalon-hal",
- "etalon-naga-bridge",
+ "etalon-prism-bridge",
  "etalon-sync",
  "etalon-types",
  "hashbrown 0.17.2",
  "indexmap",
  "log",
  "macro_rules_attribute",
- "naga",
- "naga-types",
  "num-traits",
+ "prism",
+ "prism-types",
  "profiling",
  "raw-window-handle",
  "rustc-hash",
@@ -1264,42 +1299,42 @@ dependencies = [
 
 [[package]]
 name = "etalon-core-deps-apple"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-emscripten"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-linux-android-bsd"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-wasm"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-core-deps-windows"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "etalon-hal",
 ]
 
 [[package]]
 name = "etalon-diagnostics"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "ciborium",
@@ -1312,7 +1347,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-hal"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -1323,7 +1358,7 @@ dependencies = [
  "bytemuck",
  "cfg-if",
  "cfg_aliases",
- "etalon-naga-bridge",
+ "etalon-prism-bridge",
  "etalon-sync",
  "etalon-types",
  "glow",
@@ -1335,8 +1370,6 @@ dependencies = [
  "libc",
  "libloading",
  "log",
- "naga",
- "naga-types",
  "ndk-sys",
  "objc2",
  "objc2-core-foundation",
@@ -1345,6 +1378,8 @@ dependencies = [
  "objc2-metal",
  "objc2-quartz-core",
  "ordered-float",
+ "prism",
+ "prism-types",
  "profiling",
  "range-alloc",
  "raw-window-handle",
@@ -1363,7 +1398,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-inference"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -1382,15 +1417,15 @@ dependencies = [
 
 [[package]]
 name = "etalon-inference-contract"
-version = "0.0.2"
+version = "0.0.3"
 
 [[package]]
 name = "etalon-inference-kernel"
-version = "0.0.2"
+version = "0.0.3"
 
 [[package]]
 name = "etalon-inference-lab"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "ciborium",
  "etalon-diagnostics",
@@ -1405,7 +1440,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-model"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "etalon-inference-kernel",
@@ -1415,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-model-io"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "memmap2",
  "sha2 0.10.9",
@@ -1423,16 +1458,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "etalon-naga-bridge"
-version = "0.0.2"
-dependencies = [
- "etalon-types",
- "naga",
-]
-
-[[package]]
 name = "etalon-nquin"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -1441,18 +1468,30 @@ dependencies = [
 ]
 
 [[package]]
-name = "etalon-render"
-version = "0.0.2"
+name = "etalon-prism-bridge"
+version = "0.0.3"
 dependencies = [
+ "etalon-types",
+ "prism",
+]
+
+[[package]]
+name = "etalon-render"
+version = "0.0.3"
+dependencies = [
+ "basisu",
  "bytemuck",
  "etalon",
  "etalon-types",
  "etalon-wasm",
+ "etalon-wgsl-forge",
  "flate2",
  "js-sys",
  "log",
- "naga",
+ "prism",
+ "ruzstd 0.9.1",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "wasm-bindgen",
  "zstd",
@@ -1460,7 +1499,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-resources"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "anvil-core",
  "anvil-gpu",
@@ -1469,15 +1508,15 @@ dependencies = [
 
 [[package]]
 name = "etalon-sense-core"
-version = "0.0.2"
+version = "0.0.3"
 
 [[package]]
 name = "etalon-signal"
-version = "0.0.2"
+version = "0.0.3"
 
 [[package]]
 name = "etalon-sim"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "etalon-render",
@@ -1487,7 +1526,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-sync"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "cfg-if",
  "lock_api",
@@ -1499,7 +1538,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-tensor"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -1512,14 +1551,14 @@ dependencies = [
 
 [[package]]
 name = "etalon-types"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
  "js-sys",
  "log",
  "macro_rules_attribute",
- "naga-types",
+ "prism-types",
  "raw-window-handle",
  "serde",
  "static_assertions",
@@ -1528,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-vibe"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "etalon-nquin",
  "etalon-resources",
@@ -1540,7 +1579,7 @@ dependencies = [
 
 [[package]]
 name = "etalon-wasm"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "bytemuck",
  "etalon",
@@ -1551,8 +1590,9 @@ dependencies = [
 
 [[package]]
 name = "etalon-wgsl-forge"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
+ "anvil-gpu",
  "blake3",
  "bytemuck",
  "etalon",
@@ -1562,8 +1602,8 @@ dependencies = [
  "half",
  "hashbrown 0.17.2",
  "log",
- "naga",
  "pollster",
+ "prism",
  "serde",
  "serde_json",
  "tempfile",
@@ -2466,6 +2506,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "laz"
+version = "0.14.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0dccd63a9175618371557b3e92b61ab4e7cffb459d8d2d32ec4e39feaddc61b2"
+dependencies = [
+ "byteorder",
+ "num-traits",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2518,6 +2568,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
 dependencies = [
  "scopeguard",
+]
+
+[[package]]
+name = "locus-geospatial-codecs"
+version = "0.1.0"
+dependencies = [
+ "brotli-decompressor",
+ "crc32fast",
+ "flate2",
+ "laz",
+ "ruzstd 0.7.3",
+ "serde",
 ]
 
 [[package]]
@@ -2661,41 +2723,6 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
-]
-
-[[package]]
-name = "naga"
-version = "0.0.2"
-dependencies = [
- "arrayvec",
- "bit-set",
- "bitflags 2.13.2",
- "cfg-if",
- "cfg_aliases",
- "codespan-reporting",
- "half",
- "hashbrown 0.17.2",
- "indexmap",
- "libm",
- "log",
- "naga-types",
- "num-traits",
- "once_cell",
- "rustc-hash",
- "spirv",
- "thiserror 2.0.21",
- "unicode-ident",
-]
-
-[[package]]
-name = "naga-types"
-version = "0.0.2"
-dependencies = [
- "bytemuck",
- "hashbrown 0.17.2",
- "indexmap",
- "rustc-hash",
- "serde",
 ]
 
 [[package]]
@@ -3202,6 +3229,41 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
 
 [[package]]
+name = "prism"
+version = "0.0.3"
+dependencies = [
+ "arrayvec",
+ "bit-set",
+ "bitflags 2.13.2",
+ "cfg-if",
+ "cfg_aliases",
+ "codespan-reporting",
+ "half",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "libm",
+ "log",
+ "num-traits",
+ "once_cell",
+ "prism-types",
+ "rustc-hash",
+ "spirv",
+ "thiserror 2.0.21",
+ "unicode-ident",
+]
+
+[[package]]
+name = "prism-types"
+version = "0.0.3"
+dependencies = [
+ "bytemuck",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "rustc-hash",
+ "serde",
+]
+
+[[package]]
 name = "proc-macro-crate"
 version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3267,6 +3329,7 @@ dependencies = [
  "atoi",
  "axum",
  "base64 0.23.1",
+ "basisu",
  "blake3",
  "boringtun",
  "bytemuck",
@@ -3328,12 +3391,12 @@ dependencies = [
  "mikktspace",
  "minicbor",
  "mp4",
- "naga",
  "num_cpus",
  "oxiri",
  "pbkdf2",
  "png",
  "pollster",
+ "prism",
  "qualia-audio",
  "qualia-cooperative-core",
  "qualia-inference-kernel",
@@ -3351,6 +3414,7 @@ dependencies = [
  "rtrb",
  "rustls",
  "rustls-pki-types",
+ "ruzstd 0.9.1",
  "serde",
  "serde-wasm-bindgen",
  "serde_bytes",
@@ -3359,6 +3423,7 @@ dependencies = [
  "sha1 0.11.0",
  "sha2 0.11.3",
  "sha3 0.12.0",
+ "subtle",
  "sysinfo",
  "tempfile",
  "tokio",
@@ -3376,6 +3441,16 @@ dependencies = [
  "x25519-dalek 3.0.0",
  "zeroize",
  "zstd",
+]
+
+[[package]]
+name = "qualia-geospatial"
+version = "0.0.41"
+dependencies = [
+ "bytemuck",
+ "qualia-core-db",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3797,6 +3872,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
+name = "ruzstd"
+version = "0.7.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fad02996bfc73da3e301efe90b1837be9ed8f4a462b6ed410aa35d00381de89f"
+
+[[package]]
+name = "ruzstd"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5"
+
+[[package]]
 name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3876,9 +3963,9 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -3907,18 +3994,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4249,6 +4336,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755"
 dependencies = [
  "winapi-util",
+]
+
+[[package]]
+name = "terrain-erosion-solvers"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -4822,12 +4917,15 @@ name = "webizen-data-pack-builder"
 version = "0.1.0"
 dependencies = [
  "ciborium",
+ "locus-geospatial-codecs",
  "png",
  "qualia-core-db",
+ "qualia-geospatial",
  "reqwest",
  "rustls",
  "serde_json",
  "sha2 0.10.9",
+ "terrain-erosion-solvers",
 ]
 
 [[package]]

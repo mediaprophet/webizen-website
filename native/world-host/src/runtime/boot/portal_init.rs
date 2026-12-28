@@ -435,7 +435,7 @@ pub(super) fn upload_graph_markers_and_water(
             }
             let z = z_i as f64;
             let rx = super::super::locomotion::catchment_river_x(z);
-            if super::super::locomotion::catchment_height_at(rx, z) as f32 > water_y + 0.02 {
+            if super::super::locomotion::terrain_height_at(rx, z) as f32 > water_y + 0.02 {
                 occlusion_samples += 1;
             }
         }

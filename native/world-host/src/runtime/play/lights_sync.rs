@@ -105,7 +105,7 @@ pub(super) fn sync_dynamic_scene_lights(w: &mut World, rig: &VehicleRig, vehicle
     }
 
     if env_scale > 0.0 {
-        let camp_gy = super::super::locomotion::catchment_height_at(-16.5, 22.0) as f32;
+        let camp_gy = super::super::locomotion::terrain_height_at(-16.5, 22.0) as f32;
         push_light(
             [-16.5, camp_gy + 1.35, 22.0],
             12.0,
@@ -115,7 +115,7 @@ pub(super) fn sync_dynamic_scene_lights(w: &mut World, rig: &VehicleRig, vehicle
             0.0,
         );
         for (px, pz) in [(44.0_f64, 138.0_f64), (52.0, 152.0), (60.0, 144.0)] {
-            let gy = super::super::locomotion::catchment_height_at(px, pz) as f32;
+            let gy = super::super::locomotion::terrain_height_at(px, pz) as f32;
             push_light(
                 [px as f32, gy + 3.4, pz as f32],
                 18.0,

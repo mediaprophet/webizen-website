@@ -3,7 +3,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use crate::runtime::locomotion::{
-    catchment_height_at, ExplorerPosture, LocomotionCore, MovementMode, EYE_HEIGHT_M,
+    terrain_height_at, ExplorerPosture, LocomotionCore, MovementMode, EYE_HEIGHT_M,
     SIT_EYE_HEIGHT_M,
 };
 use crate::runtime::ocs_frames::ScaleRegime;
@@ -325,7 +325,7 @@ impl SpaceTaxiSession {
 }
 
 pub fn taxi_park_y() -> f64 {
-    catchment_height_at(TAXI_PARK_X, TAXI_PARK_Z)
+    terrain_height_at(TAXI_PARK_X, TAXI_PARK_Z)
 }
 
 pub fn cabin_eye() -> [f64; 3] {

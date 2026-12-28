@@ -49,7 +49,7 @@ pub(in super::super) fn install_atlas_drawer() -> Result<(), JsValue> {
     for (label, lat, lon, zm) in [
         ("Australia", -27.2, 134.8, 4.35),
         ("Canberra & ACT", -35.308, 149.06, 11.2),
-        ("Cotter Camp", -35.3247, 148.9445, 15.6),
+        ("Cotter Camp", crate::runtime::ocs_frames::COTTER_DATUM_LAT_DEG, crate::runtime::ocs_frames::COTTER_DATUM_LON_DEG, 15.6),
         ("Alps & Omeo 1834", -36.75, 148.10, 8.6),
         ("Melbourne", -37.815, 144.964, 12.6),
         ("Sydney", -33.868, 151.209, 12.4),

@@ -1,0 +1,34 @@
+%YAML 1.2
+---
+"@context":
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  poiesis: "https://ns.civics.au/qualia-poiesis/biosphere-techne#"
+  dct: "http://purl.org/dc/terms/"
+"@id": "urn:qualia:config:cotter-vehicle-offsets:v1"
+"@type":
+  - "HypermediaAssetManifest"
+  - "poiesis:RigOriginOffsets"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+id: "cotter-vehicle-offsets"
+title: "Declarative Pre-SOTA-11 Vehicle Mesh Origin Offsets"
+version: "1.0.0"
+dct:creator: "Timothy Charles Holborn"
+dct:license: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+datum_ref: "/data/ewm/cartridges/cotter-datum.q42.yaml"
+vehicles:
+  passat-b7:
+    origin_offset_m: [-25.5, 4.490922, 29.3]
+    origin_yaw_rad: -0.12
+  vintage-windup-camper:
+    origin_offset_m: [-21.0, 4.490922, 28.0]
+    origin_yaw_rad: 0.0
+multi_scale_layers:
+  - "L0Continuum"
+  - "L1RigidArticulatedPgaXpbd"
+  - "L2SoftBodyFluid"
+  - "L3MolecularChemical"
+  - "L4CellularBiological"
+  - "L5EcologicalGeomorphic"
+  - "L6QuantumPhysics"

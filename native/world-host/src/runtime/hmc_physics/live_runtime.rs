@@ -1,7 +1,7 @@
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::instances::Placement;
-use super::super::locomotion::catchment_height_at;
+use super::super::locomotion::terrain_height_at;
 use super::actuation::evaluate_zone_vibe;
 use super::geometry::{compute_afloat_placement, local_xz_in_obb};
 use super::live_seed::LiveHmcPhysicsRuntime;
@@ -119,7 +119,7 @@ pub fn resolve_walker_obb_and_deck(
     let gy = if ground_y.is_finite() {
         ground_y
     } else {
-        catchment_height_at(pos_xz[0], pos_xz[1])
+        terrain_height_at(pos_xz[0], pos_xz[1])
     };
     let rad = if radius_m.is_finite() && radius_m > 0.05 {
         radius_m
@@ -211,7 +211,7 @@ pub fn step_pontoon_and_sway(time_s: f64, wind_mps: f32) -> PhysicsTickDelta {
             wind,
             player_opt,
             DEFAULT_EXPLORER_MASS_KG,
-            catchment_height_at,
+            terrain_height_at,
         );
 
         let mut pontoon_waterline_y = COTTER_RIVER_WATERLINE_Y_M;

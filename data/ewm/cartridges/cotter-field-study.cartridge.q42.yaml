@@ -25,7 +25,8 @@ multi_scale_layers:
   - "L4CellularBiological"
   - "L5EcologicalGeomorphic"
   - "L6QuantumPhysics"
-origin_wgs84: [-35.29, 149.07, 541.0]
+datum_ref: "/data/ewm/cartridges/cotter-datum.q42.yaml"
+origin_wgs84: [-35.325045, 148.951647, 480.12]
 q42_volumes:
   - id: "species-catalog"
     url: "/data/ewm/species-catalog.q42"

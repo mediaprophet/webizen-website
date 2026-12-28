@@ -125,7 +125,7 @@ pub(crate) fn live_ground_at(
     let fallback_h = if let Some(h) = super::super::sample_active_terrain_height(x, z) {
         h
     } else if x.abs() <= 300.0 && z.abs() <= 300.0 {
-        super::super::locomotion::catchment_height_at(x, z)
+        super::super::locomotion::terrain_height_at(x, z)
     } else {
         corridor_height_at(x, z)
     };

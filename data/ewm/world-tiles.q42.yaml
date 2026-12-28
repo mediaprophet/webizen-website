@@ -19,10 +19,10 @@ schema: "webizen.world-tile-index/v1"
 version: "1.0.0"
 title: "Woodland Field Studio, Cotter Valley & Stromlo Open-World Tile Grid"
 anchor_wgs84:
-  lat: -35.326
-  lon: 148.95
-  alt_m: 445.0
-  label: "Cotter & Woodland ENU Anchor (EPSG:4326)"
+  lat: -35.325045
+  lon: 148.951647
+  alt_m: 480.12
+  label: "Cotter Reserve & Confluence Anchor (GDA2020 EPSG:7844 / WGS84 / AHD EPSG:5711)"
 tile_size_m: 1000.0
 load_radius_m: 1600
 evict_radius_m: 2400

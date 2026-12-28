@@ -4,9 +4,7 @@
 
 use super::clock::BitemporalEarthClock;
 use super::earth_strata::{FourStratumEarthEvaluator, FourStratumSample};
-#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
-use super::floating_origin::ScaleRegime;
-use super::floating_origin::{FloatingOrigin, WorldPos64};
+use super::floating_origin::{FloatingOrigin, ScaleRegime, WorldPos64};
 use super::m64_decoder::decode_m64_height_and_hydrology;
 use super::m64_types::{DecodedM64StrataGrid, DEFAULT_NATURAL_REGOLITH_SHEAR_KPA};
 use super::zones::SpatialZoneRegistry;
@@ -46,10 +44,7 @@ impl Default for PlenumWorld {
 
 impl PlenumWorld {
     pub fn new(initial_origin: WorldPos64) -> Self {
-        #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
         let floating_origin = FloatingOrigin::new(initial_origin, ScaleRegime::LocalEnu);
-        #[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
-        let floating_origin = FloatingOrigin::new(initial_origin);
 
         Self {
             floating_origin,
