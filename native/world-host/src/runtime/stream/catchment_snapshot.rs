@@ -179,12 +179,11 @@ pub(super) fn schedule_base_and_space_camp(
     desired: &mut Vec<selection::DesiredAsset>,
     meta_map: &mut BTreeMap<String, StreamAssetMeta>,
 ) -> Vec<selection::DesiredAsset> {
-    let stage_terrain_or_first_woodland = !snap.has_catchment || !rt.has_any_species_mounted;
+    let defer_uncached_until_terrain = !snap.has_catchment;
     let mut optional_exhibits = Vec::new();
     let mut all_base_candidates = snap.selection_ids.clone();
     for entry in &snap.catalog_entries {
-        if stage_terrain_or_first_woodland && !is_sha_cached(&entry.sha256, &rt.admitted_receipts)
-        {
+        if defer_uncached_until_terrain && !is_sha_cached(&entry.sha256, &rt.admitted_receipts) {
             rt.deferred_fetch_remaining = true;
             continue;
         }
@@ -198,8 +197,7 @@ pub(super) fn schedule_base_and_space_camp(
     let filtered_base = filter_base_ids_for_catchment(&all_base_candidates);
     for id in &filtered_base {
         if let Some(entry) = snap.catalog_entries.iter().find(|e| e.scene_id == *id) {
-            if stage_terrain_or_first_woodland
-                && !is_sha_cached(&entry.sha256, &rt.admitted_receipts)
+            if defer_uncached_until_terrain && !is_sha_cached(&entry.sha256, &rt.admitted_receipts)
             {
                 rt.deferred_fetch_remaining = true;
                 continue;
@@ -251,8 +249,7 @@ pub(super) fn schedule_base_and_space_camp(
             {
                 continue;
             }
-            if stage_terrain_or_first_woodland
-                && !is_sha_cached(&asset.sha256, &rt.admitted_receipts)
+            if defer_uncached_until_terrain && !is_sha_cached(&asset.sha256, &rt.admitted_receipts)
             {
                 rt.deferred_fetch_remaining = true;
                 continue;

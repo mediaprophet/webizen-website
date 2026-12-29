@@ -20,7 +20,10 @@ struct AnatomyPeelRuntime {
     applied_to_portal: bool,
     portal_cutaway_opacity: f32,
     hook_installed: bool,
+    xray_slot_mounted: bool,
+    xray_fetch_inflight: bool,
     cached_hero_placements: Vec<super::super::instances::Placement>,
+    cached_explorer_placements: Vec<(String, Vec<super::super::instances::Placement>)>,
 }
 
 impl Default for AnatomyPeelRuntime {
@@ -32,7 +35,10 @@ impl Default for AnatomyPeelRuntime {
             applied_to_portal: false,
             portal_cutaway_opacity: 1.0,
             hook_installed: false,
+            xray_slot_mounted: false,
+            xray_fetch_inflight: false,
             cached_hero_placements: Vec::new(),
+            cached_explorer_placements: Vec::new(),
         }
     }
 }
@@ -50,39 +56,150 @@ fn default_four_pathology_regimes() -> Vec<PathologyRegime> {
     ]
 }
 
+const LOCAL_ANATOMY_XRAY_SLOT: &str = "homo-sapiens-anatomy-xray";
+const LOCAL_ANATOMY_XRAY_URL: &str = "/intenteco/homo-sapiens/dist/lods/homo-sapiens-anatomy-xray.10d";
+
+pub(super) fn is_anatomy_xray_slot_mounted() -> bool {
+    ANATOMY_PEEL.with(|p| p.borrow().xray_slot_mounted)
+}
+
+/// Frame the anatomy mount from its anterior (face/sternum/ribcage) side in `ObserveOrbit`
+/// so `WalkExplore` does not overwrite zoom/yaw or spin the mesh back around.
+#[cfg(target_arch = "wasm32")]
+fn frame_anterior_anatomy_camera(w: &mut World, target_pos: [f64; 3], target_yaw: f64, scale_h: f64) {
+    super::super::locomotion::with_core_mut(|core| {
+        core.mode = MovementMode::ObserveOrbit;
+        core.walk_goal = None;
+        core.clear_inputs();
+    });
+    super::super::ui::sync_mode_ui(
+        MovementMode::ObserveOrbit,
+        super::super::locomotion::rhizosphere_xray_active(),
+    );
+    // Anterior local +Z maps to world (+sin(target_yaw), +cos(target_yaw)); orbit camera sits at target + d*(+sin(cam_yaw), +cos(cam_yaw)).
+    let cam_yaw = (target_yaw as f32 + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+        - std::f32::consts::PI;
+    w.goal.target = [target_pos[0] as f32, (target_pos[1] + 0.92 * scale_h) as f32, target_pos[2] as f32];
+    w.goal.yaw = cam_yaw;
+    w.goal.pitch = 0.06;
+    w.goal.zoom = 3.6;
+    w.camera = w.goal.clone();
+    let _ = super::super::set_camera(w);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn spawn_verified_anatomy_xray_mount(state: &Shared, target_pos: [f64; 3], target_yaw: f64, scale_h: f64) {
+    let should_fetch = ANATOMY_PEEL.with(|p| {
+        let mut st = p.borrow_mut();
+        if st.xray_slot_mounted || st.xray_fetch_inflight { false } else { st.xray_fetch_inflight = true; true }
+    });
+    if !should_fetch { return; }
+    let Some(expected_sha) = super::super::federation::resolve_in_repo_manifest_digest(
+        LOCAL_ANATOMY_XRAY_SLOT, LOCAL_ANATOMY_XRAY_URL,
+    ) else {
+        ANATOMY_PEEL.with(|p| p.borrow_mut().xray_fetch_inflight = false);
+        text("native-world-status", "Anatomy X-Ray rejected: missing pinned VerifiedSha256 digest.");
+        return;
+    };
+    let s = state.clone();
+    wasm_bindgen_futures::spawn_local(async move {
+        let res = super::super::bytes(LOCAL_ANATOMY_XRAY_URL, 16 * 1024 * 1024).await;
+        ANATOMY_PEEL.with(|p| p.borrow_mut().xray_fetch_inflight = false);
+        let Ok(bytes) = res else { return; };
+        let actual = crate::runtime::verified_digest::VerifiedSha256::compute(&bytes);
+        if actual != expected_sha || bytes.len() < 64 || &bytes[0..4] != b"10d\0" { return; }
+        let still_peeled = ANATOMY_PEEL.with(|p| { let st = p.borrow(); !st.is_botanical && st.peel_depth_01 < 0.85 });
+        if !still_peeled { return; }
+        if let Ok(mut w) = s.try_borrow_mut() {
+            let _ = w.portal.add_asset_slot(LOCAL_ANATOMY_XRAY_SLOT, &bytes, [0.92, 0.96, 1.0, 1.0], 0);
+            let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
+            let _ = w.portal.set_slot_instances(
+                LOCAL_ANATOMY_XRAY_SLOT,
+                vec![qualia_core_db::render::portal::slot_residency::SlotTransform {
+                    translation: [target_pos[0] as f32, target_pos[1] as f32, target_pos[2] as f32],
+                    rotation: [rot[0] as f32, rot[1] as f32, rot[2] as f32, rot[3] as f32],
+                    scale: [scale_h as f32, scale_h as f32, scale_h as f32],
+                }],
+            );
+            ANATOMY_PEEL.with(|p| p.borrow_mut().xray_slot_mounted = true);
+            frame_anterior_anatomy_camera(&mut w, target_pos, target_yaw, scale_h);
+            let (scale_u8, peel, is_bot) = ANATOMY_PEEL.with(|p| { let st = p.borrow(); (st.scale_level, st.peel_depth_01, st.is_botanical) });
+            let all_layers = canonical_peelable_layers(is_bot);
+            let visible = filter_peeled_layers(&all_layers, AnatomyScaleLevel::from_u8(scale_u8), peel);
+            text(
+                "native-world-status",
+                &format!(
+                    "Anatomy Peel active: Scale L{scale_u8} ({:.0}%) — {}/{} layers verified (ShEx/N3/SHACL).",
+                    peel * 100.0, visible.len(), all_layers.len()
+                ),
+            );
+            let (rig, anim_s) = PLAY_BRIDGE.with(|b| { let br = b.borrow(); (br.vehicle.clone(), br.wildlife_clock_s) });
+            let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
+            flush_resident_instances(&mut w);
+        }
+        let _ = publish_anatomy_peel_telemetry(EXPLORER_TIM_SUBJECT_ID, true);
+    });
+}
+
 /// Apply active 5-scale peel depth directly to `QualiaPortal` cutaway shader & scene layer visibility.
 #[cfg(target_arch = "wasm32")]
 fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is_botanical: bool) -> (bool, f32) {
     let peel = peel_depth_01.clamp(0.0, 1.0);
-    let cutaway_opacity = if peel < 0.99 {
-        (0.20 + 0.72 * peel).clamp(0.20, 0.96)
-    } else {
-        1.0
-    };
+    let active = peel < 0.99;
+    let cutaway_opacity = if active { (0.20 + 0.72 * peel).clamp(0.20, 0.96) } else { 1.0 };
     w.portal.set_ground_cutaway_opacity(cutaway_opacity);
-    w.portal.set_tensor_projection_enabled(peel < 0.99 || super::super::locomotion::rhizosphere_xray_active());
-    html_class(peel < 0.99, "anatomy-xray");
+    w.portal.set_tensor_projection_enabled(active || super::super::locomotion::rhizosphere_xray_active());
+    super::super::locomotion::set_anatomy_xray(w, active);
+    html_class(active, "anatomy-xray");
 
-    // Cache outer integument placements before hiding at `peel < 0.85` and restore when `>= 0.85` (`MINOR #3`).
+    let all_layers = canonical_peelable_layers(is_botanical);
+    let visible = filter_peeled_layers(&all_layers, AnatomyScaleLevel::from_u8(scale_u8), peel);
+    if active {
+        text(
+            "native-world-status",
+            &format!(
+                "Anatomy Peel active: Scale L{scale_u8} ({:.0}%) — {}/{} layers verified (ShEx/N3/SHACL).",
+                peel * 100.0, visible.len(), all_layers.len()
+            ),
+        );
+    } else {
+        text("native-world-status", "Anatomy Peel off: surface view restored.");
+    }
+
+    // Cache outer integument & Explorer placements before hiding at `peel < 0.85` and restore when `>= 0.85`.
     let hide_outer_integument = !is_botanical && peel < 0.85 && scale_u8 >= 2;
     let mut dirty = false;
+    let mut saved_exp = Vec::new();
     for asset in &mut w.scene.assets {
-        if asset.id != "humancentrichealth-adult-male-hero" {
-            continue;
-        }
-        if hide_outer_integument && !asset.placements.is_empty() {
-            ANATOMY_PEEL.with(|p| {
-                p.borrow_mut().cached_hero_placements = asset.placements.clone();
-            });
-            asset.placements.clear();
-            dirty = true;
-        } else if !hide_outer_integument && asset.placements.is_empty() {
-            let restored = ANATOMY_PEEL.with(|p| p.borrow().cached_hero_placements.clone());
-            if !restored.is_empty() {
-                asset.placements = restored;
+        if asset.id == "humancentrichealth-adult-male-hero" {
+            if hide_outer_integument && !asset.placements.is_empty() {
+                ANATOMY_PEEL.with(|p| p.borrow_mut().cached_hero_placements = asset.placements.clone());
+                asset.placements.clear();
+                dirty = true;
+            } else if !hide_outer_integument && asset.placements.is_empty() {
+                let restored = ANATOMY_PEEL.with(|p| p.borrow().cached_hero_placements.clone());
+                if !restored.is_empty() { asset.placements = restored; dirty = true; }
+            }
+        } else if asset.id == "player-explorer-male" || asset.id == "player-explorer-female" {
+            if hide_outer_integument && !asset.placements.is_empty() {
+                saved_exp.push((asset.id.clone(), std::mem::take(&mut asset.placements)));
                 dirty = true;
             }
         }
+    }
+    if !saved_exp.is_empty() {
+        ANATOMY_PEEL.with(|p| p.borrow_mut().cached_explorer_placements = saved_exp);
+    }
+    if !hide_outer_integument {
+        let restore_exp = ANATOMY_PEEL.with(|p| std::mem::take(&mut p.borrow_mut().cached_explorer_placements));
+        for (id, placements) in restore_exp {
+            if let Some(asset) = w.scene.assets.iter_mut().find(|a| a.id == id) {
+                asset.placements = placements;
+                dirty = true;
+            }
+        }
+        w.portal.remove_asset_slot(LOCAL_ANATOMY_XRAY_SLOT);
+        ANATOMY_PEEL.with(|p| p.borrow_mut().xray_slot_mounted = false);
     }
     if dirty {
         flush_resident_instances(w);
@@ -91,9 +208,9 @@ fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is
 }
 
 pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> serde_json::Value {
-    let (scale_u8, peel_depth, is_bot, applied_to_portal, portal_cutaway_opacity) = ANATOMY_PEEL.with(|p| {
+    let (scale_u8, peel_depth, is_bot, applied_to_portal, portal_cutaway_opacity, xray_mesh_mounted) = ANATOMY_PEEL.with(|p| {
         let st = p.borrow();
-        (st.scale_level, st.peel_depth_01, st.is_botanical, st.applied_to_portal, st.portal_cutaway_opacity)
+        (st.scale_level, st.peel_depth_01, st.is_botanical, st.applied_to_portal, st.portal_cutaway_opacity, st.xray_slot_mounted)
     });
     let scale = AnatomyScaleLevel::from_u8(scale_u8);
     let all_layers = canonical_peelable_layers(is_bot);
@@ -107,6 +224,7 @@ pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> 
         "peel_depth_01": peel_depth,
         "applied_to_portal": applied_to_portal,
         "portal_cutaway_opacity": portal_cutaway_opacity,
+        "xray_mesh_mounted": xray_mesh_mounted,
         "total_layers": all_layers.len(),
         "visible_layer_count": visible.len(),
         "visible_layers": visible,
@@ -160,6 +278,10 @@ pub(super) fn ensure_anatomy_peel_window_hook(state: &Shared) {
                 st.applied_to_portal = applied;
                 st.portal_cutaway_opacity = opacity;
             });
+            if !is_bot && peel_01 < 0.85 && scale_u8 >= 2 {
+                let (tim_pos, tim_yaw, scale_h, _) = resolve_explorer_tim_pose();
+                spawn_verified_anatomy_xray_mount(&world_rc, tim_pos, tim_yaw, scale_h);
+            }
             let subject = if is_bot { "eucalyptus-camaldulensis" } else { EXPLORER_TIM_SUBJECT_ID };
             let val = publish_anatomy_peel_telemetry(subject, peel_01 < 0.99);
             if let Ok(mut w) = world_rc.try_borrow_mut() {
@@ -323,11 +445,14 @@ pub(super) fn apply_subject_aware_anatomy(
             if is_tim {
                 let (tim_pos, tim_yaw, scale_h, is_driving) = resolve_explorer_tim_pose();
                 if !is_driving {
-                    if current_mode() == MovementMode::WalkExplore && !super::super::locomotion::third_person_active() {
-                        super::super::locomotion::set_perspective(&mut w, true);
+                    #[cfg(target_arch = "wasm32")]
+                    frame_anterior_anatomy_camera(&mut w, tim_pos, tim_yaw, scale_h);
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        w.goal.target = [tim_pos[0] as f32, (tim_pos[1] + 0.92 * scale_h) as f32, tim_pos[2] as f32];
+                        w.goal.pitch = 0.06;
+                        w.goal.zoom = 3.6;
                     }
-                    w.goal.target = [tim_pos[0] as f32, (tim_pos[1] + 1.05) as f32, tim_pos[2] as f32];
-                    w.goal.zoom = w.goal.zoom.clamp(2.2, 3.6);
                 }
                 request_humancentrichealth_anatomy_stream(state, &w, &organ, tim_pos, tim_yaw, scale_h);
             } else {

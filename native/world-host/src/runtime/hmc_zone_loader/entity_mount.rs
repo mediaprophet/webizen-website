@@ -284,7 +284,7 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
         let raw_slug = id.strip_prefix("cg-kit-").unwrap_or(id);
         let _ = verify_hmc_bundle_bytes_live(
             raw_slug,
-            b"QBDL\x01\x00\x01\x00",
+            &pkg.header_bytes,
             pkg.transferred_bytes as u64,
             pkg.total_bundle_bytes,
             "same-origin",
@@ -359,7 +359,7 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
     );
     let _ = verify_hmc_bundle_bytes_live(
         zone_id,
-        b"QBDL\x01\x00\x01\x00",
+        &pkg.header_bytes,
         pkg.transferred_bytes as u64,
         pkg.total_bundle_bytes,
         "same-origin",

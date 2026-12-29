@@ -60,6 +60,11 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
         br.local_river_habitat_attempted = true;
     });
 
+    let sample_bed_y = |x: f64, z: f64| -> f64 {
+        super::super::sample_active_terrain_height(x, z)
+            .filter(|h| h.is_finite())
+            .unwrap_or_else(|| super::super::locomotion::terrain_height_at(x, z))
+    };
     let mut boulder_pl = Vec::new();
     let mut cobble_pl = Vec::new();
     let mut riffle_pl = Vec::new();
@@ -74,8 +79,9 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
         let side = if idx % 2 == 0 { -1.0 } else { 1.0 };
         let lat = if idx % 4 == 1 { 0.8 * side } else { 4.2 * side };
         let bx = rx + lat;
-        let by = super::super::locomotion::terrain_height_at(bx, z).max(0.08);
         let sc = 0.72 + ((idx * 37) % 10) as f64 * 0.065;
+        let boulder_sink_m = (0.24 * sc).clamp(0.18, 0.32);
+        let by = sample_bed_y(bx, z) - boulder_sink_m;
         let q = quat_yaw_pitch_roll(yaw + (idx as f64) * 0.55, 0.0, 0.0);
         boulder_pl.push(super::super::instances::Placement {
             id: format!("creek-boulder-{idx}"),
@@ -86,7 +92,7 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
 
         if idx % 3 == 0 {
             let cx = rx - side * 3.8;
-            let cy = super::super::locomotion::terrain_height_at(cx, z).max(0.14);
+            let cy = sample_bed_y(cx, z) - 0.18;
             let q_bar = quat_yaw_pitch_roll(yaw, 0.0, 0.0);
             cobble_pl.push(super::super::instances::Placement {
                 id: format!("creek-cobble-bar-{idx}"),
@@ -96,10 +102,11 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
             });
         }
         if idx % 2 == 1 {
+            let ry = sample_bed_y(rx, z) - 0.22;
             let q_rif = quat_yaw_pitch_roll(yaw, 0.0, 0.0);
             riffle_pl.push(super::super::instances::Placement {
                 id: format!("creek-riffle-{idx}"),
-                translation: [rx, 0.22, z],
+                translation: [rx, ry, z],
                 rotation: q_rif,
                 scale: [0.95, 0.95, 0.95],
             });
@@ -110,28 +117,31 @@ pub(super) fn request_local_river_habitat_stream(state: &Shared, w: &World) {
         (
             BOULDER_ID,
             "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
+            [0.24_f32, 0.23, 0.22, 1.0],
             boulder_pl,
         ),
         (
             COBBLE_ID,
             "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-river-cobbles-55f04457b8bc.10d",
+            [0.30_f32, 0.28, 0.26, 1.0],
             cobble_pl,
         ),
         (
             RIFFLE_ID,
             "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-ironstone-rock-da6b489d4315.10d",
+            [0.22_f32, 0.19, 0.17, 1.0],
             riffle_pl,
         ),
     ];
     let mut assets = Vec::with_capacity(specs.len());
-    for (id, url, placements) in specs {
+    for (id, url, colour, placements) in specs {
         let Some(verified_sha) = resolve_verified_local_sha(w, id, url) else {
             continue;
         };
         assets.push(Asset {
             id: id.to_string(),
             url: url.to_string(),
-            colour: [1.0, 1.0, 1.0, 1.0],
+            colour,
             sha256: verified_sha.to_hex(),
             placements,
         });
@@ -220,8 +230,8 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
 
     let (jayco_x, jayco_z, camper_ground_y) = PLAY_BRIDGE.with(|b| {
         let br = b.borrow();
-        let x = -20.6_f64;
-        let z = 27.2_f64;
+        let x = -14.6_f64;
+        let z = 27.6_f64;
         let y = live_ground_at(x, z, br.drive_region.as_deref()) + 0.06;
         (x, z, y)
     });
@@ -354,11 +364,16 @@ pub(super) fn resolve_explorer_tim_pose() -> ([f64; 3], f64, f64, bool) {
             )
         } else {
             let (stand_x, stand_z) = if region.is_some() {
+                let fwd_x = -br.vehicle.yaw.sin();
+                let fwd_z = -br.vehicle.yaw.cos();
                 let right_x = br.vehicle.yaw.cos();
                 let right_z = -br.vehicle.yaw.sin();
-                (br.vehicle.x + right_x * 1.85, br.vehicle.z + right_z * 1.85)
+                (
+                    br.vehicle.x + right_x * 4.2 - fwd_x * 2.8,
+                    br.vehicle.z + right_z * 4.2 - fwd_z * 2.8,
+                )
             } else {
-                (-17.85, 28.45)
+                (-17.85, 22.8)
             };
             let gy = live_ground_at(stand_x, stand_z, region);
             ([stand_x, gy, stand_z], br.player_explorer.facing_yaw, scale_h, false)

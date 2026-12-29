@@ -136,7 +136,7 @@ pub(super) async fn build_tick_plan(
         super::super::proximity_scheduler::species_horizon_m(&activity.policy, activity.phase)
             .min(tier_horizon_cap_m);
     let max_fetches = if !snap.has_catchment {
-        0
+        if rt.is_software_fallback { 0 } else { 4 }
     } else if rt.is_software_fallback || is_low_tier {
         6
     } else if !rt.initial_uploaded {
@@ -187,9 +187,10 @@ pub(super) async fn build_tick_plan(
     let fast_vehicle_motion = activity.phase
         == super::super::proximity_scheduler::ActivityPhase::Moving
         && activity.speed_mps > 6.9;
+    let cold_species_cap = if rt.is_software_fallback { 0 } else { 4 };
     let mut scheduled_species_count: usize = 0;
     for (_rank_score, dist_m, sp) in ranked_species {
-        if !snap.has_catchment {
+        if !snap.has_catchment && scheduled_species_count >= cold_species_cap {
             rt.deferred_fetch_remaining = true;
             break;
         }
@@ -345,7 +346,6 @@ pub(super) async fn build_tick_plan(
             || opt.id.starts_with("field-studio-operator-laptop")
             || opt.id.starts_with("field-studio-operator-awning");
         let bypass_fetch_cap = snap.has_catchment
-            && rt.has_any_species_mounted
             && is_rig_or_camp
             && !rt.is_software_fallback;
         let already_res = rt.ledger.get(&opt.id).is_some();

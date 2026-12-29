@@ -1,4 +1,5 @@
 %YAML 1.2
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 ---
 "@context":
   "@vocab": "https://ns.civics.au/qualiadb/core#"
@@ -38,7 +39,7 @@ hmc_bundles: []
 assets:
   - id: "earth"
     url: "/intenteco/celestial-earth/dist/celestial-earth.10d"
-    sha256: "1f3d2c826d3e3125d443e90ce17a7ec66e3790ed3df7da3181df002b23e98823"
+    sha256: "fccfd4098b9390842b234b9aa2a3fd37ae3023a0a0d58f86e7353ad939771f34"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:earth"
     mesh_id: "celestial-earth"
@@ -46,10 +47,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:earth:wgs84"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 2378368
+    bytes: 366016
   - id: "earth-atmosphere"
     url: "/intenteco/celestial-earth/dist/variants/celestial-earth-atmosphere.10d"
-    sha256: "e97fef44e63f886d51a3c80447a46b75dc603c1b074392d32066605691956b3b"
+    sha256: "cc29e755af6067aa856214c3bfbcfcb2721fba9d306c5fab50b53d4785fbd036"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:earth"
     mesh_id: "celestial-earth-atmosphere"
@@ -57,10 +58,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:earth:wgs84"
     authored_radius: 1.016
     scale_from_node_radius: true
-    bytes: 1314560
+    bytes: 112448
   - id: "moon"
     url: "/intenteco/celestial-moon/dist/celestial-moon.10d"
-    sha256: "54ebf5f7a8f9b29fdc8e104015b0e79cd35ec0729079bd6075092f4ca15027ca"
+    sha256: "a912267cd14b0bb0351dab98d0203142fcd0ee94f95144f31db66ce607f6f1ac"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:moon"
     mesh_id: "celestial-moon"
@@ -68,10 +69,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:moon:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 2378368
+    bytes: 366016
   - id: "sun"
     url: "/intenteco/celestial-sun/dist/celestial-sun.10d"
-    sha256: "728df3d1bc3cd1dde880846e36c405f5885a6ade964afb07d62022d59037ca13"
+    sha256: "8d03a7015aa4d104cdcc05c66cee5a429108ffd684fa9cc0ae71d20e9a79e8a0"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:sun"
     mesh_id: "celestial-sun"
@@ -79,10 +80,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:sun:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 2378368
+    bytes: 366016
   - id: "starman-roadster"
     url: "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.10d"
-    sha256: "22e78d770e5801d38115a04707359feed8847403f77b299c28d4282e45ef124e"
+    sha256: "9c909f3c846e98d3d89d7ca492fcb0d9a37a5dc1bb5a08fba61edba556c06d3e"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:starman-roadster"
     mesh_id: "starman-roadster-exhibit"
@@ -90,7 +91,7 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:sol:starman-roadster"
     authored_radius: 1.0
     scale_from_node_radius: false
-    bytes: 741696
+    bytes: 120448
   - id: "venus"
     url: "/intenteco/celestial-venus/dist/celestial-venus.10d"
     sha256: "c6af2f928d15474faca7abc7d9434fab072910e30fa7790b578c4bd050932cd0"

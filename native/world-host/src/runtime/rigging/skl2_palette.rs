@@ -133,6 +133,22 @@ pub fn pack_bone_palette_rgba32f(
     Ok(texels)
 }
 
+/// Match `joint_id` against canonical 28-joint `SKL2_REST_JOINTS` (`webizen-kinematics`) so
+/// humanoids keep true anatomical rest offsets (`legs -Y`, `arms ±X`, `spine +Y`) instead of
+/// stacking every bone straight along `+Y`. Non-humanoid chains fall back to `(0, bone_length_m, 0)`.
+fn anatomical_rest_local(joint_id: u64, bone_length_m: f32) -> [f64; 3] {
+    for spec in webizen_kinematics::character::SKL2_REST_JOINTS {
+        if q_hash(spec.name) == joint_id {
+            return [
+                f64::from(spec.rest_local_m[0]),
+                f64::from(spec.rest_local_m[1]),
+                f64::from(spec.rest_local_m[2]),
+            ];
+        }
+    }
+    [0.0, f64::from(bone_length_m.max(0.05)), 0.0]
+}
+
 #[derive(Clone, Debug)]
 pub struct Skl2ActorSlotRecord {
     pub actor_id: String,
@@ -140,6 +156,7 @@ pub struct Skl2ActorSlotRecord {
     pub joint_offset: u16,
     pub joint_count: u16,
     pub payload: SkeletalSectionPayload,
+    pub rest_local: Vec<[f64; 3]>,
     pub rest_world: Vec<Motor>,
     pub inv_bind: Vec<Motor>,
     pub elapsed_s: f64,
@@ -229,6 +246,14 @@ impl Skl2GpuPaletteRegistry {
         self.motors.fill(GpuSkinMotor32::identity());
     }
 
+    /// Returns the anatomical `rest_world` motors for a registered actor (if present).
+    pub fn actor_rest_world(&self, actor_id: &str) -> Option<&[Motor]> {
+        self.actors
+            .iter()
+            .find(|a| a.actor_id == actor_id)
+            .map(|a| a.rest_world.as_slice())
+    }
+
     /// Registers a validated `SKL2` actor into a contiguous slice of the shared GPU palette.
     pub fn register_actor(
         &mut self,
@@ -248,10 +273,13 @@ impl Skl2GpuPaletteRegistry {
                 self.plan.joint_capacity
             ));
         }
+        let mut rest_local = Vec::with_capacity(jc);
         let mut rest_world = vec![Motor::identity(); jc];
         let mut inv_bind = vec![Motor::identity(); jc];
         for (i, j) in payload.joints.iter().enumerate() {
-            let local = Motor::from_translation(0.0, f64::from(j.bone_length_m.max(0.05)), 0.0);
+            let loc_xyz = anatomical_rest_local(j.joint_id, j.bone_length_m);
+            rest_local.push(loc_xyz);
+            let local = Motor::from_translation(loc_xyz[0], loc_xyz[1], loc_xyz[2]);
             rest_world[i] = if j.parent_index != SKL2_NONE_INDEX && usize::from(j.parent_index) < i {
                 rest_world[usize::from(j.parent_index)].mul(&local).normalize()
             } else {
@@ -267,6 +295,7 @@ impl Skl2GpuPaletteRegistry {
             joint_offset: offset,
             joint_count: jc as u16,
             payload,
+            rest_local,
             rest_world,
             inv_bind,
             elapsed_s: 0.0,
@@ -284,19 +313,24 @@ impl Skl2GpuPaletteRegistry {
             actor.elapsed_s += step_dt;
             let jc = actor.payload.joints.len();
             let mut world = vec![Motor::identity(); jc];
+            let at_rest = actor.elapsed_s <= 0.0;
             for (i, j) in actor.payload.joints.iter().enumerate() {
-                let len_m = f64::from(j.bone_length_m.max(0.05));
-                let lim = f64::from(j.swing_twist.swing_z_rad.clamp(0.08, 0.95));
-                let freq = match KinematicSolverRegime::from_u8(j.solver_regime)
-                    .unwrap_or(KinematicSolverRegime::ArticulatedRigidBodyDca)
-                {
-                    KinematicSolverRegime::CosseratRodContinuum => 2.6,
-                    _ => 1.85,
+                let loc_xyz = actor.rest_local[i];
+                let local = if at_rest {
+                    Motor::from_translation(loc_xyz[0], loc_xyz[1], loc_xyz[2])
+                } else {
+                    let lim = f64::from(j.swing_twist.swing_z_rad.clamp(0.08, 0.95));
+                    let freq = match KinematicSolverRegime::from_u8(j.solver_regime)
+                        .unwrap_or(KinematicSolverRegime::ArticulatedRigidBodyDca)
+                    {
+                        KinematicSolverRegime::CosseratRodContinuum => 2.6,
+                        _ => 1.85,
+                    };
+                    let theta = (actor.elapsed_s * freq + actor.phase_seed + (i as f64) * 0.24).sin()
+                        * (lim * 0.35);
+                    let (s, c) = (0.5 * theta).sin_cos();
+                    Motor::from_rotation_translation([c, 0.0, 0.0, s], loc_xyz)
                 };
-                let theta = (actor.elapsed_s * freq + actor.phase_seed + (i as f64) * 0.24).sin()
-                    * (lim * 0.35);
-                let (s, c) = (0.5 * theta).sin_cos();
-                let local = Motor::from_rotation_translation([c, 0.0, 0.0, s], [0.0, len_m, 0.0]);
                 world[i] = if j.parent_index != SKL2_NONE_INDEX && usize::from(j.parent_index) < i {
                     world[usize::from(j.parent_index)].mul(&local).normalize()
                 } else {

@@ -53,6 +53,16 @@ pub fn active_walk_zoom() -> f32 {
     read_mirror().walk_zoom
 }
 
+pub fn set_walk_pitch_override(w: &mut super::super::World, pitch_rad: f32) {
+    ENGINE.with(|e| {
+        let mut core = e.borrow_mut();
+        core.pitch = pitch_rad.clamp(-1.2, 1.2);
+        w.camera.pitch = core.pitch;
+        w.goal.pitch = core.pitch;
+        sync_mirror(&core);
+    });
+}
+
 /// Place the on-foot explorer at an exact world coordinate (e.g. beside the car door on exit).
 pub fn place_walker_at(w: &mut super::super::World, x: f64, y: f64, z: f64, yaw: f32, third_person: bool) {
     let safe_y = safe_walk_ground_height(x, z, y);

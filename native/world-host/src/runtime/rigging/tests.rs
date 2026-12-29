@@ -220,3 +220,76 @@ fn vehicle_exit_resets_all_overridden_joints_including_head_and_pelvis_before_lo
         head_after.euler_rad
     );
 }
+
+#[test]
+fn humanoid_skl2_rest_pose_uses_anatomical_offsets_and_identity_skin_at_rest() {
+    use qualia_core_db::container_10d::skeletal_section::{
+        KinematicSolverRegime, SkeletalSectionPayload, Skl2JointDescriptorV2,
+        SwingTwistConeLimits, SKL2_NONE_INDEX,
+    };
+    use qualia_core_db::q_hash;
+    use webizen_kinematics::character::SKL2_REST_JOINTS;
+
+    let limits = SwingTwistConeLimits::symmetric(0.55, 0.30);
+    let joints: Vec<_> = SKL2_REST_JOINTS
+        .iter()
+        .map(|spec| {
+            let parent = if spec.parent_index < 0 {
+                SKL2_NONE_INDEX
+            } else {
+                spec.parent_index as u16
+            };
+            Skl2JointDescriptorV2::new(
+                q_hash(spec.name),
+                parent,
+                limits,
+                KinematicSolverRegime::ArticulatedRigidBodyDca,
+                260.0,
+                0.34,
+                spec.bone_length_m,
+                1.2,
+                0,
+                1,
+                240,
+            )
+        })
+        .collect();
+    let payload = SkeletalSectionPayload::new(joints);
+    let mut reg = Skl2GpuPaletteRegistry::default();
+    let offset = reg
+        .register_actor("player-explorer-male", "homo-sapiens", payload)
+        .expect("register humanoid SKL2");
+    let rest = reg
+        .actor_rest_world("player-explorer-male")
+        .expect("rest_world present");
+
+    let pelvis_y = rest[joint::PELVIS_ROOT].transform_point([0.0, 0.0, 0.0])[1];
+    let head_y = rest[joint::HEAD].transform_point([0.0, 0.0, 0.0])[1];
+    let toe_l_y = rest[joint::TOE_L].transform_point([0.0, 0.0, 0.0])[1];
+    let toe_r_y = rest[joint::TOE_R].transform_point([0.0, 0.0, 0.0])[1];
+    assert!(
+        (pelvis_y - 0.92).abs() < 0.02,
+        "expected pelvis_root near 0.92 m, got {pelvis_y}"
+    );
+    assert!(
+        (1.50..=1.85).contains(&head_y),
+        "expected anatomical head height in 1.50..=1.85 m (no vertical stretch), got {head_y}"
+    );
+    assert!(
+        toe_l_y.abs() < 0.06 && toe_r_y.abs() < 0.06,
+        "expected toes near ground y=0.0, got L={toe_l_y} R={toe_r_y}"
+    );
+
+    // Stepping dt_s = 0.0 (exact rest pose) must emit identity skinning motors with zero Y stretch.
+    let updated = reg.step_all(0.0);
+    assert_eq!(updated, SKL2_REST_JOINTS.len());
+    for i in 0..SKL2_REST_JOINTS.len() {
+        let m = reg.motors()[usize::from(offset) + i];
+        assert!(
+            (m.r[0] - 1.0).abs() < 1e-4 && m.d.iter().all(|v| v.abs() < 1e-4),
+            "joint {i} must stay identity at rest, got r={:?} d={:?}",
+            m.r,
+            m.d
+        );
+    }
+}

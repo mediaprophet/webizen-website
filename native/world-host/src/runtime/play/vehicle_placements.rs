@@ -185,7 +185,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     };
 
     // Preserve exact parked unhitched trailer pose (never teleporting to 7.6 m when driving nearby).
-    let (mut jayco_x, mut jayco_z) = (rig.trailer.x, rig.trailer.z);
+    let (mut jayco_x, mut jayco_z, mut jayco_yaw) = (rig.trailer.x, rig.trailer.z, rig.trailer.yaw);
     if !rig.trailer.hitch_attached
         && !rig.active
         && (-34.0..=-14.0).contains(&rig.x)
@@ -195,13 +195,15 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     {
         jayco_x = -14.6;
         jayco_z = 27.6;
+        // Drawbar is authored at local +Z and rendered with yaw + PI; FRAC_PI_2 points it west (-X) toward the Passat B7.
+        jayco_yaw = std::f64::consts::FRAC_PI_2;
     }
 
     let camper_fallback_y = rig.trailer.y - super::super::vehicle::JAYCO_WHEEL_RADIUS_M;
     let (camper_plane_y, camper_pitch, camper_roll) = sample_footprint_plane(
         jayco_x,
         jayco_z,
-        rig.trailer.yaw,
+        jayco_yaw,
         1.55,
         0.88,
         camper_fallback_y,
@@ -221,7 +223,16 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
     let mut changed = false;
     for asset in &mut w.scene.assets {
         if asset.id.starts_with("car-passat-b7--") {
-            if hide_car_for_cockpit || active_era_ready {
+            let occludes_cockpit = hide_car_for_cockpit
+                && matches!(
+                    asset.id.as_str(),
+                    "car-passat-b7--glass"
+                        | "car-passat-b7--roofbox"
+                        | "car-passat-b7--roofbox-base"
+                        | "car-passat-b7--chrome"
+                        | "car-passat-b7--trim"
+                );
+            if occludes_cockpit || active_era_ready {
                 if !asset.placements.is_empty() {
                     asset.placements.clear();
                     changed = true;
@@ -265,8 +276,9 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                 }
             } else {
                 let t = [jayco_x, camper_ground_y + hitch_jack_lift, jayco_z];
+                // Match baked_mesh_placement_3d (which adds +PI internally): local +Z drawbar maps to world (-sin(yaw), -cos(yaw)).
                 let q = quat_yaw_pitch_roll(
-                    rig.trailer.yaw + std::f64::consts::PI,
+                    jayco_yaw + std::f64::consts::PI,
                     camper_pitch + hitch_drawbar_pitch,
                     camper_roll,
                 );
@@ -302,11 +314,11 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     camper_origin_offset,
                     camper_origin_yaw,
                     [
-                        rig.trailer.x,
+                        jayco_x,
                         camper_ground_y + y_offset + hitch_jack_lift,
-                        rig.trailer.z,
+                        jayco_z,
                     ],
-                    rig.trailer.yaw,
+                    jayco_yaw,
                     camper_pitch + hitch_drawbar_pitch,
                     camper_roll,
                     [1.0, 1.0, 1.0],
@@ -327,7 +339,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     camper_origin_offset,
                     camper_origin_yaw,
                     [jayco_x, camper_ground_y - 0.48, jayco_z],
-                    rig.trailer.yaw,
+                    jayco_yaw,
                     camper_pitch,
                     camper_roll,
                     [1.0, 1.0, 1.0],

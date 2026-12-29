@@ -114,6 +114,8 @@ pub(super) fn ensure_parked_trailer_clearance(rig: &mut VehicleRig) {
         if rig.trailer.x < -24.0 || (rig.trailer.x - rig.x).hypot(rig.trailer.z - rig.z) < 7.2 {
             rig.trailer.x = -14.6;
             rig.trailer.z = 27.6;
+            // Drawbar is authored at local +Z and rendered with yaw + PI; FRAC_PI_2 points it west (-X) toward the Passat B7.
+            rig.trailer.yaw = std::f64::consts::FRAC_PI_2;
             return;
         }
     }

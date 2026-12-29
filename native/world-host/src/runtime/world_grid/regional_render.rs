@@ -212,7 +212,13 @@ pub(crate) fn reground_cotter_world_and_caches(
     }
     for asset in &mut w.scene.assets {
         if !is_ground_rooted_asset(&asset.id, &asset.url) { continue; }
-        for p in &mut asset.placements { p.translation[1] = ground_at(p.translation[0], p.translation[2]); }
+        let id_l = asset.id.to_ascii_lowercase();
+        let sink_m = if id_l.contains("boulder") || id_l.contains("cobble") || id_l.contains("ironstone") || id_l.contains("rock") {
+            0.26
+        } else {
+            0.0
+        };
+        for p in &mut asset.placements { p.translation[1] = ground_at(p.translation[0], p.translation[2]) - sink_m; }
     }
 }
 
@@ -248,9 +254,9 @@ pub(crate) fn remount_cotter_outer_splatted_on_world(w: &mut World) -> Option<El
     let base_offset_y = origin_y - target_y;
     let span = (max_xz[0] - min_xz[0]).max(max_xz[1] - min_xz[1]);
     let hyd = solve_dem_hydrology_from_grid(&comp, nx, nz, min_xz, span, 1.45, base_offset_y);
-    let bundle = build_splatted_terrain_bundle(&comp, nx, nz, min_xz, max_xz, 81, base_offset_y, true, hyd.as_ref()).ok()?;
+    let bundle = build_splatted_terrain_bundle(&comp, nx, nz, min_xz, max_xz, 161, base_offset_y, true, hyd.as_ref()).ok()?;
     let _ = w.portal.upload_splatted_terrain(
-        &bundle.mesh, &to_portal_terrain_material_config(0.24), &build_procedural_8layer_terrain_textures(64),
+        &bundle.mesh, &to_portal_terrain_material_config(0.24), &build_procedural_8layer_terrain_textures(128),
         &bundle.splat_8ch, bundle.splat_dim,
     );
     Some(profile)
@@ -271,7 +277,7 @@ pub(crate) fn mount_cotter_outer_splatted_terrain(
     if let Some(ref g) = cotter_hyd {
         crate::runtime::hmc_physics::set_active_dem_hydrology(Some(Arc::new(g.clone())));
     }
-    let Ok(bundle) = build_splatted_terrain_bundle(&comp, nx, nz, min_xz, max_xz, 81, base_offset_y, true, cotter_hyd.as_ref()) else { return; };
+    let Ok(bundle) = build_splatted_terrain_bundle(&comp, nx, nz, min_xz, max_xz, 161, base_offset_y, true, cotter_hyd.as_ref()) else { return; };
     let outer_scatter = build_biome_scatter_slot_mesh(&bundle.scattered, 70.0);
 
     if let Ok(mut w) = state.try_borrow_mut() {
@@ -300,7 +306,7 @@ pub(crate) fn mount_cotter_outer_splatted_terrain(
         };
         let _ = w.portal.upload_splatted_terrain(
             &bundle.mesh, &to_portal_terrain_material_config(0.24),
-            &build_procedural_8layer_terrain_textures(64), &bundle.splat_8ch, bundle.splat_dim,
+            &build_procedural_8layer_terrain_textures(128), &bundle.splat_8ch, bundle.splat_dim,
         );
         let gap = measure_scene_ground_gap_m(w);
         let existing_pmtiles = ACTIVE_GEO_CDLOD.with(|c| c.borrow().curved_vector_vertices.len());
@@ -380,7 +386,7 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
     }
     let Ok(bundle) = build_splatted_terrain_bundle(
         &heights, pack.dem_grid_side, pack.dem_grid_side, [-half, -half], [half, half],
-        65, profile.min_m, false, hyd_grid.as_ref(),
+        129, profile.min_m, false, hyd_grid.as_ref(),
     ) else { return; };
     let water_level_rel = (water_level_ahd - profile.min_m).max(0.0);
     let water_geom = hyd_grid.as_ref().and_then(|g| build_regional_water_surface_geometry(g, profile.min_m));
@@ -405,7 +411,7 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
         w.portal.clear_biome_grass();
         let _ = w.portal.upload_splatted_terrain(
             &bundle.mesh, &to_portal_terrain_material_config(water_level_rel),
-            &build_procedural_8layer_terrain_textures(64), &bundle.splat_8ch, bundle.splat_dim,
+            &build_procedural_8layer_terrain_textures(128), &bundle.splat_8ch, bundle.splat_dim,
         );
         if let Some(ov) = overlay_mesh { let _ = w.portal.add_mesh_slot(REGIONAL_PMTILES_SLOT_ID, ov); }
         else { w.portal.remove_asset_slot(REGIONAL_PMTILES_SLOT_ID); }
@@ -420,9 +426,9 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
         if wet_frac < 0.92 {
             let grass_cfg = qualia_core_db::render::gpu::GrassScatterConfig {
                 water_level_y: water_level_rel, water_margin_y: 0.35, min_normal_y: 0.80,
-                cell_size_m: 1.8, min_height_m: 0.18, max_height_m: 0.46, density_threshold: 0.34,
-                max_blades_per_cell: 4.0, min_half_width_m: 0.02, max_half_width_m: 0.035,
-                min_lean: 0.22, max_lean: 0.52, root_sink_m: 0.015,
+                cell_size_m: 1.8, min_height_m: 0.14, max_height_m: 0.40, density_threshold: 0.46,
+                max_blades_per_cell: 6.0, min_half_width_m: 0.011, max_half_width_m: 0.022,
+                min_lean: 0.25, max_lean: 0.60, root_sink_m: 0.020,
             };
             let live_wind = crate::runtime::ethology::current_biome_wind_uniform();
             if w.portal

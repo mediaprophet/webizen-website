@@ -374,7 +374,7 @@ fn spawn_verified_rhizosphere_fetch(
             Ok(buf) => {
                 if let Ok(mut w) = world_rc.try_borrow_mut() {
                     let slot_id = format!("rhizosphere-{slug}");
-                    let _ = w.portal.add_asset_slot(&slot_id, &rhizo_bytes, [0.58, 0.44, 0.31, 1.0], 0);
+                    let _ = w.portal.add_asset_slot(&slot_id, &rhizo_bytes, [0.78, 0.56, 0.34, 1.0], 0);
                     let _ = w.portal.set_slot_instances(
                         &slot_id,
                         vec![qualia_core_db::render::portal::slot_residency::SlotTransform {
@@ -382,6 +382,8 @@ fn spawn_verified_rhizosphere_fetch(
                         }],
                     );
                     if let Some(ref eb) = emf_bytes { let _ = w.portal.load_emf(eb); }
+                    super::rhizosphere_cutaway::set_rhizosphere_surface_cutaway(&mut w, true);
+                    super::rhizosphere_cutaway::frame_rhizosphere_camera(&mut w, world_pos, &rhizo_bytes);
                 }
                 publish_rhizosphere_telemetry(RhizosphereTelemetrySnapshot::from_resident(slug, ground_opacity, &buf));
             }
@@ -398,6 +400,7 @@ pub(crate) fn mount_or_fail_rhizosphere_async(
         if let Ok(mut w) = world_rc.try_borrow_mut() {
             w.portal.remove_asset_slot(&format!("rhizosphere-{}", entry.slug));
             w.portal.set_ground_cutaway_opacity(1.0);
+            super::rhizosphere_cutaway::set_rhizosphere_surface_cutaway(&mut w, false);
         }
         publish_rhizosphere_telemetry(RhizosphereTelemetrySnapshot::inactive(entry.slug));
         return;
@@ -440,7 +443,10 @@ pub(crate) fn ensure_rhizosphere_window_hooks(world_rc: &crate::runtime::Shared)
         if let Ok(mut w) = w_set.try_borrow_mut() {
             crate::runtime::locomotion::set_rhizosphere_xray(&mut w, active);
             w.portal.set_ground_cutaway_opacity(lens.ground_opacity);
-            if !active { w.portal.remove_asset_slot(&format!("rhizosphere-{slug}")); }
+            if !active {
+                w.portal.remove_asset_slot(&format!("rhizosphere-{slug}"));
+                super::rhizosphere_cutaway::set_rhizosphere_surface_cutaway(&mut w, false);
+            }
         }
         if !active {
             let snap = RhizosphereTelemetrySnapshot::inactive(slug);
@@ -468,13 +474,15 @@ pub(crate) fn ensure_rhizosphere_window_hooks(world_rc: &crate::runtime::Shared)
                 publish_rhizosphere_telemetry(snap.clone());
                 return snap_to_js(&snap);
             };
-            if let Ok(mut w) = w_mnt.try_borrow_mut() {
+            let mount_pos = if let Ok(mut w) = w_mnt.try_borrow_mut() {
                 crate::runtime::locomotion::set_rhizosphere_xray(&mut w, true);
                 w.portal.set_ground_cutaway_opacity(RHIZOSPHERE_CUTAWAY_OPACITY);
-            }
+                super::rhizosphere_cutaway::set_rhizosphere_surface_cutaway(&mut w, true);
+                super::rhizosphere_cutaway::resolve_rhizosphere_mount_pos(&w)
+            } else { [0.0; 3] };
             spawn_verified_rhizosphere_fetch(
                 w_mnt.clone(), slug, rhizo_js.as_string().unwrap_or_default(), verified_sha,
-                emf_js.as_string().filter(|s| !s.is_empty()), None, RHIZOSPHERE_CUTAWAY_OPACITY, [0.0; 3],
+                emf_js.as_string().filter(|s| !s.is_empty()), None, RHIZOSPHERE_CUTAWAY_OPACITY, mount_pos,
             );
             JsValue::TRUE
         },

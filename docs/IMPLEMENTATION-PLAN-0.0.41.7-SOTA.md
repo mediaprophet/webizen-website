@@ -939,3 +939,13 @@ Use this table to authorize execution wave-by-wave (or combine Wave 0 + Wave 1):
 | `SOTA-11` | 5B | Local (Track B) | G5b (first) | `pro` | `eco-intent`, `poiesis`, `synth` | `.10d` binary realism verifier + 4-view turntables | Automated + `HG-4` |
 | `SOTA-13B` | 5B | Local (Track B) | G5b (second) | `flash` (batch) + `pro` (coord) | `eco-intent`, `poiesis`, `synth`, `webizen-website` | `synth upgrade-assets` + `verify_corpus_hmc.py` (`429/429` `ns.civics.au`, `424/424` KTX2) | Automated (`CP-5B`) |
 | `SOTA-14B` | 5B | Local (Track B) | G5b (final) | `pro` | `webizen-website`, R2/mirrors | `anti_mock_gate.py --strict-final` + live R2/Range/Merkle failover | Automated + `CP-5B` & `HG-4` |
+
+---
+
+## 6. Post-`0.0.41.7` Follow-On Queue — Track C (`0.0.41.8` / `0.0.42.0`)
+
+Strictly **queued after Track A and Track B (`SOTA-11`, `SOTA-13B`, `SOTA-14B`, `HG-1`–`HG-4`, `CP-5B`) complete**:
+
+- Master checkable Track C register (`Phase R1`–`Phase R5`, 28 disjoint packets, 10 locked architectural decisions): [`TODO-POST-0.0.41.7-RENDERING-PLAYER-AND-QMSH-V2.md`](TODO-POST-0.0.41.7-RENDERING-PLAYER-AND-QMSH-V2.md)
+- Normative Standardized Player & Zero-Trust VibeScript Effects Plan (Revision 6): [`RENDERING-PLAYER-AND-VIBESCRIPT-EFFECTS-PLAN.md`](RENDERING-PLAYER-AND-VIBESCRIPT-EFFECTS-PLAN.md)
+- Normative `QMSH v2` (`b"QMS2"`, `SectionType = 25`) Bit-Level Mesh Compression Spec: [`QMSH-V2-BIT-LEVEL-SPEC.md`](QMSH-V2-BIT-LEVEL-SPEC.md)

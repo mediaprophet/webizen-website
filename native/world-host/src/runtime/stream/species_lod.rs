@@ -381,6 +381,7 @@ pub fn candidate_rhizosphere_urls(species: &SpeciesCatalogEntry) -> Vec<String> 
     if species.kingdom.eq_ignore_ascii_case("flora") && !species.slug.trim().is_empty() {
         let slug = species.slug.trim();
         for cand in [
+            format!("/intenteco/{slug}/dist/lods/{slug}-rhizosphere.10d"),
             format!("/intenteco/{slug}/dist/{slug}-rhizosphere.10d"),
             format!("/intenteco/{slug}/dist/rhizosphere.10d"),
         ] {

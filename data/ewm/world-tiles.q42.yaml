@@ -1216,8 +1216,8 @@ tiles:
     scenery:
       - id: "cotter-offgrid-solar-battery-station"
         url: "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d"
-        sha256: "a8913f8afdff65b563e3fe87413534befac7716fd8590b34d32a84e31ded6af6"
-        bytes: 260160
+        sha256: "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098"
+        bytes: 53568
         centre_enu_m:
           - -202.0
           - -72.0
@@ -1225,8 +1225,8 @@ tiles:
         tier: "B"
       - id: "cotter-touring-campervan"
         url: "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d"
-        sha256: "98515d8d2abec8702e1dc119b3a694e89b640a8f7871ef36ba0a73cb60a47734"
-        bytes: 492928
+        sha256: "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687"
+        bytes: 87296
         centre_enu_m:
           - -172.0
           - -90.0
@@ -1234,8 +1234,8 @@ tiles:
         tier: "B"
       - id: "cotter-camp-route-marker"
         url: "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d"
-        sha256: "6f3184f9888cd5d85d5662d6b1514f98b9281a9d2857dd40eadb9c1a782f8125"
-        bytes: 82368
+        sha256: "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5"
+        bytes: 26944
         centre_enu_m:
           - -706.0
           - -175.0
@@ -1243,8 +1243,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-melliodora"
         url: "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d"
-        sha256: "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde"
-        bytes: 1424640
+        sha256: "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5"
+        bytes: 283328
         centre_enu_m:
           - -318.732
           - -94.257
@@ -1252,8 +1252,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-dalrympleana"
         url: "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d"
-        sha256: "b7838ba978c8ade5d4af02b7b9e1425d6e588459c2133f24169a8685d7effe87"
-        bytes: 822912
+        sha256: "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b"
+        bytes: 158656
         centre_enu_m:
           - -683.412
           - -39.285
@@ -1261,8 +1261,8 @@ tiles:
         tier: "B"
       - id: "cotter-acacia-pycnantha"
         url: "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d"
-        sha256: "9ac147ea24b6b47720129bd0e9c62bd8f072b739bedc1d9c85f62524d9960026"
-        bytes: 1286976
+        sha256: "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b"
+        bytes: 255552
         centre_enu_m:
           - -371.611
           - -88.764
@@ -1270,8 +1270,8 @@ tiles:
         tier: "B"
       - id: "cotter-themeda-triandra"
         url: "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d"
-        sha256: "0811918b227731c91bea36a0924dc3c6c49ba6df50a3cbe3975f4d37f5a4f8ed"
-        bytes: 506816
+        sha256: "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327"
+        bytes: 93952
         centre_enu_m:
           - -366.688
           - -83.912
@@ -1279,8 +1279,8 @@ tiles:
         tier: "B"
       - id: "cotter-lomandra-longifolia"
         url: "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d"
-        sha256: "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4"
-        bytes: 504128
+        sha256: "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38"
+        bytes: 92544
         centre_enu_m:
           - -452.221
           - -144.234
@@ -1288,8 +1288,8 @@ tiles:
         tier: "B"
       - id: "cotter-vombatus-ursinus"
         url: "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d"
-        sha256: "bff9803357d2b320bfcfc47dbc9ded6e3d319efa271edfcff18d1745b635e068"
-        bytes: 753152
+        sha256: "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a"
+        bytes: 126336
         centre_enu_m:
           - -446.25
           - -145.125
@@ -1297,8 +1297,8 @@ tiles:
         tier: "B"
       - id: "cotter-cacatua-galerita"
         url: "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d"
-        sha256: "aa9e764aa457e726a9ec433bb28d8de9a6b3838676c94ac3bd9abab4f96ca532"
-        bytes: 2181824
+        sha256: "77f71d4699ad8e687aa25af5db206e8edd4edb3691579c02f77aba9401e96b09"
+        bytes: 348352
         centre_enu_m:
           - -180.0
           - -56.0
@@ -1306,8 +1306,8 @@ tiles:
         tier: "B"
       - id: "cotter-dacelo-novaeguineae"
         url: "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d"
-        sha256: "c77913125ced755a45920369c496f5c5ede015a09816087a79d1c1420371fa2a"
-        bytes: 751040
+        sha256: "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f"
+        bytes: 125312
         centre_enu_m:
           - -186.468
           - -55.24
@@ -1315,8 +1315,8 @@ tiles:
         tier: "B"
       - id: "cotter-corvus-coronoides"
         url: "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d"
-        sha256: "8c0b9bb27c4ff998e846e5bd096e816e42c947e0e0b7e5161b137c8122103de4"
-        bytes: 290560
+        sha256: "0f1019a81b948cc62038e770d3f9f0a1ed75761bc86cee0cbfc6027ddde420d8"
+        bytes: 60736
         centre_enu_m:
           - -174.65
           - -63.25
@@ -1324,8 +1324,8 @@ tiles:
         tier: "B"
       - id: "cotter-cotter-picnic-shelter"
         url: "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d"
-        sha256: "6da1bb132b6576780c941255408e6d935974f0138484f7bd920dc155af36e57f"
-        bytes: 56576
+        sha256: "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e"
+        bytes: 23808
         centre_enu_m:
           - -434.0
           - -125.0
@@ -1603,8 +1603,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-granite-boulder-cluster"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d"
-        sha256: "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc"
-        bytes: 341760
+        sha256: "72458aba1eaaa23f0e6741784552025e790f73da17d6c8433ab117ecb78ad65f"
+        bytes: 35584
         centre_enu_m:
           - -640.03
           - -304.201
@@ -1612,8 +1612,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-cobble-shingle-bar"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d"
-        sha256: "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833"
-        bytes: 166528
+        sha256: "03eb25e5120bc733a20ae755baa16003b219c21622c6ffc498ac59b9c89683b4"
+        bytes: 21696
         centre_enu_m:
           - -586.138
           - -274.976
@@ -1621,8 +1621,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-riffle-foam-rocks"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d"
-        sha256: "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595"
-        bytes: 229760
+        sha256: "40a612e83dbc08a273560be2cd87a81c8fc03c3b84d38c35f8395848213280f7"
+        bytes: 32128
         centre_enu_m:
           - -626.351
           - -298.327
@@ -3104,8 +3104,8 @@ tiles:
     scenery:
       - id: "cotter-eucalyptus-melliodora"
         url: "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d"
-        sha256: "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde"
-        bytes: 1424640
+        sha256: "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5"
+        bytes: 283328
         centre_enu_m:
           - 396.965
           - -58.668
@@ -3113,8 +3113,8 @@ tiles:
         tier: "B"
       - id: "cotter-acacia-pycnantha"
         url: "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d"
-        sha256: "9ac147ea24b6b47720129bd0e9c62bd8f072b739bedc1d9c85f62524d9960026"
-        bytes: 1286976
+        sha256: "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b"
+        bytes: 255552
         centre_enu_m:
           - 393.421
           - -64.813
@@ -3122,8 +3122,8 @@ tiles:
         tier: "B"
       - id: "cotter-themeda-triandra"
         url: "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d"
-        sha256: "0811918b227731c91bea36a0924dc3c6c49ba6df50a3cbe3975f4d37f5a4f8ed"
-        bytes: 506816
+        sha256: "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327"
+        bytes: 93952
         centre_enu_m:
           - 389.016
           - -64.063
@@ -3131,8 +3131,8 @@ tiles:
         tier: "B"
       - id: "cotter-lomandra-longifolia"
         url: "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d"
-        sha256: "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4"
-        bytes: 504128
+        sha256: "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38"
+        bytes: 92544
         centre_enu_m:
           - 383.95
           - -63.404
@@ -3410,8 +3410,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-granite-boulder-cluster"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d"
-        sha256: "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc"
-        bytes: 341760
+        sha256: "72458aba1eaaa23f0e6741784552025e790f73da17d6c8433ab117ecb78ad65f"
+        bytes: 35584
         centre_enu_m:
           - 14.157
           - -215.971
@@ -3419,8 +3419,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-cobble-shingle-bar"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d"
-        sha256: "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833"
-        bytes: 166528
+        sha256: "03eb25e5120bc733a20ae755baa16003b219c21622c6ffc498ac59b9c89683b4"
+        bytes: 21696
         centre_enu_m:
           - 23.11
           - -237.03
@@ -3428,8 +3428,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-riffle-foam-rocks"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d"
-        sha256: "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595"
-        bytes: 229760
+        sha256: "40a612e83dbc08a273560be2cd87a81c8fc03c3b84d38c35f8395848213280f7"
+        bytes: 32128
         centre_enu_m:
           - 9.87
           - -220.35
@@ -3536,8 +3536,8 @@ tiles:
     scenery:
       - id: "cotter-ornithorhynchus-anatinus"
         url: "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d"
-        sha256: "f8c8c5feb2caa6a1f5f5143d4e825fef9ca9b136bdc4d5104bf799494a7f2f15"
-        bytes: 759232
+        sha256: "286697d0b2588e9a64f85c68975539ead6bb1e082e116506c1e1c4d57b1e0e58"
+        bytes: 130624
         centre_enu_m:
           - -1046.453
           - 305.623
@@ -3545,8 +3545,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-granite-boulder-cluster"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d"
-        sha256: "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc"
-        bytes: 341760
+        sha256: "72458aba1eaaa23f0e6741784552025e790f73da17d6c8433ab117ecb78ad65f"
+        bytes: 35584
         centre_enu_m:
           - -1045.489
           - 300.697
@@ -3554,8 +3554,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-cobble-shingle-bar"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d"
-        sha256: "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833"
-        bytes: 166528
+        sha256: "03eb25e5120bc733a20ae755baa16003b219c21622c6ffc498ac59b9c89683b4"
+        bytes: 21696
         centre_enu_m:
           - -1049.946
           - 302.901
@@ -3563,8 +3563,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-riffle-foam-rocks"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d"
-        sha256: "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595"
-        bytes: 229760
+        sha256: "40a612e83dbc08a273560be2cd87a81c8fc03c3b84d38c35f8395848213280f7"
+        bytes: 32128
         centre_enu_m:
           - -1044.309
           - 307.972
@@ -3572,8 +3572,8 @@ tiles:
         tier: "B"
       - id: "cotter-picnic-shelter"
         url: "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d"
-        sha256: "6da1bb132b6576780c941255408e6d935974f0138484f7bd920dc155af36e57f"
-        bytes: 56576
+        sha256: "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e"
+        bytes: 23808
         centre_enu_m:
           - -1014.705
           - 187.268
@@ -3976,8 +3976,8 @@ tiles:
     scenery:
       - id: "cotter-eucalyptus-melliodora"
         url: "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d"
-        sha256: "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde"
-        bytes: 1424640
+        sha256: "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5"
+        bytes: 283328
         centre_enu_m:
           - -327.919
           - 5.739
@@ -3985,8 +3985,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-dalrympleana"
         url: "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d"
-        sha256: "b7838ba978c8ade5d4af02b7b9e1425d6e588459c2133f24169a8685d7effe87"
-        bytes: 822912
+        sha256: "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b"
+        bytes: 158656
         centre_enu_m:
           - -783.669
           - 16.094
@@ -3994,8 +3994,8 @@ tiles:
         tier: "B"
       - id: "cotter-lomandra-longifolia"
         url: "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d"
-        sha256: "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4"
-        bytes: 504128
+        sha256: "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38"
+        bytes: 92544
         centre_enu_m:
           - -193.155
           - 50.633
@@ -4003,8 +4003,8 @@ tiles:
         tier: "B"
       - id: "cotter-ornithorhynchus-anatinus"
         url: "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d"
-        sha256: "f8c8c5feb2caa6a1f5f5143d4e825fef9ca9b136bdc4d5104bf799494a7f2f15"
-        bytes: 759232
+        sha256: "286697d0b2588e9a64f85c68975539ead6bb1e082e116506c1e1c4d57b1e0e58"
+        bytes: 130624
         centre_enu_m:
           - -735.575
           - 128.911
@@ -4282,8 +4282,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-granite-boulder-cluster"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-granite-boulder-cluster-f642b8b25929.10d"
-        sha256: "f642b8b25929089c20c016e144e8b9abd8b7f7a4ce5cff2d5100e3e1f9c76abc"
-        bytes: 341760
+        sha256: "72458aba1eaaa23f0e6741784552025e790f73da17d6c8433ab117ecb78ad65f"
+        bytes: 35584
         centre_enu_m:
           - -593.288
           - 98.024
@@ -4291,8 +4291,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-cobble-shingle-bar"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-cobble-shingle-bar-d7f490431800.10d"
-        sha256: "d7f4904318000b10db57455c46fe3843ded4d464b7fb2e10fce0a0713e954833"
-        bytes: 166528
+        sha256: "03eb25e5120bc733a20ae755baa16003b219c21622c6ffc498ac59b9c89683b4"
+        bytes: 21696
         centre_enu_m:
           - -670.523
           - 114.461
@@ -4300,8 +4300,8 @@ tiles:
         tier: "B"
       - id: "cotter-river-riffle-foam-rocks"
         url: "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d"
-        sha256: "ab640af692d2cdd14640d1f31150af59952bbb90cb6e8fed850d9ece31d80595"
-        bytes: 229760
+        sha256: "40a612e83dbc08a273560be2cd87a81c8fc03c3b84d38c35f8395848213280f7"
+        bytes: 32128
         centre_enu_m:
           - -602.94
           - 85.348
@@ -5024,8 +5024,8 @@ tiles:
     scenery:
       - id: "cotter-commons-rig-workshop"
         url: "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d"
-        sha256: "3c799f638829009aac499e9784f90435392d9e4ce12a78e27503d45402b4e2d0"
-        bytes: 604608
+        sha256: "065ffcf867f682b368693914ac728e91eb05bd7c59a8fa6dbc94f72ed1793750"
+        bytes: 107520
         centre_enu_m:
           - 318.0
           - 38.0
@@ -5033,8 +5033,8 @@ tiles:
         tier: "B"
       - id: "cotter-offgrid-solar-battery-station"
         url: "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d"
-        sha256: "a8913f8afdff65b563e3fe87413534befac7716fd8590b34d32a84e31ded6af6"
-        bytes: 260160
+        sha256: "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098"
+        bytes: 53568
         centre_enu_m:
           - 310.0
           - 62.0
@@ -5042,8 +5042,8 @@ tiles:
         tier: "B"
       - id: "cotter-community-mesh-comms-mast"
         url: "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d"
-        sha256: "56c61c66d267c2616ab3fdea36850b54f4dab4420ffd3ed17f2d66e0ea2ac020"
-        bytes: 181632
+        sha256: "2dc034aa64c35ab0858759fcae0dc76cfaa0fb5de495768f1abf6cf1fb80aeb2"
+        bytes: 44864
         centre_enu_m:
           - 352.0
           - 28.0
@@ -5051,8 +5051,8 @@ tiles:
         tier: "B"
       - id: "cotter-touring-campervan"
         url: "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d"
-        sha256: "98515d8d2abec8702e1dc119b3a694e89b640a8f7871ef36ba0a73cb60a47734"
-        bytes: 492928
+        sha256: "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687"
+        bytes: 87296
         centre_enu_m:
           - 322.0
           - 66.0
@@ -5060,8 +5060,8 @@ tiles:
         tier: "B"
       - id: "cotter-camp-route-marker"
         url: "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d"
-        sha256: "6f3184f9888cd5d85d5662d6b1514f98b9281a9d2857dd40eadb9c1a782f8125"
-        bytes: 82368
+        sha256: "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5"
+        bytes: 26944
         centre_enu_m:
           - 332.0
           - 49.0
@@ -5069,8 +5069,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-melliodora"
         url: "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d"
-        sha256: "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde"
-        bytes: 1424640
+        sha256: "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5"
+        bytes: 283328
         centre_enu_m:
           - 810.188
           - 255.379
@@ -5078,8 +5078,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-dalrympleana"
         url: "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d"
-        sha256: "b7838ba978c8ade5d4af02b7b9e1425d6e588459c2133f24169a8685d7effe87"
-        bytes: 822912
+        sha256: "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b"
+        bytes: 158656
         centre_enu_m:
           - 502.374
           - 42.117
@@ -5087,8 +5087,8 @@ tiles:
         tier: "B"
       - id: "cotter-acacia-pycnantha"
         url: "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d"
-        sha256: "9ac147ea24b6b47720129bd0e9c62bd8f072b739bedc1d9c85f62524d9960026"
-        bytes: 1286976
+        sha256: "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b"
+        bytes: 255552
         centre_enu_m:
           - 763.903
           - 227.968
@@ -5096,8 +5096,8 @@ tiles:
         tier: "B"
       - id: "cotter-themeda-triandra"
         url: "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d"
-        sha256: "0811918b227731c91bea36a0924dc3c6c49ba6df50a3cbe3975f4d37f5a4f8ed"
-        bytes: 506816
+        sha256: "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327"
+        bytes: 93952
         centre_enu_m:
           - 773.877
           - 234.167
@@ -5105,8 +5105,8 @@ tiles:
         tier: "B"
       - id: "cotter-lomandra-longifolia"
         url: "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d"
-        sha256: "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4"
-        bytes: 504128
+        sha256: "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38"
+        bytes: 92544
         centre_enu_m:
           - 818.509
           - 264.065
@@ -5114,8 +5114,8 @@ tiles:
         tier: "B"
       - id: "cotter-macropus-giganteus"
         url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d"
-        sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc"
-        bytes: 749248
+        sha256: "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a"
+        bytes: 122112
         centre_enu_m:
           - 324.9
           - 81.12
@@ -5123,8 +5123,8 @@ tiles:
         tier: "B"
       - id: "cotter-macropus-giganteus-bounder"
         url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d"
-        sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc"
-        bytes: 749248
+        sha256: "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a"
+        bytes: 122112
         centre_enu_m:
           - 336.5
           - 72.9
@@ -5132,8 +5132,8 @@ tiles:
         tier: "B"
       - id: "cotter-wallabia-bicolor"
         url: "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d"
-        sha256: "401740a352774d1c691669a7c2dd28b737ec4f57aa18cb87cca1d0404c0c9894"
-        bytes: 751104
+        sha256: "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1"
+        bytes: 126400
         centre_enu_m:
           - 302.972
           - 72.262
@@ -5141,8 +5141,8 @@ tiles:
         tier: "B"
       - id: "cotter-cacatua-galerita"
         url: "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d"
-        sha256: "aa9e764aa457e726a9ec433bb28d8de9a6b3838676c94ac3bd9abab4f96ca532"
-        bytes: 2181824
+        sha256: "77f71d4699ad8e687aa25af5db206e8edd4edb3691579c02f77aba9401e96b09"
+        bytes: 348352
         centre_enu_m:
           - 326.25
           - 77.6
@@ -5150,8 +5150,8 @@ tiles:
         tier: "B"
       - id: "cotter-gymnorhina-tibicen"
         url: "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d"
-        sha256: "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906"
-        bytes: 1790976
+        sha256: "bada9d658046bd792d185549191d33a97aab2ad51016addc226468b1644120d9"
+        bytes: 279104
         centre_enu_m:
           - 324.9
           - 75.575
@@ -5159,8 +5159,8 @@ tiles:
         tier: "B"
       - id: "cotter-cotter-picnic-shelter"
         url: "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d"
-        sha256: "6da1bb132b6576780c941255408e6d935974f0138484f7bd920dc155af36e57f"
-        bytes: 56576
+        sha256: "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e"
+        bytes: 23808
         centre_enu_m:
           - 342.0
           - 44.0
@@ -5438,8 +5438,8 @@ tiles:
         tier: "B"
       - id: "cotter-community-grounds-hall"
         url: "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d"
-        sha256: "7a9b4d6a9c6bd39c6566cd7b3637bdd02e641674dd4d23b3a4d8c93ec0f2ad20"
-        bytes: 359040
+        sha256: "6f0af5412b59066ac7ffc0f7eea55e8d8d4f6433ce0a9b97ebf8c390ce447fb7"
+        bytes: 67456
         centre_enu_m:
           - 336.0
           - 56.0
@@ -5447,8 +5447,8 @@ tiles:
         tier: "B"
       - id: "cotter-community-grounds-garden"
         url: "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d"
-        sha256: "58f42a23b48eb7278c87a961d710583edae00d940202de01733a5813f261cc6a"
-        bytes: 750912
+        sha256: "65328583df99a5c760dc284215cce9f0b37901e465b29227c8d29fb9be2a31af"
+        bytes: 126656
         centre_enu_m:
           - 324.0
           - 64.0
@@ -5456,8 +5456,8 @@ tiles:
         tier: "B"
       - id: "cotter-strepera-graculina"
         url: "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d"
-        sha256: "23db615627e5c9db79ee0d941d4beac6d0a6551957044944ddf8187e068a6dea"
-        bytes: 1791552
+        sha256: "718ce0bed52a996828ae95042e5a0042d1e8d40dfe6c518c51f3d3e037d747fa"
+        bytes: 279680
         centre_enu_m:
           - 318.5
           - 72.0
@@ -5465,8 +5465,8 @@ tiles:
         tier: "B"
       - id: "cotter-platycercus-elegans"
         url: "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d"
-        sha256: "2556d56a311bf9e3dcd7a8fdc0638e86f8d929241abccc5e10062731687b802a"
-        bytes: 2180096
+        sha256: "6089a07efd5d9cdaaee02b756300f6f1d2abb95e708e6822041a85923023807d"
+        bytes: 346624
         centre_enu_m:
           - 331.0
           - 80.5
@@ -5474,8 +5474,8 @@ tiles:
         tier: "B"
       - id: "cotter-cygnus-atratus"
         url: "/intenteco/cygnus-atratus/dist/cygnus-atratus-pbr.10d"
-        sha256: "472d28030bff7dfe3da24b2329b803f868ab835b62ab4858693421ee6585dea9"
-        bytes: 2097536
+        sha256: "87ad49a145a39434e3cabc874ca328324e27c066cb0e5018dd34903542cf4201"
+        bytes: 337344
         centre_enu_m:
           - 314.25
           - 53.25
@@ -6018,8 +6018,8 @@ tiles:
     scenery:
       - id: "cotter-commons-rig-workshop"
         url: "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d"
-        sha256: "3c799f638829009aac499e9784f90435392d9e4ce12a78e27503d45402b4e2d0"
-        bytes: 604608
+        sha256: "065ffcf867f682b368693914ac728e91eb05bd7c59a8fa6dbc94f72ed1793750"
+        bytes: 107520
         centre_enu_m:
           - 1508.0
           - 480.0
@@ -6027,8 +6027,8 @@ tiles:
         tier: "B"
       - id: "cotter-offgrid-solar-battery-station"
         url: "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d"
-        sha256: "a8913f8afdff65b563e3fe87413534befac7716fd8590b34d32a84e31ded6af6"
-        bytes: 260160
+        sha256: "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098"
+        bytes: 53568
         centre_enu_m:
           - 1516.5
           - 488.0
@@ -6036,8 +6036,8 @@ tiles:
         tier: "B"
       - id: "cotter-community-mesh-comms-mast"
         url: "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d"
-        sha256: "56c61c66d267c2616ab3fdea36850b54f4dab4420ffd3ed17f2d66e0ea2ac020"
-        bytes: 181632
+        sha256: "2dc034aa64c35ab0858759fcae0dc76cfaa0fb5de495768f1abf6cf1fb80aeb2"
+        bytes: 44864
         centre_enu_m:
           - 1536.0
           - 482.0
@@ -6045,8 +6045,8 @@ tiles:
         tier: "B"
       - id: "cotter-touring-campervan"
         url: "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d"
-        sha256: "98515d8d2abec8702e1dc119b3a694e89b640a8f7871ef36ba0a73cb60a47734"
-        bytes: 492928
+        sha256: "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687"
+        bytes: 87296
         centre_enu_m:
           - 1534.0
           - 452.0
@@ -6054,8 +6054,8 @@ tiles:
         tier: "B"
       - id: "cotter-rover-field-utility-4wd"
         url: "/poiesis/rover-field-utility-4wd/dist/rover-field-utility-4wd-pbr.10d"
-        sha256: "a0c613fca7f8936a13f46908097425532ee1db64e271941562a16958c102c218"
-        bytes: 528704
+        sha256: "0634da090cb3c9f378009d3a275a0f3a501fac3fd1d6fdb2ad1cb94dd8de1c5c"
+        bytes: 293504
         centre_enu_m:
           - 1498.0
           - 474.0
@@ -6063,8 +6063,8 @@ tiles:
         tier: "B"
       - id: "cotter-camp-route-marker"
         url: "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d"
-        sha256: "6f3184f9888cd5d85d5662d6b1514f98b9281a9d2857dd40eadb9c1a782f8125"
-        bytes: 82368
+        sha256: "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5"
+        bytes: 26944
         centre_enu_m:
           - 1511.5
           - 468.5
@@ -6072,8 +6072,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-melliodora"
         url: "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d"
-        sha256: "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde"
-        bytes: 1424640
+        sha256: "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5"
+        bytes: 283328
         centre_enu_m:
           - 1431.526
           - 422.206
@@ -6081,8 +6081,8 @@ tiles:
         tier: "B"
       - id: "cotter-eucalyptus-dalrympleana"
         url: "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d"
-        sha256: "b7838ba978c8ade5d4af02b7b9e1425d6e588459c2133f24169a8685d7effe87"
-        bytes: 822912
+        sha256: "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b"
+        bytes: 158656
         centre_enu_m:
           - 1542.0
           - 468.0
@@ -6090,8 +6090,8 @@ tiles:
         tier: "B"
       - id: "cotter-acacia-pycnantha"
         url: "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d"
-        sha256: "9ac147ea24b6b47720129bd0e9c62bd8f072b739bedc1d9c85f62524d9960026"
-        bytes: 1286976
+        sha256: "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b"
+        bytes: 255552
         centre_enu_m:
           - 1445.807
           - 431.531
@@ -6099,8 +6099,8 @@ tiles:
         tier: "B"
       - id: "cotter-themeda-triandra"
         url: "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d"
-        sha256: "0811918b227731c91bea36a0924dc3c6c49ba6df50a3cbe3975f4d37f5a4f8ed"
-        bytes: 506816
+        sha256: "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327"
+        bytes: 93952
         centre_enu_m:
           - 1452.746
           - 436.865
@@ -6108,8 +6108,8 @@ tiles:
         tier: "B"
       - id: "cotter-lomandra-longifolia"
         url: "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d"
-        sha256: "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4"
-        bytes: 504128
+        sha256: "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38"
+        bytes: 92544
         centre_enu_m:
           - 1464.794
           - 438.446
@@ -6117,8 +6117,8 @@ tiles:
         tier: "B"
       - id: "cotter-macropus-giganteus"
         url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d"
-        sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc"
-        bytes: 749248
+        sha256: "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a"
+        bytes: 122112
         centre_enu_m:
           - 1455.189
           - 437.333
@@ -6126,8 +6126,8 @@ tiles:
         tier: "B"
       - id: "cotter-macropus-giganteus-bounder"
         url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d"
-        sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc"
-        bytes: 749248
+        sha256: "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a"
+        bytes: 122112
         centre_enu_m:
           - 1461.125
           - 448.125
@@ -6135,8 +6135,8 @@ tiles:
         tier: "B"
       - id: "cotter-wallabia-bicolor"
         url: "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d"
-        sha256: "401740a352774d1c691669a7c2dd28b737ec4f57aa18cb87cca1d0404c0c9894"
-        bytes: 751104
+        sha256: "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1"
+        bytes: 126400
         centre_enu_m:
           - 1374.21
           - 398.014
@@ -6144,8 +6144,8 @@ tiles:
         tier: "B"
       - id: "cotter-vombatus-ursinus"
         url: "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d"
-        sha256: "bff9803357d2b320bfcfc47dbc9ded6e3d319efa271edfcff18d1745b635e068"
-        bytes: 753152
+        sha256: "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a"
+        bytes: 126336
         centre_enu_m:
           - 1487.65
           - 470.15
@@ -6153,8 +6153,8 @@ tiles:
         tier: "B"
       - id: "cotter-cacatua-galerita"
         url: "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d"
-        sha256: "aa9e764aa457e726a9ec433bb28d8de9a6b3838676c94ac3bd9abab4f96ca532"
-        bytes: 2181824
+        sha256: "77f71d4699ad8e687aa25af5db206e8edd4edb3691579c02f77aba9401e96b09"
+        bytes: 348352
         centre_enu_m:
           - 1507.9
           - 468.3
@@ -6162,8 +6162,8 @@ tiles:
         tier: "B"
       - id: "cotter-dacelo-novaeguineae"
         url: "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d"
-        sha256: "c77913125ced755a45920369c496f5c5ede015a09816087a79d1c1420371fa2a"
-        bytes: 751040
+        sha256: "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f"
+        bytes: 125312
         centre_enu_m:
           - 1505.667
           - 465.0
@@ -6171,8 +6171,8 @@ tiles:
         tier: "B"
       - id: "cotter-gymnorhina-tibicen"
         url: "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d"
-        sha256: "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906"
-        bytes: 1790976
+        sha256: "bada9d658046bd792d185549191d33a97aab2ad51016addc226468b1644120d9"
+        bytes: 279104
         centre_enu_m:
           - 1472.612
           - 448.125
@@ -6180,8 +6180,8 @@ tiles:
         tier: "B"
       - id: "cotter-corvus-coronoides"
         url: "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d"
-        sha256: "8c0b9bb27c4ff998e846e5bd096e816e42c947e0e0b7e5161b137c8122103de4"
-        bytes: 290560
+        sha256: "0f1019a81b948cc62038e770d3f9f0a1ed75761bc86cee0cbfc6027ddde420d8"
+        bytes: 60736
         centre_enu_m:
           - 1486.267
           - 456.0
@@ -6189,8 +6189,8 @@ tiles:
         tier: "B"
       - id: "cotter-malurus-cyaneus-male"
         url: "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d"
-        sha256: "04cb7c67d076a034547ac15e7c0c71ab861cf8fedc7811b6643b81e7a7aba5a9"
-        bytes: 1787904
+        sha256: "3ec91a48f611b03f129b9da9a476da976be6233889c82459e8c1f3ad44df8bcc"
+        bytes: 276032
         centre_enu_m:
           - 1508.409
           - 466.985
@@ -6198,8 +6198,8 @@ tiles:
         tier: "B"
       - id: "cotter-malurus-cyaneus-female"
         url: "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d"
-        sha256: "04cb7c67d076a034547ac15e7c0c71ab861cf8fedc7811b6643b81e7a7aba5a9"
-        bytes: 1787904
+        sha256: "3ec91a48f611b03f129b9da9a476da976be6233889c82459e8c1f3ad44df8bcc"
+        bytes: 276032
         centre_enu_m:
           - 1506.954
           - 465.523
@@ -6207,8 +6207,8 @@ tiles:
         tier: "B"
       - id: "cotter-cotter-picnic-shelter"
         url: "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d"
-        sha256: "6da1bb132b6576780c941255408e6d935974f0138484f7bd920dc155af36e57f"
-        bytes: 56576
+        sha256: "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e"
+        bytes: 23808
         centre_enu_m:
           - 1500.5
           - 483.5
@@ -6216,8 +6216,8 @@ tiles:
         tier: "A"
       - id: "player-explorer-male"
         url: "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d"
-        sha256: "fd4e77803f691faa2e02b0fec216c46d09ecd28ec2b21d8a23c0ce4f817cd7f6"
-        bytes: 497856
+        sha256: "f7d0e451836cbb42e2a13eda5c35c9e077933122ae4c5c5a6f41d671b98aafff"
+        bytes: 590208
         centre_enu_m:
           - 1521.829
           - 463.029
@@ -6225,8 +6225,8 @@ tiles:
         tier: "B"
       - id: "player-explorer-female"
         url: "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d"
-        sha256: "a887da19fe5144d149f11c1311f9a4a1739ed76d1560424c7828c83311f14185"
-        bytes: 523136
+        sha256: "f2345639bccbe928d66fb323a3cf4b607e72ac49621a5eb07f8934f90eca555c"
+        bytes: 624064
         centre_enu_m:
           - 1521.829
           - 463.029
@@ -6234,8 +6234,8 @@ tiles:
         tier: "B"
       - id: "cotter-buddy-border-collie"
         url: "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d"
-        sha256: "7bc48e8080118c3fa8aff4c0779fb337dbf87c6594659c9b7a871123525f6bba"
-        bytes: 3700352
+        sha256: "2c1331ec1de4929f56185ecdb4807cfd06b250a6e7afb95d4cbc51811a0c1408"
+        bytes: 554176
         centre_enu_m:
           - 1519.2
           - 465.2
@@ -6243,8 +6243,8 @@ tiles:
         tier: "B"
       - id: "cotter-strepera-graculina"
         url: "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d"
-        sha256: "23db615627e5c9db79ee0d941d4beac6d0a6551957044944ddf8187e068a6dea"
-        bytes: 1791552
+        sha256: "718ce0bed52a996828ae95042e5a0042d1e8d40dfe6c518c51f3d3e037d747fa"
+        bytes: 279680
         centre_enu_m:
           - 1515.533
           - 467.933
@@ -6252,8 +6252,8 @@ tiles:
         tier: "B"
       - id: "cotter-ptilonorhynchus-violaceus"
         url: "/intenteco/ptilonorhynchus-violaceus/dist/ptilonorhynchus-violaceus-pbr.10d"
-        sha256: "c07936dd6d22f9545ba3449457436f8f4d17a501611e42acfe38e51f4da9619a"
-        bytes: 323200
+        sha256: "8db69baa3b39404e88ce74ff3627a3e1e95c565aaa72a3471051ef0c5999bd8d"
+        bytes: 64128
         centre_enu_m:
           - 1503.45
           - 466.6
@@ -6261,8 +6261,8 @@ tiles:
         tier: "B"
       - id: "cotter-platycercus-elegans"
         url: "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d"
-        sha256: "2556d56a311bf9e3dcd7a8fdc0638e86f8d929241abccc5e10062731687b802a"
-        bytes: 2180096
+        sha256: "6089a07efd5d9cdaaee02b756300f6f1d2abb95e708e6822041a85923023807d"
+        bytes: 346624
         centre_enu_m:
           - 1506.567
           - 453.867
@@ -6270,8 +6270,8 @@ tiles:
         tier: "B"
       - id: "cotter-platycercus-eximius"
         url: "/intenteco/platycercus-eximius/dist/platycercus-eximius-pbr.10d"
-        sha256: "ded32688393bbf374451fec804672e059652d8c64f5cdffc7f32ddc032c8ee4d"
-        bytes: 2180928
+        sha256: "39ccddf354908f9bf1dafb4b2180cb2ac7f0023a016a69671d665da1ee34cf73"
+        bytes: 347456
         centre_enu_m:
           - 1485.6
           - 455.4
@@ -6279,8 +6279,8 @@ tiles:
         tier: "B"
       - id: "cotter-trichoglossus-moluccanus"
         url: "/intenteco/trichoglossus-moluccanus/dist/trichoglossus-moluccanus-pbr.10d"
-        sha256: "d65ebf334ab5b186e1745b54491f2d13e14724d4c2c38bc96cc356ca7a316d8a"
-        bytes: 2180608
+        sha256: "9d13b38647a1cd2efb97f6aa95c8af305d8f1c891f65fb4c792165a6d3c6c9b0"
+        bytes: 347136
         centre_enu_m:
           - 1504.6
           - 458.9
@@ -6288,8 +6288,8 @@ tiles:
         tier: "B"
       - id: "cotter-eolophus-roseicapilla"
         url: "/intenteco/eolophus-roseicapilla/dist/eolophus-roseicapilla-pbr.10d"
-        sha256: "e20d90f897dd1c449dd080c4b47c7dea016eabc83c2a4c9af1e875abcdb30e44"
-        bytes: 2179648
+        sha256: "f2c7aa1e0b89076601110ae7f72862e2ef49425007b4d2be5100bbabb90f9ad9"
+        bytes: 346176
         centre_enu_m:
           - 1490.65
           - 462.625
@@ -6297,8 +6297,8 @@ tiles:
         tier: "B"
       - id: "cotter-callocephalon-fimbriatum"
         url: "/intenteco/callocephalon-fimbriatum/dist/callocephalon-fimbriatum-pbr.10d"
-        sha256: "e79e138c96e79fba1baec75c05621d9798c65d0197dbbe00d1d02a693d034b69"
-        bytes: 2180352
+        sha256: "343bf37eb0435f23feb2e7213f43e49ccd4f1903f547ef6bdee36f23e0b1c20a"
+        bytes: 346880
         centre_enu_m:
           - 1499.9
           - 453.85
@@ -6306,8 +6306,8 @@ tiles:
         tier: "B"
       - id: "cotter-aquila-audax"
         url: "/intenteco/aquila-audax/dist/aquila-audax-pbr.10d"
-        sha256: "f941e7492fe2b0065bd1bd75024edca559226e49050589a49d4d226ea0d4ee7e"
-        bytes: 1834240
+        sha256: "d6ca7be3ca5f6b47a1eb0426f1bae8c7ac8ec6279f7c46cff33e9709608b08da"
+        bytes: 287104
         centre_enu_m:
           - 1412.5
           - 420.0
@@ -6315,8 +6315,8 @@ tiles:
         tier: "B"
       - id: "cotter-phascolarctos-cinereus"
         url: "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-pbr.10d"
-        sha256: "155010cb8925d46a551b3e5c0cbf70cf83171787598b4037f5a0a96128d3ea61"
-        bytes: 750720
+        sha256: "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23"
+        bytes: 125824
         centre_enu_m:
           - 1500.2
           - 453.25
@@ -6324,8 +6324,8 @@ tiles:
         tier: "B"
       - id: "cotter-trichosurus-vulpecula"
         url: "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d"
-        sha256: "17d7eb04aa8a073386ced2b7ddfe730ff8aee4c552d5f7fafd0e0976113a5287"
-        bytes: 1766336
+        sha256: "59b50641c16a12c2655ac17746df282b8cf5cabc8981de2ebf51cc35055059d5"
+        bytes: 273408
         centre_enu_m:
           - 1504.15
           - 463.2
@@ -6333,8 +6333,8 @@ tiles:
         tier: "B"
       - id: "cotter-pseudocheirus-peregrinus"
         url: "/intenteco/pseudocheirus-peregrinus/dist/pseudocheirus-peregrinus-pbr.10d"
-        sha256: "e31681ecb95c8c9e0cee17f94faa96ab86931501e3bc0ebaf2a9364927e1dd32"
-        bytes: 1766464
+        sha256: "2114cd5020e1fc3009f15199d373c87bf8b331b5f59c5e9ed1a196a511bc7c3e"
+        bytes: 273536
         centre_enu_m:
           - 1516.5
           - 471.55
@@ -6342,8 +6342,8 @@ tiles:
         tier: "B"
       - id: "cotter-tachyglossus-aculeatus"
         url: "/intenteco/tachyglossus-aculeatus/dist/tachyglossus-aculeatus-pbr.10d"
-        sha256: "33e1b8e00cfe63a6260a4f2b16b9b1c8425a8df7eaf12ab12af626bc5fa493c3"
-        bytes: 2340096
+        sha256: "5e5a27b89a814eb50fa48dfd83a486ab9cf7bb12195175abc19919376491064d"
+        bytes: 387072
         centre_enu_m:
           - 1498.15
           - 460.9
@@ -6351,8 +6351,8 @@ tiles:
         tier: "B"
       - id: "cotter-osphranter-rufus"
         url: "/intenteco/osphranter-rufus/dist/osphranter-rufus-pbr.10d"
-        sha256: "72b6f01a50d21413884b095887c16a53c1f036195534ce9bdd9482a60bc58834"
-        bytes: 2293632
+        sha256: "210d20f194ba796fb3c003912abb48aaef2541f0fe86e471abcb49c9af233f31"
+        bytes: 363520
         centre_enu_m:
           - 1444.25
           - 435.1
@@ -6360,8 +6360,8 @@ tiles:
         tier: "B"
       - id: "cotter-canis-dingo"
         url: "/intenteco/canis-dingo/dist/canis-dingo-pbr.10d"
-        sha256: "1ea86347b445e6959d5d50efc3ee9a6d17deae71bf89fa09f70c4ff7820d6e51"
-        bytes: 1891264
+        sha256: "aaa61f5a6c2068e094446a801b65debb89e4f3ad3f2724d8073a115659bbae8f"
+        bytes: 293888
         centre_enu_m:
           - 1468.0
           - 488.0
@@ -6369,8 +6369,8 @@ tiles:
         tier: "B"
       - id: "cotter-peugeot-306-cabriolet-red"
         url: "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d"
-        sha256: "0a1faa70e5ecf9c4656de1980d7f2e2fbcf712a01c9980d60252871d7bbc6d44"
-        bytes: 2826240
+        sha256: "c9683c1cf48a6aab61d2953ba6e7283a20b424fb883562d9a480497889365a5c"
+        bytes: 422016
         centre_enu_m:
           - 1528.5
           - 455.2
@@ -6378,8 +6378,8 @@ tiles:
         tier: "B"
       - id: "cotter-subaru-liberty-wagon-1996-white"
         url: "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d"
-        sha256: "223c64939de85f41b2d6e24bb36a208e1e2b5d15f58026517c618d2eb9737a53"
-        bytes: 2765760
+        sha256: "6193bf6ea9bad2f9f1a5ed148f526968be26532d796d03fe3d242db7f8a3f0fb"
+        bytes: 978688
         centre_enu_m:
           - 1524.0
           - 451.8
@@ -6387,8 +6387,8 @@ tiles:
         tier: "B"
       - id: "cotter-volvo-xc70-2006-grey"
         url: "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d"
-        sha256: "fdd3eee3e546d9e1f23fcb7d5068dfbf05dd33bc73daf7d816bb0c424e343325"
-        bytes: 2299200
+        sha256: "9b2f76ac5270d95b3a23820fa88852c02ebf987ce6235c99398b65f82506e766"
+        bytes: 926656
         centre_enu_m:
           - 1519.2
           - 448.6
@@ -6396,8 +6396,8 @@ tiles:
         tier: "B"
       - id: "cotter-audi-a4-avant-2009-silver"
         url: "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d"
-        sha256: "3ed37d70fd43b3c8ab0e02e0e36f38c701ecc512bf8290d05d29a3af95644ee5"
-        bytes: 2302720
+        sha256: "438c885a95eb86bdf4ed242b8bc2d8ee368cfaddf1488da9962d9a24c3c957b0"
+        bytes: 366464
         centre_enu_m:
           - 1514.4
           - 445.4

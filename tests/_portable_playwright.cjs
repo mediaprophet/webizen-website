@@ -14,43 +14,62 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const HAS_LINUX_HW_GPU =
   process.platform !== "linux" || fs.existsSync("/dev/dri/renderD128");
 
+const FORCE_SWIFTSHADER = process.env.WEBIZEN_FORCE_SWIFTSHADER === "1";
+
 const WEBGPU_LAUNCH_ARGS =
-  process.platform === "linux" && !HAS_LINUX_HW_GPU
+  process.platform === "win32" && !FORCE_SWIFTSHADER
     ? [
         "--headless=new",
         "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
         "--enable-unsafe-webgpu",
-        "--enable-features=Vulkan",
-        "--use-vulkan=swiftshader",
-        "--use-gl=angle",
-        "--use-angle=swiftshader",
-        "--enable-unsafe-swiftshader",
         "--ignore-gpu-blocklist",
+      ]
+    : process.platform === "linux" && !HAS_LINUX_HW_GPU
+      ? [
+          "--headless=new",
+          "--no-sandbox",
+          "--disable-setuid-sandbox",
+          "--disable-dev-shm-usage",
+          "--enable-unsafe-webgpu",
+          "--enable-features=Vulkan",
+          "--use-vulkan=swiftshader",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+        ]
+      : [
+          "--headless=new",
+          "--no-sandbox",
+          "--disable-setuid-sandbox",
+          "--disable-dev-shm-usage",
+          "--enable-unsafe-webgpu",
+          "--enable-features=Vulkan",
+          "--use-vulkan=native",
+          "--ignore-gpu-blocklist",
+        ];
+
+const WEBGL2_LAUNCH_ARGS =
+  process.platform === "win32" && !FORCE_SWIFTSHADER
+    ? [
+        "--headless=new",
+        "--no-sandbox",
+        "--use-gl=angle",
+        "--use-angle=d3d11",
+        "--ignore-gpu-blocklist",
+        "--disable-features=WebGPU",
       ]
     : [
         "--headless=new",
         "--no-sandbox",
         "--disable-setuid-sandbox",
         "--disable-dev-shm-usage",
-        "--enable-unsafe-webgpu",
-        "--enable-features=Vulkan",
-        "--use-vulkan=native",
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
         "--ignore-gpu-blocklist",
+        "--disable-features=WebGPU",
       ];
-
-const WEBGL2_LAUNCH_ARGS = [
-  "--headless=new",
-  "--no-sandbox",
-  "--disable-setuid-sandbox",
-  "--disable-dev-shm-usage",
-  "--use-gl=angle",
-  "--use-angle=swiftshader",
-  "--enable-unsafe-swiftshader",
-  "--ignore-gpu-blocklist",
-  "--disable-features=WebGPU",
-];
 
 const NO_GPU_LAUNCH_ARGS = [
   "--headless=new",

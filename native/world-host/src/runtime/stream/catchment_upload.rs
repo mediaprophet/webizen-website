@@ -186,21 +186,16 @@ pub(super) async fn upload_catchment_batch(
                                         .unwrap_or(batch.actual_triangles);
                                     let terrain_mounted =
                                         upload_has_catchment_terrain(&upload_receipt);
-                                    let confirmed_species: Vec<String> =
-                                        if mounted_part_ids.is_empty() {
-                                            batch.uploaded_species_slugs.clone()
-                                        } else {
-                                            batch
-                                                .uploaded_species_slugs
-                                                .iter()
-                                                .filter(|slug| {
-                                                    mounted_part_ids.contains(slug.as_str())
-                                                        || mounted_part_ids
-                                                            .contains(&format!("{slug}#lod2"))
-                                                })
-                                                .cloned()
-                                                .collect()
-                                        };
+                                    let confirmed_species: Vec<String> = batch
+                                        .uploaded_species_slugs
+                                        .iter()
+                                        .filter(|slug| {
+                                            mounted_part_ids.contains(slug.as_str())
+                                                || mounted_part_ids
+                                                    .contains(&format!("{slug}#lod2"))
+                                        })
+                                        .cloned()
+                                        .collect();
                                     let now_ms = super::super::now();
                                     super::super::rdf_diagnostics::with_timeline_mut(|tl| {
                                         let prev_ids: Vec<String> =
@@ -450,12 +445,18 @@ pub(super) async fn upload_catchment_batch(
                                     super::super::play::update_ewm_stream_telemetry(
                                         &mut w, telemetry,
                                     );
+                                    let species_summary = if confirmed_species.is_empty() {
+                                        format!("Loading flora · {placed_now} placements")
+                                    } else {
+                                        format!(
+                                            "{} species loaded · {placed_now} placements submitted",
+                                            confirmed_species.len()
+                                        )
+                                    };
                                     text(
                                         "native-world-status",
                                         &format!(
-                                            "600 m catchment · {} species loaded · {} placements submitted. Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect.",
-                                            confirmed_species.len(),
-                                            placed_now
+                                            "600 m catchment · {species_summary}. Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect."
                                         ),
                                     );
                                 }

@@ -37,15 +37,14 @@ const OUT_DIR = path.join(ROOT, "artifacts", "overnight-review", "wave-5a");
 const RECEIPT_PATH = path.join(OUT_DIR, "wave-5a-cp5a-receipt.json");
 
 const REAL_HMC_REL = "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc";
-const REAL_HMC_DISK = path.resolve(
-  ROOT,
-  "..",
-  "..",
-  "intenteco",
-  "cotter-bend-river",
-  "dist",
-  "cotter-bend-river.hmc"
-);
+const REAL_HMC_DISK = [
+  process.env.INTENTECO_ROOT
+    ? path.join(process.env.INTENTECO_ROOT, "cotter-bend-river", "dist", "cotter-bend-river.hmc")
+    : null,
+  path.resolve(ROOT, "..", "eco-intent", "cotter-bend-river", "dist", "cotter-bend-river.hmc"),
+  path.resolve(ROOT, "..", "intenteco", "cotter-bend-river", "dist", "cotter-bend-river.hmc"),
+  path.resolve(ROOT, "..", "..", "intenteco", "cotter-bend-river", "dist", "cotter-bend-river.hmc"),
+].find((p) => p && fs.existsSync(p)) || path.resolve(ROOT, "..", "eco-intent", "cotter-bend-river", "dist", "cotter-bend-river.hmc");
 
 function sha256Hex(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");

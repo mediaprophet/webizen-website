@@ -10,6 +10,54 @@ export function chunk_capabilities() {
 }
 
 /**
+ * Decode a Classic/BigTIFF GeoTIFF/COG IFD into band-0 `f32` samples with bounds & EPSG CRS.
+ * @param {Uint8Array} raw
+ * @param {number} ifd_index
+ * @returns {any}
+ */
+export function decode_geotiff_tile(raw, ifd_index) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(raw, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.decode_geotiff_tile(retptr, ptr0, len0, ifd_index);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * Decode a JPEG 2000 (`.jp2`/`.j2k`) image into RGBA8 with optional progressive resolution cap.
+ * @param {Uint8Array} raw
+ * @param {number | null} [max_res_level]
+ * @returns {any}
+ */
+export function decode_jpeg2000(raw, max_res_level) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(raw, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.decode_jpeg2000(retptr, ptr0, len0, isLikeNone(max_res_level) ? 0xFFFFFF : max_res_level);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * Decode ASPRS LAS 1.1–1.4 or LASzip LAZ point cloud bytes with fail-closed bounds.
  * @param {Uint8Array} raw
  * @returns {any}
@@ -69,6 +117,58 @@ export function inspect_cog_geotiff(raw) {
         const ptr0 = passArray8ToWasm0(raw, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.inspect_cog_geotiff(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * Inspect a JPEG 2000 (`.jp2`/`GeoJP2`/`GMLJP2`/`.j2k`) header.
+ * @param {Uint8Array} raw
+ * @returns {any}
+ */
+export function inspect_jpeg2000(raw) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(raw, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.inspect_jpeg2000(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * Plan coalesced HTTP `206` byte ranges for a CRS bounding box on a COG header buffer.
+ * @param {Uint8Array} header_bytes
+ * @param {number} ifd_index
+ * @param {number} min_x
+ * @param {number} min_y
+ * @param {number} max_x
+ * @param {number} max_y
+ * @param {bigint} coalesce_gap_bytes
+ * @returns {any}
+ */
+export function plan_cog_ranges(header_bytes, ifd_index, min_x, min_y, max_x, max_y, coalesce_gap_bytes) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(header_bytes, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.plan_cog_ranges(retptr, ptr0, len0, ifd_index, min_x, min_y, max_x, max_y, coalesce_gap_bytes);
         var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
         var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
         var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
@@ -188,6 +288,10 @@ let heap = new Array(1024).fill(undefined);
 heap.push(undefined, null, true, false);
 
 let heap_next = heap.length;
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
+}
 
 function passArray8ToWasm0(arg, malloc) {
     const ptr = malloc(arg.length * 1, 1) >>> 0;

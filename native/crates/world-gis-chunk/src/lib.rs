@@ -9,6 +9,7 @@
 
 pub mod cog;
 pub mod decode;
+pub mod raster_codecs;
 
 #[cfg(test)]
 mod tests;
@@ -18,6 +19,11 @@ pub use decode::{
     chunk_capabilities_info, decode_lidar_points_impl, decode_pmtiles_tile_impl,
     solve_dem_hydrology_impl, DemHydrologyResult, GisChunkCapabilities, LidarDecodeResult,
     PmTilesDecodeResult, MAX_DEM_CELLS, MAX_LIDAR_POINTS, MAX_PMTILES_TILE_BYTES,
+};
+pub use raster_codecs::{
+    decode_geotiff_tile_impl, decode_jpeg2000_impl, inspect_jpeg2000_impl, plan_cog_ranges_impl,
+    CogHttpRangeItem, GeoTiffDecodeResult, Jp2DecodeResult, Jp2InspectionResult,
+    MAX_RASTER_BYTES, MAX_RASTER_PIXELS,
 };
 
 #[cfg(target_arch = "wasm32")]
@@ -59,6 +65,51 @@ mod wasm_api {
         to_js_value(&res)
     }
 
+    /// Decode a Classic/BigTIFF GeoTIFF/COG IFD into band-0 `f32` samples with bounds & EPSG CRS.
+    #[wasm_bindgen]
+    pub fn decode_geotiff_tile(raw: &[u8], ifd_index: usize) -> Result<JsValue, JsValue> {
+        let res = super::raster_codecs::decode_geotiff_tile_impl(raw, ifd_index)
+            .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
+    /// Plan coalesced HTTP `206` byte ranges for a CRS bounding box on a COG header buffer.
+    #[wasm_bindgen]
+    pub fn plan_cog_ranges(
+        header_bytes: &[u8],
+        ifd_index: usize,
+        min_x: f64,
+        min_y: f64,
+        max_x: f64,
+        max_y: f64,
+        coalesce_gap_bytes: u64,
+    ) -> Result<JsValue, JsValue> {
+        let res = super::raster_codecs::plan_cog_ranges_impl(
+            header_bytes,
+            ifd_index,
+            [min_x, min_y, max_x, max_y],
+            coalesce_gap_bytes,
+        )
+        .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
+    /// Inspect a JPEG 2000 (`.jp2`/`GeoJP2`/`GMLJP2`/`.j2k`) header.
+    #[wasm_bindgen]
+    pub fn inspect_jpeg2000(raw: &[u8]) -> Result<JsValue, JsValue> {
+        let res = super::raster_codecs::inspect_jpeg2000_impl(raw)
+            .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
+    /// Decode a JPEG 2000 (`.jp2`/`.j2k`) image into RGBA8 with optional progressive resolution cap.
+    #[wasm_bindgen]
+    pub fn decode_jpeg2000(raw: &[u8], max_res_level: Option<u8>) -> Result<JsValue, JsValue> {
+        let res = super::raster_codecs::decode_jpeg2000_impl(raw, max_res_level)
+            .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
     /// Solve DEM priority-flood conditioning, D8 flow accumulation, and lacustrine lake fill.
     #[wasm_bindgen]
     pub fn solve_dem_hydrology(
@@ -81,6 +132,7 @@ mod wasm_api {
 
 #[cfg(target_arch = "wasm32")]
 pub use wasm_api::{
-    chunk_capabilities, decode_lidar_points, decode_pmtiles_tile, inspect_cog_geotiff,
+    chunk_capabilities, decode_geotiff_tile, decode_jpeg2000, decode_lidar_points,
+    decode_pmtiles_tile, inspect_cog_geotiff, inspect_jpeg2000, plan_cog_ranges,
     solve_dem_hydrology,
 };

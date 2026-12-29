@@ -237,7 +237,7 @@ raw_resolved = [
     if p["name"].startswith("etalon") or p["name"] in ["prism", "prism-types"]
 ]
 expected = os.environ.get(
-    "WEBIZEN_ETALON_REV", "6358af57561512fda0751884d4e95d0b9f7b27ee"
+    "WEBIZEN_ETALON_REV", "b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589"
 ).strip()
 etalon_root = WORKSPACE_ROOT / "etalon"
 etalon_head = subprocess.check_output(
@@ -408,6 +408,9 @@ def _sign_identity_with_qecp(doc: dict) -> dict:
         for k, v in os.environ.items()
         if k not in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_TARGET_DIR")
     }
+    if os.name == "nt":
+        # ML-DSA-87 debug keygen exceeds MSVC's default 1 MiB main-thread stack.
+        host_env["RUSTFLAGS"] = "-C link-arg=/STACK:16777216"
     cmd = [
         "cargo",
         "run",

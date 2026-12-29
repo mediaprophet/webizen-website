@@ -49,7 +49,7 @@ pub(super) fn clamp_camera_to_ground_in_local_enu(c: &mut Camera) {
     }
 
     let min_pivot_margin = if locomotion::rhizosphere_xray_active() {
-        -4.0
+        -8.0
     } else {
         slope_padded_clearance(0.45, c.target[0] as f64, c.target[2] as f64)
     };
@@ -74,6 +74,9 @@ fn resolve_submitted_camera_pose(
         || play::is_interior_or_bonnet_vehicle_camera()
         || c.zoom <= 0.35;
     if is_first_person_or_cockpit {
+        return (c.yaw, c.pitch, c.zoom, c.target, false, 0, 0.0);
+    }
+    if locomotion::rhizosphere_xray_active() || locomotion::anatomy_xray_active() {
         return (c.yaw, c.pitch, c.zoom, c.target, false, 0, 0.0);
     }
 

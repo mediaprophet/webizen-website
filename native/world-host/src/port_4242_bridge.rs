@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Platform-neutral `:4242` native discovery, pairing, and fallback protocol module.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0
 
 use crate::native_accelerator::{
     select_accelerator, AcceleratorBackend, AcceleratorProbeInput, AcceleratorSelectionPlan,
@@ -8,6 +7,9 @@ use crate::native_accelerator::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+#[path = "port_4242_handshake.rs"]
+pub mod handshake;
 
 #[cfg(not(target_arch = "wasm32"))]
 #[path = "port_4242_native_client.rs"]
@@ -226,7 +228,17 @@ pub fn reconcile_discovery(
     fallback_reason: Option<String>,
 ) -> BridgeSessionState {
     let health_ok = health.as_ref().is_some_and(DaemonHealthSnapshot::is_online);
-    let paired_ok = health_ok && pair.as_ref().is_some_and(|p| p.paired);
+    let pair_token = pair
+        .as_ref()
+        .filter(|p| p.paired)
+        .and_then(|p| p.session_token.as_deref())
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(str::to_string);
+    let pair_missing_token = health_ok
+        && pair.as_ref().is_some_and(|p| p.paired)
+        && pair_token.is_none();
+    let paired_ok = health_ok && pair_token.is_some();
     let backend_token = pair
         .as_ref()
         .and_then(|p| p.active_backend.as_deref())
@@ -256,7 +268,7 @@ pub fn reconcile_discovery(
             execution_mode: BridgeExecutionMode::NativeConnected,
             wasm_fallback_active: false,
             paired: true,
-            session_token: pair.and_then(|p| p.session_token),
+            session_token: pair_token,
             accelerator,
             health,
             qdnf_status,
@@ -272,7 +284,13 @@ pub fn reconcile_discovery(
         let reason = fallback_reason.or_else(|| {
             pair.as_ref()
                 .and_then(|p| p.reason.clone())
-                .or_else(|| Some("local-4242-unreachable-or-unpaired".into()))
+                .or_else(|| {
+                    if pair_missing_token {
+                        Some("missing-or-empty-pair-session-token".into())
+                    } else {
+                        Some("local-4242-unreachable-or-unpaired".into())
+                    }
+                })
         });
         BridgeSessionState {
             base_url: base_url.to_string(),

@@ -5,7 +5,8 @@ param(
   [string]$Bindgen = $(if ($env:WASM_BINDGEN_BIN) { $env:WASM_BINDGEN_BIN } else { 'wasm-bindgen' }),
   [switch]$LocalPreview,
   [switch]$FastDev,
-  [switch]$SkipIfUnchanged
+  [switch]$SkipIfUnchanged,
+  [switch]$Gate
 )
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../..")
@@ -17,7 +18,12 @@ $workerChunkDir = Join-Path $repoRoot 'native/crates/world-worker-chunk'
 $out = [IO.Path]::GetFullPath($OutputDir)
 $oldTarget = $env:CARGO_TARGET_DIR
 $oldFlags = $env:RUSTFLAGS
+$oldEncodedFlags = $env:CARGO_ENCODED_RUSTFLAGS
 $oldToolchain = $env:RUSTUP_TOOLCHAIN
+$oldPinEd = $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX
+$oldPinEdPk = $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX
+$oldPinMl = $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256
+$oldPinMlPk = $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256
 
 function Get-NativeSourceFingerprint {
   param([string]$RootDir, [string]$NativeDir)
@@ -143,6 +149,38 @@ try {
     } finally { Pop-Location }
   }
 
+  $isCiOrGate = $Gate.IsPresent -or ($env:CI -eq 'true') -or ($env:CI -eq '1') -or ($env:GITHUB_ACTIONS -eq 'true') -or ($env:WEBIZEN_RELEASE_GATE -eq '1')
+  if ($isCiOrGate -and (-not $env:WEBIZEN_QECP_SIGNING_SEED)) {
+    [Console]::Error.WriteLine('ERROR: WEBIZEN_QECP_SIGNING_SEED is required on CI/release gates (fail-closed).')
+    exit 2
+  }
+  if ($env:WEBIZEN_QECP_SIGNING_SEED) {
+    $pinArgs = @('--print-pins')
+    if ($isCiOrGate) { $pinArgs += '--gate' }
+    $savedFlags = $env:RUSTFLAGS
+    $savedEncodedFlags = $env:CARGO_ENCODED_RUSTFLAGS
+    $savedTargetDir = $env:CARGO_TARGET_DIR
+    try {
+      Remove-Item Env:RUSTFLAGS -ErrorAction SilentlyContinue
+      Remove-Item Env:CARGO_ENCODED_RUSTFLAGS -ErrorAction SilentlyContinue
+      Remove-Item Env:CARGO_TARGET_DIR -ErrorAction SilentlyContinue
+      $pinJson = (& cargo run --quiet --manifest-path "$crate\Cargo.toml" --bin sign_runtime_identity -- @pinArgs) -join "`n"
+      if ($LASTEXITCODE -ne 0) { throw 'sign_runtime_identity --print-pins failed' }
+    } finally {
+      $env:RUSTFLAGS = $savedFlags
+      $env:CARGO_ENCODED_RUSTFLAGS = $savedEncodedFlags
+      $env:CARGO_TARGET_DIR = $savedTargetDir
+    }
+    $pinObj = $pinJson | ConvertFrom-Json
+    $pinEdHex = [string]$pinObj.ed25519_pubkey_hex
+    $pinMlSha = [string]$pinObj.mldsa87_pubkey_sha256
+    if (-not $pinEdHex -or -not $pinMlSha) { throw 'sign_runtime_identity --print-pins returned empty keys' }
+    $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX = $pinEdHex
+    $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX = $pinEdHex
+    $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256 = $pinMlSha
+    $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256 = $pinMlSha
+  }
+
   Push-Location $crate
   try {
     & cargo build --lib --target wasm32-unknown-unknown @cargoProfileArgs @lockArgs
@@ -161,8 +199,24 @@ try {
 
   $receiptArgs = @('--output', $out, '--bindgen', $resolvedBindgen)
   if ($LocalPreview) { $receiptArgs += '--local-preview' }
-  $pythonCmd = if (Get-Command python3 -ErrorAction SilentlyContinue) { 'python3' } else { 'python' }
-  & $pythonCmd "$PSScriptRoot/receipt.py" @receiptArgs
+  if ($isCiOrGate) { $receiptArgs += '--gate' }
+  $env:CARGO_PROFILE_DEV_DEBUG = '0'
+  $env:CARGO_INCREMENTAL = '0'
+  $pyExe = $null
+  $pyArgs = @()
+  if (Get-Command uv -ErrorAction SilentlyContinue) {
+    $pyExe = 'uv'
+    $pyArgs = @('run', '--no-project', '--with', 'pyyaml', '--with', 'brotli', 'python')
+  } else {
+    foreach ($cand in @('python', 'python3')) {
+      $cmd = Get-Command $cand -ErrorAction SilentlyContinue
+      if ($cmd -and ($cmd.Source -notmatch 'WindowsApps')) {
+        $pyExe = $cmd.Source; break
+      }
+    }
+  }
+  if (-not $pyExe) { throw 'Python 3 (or uv) required for receipt.py' }
+  & $pyExe @pyArgs "$PSScriptRoot/receipt.py" @receiptArgs
   if ($LASTEXITCODE -ne 0) { throw 'Build receipt generation failed' }
 
   if (-not (Test-Path -LiteralPath $identityYaml)) {
@@ -178,5 +232,10 @@ try {
 } finally {
   $env:CARGO_TARGET_DIR = $oldTarget
   $env:RUSTFLAGS = $oldFlags
+  $env:CARGO_ENCODED_RUSTFLAGS = $oldEncodedFlags
   $env:RUSTUP_TOOLCHAIN = $oldToolchain
+  $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX = $oldPinEd
+  $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX = $oldPinEdPk
+  $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256 = $oldPinMl
+  $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256 = $oldPinMlPk
 }

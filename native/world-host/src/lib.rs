@@ -20,6 +20,7 @@ pub mod propulsion {
 #[cfg(feature = "qualia-runtime")]
 pub mod policy;
 pub mod port_4242_bridge;
+pub mod port_4242_offload_r4;
 #[cfg(feature = "qualia-runtime")]
 pub mod proof;
 pub mod qecp_signatures;
@@ -100,6 +101,8 @@ pub mod pack_host {
     pub use webizen_plenum::plenum_safety;
     pub use webizen_plenum::plenum_world_expansion;
     pub mod rdf_diagnostics;
+    pub mod render_policy;
+    pub mod scatter_physics_ring;
     #[cfg(feature = "qualia-runtime")]
     pub mod rigging;
     #[cfg(all(test, feature = "qualia-runtime"))]

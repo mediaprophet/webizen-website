@@ -23,6 +23,7 @@ mod rdf;
 #[allow(dead_code)]
 pub mod selection;
 pub(in crate::runtime) mod slot_sync;
+pub(in crate::runtime) mod slot_sync_materials;
 pub(in crate::runtime) mod species_lod;
 #[cfg(test)]
 mod tests;

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! WASM graphics initialisation orchestration, fallback admission, and report publication.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::adapter_facts::AdapterProbeFacts;
@@ -132,7 +131,9 @@ pub(in super::super) async fn initialise_with_query(
                         adapter_facts.is_fallback_adapter
                     )),
                 );
-                let init_budget_ms = if has_explicit_timeout {
+                let init_budget_ms = if has_explicit_timeout
+                    && policy.webgpu_timeout_ms < super::settings::DEFAULT_WEBGPU_TIMEOUT_MS
+                {
                     policy.webgpu_timeout_ms
                 } else {
                     policy.webgpu_timeout_ms.max(WEBGPU_INIT_COLD_BUDGET_MS)

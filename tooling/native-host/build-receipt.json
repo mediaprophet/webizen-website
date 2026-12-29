@@ -1,8 +1,8 @@
 {
   "schema": "webizen.native-world-build/v1",
-  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "binding_generator": "wasm-bindgen 0.2.129",
-  "binding_generator_sha256": "fb59da714982a04273e9e4b09a85e523e5dd04de35b1a4a8b1641785ee7a71cf",
+  "binding_generator_sha256": "7923ed91d8ece7a2986dc5de9395bff2a8e5cae483330b13d0ec97a955b0e351",
   "source_files": [
     {
       "path": "native/crates/webizen-cartridge/src/asset_table.rs",
@@ -246,7 +246,7 @@
     },
     {
       "path": "native/crates/world-gis-chunk/src/cog.rs",
-      "sha256": "0a49e58e356ba90e2b66d3720c3730b545e930170f64042fcdedf9cfc9bcdd16"
+      "sha256": "51e0badf97ab4158d1e88ce5f02c18ffc29acfff43734c4287c8b808b1b42280"
     },
     {
       "path": "native/crates/world-gis-chunk/src/decode.rs",
@@ -254,7 +254,11 @@
     },
     {
       "path": "native/crates/world-gis-chunk/src/lib.rs",
-      "sha256": "ea248458c24f01e645b78e9b1e79f4d9ca10c38179bf672954924fc73f178257"
+      "sha256": "196366fd659ea2a70c14ffa1f37fd47e09d086689678e6a4f35fe57219810c09"
+    },
+    {
+      "path": "native/crates/world-gis-chunk/src/raster_codecs.rs",
+      "sha256": "c821f9d450728a23f2f1fe3ed11dea63dfc5726a3d55cfe34b2ae4ca52498b87"
     },
     {
       "path": "native/crates/world-gis-chunk/src/tests.rs",
@@ -334,7 +338,7 @@
     },
     {
       "path": "native/world-host/src/lib.rs",
-      "sha256": "c7092939eb323182fd16489054bb3d5dc42c551111af34b3fc15e9b691aba08c"
+      "sha256": "4be75fc296928e4ff81f03c7932247db255d8d26aefb0329b02659fa1fabdccd"
     },
     {
       "path": "native/world-host/src/native_accelerator.rs",
@@ -358,15 +362,23 @@
     },
     {
       "path": "native/world-host/src/port_4242_bridge.rs",
-      "sha256": "2665ec85d113ddda76c1f9d51f8afb8f562d902917f036758aef709fc6b409b1"
+      "sha256": "faac52b2d1913437d63ff2b15f7bb1a41c08a231d2229ce29a1c0b8650ec6f38"
     },
     {
       "path": "native/world-host/src/port_4242_bridge_tests.rs",
       "sha256": "7c50e7d36f24a30328fd9ad7657688b383923f948c52d23945d5ed8f6058cbd6"
     },
     {
+      "path": "native/world-host/src/port_4242_handshake.rs",
+      "sha256": "3e5b4e7d9e2b401416ab2bbae01c0ec4c28abfa357dc976941f84dff2f9e3949"
+    },
+    {
       "path": "native/world-host/src/port_4242_native_client.rs",
       "sha256": "11331ab3b3fedb8c4f90b7fffb993f46ca92dc9bbaab3543604fcecb7e29ca92"
+    },
+    {
+      "path": "native/world-host/src/port_4242_offload_r4.rs",
+      "sha256": "52a68ae7aa541da8f5b268b27975789c19266444aaa9337c4ee9c173073205a6"
     },
     {
       "path": "native/world-host/src/proof.rs",
@@ -570,7 +582,7 @@
     },
     {
       "path": "native/world-host/src/runtime/camera_ctrl.rs",
-      "sha256": "fd43433b7705664efae45de073ce237249e6cb68f169fb9680a3c5929fbe7af8"
+      "sha256": "14bd532abd34155324f590dadd56842122bcea0f6978886e3596e149f405f74b"
     },
     {
       "path": "native/world-host/src/runtime/camera_director/mod.rs",
@@ -826,7 +838,7 @@
     },
     {
       "path": "native/world-host/src/runtime/federation/manifest_pins.rs",
-      "sha256": "5ff05f90c88df6105433e170acf15fe7628a96077dfc0b7627fd75237351e9c9"
+      "sha256": "803056da218db6ab48983b310708e23db84bc121364f36a59e8431d3b1fd1c98"
     },
     {
       "path": "native/world-host/src/runtime/federation/merkle_range.rs",
@@ -902,7 +914,7 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/init.rs",
-      "sha256": "95187f6ea7ce6c92db08c22cd39928a8d9d50f8d147c23a797f247f85a012ba5"
+      "sha256": "7f13932b15f185e20d82b914f032e664e51578b2f57b816a8be4625ab71a3ae6"
     },
     {
       "path": "native/world-host/src/runtime/graphics/mod.rs",
@@ -918,7 +930,7 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/telemetry_wasm.rs",
-      "sha256": "13e8354790964a1dc8753cdff64b3e89bc2dfe8c5ee453817c8fcb9be915db12"
+      "sha256": "cd9b70a083f5c2da8db4f1a6803fd1f702585aa77653fa8a46ad34a1b5cb05b9"
     },
     {
       "path": "native/world-host/src/runtime/graphics/tests.rs",
@@ -1026,11 +1038,11 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/entity_mount.rs",
-      "sha256": "7e06eb6fb6e55b1336ceed23dcb7cb66a294c950202efd8557d9bba81fe456bc"
+      "sha256": "fd041a1ec01025a132a0418294dd323096f3bb2964f0fc80fc7636f863237a18"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/http_streamer.rs",
-      "sha256": "c9672aa4af29344ad94ff9b01c3f2ca296e9678cb712aad74fc27d04aa2dd8a8"
+      "sha256": "abeb9d381c190f26ec7e1f838bc78e9980116ca32833c468750e741933e59493"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/mod.rs",
@@ -1058,7 +1070,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/types.rs",
-      "sha256": "59f7fa771856b77b09b1bd6fdfcdf83ec26c4fa404e9cf2ccb7d240943cca7aa"
+      "sha256": "d01a616a1ab16e62b4ed70444109a13dac9affccb9787ac3425f4c62e72ce502"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/zone_q42.rs",
@@ -1258,7 +1270,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/mod.rs",
-      "sha256": "605fd753141b22f9c7e0e740a00065e095d1a119799c99dcd7138ca550bb3485"
+      "sha256": "e1cb2b8654c776e2f071fda0d58aba06a7b2d7c0a839ade86cdbcf7c9f0640b9"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/q42_index.rs",
@@ -1269,8 +1281,12 @@
       "sha256": "02e79bd9dc5f74eb84ed38f64faa14457f0076e597fe5204003f309c279ba8f8"
     },
     {
+      "path": "native/world-host/src/runtime/instruments/species/rhizosphere_cutaway.rs",
+      "sha256": "cea8a70ca0041b05f65cb5b254251b71cdee0859739921e2991f0ec3395094cf"
+    },
+    {
       "path": "native/world-host/src/runtime/instruments/species/rhizosphere_lens.rs",
-      "sha256": "1e0e1df2945d4c2fbe810ba49aae614d75a97d0402aa3414ff3ff74899ae19c2"
+      "sha256": "e7e85a4b69973f11ceeed0b9ae7db556be2949158e937c734fbb0f36de6a607a"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/soundscape_wasm.rs",
@@ -1370,11 +1386,11 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/mod.rs",
-      "sha256": "5c9cbfa9d70d8b621a23402f90bf0ca69473f752527e0873c3cc3dc04a70be00"
+      "sha256": "0c152b40b0ab317b157ff3eca727cfc473d2fc047a6735dd161a15d22bbfb913"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/state.rs",
-      "sha256": "0250d5957f5213dcec2c245c6bfed426bdedf3e087e4c7463c432bf1a65bf727"
+      "sha256": "105fa8fb75dc51047897d4fddbaf7f99e8cfc4faaeebdc18fd9395c6c7280869"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/terrain.rs",
@@ -1434,7 +1450,7 @@
     },
     {
       "path": "native/world-host/src/runtime/mod.rs",
-      "sha256": "48db6e0f6b2c3ba08f90311c91f9022292e1cfe5e22a8fe89d8d44446f3c3442"
+      "sha256": "ff2b0c9a078162ffccb5ed2aa3d9a989a45570d77c601f2065c23953efd2396c"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/colocated.rs",
@@ -1482,11 +1498,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/anatomy_stream.rs",
-      "sha256": "95c052b4d92deb30bb85c4f4eb65cddfda3de62d8b07575259efc2c2fff6bea7"
+      "sha256": "f16e4c6383109f9b5d1ec051f27d5a5a40fa767d2ca7fc3936ccabfa50166c78"
     },
     {
       "path": "native/world-host/src/runtime/play/bridge.rs",
-      "sha256": "f0eb432a26785549c14bcf0a0fc90d9528a95d8c70216523b970a502c630e193"
+      "sha256": "027105d9b95ba18b6badb82974d3c62ee3aeec8b6afee1925b4db3c089bb79c6"
     },
     {
       "path": "native/world-host/src/runtime/play/cabin_hud.rs",
@@ -1506,7 +1522,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/character_placement.rs",
-      "sha256": "1a36e94b198239c343b00d63e6c63bf48e007e9033eae6898c54414103bc7083"
+      "sha256": "f37982102c823459bb2074c18a227f61631ee32476167014d27b2f4a7691b982"
     },
     {
       "path": "native/world-host/src/runtime/play/convertible_craft_placements.rs",
@@ -1522,7 +1538,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/era_vehicles.rs",
-      "sha256": "5db6ca187a3af7dbe65678d5f24337e1af87fa5e129bf1d3d2a37d3c7a08d1d9"
+      "sha256": "bd91bfd633fd1322bdda54f6b2f605fd5a34027c9dd526d688ec7046d6d76d73"
     },
     {
       "path": "native/world-host/src/runtime/play/ewm_tick.rs",
@@ -1550,7 +1566,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/local_asset_streams.rs",
-      "sha256": "ce1e22d552f8549c389eda4da7ef0ad4f1f8106e14ffec1a9866a3f159964739"
+      "sha256": "6de573d6c4a4fa9f7a494154ef71504b9ad6a8def5ef01c9080ce78fec8fe1fb"
     },
     {
       "path": "native/world-host/src/runtime/play/mod.rs",
@@ -1638,7 +1654,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicle_placements.rs",
-      "sha256": "7d167e54fb654eca9d0581247d9b1cc589da1aaf952d3ae1cbc506d9f7efc2dd"
+      "sha256": "7039c1a2c41a1fb8d7514bf82ab1e7fb60b62540ae2cb9accd6f41ae7366251a"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/dismount.rs",
@@ -1646,7 +1662,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/mod.rs",
-      "sha256": "bd71e2a867d43ff94cfeb9ba7f892c34148e2ee364d6ac96add3e023d39beb95"
+      "sha256": "2e1b89c51f7a2a3b2ad25f4353472f35de57a5b2c2feda9bec3c120f47ae21a1"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/rigs.rs",
@@ -1654,7 +1670,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/tests.rs",
-      "sha256": "fbda5de3e1c8a4c61c575e2b3975443f07c1effc775d2c42e29d47dd59b15086"
+      "sha256": "4f9d9c4ea42a491979f7885e74a87c3bf28e039e461d1d2b7d29ec7d4b936d94"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/thermal_vibe.rs",
@@ -1793,6 +1809,26 @@
       "sha256": "ecd6b85cf1f9d2a14927d26062d1ae2a56347d70dabbb8f5740508b30057f24c"
     },
     {
+      "path": "native/world-host/src/runtime/render_policy/cascade.rs",
+      "sha256": "58c576ea000c2ead83099c5fef991df11bf469a9bedd86c793498ee3c84e4770"
+    },
+    {
+      "path": "native/world-host/src/runtime/render_policy/mod.rs",
+      "sha256": "d2e2c12c151cd467b34117293fbf7fb26acefee4e9b2c21b9c14658ba6022df6"
+    },
+    {
+      "path": "native/world-host/src/runtime/render_policy/tdr_quarantine.rs",
+      "sha256": "660a64783d9891951c721e52ba53ee2416c4eb7f4b122caa4098fc7839a6c13a"
+    },
+    {
+      "path": "native/world-host/src/runtime/render_policy/tests.rs",
+      "sha256": "3c6a00b55ff66efe8da9cdbc06aec69eb271139b7b5ec807f9481f066370668c"
+    },
+    {
+      "path": "native/world-host/src/runtime/render_policy/version_skew.rs",
+      "sha256": "b2349608cbf6c7e40732c2e612537cd69592949648ce42a59523e5eaa6543e7a"
+    },
+    {
       "path": "native/world-host/src/runtime/rigging/explorer_ik.rs",
       "sha256": "2b3447b30dbaa625291d9f5906c4d61a8624e2e3643904a5398e925f6e3812c1"
     },
@@ -1802,11 +1838,15 @@
     },
     {
       "path": "native/world-host/src/runtime/rigging/skl2_palette.rs",
-      "sha256": "eec831f8a7a95c10ccfdfe7880479808977532be444ad921430f5e70686dcd22"
+      "sha256": "aaf96644c0af8560bae3334a98f3be796ba1743f647dddb32352b64c436cb674"
     },
     {
       "path": "native/world-host/src/runtime/rigging/tests.rs",
-      "sha256": "2066418d0f3e4b040a205a09353298b7712ceb87e51bac4d1b036cb8859c39b3"
+      "sha256": "4e6b55420669dfc46c93b5ba990ffc79822bcceaf7868e15f63db1e06a089343"
+    },
+    {
+      "path": "native/world-host/src/runtime/scatter_physics_ring.rs",
+      "sha256": "bbf732113b7e7c71d05f51ad26e932d56fc26e6212fe4d1a980c319d47f23048"
     },
     {
       "path": "native/world-host/src/runtime/scene_q42.rs",
@@ -1866,7 +1906,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_plan.rs",
-      "sha256": "b72e25f5242950f26e15df2763bba6c660e015f7af50409a8d6c1f6f51d48a20"
+      "sha256": "02a621928f8872eb17c1d4419d89c2eee91c3507b541f54660990369586c9023"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_rhizo.rs",
@@ -1878,11 +1918,11 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_snapshot.rs",
-      "sha256": "5dea0d5c12ba77198fa8a63fe5aaddfb7cd24b3243206ece76a04b9b17cf5b4b"
+      "sha256": "4fa6601537e7a4ba02290c609cc8ed0738e3e1b4a887fe353d4b1653732e4f02"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_upload.rs",
-      "sha256": "a03ed2eaa0c38edffe3cc7d31de831e893956855486b710c9eb5c18d89f4ecc1"
+      "sha256": "dbdb97b6961ae97d4be46850d00e4cb934c87e2b14656b3469f9e189e523bd33"
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint.rs",
@@ -1902,7 +1942,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/mod.rs",
-      "sha256": "d6eeabea0b8add88b4f61fe6cfbf11b0a73d84ec559a49c75c926a0294f71373"
+      "sha256": "4da289d37af96587f71c3c41e7bf3a07e465ea318fcffadaef0ddf355881eb1c"
     },
     {
       "path": "native/world-host/src/runtime/stream/rdf.rs",
@@ -1926,11 +1966,15 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/slot_sync.rs",
-      "sha256": "5baf6297a539242b253ee9773ec03c7b865d617e68aec54c181a7c3859aa4177"
+      "sha256": "83dee3350369f42bc1ff85a0ca5917b332216a8beada9ab72cb2eafe1936f3a1"
+    },
+    {
+      "path": "native/world-host/src/runtime/stream/slot_sync_materials.rs",
+      "sha256": "c333784d61194a36c32524269e58e6a2f6ece596d0ff52e71ea3f8c95d096523"
     },
     {
       "path": "native/world-host/src/runtime/stream/species_lod.rs",
-      "sha256": "00d381b1939ba254195f04a9041ab2097616fc516b1e3199af64f34282cdc727"
+      "sha256": "e38da376d655fb879436abb940834002557cace7b2da89b852474303869d4b75"
     },
     {
       "path": "native/world-host/src/runtime/stream/tests.rs",
@@ -1970,7 +2014,7 @@
     },
     {
       "path": "native/world-host/src/runtime/terrain_grid.rs",
-      "sha256": "d62dad04cec96111ea0c95b43bad333515b6227917f8128a4b2babe0358d96a2"
+      "sha256": "ee2fed282ebf6eccf3929e4cfa77a98673199d01351edca9bff6f9dd262c3341"
     },
     {
       "path": "native/world-host/src/runtime/terrain_splats/foliage_scatter.rs",
@@ -1978,7 +2022,7 @@
     },
     {
       "path": "native/world-host/src/runtime/terrain_splats/layers.rs",
-      "sha256": "12ef58e0fa1f4ab76768ea09536c84aa92bec4131fb2996340eea830566457a4"
+      "sha256": "dcbdc1b5ff771b7d831df77ececfdca35d161345176df8efd235a75de58c412a"
     },
     {
       "path": "native/world-host/src/runtime/terrain_splats/mod.rs",
@@ -2202,11 +2246,11 @@
     },
     {
       "path": "native/world-host/src/runtime/world_grid/regional_mesh.rs",
-      "sha256": "5023440804cb0767d9391f037018264dba30b8cebb867d598d2cc3f9a7a4a1ce"
+      "sha256": "a357839310df7df7c706237a8c11a2773e0c289b6a3466b2667d5f682617c615"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/regional_render.rs",
-      "sha256": "bb2d8b39e1a4394712b0fec9ec8b0a566098661060a19561a8c968d7de9f6443"
+      "sha256": "62fede5ec842a4e41f4e6c72ba8525ca2d71d9061da71ea19e0ce2b162559f4c"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/tests.rs",
@@ -2225,7 +2269,7 @@
       "sha256": "3b0d936c2f94bd2bfc7070cd66bc18ce5cb0f3c31816b3b932e24d028e3f2600"
     }
   ],
-  "cargo_lock_sha256": "bbe1b21f027e0013b514b0968ad842dd8e2e319dc7087cfc8f8c32f03e130512",
+  "cargo_lock_sha256": "7fb782744fa45f4aa0b1491827dc6f1b489748ddcb03f58f3f1b037b1410c66a",
   "key_custody_mode": "local-dev-deterministic",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
@@ -2236,42 +2280,42 @@
     {
       "path": "site/pkg/native-world/webizen_world.js",
       "bytes": 339627,
-      "sha256": "5399257a44842a36cdbe8a93e0f85f09a5018471f3cd02cbb5a1027d289ffb2e"
+      "sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14342482,
-      "sha256": "5a0cf4fc225efdb40ff9cff961cdd3096d5bac8889bb7cb185a4317bf38bf2b5"
+      "bytes": 14536351,
+      "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
       "bytes": 87976,
-      "sha256": "4a9611032fc8ac6de53bb3821c30d53892c55c738b57457220427170750e182b"
+      "sha256": "66914915025ce71a644dfdfcee1e7e76c04d578040c8b4420af8a54892f69e6f"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
       "bytes": 31849,
-      "sha256": "995a755026bd28a92bd2b87e436f3424229da3b3fc1253997add80c405450153"
+      "sha256": "e78db35a3b13ee5fb3c1349227cd7ea83326ff7501e84a2657fe88eef2c99cd2"
     },
     {
       "path": "site/pkg/native-world/webizen_gis.js",
-      "bytes": 10634,
-      "sha256": "4da7c352def42b7d11e132a3a72331cf4fff8730e003387d5f5790a7b5d3146f"
+      "bytes": 14348,
+      "sha256": "a497564eaf86e0cc85536cc1c9163ca06ab117b12b8885ba083f020bfb20fe3b"
     },
     {
       "path": "site/pkg/native-world/webizen_gis_bg.wasm",
-      "bytes": 531768,
-      "sha256": "b2fe50f8eb74f574a9d937c2ad00e3386f74c146a9c5d1d4862777d50285e1e9"
+      "bytes": 702105,
+      "sha256": "a5847980c70c0b0ccaa877cc60869631987ca8c0d32f3b21ef598406d124894f"
     },
     {
       "path": "site/pkg/native-world/webizen_gis.d.ts",
-      "bytes": 2525,
-      "sha256": "a36f27e1889006dae97b323adfac08ed340e65e47b9aa4cc602f678ff9d88e7a"
+      "bytes": 3681,
+      "sha256": "40149c827c69f4e6c0108fa703c2f774059c61a0fd4f4cd525841121a53f2339"
     },
     {
       "path": "site/pkg/native-world/webizen_gis_bg.wasm.d.ts",
-      "bytes": 693,
-      "sha256": "f14fdb4990c101c327c0fafcc84ebb2f776390f4e52d929587b7a9b27c8e74de"
+      "bytes": 1078,
+      "sha256": "e487e428e155195b10737e2743496ddd89f71cddb43e2c4a56dc5b1461ecc989"
     },
     {
       "path": "site/pkg/native-world/webizen_worker.js",
@@ -2280,8 +2324,8 @@
     },
     {
       "path": "site/pkg/native-world/webizen_worker_bg.wasm",
-      "bytes": 141944,
-      "sha256": "0c8cf85131dd11d946b8af99ac73ca00c86b61112ce11811ad3ba2b1f5cce665"
+      "bytes": 142324,
+      "sha256": "e0d4735134add627b1b64ffb44b018c1357dcb8ead279858c1734812e556072a"
     },
     {
       "path": "site/pkg/native-world/webizen_worker.d.ts",
@@ -2295,41 +2339,41 @@
     },
     {
       "path": "site/pkg/native-world/snippets/webizen-world-host-90fa648773572e6e/inline0.js",
-      "bytes": 2090,
-      "sha256": "f43949eaf7727cd1910e28a9a3fd9bb09be766f1f6dcd9bec250d4abc7c68646"
+      "bytes": 2161,
+      "sha256": "319a451d1be3b35a569839ee4c85a1bc5940548ffe789f47006c0431959ece95"
     }
   ],
   "wasm_chunks": {
     "core": {
       "wasm_url": "/pkg/native-world/webizen_world_bg.wasm",
       "js_url": "/pkg/native-world/webizen_world.js",
-      "raw_bytes": 14342482,
-      "brotli_q11_bytes": 3635209,
-      "sha256": "5a0cf4fc225efdb40ff9cff961cdd3096d5bac8889bb7cb185a4317bf38bf2b5",
-      "js_sha256": "5399257a44842a36cdbe8a93e0f85f09a5018471f3cd02cbb5a1027d289ffb2e",
+      "raw_bytes": 14536351,
+      "brotli_q11_bytes": 3679842,
+      "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998",
+      "js_sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec",
       "load_mode": "eager-boot",
       "snippets": {
         "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": {
-          "raw_bytes": 2090,
-          "sha256": "f43949eaf7727cd1910e28a9a3fd9bb09be766f1f6dcd9bec250d4abc7c68646"
+          "raw_bytes": 2161,
+          "sha256": "319a451d1be3b35a569839ee4c85a1bc5940548ffe789f47006c0431959ece95"
         }
       }
     },
     "gis": {
       "wasm_url": "/pkg/native-world/webizen_gis_bg.wasm",
       "js_url": "/pkg/native-world/webizen_gis.js",
-      "raw_bytes": 531768,
-      "brotli_q11_bytes": 167896,
-      "sha256": "b2fe50f8eb74f574a9d937c2ad00e3386f74c146a9c5d1d4862777d50285e1e9",
-      "js_sha256": "4da7c352def42b7d11e132a3a72331cf4fff8730e003387d5f5790a7b5d3146f",
+      "raw_bytes": 702105,
+      "brotli_q11_bytes": 226256,
+      "sha256": "a5847980c70c0b0ccaa877cc60869631987ca8c0d32f3b21ef598406d124894f",
+      "js_sha256": "a497564eaf86e0cc85536cc1c9163ca06ab117b12b8885ba083f020bfb20fe3b",
       "load_mode": "lazy-on-demand"
     },
     "worker": {
       "wasm_url": "/pkg/native-world/webizen_worker_bg.wasm",
       "js_url": "/pkg/native-world/webizen_worker.js",
-      "raw_bytes": 141944,
-      "brotli_q11_bytes": 48128,
-      "sha256": "0c8cf85131dd11d946b8af99ac73ca00c86b61112ce11811ad3ba2b1f5cce665",
+      "raw_bytes": 142324,
+      "brotli_q11_bytes": 48190,
+      "sha256": "e0d4735134add627b1b64ffb44b018c1357dcb8ead279858c1734812e556072a",
       "js_sha256": "b62df0fcebb105246494cca331131badc652d7653b9b612b7067cc16d4a3d2b9",
       "load_mode": "lazy-worker"
     }
@@ -2356,51 +2400,51 @@
     "key_custody_mode": "local-dev-deterministic",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14342482,
-      "sha256": "5a0cf4fc225efdb40ff9cff961cdd3096d5bac8889bb7cb185a4317bf38bf2b5"
+      "bytes": 14536351,
+      "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998"
     },
-    "generated_loader_sha256": "5399257a44842a36cdbe8a93e0f85f09a5018471f3cd02cbb5a1027d289ffb2e",
+    "generated_loader_sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec",
     "wasm_chunks": {
       "core": {
         "wasm_url": "/pkg/native-world/webizen_world_bg.wasm",
         "js_url": "/pkg/native-world/webizen_world.js",
-        "raw_bytes": 14342482,
-        "brotli_q11_bytes": 3635209,
-        "sha256": "5a0cf4fc225efdb40ff9cff961cdd3096d5bac8889bb7cb185a4317bf38bf2b5",
-        "js_sha256": "5399257a44842a36cdbe8a93e0f85f09a5018471f3cd02cbb5a1027d289ffb2e",
+        "raw_bytes": 14536351,
+        "brotli_q11_bytes": 3679842,
+        "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998",
+        "js_sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec",
         "load_mode": "eager-boot",
         "snippets": {
           "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": {
-            "raw_bytes": 2090,
-            "sha256": "f43949eaf7727cd1910e28a9a3fd9bb09be766f1f6dcd9bec250d4abc7c68646"
+            "raw_bytes": 2161,
+            "sha256": "319a451d1be3b35a569839ee4c85a1bc5940548ffe789f47006c0431959ece95"
           }
         }
       },
       "gis": {
         "wasm_url": "/pkg/native-world/webizen_gis_bg.wasm",
         "js_url": "/pkg/native-world/webizen_gis.js",
-        "raw_bytes": 531768,
-        "brotli_q11_bytes": 167896,
-        "sha256": "b2fe50f8eb74f574a9d937c2ad00e3386f74c146a9c5d1d4862777d50285e1e9",
-        "js_sha256": "4da7c352def42b7d11e132a3a72331cf4fff8730e003387d5f5790a7b5d3146f",
+        "raw_bytes": 702105,
+        "brotli_q11_bytes": 226256,
+        "sha256": "a5847980c70c0b0ccaa877cc60869631987ca8c0d32f3b21ef598406d124894f",
+        "js_sha256": "a497564eaf86e0cc85536cc1c9163ca06ab117b12b8885ba083f020bfb20fe3b",
         "load_mode": "lazy-on-demand"
       },
       "worker": {
         "wasm_url": "/pkg/native-world/webizen_worker_bg.wasm",
         "js_url": "/pkg/native-world/webizen_worker.js",
-        "raw_bytes": 141944,
-        "brotli_q11_bytes": 48128,
-        "sha256": "0c8cf85131dd11d946b8af99ac73ca00c86b61112ce11811ad3ba2b1f5cce665",
+        "raw_bytes": 142324,
+        "brotli_q11_bytes": 48190,
+        "sha256": "e0d4735134add627b1b64ffb44b018c1357dcb8ead279858c1734812e556072a",
         "js_sha256": "b62df0fcebb105246494cca331131badc652d7653b9b612b7067cc16d4a3d2b9",
         "load_mode": "lazy-worker"
       }
     },
-    "host_source_fingerprint": "2bb03cf3505410d6c806501ac74ed8c48ea5e97e7d858e496809780d183208e1",
-    "cargo_lock_sha256": "bbe1b21f027e0013b514b0968ad842dd8e2e319dc7087cfc8f8c32f03e130512",
-    "chunk_manifests_fingerprint": "66da481373d9d1769f45fe95a29f8ad8e89963f90533aa31257fa21aaaf3cce7",
+    "host_source_fingerprint": "d0476d608203452724b8e72d43e7a6edec8bc9ed37d5745ac9efe1de2471fb36",
+    "cargo_lock_sha256": "7fb782744fa45f4aa0b1491827dc6f1b489748ddcb03f58f3f1b037b1410c66a",
+    "chunk_manifests_fingerprint": "266dff4898305c5813bae1037d2378e89ba81cf9db4ffd555eaa3e8b1aa91b38",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
-      "revision": "6358af57561512fda0751884d4e95d0b9f7b27ee",
+      "revision": "b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
       "source_kind": "pushed immutable Git revision; no local provider overrides",
       "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
       "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
@@ -2408,145 +2452,145 @@
         {
           "name": "etalon",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "etalon/Cargo.toml"
         },
         {
           "name": "etalon-agent",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-core",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-core-deps-wasm",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-hal",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-inference",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-inference-contract",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-inference-kernel",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-model",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-nquin",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-prism-bridge",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-render",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-resources",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-sense-core",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-signal",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-sim",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-sync",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-tensor",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-types",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-vibe",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-wasm",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "etalon-wgsl-forge",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "prism",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         },
         {
           "name": "prism-types",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=6358af57561512fda0751884d4e95d0b9f7b27ee#6358af57561512fda0751884d4e95d0b9f7b27ee",
+          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
           "manifest_path": "Cargo.toml"
         }
       ],
@@ -2555,18 +2599,18 @@
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "0746c3738f65cca76752aebf474e63c77611b8a8",
+      "revision": "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac",
       "tracked_dirty": [],
       "untracked_source_files": [],
-      "source_fingerprint": "1ffcfe81e4bf353d2000f0ee02db644e40aa77c3871f90600b8fef52dc62c0e5",
-      "source_file_count": 4136
+      "source_fingerprint": "e27a8a4ff4c0a5471091db88f3292c210c7fd95570a97de40946aba3e6066369",
+      "source_file_count": 4192
     },
-    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
     "qecp_signature": {
       "signer_identifier": "did:webizen:build:runtime-identity-v1",
       "signature_alg": "ed25519+ml-dsa-87",
       "public_key_hex": "4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe48308251e1b1c84ff6cf2c39cf592553238b3488cfdca42a536cc4127f2cf7462e004585d45d27120ddc6becd20d29caf0a082e24ef9e7c2dc078da98f92595ef6dc2a5620f6e640badb2af2f5809676702fe5a803c65b0f71df5ed0d1d82222f1b7f81a1320a26082d6009547ef66c22151b6470bbdc555b8ae6f453d976091021d3b5c6ea831297e9c7b92ef9278a5e9cae8fe0db25f0e8ea44362738bcdf893dfdaeda99c12d12b0ef925bc6e1f7dd7e49b75c57ea2d8e6f92ecaf06c456fc5923e36bbaba94ceabfc8de82e0a1c05f80e0218652d524bcc27b7de64138e159ede6ec81e76627717c9b2900eb0cf8590efa2749abb13c003d8ff3fcbede177cf85fc83bdc872ec444ddfe9c7cfa796638981427ba0f439fa63eacdf0c07b35e63b9b2557d3e2c69b8703e0259a7fdea8b8c5daa0c69981ea122b32de812d582c4f75e6ebd32dd7d6e93bf5c0f917c51e7b05e7dfa6a7e01db945f86040723b7edf169ea556c3a05a166f479bb188ada550601ef8584081220ff36d26e56858fa13883b8b72410d53c05d621405b52ed3e7ac2cd8043b7bf4fecb505bb9b95c6d54b7c73192aef5a849f91d80630d8034ca707bc1bfb0bb36ec2c20cadac2767bb06be7365d1fc06972899e6178990fe1f3bf7194c907c876708aebc33a8eefc6218a9e28bc9bea3ee0123c0b655c14ea71b17ca7c7daa96151bffd1793c086bf7ca2265c27b5378aa583699f587d619022fdb0cb595c9b6fe4bc0a37125d016c898cffde2826d4f78ca1fee39921f818ca59f7167f0e1d7c66ddc8261ae51098152d886b63e5020d6b1acf83216dede049cc84c2e150c751636441d386102eba9000eabc3c02a96d765198f3fc1b4486faecc6198da557bb4bd6b7e1adebff60999abf29ae121962bdbe88c4154f96b67f97dbfc29015c6a3d387a24dc67400fcd628121d3e17d2f62d9630c436c5217f69c187b6ad0f66c3552a7cd73c7e50a7318efd1d44721c6acd69bb987d894ba2aa2cf300fa86a46e3c9b64d3aef7342199bf4c00db3d4321b85eeb1c1cb00be10d3cf5c236c101303b45f32ecf8b671547cc6a6a34844fd1e3a859b1459e3eb6d0b220f31fdebefe2331c0d04987a12c42420e2fb7ee144344b8e3bde0ce4cf701b5829029f87443c59d80a84f434613f33cf6c2d0dc82ab9f42948759be15c3d84dd177868e385bf74b8faecdb4e66144b0d585e70056488e11c93a7955b5a81f4275dfed605d0e015e5759add07778f1eaeaa8a5401b1853e6f0811922845ca5906cac6870eb4d78a38ddb9d0bf32c634e56db738e52637cb80a3856aec469240bb83c0e4a03ff6d16725fba5cb41832edd25a2da28c3802643c904cc14a35522b189f8914f98f1123ed8ad81ac8f15e420e0c56a164d976d4d5ce892affccfa9f2022900171e019540ffd0b0f252ae3a95b0e820d1f8ff0bef635f997d572ef966d62d55db97982245fe11e803b8943656aa488de2b692d904e469408c98563280b9493807273f86366618025dcbab1705b1e896e940e93f248962747da173bde5c8a44fed80b57aa5ce2c32dc38bcc8f0ecb60a1eb68b74544dc7b866ffeee47748a3fb26af7f5f4c3a213042e9d26b39af9d8e021c775d0170fdd61d9925af38d2b489ec4baca5dd7aaf78f225f652e2efb30331546ac7b572c26e306d72890103c69ca04771267b82e146910705a927d13af261b7c0a607819b47470d7d7e2059c504eb81d3bb05e9fc548e3d86bd065af0a4a9d49f6fd0ea78bd16827dc93c36899183cb75d53733d2c084b9cfcbdc0d0e2f2552812972f3a1ee82bd70cbe9f2893004f4e68ef7ea751c445f22473db9dceac824093503b86eba280bb798f55f5ff8d77d265dcad028598c226841a5b9165478de6055e578bcd93944b2b8beeb25dba32799315368a9cecc79fe0d755606ed92cd250bc40514709c9d09a78618ab1d203902f706faeb559814b57a28be3242c12a3aa793a20e86461a686f4d205d7442cc8c1ee6a14504e479600b5db86257e9d1afd05de82eb736e88cefec9feda8d2b135658d4b655f1ce15c33d333de2efe94abc79a301790416072dc4ffff491d5e14fe84b1709f62674572898d9534743a331f4ac60ffe62c73cdb195ecaeb050799d63d62d8f93edae77d81bd3baac22f9f0e65fb489697ff7d3e7ab64fc82dffa2e872d9d887bf113a95407f8599f43939aa198b94393a061fbba053d08b1307134faa75d1b820327070e3ab43baaee95577f2292d06e4349bc1ccc1f72b245c2eb2d3b332c987e54bdaa778b800da1e5177b65a8057b6c68cdf07a5babe8b77abc8c0c5aac4b859eac9db28a641f3367f64e5d0858b368726078ee7900935bbffcd0592e1898c709b34af3118cbaf30d9f4984791bcb43216f62a56e4558311135f713638ae8e287d6002b77ac980d52444344de9a7ad3a358aca16c35f679971ed9a6a83e30190bd5d10efd3ccfc2ac48cc0fd0b2449609ea4934ecf750f79100d133bd0c0c67a6de7bebf2734b34285501f37577054484b565bac6d5e19a529f08d21c1f882ed9b4dde54fba12439a2e816b8c1210d53146f977694398bc9f48eb20da17cc544a198e667adcfdaf244f93dae38700da3ef0691a6a5d9d4f6553d6810a6b992dde11789a84ce3479fde1428e6582587cb56ea90b7dac0a8b60181980705f5bd0d927908fc8942985ef57465f4c3c10fee1bc1815fd4bad883a4c2f639bbc13d428115229fa0b7f34010589478a34196c9df8acdb9add204e259a3b9ae6ce5c9147206183324a77725d07e11e567b052a2e39f91f0028c753edc8019c350ed304fef66eb85aea8aa82806f77f1acd7b4a152dd557edf452e7e2ad09cb43ff687ff123e138d475af864782d7e1399d85ed89abd8696522642ffcbd33a58c008a85a4dca6f388d00e0ffdc5e447a4d23eaa76a600ae8e11fa50ab0209abe01a7eddd398e44d6b56e1bf11058d5b747a8ec187908cf807b4d44c858665a3c63bb2192afbde4b1c4a408ce2f96990d6ce126e45a38dd14348d302b5ef38316a5a40e2714e82afc10860fc04fac150f1ca4d1f7e94ed265863684ef6a0f49d1f7fc46dfc5bc65cbbe62228d4dfd546c7d6ad7ac6f741fb40b4a9d583b8ae975b11519bb601f5930967382f254502330d82e5cf67826fe36a0a345db3a01a5819dbb70eb9064a7676924d78c980260e2676f4b694af7b338d2a56d7008c8066245281691e0370ef81e846a90491d2d9c0c137f5f89e2b855b33537357aac5cf8beb903b43b77d81e2125b57a5fbb7b7df588a76b404f78dfbe20caf957ea7ac56064a7e7d4ff065becf32c27d26f10d6721fc060475cb56a752acdf8a76eb55985601b0b14725880f44feaf5ee19fa14d2914e4323bd61d6edca74b5addd3f8d9ddfbf4309652868c9e638ac56b2f83d6bfacbccd2205f4a5433e45fe24212d3ccffb8b7650a40a273ecca77ffa1c9f248b273d9a627aa8e0b368755f1f966808aee2eb52ef2e81a1c24f66aaa6fa44e026ee7f3cbd03f63919fb8b3388d7790a7b7d8468d7de1b5d0d786449031cc99dc59fab58c181002c2d8d3350e60db7069cba57ddc952ea2080459c9832048cc2789a74655760be62086ad074eae4b0863da25fb1",
-      "signature_hex": "8a3e82c58fb237d2c451c3d3a59abdfca171bbd49dbaa291797d9b9726b04e6709af4b05d85cae2608db51d3ee84c73241b0630c73ce3709808d033b07565704eb1120409257f8cd1a490fd8dea83295bedbeca57338ce9f43c80195f73cec4d3d149e396ce0a468eeb708b7fa54819a2e6dd42599f62355ffc2bae9e9271d4d46fbce4321dcf0a4f394f5b00014c18a9affb4f11eb5f66061a0e52a054c542651faf79efb194517bc1fedd9c92b967d4a29c62c69d008c37b0681ac6fbf9b00d39acfc80598b20168dc87559a1d8e02f84967943c26145f472d65e78ffe1885edcd1644749f87b1651a73c7f316d7c576f3bc572a84661c3725a66a21d3f672625ae08204bf784f06685310c05775129f00cff047060a96f64049bf48cc358eb2299255d7d4093d028bf30fdb650a869dd659083cc84d48759a6dc556a1b9a737dcb5648d86a61f23810166f13998e6c0d121dfe838c22b4cea8cd7f5a78d69c1e0cdad8772a8340ef34efe31641ba603426604973f26e428d907515ff9d78e3e86ad9b70cabdc5ffde051cf555536c6b3ab2d9608f0079823633578dd63d67bc3faf9f0f6f5b279ae2870ea31003c43ecdb3eb18c3f05518887bd14ef9c0512c70809b2c03982168d40903d863bbb81003bf1390c7aa275e44a2b9cfe6e48eb4d2792618b034566c2ad64996ba7bef17d6598af99f03c0e43cc6ab44c13cca125debc7b9a838458a0c9fecfbc18f5960898862350a0737d8052e4b3e5cff572f8b64bb66ab751a904f04b51c9411130bb147627af8958ea8201cfd521ee194ff5107810aba1568e21ca7f28ca8e2ab902853f463997528d6cde1cf09a760d5b12e97c193af1e8e76fb24b786d1032d7df7534d3aeb3feaca97e7aabbc16175789ec3a4bef46e766cb7f8011b9297c6b4e51142cae4bf75c1f862e3f638fdda8754ed4d01824e06357f1d480e9410e4da4ad990d64fc11c0cff133bfe1cfb3b03bee9ad471586bf3c02c27b004ad868761159a2ab356ffeff8d6a46b4af8630c21bbf2372c9c7e3fc8b4f812163a025cf78a109dcabf7f62950a5417b285728d3547beb82f19e0d038601613e1f6d97d6d8c87e305cf381a328598b00f1ea88f56a1e077b0e0f6dae22a7d92d505be2c89d0536fd98d045301e3a6f6c59c950f154286faec303c5b334dd60ffb82add841c5325e30e0bd4b375ad1b09144608770beb5810a376969e949ca99db11ee00c63c4f43784233305e464bd4f9487868f8c8913bef1528ec791b30bde84728f9a5d79b3cdbab3ba47dc4f0c148acdd0d641b1114d2baef5f305f65f7906a6347f1d03b5e8d567c397af4e574ad3894e799fa7cffbaeaaef34179ea20f7debfbf2d1d13a77c82c7555bb4a7144a483975cd2d3c00e6dfe6d6c9f7a54d168996ad21311656b5b402e79314dd89691787c2446ad1e21d400652400bef8d0bbe9cf0fa39db610c0e676e1e6a70d179bd887af043ca8d0844db2208590a9c3ba734d6601f26ec2c469090b553c969894bb8dbb2d0a830fd90b6791844ba39ee47d5d1bff43f0eb61515a80ff88a925624aa68914c19c18ee7c4174b8fc4017ab4dff7540262893801b0573e7a20b6ccd60d95854acc782c0eee3070f769ff89e0f2cbbd4fd16a36868055e0404e7105d3d9f32f3f07a24f9dc3fc9c4656c2f00b067a591487008d76fe008849b26d4b6645ace175907858f13a0b6a5bc514a45be2c0f6a0e78d032b47b743eddcff006e7bf00e9e23b321ffb4299f201d6590b51c658417f710d8b27c7a040b3357f3c10afe3fedccbd8f600b2b79dbbafc20a6bf8532d0d33b22425ae8d2c8eb9022a42f6564688481e66a9fb8a164dab69b95f2c1e0fd19ea8bc1c80eab690980dbe39c94da90374ccce3d3b66a8ef32ad24d10c42a70d95e97a6bbb49320f17a4e79428c15b9e47fcd3de5a21e3f91334da3b85a8ebaa457aeb24103253627de8f86afa3d46b2d089df76f7e0d265c459c1fd91986efb7983ed0bd77de7d1380eba22f85423fdd69923ddf41e4b3235e81b3dedbfc0aa32ea5bdb461229a8234927288e3a5227250388749a72ed0dfa80452848c88005a9553e6da36f4a5d366cfb038c931d434597023d415e7d1d281ef01ae6b32c0d5212aefd941059a5b43f8ce5b23d35568c5b199170b081b6bc9263488e3a34a52e5c79b75968daba8b28b6711958854600ba60fe0102155929f87de63044f3e3870873b9203358264e81f4298f4bdef7244feb6b544453532dadaeb65fde181295dd68413668d015e6efaa322809539c5061768e3dc49f2d0911c43ab2b54705ea26c04952c5a8e7613962ff4a4825f2d1d3276b865b566aa5a11abc86ca71b74fac7306d348ad00cd00a6cc4d3557eb0013b7b66abaa81507bba1343907bb74297bef8cc3cd32353506ab0c4ad91061db54d7a5bd79ff460d83f8348cb359dc2fe9084c5a0e02ffc7189471c43e6293119b8cc2bc3ce63e61b4b6fb5b6dd6af78e50eb1dee9ee4416966a98f0f1d6c1ea002789975e5be71493344f3a71536b9d0262029ce5502f50cf6b920519882951de34169eb98b6fbe22ac208e22ac4da8c21a5bc3fb5e68c06905601df60d0a061659b5b66ea6220b764dbbdf1a49013d5a635867c902cf8666079bb6ee558ee51dc26d781a0f474575bcb33efd2a67316e18599db8714f3c2bdd70ab7f78b7b5a42152e8daf1e3ea23d66ae2d704019db6156ef32ba8c88c15781552cf773dd43b14c66a97399eb45cd87b980f26f9682bb7f593214b4c398d043e96eb3f0903b6e8c304223b46b778b09cd7025f7e3d3a991c5e027603eb974d3f430616cb31b220e28f0f9a9b35d46f449feac6cc13c3c5066e1fb9d43e201fea76861bceb0f5f479c68c4ac510eb9fc9a9e8511e82f0acda5234674dc68a85ad0b2d8de368a495844bb2b94b3c93bdf8509a5f13af86d8fcbe17b8fb88262250583d3ddc38d39dfd8dc259bd63316231d371c1cd73450d85b6caaba49d1959d1067b7186a1e5d4996a32036c7a7d8c77b92e358d9077f59e064e68b7e8d72fa97a34ea9ea1f218112541207c340e5a908f73171d4bd57d1969aade8bb044cd10fb638b9e0c9412089e6de4d1b6b4d114b28f54d7d76b2c1c561a107febf0a5cf3ad8968646240ac6eec13dd12633b016618284bc53b729d35fcee3294eed6d78998176aca55622cf44031456329a749c661fadedc5109dd5f94bf5cac27a5bbc0a742aa17ecc3e466893549dee1e6d8025b928d5d6111a709db329b117eea44a167fdc667b92a3b7cf93061a1f1d2df99b4ad92e6c3a044e141b071c3983fccdc1ad38578c878e14b40af9032772f5b5a51810aa94cf76f84bf7082774bab1a0ac8040087cd395af48cb4b70c1bcc1d33e84bc1fbb1e6de74d57be2d0dd14c9a45d35b5ccb4bbba9380852e755d81962319b837f450ead965404e6529a1ad0a689338409712432a477b372894e97bd683e50308fe73ce99139ecdb8f391f89afde10e3b8902fafd8c790adf049c50467b067404792ecf71ebdd2193c240794c182e5f95e268faeff400f4c6b7dbd3508446cf90aff2da242c6a1d95b8ffc9ace63f9d942c2dcd63b9f11bc14cff71c443effa0ab69978d64f0285d95c48c6d9803f23f4a250e0d1f88ae51d4796c90a565de514dc11a63e5dcd5f79281a22c276348b093c6fec475d1d0a9bb6adaeb497b5027bc814cda0a7fd099be38eccff6c0daee7dfce1a89504d7bc0c2ecf87fb9a74d44da4b5d76ffd742bdbad9ff31e5a4b225e885875fa6ce9321a6675d1b6763658eb257052df6d096302e622307473e3a10258a76991bfa13115304d9623cc11a4675d335b50e8e15f276fd3a5a4a0d3523a7ff9180c03756301f38a022030aea6458f8844cb3084cc13b948d0c7bc9d35f871c2369ec139ce580bc67c7fd6d1b7d263be86acb40981be97396dbfc3a4445eee2c68a6019db6e2d087f5dc9f5991b0d7abad1d5aa6927898fb31a2add22ccdc21bedfb7e2d150f6fa4991d9655551f99b3bfe11ffb7ac49ed22e368cc74362e9f4d425f1a4fbf51ca5906d803164e9ba0425d44dd2c573c7c72af80bf089c3f6bbcca05ec8a56d55f0d114d8735306c15b401635ddb83f49ba3e4f79e55492d0f0e2bc7b67e558cfa15d7d250161a2f3cea13f5dd27c5e22c782833aec26094db270cbde36f6907f739170d7239df6320ed9f55d841e7b93f3d2a239a6322e7ac6adf9bedf9e368c8972616e3e36752b0a70646c8cb941f704ce929dab7cd7715f9aac55e79a0b1796f14c98ae0404fc7502469251f1df3c3bbb2feb5ff892725d4b53a57c21575fdaf20d12e376c10eca565f2bd0ddefd41e5cf2c30bb5c0cbc6cb5b8d6b7bdae093fd00f08163b4e7f434b75eb3907a5eaaf3f31bf7f266a596047ee68017a67d8b8aeb358d8022c56fab2ff359f4ac0d728374dc3b5a2a41b11a2e8e6548e6a0ffbb6fb33b0f860b4df5641b8b85e25bb771be2a3a2907e048b995ace23e34a6115dac674d785d037ee30c9e90b3d62935846ffcb06a7894e0d1e21d1ba523bc45a5dfcb1c36b3eeb4c3ab2929e7babb1b2d1bcf04eaa4eded3bae86b7bd26020236246ab6d3e98118c90f687a034b87df0528859b7f66f68ac1f30754d4185ae3a70fdcc32098a4e394dd5bc2c057d9e431988d599d95e8e12e95386e6e147a61dd25993397c348e5cd420b50841368431533ef00c10792f2be45fd1999b0fbb9270c3698ca8736c90d1bfda6856186b31b8a9e2934f9a0dfb9420cdbe363ac7224a43c218bbc9bfd88d3ace5af6e950e1516c30f83be72557fb76b35974d5d69b90bbcb7c3b7c53f9fbffb60230e169089f64031da9622a74026c42ea26983e9d008eb6cbe28c804206b3380536dee1eb8bf46917d5588ffad4995bef3e7eb3c1e8b4bb2587bd6054dad3723a3aed37666f71977f7812cee866287e6bb7e76c1df4b1e397cf94b8e585caf106eaf93a82bbeac69086871d26a3d6b1e09887b7b7a5a38ccdcb4a72f90cf73e96ddd283c9777021a91f4bb76fc3acbe215d3ec356dd21517c1739b2d01177c577fded73d4afdd62e054422010b9c81f566e787b54c2922067d719230eaa4626c1f6bd63f1857d2c08761a67db84c3cb3751a04bb404ad9c4dd0bc7b69facb86327fe6379967d51ba5c3192262bc8d04515ca449854a090e82f4d9fa77ac0c9ac1c217673f61062ccc3f63f453af32f10a87dfee03b458a9576e9772caed0c1b1eee47656c8f607b0bcc61051a273454d47662cbce3219f57d5efa8248b9ee27dae0c1b345b3158507987bf73386c78702191228a7523e98fac943c156edb7af77e3639ffdcb9562ff8a5ac3102f1d310054661c08183166057a9a5287bfba288e4d92b4af48f091c7c9fb18da1517ece1704f376a9d2249326341b050567e3402f95932293ec1d71a53442ae72d9c365d1c8116c2e2a8881441928dc0a385911df587839c234bbc098227973395f5a4d058ca0cfdbb92303e4a2543035c62852a4b174e88692c0f04d3d8ce7e7a4538111600ebd2a25804109dc8037bb0595fe9366101bc47a46d7ad1c587648a4f01189b4d352de35a6e308d70edba9766451b85633d7575a22cea68ef4f467714278778c3a8379d45e5498c1f6a7499c93266fbbb0c87ba1a923e542a7b2d9ec2db88ca06bc7b43d17c40d7d2340fe97bd2ba9f760844ae1c3cae9a2758c964c55cfac2820cac2622ee60b69ff71197814aabeb08e229c9f55e9718673edca978fdf7c8498b0723c3d5dc02e9de71782b98de5dd8d909e2b67a78e2351229e3878d1cd7fee49b8a267e79cff109cfade35aca1120bda1b5e56a0e673679651d92d3e1611fadde2d25411b15ac805a7915bfc8e30ff3110fba40ddd6e73e84e817ee4b31da595bd3092778ca777627831d29afae6b62575e7216954f7272a2a2464d4f7a905887529595fd3639b9b500bc04801b0b785084c5803e356c915b52cd12de0c16f9f3f1233bd52f0cbd627a897b489a59271c8c0839ffc85cc09d6f2e79d23e889d48a56427977a8b61b7c7c9c15e8cc8fbe7786232d75f5b8c81e76ad9dc60c883ce8b8571d132ac734a8f7dae933151970a7df0ad9d32060d59921c8fce7c1967657608f3104a2af9605a2e10c03f8d781646ea5411a8026f1409681d06c0746ff582c3e70160edcbc96ada2a67cb9abcb042bc9490bd2493bad6a98fd397a1012256584aa276278d1944250be5b37abac0574e8bc9316a618751ce19a9a9922c031c2fe902a77846277dffb2a3ae0e4a1f6d0a24778647263e2c7598b71f4fc641f8c114227c9c12ef79e4ee95434f7876d53018c46119a944dbea364f7a85919a38d2a8e6d4c58fbdf54abf4118d893e6c6a03074bf5d949ff0e24f2213d9602aa7384c952c3515e7111282c0bcd6cb85caa0c2d6920b932ad97b422245970abaf22fef866350ab648c6b20fd9862d33c290f93045617380a2c0c1ec01212425418285e9f1fa62777c920f4068ccd5dd51556cb0e4f3ff1c313756a3dee8e9f5f61560a6d8244d65d90000000000000000000000000000000000000000000913171d242e3236"
+      "signature_hex": "04033308909f01b1b1ed5e3a1104b08e9ecb812117fd50a0dcec4851399c553430e7a1f4b35f3ccbabe03b35ceb52a90e5e040fec08c9b434d4229dab294f805890e626edd446564c1bb3417dfbc6191a9b3763401fb98cdf7da2e71fd98acd69326afd7d69cfc8e7717d9a24afad7f595c63e6f20455d4fdfa2871aa164251d3b34af713c05422c463dde0adfae7f947dda641e7b946f8ec3464334bc722c2dc4a726c5b5d7b872368c92e67afb2281761d83c5e11678dd800a0e880bb9b9a92c56faf8edd688ef129fb7f85a57172ba357c844585bb3a15475f37d4742e5996c343e2fb6116ce3310e9ca6e6ebcdcfab118523ec9d316d9e5afc97fad75af0dc336d2dd2a83bef221e8d036387a0b4c9ab2dafcfb6cd882b1758dc35fe67ef4a1eb9cb05b59b8b191f73ab65aaad381b06e173574f9b4da3451f5b209c4cee29959546c3dd5a2416c9145f6cadc020c0e1fe76a1071666593f759ec6183edf9632c447fd3db5c4f873f7e76b62002490b5d822c265e71f6de3f02ff156bd05842eaed220acb4213de2771fe2570e25202a87aee11ea2ad1f72b06d55341f776cf711cbea5a1d78a385ab43908ccf88fe68a4261d6a70bfa77b9edddac70c8312c8b55a3ed4a78f3dc6474d564163bac542754b7f950ddc7e761860987c72cece0e86dd42a6296d1c6ebb8e39b607d4befcb86f831e32f463039b1f674cf36c569d3113b26e1ab2401d9e8618c92d59d738d01b964aca1a333414dc41a45ef70da167a283fd154ac10ddefb944b4db18cded4901313e9909be5e6c371d6534e55b09ebb14a0836cd472df77a463ba547203ff99584782e7e463df0c17584460857adf8adc3cc8b6fad980e1c9475fe5b09ab1445586324a8b0723d018de1beb7ff1c2cc0350b6dae268a4a07f27b8310d3690a78cedd45af2c7cd66d570b4fdca9fcf9417bed726d2e1a059d3b913be792088535398d44bf116c98d13e7c589ead197c311aca961bf83bf76ab286645dde85be22821e42937558d6b4d8624eb0bd8936f9500c0c528a18124a56cad1b9705dcbf9dddb1e55d258c7821a37d1ed1a95a7ac5a6c7b8c1dfbf969195b3c1e7eb8d42b1c39c5c2f6628dc5af362f8093dcc6b66e4b3eaad059a04458ab5be7546b41455fbde6923f9939f47f54800aaecb7905e0cb6c22ff2b58f659580cf9041846db09f4ea7950627135c7e2cb7f9fd1afa9b060bc547713982b9994af2492679c6aa1d382565c4eb3cb0dc73ec05d17cdadda6215c7510d9cd1da40c1f0fc3984aee545593a8325c1a514b45b9eafc4f9c486a9673992b60d1b29cb521f81de3bb9d2612510d2cd1e24b6400fca5a02ebe3a46824f198b7abb15e595d6f5d6bb02882a2c828f4c4f686bca0032db4ba3e75c7f58dd4357c4518fd7cdbd50a1e77c3dccaaedd6aff1bb7a0667cd10310f59bd0cacbcf7828997d8425845b345eedb8b3c4cba1f690bd779a50a88f304cf55324ec71133824e22b02aa4ddb7d683c5bc9637f55932bf24bfcadcef02c396d4330afa530f251f528f2212aa0746db69d8b929253adc466a9ff833317544f1fc593e42931d34ad0c9cdd2b39ef7f777a768fa3f5396c94f6b0652b7bb6f4697ef0cde457c0e4f165813de37361a4c99943508b109782c0159472c8dd24b9cdd782dbb7ade064cdfc2834241795ab88f1e769a527eef15f7557074933f7efea43d806598979ba1defa0f483f8322980ce1fc041f0e7be3316b64e90860d8707059d8920ab51313e77af15f6874cd4c4ce609ad2576418071f14154ab923cd031cb3db2c39588b6f640bbc1ce57e7931e3ae8398db2221fa04a8874ca93e47f1f18394e7e8b60a2e97de2ac8e5f52efda0f5a25842a269a3590d19c5c9166fb5102aef2bb3b456ac1ac9deb48cdb2a21addc163c64be2bbf45d27db50f4b35733ca727140302f57c0f6f5ff57f657bd71c6ac2473d5d93b948e7959613d36a4e8f9ef1e502c7e9b6fd9fdfda7a27d86d0e09d5ecce52bb2eed2bd7c7873fb34b37d73d5719d7002af900ff4558d2f7974ea6e989f807599fea531335508067509224d4edadfbcb43e6262e433c4ccc1571dc707fc93f3629e2ae3596a958b9c6a315d5efc31cb6dab5b7a7786d4913957adf06facb097c44e85dd9a08dd0e7cecc745fa6a9e792d48bf0e257ff881d33932eb999c225fd43d16b5a12465cf5af3fb1e6bb3b444cd9db5902acdef1fa37263624a9731b8772be625cc911c1d600ac67018a04e380c2e3aa0e1a5f990a18e66b8f41e9ec544e8e3c35d4578f62030959b8d2cfe1c887b2ce55b565d3b1627fe64c404c66db8fe933ac23658021908a51d8fb0d536a3a04d885eea843e2ede0a3a71f29d40c430dfffe46446de332f1723dec23a4f0bd7fde99b6f4660c23c935d7e96770cd68f2b56681e91426b054b24fc913c0968f79e985ab8d29799d0d66161eb6e81fdb298aa298aff03742cdcc4f87255292ed3b85f1b040da6d41a95aa69a566a8295c2d4db8065214bcea1f1b3764639642f714227222b91748fd61ec782cb7dfe89e786c28e10a4b816df5aa56856dcdbbeece9c4d40f47ef456bf8957956183ba87b5cd427ce767a6d8746866aa8f75c22adbc06384ecf5a87406d1e44f5d3145bbc52d067438b4c0be88df3253a436c3b5dd6532c4bed5bfca8819ea907d097a9e7083b78f33efa70b02cf95ec26535043ff3e5b7b13c7ae1fdc217187e0a2a0cdc72f5522017e3feb796c336d430c4d044db8b1441f65910c5838bea08df55ba6c758f78dd841b208e92920fb26f187a19375542ab82047d5cc188a43cb116ef8171436f8b7b49264296312686978dcb84efe6ed945565e6c207267cd7ca1e77aef25d231fc2854494f90333b6a83f2d033acacc49c298d91af2a2c4eac8da089cc91d7eb337bc71c9a286a9f2139f0490cfd4d7dfbdc4dccf24a3feca1cf03d68642baf2a61cee404ca87cc3f004ad8401724f65483b67d0d5c512c5c4033945f50a6edd4ab7c5874cec512f14c3a4f6c26ff3b77faef5dcda5db51e3477b33ef32e76454f082fb421caa4d1766356441969cc836328a70f334ea12e8b046a8a0e52764747616825712c31deeb6aa1e788cf52480fa0ae47fcf7a89298da4cd69e827844280619249d167e370cdeada676b4680cf3142f8ce074c38effad3a0be74be348e8ad78f537c1be0173748e51396fafb1f3b68241d73f93a510a81ae99dabd1ab21dc48be46f398b72898e6fa6c1086926fe0c8cfef4a313dd2d27fbf52271312f25563e18a2fbcd5b0f0f21a48dcb7822f428267aa1aec585c32546eb3f8c5c3d17e7df92019e80fc883ccaf5eb3b62402c4ae22d2103f947c572232516599b2e333cea72553b1709702fdb35219d75f5b9cff887843ee152724d4b62bd21b12ae8a644cb557ab6204f0bd5c69be4ab3e3e574447763f299233b8deaf88ce7c524bda049bd046a151bf3f50e6390a05e5bd7a5fbac8480d80114e21e2b1468cd5ee9113b2402c553e7deceb3e8e158382e1c2e745ec8dd389cf3dc9f80dee3a2442d89474778bebd16f0435e449c151a227eeef20b4322f1db9c3e8b1fc71197825b1335572af52c01f98e5a7666b2c4798de86ac4ebe5a062eb5cc0c25da6fee3328487ae40c1f04f1ba6bb3cd3cf993e53740d53fb32bce2bb784ed9fcdeef451ba3b190c687351a24ca1b5e3afa5ca2f0f019f78ef13bade1e6761b851dfaa272454860946010db1ca50c39ff8ee3f03c4b6a1b8a039983d7cc70f8da97ffe5cd400da4c1bf53851ef82f22274a537df2142c778fcc94ff46e0c2cb6e5c444dca6a5c7b7c3d177129f7da7ae04cbcd0b0287d37934ed0aced88791b58782b183c2e7934d05f1be20861d678c1cbf23b775be0a8a051d885630fc98e3398bcaade37c085abf4d9e5154e58583edafdd4dad191bde852d6bc3ed95d15a6a792129dda26c1f3ad7dfe1afed6771991d6d91d9caa8629877e5d91e95e3a7430d5e3e54ccbd8437d653f045b8d91f51a0e1352e10d054a28a88b011c3e9c901b1bbdbaf8baacdbf327275043aa502d3b42b95550c577ca055b415739e3564add746de1f9cf706b566dc597399beee9c12e6ddf11279ec7092021c96a5807ae2dc817dba919948fc469f2479986c3ec4e43b330870882e878093dcf2649571ba7af53406b56e463fc204005c5f4b146a0994c953587a62db538b6ce1541f61755b697c057e8653a68fcd8682e68610874fec557dd54e98b1085bd5c9f989ced00245d760e6a40a047968d56e8f03bfe132fd0fabad10f486b17d01c1a8ad0ea5bdb21f78a30627f77a6ea48423245894a66a8a196d4904ebd70db5ca838652e774d52cdff0356ac1e9ec8be5e38e072802c09f6c14ecc06c06db8d7e81695fbc1ee0df1b1462017fac3e75ea0082b37f68cff32825409dd6ca1f142935dad413796af3fec3d56547b3c73a20512a09519579425cbbc6f8e4a048676014ba2bcde54340e0681f7a461985a08ab6229d1510f3423b89260adedd0a29075874b5fed31060d83dd35096cc8cb8274031308cae4d940bbf2aa07d5e90b7f7f5913e8d7cb3bdd7e09211b4ee6528da86f4c3fdbd7ff146c4a8ba131fe299a1a1197d9b6f542ef8ee29657ca4eaf8c7e8405e8c73dc1f8b359cd082cd3f5d9c4f16413ed6d7f1381ed7d0c41c6fef912f72c057a5a17a0a753aa37121b07701f8fb778d1f540804128c4e735521c83ea2f01bd28bb669eef5418062ec98e6b99e03ec9ec0b021551ab523d1748b0e759b197989039c4849cc4dfeca922f2ad2d1256dab58344f0f18326bf1b29ce8281f87bd3ead3baecabc17a4ee7eb54ce38c1270f01ba0d449dd7351003c48fe2edb2252df369b347efabbfd9b124192df4bad6f56bb8baad6a0bab19657666a4a6ff8626a8355599577f77bb6d6efe5f257b263fcf7e1c00e8cde3f553b91a7d043e014a105ed2954025417f4182b76cfad6a50f158146e58f8ebbb3b9ffe4352698af4fd8de406d110fa9d46992f9d6c2a03daf3896b739f7402b3c28a3bb4943a0a0b5561dc1b25c65b89f98b1b07e73fd4835c19d1b00deafe3343deadfb7190078944315d8d27435960049331a301e03ba50a9170d61f717e3e23995f81bfeaf562786be532cd6276f25f62bd2266bcd052add02b4e850b1f100b231017e6af46c331b78f420c40e8982f7c7c7836f3629dbbee55180764a8c5f15d53972e9e99926294842c6c0f6aaadbff2e59b0c4791c9f4c44fdccaf5b67746a5d7739ac9097f7d2789af491f620ccc79b22ccd1f5e42222dace5d2c28160c0e4d785f5fc3a2837e1ddfc301044820efec71b7553e0c2259d23b8fdb0e810c168e0d343fa10a705b8cd498793c7bb079e8860e24f1ae9fec09cd9480000ac882bf763757557e3667a9032caa0c632d3bcc45c3308b792f5c862fdab42bafcd28b237be9e013d4538e339a504581d0bd1bbc576a5f5fc9f364b90aba836567975d18046c14153c4032bf0eed8d676d4cb57fb95c1159e9c15dea3e077fb81fb94b849ed9bf8418ce17ef2bc471d7791c1bd74d257b887d8e8f3e295b24e1f16390140b405183cc85235ee0bcade39ae0f633b1e9b9e2340fbea1e4b55e3d49aa04bc6dd74306410662eea8f869cd17174d306cd72257373d46969a5e3eea054c37c088c67014db1fb9b0bec9033cc4a38c54a77ddd2b514b4e0aaa53b83011126abcdad93b54732e627031130f810f9b7bc17ffb56a82f9620ea77cefa2ec61e9fa640a1fbb1144ea798012d41c121dfa292a94204a50a373beda1084ee510857efc9ef57ebfc68c2c205fca23e823545533906822d96f43d2fbd11c40185f5a0d7c8d4af5cfccad9e4534a1b33ee0241cd4adbf9bd1790089954600eb9e0d92f7e12473ea2536e05a3411605a1a3aab6d770528a004a370831922036420b6f15a287e0194b00f356f5bf396e05b88a5450772fb2e4a9e060f4c6d14d2ba30fc92c45982f702bec2c91f063bc4c1a90045259695b83abb8ca7442c90c7d3e2e97e278b5baaed085ba17d92a03b7e234dbdf7b2d34faa3f7e82104d7336264773f0d9fd8a2c2f848ca55bf38b6fb67e4c28a6d318dfbed3fd25e0c4b59837e9f2788857cd27dbc33c95eccb1febf2520b8b97ece8b39e7064c02803990d1ed8e60be1e0eb7e35fe96500011208244e7218036a05d13280f56d0592a0d662e17eafd62b8e09d3461ed1d1fe88a5450f9c48460d5d84a3baa8b4f396394f9ceebf8f1917530accb6b9d5b5d322c329f1cf47278bb9cecb58e97d4653ef8a3c5f7167c3c926a29ce107d6db34b69e8695a13106845b7ba5d0394099e14e1398c3997e3b17f50224dcb4a5e049741c2b2e1a22138d1ebc2f957553dc924dd5d024ec02e78641659e19c1e7dc7987b6c7368f189502b4ddf53af89678728409e53b53eb2ec0c1baef22538091ef0d006f8829d1e1c3f272f3b9685c0e07183b4e6077adcee7ec333450598892cfe9f4115bc2c9f4f7121b55608eaec6db1a849aa9c117224e8cced5e22c49629cb1bdddf61f44b1b20000000000000000000000000000000000000a131921262d3539"
     }
   },
   "qualified_bundle": null

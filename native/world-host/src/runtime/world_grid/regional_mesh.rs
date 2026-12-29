@@ -110,7 +110,7 @@ pub(crate) fn build_splatted_terrain_bundle(
     src_heights: &[f32], src_w: usize, src_h: usize, min_xz: [f64; 2], max_xz: [f64; 2],
     out_side: usize, base_offset_y: f32, depress_cotter_core: bool, hydrology: Option<&DemHydrologyGrid>,
 ) -> Result<BuiltSplattedTerrain, String> {
-    let side = out_side.clamp(16, 129);
+    let side = out_side.clamp(16, 161);
     let (mut sampled_elev, mut sampled_ahd) = (Vec::with_capacity(side * side), Vec::with_capacity(side * side));
     let (mut moistures, mut depths) = (Vec::with_capacity(side * side), Vec::with_capacity(side * side));
     let span_x = (max_xz[0] - min_xz[0]).max(1.0);
@@ -273,7 +273,8 @@ pub(crate) fn build_regional_water_surface_geometry(
 pub(crate) fn build_regional_water_webgl2_translucent_slot(
     grid: &DemHydrologyGrid, base_y: f32, env: &WaterOpticalEnvelope,
 ) -> Option<SlotMeshData> {
-    let (mut positions, mut colors, mut indices) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut positions, mut colors, mut normals) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut uvs, mut indices) = (Vec::new(), Vec::new());
     let step = grid.cell_size_m as f32;
     let [sr, sg, sb, sa] = env.surface_rgba;
     for iz in 0..grid.height.saturating_sub(1) {
@@ -282,15 +283,26 @@ pub(crate) fn build_regional_water_webgl2_translucent_slot(
             let (x0, z0) = (grid.min_xz[0] as f32 + ix as f32 * step, grid.min_xz[1] as f32 + iz as f32 * step);
             let base = positions.len() as u32;
             for (dx, dz, idx) in [(0.0, 0.0, i00), (step, 0.0, i10), (0.0, step, i01), (step, step, i11)] {
+                let (wx, wz) = (x0 + dx, z0 + dz);
                 let d = grid.depth_m[idx].clamp(0.0, 12.0);
                 let shore = grid.shore_mask[idx].clamp(0.0, 1.0);
-                positions.push([x0 + dx, grid.water_surface_y_m[idx] - base_y + 0.06, z0 + dz]);
+                positions.push([wx, grid.water_surface_y_m[idx] - base_y + 0.06, wz]);
+                uvs.push([wx * 0.08, wz * 0.08]);
+                // Multi-frequency capillary ripple normals break up flat mirror grey reflections.
+                let nx = (wx * 0.19 + wz * 0.11).sin() * 0.045 + (wx * 0.43 - wz * 0.31).cos() * 0.025;
+                let nz = (wz * 0.23 - wx * 0.13).cos() * 0.045 + (wx * 0.29 + wz * 0.47).sin() * 0.025;
+                let inv_n = 1.0 / (nx * nx + 1.0 + nz * nz).sqrt();
+                normals.push([nx * inv_n, inv_n, nz * inv_n]);
                 let depth_t = (1.0 - (-d * 0.55).exp()).clamp(0.0, 1.0);
-                let alpha = (sa * (0.58 + 0.42 * depth_t) * (1.0 - 0.35 * shore)).clamp(0.32, 0.80);
+                let foam = ((shore - 0.55) / 0.45).clamp(0.0, 1.0) * 0.22;
+                let alpha = (sa * (0.62 + 0.38 * depth_t) * (1.0 - 0.28 * shore)).clamp(0.38, 0.84);
+                let river_r = 0.07 + 0.09 * (1.0 - depth_t);
+                let river_g = 0.22 + 0.16 * (1.0 - depth_t);
+                let river_b = 0.29 + 0.17 * (1.0 - depth_t);
                 colors.push([
-                    (sr * (1.15 - 0.40 * depth_t)).clamp(0.02, 0.42),
-                    (sg * (1.15 - 0.35 * depth_t)).clamp(0.06, 0.58),
-                    (sb * (1.20 - 0.25 * depth_t)).clamp(0.10, 0.68),
+                    (sr * 0.42 + river_r * 0.58 + foam).clamp(0.04, 0.52),
+                    (sg * 0.42 + river_g * 0.58 + foam).clamp(0.14, 0.66),
+                    (sb * 0.42 + river_b * 0.58 + foam).clamp(0.18, 0.74),
                     alpha,
                 ]);
             }
@@ -307,12 +319,12 @@ pub(crate) fn build_regional_water_webgl2_translucent_slot(
     mat.receives_shadow = true;
     mat.multiply_vertex_color = true;
     mat.base_color = [1.0, 1.0, 1.0, 1.0];
-    mat.roughness = 0.08;
-    mat.specular = 0.65;
+    mat.roughness = 0.05;
+    mat.specular = 0.85;
     let range = SubmeshRange { first_index: 0, index_count: indices.len() as u32, material_id: mat.id, semantic_id: 0 };
     Some(SlotMeshData {
-        positions, colors, normals: vec![[0.0, 1.0, 0.0]; n], tangents: vec![[1.0, 0.0, 0.0, 1.0]; n],
-        uvs: vec![[0.0, 0.0]; n], indices, material_ids: vec![mat.id], materials: vec![mat],
+        positions, colors, normals, tangents: vec![[1.0, 0.0, 0.0, 1.0]; n],
+        uvs, indices, material_ids: vec![mat.id], materials: vec![mat],
         submesh_ranges: vec![range], skin_morph: Vec::new(), skl2_payload: None, lod_level: 0,
     })
 }
@@ -371,15 +383,21 @@ pub(crate) fn overlay_verts_to_slot_mesh(
         let u = ((v.rel_pos_m[0] as f64 + half) / extent_m).clamp(0.0, 1.0) as f32;
         let vv = ((v.rel_pos_m[2] as f64 + half) / extent_m).clamp(0.0, 1.0) as f32;
         let dem_y = sample_grid_bilinear(heights, grid_side, grid_side, u, vv) - base_y;
-        [v.rel_pos_m[0], dem_y + v.rel_pos_m[1].max(0.45) + v.layer_bias_m, v.rel_pos_m[2]]
+        // Tight draped clearance avoids floating ribbons, vertical poles, and dark trenches.
+        let rel_lift = if v.rel_pos_m[1].is_finite() { v.rel_pos_m[1].clamp(0.0, 0.10) } else { 0.0 };
+        let bias = if v.layer_bias_m.is_finite() { v.layer_bias_m.clamp(0.0, 0.04) } else { 0.0 };
+        [v.rel_pos_m[0], dem_y + (rel_lift + bias).clamp(0.03, 0.14), v.rel_pos_m[2]]
     }).collect();
     let n = positions.len();
+    let normals: Vec<[f32; 3]> = verts.iter().map(|v| {
+        if v.normal_enu[1].is_finite() && v.normal_enu[1] > 0.25 { v.normal_enu } else { [0.0, 1.0, 0.0] }
+    }).collect();
     let colors: Vec<[f32; 4]> = verts.iter().map(|v| {
         let c = v.fill_rgba8.to_le_bytes();
         [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0, (c[3] as f32 / 255.0).max(0.85)]
     }).collect();
     Some(SlotMeshData {
-        positions, colors, normals: verts.iter().map(|v| v.normal_enu).collect(),
+        positions, colors, normals,
         tangents: vec![[1.0, 0.0, 0.0, 1.0]; n], uvs: verts.iter().map(|v| v.edge_uv).collect(),
         indices: idxs.to_vec(), material_ids: vec![0u64; n], materials: Vec::new(),
         submesh_ranges: Vec::new(), skin_morph: Vec::new(), skl2_payload: None, lod_level: 0,

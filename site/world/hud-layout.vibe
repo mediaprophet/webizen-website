@@ -117,10 +117,10 @@ pure fn hud_layout(ctx: Record) -> Record {
         patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "flex-end"));
         patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "auto"));
         patches = patches.push(ui.patch("native-compass-scale", "top", px(compass_top)));
-        patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
+        patches = patches.push(ui.patch("native-compass-scale", "left", if vw <= 900.0 { "14px" } else { "50%" }));
         patches = patches.push(ui.patch("native-compass-scale", "right", "auto"));
-        patches = patches.push(ui.patch("native-compass-scale", "transform", "translateX(-50%)"));
-        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(math.min(360.0, vw - 24.0))));
+        patches = patches.push(ui.patch("native-compass-scale", "transform", if vw <= 900.0 { "none" } else { "translateX(-50%)" }));
+        patches = patches.push(ui.patch("native-compass-scale", "max-width", px(math.min(360.0, if vw <= 1024.0 { vw - 260.0 } else { vw - 24.0 }))));
         patches = patches.push(ui.patch("native-minimap", "top", px(compass_top)));
         patches = patches.push(ui.patch("native-minimap", "left", "auto"));
         patches = patches.push(ui.patch("native-minimap", "right", "14px"));
@@ -176,11 +176,15 @@ pure fn hud_layout(ctx: Record) -> Record {
 
     let mode_bottom = (if m.embed_mode { 12.0 } else if is_mob { 8.0 } else { 10.0 }) + safe_bottom;
     patches = patches.push(ui.patch("native-mode-bar", "bottom", px(mode_bottom)));
-    patches = patches.push(ui.patch("native-mode-bar", "left", if is_mob { "8px" } else { "50%" }));
-    patches = patches.push(ui.patch("native-mode-bar", "right", if is_mob { "8px" } else { "auto" }));
+    patches = patches.push(ui.patch("native-mode-bar", "left", if is_mob { "6px" } else { "50%" }));
+    patches = patches.push(ui.patch("native-mode-bar", "right", if is_mob { "6px" } else { "auto" }));
     patches = patches.push(ui.patch("native-mode-bar", "transform", if is_mob { "none" } else { "translateX(-50%)" }));
-    patches = patches.push(ui.patch("native-mode-bar", "max-width", px(vw - (if is_mob { 16.0 } else { 20.0 }))));
-    patches = patches.push(ui.patch("native-mode-bar", "justify-content", if is_mob { "flex-start" } else { "center" }));
+    patches = patches.push(ui.patch("native-mode-bar", "box-sizing", "border-box"));
+    patches = patches.push(ui.patch("native-mode-bar", "max-width", px(vw - (if is_mob { 12.0 } else { 20.0 }))));
+    patches = patches.push(ui.patch("native-mode-bar", "width", if is_mob { px(vw - 12.0) } else { "auto" }));
+    patches = patches.push(ui.patch("native-mode-bar", "flex-wrap", if is_mob { "wrap" } else { "nowrap" }));
+    patches = patches.push(ui.patch("native-mode-bar", "overflow-x", if is_mob { "visible" } else { "auto" }));
+    patches = patches.push(ui.patch("native-mode-bar", "justify-content", "center"));
 
     let status_bottom = if m.historical_realm { 58.0 + safe_bottom } else { mode_bottom + mode_bar_h + 8.0 };
     let status_max_w = if is_mob {

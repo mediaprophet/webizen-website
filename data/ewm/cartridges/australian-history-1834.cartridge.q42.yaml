@@ -1,4 +1,5 @@
 %YAML 1.2
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 ---
 "@context":
   "@vocab": "https://ns.civics.au/qualiadb/core#"

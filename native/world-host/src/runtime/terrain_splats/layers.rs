@@ -290,14 +290,23 @@ pub fn to_portal_terrain_material_config(
     }
 }
 
-/// Generate seamless tileable `64x64` PBR RGBA8 texture arrays (albedo+height, normal, ORM)
+/// Generate seamless tileable PBR RGBA8 texture arrays (up to `256x256`; albedo+height, normal, ORM)
 /// for all 8 terrain layers so `TERRAIN_WGSL` renders crisp micro-relief with zero 404 fetches.
 #[cfg(feature = "qualia-runtime")]
 pub fn build_procedural_8layer_terrain_textures(
     side: u32,
 ) -> qualia_core_db::render::gpu::TerrainLayerTextures {
+    use std::cell::RefCell;
+    use std::collections::BTreeMap;
     use std::f32::consts::TAU;
-    let dim = side.clamp(16, 128) as usize;
+    let dim = side.clamp(16, 256) as usize;
+    thread_local! {
+        static CACHE: RefCell<BTreeMap<usize, qualia_core_db::render::gpu::TerrainLayerTextures>> =
+            const { RefCell::new(BTreeMap::new()) };
+    }
+    if let Some(hit) = CACHE.with(|c| c.borrow().get(&dim).cloned()) {
+        return hit;
+    }
     let descs = default_terrain_layer_descs();
     let mut albedo_height_rgba8 = Vec::with_capacity(MAX_TERRAIN_SPLAT_LAYERS);
     let mut normal_rgba8 = Vec::with_capacity(MAX_TERRAIN_SPLAT_LAYERS);
@@ -327,30 +336,87 @@ pub fn build_procedural_8layer_terrain_textures(
         let d = hash2(ix + 1, iy + 1, freq, seed);
         (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy
     };
-    let sample_h = |layer: usize, u: f32, v: f32| -> f32 {
+    // Seamless periodic Worley F1 and (F2 - F1) for river cobbles, granite joints, and talus plates.
+    let worley_f1_edge = |u: f32, v: f32, cells: i32, seed: u32| -> (f32, f32) {
+        let x = u * cells as f32;
+        let y = v * cells as f32;
+        let ix = x.floor() as i32;
+        let iy = y.floor() as i32;
+        let mut f1 = 9.0f32;
+        let mut f2 = 9.0f32;
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                let cx = ix + dx;
+                let cy = iy + dy;
+                let jx = hash2(cx, cy, cells, seed);
+                let jy = hash2(cx, cy, cells, seed ^ 0x5bd1_e995);
+                let d = (cx as f32 + jx - x).hypot(cy as f32 + jy - y);
+                if d < f1 {
+                    f2 = f1;
+                    f1 = d;
+                } else if d < f2 {
+                    f2 = d;
+                }
+            }
+        }
+        (f1.clamp(0.0, 1.0), (f2 - f1).clamp(0.0, 1.0))
+    };
+    let sample_h_and_micro = |layer: usize, u: f32, v: f32| -> (f32, f32) {
         let s = (layer as u32).wrapping_mul(97).wrapping_add(17);
         let n1 = periodic_noise(u, v, 4, s);
         let n2 = periodic_noise(u, v, 8, s + 3);
         let n3 = periodic_noise(u, v, 16, s + 7);
         let n4 = periodic_noise(u, v, 32, s + 11);
-        let fbm = n1 * 0.45 + n2 * 0.28 + n3 * 0.17 + n4 * 0.10;
-        let diag = (((u * 3.0 + v * 2.0) * TAU).sin() + ((u * -2.0 + v * 5.0) * TAU).cos()) * 0.04;
-        if layer == 6 || layer == 7 {
-            (1.0 - (fbm * 2.0 - 1.0).abs() * 0.72 + diag).clamp(0.0, 1.0)
-        } else if layer == 1 {
-            (fbm * 0.85 + ((n2 - 0.5).abs() * 0.35)).clamp(0.0, 1.0)
-        } else {
-            (fbm + diag).clamp(0.0, 1.0)
+        let n5 = periodic_noise(u, v, 64, s + 19);
+        let n6 = periodic_noise(u, v, 128, s + 29);
+        let fbm = n1 * 0.34 + n2 * 0.24 + n3 * 0.17 + n4 * 0.12 + n5 * 0.08 + n6 * 0.05;
+        let grain = n5 * 0.55 + n6 * 0.45;
+        let (f1, edge) = match layer {
+            1 => worley_f1_edge(u, v, 9, s + 41),
+            3 => worley_f1_edge(u, v, 14, s + 67),
+            6 => worley_f1_edge(u, v, 7, s + 79),
+            7 => worley_f1_edge(u, v, 11, s + 97),
+            _ => (0.0, 0.0),
+        };
+        match layer {
+            0 => (((fbm + ((u * 5.0 + n2 * 0.45) * TAU).sin() * 0.06 + (grain - 0.5) * 0.14).clamp(0.0, 1.0)), grain),
+            1 => (((1.0 - f1 * 1.12).clamp(0.0, 1.0) * smoothstep(0.02, 0.16, edge) * 0.72 + fbm * 0.20 + grain * 0.12).clamp(0.0, 1.0), edge),
+            2 => {
+                let thatch = periodic_noise(u * 2.0, v * 0.5, 16, s + 53) * 0.5 + n4 * 0.5;
+                let clump = smoothstep(0.28, 0.78, n2 * 0.65 + n3 * 0.35);
+                ((fbm * 0.55 + thatch * 0.30 + clump * 0.22 - 0.08).clamp(0.0, 1.0), thatch)
+            }
+            3 => {
+                let flake = smoothstep(0.32, 0.08, f1) * smoothstep(0.45, 0.75, n3);
+                ((fbm * 0.66 + grain * 0.24 + flake * 0.18).clamp(0.0, 1.0), flake)
+            }
+            4 => {
+                let hum = smoothstep(0.22, 0.80, n2 * 0.55 + n3 * 0.45);
+                ((hum * 0.58 + fbm * 0.30 + grain * 0.12).clamp(0.0, 1.0), hum)
+            }
+            5 => {
+                let speck = smoothstep(0.72, 0.94, n6 * 0.6 + n5 * 0.4);
+                ((fbm * 0.76 + grain * 0.20 + speck * 0.12).clamp(0.0, 1.0), speck)
+            }
+            6 => {
+                let strata = ((v * 6.0 + n2 * 0.35) * TAU).sin() * 0.06;
+                let ridged = 1.0 - (fbm * 2.0 - 1.0).abs() * 0.65;
+                ((ridged * 0.55 * (0.45 + 0.55 * smoothstep(0.0, 0.12, edge)) + strata + grain * 0.16).clamp(0.0, 1.0), grain)
+            }
+            _ => (((1.0 - f1 * 0.95).clamp(0.0, 1.0) * smoothstep(0.01, 0.10, edge) * 0.68 + fbm * 0.22 + (grain - 0.5) * 0.18).clamp(0.0, 1.0), edge),
         }
     };
 
     for (layer, desc) in descs.iter().enumerate() {
         let mut heights = vec![0.0f32; dim * dim];
+        let mut micros = vec![0.0f32; dim * dim];
         for y in 0..dim {
             let v = y as f32 / dim as f32;
             for x in 0..dim {
                 let u = x as f32 / dim as f32;
-                heights[y * dim + x] = sample_h(layer, u, v);
+                let (h, m) = sample_h_and_micro(layer, u, v);
+                heights[y * dim + x] = h;
+                micros[y * dim + x] = m;
             }
         }
         let mut alb = Vec::with_capacity(dim * dim * 4);
@@ -362,12 +428,11 @@ pub fn build_procedural_8layer_terrain_textures(
             desc.tint_and_roughness[2],
         ];
         let base_rough = desc.tint_and_roughness[3];
-        let relief_strength = if layer == 6 || layer == 7 {
-            1.65
-        } else if layer == 1 {
-            1.35
-        } else {
-            0.85
+        let relief_strength = match layer {
+            6 | 7 => 2.15,
+            1 => 1.85,
+            3 => 1.25,
+            _ => 1.05,
         };
         for y in 0..dim {
             let ym = (y + dim - 1) % dim;
@@ -375,7 +440,9 @@ pub fn build_procedural_8layer_terrain_textures(
             for x in 0..dim {
                 let xm = (x + dim - 1) % dim;
                 let xp = (x + 1) % dim;
-                let h = heights[y * dim + x];
+                let idx = y * dim + x;
+                let h = heights[idx];
+                let m = micros[idx];
                 let hx = (heights[y * dim + xp] - heights[y * dim + xm]) * relief_strength;
                 let hy = (heights[yp * dim + x] - heights[ym * dim + x]) * relief_strength;
                 let mut nx = -hx;
@@ -385,9 +452,18 @@ pub fn build_procedural_8layer_terrain_textures(
                 nx *= inv;
                 ny *= inv;
                 nz *= inv;
-                let shade = 0.88 + 0.22 * h;
+                let shade = 0.78 + 0.38 * h;
+                // Subtle geological/botanical hue modulation breaks up flat paint patches.
+                let (wr, wg, wb) = match layer {
+                    2 => (1.0 + 0.14 * m, 1.0 + 0.03 * m - 0.06 * (1.0 - h), 0.90 + 0.12 * (1.0 - m)),
+                    3 => (1.0 + 0.18 * m, 1.0 + 0.04 * m, 0.88 - 0.06 * m),
+                    6 | 7 => (0.96 + 0.09 * m, 0.97 + 0.07 * m, 0.98 + 0.06 * m),
+                    1 => (0.94 + 0.12 * (1.0 - m), 0.95 + 0.08 * h, 0.96 + 0.08 * m),
+                    _ => (0.97 + 0.06 * m, 0.98 + 0.05 * h, 0.96 + 0.06 * (1.0 - m)),
+                };
+                let tints = [wr, wg, wb];
                 for c in 0..3 {
-                    let lin = (base_rgb[c] * shade).clamp(0.02, 0.98);
+                    let lin = (base_rgb[c] * shade * tints[c]).clamp(0.02, 0.98);
                     let srgb = lin.powf(1.0 / 2.2);
                     alb.push((srgb * 255.0).round().clamp(0.0, 255.0) as u8);
                 }
@@ -396,8 +472,8 @@ pub fn build_procedural_8layer_terrain_textures(
                 nrm.push(((ny * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8);
                 nrm.push(((nz * 0.5 + 0.5) * 255.0).round().clamp(0.0, 255.0) as u8);
                 nrm.push(255);
-                let ao = (0.68 + 0.32 * h).clamp(0.35, 1.0);
-                let rough = (base_rough + (0.5 - h) * 0.16).clamp(0.18, 0.98);
+                let ao = (0.58 + 0.42 * h).clamp(0.32, 1.0);
+                let rough = (base_rough + (0.5 - h) * 0.22 + (0.5 - m) * 0.06).clamp(0.18, 0.98);
                 orm.push((ao * 255.0).round() as u8);
                 orm.push((rough * 255.0).round() as u8);
                 orm.push(0);
@@ -409,11 +485,13 @@ pub fn build_procedural_8layer_terrain_textures(
         orm_rgba8.push(orm);
     }
 
-    qualia_core_db::render::gpu::TerrainLayerTextures {
+    let out = qualia_core_db::render::gpu::TerrainLayerTextures {
         width: dim as u32,
         height: dim as u32,
         albedo_height_rgba8,
         normal_rgba8,
         orm_rgba8,
-    }
+    };
+    CACHE.with(|c| { c.borrow_mut().insert(dim, out.clone()); });
+    out
 }

@@ -96,9 +96,61 @@ fn foliage_preset_for_slot(slot_id: &str) -> super::super::terrain_splats::Folia
     }
 }
 
-/// Apply `SHD-11` PROSPECT-D + SGGX foliage flags directly onto decoded GPU `MaterialRecord`s
-/// so `mesh.wgsl:1333` (`coverage.x == 1u || (flags.z & 5u) != 0u`) genuinely executes the
-/// wind-animated, double-sided, translucent foliar shading path on botanical slots.
+fn slot_is_non_foliage_part(slot_id: &str) -> bool {
+    let l = slot_id.to_ascii_lowercase();
+    [
+        "rhizosphere", "root", "bark", "trunk", "wood", "stem",
+        "soil", "boulder", "cobble", "ironstone", "granite", "rock",
+    ]
+    .iter()
+    .any(|tok| l.contains(tok))
+}
+
+pub(in crate::runtime) fn is_tussock_grass_slot(slot_id: &str) -> bool {
+    let l = slot_id.to_ascii_lowercase();
+    ["themeda", "poa", "lomandra", "grass", "tussock", "sedge"]
+        .iter()
+        .any(|tok| l.contains(tok))
+}
+
+#[inline]
+fn is_green_dominant_rgb([r, g, b, _]: [f32; 4]) -> bool {
+    g > r + 0.03 && g > b + 0.03
+}
+
+/// True for warm brown/grey-brown/cream gum bark, dark roots, or red buds/flowers/heartwood.
+#[inline]
+fn is_bark_or_non_leaf_albedo(c: [f32; 4]) -> bool {
+    let [r, g, b, _] = c;
+    if is_green_dominant_rgb(c) { return false; }
+    (r + 0.005 >= g && g + 0.005 >= b) || (r > g + 0.08 && r > b + 0.08)
+}
+
+/// Classify whether one `MaterialRecord` in a flora slot is leaf/canopy/frond/grass foliage
+/// (as opposed to bark, trunk, roots, soil, flowers, or opaque neutral base submeshes).
+pub(in crate::runtime) fn is_foliage_material(
+    mat: &qualia_core_db::container_10d::MaterialRecord,
+    slot_id: &str,
+    multi_material: bool,
+) -> bool {
+    use qualia_core_db::container_10d::OpacityMode;
+    if slot_is_non_foliage_part(slot_id) { return false; }
+    match mat.opacity_mode {
+        OpacityMode::Blend => return false,
+        OpacityMode::Mask => return true,
+        OpacityMode::Opaque => {}
+    }
+    if is_green_dominant_rgb(mat.base_color) { return true; }
+    if is_bark_or_non_leaf_albedo(mat.base_color) {
+        let [r, g, b, _] = mat.base_color;
+        // Single-material golden-olive tussocks (e.g. Themeda triandra) are herbaceous foliage.
+        return !multi_material && is_tussock_grass_slot(slot_id) && g >= r - 0.05 && g > b + 0.05;
+    }
+    false
+}
+
+/// Apply `SHD-11` PROSPECT-D + SGGX flags strictly onto foliage `MaterialRecord`s so bark,
+/// trunks, roots, and non-leaf submeshes stay warm grey-brown/cream opaque surfaces.
 pub(in crate::runtime) fn apply_shd11_foliage_materials(
     materials: &mut [qualia_core_db::container_10d::MaterialRecord],
     slot_id: &str,
@@ -107,22 +159,26 @@ pub(in crate::runtime) fn apply_shd11_foliage_materials(
         build_foliage_optical_metadata, foliage_scatter::FOLIAGE_COVERAGE_MASK_MODE,
     };
     use qualia_core_db::container_10d::OpacityMode;
-
+    if slot_is_non_foliage_part(slot_id) { return; }
     let opt = build_foliage_optical_metadata(foliage_preset_for_slot(slot_id), 0.18);
-    if !opt.is_foliage {
-        return;
-    }
+    if !opt.is_foliage { return; }
+    let multi_material = materials.len() > 1;
+    let has_bark = multi_material && materials.iter().any(|m| {
+        m.opacity_mode == OpacityMode::Opaque && !is_green_dominant_rgb(m.base_color)
+    });
     for mat in materials.iter_mut() {
+        if !is_foliage_material(mat, slot_id, multi_material) { continue; }
         mat.wind_animated = opt.wind_sway_enabled;
         mat.double_sided = true;
-        if opt.coverage_mode == FOLIAGE_COVERAGE_MASK_MODE && mat.opacity_mode == OpacityMode::Opaque {
+        if opt.coverage_mode == FOLIAGE_COVERAGE_MASK_MODE
+            && mat.opacity_mode == OpacityMode::Opaque
+            && (!has_bark || mat.base_color_texture != [0; 32] || is_green_dominant_rgb(mat.base_color))
+        {
             mat.opacity_mode = OpacityMode::Mask;
-            if mat.alpha_cutoff <= 0.01 {
-                mat.alpha_cutoff = opt.alpha_cutoff;
-            }
+            if mat.alpha_cutoff <= 0.01 { mat.alpha_cutoff = opt.alpha_cutoff; }
         }
         mat.subsurface_weight = mat.subsurface_weight.max(opt.translucency_gain);
-        // 6-band spectral layout: [0]=UV/violet, [1]=Blue, [2]=Green, [3]=Red, [4]=RedEdge, [5]=NIR.
+        // 6-band spectral layout: [1]=Blue, [2]=Green, [3]=Red.
         mat.subsurface_radius_rgb = [
             opt.prospect_d_trans_6band[3].max(0.14),
             opt.prospect_d_trans_6band[2].max(0.32),
@@ -135,6 +191,25 @@ pub(in crate::runtime) fn apply_shd11_foliage_materials(
         ];
         mat.sheen_roughness = opt.sggx_sigma_roughness[1].clamp(0.35, 0.78);
     }
+}
+
+/// True when `skin_morph` carries valid, finite, non-negative, normalized weights and joints.
+pub(in crate::runtime) fn has_valid_skin_weights(
+    skin_morph: &[qualia_core_db::render::skeletal::GpuSkinMorphVertex],
+) -> bool {
+    let mut any_weighted = false;
+    for v in skin_morph {
+        let mut sum = 0.0_f32;
+        for (&w, &j) in v.weights.iter().zip(v.joints.iter()) {
+            if !w.is_finite() || w < 0.0 || j >= 4096 { return false; }
+            sum += w;
+        }
+        if sum > 1.0e-5 {
+            if (sum - 1.0).abs() > 0.25 { return false; }
+            any_weighted = true;
+        }
+    }
+    any_weighted
 }
 
 impl SlotResidencyTracker {
@@ -202,42 +277,28 @@ impl SlotResidencyTracker {
         let op = classify_slot_op(existing_key, sha256, lod_level);
         let handle = match op {
             SlotDeltaOp::KeepUnchanged => self.slots[slot_id].handle.clone(),
-            SlotDeltaOp::Add | SlotDeltaOp::SwapLod if is_flora => {
+            SlotDeltaOp::Add | SlotDeltaOp::SwapLod => {
                 let mut raw = encoded_10d.to_vec();
                 let mut mesh = qualia_core_db::render::portal::slot_residency::decode_10d_to_slot_mesh(
                     &mut raw, rgba, lod_level,
                 )
                 .map_err(|e| e.to_string())?;
-                apply_shd11_foliage_materials(&mut mesh.materials, slot_id);
+                super::slot_sync_materials::condition_slot_mesh_materials(
+                    &mut mesh,
+                    slot_id,
+                    is_flora,
+                );
+                // Preserve valid SKL1 skeletal weights/bindings when `skl2_payload` is absent;
+                // fail closed to static neutral only when no valid skin weights exist (e.g.
+                // malformed/NaN/negative/unnormalized weights or out-of-bounds joint indices).
+                if mesh.skl2_payload.is_none()
+                    && !mesh.skin_morph.is_empty()
+                    && !has_valid_skin_weights(&mesh.skin_morph)
+                {
+                    let neutral = qualia_core_db::render::skeletal::GpuSkinMorphVertex::static_neutral();
+                    mesh.skin_morph.fill(neutral);
+                }
                 portal.add_mesh_slot(slot_id, mesh).map_err(|e| e.to_string())?
-            }
-            SlotDeltaOp::Add => portal
-                .add_asset_slot(slot_id, encoded_10d, rgba, lod_level)
-                .map_err(|e| e.to_string())?,
-            SlotDeltaOp::SwapLod => {
-                portal
-                    .swap_asset_lod(slot_id, encoded_10d, rgba, lod_level)
-                    .map_err(|e| e.to_string())?;
-                self.slots
-                    .get(slot_id)
-                    .map(|t| {
-                        let mut h = t.handle.clone();
-                        h.generation = h.generation.saturating_add(1);
-                        h.lod_level = lod_level;
-                        h.resident_bytes = encoded_10d.len() as u64;
-                        h
-                    })
-                    .unwrap_or(AssetSlotHandle {
-                        slot_id: slot_id.to_string(),
-                        generation: 1,
-                        vertex_start: 0,
-                        vertex_count: 0,
-                        index_start: 0,
-                        index_count: 0,
-                        material_count: 0,
-                        resident_bytes: encoded_10d.len() as u64,
-                        lod_level,
-                    })
             }
         };
         let transforms = placements_to_slot_transforms(placements);

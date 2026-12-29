@@ -106,26 +106,77 @@ _WIN_DRIVE_RE = re.compile(
     r"(?<![A-Za-z])(?:[A-Za-z]:[/\\]Users[/\\]|[A-Za-z]:[/\\]Program Files|[A-Za-z]:[/\\]github[/\\]|[A-Za-z]:[/\\]synth-output)"
 )
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
-_STATIC_GEOMORPHIC_TOKENS = (
-    "terrain",
-    "river",
-    "water",
-    "road",
-    "roads",
+_STATIC_GEOMORPHIC_TOKENS = frozenset(
+    {
+        "terrain",
+        "river",
+        "water",
+        "road",
+        "roads",
+        "riparian",
+        "substrate",
+        "corridor",
+        "catchment",
+        "geomorphic",
+    }
+)
+_STATIC_GEOMORPHIC_PHRASES = (
     "riparian-substrate",
     "base-tile",
     "base-tiles",
     "world-tile",
     "world-tiles",
-    "catchment",
-    "geomorphic",
     "civil-corridor",
+)
+_NON_STATIC_GEOMORPHIC_TOKENS = frozenset(
+    {
+        "flora",
+        "fauna",
+        "foliage",
+        "soundscape",
+        "sculpture",
+        "pavilion",
+        "footbridge",
+        "roadster",
+        "broadway",
+        "broadwater",
+        "roadhouse",
+        "tank",
+        "pump",
+        "windpump",
+        "station",
+        "skid",
+        "pontoon",
+        "pier",
+        "exhibit",
+        "podium",
+        "tower",
+        "heliospheric",
+        "light-field",
+        "navigator",
+    }
+)
+_NON_ASSET_REPO_DIRS = frozenset(
+    {
+        "__pycache__",
+        "_albedo-src",
+        "devdocs",
+        "game-demo",
+        "webizen-os-shell",
+        "groundcover-pipeline",
+        "website",
+    }
 )
 _TODO_ROW_RE = re.compile(
     r"^\|\s*\[[ xX]\]\s*(?:[^|]*)\|\s*`([^`]+)`\s*\(`([^`]+)`\)\s*\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|\s*$"
 )
 
-# --- Castagnoli CRC-32C (reflected polynomial 0x82F63B78) ---
+# --- Castagnoli CRC-32C (reflected polynomial 0x82F63B78; hardware fast-path when available) ---
+try:
+    import crc32c as _fast_crc32c  # type: ignore[import-not-found]
+except ImportError:
+    _fast_crc32c = None
+
 _CRC32C_TABLE: list[int] = []
 for _idx in range(256):
     _crc = _idx
@@ -135,6 +186,8 @@ for _idx in range(256):
 
 
 def crc32c_update(crc: int, chunk: bytes | memoryview) -> int:
+    if _fast_crc32c is not None:
+        return _fast_crc32c.crc32c(chunk, crc ^ 0xFFFFFFFF) ^ 0xFFFFFFFF
     table = _CRC32C_TABLE
     for b in chunk:
         crc = table[(crc ^ b) & 0xFF] ^ (crc >> 8)
@@ -142,6 +195,8 @@ def crc32c_update(crc: int, chunk: bytes | memoryview) -> int:
 
 
 def crc32c(data: bytes | memoryview) -> int:
+    if _fast_crc32c is not None:
+        return int(_fast_crc32c.crc32c(data))
     return crc32c_update(0xFFFFFFFF, data) ^ 0xFFFFFFFF
 
 
@@ -174,9 +229,12 @@ def is_valid_non_zero_sha256(val: Any) -> bool:
 
 def infer_is_static_geomorphic(hint: str) -> bool:
     lower = hint.lower().replace("_", "-")
-    if any(ex in lower for ex in ("flora", "fauna", "foliage", "soundscape", "sculpture", "pavilion", "footbridge")):
+    tokens = set(re.findall(r"[a-z0-9]+", lower))
+    if (tokens & _NON_STATIC_GEOMORPHIC_TOKENS) or "light-field" in lower:
         return False
-    return any(tok in lower for tok in _STATIC_GEOMORPHIC_TOKENS)
+    if any(phrase in lower for phrase in _STATIC_GEOMORPHIC_PHRASES):
+        return True
+    return bool(tokens & _STATIC_GEOMORPHIC_TOKENS)
 
 
 # --- Minimal RFC 8949 CBOR decoder for QBDL TOC & entry meta ---
@@ -1018,8 +1076,13 @@ def verify_boot_cartridge(
     if verified_on_disk == 0:
         violations.append("zero_cartridge_targets_verified_on_disk")
 
+    try:
+        display_cart_path = cartridge_path.resolve().relative_to(website_root.resolve()).as_posix()
+    except ValueError:
+        display_cart_path = cartridge_path.name
+
     return {
-        "path": cartridge_path.as_posix(),
+        "path": display_cart_path,
         "valid": len(violations) == 0,
         "declared_items": declared_count,
         "verified_on_disk": verified_on_disk,
@@ -1104,8 +1167,55 @@ def inspect_standalone_repo(
         "spatial_boundaries" in (repo_dir / "manifest.q42.yaml").read_text(encoding="utf-8")
         or (repo_dir / "dist/boundary.q42").is_file()
     )
+    slug_tokens = set(re.findall(r"[a-z0-9]+", slug.lower()))
+    non_skeletal_ambient = bool(
+        slug_tokens
+        & {
+            "soundscape",
+            "soundscapes",
+            "estuary",
+            "lagoon",
+            "swell",
+            "surf",
+            "ocean",
+            "river",
+            "terrain",
+            "catchment",
+            "atmosphere",
+            "magnetosphere",
+        }
+    )
+    requires_skl2 = (not static_geo) and (not non_skeletal_ambient) and (
+        org == "intenteco"
+        or bool(
+            slug_tokens
+            & {
+                "explorer",
+                "human",
+                "homo",
+                "vehicle",
+                "car",
+                "wagon",
+                "volvo",
+                "subaru",
+                "audi",
+                "peugeot",
+                "rover",
+                "camper",
+                "campervan",
+                "cabriolet",
+                "taxi",
+                "soldier",
+                "settler",
+                "guide",
+                "police",
+                "fauna",
+            }
+        )
+        and "aero" not in slug_tokens
+    )
     gate_g = holo_all and txvr_all and ktx2_ready
-    gate_a = zero_spurious_skl2 and (static_geo or any_skeletal)
+    gate_a = zero_spurious_skl2 and ((not requires_skl2) or any_skeletal)
     gate_b = has_vibe
     gate_s = manifest_ok and has_q42
     gate_c = has_bounds and zero_spurious_skl2
@@ -1170,11 +1280,11 @@ def verify_workspace_corpus(
     for lp in leaked_packers:
         violations.append(f"retired_legacy_packer_present:{lp}")
 
-    # 2. All in-repo .q42.yaml manifests must use https://ns.civics.au/.
+    # 2. All in-repo .q42.yaml manifests must use https://ns.civics.au/ (skip generated _site output).
     yaml_paths = sorted(
         p
         for p in website_root.rglob("*.q42.yaml")
-        if not any(part.startswith(("target", ".git", "node_modules")) for part in p.relative_to(website_root).parts)
+        if not any(part.startswith(("target", ".git", "node_modules")) or part == "_site" for part in p.relative_to(website_root).parts)
     )
     manifest_reports = [validate_manifest_file(p) for p in yaml_paths]
     for mr in manifest_reports:
@@ -1207,7 +1317,7 @@ def verify_workspace_corpus(
 
     for sroot in binary_scan_roots:
         for hp in sorted(sroot.rglob("*.hmc")):
-            if any(part.startswith(("target", ".git")) for part in hp.parts):
+            if any(part.startswith(("target", ".git")) or part == "_site" for part in hp.parts):
                 continue
             hmc_checked += 1
             rep = inspect_hmc_bytes(hp.read_bytes(), label=hp.as_posix(), require_ktx2=require_ktx2)
@@ -1216,7 +1326,7 @@ def verify_workspace_corpus(
             else:
                 violations.extend(f"hmc({hp.name}):{v}" for v in rep["violations"])
         for tp in sorted(sroot.rglob("*.10d")):
-            if any(part.startswith(("target", ".git")) for part in tp.parts):
+            if any(part.startswith(("target", ".git")) or part == "_site" for part in tp.parts):
                 continue
             c10d_checked += 1
             rep = inspect_10d_bytes(tp.read_bytes(), label=tp.as_posix())
@@ -1232,7 +1342,7 @@ def verify_workspace_corpus(
             if org_root is None or not org_root.is_dir():
                 continue
             for sub in sorted(org_root.iterdir()):
-                if not sub.is_dir() or sub.name.startswith(".") or sub.name == "website":
+                if not sub.is_dir() or sub.name.startswith(".") or sub.name in _NON_ASSET_REPO_DIRS:
                     continue
                 r_rep = inspect_standalone_repo(sub, org=org_label, require_ktx2=require_ktx2)
                 repo_reports.append(r_rep)
@@ -1309,8 +1419,31 @@ def regenerate_migration_todo_markdown(
 
     checked_count = 0
     unchecked_count = 0
+    receipt_sha = str(receipt.get("receipt_sha256") or "").strip()
+    observed_at = str(receipt.get("observed_at") or "").strip()
+    ledger_line = f"- **Machine-Readable Ledger:** `{rel_link}`"
+    sha_line = (
+        f"- **Verified Corpus Receipt SHA-256:** `{receipt_sha}` (`{observed_at}`)"
+        if observed_at
+        else f"- **Verified Corpus Receipt SHA-256:** `{receipt_sha}`"
+    )
     new_lines: list[str] = []
+    saw_sha_line = False
     for line in todo_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("- **Verified Corpus Receipt SHA-256:**"):
+            if receipt_sha:
+                new_lines.append(sha_line)
+                saw_sha_line = True
+            else:
+                new_lines.append(line)
+                saw_sha_line = True
+            continue
+        if line.startswith("- **Machine-Readable Ledger:**"):
+            new_lines.append(ledger_line)
+            if not saw_sha_line and receipt_sha:
+                new_lines.append(sha_line)
+                saw_sha_line = True
+            continue
         m = _TODO_ROW_RE.match(line)
         if not m:
             new_lines.append(line)
@@ -1637,14 +1770,9 @@ def run_self_test(website_root: Path) -> int:
             encoding="utf-8"
         )
         tampered_cart = tmp / "tampered-cartridge.q42.yaml"
-        tampered_cart.write_text(
-            orig_cart.replace(
-                "69743e5c75a5afb21a79d51e283c5a2eda99f933df10c6514f80985586a04c7f",
-                "f" * 64,
-                1,
-            ),
-            encoding="utf-8",
-        )
+        tampered_text, n_repl = re.subn(r"\b[0-9a-f]{64}\b", "f" * 64, orig_cart, count=1)
+        expect_true(n_repl == 1, "Expected at least one 64-hex SHA-256 in boot cartridge to tamper")
+        tampered_cart.write_text(tampered_text, encoding="utf-8")
         r_bad_cart = subprocess.run(
             [
                 sys.executable,

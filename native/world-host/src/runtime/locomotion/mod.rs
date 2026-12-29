@@ -37,7 +37,7 @@ pub use state::{
     active_walk_zoom, anatomy_xray_active, current_mode, current_regime,
     ensure_walk_mode, place_walker_at, rhizosphere_xray_active,
     set_anatomy_xray, set_mode, set_perspective, set_posture, set_rhizosphere_xray,
-    third_person_active, toggle_anatomy_xray, toggle_crouch, toggle_perspective,
+    set_walk_pitch_override, third_person_active, toggle_anatomy_xray, toggle_crouch, toggle_perspective,
     toggle_rhizosphere_xray, toggle_sit, trigger_jump, walker_full_state, walker_pose,
     with_core_mut,
 };

@@ -312,6 +312,17 @@ impl LiveVehicleController {
             Motor::from_quat_translation([cy, 0.0, sy, 0.0], pos).unwrap_or(self.vehicle.pose);
         self.vehicle.steering_angle = rig.steer_rad as f32;
         self.vehicle.linear_velocity = [rig.vx as f32, rig.vy as f32, rig.vz as f32];
+        if !self.active && self.vehicle.forward_speed().abs() < 0.05 {
+            let m = &self.vehicle.wheels[0];
+            let k_spring = m.spring_stiffness.max(1.0);
+            let eq_comp = ((self.vehicle.config.mass * self.vehicle.config.gravity_m_s2 * 0.25)
+                / k_spring)
+                .clamp(0.02, m.rest_length * 0.45);
+            let gy = rig.y + (m.local_anchor[1] - (m.rest_length - eq_comp) - m.radius) as f64;
+            let _ = self.step_frame(1.0 / 64.0, VehicleInput::default(), 20.0, None, |_, _| (gy, [0.0, 1.0, 0.0]));
+            self.vehicle.pose = Motor::from_quat_translation([cy, 0.0, sy, 0.0], pos).unwrap_or(self.vehicle.pose);
+            self.vehicle.linear_velocity = [0.0; 3];
+        }
         self.wheels = compute_wheel_child_transforms(&self.vehicle);
         self.trailer.present = rig.trailer_present;
         self.trailer.hitched = rig.trailer.hitch_attached;

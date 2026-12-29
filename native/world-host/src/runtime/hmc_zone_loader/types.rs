@@ -35,6 +35,7 @@ pub struct LoadedHmcPackage {
     pub url: String,
     pub total_bundle_bytes: u64,
     pub transferred_bytes: usize,
+    pub header_bytes: Vec<u8>,
     pub q42_volumes: Vec<(String, Vec<u8>)>,
     pub vibe_scripts: Vec<(String, String)>,
     pub vbc1_controllers: Vec<(String, Vec<u8>)>,

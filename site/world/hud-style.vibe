@@ -34,22 +34,65 @@ pure fn hud_stylesheet(ctx: Record) -> Record {
     let mut rules = [];
 
     // Header & responsive pill ergonomics (migrated from site/index.html & native.css)
-    rules = rules.push(r("header nav", [["gap", if is_mob { "4px" } else if is_compact { "2px" } else { "6px" }], ["font-size", "12px"], ["flex-wrap", "nowrap"], ["min-width", "0"], ["overflow-x", "auto"]]));
-    rules = rules.push(r("header nav a", [["font-size", if is_mob { "11px" } else if is_compact { "10.5px" } else { "12px" }], ["white-space", "nowrap"], ["padding", if is_mob { "4px 8px" } else if is_compact { "4px 5px" } else { "4px 8px" }]]));
+    rules = rules.push(ui.rule("body > header nav", d([
+        ["gap", if is_mob { "3px 4px" } else if is_compact { "2px" } else { "6px" }],
+        ["font-size", "12px"],
+        ["flex-wrap", if is_mob { "wrap" } else { "nowrap" }],
+        ["min-width", "0"],
+        ["max-width", "100%"],
+        ["width", if is_mob { "100%" } else { "auto" }],
+        ["flex-basis", if is_mob { "100%" } else { "auto" }],
+        ["order", if is_mob { "3" } else { "0" }],
+        ["margin-left", if is_mob { "0" } else { "auto" }],
+        ["justify-content", "flex-start"],
+        ["overflow-x", if is_mob { "visible" } else { "auto" }],
+        ["box-sizing", "border-box"]
+    ]), { important: true }));
+    rules = rules.push(ui.rule("body > header nav a", d([
+        ["font-size", if is_mob { "9.5px" } else if is_compact { "10.5px" } else { "12px" }],
+        ["line-height", if is_mob { "1.25" } else { "1.2" }],
+        ["white-space", "nowrap"],
+        ["padding", if is_mob { "2.5px 6px" } else if is_compact { "4px 5px" } else { "4px 8px" }]
+    ]), { important: true }));
     rules = rules.push(ui.rule("body > header", d([
-        ["padding", if is_mob || is_land { "0 8px" } else if is_mid { "0 10px" } else if is_compact { "0 12px" } else { "0 16px" }],
-        ["gap", if is_mob { "6px" } else { "8px" }],
-        ["height", if is_land { "42px" } else if is_mob { "44px" } else { "46px" }]
+        ["padding", if is_mob { "5px 8px 6px" } else if is_land { "0 6px" } else if is_mid { "0 10px" } else if is_compact { "0 12px" } else { "0 16px" }],
+        ["gap", if is_mob { "4px 6px" } else { "8px" }],
+        ["height", if is_mob { "auto" } else if is_land { "42px" } else { "46px" }],
+        ["min-height", if is_mob { "44px" } else { "0" }],
+        ["flex-wrap", if is_mob { "wrap" } else { "nowrap" }],
+        ["align-items", "center"],
+        ["justify-content", if is_mob { "space-between" } else { "flex-start" }],
+        ["max-width", "100vw"],
+        ["box-sizing", "border-box"],
+        ["overflow", if is_mob { "visible" } else { "hidden" }]
     ]), { when: !m.embed_mode, important: true }));
     rules = rules.push(ui.rule(".brand small, .locale", d([["display", "none"]]), { when: is_mob, important: true }));
-    rules = rules.push(r(".brand b", [["font-size", if is_mob { "19px" } else if is_mid { "20px" } else if is_compact { "21px" } else { "22px" }]]));
+    rules = rules.push(r(".brand b", [["font-size", if is_mob { "18px" } else if is_mid { "20px" } else if is_compact { "21px" } else { "22px" }]]));
     rules = rules.push(r(".brand span", [["font-size", if is_mob { "12.5px" } else if is_compact { "13.5px" } else { "15px" }]]));
     rules = rules.push(ui.rule(".wex-menu-btn", d([["display", "none"]]), { when: !m.is_mobile }));
     rules = rules.push(ui.rule("#webizen-explorer-bar .wex-desktop-only, .dock-desktop-pill", d([["display", "none"]]), { when: is_mob || is_land, important: true }));
-    rules = rules.push(r("#native-explore-dock .native-pill", [["min-height", if is_mob { "26px" } else { "28px" }], ["padding", if is_mob { "3px 6px" } else if is_mid { "3px 4px" } else { "4px 6.5px" }], ["font-size", if is_mob { "10.5px" } else if is_mid { "10px" } else { "11px" }], ["gap", if is_mid { "2px" } else { "3px" }]]));
-    rules = rules.push(r("#webizen-explorer-bar button", [["min-height", if is_mob { "28px" } else { "27px" }], ["padding", if is_mob { "4px 10px" } else if is_mid { "3px 6px" } else { "4px 8px" }], ["font-size", if is_mob { "11px" } else if is_mid { "10.5px" } else { "11.5px" }]]));
-    rules = rules.push(r("#native-mode-bar .native-pill, #native-mode-bar #native-play-toggle", [["min-height", if is_mob { "30px" } else { "30px" }], ["padding", if is_mob { "4px 7px" } else { "4px 8px" }], ["font-size", if is_mob { "10.5px" } else { "11px" }], ["gap", "3px"]]));
-    rules = rules.push(r("#native-mode-bar", [["max-height", "calc(100dvh - 20px)"], ["overflow-x", "auto"], ["flex-wrap", "nowrap"], ["padding", if is_mob || is_mid { "3px 5px" } else { "4px 6px" }]]));
+    rules = rules.push(ui.rule("#native-mode-bar .dock-sep", d([["display", "none"]]), { when: is_mob, important: true }));
+    rules = rules.push(r("#native-explore-dock .native-pill", [["min-height", if is_mob { "26px" } else { "28px" }], ["padding", if is_mob { "3px 5px" } else if is_mid { "3px 4px" } else { "4px 6.5px" }], ["font-size", if is_mob { "10px" } else if is_mid { "10px" } else { "11px" }], ["gap", if is_mid { "2px" } else { "3px" }]]));
+    rules = rules.push(r("#webizen-explorer-bar button", [["min-height", if is_mob { "28px" } else { "27px" }], ["padding", if is_mob { "4px 8px" } else if is_mid { "3px 6px" } else { "4px 8px" }], ["font-size", if is_mob { "10.5px" } else if is_mid { "10.5px" } else { "11.5px" }]]));
+    rules = rules.push(ui.rule("#native-mode-bar .native-pill, #native-mode-bar #native-play-toggle", d([
+        ["min-height", if is_mob { "28px" } else { "30px" }],
+        ["padding", if is_mob { "4px 8px" } else { "4px 8px" }],
+        ["font-size", if is_mob { "10.5px" } else { "11px" }],
+        ["line-height", "1.15"],
+        ["gap", "2px"]
+    ]), { important: is_mob }));
+    rules = rules.push(ui.rule("#native-mode-bar", d([
+        ["max-height", "calc(100dvh - 20px)"],
+        ["max-width", if is_mob { "calc(100vw - 12px)" } else { "calc(100vw - 20px)" }],
+        ["width", if is_mob { "calc(100vw - 12px)" } else { "auto" }],
+        ["box-sizing", "border-box"],
+        ["overflow-x", if is_mob { "visible" } else { "auto" }],
+        ["flex-wrap", if is_mob { "wrap" } else { "nowrap" }],
+        ["justify-content", "center"],
+        ["gap", if is_mob { "3px" } else { "3px" }],
+        ["border-radius", if is_mob { "16px" } else { "999px" }],
+        ["padding", if is_mob { "4px 6px" } else if is_mid { "3px 4px" } else { "4px 6px" }]
+    ]), { important: is_mob }));
     rules = rules.push(r("#native-compass-scale", [["min-height", if is_land { "26px" } else { "30px" }], ["padding", if is_land { "3px 9px" } else { "4px 10px" }], ["gap", "5px"], ["font-size", if is_land { "10px" } else { "10.5px" }]]));
     rules = rules.push(ui.rule("button[data-key]::after", d([["display", if hide_keys { "none" } else { "inline-flex" }]]), { important: true }));
 

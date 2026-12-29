@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 %YAML 1.2
 ---
 "@context":
@@ -12,15 +13,15 @@
 schema: "yaml-ld-q42/v2"
 license_policy: "PC-PAYDOWN-1.0"
 id: "cotter-vehicle-offsets"
-title: "Declarative Pre-SOTA-11 Vehicle Mesh Origin Offsets"
-version: "1.0.0"
+title: "Declarative Vehicle Mesh Origin Offsets (passat-b7 [0,0,0]; legacy camper non-zero offset)"
+version: "1.1.0"
 dct:creator: "Timothy Charles Holborn"
-dct:license: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+dct:license: "CC-BY-NC-ND-4.0"
 datum_ref: "/data/ewm/cartridges/cotter-datum.q42.yaml"
 vehicles:
   passat-b7:
-    origin_offset_m: [-25.5, 4.490922, 29.3]
-    origin_yaw_rad: -0.12
+    origin_offset_m: [0.0, 0.0, 0.0]
+    origin_yaw_rad: 0.0
   vintage-windup-camper:
     origin_offset_m: [-21.0, 4.490922, 28.0]
     origin_yaw_rad: 0.0

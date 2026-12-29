@@ -150,7 +150,7 @@ pub async fn fetch_byte_range(
 /// and its CBOR index footer (`index_offset ..= index_offset + index_length - 1`).
 pub async fn probe_remote_hmc_directory(
     url: &str,
-) -> Result<(HmcHeaderProbe, Vec<BundleEntry>), wasm_bindgen::JsValue> {
+) -> Result<(HmcHeaderProbe, Vec<BundleEntry>, Vec<u8>), wasm_bindgen::JsValue> {
     let header_bytes =
         fetch_byte_range(url, 0, (BUNDLE_HEADER_SIZE as u64) - 1, BUNDLE_HEADER_SIZE).await?;
     let probe = parse_hmc_header_bytes(&header_bytes).map_err(crate::runtime::err)?;
@@ -166,7 +166,9 @@ pub async fn probe_remote_hmc_directory(
         .ok_or_else(|| crate::runtime::err("QBDL index range overflow"))?;
     let index_bytes =
         fetch_byte_range(url, probe.index_offset, index_end, MAX_HMC_INDEX_BYTES).await?;
-    decode_hmc_directory(&header_bytes, &index_bytes).map_err(crate::runtime::err)
+    let (probe_ok, entries) =
+        decode_hmc_directory(&header_bytes, &index_bytes).map_err(crate::runtime::err)?;
+    Ok((probe_ok, entries, header_bytes))
 }
 
 fn resolve_hmc_candidate_urls(url: &str) -> Vec<String> {
@@ -193,7 +195,7 @@ pub(in crate::runtime) async fn fetch_hmc_single_entry_10d(
     let mut last_err = None;
     for candidate in &candidates {
         match probe_remote_hmc_directory(candidate).await {
-            Ok((_probe, entries)) => {
+            Ok((_probe, entries, _hdr)) => {
                 resolved_url = candidate.clone();
                 entries_opt = Some(entries);
                 break;
@@ -278,7 +280,7 @@ pub async fn fetch_hmc_package_selective_with_policy(
             }
         }
     }
-    let (probe, entries) = match probe_result {
+    let (probe, entries, header_bytes) = match probe_result {
         Some(ok) => ok,
         None => {
             return Err(last_err.unwrap_or_else(|| crate::runtime::err("No HMC candidate URLs")))
@@ -372,6 +374,7 @@ pub async fn fetch_hmc_package_selective_with_policy(
         url: url.to_string(),
         total_bundle_bytes: probe.total_length,
         transferred_bytes,
+        header_bytes,
         q42_volumes,
         vibe_scripts,
         vbc1_controllers,

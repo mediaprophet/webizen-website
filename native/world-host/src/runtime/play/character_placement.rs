@@ -65,9 +65,10 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 let fwd_z = -rig.yaw.cos();
                 let right_x = rig.yaw.cos();
                 let right_z = -rig.yaw.sin();
-                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.24;
-                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.24;
-                let seat_y = rig.y + 0.04;
+                let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.18;
+                let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.18;
+                // `rig.y` sits at chassis suspension anchor (~ground + 0.33 m); lower driver seat so head clears 1.52 m Passat roofline.
+                let seat_y = rig.y - 0.30;
                 let hide = matches!(
                     rig.camera_mode,
                     DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
@@ -75,7 +76,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 br.player_explorer.facing_yaw = rig.yaw + std::f64::consts::PI;
                 (
                     sex,
-                    h_scale * 0.86,
+                    h_scale * 0.78,
                     "seated".to_string(),
                     root,
                     [seat_x, seat_y, seat_z],
@@ -193,10 +194,11 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
     } else {
         Vec::new()
     };
-    let anatomy_mesh_mounted = !anatomy_active_asset_ids.is_empty()
-        && anatomy_active_asset_ids
-            .iter()
-            .any(|aid| w.scene.assets.iter().any(|a| &a.id == aid));
+    let anatomy_mesh_mounted = super::anatomy_stream::is_anatomy_xray_slot_mounted()
+        || (!anatomy_active_asset_ids.is_empty()
+            && anatomy_active_asset_ids
+                .iter()
+                .any(|aid| w.scene.assets.iter().any(|a| &a.id == aid)));
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
@@ -204,6 +206,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
             let show = asset.id == active_asset_id
                 && !hide_in_cockpit
                 && !super::super::space_taxi::walk_avatar_hidden()
+                && !super::super::locomotion::rhizosphere_xray_active()
                 && !anatomy_mesh_mounted;
             let aid = asset.id.clone();
             if show {

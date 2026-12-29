@@ -35,10 +35,10 @@ const { PNG } = resolvePngJs();
 const CHROME_PATH = resolveChromeExecutable();
 const OUT_DIR = path.join(ROOT, "artifacts", "overnight-review", "wave-4");
 
-// Real local in-repo Cotter .10d + .emf assets served by world_server.py (0 external HTTP requests).
-const LOCAL_RHIZO_10D_URL = "/intenteco/cotter-bend-river/dist/lods/cotter-bend-river-lod2.10d";
-const LOCAL_RHIZO_10D_SHA256 = "63001a085d6d3573bfb6e4d31bb8e3be2fe1045301cf52658d5dd08e374b80fd";
-const LOCAL_RHIZO_EMF_URL = "/intenteco/cotter-bend-river/dist/cotter-bend-river-field.emf";
+// Real local in-repo eucalyptus-camaldulensis subterranean rhizosphere.10d (5,945 root tris) + .emf (0 external HTTP).
+const LOCAL_RHIZO_10D_URL = "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-rhizosphere.10d";
+const LOCAL_RHIZO_10D_SHA256 = "22556dd591282bd0a9c6f4f2d54b4281f418e72dd65e4e8945b45d5cca55e0c4";
+const LOCAL_RHIZO_EMF_URL = "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-field.emf";
 
 function isExternalUrl(rawUrl, baseUrl) {
   try {
@@ -203,9 +203,9 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     await page.evaluate(() => {
       window.dispatchEvent(new CustomEvent("webizen:drive-toggle", { detail: { active: true } }));
       if (typeof window.__webizenDriveInput === "function") {
-        window.__webizenDriveInput(0.85, 0.0, 0.65, false);
+        window.__webizenDriveInput({ active: true, camp_deployed: false, throttle: 0.85, brake: 0.0, steer: -0.75, handbrake: false });
       }
-      window.dispatchEvent(new CustomEvent("webizen:pedal-input", { detail: { throttle: 0.85, steer: 0.65, brake: 0.0 } }));
+      window.dispatchEvent(new CustomEvent("webizen:pedal-input", { detail: { throttle: 0.85, steer: -0.75, brake: 0.0 } }));
     });
     await waitForFrames(page, 10, 15000);
     await page.waitForTimeout(650);
@@ -250,7 +250,7 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
 
     // Dismount vehicle -> assert vehicle_exit_seq >= 1, Explorer 13/13 IK, explorer_vehicle_exit_resets >= 1 & clean head reset
     await page.evaluate(() => {
-      if (typeof window.__webizenDriveInput === "function") window.__webizenDriveInput(0.0, 1.0, 0.0, false);
+      if (typeof window.__webizenDriveInput === "function") window.__webizenDriveInput({ throttle: 0.0, brake: 1.0, steer: 0.0, handbrake: false });
       window.dispatchEvent(new CustomEvent("webizen:pedal-input", { detail: { throttle: 0.0, steer: 0.0, brake: 1.0 } }));
       if (typeof window.__webizenDismountVehicle === "function") {
         window.__webizenDismountVehicle();
@@ -391,9 +391,10 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     assert.equal(rhizoOff.status, "inactive", `[${backend}] rhizosphere toggle-off did not deactivate`);
     bump();
 
-    // 5. Live GPU-wired 5-Scale Peelable PO:/UBERON:/FMA: Anatomy
-    const anatHuman = await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 0.45, false));
+    // 5. Live GPU-wired 5-Scale Peelable PO:/UBERON:/FMA: Anatomy (verify PO: botanical first, then keep human X-ray mounted)
     const anatBot = await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 0.35, true));
+    assert.ok(anatBot.visible_layers.every((l) => String(l.ontology_iri).startsWith("PO:")), `[${backend}] botanical layers must use PO: IRIs`);
+    const anatHuman = await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 0.45, false));
     assert.equal(anatHuman.applied_to_portal, true, `[${backend}] anatomy peel must mutate QualiaPortal`);
     assert.ok(Number(anatHuman.portal_cutaway_opacity) < 0.99, `[${backend}] anatomy peel must reduce portal cutaway opacity`);
     assert.equal(anatHuman.validation_pipeline.shex_passed, true);
@@ -402,9 +403,16 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     assert.equal(anatHuman.cavity_sdf_containment_ok, true);
     assert.equal(anatHuman.pathology_regimes_verified, 4);
     assert.ok(anatHuman.visible_layer_count < anatHuman.total_layers, `[${backend}] peel slider must hide outer layers`);
-    assert.ok(anatBot.visible_layers.every((l) => String(l.ontology_iri).startsWith("PO:")), `[${backend}] botanical layers must use PO: IRIs`);
+    const anatDeadline = Date.now() + 8000;
+    let anatLive = anatHuman;
+    while (Date.now() < anatDeadline) {
+      anatLive = await page.evaluate(() => window.__webizenAnatomyTelemetry);
+      if (anatLive?.xray_mesh_mounted === true) break;
+      await page.waitForTimeout(150);
+    }
+    assert.equal(anatLive?.xray_mesh_mounted, true, `[${backend}] homo-sapiens-anatomy-xray.10d slot did not mount: ${JSON.stringify(anatLive)}`);
     bump();
-    await waitForFrames(page, 2, 15000);
+    await waitForFrames(page, 4, 15000);
     const anatPath = path.join(OUT_DIR, `${backend}-anatomy-peel.png`);
     const anatBuf = await page.screenshot({ path: anatPath, fullPage: false });
     const anatDiff = pixelDiffRatio(preCutawayBuf, anatBuf);
@@ -443,7 +451,7 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
       riggingPostCrowd,
       ethology: eth1,
       rhizosphere: { negative: rhizoNeg, positive: rhizoPos, inactive: rhizoOff },
-      anatomy: { human: anatHuman, botanical: anatBot },
+      anatomy: { human: anatLive, botanical: anatBot },
       screenshots: {
         driveBefore: path.relative(ROOT, driveBeforePath),
         driveAfter: path.relative(ROOT, driveAfterPath),

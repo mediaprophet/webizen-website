@@ -267,6 +267,20 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                 scale: [sc, sc, sc],
             }
         };
+        let mk_boulder_placement = |id: String, dx: f64, dz: f64, yaw: f64, sc: f64| {
+            let px = cx + dx;
+            let pz = cz + dz;
+            let gy = super::super::sample_active_terrain_height(px, pz)
+                .filter(|h| h.is_finite())
+                .unwrap_or_else(|| live_ground_at(px, pz, region.as_deref()));
+            let sink_m = (0.24 * sc).clamp(0.18, 0.32);
+            super::super::instances::Placement {
+                id,
+                translation: [px, gy - sink_m, pz],
+                rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
+                scale: [sc, sc, sc],
+            }
+        };
         let mk_verified_asset = |id: &str, url: &str, placements: Vec<super::super::instances::Placement>| -> Option<Asset> {
             let digest = verified_community_grounds_digest(url).ok()?;
             Some(Asset {
@@ -313,14 +327,18 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                 "cotter-cg-granite-boulder",
                 "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
                 vec![
-                    mk_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
-                    mk_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
-                    mk_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
-                    mk_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96),
-                    mk_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
-                    mk_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
+                    mk_boulder_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
+                    mk_boulder_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
+                    mk_boulder_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
+                    mk_boulder_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96),
+                    mk_boulder_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
+                    mk_boulder_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
                 ],
-            ),
+            )
+            .map(|mut a| {
+                a.colour = [0.24, 0.23, 0.22, 1.0];
+                a
+            }),
             mk_verified_asset(
                 "cotter-cg-she-oak",
                 "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",

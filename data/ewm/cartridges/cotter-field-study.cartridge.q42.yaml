@@ -1,4 +1,5 @@
 %YAML 1.2
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 ---
 "@context":
   "@vocab": "https://ns.civics.au/qualiadb/core#"
@@ -30,8 +31,8 @@ origin_wgs84: [-35.325045, 148.951647, 480.12]
 q42_volumes:
   - id: "species-catalog"
     url: "/data/ewm/species-catalog.q42"
-    sha256: "69743e5c75a5afb21a79d51e283c5a2eda99f933df10c6514f80985586a04c7f"
-    bytes: 164735
+    sha256: "6ff1057d1bb7a87738243c98da4230cf532001c9aee4ab001f5466b8fac54ca0"
+    bytes: 164652
     role: "species-catalog"
     optional: false
   - id: "abs-erp-asgs2016-act-sa2"
@@ -59,18 +60,90 @@ vibe_scripts:
     bytes: 1006
     role: "realism-rig"
     optional: false
-hmc_bundles: []
+hmc_bundles:
+  - id: "cotter-bend-terrain-hmc"
+    url: "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc"
+    sha256: "cf35a5655e9e2bf0d21854e99c1343c527b51a10fcdfac15a15d151a7f06d8b1"
+    bytes: 25128960
+    role: "terrain-bundle"
+    optional: false
+  - id: "cotter-bend-river-hmc"
+    url: "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc"
+    sha256: "d8147cf5a9c5fddb1b70372770e0e484aa3ed605b87a2461020c07445b3e1b91"
+    bytes: 21049344
+    role: "river-bundle"
+    optional: false
+  - id: "homo-sapiens-hmc"
+    url: "/intenteco/homo-sapiens/dist/homo-sapiens.hmc"
+    sha256: "42e9e627f0dec35d22267a32b39dd6ddf57785714a7bad5753cdeaf637069fa4"
+    bytes: 137498624
+    role: "humanoid-bundle"
+    optional: false
+  - id: "casuarina-cunninghamiana-hmc"
+    url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana.hmc"
+    sha256: "68c4167e66805a3db42b9b4ef37322465deed441ddd648ab9468b75e1824437a"
+    bytes: 41164800
+    role: "flora-bundle"
+    optional: false
+  - id: "eucalyptus-blakelyi-hmc"
+    url: "/intenteco/eucalyptus-blakelyi/dist/eucalyptus-blakelyi.hmc"
+    sha256: "4b1f7b34e021416d3dc7657caf5c9d27adc14f7b53296cfd86219b331f8cbdaf"
+    bytes: 41635840
+    role: "flora-bundle"
+    optional: false
+  - id: "eucalyptus-camaldulensis-hmc"
+    url: "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc"
+    sha256: "78a849b2feab2ebc899876bf195914c9b37bd9a62222db3037726e41c97c4d3f"
+    bytes: 38723584
+    role: "flora-bundle"
+    optional: false
+  - id: "acacia-dealbata-hmc"
+    url: "/intenteco/acacia-dealbata/dist/acacia-dealbata.hmc"
+    sha256: "86dd4db99327511bde6c623cd2a0c3cb3bc09f4f4abf06bdd6cb9fe88f8fcc51"
+    bytes: 41263104
+    role: "flora-bundle"
+    optional: false
+  - id: "bursaria-spinosa-hmc"
+    url: "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc"
+    sha256: "878e8a4f2eb8c32f4a08f9855e8bbf7c835fb6be496c0319e025714c1ab971e3"
+    bytes: 38133760
+    role: "flora-bundle"
+    optional: false
+  - id: "anas-superciliosa-hmc"
+    url: "/intenteco/anas-superciliosa/dist/anas-superciliosa.hmc"
+    sha256: "ff2bbf6dc8c57eb0f3b5ae9d581d3ea29f0432bf17785016b79abc6bed21a5e4"
+    bytes: 72482816
+    role: "fauna-bundle"
+    optional: false
+  - id: "macropus-giganteus-hmc"
+    url: "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc"
+    sha256: "7a84bce3e69ddfe28b4be27b75563620b453916b6ecc284b3d6835f51460b8d4"
+    bytes: 72323072
+    role: "fauna-bundle"
+    optional: false
+  - id: "station-wagon-field-car-hmc"
+    url: "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc"
+    sha256: "24d8055ecfdf3cc9bdbc94409d7dc3b64afd33fc245356dc08b13b5e4f4a8623"
+    bytes: 39460864
+    role: "vehicle-bundle"
+    optional: false
+  - id: "community-grounds-kit-hmc"
+    url: "/poiesis/community-grounds-kit/dist/community-grounds-kit.hmc"
+    sha256: "c608611bd88346e7a421538bc1912a49baf9416ec055a91868e6337d85605bbd"
+    bytes: 37543936
+    role: "structure-bundle"
+    optional: false
 assets:
   - id: "cotter-terrain-lod0"
     url: "/intenteco/cotter-bend-terrain/dist/variants/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d"
-    sha256: "35a7b88a71da162efb5a6639760981634d368b5eb7fcf193a4798ca8c455fd37"
-    bytes: 7384576
+    sha256: "e8db6e490b35583c14f4913f1b6a4182c249436e6c9dd3328ce2be9ab33193b6"
+    bytes: 2211392
     triangles: 115200
     role: "terrain-lod0"
   - id: "cotter-terrain-lod1"
     url: "/intenteco/cotter-bend-terrain/dist/variants/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d"
-    sha256: "b36efdd2ac99e75a1d8f66c9b2635c07afa94c07d14ba43b672ff671ab81321a"
-    bytes: 1861184
+    sha256: "1c8c24af848d50c836412f8a20d3ba8524dbbd53b7ad178e59258d3b046eac49"
+    bytes: 563520
     triangles: 28800
     role: "terrain-lod1"
   - id: "cotter-roads"
@@ -87,8 +160,8 @@ assets:
     role: "water"
   - id: "homo-sapiens-lod0"
     url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod0.10d"
-    sha256: "262af3778a55113ef2a21813451f1167ba9862740bb951a58c35687877c17825"
-    bytes: 140800
+    sha256: "a9ce5f7d84ddebc118d83106ae2fe8e57995914310acad363c1d3e3ffe8d57d5"
+    bytes: 178432
     triangles: 7432
     role: "character-lod0"
   - id: "homo-sapiens-lod1"
@@ -157,7 +230,7 @@ species:
     natural_sway_freq_hz: 0.72
     url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
     remote_url: "https://raw.githubusercontent.com/intenteco/casuarina-cunninghamiana/main/dist/casuarina-cunninghamiana.10d"
-    sha256: "81b2d133e5f0f438ed279fe6695cda80ec7c6cbc930f8eed00435bc176d3b11f"
+    sha256: "fa137597ae5875651641e57711032e17992963b0f7d80e30438c6af89a52c5aa"
     taxon_q42_url: "/intenteco/casuarina-cunninghamiana/dist/taxon.q42"
     field_emf_url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-field.emf"
     substrate_m64_url: null
@@ -184,7 +257,7 @@ species:
     natural_sway_freq_hz: 0.0
     url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d"
     remote_url: "https://raw.githubusercontent.com/intenteco/anas-superciliosa/main/dist/anas-superciliosa.10d"
-    sha256: "4267123176d2a5703ce7c431935299cc090d6a75ea653c24fe2b09e4f7671d99"
+    sha256: "9aeee76b44f5c333419adffd2cbd2f9eba417b89734a7e9a7eed32b5343ee484"
     taxon_q42_url: "/intenteco/anas-superciliosa/dist/taxon.q42"
     field_emf_url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-field.emf"
     substrate_m64_url: null

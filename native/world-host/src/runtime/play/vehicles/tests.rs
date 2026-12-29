@@ -238,3 +238,36 @@ fn dismount_anywhere_persists_exact_3d_pose_and_emits_ik_exit_hook() {
     assert_eq!(consumed.seq, ev.seq);
     assert!(!on_vehicle_exit_pending());
 }
+
+#[test]
+fn sync_from_legacy_rig_settles_all_four_wheels_at_static_equilibrium() {
+    let mut ctrl =
+        LiveVehicleController::from_rig_class(RigClass::SoloCar, [0.0, 4.5, 0.0], 0.0)
+            .expect("solo-car loads");
+    let mut rig = VehicleRig::spawn_at(12.0, -18.0, 0.25, |_, _| 4.5);
+    rig.descriptor = ctrl.descriptor.clone();
+    rig.active = false;
+    rig.y = 4.5 + 0.78;
+    ctrl.sync_from_legacy_rig(&rig);
+    let mut total_n = 0.0_f32;
+    for w in &ctrl.wheels {
+        assert!(w.in_contact, "{} must be grounded after sync_from_legacy_rig", w.joint_name);
+        assert!(
+            (2_000.0..=6_500.0).contains(&w.normal_force_n),
+            "{} must carry realistic static wheel load (2..6.5 kN), got {} N",
+            w.joint_name,
+            w.normal_force_n
+        );
+        assert!(
+            (0.02..=0.22).contains(&w.suspension_travel_m),
+            "{} travel out of equilibrium range: {} m",
+            w.joint_name,
+            w.suspension_travel_m
+        );
+        total_n += w.normal_force_n;
+    }
+    assert!(
+        (10_000.0..=24_000.0).contains(&total_n),
+        "total parked normal load must equal curb weight (~16 kN), got {total_n} N"
+    );
+}

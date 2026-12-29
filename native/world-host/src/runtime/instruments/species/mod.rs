@@ -24,6 +24,8 @@ mod instrument_panel;
 mod q42_index;
 #[cfg(target_arch = "wasm32")]
 mod qac_wasm;
+#[cfg(target_arch = "wasm32")]
+mod rhizosphere_cutaway;
 mod rhizosphere_lens;
 #[cfg(target_arch = "wasm32")]
 mod soundscape_wasm;

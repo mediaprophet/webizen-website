@@ -29,6 +29,10 @@ export function request_next_webgpu_frame_js(cb) {
     return;
   }
   const isSoft = Boolean(globalThis.__webizenWebGpuIsSoftware);
+  if (!isSoft) {
+    window.requestAnimationFrame(cb);
+    return;
+  }
   let scheduled = false;
   const scheduleNext = () => {
     if (scheduled) {
